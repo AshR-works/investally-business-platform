@@ -1,0 +1,84 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { Profile } from '@investally/ui/lib/types';
+import { LEAVE_PAGES } from '../lib/leave';
+import { activeNav, HR_NAV, visibleNav } from '../lib/nav';
+
+const app = join(__dirname, '..');
+const ui = join(app, '..', '..', 'packages', 'ui');
+const files = (dir: string): string[] =>
+  readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (name === 'node_modules' || name.startsWith('.next')) return [];
+    return statSync(path).isDirectory() ? files(path) : /\.(tsx?|css)$/.test(name) ? [path] : [];
+  });
+const read = (path: string) => readFileSync(path, 'utf8');
+const profile = (grants: [string, 'OWN' | 'TEAM' | 'ALL'][], releasedDomains?: string[]): Profile => ({
+  userId: 'u1', email: 'a@e2e.test', displayName: 'A', roles: [], mfaEnrolled: true, releasedDomains,
+  permissions: grants.map(([code, scope]) => ({ code, scope })),
+});
+
+describe('menu de l’application RH (V1, D81 et D191)', () => {
+  it('annuaire, personnel, organigramme, absences : rien d’autre', () => {
+    expect(HR_NAV.map((i) => i.id)).toEqual(['directory', 'employees', 'org-chart', 'leave']);
+  });
+  it('ne reprend ni contrats, ni parcours, ni présences, et ne liste aucune autre plateforme', () => {
+    const source = files(app).filter((f) => !f.includes(`${sep}test${sep}`)).map(read).join('\n');
+    expect(source).not.toMatch(/\/hr\/(contracts|journeys|presences)/);
+    expect(source).not.toMatch(/(href|listHref)=["'`]\/(companies|offers|training|commissions|hr\/)/);
+  });
+  it('n’affiche que les entrées permises : un employé sans droit RH étendu ne voit pas « Personnel »', () => {
+    const employee = profile([['hr.directory.read', 'ALL'], ['hr.leave.read', 'OWN'], ['hr.employee.read', 'OWN']]);
+    expect(visibleNav(employee).map((i) => i.id)).toEqual(['directory', 'org-chart', 'leave']);
+    const hr = profile([['hr.directory.read', 'ALL'], ['hr.leave.read', 'ALL'], ['hr.employee.read', 'ALL']]);
+    expect(visibleNav(hr).map((i) => i.id)).toEqual(['directory', 'employees', 'org-chart', 'leave']);
+  });
+  it('rien n’est proposé si le domaine RH n’est pas publié', () => {
+    expect(visibleNav(profile([['hr.directory.read', 'ALL'], ['hr.leave.read', 'ALL']], ['iam']))).toEqual([]);
+  });
+  it('l’entrée active est la plus précise ; l’annuaire seulement à l’accueil', () => {
+    expect(activeNav(HR_NAV, '/')?.id).toBe('directory');
+    expect(activeNav(HR_NAV, '/leave/approvals')?.id).toBe('leave');
+    expect(activeNav(HR_NAV, '/employees/abc')?.id).toBe('employees');
+    expect(activeNav(HR_NAV, '/inconnu')).toBeUndefined();
+  });
+  it('les onglets des absences pointent vers les adresses de l’application RH', () => {
+    for (const page of LEAVE_PAGES) expect(page.href).toMatch(/^\/leave(\/|$)/);
+  });
+});
+
+describe('écrans de connexion communs', () => {
+  it.each(['login', 'mfa', 'forgot-password', 'reset-password', 'invitation'])('/%s monte l’écran du paquet partagé', (route) => {
+    expect(read(join(app, 'app', route, 'page.tsx'))).toMatch(/from '@investally\/ui\/screens\//);
+  });
+});
+
+describe('sécurité', () => {
+  it('mêmes en-têtes de sécurité que l’application CRM (seuls les ports du rechargement à chaud diffèrent)', () => {
+    const block = (path: string) => /const csp = \[[\s\S]*?const securityHeaders = \[[\s\S]*?\];/.exec(read(path))![0];
+    expect(block(join(app, 'next.config.ts')).replaceAll('3002', '3000')).toBe(block(join(app, '..', 'web', 'next.config.ts')));
+  });
+  it('l’API reste appelée par la même origine (réécriture /api), jamais directement', () => {
+    expect(read(join(app, 'next.config.ts'))).toMatch(/source: '\/api\/:path\*'/);
+    expect(files(app).map(read).join('\n')).not.toMatch(/https?:\/\/127\.0\.0\.1:3001\/api/);
+  });
+});
+
+describe('paquet partagé (packages/ui)', () => {
+  it('aucun fichier du paquet n’importe un fichier d’une application', () => {
+    const offenders = files(ui).filter((file) => {
+      for (const [, spec] of read(file).matchAll(/from '([^']+)'/g)) {
+        if (spec!.startsWith('.') && relative(ui, join(file, '..', spec!)).startsWith('..')) return true;
+        if (/^@investally\/(crm-web|hr-web)/.test(spec!)) return true;
+      }
+      return false;
+    });
+    expect(offenders).toEqual([]);
+  });
+  it('aucun écran métier : seuls les écrans de connexion sont dans screens/', () => {
+    expect(readdirSync(join(ui, 'screens')).sort()).toEqual([
+      'forgot-password-screen.tsx', 'invitation-screen.tsx', 'login-screen.tsx', 'mfa-screen.tsx', 'reset-password-screen.tsx',
+    ]);
+  });
+});
