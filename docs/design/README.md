@@ -10,6 +10,7 @@
 | `decisions/` | **Fiches de décision de design (DDR)** : le *pourquoi* de chaque choix, avec la version et les exigences concernées |
 | `prototype/` | Source vivante du prototype (HTML, CSS, JS, jetons, polices, logos) |
 | `screens/` | Derniers rendus (clair et sombre) |
+| `screens/app/` | **Écrans de l'application réelle, un dossier par changement majeur** (convention : `screens/app/README.md`) |
 | `releases/` | **Instantanés figés** des versions (captures, manifeste d'empreintes, notes) et `index.json` |
 | `outils/` | `render-screens.mjs` (captures), `release.mjs` (figer une version), `compare.html` (comparer) |
 | `CHANGELOG-DESIGN.md` | « Quoi de neuf », version par version, en langage clair |

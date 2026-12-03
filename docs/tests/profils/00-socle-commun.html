@@ -1,0 +1,56 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cahier de recette — Socle commun à tous les profils</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Cahier de recette — Socle commun à tous les profils</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Portée</strong></td><td>Cas <strong>identiques pour les dix profils</strong> : accès, compte, navigation, ressources humaines de base, accessibilité</td></tr>
+<tr><td><strong>Version</strong></td><td>1.0 — 2026-11-11</td></tr>
+<tr><td><strong>À exécuter</strong></td><td>une fois <strong>par profil</strong> (colonne « Constaté » du cahier du profil : renvoyer ici « SOC-xx ✔ »)</td></tr>
+<tr><td><strong>Source de vérité</strong></td><td><a href="../../RBAC.html">RBAC</a> (droits), <code>apps/crm-web/lib/modules.ts</code> (modules), fiches d’interface <a href="../README.html">01 à 09, 24 à 30</a></td></tr>
+</tbody></table></div>
+<p><em>Application de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. Cocher, dater, signer ; tout écart devient un défaut (charte, § 10).</em></p>
+<h2>Préconditions</h2>
+<ul><li>Pile locale avec le jeu de démonstration : <code>node scripts/local-stack.mjs --demo</code> (API sur 127.0.0.1, base jetable). Aucune donnée réelle, aucun mot de passe dans ce document : ils sont dans le fichier local des comptes de démonstration.</li><li>Aucun courriel réel : les liens d’invitation et de réinitialisation sont lus dans le journal local de l’API.</li><li>Un compte par profil, actif, second facteur configuré.</li></ul>
+<h2>Cas communs</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Fiche</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>SOC-01</td><td><strong>Connexion et second facteur</strong></td><td>Ouvrir <code>/login</code>, saisir l’adresse et le mot de passe du compte de test, valider, saisir le code du second facteur.</td><td>Passage à « étape 2 sur 2 », puis arrivée sur la Vue d’ensemble. Le second facteur est <strong>obligatoire pour tous les rôles</strong>.</td><td>01, 02</td><td>☐</td><td></td></tr>
+<tr><td>SOC-02</td><td><strong>Mauvais mot de passe / compte inconnu</strong></td><td>Saisir un mauvais mot de passe, puis une adresse inconnue.</td><td><strong>Même message</strong> dans les deux cas (aucune énumération des comptes) ; après plusieurs échecs, bouton désactivé avec compte à rebours.</td><td>01</td><td>☐</td><td></td></tr>
+<tr><td>SOC-03</td><td><strong>Première connexion par invitation</strong></td><td>Ouvrir le lien d’invitation (écrit dans le journal local de l’API, aucun courriel réel), choisir un mot de passe, activer le second facteur, noter les codes de secours.</td><td>Compte activé ; mot de passe affichable et confirmé ; <strong>codes de secours affichés une seule fois</strong>. Un lien déjà utilisé ou expiré est refusé.</td><td>05</td><td>☐</td><td></td></tr>
+<tr><td>SOC-04</td><td><strong>Mot de passe oublié</strong></td><td>Demander un lien depuis <code>/forgot-password</code>, l’ouvrir, définir un nouveau mot de passe.</td><td>Réponse identique que le compte existe ou non ; ancien mot de passe refusé ensuite, nouveau accepté ; les autres sessions sont fermées.</td><td>03, 04</td><td>☐</td><td></td></tr>
+<tr><td>SOC-05</td><td><strong>Mon compte</strong></td><td>Ouvrir « Mon compte » : lire le profil, changer le mot de passe, gérer le second facteur.</td><td>Le profil affiche le <strong>bon rôle</strong> ; ces droits de base sont implicites pour tout utilisateur connecté.</td><td>06</td><td>☐</td><td></td></tr>
+<tr><td>SOC-06</td><td><strong>Sessions et connexions</strong></td><td>Ouvrir <code>/account/sessions</code>, repérer la session courante, en révoquer une autre.</td><td>Seules <strong>ses propres</strong> sessions et connexions sont listées ; une session révoquée ne donne plus accès.</td><td>07</td><td>☐</td><td></td></tr>
+<tr><td>SOC-07</td><td><strong>Hub : modules proposés</strong></td><td>Ouvrir la Vue d’ensemble.</td><td>Les modules visibles sont <strong>exactement</strong> ceux de la section 3 du cahier du profil ; les modules non livrés sont en « À venir » et ne sont pas cliquables.</td><td>09</td><td>☐</td><td></td></tr>
+<tr><td>SOC-08</td><td><strong>Accès direct interdit</strong></td><td>Taper à la main l’adresse d’un module absent de la liste du profil (section 3 « Modules absents »).</td><td>Aucune donnée affichée, aucune action possible (refus ou page introuvable). Noter le comportement exact.</td><td>09</td><td>☐</td><td></td></tr>
+<tr><td>SOC-09</td><td><strong>Recherche globale</strong></td><td>Utiliser la recherche globale avec un nom d’entreprise, de personne, de session.</td><td>Elle ne propose que des éléments que le profil peut ouvrir, dans sa portée.</td><td></td><td>☐</td><td></td></tr>
+<tr><td>SOC-10</td><td><strong>Déconnexion</strong></td><td>Se déconnecter, puis utiliser le bouton « Précédent » du navigateur.</td><td>Aucune donnée n’est affichée sans reconnexion ; la session est terminée.</td><td>06</td><td>☐</td><td></td></tr>
+<tr><td>SOC-11</td><td><strong>Annuaire et organigramme</strong></td><td>Ouvrir « Annuaire » puis « Organigramme ».</td><td>Visibles de <strong>tous les rôles</strong> : identité professionnelle seulement (poste, service, contacts pro), jamais de donnée sensible.</td><td>24, 25</td><td>☐</td><td></td></tr>
+<tr><td>SOC-12</td><td><strong>Mes absences : demander et annuler</strong></td><td>Dans « Mes absences », lire le solde, poser une demande d’absence, puis l’annuler.</td><td>Le solde et les demandes sont <strong>les siens</strong> ; demande « en attente » créée, puis annulable ; un compte non lié à une fiche employé ne peut pas demander (message clair).</td><td>28</td><td>☐</td><td></td></tr>
+<tr><td>SOC-13</td><td><strong>Calendrier d’équipe</strong></td><td>Ouvrir « Calendrier d’équipe ».</td><td>Un collègue absent apparaît seulement comme « absent », <strong>sans le type</strong> de congé (confidentialité).</td><td>30</td><td>☐</td><td></td></tr>
+<tr><td>SOC-14</td><td><strong>Absences à valider : jamais sa propre demande</strong></td><td>Si le profil est responsable direct, ouvrir « Absences à valider » ; sinon constater la liste vide.</td><td>On ne valide que les demandes de ses <strong>collaborateurs directs</strong> (organigramme RH) ; <strong>jamais</strong> sa propre demande.</td><td>29</td><td>☐</td><td></td></tr>
+<tr><td>SOC-15</td><td><strong>Clavier, zoom, téléphone</strong></td><td>Parcourir l’écran d’accueil et un module au clavier seul ; zoom 200 % ; largeur 375 px.</td><td>Focus toujours visible, ordre logique, pas de piège ; pas de défilement horizontal de la page ; erreurs annoncées en texte (jamais la couleur seule).</td><td>Section « Accessibilité » de chaque fiche</td><td>☐</td><td></td></tr>
+<tr><td>SOC-16</td><td><strong>Version publiée (V1)</strong></td><td>Pile lancée avec <code>RELEASED_DOMAINS=iam,hr</code> : se connecter avec le profil.</td><td>Seuls Vue d’ensemble, Ressources humaines, Administration (si droit) et Mon compte sont proposés ; CRM, Investudy, Finance, Reporting sont en « À venir » ; une adresse CRM tapée à la main affiche « Prévu pour les prochaines mises à jour » (même pour la Direction et le Super administrateur).</td><td>SPRINT-V1-DEPLOIEMENT-RECETTE</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>Écarts constatés</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Profil</th><th>Cas</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div></main></body></html>

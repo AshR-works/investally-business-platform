@@ -2,6 +2,9 @@
 
 Format : une section par version, du plus récent au plus ancien. Chaque ligne renvoie à une exigence (EXD), une décision (DEC/DDR) ou une demande.
 
+## Écrans de l'application réelle par version (2026-11-09), sans changement de version du design
+Sur demande de la Direction produit : **à chaque changement majeur de l'application, un dossier d'écrans** est ajouté dans `docs/design/screens/app/AAAA-MM-JJ-<lot>-<sujet>/` (captures numérotées dans l'ordre du parcours, thème clair, et sombre si concerné, + un `README.md` : écrans, rôle utilisé, état des données, commit). Convention et index : `docs/design/screens/app/README.md`. Dossiers créés : `2026-11-05-s5.1-catalogue` (5 captures reprises de l'audit du lot), `2026-11-07-s5.2a-sessions` et `2026-11-09-s5.2b-inscriptions` (**captures à produire** : l'audit navigateur n'a pas pu tourner, dette D160). Les rendus du prototype restent à la racine de `screens/` (version 0.4.1).
+
 ## Implémentation dans l'application — session H1 (2026-10-21), sans changement de version
 Le design 0.4.1 est installé dans l'application réelle (`apps/web`) : jetons (copie contrôlée par test), polices et logos hébergés, Tailwind v4, coque (navigation complète sur le hub, rail compact ailleurs, panneau centré, bouton-pictogramme), hub réel, recherche globale, thème clair/sombre. **Écarts assumés avec le prototype** (CAD-H1-3) : le hub n'affiche **aucun chiffre ni donnée fictive** (les indicateurs reviendront avec leur source) ; les modules non livrés apparaissent « À venir » et inactifs ; la liste des entreprises passe de `/` à `/companies`. Preuves : `docs/SPRINT-H1-RECETTE.md`.
 
