@@ -101,7 +101,7 @@ Mots de passe : `..\investally-local\demo-accounts.json` (local, hors dépôt, a
 
 ## Valider la qualité sans la pile
 ```bash
-pnpm ci                                   # types, architecture, tests unitaires
+pnpm run ci                               # types, architecture, tests unitaires (« pnpm ci » sans « run » réinstalle les dépendances)
 node apps/api/scripts/test-db.mjs     # intégration, base jetable (TEST_DB_PORT=54340 si le port 54329 est occupé)
 ```
 

@@ -25,7 +25,7 @@ Un seul système, sécurisé et audité, pour piloter l'activité commerciale, l
 | API | NestJS 11 (CommonJS), Prisma 7 multiSchema (`bd`, `audit`, `iam`, `docs`) | Node **22** (`.nvmrc`) |
 | Base | PostgreSQL 17 | tests : base **jetable** (`apps/api/scripts/test-db.mjs`) |
 | Web | Next.js 16.4.2, React 19, Tailwind CSS 4.3.3 (figé) | jetons copiés du design, test d'identité |
-| Tests | Jest (API), Vitest (web), dependency-cruiser, axe-core via `scripts/a11y-audit.mjs` | `pnpm ci` = types + architecture + tests |
+| Tests | Jest (API), Vitest (web), dependency-cruiser, axe-core via `scripts/a11y-audit.mjs` | `pnpm run ci` = types + architecture + tests |
 
 ## Architecture
 Monolithe modulaire, Clean Architecture ; règles testées par `pnpm arch` (domaine pur, application sans persistance ni HTTP, présentation sans persistance, ORM confiné, frontière de module, pas de cycle). Contrat anti-IDOR : `test/support/idor-registry.ts`.
@@ -56,8 +56,8 @@ Ordre décidé (DEC-005) : cadrage UX (fait) → S4.1 à S4.4 (S4.1 à S4.4c liv
 - **Décisions structurantes** : méthode d'arbitrage (options, grille pondérée, recommandation) ; ne jamais décider à la place de l'utilisateur.
 - **Design** : toute modification du design met à jour `docs/design/` (changelog, version, registre EXD, DDR, captures, prototype) dans le même lot.
 - **Règles de fer** : ne jamais coller ni copier dans ce dépôt du contenu d'un autre projet (leçon du 2026-10-22 : un prompt d'un autre projet avait écrasé `docs/design/releases/index.json`, restauré depuis Git) ; base **jetable** uniquement, jamais la vraie ; pas de mot de passe administrateur par défaut ; l'API n'écoute que sur `127.0.0.1` ; ne jamais tester le service Microsoft 365 réel ; ne jamais supprimer l'ancienne copie OneDrive sans accord ; ne pas utiliser les maquettes PDF tierces de `C:\dev\external ressources` sans demande.
-- **Commandes** : installer `pnpm install --frozen-lockfile` · qualité `pnpm ci` · intégration `node apps/api/scripts/test-db.mjs` · lancer en local `node scripts/local-stack.mjs --demo` · clôturer la journée `pnpm report:close`.
-- **Pièges connus** : Node 26 local alors que le projet vise Node 22 ; pnpm 12 refuse les scripts d'installation non déclarés (CI Linux) ; les réécritures Next.js sont figées à la compilation (recompiler si le port de l'API change) ; `scripts/test-db.mjs` doit sortir en erreur si un test échoue.
+- **Commandes** : installer `pnpm install --frozen-lockfile` · qualité `pnpm run ci` · intégration `node apps/api/scripts/test-db.mjs` · lancer en local `node scripts/local-stack.mjs --demo` · clôturer la journée `pnpm report:close`.
+- **Pièges connus** : Node 26 local alors que le projet vise Node 22 ; pnpm 12 refuse les scripts d'installation non déclarés (CI Linux) ; les réécritures Next.js sont figées à la compilation (recompiler si le port de l'API change) ; `scripts/test-db.mjs` doit sortir en erreur si un test échoue ; `pnpm ci` (sans `run`) est la commande intégrée de pnpm 12 qui supprime et réinstalle tous les `node_modules`, pas le script qualité (D199).
 
 ## Priorités actuelles
 1. Valider **S3.7** (mot de passe affichable, confirmation, codes de secours à affichage unique) puis lot **UX-02** (rôles par groupes + aperçu des droits).
