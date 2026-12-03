@@ -102,3 +102,63 @@ SELECT u.id, u.email FROM iam.users u WHERE u.mfa_enabled AND u.mfa_secret_enc I
 -- @check audit_sans_auteur_ni_session : une trace d'audit sans auteur ni session, hors événements système (connexion, tentative)
 SELECT a.id, a.module, a.action FROM audit.audit_logs a
 WHERE a.user_id IS NULL AND a.session_id IS NULL AND a.module NOT IN ('iam', 'system');
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- Références ENTRE contextes vers iam.users (par identifiant, sans clé étrangère), ajoutées le 2026-11-13 (décision D70 : on garde un
+-- schéma par contexte sans clé étrangère entre contextes, et on contrôle les références orphelines). Un compte n'est jamais supprimé
+-- physiquement (suppression logique) : toute référence doit donc retrouver son compte.
+-- Non couvert : docs.documents (owner_type, owner_id), référence polymorphe dont les types ne sont pas fixés par la base ; audit_logs.session_id
+-- (des sessions peuvent être purgées).
+-- ---------------------------------------------------------------------------------------------------------------------
+
+-- @check ambassadeurs_responsable_inconnu : un ambassadeur dont le chargé de compte créateur n'est pas un compte
+SELECT a.id, a.owner_user_id FROM bd.ambassadors a
+WHERE NOT EXISTS (SELECT 1 FROM iam.users u WHERE u.id = a.owner_user_id);
+
+-- @check facilitateurs_responsable_inconnu : un facilitateur dont le créateur n'est pas un compte
+SELECT f.id, f.owner_user_id FROM bd.facilitators f
+WHERE NOT EXISTS (SELECT 1 FROM iam.users u WHERE u.id = f.owner_user_id);
+
+-- @check rendez_vous_organisateur_inconnu : un rendez-vous dont l'organisateur n'est pas un compte
+SELECT a.id, a.organizer_user_id FROM bd.appointments a
+WHERE NOT EXISTS (SELECT 1 FROM iam.users u WHERE u.id = a.organizer_user_id);
+
+-- @check formateurs_compte_inconnu : un formateur interne lié à un compte qui n'existe pas
+SELECT t.id, t.user_id FROM training.trainers t
+WHERE t.user_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM iam.users u WHERE u.id = t.user_id);
+
+-- @check conges_auteurs_inconnus : une absence saisie ou décidée par un compte qui n'existe pas
+SELECT r.id, r.requested_by_user_id, r.decided_by_user_id FROM hr.leave_requests r
+WHERE NOT EXISTS (SELECT 1 FROM iam.users u WHERE u.id = r.requested_by_user_id)
+   OR (r.decided_by_user_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM iam.users u WHERE u.id = r.decided_by_user_id));
+
+-- @check ajustements_conges_auteur_inconnu : un ajustement de solde créé par un compte qui n'existe pas
+SELECT j.id, j.created_by_user_id FROM hr.leave_adjustments j
+WHERE NOT EXISTS (SELECT 1 FROM iam.users u WHERE u.id = j.created_by_user_id);
+
+-- @check parcours_auteurs_inconnus : un parcours lancé, ou une tâche cochée, par un compte qui n'existe pas
+SELECT j.id, 'parcours' AS source FROM hr.journeys j
+WHERE NOT EXISTS (SELECT 1 FROM iam.users u WHERE u.id = j.launched_by_user_id)
+UNION ALL
+SELECT t.id, 'tache' AS source FROM hr.journey_tasks t
+WHERE t.done_by_user_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM iam.users u WHERE u.id = t.done_by_user_id);
+
+-- @check presences_declarant_inconnu : une présence déclarée par un compte qui n'existe pas
+SELECT p.id, p.declared_by_user_id FROM hr.presence_declarations p
+WHERE NOT EXISTS (SELECT 1 FROM iam.users u WHERE u.id = p.declared_by_user_id);
+
+-- @check documents_auteurs_inconnus : un document créé ou supprimé, ou une version déposée, par un compte qui n'existe pas
+SELECT d.id, 'document' AS source FROM docs.documents d
+WHERE NOT EXISTS (SELECT 1 FROM iam.users u WHERE u.id = d.created_by)
+   OR (d.deleted_by IS NOT NULL AND NOT EXISTS (SELECT 1 FROM iam.users u WHERE u.id = d.deleted_by))
+UNION ALL
+SELECT v.id, 'version' AS source FROM docs.document_versions v
+WHERE NOT EXISTS (SELECT 1 FROM iam.users u WHERE u.id = v.uploaded_by);
+
+-- @check audit_auteur_inconnu : une trace d'audit dont l'auteur n'est pas un compte
+SELECT a.id, a.user_id FROM audit.audit_logs a
+WHERE a.user_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM iam.users u WHERE u.id = a.user_id);
+
+-- @check tentatives_connexion_compte_inconnu : une tentative de connexion rattachée à un compte qui n'existe pas
+SELECT l.id, l.user_id FROM iam.login_attempts l
+WHERE l.user_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM iam.users u WHERE u.id = l.user_id);

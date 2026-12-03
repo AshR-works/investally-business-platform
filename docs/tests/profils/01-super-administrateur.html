@@ -1,0 +1,88 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cahier de recette — Super administrateur</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Cahier de recette — Super administrateur</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Profil</strong></td><td>Super administrateur (<code>SUPER_ADMIN</code>)</td></tr>
+<tr><td><strong>Compte de test</strong></td><td>Compte Super administrateur local (fichier <code>superadmin-account.json</code> hors dépôt)</td></tr>
+<tr><td><strong>Version</strong></td><td>1.0 — 2026-11-11</td></tr>
+<tr><td><strong>Testeur</strong></td><td></td></tr>
+<tr><td><strong>Date d’exécution</strong></td><td></td></tr>
+<tr><td><strong>Résultat global</strong></td><td>☐ Conforme ☐ Conforme avec réserves ☐ Non conforme</td></tr>
+<tr><td><strong>Sources</strong></td><td><a href="../../RBAC.html">RBAC</a> § 3 et 4, <code>apps/crm-web/lib/modules.ts</code>, fiches d’interface (colonne « Fiche »), <a href="00-socle-commun.html">socle commun</a></td></tr>
+</tbody></table></div>
+<p><em>Application de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. Les cas décrivent ce que le profil <strong>doit pouvoir faire</strong> et ce qui doit lui être <strong>refusé</strong>. Pour le détail pas à pas d’un écran, rejouer la fiche d’interface indiquée. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>1. Rôle</h2>
+<p>Accès complet au CRM : administration, métier, audit et tableaux de bord. Compte à très haut risque : seul profil qui gère les comptes et les rôles ; toutes ses actions sont auditées.</p>
+<h2>2. Préconditions</h2>
+<ul><li>Au moins <strong>deux</strong> comptes Super administrateur existent (règle de continuité).</li><li>Jeu de démonstration chargé : entreprises, offres, agréments, commissions, sessions, personnel.</li><li>Pile locale lancée (<code>node scripts/local-stack.mjs --demo</code>) ; base jetable ; aucune donnée réelle ; mot de passe lu dans le fichier local des comptes de démonstration (jamais dans ce document).</li><li>Le <a href="00-socle-commun.html">socle commun</a> est exécuté avec ce compte (cases SOC-01 à SOC-16) : le résultat est reporté en section 7.</li></ul>
+<h2>3. Modules attendus sur le hub</h2>
+<p><strong>Modules proposés (23)</strong> — la portée du droit principal est entre parenthèses (O = propres, E = équipe, T = tous) :</p>
+<ul><li>Entreprises (T)</li><li>Contacts (T)</li><li>Opportunités (T)</li><li>Offres (T)</li><li>Agréments (T)</li><li>Relances (T)</li><li>Agenda (T)</li><li>Ambassadeurs (T)</li><li>Catalogue (T)</li><li>Sessions de formation (T)</li><li>Inscriptions (T)</li><li>Apprenants (T)</li><li>Commissions (T)</li><li>Annuaire (T)</li><li>Organigramme (T)</li><li>Personnel (T)</li><li>Mes absences (T)</li><li>Absences à valider (T)</li><li>Calendrier d’équipe (T)</li><li>Soldes de congé (T)</li><li>Paramètres des congés (T)</li><li>Utilisateurs (T)</li><li>Droits (T)</li></ul>
+<p><strong>Modules absents (0)</strong> — ne doivent ni apparaître au menu ni répondre à une adresse tapée à la main :</p>
+<ul><li><em>(aucun : tous les modules livrés sont proposés)</em></li></ul>
+<p><em>Les modules non livrés (Facturation et paiements, Fiscalité, Stocks, Reporting, Sécurité) apparaissent en « À venir » pour tous.</em></p>
+<h2>4. Ce que le profil doit pouvoir faire</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Fiche</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>SA-A-01</td><td><strong>Hub complet</strong></td><td>Ouvrir la Vue d’ensemble.</td><td>Les 23 modules livrés sont proposés, <strong>y compris Utilisateurs et Droits</strong>.</td><td>09</td><td>☐</td><td></td></tr>
+<tr><td>SA-A-02</td><td><strong>Inviter un utilisateur</strong></td><td>« Utilisateurs » → créer un compte avec une adresse et un rôle.</td><td>Invitation créée (lien dans le journal local) ; l’utilisateur passe de « Invitation en attente » à « Actif » après activation.</td><td>08, 05</td><td>☐</td><td></td></tr>
+<tr><td>SA-A-03</td><td><strong>Attribuer ou retirer un rôle</strong></td><td>Choisir un utilisateur <strong>autre que soi</strong>, changer son rôle.</td><td>Second facteur <strong>récent</strong> exigé (fenêtre de confirmation) ; changement tracé (<code>ROLE_CHANGE</code>) ; l’utilisateur voit ses nouveaux modules à sa prochaine requête.</td><td>08</td><td>☐</td><td></td></tr>
+<tr><td>SA-A-04</td><td><strong>Réinitialiser le MFA / le mot de passe d’un autre</strong></td><td>Utilisateur concerné → réinitialiser le second facteur, puis le mot de passe.</td><td>Action possible, auditée ; l’utilisateur doit se reconfigurer à la connexion suivante.</td><td>08</td><td>☐</td><td></td></tr>
+<tr><td>SA-A-05</td><td><strong>Désactiver puis réactiver un compte</strong></td><td>Désactiver un compte actif ; tenter de s’y connecter ; réactiver.</td><td>Compte « Désactivé » : connexion refusée, sessions fermées ; réactivation possible.</td><td>08</td><td>☐</td><td></td></tr>
+<tr><td>SA-A-06</td><td><strong>Droits en lecture seule</strong></td><td>Ouvrir « Droits ».</td><td>Rôles regroupés par famille avec l’aperçu des droits et leur portée ; <strong>aucune modification possible</strong> à l’écran.</td><td>08 (S3.8)</td><td>☐</td><td></td></tr>
+<tr><td>SA-A-07</td><td><strong>Entreprises : cycle complet</strong></td><td>Créer, modifier, archiver une entreprise ; <strong>réattribuer</strong> son responsable ; exporter une fiche.</td><td>Toutes les actions disponibles ; la réattribution exige un second facteur récent ; l’archivage rend la fiche en lecture seule.</td><td>10, 11</td><td>☐</td><td></td></tr>
+<tr><td>SA-A-08</td><td><strong>Pipeline : gagner, perdre, forcer</strong></td><td>Faire avancer une opportunité, la clore « gagnée », en clore une autre « perdue », utiliser le forçage (override).</td><td>Les trois actions sont disponibles (la clôture « gagnée » est réservée aux Responsable commercial et Super administrateur).</td><td>16</td><td>☐</td><td></td></tr>
+<tr><td>SA-A-09</td><td><strong>Offres, décharges, relances, agenda</strong></td><td>Créer et retirer une offre, joindre une décharge, créer et terminer une relance, créer et annuler un rendez-vous et une visite.</td><td>Toutes les actions disponibles sur <strong>toutes</strong> les entreprises.</td><td>13, 14, 15</td><td>☐</td><td></td></tr>
+<tr><td>SA-A-10</td><td><strong>Agréments et commissions</strong></td><td>Créer un agrément, l’annuler, le « constater » ; gérer, débloquer et payer une commission.</td><td>Toutes les actions disponibles (le déblocage et le constat sont aussi ouverts à la Finance).</td><td>11, 18</td><td>☐</td><td></td></tr>
+<tr><td>SA-A-11</td><td><strong>Ambassadeurs et facilitateurs</strong></td><td>Créer et modifier un ambassadeur ; créer un facilitateur.</td><td>Disponible sur tous les enregistrements.</td><td>17</td><td>☐</td><td></td></tr>
+<tr><td>SA-A-12</td><td><strong>Investudy : catalogue et sessions</strong></td><td>Créer, modifier, archiver un programme ; planifier, ouvrir, reporter, annuler, clôturer une session.</td><td>Toutes les actions disponibles.</td><td>19, 20, 23</td><td>☐</td><td></td></tr>
+<tr><td>SA-A-13</td><td><strong>Investudy : apprenants et inscriptions</strong></td><td>Créer et supprimer (logiquement) un apprenant ; inscrire, confirmer, annuler, replacer.</td><td>Toutes les actions disponibles ; règles métier respectées (agrément, plafond, session complète).</td><td>21, 22</td><td>☐</td><td></td></tr>
+<tr><td>SA-A-14</td><td><strong>Documents d’une fiche</strong></td><td>Sur une fiche d’entreprise : joindre un document, en déposer une nouvelle version, le télécharger, le supprimer.</td><td>Disponible sur toutes les fiches ; versions conservées.</td><td>11</td><td>☐</td><td></td></tr>
+<tr><td>SA-A-15</td><td><strong>Ressources humaines : gestion</strong></td><td>Créer, modifier, archiver une fiche du personnel ; ouvrir « Soldes de congé » et « Paramètres des congés ».</td><td>Tout est disponible ; chaque changement de paramètre est audité.</td><td>26, 27, 31, 32</td><td>☐</td><td></td></tr>
+<tr><td>SA-A-16</td><td><strong>Journal d’audit : intangible</strong></td><td>Chercher dans l’interface une action de modification ou de suppression du journal.</td><td>Aucune n’existe (module « Sécurité » en « À venir ») ; le journal n’est ni modifiable ni supprimable, même par le Super administrateur.</td><td>RBAC § 5</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>5. Ce qui doit être refusé</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Fiche</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>SA-R-01</td><td><strong>Modifier son propre rôle</strong></td><td>Sur sa propre ligne dans « Utilisateurs », tenter de changer ses rôles.</td><td>Refusé avec un message ; aucun changement.</td><td>08</td><td>☐</td><td></td></tr>
+<tr><td>SA-R-02</td><td><strong>Changement de rôle sans second facteur récent</strong></td><td>Laisser expirer la vérification récente puis changer un rôle.</td><td>Le second facteur est redemandé ; sans lui, rien ne change.</td><td>08</td><td>☐</td><td></td></tr>
+<tr><td>SA-R-03</td><td><strong>Action sensible tracée</strong></td><td>Après les cas ci-dessus, consulter la trace d’audit (requête de contrôle <code>docs/base-de-donnees/verifications.sql</code>).</td><td>Les changements de rôle, réinitialisations et désactivations apparaissent avec acteur, cible, ancienne et nouvelle valeur.</td><td></td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>6. Portée des données</h2>
+<p>Portée <strong>Tous</strong> sur l’ensemble des modules. Un objet hors de la portée répond comme un objet <strong>inexistant</strong> (« introuvable »), jamais « interdit » (contrat anti-IDOR).</p>
+<h2>7. Reprise du socle commun</h2>
+<div class="table-wrap"><table><thead><tr><th>Bloc</th><th>Cas</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>Accès et compte</td><td>SOC-01 à SOC-06</td><td>☐</td><td></td></tr>
+<tr><td>Navigation</td><td>SOC-07 à SOC-10</td><td>☐</td><td></td></tr>
+<tr><td>Ressources humaines de base</td><td>SOC-11 à SOC-14</td><td>☐</td><td></td></tr>
+<tr><td>Accessibilité</td><td>SOC-15</td><td>☐</td><td></td></tr>
+<tr><td>Version publiée (V1)</td><td>SOC-16</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>8. Écarts constatés</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Cas</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div>
+<h2>9. Signatures</h2>
+<div class="table-wrap"><table><thead><tr><th>Rôle</th><th>Nom</th><th>Date</th><th>Signature</th></tr></thead><tbody>
+<tr><td>Testeur</td><td></td><td></td><td></td></tr>
+<tr><td>Direction produit</td><td></td><td></td><td></td></tr>
+</tbody></table></div></main></body></html>
