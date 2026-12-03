@@ -5,8 +5,11 @@ FROM node:22-alpine AS build
 WORKDIR /repo
 RUN corepack enable
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
+# Paquet partagé des plateformes (packages/ui, source TypeScript compilée par l'application) : dépendance d'espace de travail de l'interface.
 COPY apps/web/package.json apps/web/
+COPY packages/ui/package.json packages/ui/
 RUN pnpm install --frozen-lockfile --filter @investally/crm-web...
+COPY packages/ui packages/ui
 COPY apps/web apps/web
 ARG CRM_API_URL=http://api:3001
 ENV CRM_API_URL=$CRM_API_URL NEXT_OUTPUT=standalone NEXT_TELEMETRY_DISABLED=1
