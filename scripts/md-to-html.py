@@ -163,6 +163,7 @@ def main():
         (os.path.join(docs_root, 'api'), root_nav('../'), None), (os.path.join(docs_root, 'base-de-donnees'), root_nav('../'), None),
         (os.path.join(docs_root, 'tests'), root_nav('../'), None), (os.path.join(docs_root, 'tests', 'interfaces'), root_nav('../../'), None),
         (os.path.join(docs_root, 'tests', 'sessions'), root_nav('../../'), None),
+        (os.path.join(docs_root, 'tests', 'profils'), root_nav('../../'), None),
     ):
         for name in sorted(n for n in os.listdir(folder) if n.endswith('.md') and (only is None or n in only)):
             if wanted and os.path.abspath(os.path.join(folder, name)) not in wanted:

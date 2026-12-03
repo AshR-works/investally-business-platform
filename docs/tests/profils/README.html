@@ -1,0 +1,72 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cahiers de recette par profil</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Cahiers de recette par profil</h1>
+<p><em>Dix profils ont accès à l’application ; chacun a son cahier de recette. Ils complètent les <a href="../README.html">fiches d’interface et de session</a> (qui décrivent un <strong>écran</strong> ou un <strong>lot</strong>) en répondant à la question : « <strong>ce profil peut-il faire exactement ce qu’il doit faire, et rien d’autre ?</strong> »</em></p>
+<h2>Comment s’en servir</h2>
+<ol><li>Lancer la pile locale avec le jeu de démonstration (<code>node scripts/local-stack.mjs --demo</code>).</li><li>Pour chaque profil : se connecter avec son compte de test, jouer le <a href="00-socle-commun.html">socle commun</a>, puis le cahier du profil (sections 4 à 6).</li><li>Cocher, dater, signer ; un écart devient un défaut (charte de tests, § 10).</li><li><strong>Rejouer</strong> les cahiers à chaque changement de droits (RBAC), de menu ou de module, et avant chaque mise en production.</li></ol>
+<h2>Cahiers</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Profil</th><th>Code</th><th>Compte de test</th><th>Modules proposés</th><th>Cas</th></tr></thead><tbody>
+<tr><td>01</td><td><a href="01-super-administrateur.html">Super administrateur</a></td><td><code>SUPER_ADMIN</code></td><td>Compte Super administrateur local</td><td>23</td><td>19</td></tr>
+<tr><td>02</td><td><a href="02-direction.html">Direction</a></td><td><code>DIRECTION</code></td><td><code>direction@demo.investally.test</code></td><td>19</td><td>13</td></tr>
+<tr><td>03</td><td><a href="03-responsable-commercial.html">Responsable commercial</a></td><td><code>HEAD_OF_SALES</code></td><td><code>commercial@demo.investally.test</code></td><td>18</td><td>16</td></tr>
+<tr><td>04</td><td><a href="04-charge-de-compte.html">Chargé de compte</a></td><td><code>ACCOUNT_MANAGER</code></td><td><code>compte1@demo.investally.test</code></td><td>18</td><td>19</td></tr>
+<tr><td>05</td><td><a href="05-responsable-investudy.html">Responsable Investudy (formation)</a></td><td><code>TRAINING_MANAGER</code></td><td><code>investudy@demo.investally.test</code></td><td>13</td><td>13</td></tr>
+<tr><td>06</td><td><a href="06-formateur.html">Formateur</a></td><td><code>TRAINER</code></td><td><code>formateur@demo.investally.test</code></td><td>8</td><td>10</td></tr>
+<tr><td>07</td><td><a href="07-support.html">Support</a></td><td><code>SUPPORT</code></td><td><code>support@demo.investally.test</code></td><td>10</td><td>7</td></tr>
+<tr><td>08</td><td><a href="08-finance.html">Finance</a></td><td><code>FINANCE</code></td><td><code>finance@demo.investally.test</code></td><td>10</td><td>9</td></tr>
+<tr><td>09</td><td><a href="09-ressources-humaines.html">Ressources humaines</a></td><td><code>HR</code></td><td><code>rh@demo.investally.test</code></td><td>8</td><td>12</td></tr>
+<tr><td>10</td><td><a href="10-fiscalite.html">Fiscalité</a></td><td><code>TAX</code></td><td><code>fiscalite@demo.investally.test</code></td><td>5</td><td>6</td></tr>
+<tr><td>00</td><td><a href="00-socle-commun.html">Socle commun</a></td><td>tous</td><td>—</td><td>—</td><td>16</td></tr>
+</tbody></table></div>
+<p><strong>Total : 140 cas</strong> (hors rejeu du socle par profil).</p>
+<h2>Qui voit quoi (synthèse)</h2>
+<p>Légende : <strong>T</strong> tous · <strong>E</strong> équipe · <strong>O</strong> propres · <strong>—</strong> absent. Détail et source : <a href="../../RBAC.html">RBAC</a> § 3.</p>
+<div class="table-wrap"><table><thead><tr><th>Module</th><th>SA</th><th>DIR</th><th>HOS</th><th>AM</th><th>TM</th><th>TRN</th><th>SUP</th><th>FIN</th><th>HR</th><th>TAX</th></tr></thead><tbody>
+<tr><td>Entreprises</td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td>—</td><td>T</td><td>T</td><td>—</td><td>—</td></tr>
+<tr><td>Contacts</td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td>—</td><td>T</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Opportunités</td><td>T</td><td>T</td><td>T</td><td>O</td><td>T</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Offres</td><td>T</td><td>T</td><td>E</td><td>O</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Agréments</td><td>T</td><td>T</td><td>E</td><td>O</td><td>—</td><td>—</td><td>—</td><td>T</td><td>—</td><td>—</td></tr>
+<tr><td>Relances</td><td>T</td><td>T</td><td>E</td><td>O</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Agenda</td><td>T</td><td>T</td><td>E</td><td>O</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Ambassadeurs</td><td>T</td><td>T</td><td>T</td><td>O</td><td>T</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Catalogue</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Sessions de formation</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>O</td><td>T</td><td>T</td><td>—</td><td>—</td></tr>
+<tr><td>Inscriptions</td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td>—</td><td>T</td><td>T</td><td>—</td><td>—</td></tr>
+<tr><td>Apprenants</td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td>O</td><td>T</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Commissions</td><td>T</td><td>T</td><td>E</td><td>O</td><td>—</td><td>—</td><td>—</td><td>T</td><td>—</td><td>—</td></tr>
+<tr><td>Annuaire</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+<tr><td>Organigramme</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+<tr><td>Personnel</td><td>T</td><td>T</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T</td><td>—</td></tr>
+<tr><td>Mes absences</td><td>T</td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td></tr>
+<tr><td>Absences à valider</td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td></tr>
+<tr><td>Calendrier d’équipe</td><td>T</td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td></tr>
+<tr><td>Soldes de congé</td><td>T</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T</td><td>—</td></tr>
+<tr><td>Paramètres des congés</td><td>T</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T</td><td>—</td></tr>
+<tr><td>Utilisateurs</td><td>T</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Droits</td><td>T</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<p><em>Cette table est dérivée du code (<code>modules.ts</code>) et de la matrice RBAC ; en cas de doute, RBAC fait foi.</em></p>
+<h2>Points à noter</h2>
+<ul><li><strong>Écrans non livrés</strong> : présences, évaluations et certifications (S5.3), Finance, Fiscalité, Stocks, Reporting, Sécurité : les droits existent dans la matrice mais aucun écran ne les porte ; les cas correspondants sont marqués « à rejouer à la livraison ».</li><li><strong>Version publiée (V1)</strong> : en production le serveur ne publie que <code>iam,hr</code> ; le cas SOC-16 de chaque profil le vérifie.</li><li><strong>Droits de la Finance</strong> : encore « à valider » (RBAC § 6) ; son cahier suivra la décision.</li><li><strong>Profils inexistants</strong> : l’apprenant, l’ambassadeur et le facilitateur sont des <strong>données</strong> du CRM, pas des utilisateurs ; ils n’ont pas d’accès à l’application et donc pas de cahier.</li><li><strong>Limites</strong> : ces cahiers sont des plans de recette <strong>manuelle</strong> ; ils n’ont pas été exécutés. Ils ne remplacent ni les tests d’intégration par rôle (<code>apps/crm-api/test</code>) ni l’audit d’accessibilité.</li></ul></main></body></html>

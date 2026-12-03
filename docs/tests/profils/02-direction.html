@@ -1,0 +1,82 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cahier de recette — Direction</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Cahier de recette — Direction</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Profil</strong></td><td>Direction (<code>DIRECTION</code>)</td></tr>
+<tr><td><strong>Compte de test</strong></td><td><code>direction@demo.investally.test</code></td></tr>
+<tr><td><strong>Version</strong></td><td>1.0 — 2026-11-11</td></tr>
+<tr><td><strong>Testeur</strong></td><td></td></tr>
+<tr><td><strong>Date d’exécution</strong></td><td></td></tr>
+<tr><td><strong>Résultat global</strong></td><td>☐ Conforme ☐ Conforme avec réserves ☐ Non conforme</td></tr>
+<tr><td><strong>Sources</strong></td><td><a href="../../RBAC.html">RBAC</a> § 3 et 4, <code>apps/crm-web/lib/modules.ts</code>, fiches d’interface (colonne « Fiche »), <a href="00-socle-commun.html">socle commun</a></td></tr>
+</tbody></table></div>
+<p><em>Application de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. Les cas décrivent ce que le profil <strong>doit pouvoir faire</strong> et ce qui doit lui être <strong>refusé</strong>. Pour le détail pas à pas d’un écran, rejouer la fiche d’interface indiquée. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>1. Rôle</h2>
+<p>Supervision en <strong>lecture</strong> de tout le CRM (consulter, télécharger, exporter). Ne crée ni ne modifie rien dans le métier.</p>
+<h2>2. Préconditions</h2>
+<ul><li>Jeu de démonstration chargé.</li><li>Le compte est lié à une fiche employé (pour tester « Mes absences »).</li><li>Pile locale lancée (<code>node scripts/local-stack.mjs --demo</code>) ; base jetable ; aucune donnée réelle ; mot de passe lu dans le fichier local des comptes de démonstration (jamais dans ce document).</li><li>Le <a href="00-socle-commun.html">socle commun</a> est exécuté avec ce compte (cases SOC-01 à SOC-16) : le résultat est reporté en section 7.</li></ul>
+<h2>3. Modules attendus sur le hub</h2>
+<p><strong>Modules proposés (19)</strong> — la portée du droit principal est entre parenthèses (O = propres, E = équipe, T = tous) :</p>
+<ul><li>Entreprises (T)</li><li>Contacts (T)</li><li>Opportunités (T)</li><li>Offres (T)</li><li>Agréments (T)</li><li>Relances (T)</li><li>Agenda (T)</li><li>Ambassadeurs (T)</li><li>Catalogue (T)</li><li>Sessions de formation (T)</li><li>Inscriptions (T)</li><li>Apprenants (T)</li><li>Commissions (T)</li><li>Annuaire (T)</li><li>Organigramme (T)</li><li>Personnel (T)</li><li>Mes absences (T)</li><li>Absences à valider (O)</li><li>Calendrier d’équipe (T)</li></ul>
+<p><strong>Modules absents (4)</strong> — ne doivent ni apparaître au menu ni répondre à une adresse tapée à la main :</p>
+<ul><li>Soldes de congé</li><li>Paramètres des congés</li><li>Utilisateurs</li><li>Droits</li></ul>
+<p><em>Les modules non livrés (Facturation et paiements, Fiscalité, Stocks, Reporting, Sécurité) apparaissent en « À venir » pour tous.</em></p>
+<h2>4. Ce que le profil doit pouvoir faire</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Fiche</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>DIR-A-01</td><td><strong>Hub de la Direction</strong></td><td>Ouvrir la Vue d’ensemble.</td><td>Modules du CRM, d’Investudy, Commissions et Ressources humaines proposés ; <strong>ni Utilisateurs, ni Droits</strong>.</td><td>09</td><td>☐</td><td></td></tr>
+<tr><td>DIR-A-02</td><td><strong>Entreprises : tout voir</strong></td><td>Ouvrir « Entreprises » puis une fiche.</td><td>Toutes les entreprises, tous les responsables ; fiche 360° complète (contacts, offres, relances, agréments, documents).</td><td>10, 11</td><td>☐</td><td></td></tr>
+<tr><td>DIR-A-03</td><td><strong>Exporter</strong></td><td>Exporter le tableau des entreprises et une fiche ; exporter les opportunités.</td><td>Exports disponibles (la Direction fait partie des rares profils autorisés à exporter).</td><td>10, 11, 16</td><td>☐</td><td></td></tr>
+<tr><td>DIR-A-04</td><td><strong>Pipeline en lecture</strong></td><td>Ouvrir « Opportunités », puis le détail d’une opportunité.</td><td>Toutes les opportunités visibles, <strong>sans</strong> bouton avancer, clore ou forcer.</td><td>16</td><td>☐</td><td></td></tr>
+<tr><td>DIR-A-05</td><td><strong>Offres, relances, agenda, agréments, ambassadeurs, commissions</strong></td><td>Parcourir chaque module.</td><td>Tout est lisible ; aucune action de création, modification, annulation ou paiement n’est proposée.</td><td>13 à 15, 17, 18</td><td>☐</td><td></td></tr>
+<tr><td>DIR-A-06</td><td><strong>Investudy en lecture</strong></td><td>Ouvrir Catalogue, Sessions, Inscriptions, Apprenants, fiche d’une session.</td><td>Tout est lisible ; aucun bouton de création, d’inscription, de confirmation ou d’annulation.</td><td>19 à 23</td><td>☐</td><td></td></tr>
+<tr><td>DIR-A-07</td><td><strong>Documents : lire et télécharger</strong></td><td>Sur une fiche, ouvrir et télécharger un document.</td><td>Possible ; ni dépôt, ni nouvelle version, ni suppression.</td><td>11</td><td>☐</td><td></td></tr>
+<tr><td>DIR-A-08</td><td><strong>Personnel en lecture</strong></td><td>Ouvrir « Personnel » et une fiche d’employé.</td><td>Toutes les fiches lisibles ; pas de bouton créer, modifier, archiver.</td><td>26, 27</td><td>☐</td><td></td></tr>
+<tr><td>DIR-A-09</td><td><strong>Absences : voir toutes les demandes</strong></td><td>Ouvrir « Absences à valider » et « Calendrier d’équipe ».</td><td>La Direction <strong>voit toutes les demandes</strong> ; elle ne valide que celles de ses collaborateurs directs.</td><td>29, 30</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>5. Ce qui doit être refusé</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Fiche</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>DIR-R-01</td><td><strong>Créer une entreprise</strong></td><td>Chercher le bouton « Nouvelle entreprise » ; appeler directement l’écran de création si possible.</td><td>Aucun bouton ; toute tentative directe est refusée (403).</td><td>10</td><td>☐</td><td></td></tr>
+<tr><td>DIR-R-02</td><td><strong>Modifier ou archiver une entreprise</strong></td><td>Ouvrir une fiche.</td><td>Aucune action de modification, d’archivage ou de réattribution.</td><td>11</td><td>☐</td><td></td></tr>
+<tr><td>DIR-R-03</td><td><strong>Paramétrer les congés / soldes</strong></td><td>Chercher « Soldes de congé » et « Paramètres des congés ».</td><td>Modules absents du menu ; adresse tapée à la main : accès refusé.</td><td>31, 32</td><td>☐</td><td></td></tr>
+<tr><td>DIR-R-04</td><td><strong>Administration</strong></td><td>Chercher « Utilisateurs » et « Droits ».</td><td>Absents ; accès direct refusé.</td><td>08</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>6. Portée des données</h2>
+<p>Portée <strong>Tous en lecture</strong> ; portée Propre pour les congés demandés et validés. Un objet hors de la portée répond comme un objet <strong>inexistant</strong> (« introuvable »), jamais « interdit » (contrat anti-IDOR).</p>
+<h2>7. Reprise du socle commun</h2>
+<div class="table-wrap"><table><thead><tr><th>Bloc</th><th>Cas</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>Accès et compte</td><td>SOC-01 à SOC-06</td><td>☐</td><td></td></tr>
+<tr><td>Navigation</td><td>SOC-07 à SOC-10</td><td>☐</td><td></td></tr>
+<tr><td>Ressources humaines de base</td><td>SOC-11 à SOC-14</td><td>☐</td><td></td></tr>
+<tr><td>Accessibilité</td><td>SOC-15</td><td>☐</td><td></td></tr>
+<tr><td>Version publiée (V1)</td><td>SOC-16</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>8. Écarts constatés</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Cas</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div>
+<h2>9. Signatures</h2>
+<div class="table-wrap"><table><thead><tr><th>Rôle</th><th>Nom</th><th>Date</th><th>Signature</th></tr></thead><tbody>
+<tr><td>Testeur</td><td></td><td></td><td></td></tr>
+<tr><td>Direction produit</td><td></td><td></td><td></td></tr>
+</tbody></table></div></main></body></html>
