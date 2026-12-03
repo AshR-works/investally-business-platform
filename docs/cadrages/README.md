@@ -33,6 +33,8 @@ Chaque cadrage dit **ce que la session fait et ne fait pas**, **l'état de dépa
 | — | **Analyse** des dépendances du module RH avant la séparation | [ANALYSE-DEPENDANCES-RH.md](ANALYSE-DEPENDANCES-RH.md) | Manière de ne pas reprendre à décider (2026-11-27) |
 | — | **Cadrage** préproduction : identité commune et plateforme RH | [CADRAGE-PREPROD-IDENTITE-ET-RH.md](CADRAGE-PREPROD-IDENTITE-ET-RH.md) | CAD-PP-1 à 5 (**à trancher**, 2026-12-03) |
 | — | **Observations de recette** : téléphones, fenêtres qui débordent, cohérence visuelle, jeu de données de démonstration | [OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md](OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md) | Analyse et plan (2026-11-03) ; tâches T1 à T4, points Q1 à Q9 à confirmer |
+| — | **Arbitrage** jet de l'application RH à présenter aux Ressources humaines (application séparée ou statu quo en mode V1) | [ARBITRAGE-JET-RH.md](ARBITRAGE-JET-RH.md) | **Décidé : A et D** (2026-12-03) |
+| — | **Présentation** du jet RH aux Ressources humaines : lancement, comptes fictifs, déroulé, questions | [JET-RH-PRESENTATION.md](JET-RH-PRESENTATION.md) | Fiche de questions à remplir avec la RH (2026-12-03) |
 | — | **Arbitrage** productions des analystes (Streamlit) : lien avec la plateforme | [ARBITRAGE-PRODUCTIONS-ANALYSTES.md](ARBITRAGE-PRODUCTIONS-ANALYSTES.md) | ARB-ANA-1 à 5 (**à trancher**, 2026-11-25) |
 | — | **Arbitrage** badge de traçage des entrées et sorties des locaux | [ARBITRAGE-BADGE-ACCES-LOCAUX.md](ARBITRAGE-BADGE-ACCES-LOCAUX.md) | BAD-1 décidé (option B, D45) ; BAD-2 à BAD-7 : valeurs par défaut à confirmer (2026-11-05) |
 

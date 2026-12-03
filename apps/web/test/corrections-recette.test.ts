@@ -2,9 +2,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { columnLayout, SELECTION_REM, tableWidthRem, WEIGHT_UNIT_REM } from '../lib/table-layout';
+import { readSource } from './support/source';
 
 const root = join(__dirname, '..');
-const read = (path: string) => readFileSync(join(root, path), 'utf8');
+const read = (path: string) => readSource(join(root, path));
 const css = read('app/globals.css');
 const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`), css.indexOf('}', css.indexOf(`${selector} {`)) + 1);
 

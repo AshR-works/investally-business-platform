@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { availableModules } from '../lib/modules';
 import type { Profile } from '../lib/types';
+import { readSource } from './support/source';
 
 const now = new Date('2026-11-12T10:00:00Z');
 const serverAccepts = (build: () => unknown) => {
@@ -191,7 +192,7 @@ describe('catalogue : affichage et droits', () => {
 
 describe('tableaux : confinement sur téléphone', () => {
   it('le cadre défilant du tableau est le repère de position des textes réservés aux lecteurs d’écran (sinon la page entière s’élargit)', () => {
-    const source = readFileSync(join(__dirname, '..', 'components', 'data', 'data-table.tsx'), 'utf8');
+    const source = readSource(join(__dirname, '..', 'components', 'data', 'data-table.tsx'));
     expect(source).toContain('className="relative overflow-x-auto"');
   });
 });

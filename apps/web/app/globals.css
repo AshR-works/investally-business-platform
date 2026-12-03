@@ -3,8 +3,11 @@
 @layer theme, base, legacy, components, utilities;
 
 @import 'tailwindcss';
-@import './tokens.css';
-@import './theme.css';
+/* Jetons, thème et polices : communs à toutes les plateformes, dans le paquet partagé. */
+@import '@investally/ui/styles/tokens.css';
+@import '@investally/ui/styles/theme.css';
+/* Le paquet partagé est hors de l'application (lien dans node_modules, ignoré par la détection automatique) : ses classes doivent être générées. */
+@source '../../../packages/ui';
 
 /*
  * Styles des écrans existants (connexion, MFA, invitation, mot de passe, Entreprises, Utilisateurs, Mon compte).

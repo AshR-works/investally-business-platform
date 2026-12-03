@@ -95,7 +95,7 @@ Le script (`scripts/local-stack.mjs`, **testé le 2026-10-22 sur ports et dossie
 
 **Vérification** : `http://127.0.0.1:3000/login` s'affiche → connexion avec l'e-mail `admin@investally.test` → scan du QR → fiche entreprises remplie → `http://127.0.0.1:3001/api/docs` (Swagger). Commandes utiles : `--dev` (rechargement à chaud), `--rebuild`, `reset` (efface tout après confirmation). Les liens d'invitation sont dans `..\investally-local\logs\api.log`.
 
-Qualité sans Claude Code : `pnpm ci` (types, architecture, tests) puis `node apps/api/scripts/test-db.mjs` (intégration, base jetable).
+Qualité sans Claude Code : `pnpm run ci` (types, architecture, tests) puis `node apps/api/scripts/test-db.mjs` (intégration, base jetable).
 
 **Test réalisé** (base, ports et dossier jetables, Node 26.7) : premier démarrage complet (6 migrations, 95 permissions, 10 rôles, administrateur, 40 entreprises) ; redémarrage : données conservées, aucun second administrateur, démonstration idempotente (0 ajout) ; interface 200, proxy `/api` 401 attendu, connexion par mot de passe réussie à travers le proxy. **Non testé** : l'enrôlement MFA dans le navigateur (à faire par vous), Node 22, `--dev`. Deux défauts corrigés pendant le test : interface compilée pour un autre port d'API (recompilation automatique), `next build` refusait `NODE_ENV=development`.
 

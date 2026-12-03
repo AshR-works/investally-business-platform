@@ -4,9 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { isDomainOpen, toggleDomain, type OpenDomain } from '../lib/nav-state';
 import { kindOf, MIN_REM } from '../lib/table-layout';
 import { isOutside } from '../lib/use-dismiss';
+import { readSource } from './support/source';
 
 const root = join(__dirname, '..');
-const read = (path: string) => readFileSync(join(root, path), 'utf8');
+const read = (path: string) => readSource(join(root, path));
 
 /** Lot A (2026-11-10) : observations du test manuel de la V1 sur l'agencement, les menus et la navigation. */
 

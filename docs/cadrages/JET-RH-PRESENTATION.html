@@ -1,0 +1,74 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jet RH : présentation aux Ressources humaines</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="README.html">Index des cadrages</a> · <a href="../INDEX.html">Documentation</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Jet RH : présentation aux Ressources humaines</h1>
+<p><strong>Date</strong> : 2026-12-03 · <strong>Décision de référence</strong> : <a href="ARBITRAGE-JET-RH.html">ARBITRAGE-JET-RH.md</a> (« A et D », Direction produit, 2026-12-03) · <strong>Public</strong> : la Direction produit, qui présente ; les Ressources humaines, qui jugent.</p>
+<blockquote><p><strong>Ceci est un jet, pas la version finale.</strong> Toutes les personnes, adresses et absences affichées sont <strong>fictives</strong> (jeu de démonstration). L'écran, le menu et les parcours sont là pour recueillir l'avis de la RH ; les finitions, les données réelles, la mise en ligne et plusieurs fonctions viendront après sa validation. Rien de ce qui est montré n'est figé.</p></blockquote>
+<h2>Ce que la RH va voir</h2>
+<div class="table-wrap"><table><thead><tr><th>Moment</th><th>Ce qui est montré</th><th>Option de l'arbitrage</th></tr></thead><tbody>
+<tr><td>1. Première rencontre</td><td>L'application actuelle limitée à la connexion et à la RH (mode V1) : les écrans RH tels qu'ils existent aujourd'hui</td><td>D</td></tr>
+<tr><td>2. Forme cible</td><td>Une <strong>application RH à part</strong> (son adresse, son menu, ses écrans), avec <strong>le même compte et le même écran de connexion</strong> que les autres plateformes</td><td>A</td></tr>
+</tbody></table></div>
+<p>Les deux applications utilisent la même API et la même base : ce qui est saisi dans l'une se voit dans l'autre.</p>
+<h2>Préparer la démonstration (poste du présentateur)</h2>
+<p>Prérequis : dépôt à jour, <code>pnpm install --frozen-lockfile</code>, Node 22 (voir <a href="../GUIDE-EXECUTION-LOCALE.html">GUIDE-EXECUTION-LOCALE.md</a>).</p>
+<p><strong>Pour lancer et vérifier soi-même chaque version du jet</strong> (CRM seul, D, A, les deux ensemble, mode développement, compilation seule, qualité) avec les commandes exactes, les adresses et les résultats attendus : fiche de test <a href="../tests/sessions/jet-rh.html">jet-rh</a>.</p>
+<p><strong>Toujours le seed <code>demo</code></strong> : les seeds <code>organisation</code> contiennent les vraies fiches du personnel et ne doivent pas être montrés.</p>
+<ol><li>Partir d'un environnement local propre, chargé avec le jeu fictif (si un autre seed a déjà été chargé : <code>node scripts/local-stack.mjs reset</code>, taper OUI) :</li></ol>
+<p>   ``<code>bash    node scripts/local-stack.mjs --seed=demo --version-rh --rebuild    </code>`<code>    C'est le <strong>moment 1 (D)</strong> : </code>http://127.0.0.1:3000<code>. Les mots de passe des comptes fictifs sont affichés au premier chargement et conservés dans </code>..\investally-local\demo-accounts.json`.</p>
+<ol><li>Arrêter (<code>Ctrl+C</code>), puis relancer avec l'application RH pour le <strong>moment 2 (A)</strong> :</li></ol>
+<p>   ``<code>bash    node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh    </code>`<code>    Application RH : </code>http://127.0.0.1:3002<code> · application actuelle : </code>http://127.0.0.1:3000`.</p>
+<ol><li><strong>Avant la réunion</strong>, se connecter une fois avec chaque compte utilisé ci-dessous pour enrôler le second facteur (QR code dans une application d'authentification) : l'enrôlement en direct prend du temps et n'est pas l'objet de la rencontre.</li><li>En local, les deux applications partagent l'hôte <code>127.0.0.1</code> : <strong>se connecter sur l'une remplace la session de l'autre</strong>. Pour passer d'un compte à l'autre sans attendre, ouvrir un second navigateur (ou une fenêtre privée) par compte.</li></ol>
+<h2>Comptes fictifs à utiliser (domaine <code>demo.investally.test</code>)</h2>
+<div class="table-wrap"><table><thead><tr><th>Compte</th><th>Rôle</th><th>Fiche du personnel fictive</th><th>Sert à montrer</th></tr></thead><tbody>
+<tr><td><code>rh@</code></td><td>RH</td><td>Directrice générale adjointe (finances et RH)</td><td>Annuaire, personnel, organigramme, soldes, paramètres des congés, calendrier de toute l'équipe</td></tr>
+<tr><td><code>commercial@</code></td><td>Responsable commercial</td><td>Responsable du service Commercial</td><td><strong>Approbation</strong> des demandes de ses collaborateurs directs (deux demandes attendent)</td></tr>
+<tr><td><code>compte1@</code></td><td>Chargée de compte</td><td>Chargée de compte (responsable : <code>commercial@</code>)</td><td><strong>Demande de congé</strong> d'un employé, suivi de son solde</td></tr>
+<tr><td><code>direction@</code></td><td>Direction</td><td>—</td><td>Vue de la direction (lecture de toute l'équipe)</td></tr>
+</tbody></table></div>
+<p>Mots de passe : <code>..\investally-local\demo-accounts.json</code> (local, hors dépôt). Le jeu contient dix fiches fictives (dont une personne sortie), une hiérarchie sur trois niveaux et des absences dans tous les états : à valider, validée, refusée, demi-journée, saisie par la RH.</p>
+<h2>Déroulé proposé (45 minutes)</h2>
+<div class="table-wrap"><table><thead><tr><th>Durée</th><th>Étape</th><th>Compte</th><th>Ce qu'on regarde</th></tr></thead><tbody>
+<tr><td>5 min</td><td>Cadre</td><td>—</td><td>Lire l'avertissement en tête de cette fiche : jet, données fictives, rien de figé</td></tr>
+<tr><td>10 min</td><td><strong>D</strong> sur <code>:3000</code></td><td><code>rh@</code></td><td>Le menu ne propose que la RH ; annuaire, organigramme, absences tels qu'aujourd'hui</td></tr>
+<tr><td>5 min</td><td><strong>A</strong> : connexion sur <code>:3002</code></td><td><code>compte1@</code></td><td>Même écran de connexion, code du second facteur, arrivée dans l'application RH (menu propre à la RH, aucune autre plateforme)</td></tr>
+<tr><td>5 min</td><td>Demande de congé</td><td><code>compte1@</code></td><td>« Absences et congés » → « Demander une absence » : type, période, demi-journée, motif ; le solde se met à jour</td></tr>
+<tr><td>5 min</td><td>Approbation</td><td><code>commercial@</code></td><td>« Absences et congés » → onglet « À valider » : valider, ou refuser avec un motif (obligatoire, vu par l’employé) ; la décision se voit chez <code>compte1@</code></td></tr>
+<tr><td>5 min</td><td>Organigramme et personnel</td><td><code>rh@</code></td><td>Qui rend compte à qui ; fiche d'un employé (identité professionnelle seulement) ; calendrier de l'équipe ; soldes</td></tr>
+<tr><td>10 min</td><td>Questions</td><td>—</td><td>La fiche ci-dessous, remplie avec la RH</td></tr>
+</tbody></table></div>
+<p>Le thème sombre (bouton lune en haut à droite) peut être montré à tout moment.</p>
+<h2>Ce que le jet ne montre pas (et pourquoi)</h2>
+<ul><li><strong>Contrats, parcours d'intégration et de départ, présences</strong> : existent dans l'application actuelle mais ne sont <strong>pas</strong> repris dans la V1 (D191). La question de les garder est posée à la RH ci-dessous.</li><li><strong>Justificatifs d'absence</strong> (dépôt de fichiers) : pas encore prévus (PP-Q4).</li><li><strong>Données réelles, adresses définitives, une session distincte par plateforme</strong> : viendront avec la mise en production.</li></ul>
+<h2>Fiche de questions pour la RH</h2>
+<p>À remplir pendant la rencontre ; chaque réponse est reportée dans <code>docs/QUESTIONS-ET-DECISIONS.md</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Question</th><th>Réponse de la RH</th></tr></thead><tbody>
+<tr><td>Q1</td><td><strong>Organigramme</strong> : la présentation (qui rend compte à qui, services, postes) correspond-elle à la façon dont la RH voit l'organisation ? Que manque-t-il (intérims, postes vacants, double rattachement) ?</td><td></td></tr>
+<tr><td>Q2</td><td><strong>Circuit d'approbation des congés</strong> : le responsable direct valide, la RH voit tout et peut saisir pour un collègue. Est-ce le bon circuit ? Faut-il une seconde validation (RH, direction) au-delà d'une durée ou pour certains types ? Qui valide quand le responsable est absent ?</td><td></td></tr>
+<tr><td>Q3</td><td><strong>Justificatifs d'absence et dépôt de fichiers (PP-Q4)</strong> : quelles absences exigent une pièce (maladie, événement familial…) ? Qui la dépose, qui la voit, combien de temps la garder ? Une absence sans pièce est-elle bloquée ou seulement signalée ?</td><td></td></tr>
+<tr><td>Q4</td><td><strong>Contrats, parcours, présences (D191)</strong> : la RH a-t-elle besoin de l'un d'eux dès la première version ? Lequel en premier, et pour quel usage concret ?</td><td></td></tr>
+<tr><td>Q5</td><td><strong>Validation du jet et recette (CAD-PP-4)</strong> : qui, côté RH, valide ce jet ? Qui prononcera la recette de la version finale, et sur quels critères ?</td><td></td></tr>
+<tr><td>Q6</td><td>Remarques libres sur les écrans (libellés, ordre du menu, informations manquantes ou inutiles)</td><td></td></tr>
+</tbody></table></div>
+<h2>Après la rencontre</h2>
+<ul><li>Reporter les réponses dans <code>docs/QUESTIONS-ET-DECISIONS.md</code> et, si elles changent le périmètre, ouvrir l'arbitrage correspondant (méthode d'arbitrage).</li><li>Arrêter la pile locale (<code>Ctrl+C</code>) : rien ne doit rester lancé.</li></ul></main></body></html>

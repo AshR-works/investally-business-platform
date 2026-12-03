@@ -1,0 +1,77 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Jet RH — lancer les différentes versions (CRM, D, A, développement, compilation, qualité)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Jet RH — lancer les différentes versions (CRM, D, A, développement, compilation, qualité)</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Session</strong></td><td><code>jet-rh</code> (branche <code>sprint/pp-rh-jet</code>, PR #106)</td></tr>
+<tr><td><strong>Recette de référence</strong></td><td>Aucune recette de lot : c'est un jet à montrer à la RH. Décision : <a href="../../cadrages/ARBITRAGE-JET-RH.html">ARBITRAGE-JET-RH</a> (« A et D », 2026-12-03) ; présentation : <a href="../../cadrages/JET-RH-PRESENTATION.html">JET-RH-PRESENTATION</a></td></tr>
+<tr><td><strong>Étiquette</strong></td><td>Aucune tant que le jet n'est pas validé</td></tr>
+<tr><td><strong>Contexte</strong></td><td>D82 (connexion commune, une session par plateforme), D81 (RH V1 : organigramme et absences), D191 (contrats, parcours, présences non repris), dette D193 à D199</td></tr>
+<tr><td><strong>Écrans concernés</strong></td><td>Application CRM (<code>apps/web</code>, port 3000) ; application RH (<code>apps/hr-web</code>, port 3002) : connexion, MFA, annuaire, personnel, fiche employé, organigramme, absences</td></tr>
+</tbody></table></div>
+<p><em>Fiche de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a> pour <strong>lancer soi-même</strong> chaque version du jet. La colonne « Exécuté » dit ce qui a été réellement lancé le 2026-12-03 (sur un dossier de données jetable, seed <code>demo</code>, puis pile arrêtée) et ce qui est seulement écrit.</em></p>
+<h2>Avant de commencer</h2>
+<ul><li>Ouvrir <strong>PowerShell à la racine du dépôt</strong>, sur la branche du jet (ou sur <code>main</code> une fois la PR fusionnée).</li><li>Dépendances : <code>pnpm install --frozen-lockfile</code> (obligatoire la première fois : nouveaux <code>packages/ui</code> et <code>apps/hr-web</code>).</li><li>Node 22 recommandé (le projet le vise ; Node 26 affiche un avertissement mais fonctionne). Sans changer de version globale : préfixer les commandes <code>node</code> par <code>fnm exec --using=22</code>.</li><li><strong>Seed <code>demo</code> uniquement</strong> : il est entièrement fictif. Les seeds <code>organisation</code> contiennent les vraies fiches du personnel et ne servent pas à ce jet.</li><li><strong>Reset</strong> (<code>node scripts/local-stack.mjs reset</code>, taper OUI) : seulement si l'environnement local a déjà été chargé avec un <strong>autre seed</strong> que <code>demo</code>. Jamais nécessaire pour passer d'une version du jet à l'autre (même base, même seed).</li><li><strong>Rebuild</strong> : ajouter <code>--rebuild</code> <strong>une fois</strong>, au premier lancement après la récupération du jet. La pile ne recompile l'interface CRM d'elle-même que si l'adresse de l'API change : sans <code>--rebuild</code>, une ancienne compilation (d'avant <code>packages/ui</code>) resterait servie. L'application RH, jamais compilée, l'est automatiquement au premier <code>--avec-rh</code>.</li></ul>
+<h3>Adresses et ports</h3>
+<div class="table-wrap"><table><thead><tr><th>Service</th><th>Adresse</th><th>Variable pour changer le port</th></tr></thead><tbody>
+<tr><td>Application CRM</td><td><code>http://127.0.0.1:3000</code></td><td><code>LOCAL_WEB_PORT</code></td></tr>
+<tr><td>Application RH (<code>--avec-rh</code>)</td><td><code>http://127.0.0.1:3002</code></td><td><code>LOCAL_HR_PORT</code></td></tr>
+<tr><td>API (documentation Swagger)</td><td><code>http://127.0.0.1:3001/api/docs</code></td><td><code>LOCAL_API_PORT</code></td></tr>
+<tr><td>Base PostgreSQL locale</td><td><code>127.0.0.1:54330</code></td><td><code>LOCAL_DB_PORT</code></td></tr>
+<tr><td>Journaux</td><td><code>..\investally-local\logs\</code> (<code>api.log</code>, <code>web.log</code>, <code>hr-web.log</code>)</td><td><code>INVESTALLY_LOCAL_HOME</code></td></tr>
+</tbody></table></div>
+<h3>Comptes fictifs (domaine <code>demo.investally.test</code>)</h3>
+<div class="table-wrap"><table><thead><tr><th>Compte</th><th>Sert à</th></tr></thead><tbody>
+<tr><td><code>rh@</code></td><td>Tout le volet RH : annuaire, personnel, organigramme, soldes, paramètres des congés</td></tr>
+<tr><td><code>commercial@</code></td><td>Approuver les absences de ses collaborateurs directs (deux demandes attendent)</td></tr>
+<tr><td><code>compte1@</code></td><td>Demander un congé en tant qu'employé</td></tr>
+<tr><td><code>direction@</code></td><td>Lecture de toute l'équipe</td></tr>
+</tbody></table></div>
+<p><strong>Mots de passe : jamais dans le dépôt.</strong> Ils sont affichés au premier chargement du seed et conservés dans <code>..\investally-local\demo-accounts.json</code>. Pour les lire :</p>
+<pre><code>Get-Content ..\investally-local\demo-accounts.json | ConvertFrom-Json | Format-Table role, email, password</code></pre>
+<p>Première connexion de chaque compte : enrôler le second facteur (QR code dans une application d'authentification).</p>
+<h2>Deux pièges à connaître</h2>
+<ol><li><strong>Cookie de session partagé en local entre 3000 et 3002</strong> (D196) : les deux applications sont servies par le même hôte <code>127.0.0.1</code>, et un cookie ne distingue pas les ports. <strong>Se connecter (ou se déconnecter) sur l'une remplace la session de l'autre.</strong> Pour avoir deux comptes ouverts à la fois, utiliser deux navigateurs ou une fenêtre privée. Ce n'est pas un défaut du test : c'est la limite connue du jet, qui disparaîtra avec un nom d'hôte par plateforme.</li><li><strong><code>pnpm ci</code> n'est pas la commande qualité</strong> (D199) : avec pnpm 12, <code>pnpm ci</code> est la commande intégrée qui <strong>supprime et réinstalle tous les <code>node_modules</code></strong>. La commande qualité du dépôt est <strong><code>pnpm run ci</code></strong>.</li></ol>
+<h2>Cas à lancer</h2>
+<p>Chaque cas se termine par <strong>l'arrêt de la pile</strong> : <code>Ctrl+C</code> dans la console qui l'a lancée (les données sont conservées). Vérifier ensuite que plus rien n'écoute :</p>
+<pre><code>Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object LocalPort -in 3000,3001,3002,54330</code></pre>
+<p>(aucune ligne attendue).</p>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Cas</th><th>Commande PowerShell (racine du dépôt)</th><th>Résultat attendu</th><th>Exécuté le 2026-12-03</th><th>Résultat (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>CRM seul</strong>, comme aujourd'hui</td><td><code>node scripts/local-stack.mjs --seed=demo</code> (premier lancement après récupération du jet : ajouter <code>--rebuild</code>)</td><td>« Prêt » ; seule l'adresse <code>:3000</code> est annoncée ; tous les modules du CRM présents dans le menu ; connexion avec MFA ; le port 3002 ne répond pas</td><td>Écrit seulement (le CRM sur 3000 a été vérifié dans les cas 3 et 4 : connexion avec MFA, accueil, approbations)</td><td>☐</td><td></td></tr>
+<tr><td>2</td><td><strong>Option D</strong> : version V1 (<code>RELEASED_DOMAINS=iam,hr</code>)</td><td><code>node scripts/local-stack.mjs --seed=demo --version-rh</code></td><td>« Prêt … — version V1 (connexion et RH seulement) » ; sur <code>:3000</code>, le menu ne montre que « Ressources humaines » (contrats, parcours, présences compris : ce sont les écrans actuels) ; <code>/companies</code> affiche « Prévu pour les prochaines mises à jour » ; l'API répond 404 à <code>/api/v1/companies</code> et 401 à <code>/api/v1/hr/directory</code> sans connexion</td><td>✔ Exécuté : menu RH seul, page « prochainement », 404 et 401 constatés</td><td>☐</td><td></td></tr>
+<tr><td>3</td><td><strong>Option A</strong> : application RH séparée</td><td><code>node scripts/local-stack.mjs --seed=demo --avec-rh</code></td><td>« Prêt … — avec l'application RH » ; <code>:3002</code> titrée « Investally RH » ; menu Annuaire, Personnel (RH et Direction seulement), Organigramme, Absences et congés ; aucune autre plateforme listée ; connexion avec MFA ; organigramme de 10 personnes fictives ; « Demander une absence » enregistre la demande ; elle apparaît « En attente » chez <code>commercial@</code> (sur 3000 ou 3002) ; thèmes clair et sombre ; <code>:3000</code> fonctionne toujours</td><td>✔ Exécuté : parcours complet sur 3002 (enrôlement puis vérification MFA, organigramme, demande de congé, thèmes) et connexion sur 3000</td><td>☐</td><td></td></tr>
+<tr><td>4</td><td><strong>D et A ensemble</strong> (permis)</td><td><code>node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh</code></td><td>« Prêt … — version V1 (connexion et RH seulement) — avec l'application RH » ; <code>:3000</code> en mode V1 (cas 2) et <code>:3002</code> comme au cas 3 ; c'est la combinaison prévue pour la présentation à la RH</td><td>✔ Exécuté : 3000 et 3002 répondent, organigramme affiché sur 3002, 404 sur les entreprises et 401 sur la RH côté API</td><td>☐</td><td></td></tr>
+<tr><td>5</td><td><strong>Mode développement</strong> (rechargement à chaud)</td><td><code>node scripts/local-stack.mjs --seed=demo --dev --avec-rh</code> (ou <code>--dev</code> seul pour le CRM)</td><td>Aucune compilation de production ; premier affichage de chaque page plus lent (compilation à la volée) ; même comportement que les cas 1 et 3 ; petit badge « N » de Next.js en bas à gauche. <strong>Après l'arrêt</strong> : <code>next dev</code> modifie <code>next-env.d.ts</code> et crée un <code>AGENTS.md</code> dans chaque application, à ne pas commiter (voir ci-dessous)</td><td>✔ Exécuté avec <code>--avec-rh</code> : 3000 et 3002 répondent, page des absences chargée sur 3002 ; <code>--dev</code> seul non lancé</td><td>☐</td><td></td></tr>
+<tr><td>6</td><td><strong>Compilation seule</strong> de chaque application</td><td><code>pnpm --filter @investally/crm-web build</code> puis <code>pnpm --filter @investally/hr-web build</code></td><td>Chacune se termine par « Compiled successfully » et la liste des routes (41 pages statiques pour le CRM, 15 pour la RH), sans erreur</td><td>✔ Exécuté : les deux compilations passent</td><td>☐</td><td></td></tr>
+<tr><td>7</td><td><strong>Qualité</strong> (types, architecture, tests)</td><td><code>pnpm run ci</code></td><td>Code de sortie 0 ; « no dependency violations found » ; tests du CRM, de l'application RH et de l'API tous verts</td><td>✔ Exécuté sur la branche du jet : vert</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h3>Après le mode développement (cas 5)</h3>
+<p><code>next dev</code> réécrit <code>next-env.d.ts</code> et génère un fichier <code>AGENTS.md</code> dans <code>apps/web</code> et <code>apps/hr-web</code>. Pour revenir à un arbre propre :</p>
+<pre><code>git checkout -- apps/web/next-env.d.ts apps/hr-web/next-env.d.ts
+Remove-Item apps/web/AGENTS.md, apps/hr-web/AGENTS.md -ErrorAction SilentlyContinue</code></pre>
+<h2>Écarts constatés</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Vérification</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
+<tr><td>2026-12-03</td><td>3</td><td>Avant correctif, l'application RH se titrait « Investally CRM » et son fil d'Ariane renvoyait à « Vue d'ensemble » ; corrigé dans la PR (<code>PlatformProvider</code>)</td><td>—</td></tr>
+<tr><td>2026-12-03</td><td>3, 4</td><td>Session partagée entre 3000 et 3002 en local (piège 1)</td><td>D196</td></tr>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div></main></body></html>

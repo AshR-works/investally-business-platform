@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@investally/ui": "workspace:*",
     "@tailwindcss/postcss": "4.3.3",
     "next": "16.4.6",
     "qrcode": "1.5.4",
