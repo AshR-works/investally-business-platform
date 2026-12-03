@@ -15,6 +15,8 @@ Les deux applications utilisent la même API et la même base : ce qui est saisi
 ## Préparer la démonstration (poste du présentateur)
 Prérequis : dépôt à jour, `pnpm install --frozen-lockfile`, Node 22 (voir [GUIDE-EXECUTION-LOCALE.md](../GUIDE-EXECUTION-LOCALE.md)).
 
+**Pour lancer et vérifier soi-même chaque version du jet** (CRM seul, D, A, les deux ensemble, mode développement, compilation seule, qualité) avec les commandes exactes, les adresses et les résultats attendus : fiche de test [jet-rh](../tests/sessions/jet-rh.md).
+
 **Toujours le seed `demo`** : les seeds `organisation` contiennent les vraies fiches du personnel et ne doivent pas être montrés.
 
 1. Partir d'un environnement local propre, chargé avec le jeu fictif (si un autre seed a déjà été chargé : `node scripts/local-stack.mjs reset`, taper OUI) :

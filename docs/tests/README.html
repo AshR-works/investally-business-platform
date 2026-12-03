@@ -20,7 +20,7 @@ th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertic
 th{background:var(--code)}
 hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
-@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../INDEX.html">Index</a> · <a href="../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../ARCHITECTURE.html">Architecture</a> · <a href="../SECURITY.html">Sécurité</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../TECH-DEBT.html">Dette</a> · <a href="../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../tests/README.html">Fiches de test</a> · <a href="../design/README.html">Design</a> · <a href="../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiches de test</h1>
 <p><em>Application de la <a href="../CHARTE-DE-TESTS.html">charte de tests</a> : une fiche par <strong>interface</strong> (écran) et une fiche par <strong>session</strong> (lot). Elles servent à la recette utilisateur et à la non-régression.</em></p>
 <h2>Comment s'en servir</h2>
@@ -113,6 +113,8 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td><a href="sessions/rh-4.html">rh-4</a></td><td>RH-4 — présences déclaratives</td><td><code>rh-4a-validated</code>, <code>rh-4b-validated</code></td><td>14</td><td></td></tr>
 <tr><td><a href="sessions/s5-3a.html">s5-3a</a></td><td>S5.3a — clôture de session et présences aux séances</td><td>—</td><td>14</td><td></td></tr>
 <tr><td><a href="sessions/s5-3b.html">s5-3b</a></td><td>S5.3b — évaluations et seuils d'éligibilité</td><td>—</td><td>13</td><td></td></tr>
+<tr><td><a href="sessions/s5-3c.html">s5-3c</a></td><td>S5.3c — certificats, attestations et suggestion d'ambassadeur</td><td>—</td><td>15</td><td></td></tr>
+<tr><td><a href="sessions/jet-rh.html">jet-rh</a></td><td>Jet RH — lancer les différentes versions (CRM, D, A, développement, compilation, qualité)</td><td>—</td><td>7</td><td></td></tr>
 </tbody></table></div>
 <h2>Remarques</h2>
 <ul><li>Les fiches de session sont <strong>dérivées des recettes</strong> : en cas de doute, la recette fait foi. Celles des premiers sprints (S1 à S3.5) sont surtout des tests automatisés ; leurs « vérifications » rappellent ce que chaque contrôle prouve.</li><li>Les fiches d'interface ne couvrent que les écrans <strong>existants</strong> ; les modules à venir (Formation, Finance, RH, Fiscalité, Stocks, Reporting, Sécurité) n'ont pas encore de fiche.</li><li>Les captures et résultats d'accessibilité sont dans <code>docs/accessibilite/</code>.</li></ul></main></body></html>

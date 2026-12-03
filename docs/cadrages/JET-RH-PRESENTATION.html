@@ -32,6 +32,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <p>Les deux applications utilisent la même API et la même base : ce qui est saisi dans l'une se voit dans l'autre.</p>
 <h2>Préparer la démonstration (poste du présentateur)</h2>
 <p>Prérequis : dépôt à jour, <code>pnpm install --frozen-lockfile</code>, Node 22 (voir <a href="../GUIDE-EXECUTION-LOCALE.html">GUIDE-EXECUTION-LOCALE.md</a>).</p>
+<p><strong>Pour lancer et vérifier soi-même chaque version du jet</strong> (CRM seul, D, A, les deux ensemble, mode développement, compilation seule, qualité) avec les commandes exactes, les adresses et les résultats attendus : fiche de test <a href="../tests/sessions/jet-rh.html">jet-rh</a>.</p>
 <p><strong>Toujours le seed <code>demo</code></strong> : les seeds <code>organisation</code> contiennent les vraies fiches du personnel et ne doivent pas être montrés.</p>
 <ol><li>Partir d'un environnement local propre, chargé avec le jeu fictif (si un autre seed a déjà été chargé : <code>node scripts/local-stack.mjs reset</code>, taper OUI) :</li></ol>
 <p>   ``<code>bash    node scripts/local-stack.mjs --seed=demo --version-rh --rebuild    </code>`<code>    C'est le <strong>moment 1 (D)</strong> : </code>http://127.0.0.1:3000<code>. Les mots de passe des comptes fictifs sont affichés au premier chargement et conservés dans </code>..\investally-local\demo-accounts.json`.</p>
