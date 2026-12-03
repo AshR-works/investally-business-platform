@@ -9,6 +9,8 @@ Comment découper l'interface web entre les plateformes de la nouvelle architect
 
 Plateformes prises en compte : **RH**, **Finance**, **CRM** (avec Assets, selon la réponse à la question 3 de la fiche de validation) et **Administration** des comptes.
 
+> **Mise à jour du 2026-12-03 ([D82](../QUESTIONS-ET-DECISIONS.md), [ADR-0021](../adr/0021-identite-commune-et-plateformes-separees.md))** : la Direction générale a répondu « **quatre séparées** » à la question 3 et « **les deux** » (accès et pannes) à la question 1. Assets a donc sa propre application : l'option D compte **cinq** applications web (RH, Finance, CRM, Assets, Administration), et l'application actuelle devient celle du CRM seul. La grille de la section 4 n'en est pas modifiée : les options sont comparées sur leur principe.
+
 ## 2. Ce qui existe et ce qui contraint
 | Fait | Source |
 |---|---|
@@ -39,7 +41,7 @@ Coût assumé : le mot de passe est saisi à plusieurs adresses ; une plateforme
 | **A. Statu quo** | Un seul Next.js, une seule adresse, un espace par métier | Aucun travail | Une seule origine et une seule session : **contredit la question 2** (un lien propre par plateforme) | Sans objet |
 | **B. Un code, une compilation par plateforme** | Une variable de compilation choisit les écrans publiés ; un test vérifie qu'aucun écran d'une autre plateforme n'est servi | Réemploi presque total ; pas de paquet partagé à concevoir ; une image par plateforme | Chaque image embarque **toutes les dépendances** de toutes les plateformes ; une livraison RH emporte tout ce qui a été fusionné entre-temps, y compris du travail CRM inachevé | Bonne : une plateforme peut être extraite plus tard |
 | **C. Plusieurs Next.js d'emblée** | Une application par plateforme et un paquet `packages/ui`, tout extrait avant la première livraison | Isolation complète ; chaque application n'embarque que ses dépendances | Charge maximale avant de livrer quoi que ce soit | Moyenne |
-| **D. Plusieurs Next.js, au fil des plateformes** | `packages/ui` d'abord ; un Next.js par plateforme créé quand elle est construite (RH, puis Finance, puis Administration) ; l'application actuelle devient celle du CRM (+ Assets) | Même cible que C, sans tout extraire d'un coup ; le paquet partagé naît avec son deuxième consommateur ; l'existant continue de tourner | Pendant la transition, l'application CRM contient encore des écrans RH ; quatre configurations à entretenir | Moyenne |
+| **D. Plusieurs Next.js, au fil des plateformes** | `packages/ui` d'abord ; un Next.js par plateforme créé quand elle est construite (RH, puis Finance, puis Administration) ; l'application actuelle devient celle du CRM (Assets aura la sienne, D82) | Même cible que C, sans tout extraire d'un coup ; le paquet partagé naît avec son deuxième consommateur ; l'existant continue de tourner | Pendant la transition, l'application CRM contient encore des écrans RH ; quatre configurations à entretenir | Moyenne |
 
 ## 4. Grille
 Poids de 1 à 5, notes de 1 à 5. Le poids du dernier critère est celui de la Direction produit (4 ou 5).
@@ -83,13 +85,13 @@ Une première grille, présentée le même jour, donnait D 73, C 70, A 68, B 67 
 | IW-2 | Versions de Next.js, React et Tailwind | Un catalogue pnpm commun ; une sortie du catalogue reste possible au cas par cas |
 | IW-3 | Durée des sessions | Politique actuelle partout ; pour Finance, une inactivité de 30 minutes (au lieu de 8 heures) |
 | IW-4 | Révocation par l'administration | Les deux : toutes les sessions d'un compte d'un coup, ou celles d'une seule plateforme |
-| IW-5 | Service des comptes | Une base unique de comptes et de sessions dans tous les cas ; processus séparé ou intégré à l'API actuelle selon la réponse à la question 1 (isolation des pannes) |
+| IW-5 | Service des comptes | Une base unique de comptes et de sessions dans tous les cas ; processus séparé ou intégré à l'API actuelle selon la réponse à la question 1 (isolation des pannes ; réponse « les deux », D82) |
 | IW-6 | Comptes d'administration | Chaque administrateur des comptes a un compte d'administration sans accès métier et un compte métier distinct ; toute attribution de rôle est tracée et lisible par l'autre administrateur |
 | IW-7 | Compte de secours | Désigner son détenteur et son lieu de conservation (question 9) |
 
-Les administrateurs des comptes sont désignés (question 9, en partie) ; leurs noms ne figurent pas dans ce dépôt public.
+Les personnes de la question 9 sont désignées (D82) ; leurs noms ne figurent pas dans ce dépôt public.
 
 ## 8. Décision attendue
 **Réponse principale :** « D », donnée par la Direction produit le 2026-12-03.
 
-**À compléter :** IW-1 à IW-7 (« applique les recommandations » vaut décision pour toutes), puis consignation au [registre des décisions](../QUESTIONS-ET-DECISIONS.md) et ADR. Les questions 1 et 3 de la fiche de validation et sa trace écrite restent nécessaires avant le premier commit de restructuration.
+**À compléter :** IW-1 à IW-7 (« applique les recommandations » vaut décision pour toutes), puis consignation au [registre des décisions](../QUESTIONS-ET-DECISIONS.md) et ADR. Les questions 1 et 3 de la fiche de validation ont reçu leur réponse (D82) ; sa trace écrite reste nécessaire avant le premier commit de restructuration.
