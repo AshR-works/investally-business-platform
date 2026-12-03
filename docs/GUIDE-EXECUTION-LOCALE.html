@@ -20,7 +20,7 @@ th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertic
 th{background:var(--code)}
 hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
-@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Guide pratique : exécuter Investally en local</h1>
 <p><em>Pile : interface Next.js (3000) → API NestJS (3001) → PostgreSQL embarqué (54330). Tout sur <code>127.0.0.1</code>, sans Docker. Stratégie et justification : <code>docs/EXECUTION-LOCALE.md</code>.</em></p>
 <h2>Démarrer</h2>
@@ -43,6 +43,15 @@ node scripts/local-stack.mjs --seed=organisation-complete</code></pre>
 <p><code>--sans-interface</code> démarre la base et l'API, <strong>sans l'interface</strong> (remplace <code>investally-local-api-backend</code> / <code>lancer-api-seule.mjs</code>) — se combine avec n'importe quel seed :</p>
 <pre><code>node scripts/local-stack.mjs --seed=organisation --sans-interface</code></pre>
 <p><code>--db-only</code> reste inchangé (base seule, comme en production, sans compte ni donnée — remplace <code>investally-local-v1-prod</code>).</p>
+<h3>Jet RH : version V1 et application RH séparée (<code>--version-rh</code>, <code>--avec-rh</code>)</h3>
+<p>Deux options servent à présenter le jet RH aux Ressources humaines (<a href="cadrages/ARBITRAGE-JET-RH.html">arbitrage</a>, décision « A et D » du 2026-12-03 ; déroulé : <a href="cadrages/JET-RH-PRESENTATION.html">JET-RH-PRESENTATION.md</a>). Elles ne modifient ni l'API ni la base.</p>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Effet</th><th>Option de l'arbitrage</th></tr></thead><tbody>
+<tr><td><code>--version-rh</code></td><td>L'API est lancée avec <code>RELEASED_DOMAINS=iam,hr</code> : seuls la connexion et la RH sont publiés ; les autres domaines répondent « introuvable » et disparaissent de l'interface</td><td>D (statu quo en mode V1)</td></tr>
+<tr><td><code>--avec-rh</code></td><td>Compile (si besoin) et démarre <strong>aussi</strong> l'application RH <code>apps/hr-web</code> sur <code>http://127.0.0.1:3002</code> ; ses origines sont ajoutées à <code>ALLOWED_ORIGINS</code> de l'API</td><td>A (application RH séparée sur l'API actuelle)</td></tr>
+</tbody></table></div>
+<pre><code>node scripts/local-stack.mjs --seed=demo --version-rh             # D : l&#x27;application actuelle en mode V1 (port 3000)
+node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh   # A : en plus, l&#x27;application RH (port 3002)</code></pre>
+<ul><li>Les deux options se combinent entre elles et avec n'importe quel seed ; <code>--avec-rh</code> est refusée avec <code>--sans-interface</code> et <code>--db-only</code>.</li><li><strong>Seed <code>demo</code> uniquement pour une présentation</strong> : les seeds <code>organisation</code> contiennent les vraies fiches du personnel.</li><li><strong>Même compte, même écran de connexion</strong> sur les deux applications. En local, les deux sont servies par le même hôte (<code>127.0.0.1</code>) : le cookie de session ne distingue pas les ports, donc <strong>se connecter sur l'une remplace la session de l'autre</strong>. Pour montrer les deux à la fois, utiliser deux navigateurs (ou une fenêtre privée). Ce n'est pas encore « une session par plateforme » (dette du jet, voir l'arbitrage).</li><li>Port de l'application RH : variable <code>LOCAL_HR_PORT</code> (défaut 3002). Journal : <code>..\investally-local\logs\hr-web.log</code>.</li><li>Après la mise à jour du code qui crée <code>packages/ui</code> et <code>apps/hr-web</code> : relancer avec <code>--rebuild</code>.</li></ul>
 <p>Les données réelles de l'organisation (noms, hiérarchie) restent <strong>hors du dépôt</strong>, lues depuis <code>ORGANISATION_DATA_DIR</code> (par défaut, le dossier <code>investally-local-demo-dg</code> existant, qui garde son rôle de porte-données mais n'a plus besoin d'être lancé pour lui-même).</p>
 <h2>Ce que fait la commande</h2>
 <ol><li>Génère les secrets locaux (une fois) dans <code>C:\dev\investally\investally-local\secrets.json</code>.</li><li>Compile l'API et l'interface (long la première fois seulement).</li><li>Démarre PostgreSQL (données dans <code>..\investally-local\pgdata</code>), applique les migrations, crée rôles et permissions.</li><li>Crée <code>admin@investally.test</code> si aucun utilisateur n'existe : mot de passe aléatoire <strong>affiché une seule fois</strong>.</li><li>Avec <code>--demo</code> : un compte par rôle, puis le <strong>jeu de données de démonstration</strong> : 40 entreprises fictives (banques, fintechs, assurances, gestion de patrimoine, bourse, télécoms, industries, PME) réparties entre <code>compte1</code>, <code>compte2</code> et <code>compte3</code>, avec leur vie commerciale sur douze mois : contacts, facilitateurs et commissions, offres, décharges, relances (faites, à venir, en retard), rendez-vous (tenus, annulés, à venir), opportunités à toutes les étapes (perdues, gagnées, dérogations), agréments (demandé, reçu, honoré, expiré, annulé, payeur tiers) et ambassadeurs. Les données sont <strong>entièrement fictives</strong> et passent par les vrais cas d'usage ; le chargement est <strong>rejouable sans doublon</strong> (commande seule : <code>node apps/api/dist/src/cli/seed-demo.js</code> après la compilation).</li><li>Démarre l'API puis l'interface et affiche les adresses.</li></ol>
@@ -67,9 +76,11 @@ node scripts/local-stack.mjs --seed=organisation-complete</code></pre>
 <tr><td>Changer de seed</td><td><code>reset</code> (taper OUI) puis relancer avec <code>--seed=&lt;nom&gt;</code></td></tr>
 <tr><td>API seule, sans interface</td><td>ajouter <code>--sans-interface</code></td></tr>
 <tr><td>Interface en mode développement</td><td>ajouter <code>--dev</code> (non testé)</td></tr>
+<tr><td>Version V1 de l'API (connexion et RH seulement)</td><td>ajouter <code>--version-rh</code></td></tr>
+<tr><td>Démarrer aussi l'application RH (port 3002)</td><td>ajouter <code>--avec-rh</code></td></tr>
 <tr><td>Tout effacer</td><td><code>node scripts/local-stack.mjs reset</code> (taper OUI)</td></tr>
 <tr><td>Autre dossier de données</td><td>variable <code>INVESTALLY_LOCAL_HOME</code></td></tr>
-<tr><td>Autres ports</td><td><code>LOCAL_DB_PORT</code>, <code>LOCAL_API_PORT</code>, <code>LOCAL_WEB_PORT</code></td></tr>
+<tr><td>Autres ports</td><td><code>LOCAL_DB_PORT</code>, <code>LOCAL_API_PORT</code>, <code>LOCAL_WEB_PORT</code>, <code>LOCAL_HR_PORT</code></td></tr>
 <tr><td>Autre dossier pour les données réelles de l'organisation</td><td>variable <code>ORGANISATION_DATA_DIR</code> (seeds <code>organisation</code>, <code>organisation-complete</code>)</td></tr>
 </tbody></table></div>
 <h2>Valider la qualité sans la pile</h2>

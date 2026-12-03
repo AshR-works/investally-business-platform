@@ -35,6 +35,25 @@ node scripts/local-stack.mjs --seed=organisation --sans-interface
 
 `--db-only` reste inchangé (base seule, comme en production, sans compte ni donnée — remplace `investally-local-v1-prod`).
 
+### Jet RH : version V1 et application RH séparée (`--version-rh`, `--avec-rh`)
+Deux options servent à présenter le jet RH aux Ressources humaines ([arbitrage](cadrages/ARBITRAGE-JET-RH.md), décision « A et D » du 2026-12-03 ; déroulé : [JET-RH-PRESENTATION.md](cadrages/JET-RH-PRESENTATION.md)). Elles ne modifient ni l'API ni la base.
+
+| Option | Effet | Option de l'arbitrage |
+|---|---|---|
+| `--version-rh` | L'API est lancée avec `RELEASED_DOMAINS=iam,hr` : seuls la connexion et la RH sont publiés ; les autres domaines répondent « introuvable » et disparaissent de l'interface | D (statu quo en mode V1) |
+| `--avec-rh` | Compile (si besoin) et démarre **aussi** l'application RH `apps/hr-web` sur `http://127.0.0.1:3002` ; ses origines sont ajoutées à `ALLOWED_ORIGINS` de l'API | A (application RH séparée sur l'API actuelle) |
+
+```bash
+node scripts/local-stack.mjs --seed=demo --version-rh             # D : l'application actuelle en mode V1 (port 3000)
+node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh   # A : en plus, l'application RH (port 3002)
+```
+
+- Les deux options se combinent entre elles et avec n'importe quel seed ; `--avec-rh` est refusée avec `--sans-interface` et `--db-only`.
+- **Seed `demo` uniquement pour une présentation** : les seeds `organisation` contiennent les vraies fiches du personnel.
+- **Même compte, même écran de connexion** sur les deux applications. En local, les deux sont servies par le même hôte (`127.0.0.1`) : le cookie de session ne distingue pas les ports, donc **se connecter sur l'une remplace la session de l'autre**. Pour montrer les deux à la fois, utiliser deux navigateurs (ou une fenêtre privée). Ce n'est pas encore « une session par plateforme » (dette du jet, voir l'arbitrage).
+- Port de l'application RH : variable `LOCAL_HR_PORT` (défaut 3002). Journal : `..\investally-local\logs\hr-web.log`.
+- Après la mise à jour du code qui crée `packages/ui` et `apps/hr-web` : relancer avec `--rebuild`.
+
 Les données réelles de l'organisation (noms, hiérarchie) restent **hors du dépôt**, lues depuis `ORGANISATION_DATA_DIR` (par défaut, le dossier `investally-local-demo-dg` existant, qui garde son rôle de porte-données mais n'a plus besoin d'être lancé pour lui-même).
 
 ## Ce que fait la commande
@@ -73,9 +92,11 @@ Mots de passe : `..\investally-local\demo-accounts.json` (local, hors dépôt, a
 | Changer de seed | `reset` (taper OUI) puis relancer avec `--seed=<nom>` |
 | API seule, sans interface | ajouter `--sans-interface` |
 | Interface en mode développement | ajouter `--dev` (non testé) |
+| Version V1 de l'API (connexion et RH seulement) | ajouter `--version-rh` |
+| Démarrer aussi l'application RH (port 3002) | ajouter `--avec-rh` |
 | Tout effacer | `node scripts/local-stack.mjs reset` (taper OUI) |
 | Autre dossier de données | variable `INVESTALLY_LOCAL_HOME` |
-| Autres ports | `LOCAL_DB_PORT`, `LOCAL_API_PORT`, `LOCAL_WEB_PORT` |
+| Autres ports | `LOCAL_DB_PORT`, `LOCAL_API_PORT`, `LOCAL_WEB_PORT`, `LOCAL_HR_PORT` |
 | Autre dossier pour les données réelles de l'organisation | variable `ORGANISATION_DATA_DIR` (seeds `organisation`, `organisation-complete`) |
 
 ## Valider la qualité sans la pile

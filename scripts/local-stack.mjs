@@ -9,6 +9,9 @@
 //   node scripts/local-stack.mjs --demo                  alias historique de --seed=demo
 //   node scripts/local-stack.mjs --rebuild                force la recompilation de l'API et de l'interface
 //   node scripts/local-stack.mjs --dev                     interface en mode développement (rechargement à chaud)
+//   node scripts/local-stack.mjs --version-rh              version V1 de l'API : seuls la connexion et la RH sont publiés (RELEASED_DOMAINS=iam,hr)
+//   node scripts/local-stack.mjs --avec-rh                 démarre AUSSI l'application RH (apps/hr-web) sur le port 3002 (jet RH)
+//                                                           Les deux se combinent avec un seed : --seed=demo --version-rh --avec-rh
 //   node scripts/local-stack.mjs --db-only                base SEULE, comme en production : migrations et rôles, aucun compte, aucune donnée, ni API ni interface ;
 //                                                           contrôle du manifeste V1 et vérifications d'intégrité, puis la base reste ouverte (Ctrl+C pour l'arrêter)
 //   node scripts/local-stack.mjs reset                     supprime base, documents et secrets locaux (après confirmation)
@@ -28,10 +31,12 @@ import { fileURLToPath } from 'node:url';
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const apiDir = join(repo, 'apps', 'api');
 const webDir = join(repo, 'apps', 'web');
+const hrDir = join(repo, 'apps', 'hr-web');
 const home = resolve(process.env.INVESTALLY_LOCAL_HOME ?? join(repo, '..', 'investally-local'));
 const PG_PORT = Number(process.env.LOCAL_DB_PORT ?? 54330);
 const API_PORT = Number(process.env.LOCAL_API_PORT ?? 3001);
 const WEB_PORT = Number(process.env.LOCAL_WEB_PORT ?? 3000);
+const HR_PORT = Number(process.env.LOCAL_HR_PORT ?? 3002);
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
 const opt = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -40,6 +45,12 @@ const seed = opt('seed') ?? (flag('demo') ? 'demo' : null);
 const ORGANISATION_SEEDS = ['organisation', 'organisation-complete'];
 if (seed && !['demo', ...ORGANISATION_SEEDS].includes(seed)) fail(`Seed inconnu : « ${seed} ». Valeurs possibles : demo, organisation, organisation-complete.`);
 const sansInterface = flag('sans-interface');
+// Jet RH (docs/cadrages/ARBITRAGE-JET-RH.md, décision « A et D » du 2026-12-03) :
+// --version-rh = option D (l'application actuelle, API limitée à la connexion et à la RH) ;
+// --avec-rh    = option A (l'application RH séparée, sur la même API, en plus de l'application actuelle).
+const versionRh = flag('version-rh');
+const avecRh = flag('avec-rh');
+if (avecRh && (sansInterface || flag('db-only'))) fail('--avec-rh démarre une interface : incompatible avec --sans-interface et --db-only.');
 const adminEmail = opt('email') ?? (ORGANISATION_SEEDS.includes(seed) ? 'h.bebey@investally.test' : 'admin@investally.test');
 const adminName = ORGANISATION_SEEDS.includes(seed) ? 'Henri Bebey' : 'Administrateur local';
 
@@ -75,7 +86,8 @@ if (!existsSync(join(repo, 'node_modules')) || !existsSync(join(apiDir, 'node_mo
 mkdirSync(join(home, 'documents'), { recursive: true });
 mkdirSync(join(home, 'logs'), { recursive: true });
 
-say(`\n▶ Seed actif : ${seed ?? 'aucun (base vide, aucun compte hors administrateur)'}${sansInterface ? ' — sans interface' : ''}`);
+const variant = () => `${versionRh ? ' — version V1 (connexion et RH seulement)' : ''}${avecRh ? ' — avec l\'application RH' : ''}`;
+say(`\n▶ Seed actif : ${seed ?? 'aucun (base vide, aucun compte hors administrateur)'}${sansInterface ? ' — sans interface' : ''}${variant()}`);
 
 // --- secrets locaux persistants (clés de jetons, chiffrement MFA, mot de passe de la base) ------------------------
 const secretsFile = join(home, 'secrets.json');
@@ -100,7 +112,8 @@ const appEnv = {
   DATABASE_URL: dbUrl,
   NODE_ENV: 'development',
   PORT: String(API_PORT),
-  ALLOWED_ORIGINS: `http://127.0.0.1:${WEB_PORT},http://localhost:${WEB_PORT}`,
+  // L'application RH (--avec-rh) est une autre origine (autre port) : elle doit être autorisée pour les appels qui écrivent.
+  ALLOWED_ORIGINS: [WEB_PORT, ...(avecRh ? [HR_PORT] : [])].flatMap((port) => [`http://127.0.0.1:${port}`, `http://localhost:${port}`]).join(','),
   APP_PUBLIC_URL: `http://127.0.0.1:${WEB_PORT}`,
   TRUST_PROXY: 'loopback',
   JWT_PRIVATE_KEY_PEM: secrets.jwtPrivate.replace(/\n/g, '\\n'),
@@ -110,6 +123,8 @@ const appEnv = {
   EMAIL_LOG_CONTENT: 'true',
   DOCUMENTS_DIR: join(home, 'documents'),
   CRM_API_URL: `http://127.0.0.1:${API_PORT}`,
+  // Version V1 (--version-rh) : les domaines non publiés répondent « introuvable » et disparaissent de l'interface.
+  ...(versionRh ? { RELEASED_DOMAINS: 'iam,hr' } : {}),
 };
 
 // --- compilation (seulement si nécessaire) -----------------------------------------------------------------------
@@ -130,6 +145,16 @@ if (!flag('dev') && !flag('db-only') && !sansInterface && (rebuild || builtFor !
   // `next build` exige NODE_ENV=production (sinon le prérendu de /_global-error échoue).
   node(webDir, nextCli, ['build'], { ...appEnv, NODE_ENV: 'production' }, 'compilation interface');
   writeFileSync(webStamp, JSON.stringify({ apiUrl: appEnv.CRM_API_URL }));
+}
+// Application RH (--avec-rh) : même règle de recompilation, avec son propre repère.
+const hrNextCli = join(hrDir, 'node_modules', 'next', 'dist', 'bin', 'next');
+const hrStamp = join(home, 'hr-web-build.json');
+const hrBuiltFor = existsSync(hrStamp) ? JSON.parse(readFileSync(hrStamp, 'utf8')).apiUrl : null;
+if (avecRh && !flag('dev') && (rebuild || hrBuiltFor !== appEnv.CRM_API_URL || !existsSync(join(hrDir, '.next', 'BUILD_ID')))) {
+  if (!existsSync(hrNextCli)) fail('Dépendances de l\'application RH absentes : lancez `pnpm install` à la racine du dépôt.');
+  say('\n▶ Compilation de l\'application RH');
+  node(hrDir, hrNextCli, ['build'], { ...appEnv, NODE_ENV: 'production' }, 'compilation application RH');
+  writeFileSync(hrStamp, JSON.stringify({ apiUrl: appEnv.CRM_API_URL }));
 }
 
 // --- base PostgreSQL persistante ---------------------------------------------------------------------------------
@@ -268,9 +293,13 @@ if (!sansInterface) {
   start('web', webDir, nextCli, flag('dev') ? ['dev', '-H', '127.0.0.1', '-p', String(WEB_PORT)] : ['start', '-H', '127.0.0.1', '-p', String(WEB_PORT)]);
   await waitFor(`http://127.0.0.1:${WEB_PORT}/login`, 'Interface');
 }
+if (avecRh) {
+  start('hr-web', hrDir, hrNextCli, flag('dev') ? ['dev', '-H', '127.0.0.1', '-p', String(HR_PORT)] : ['start', '-H', '127.0.0.1', '-p', String(HR_PORT)]);
+  await waitFor(`http://127.0.0.1:${HR_PORT}/login`, 'Application RH');
+}
 
-say(`\n✔ Prêt. Seed actif : ${seed ?? 'aucun'}${sansInterface ? ' — sans interface' : ''}
-   ${sansInterface ? '(Aucune interface : le port web ne sert que d\'origine autorisée pour les appels qui écrivent.)\n   ' : `Interface      http://127.0.0.1:${WEB_PORT}\n   `}API (Swagger)  http://127.0.0.1:${API_PORT}/api/docs
+say(`\n✔ Prêt. Seed actif : ${seed ?? 'aucun'}${sansInterface ? ' — sans interface' : ''}${variant()}
+   ${sansInterface ? '(Aucune interface : le port web ne sert que d\'origine autorisée pour les appels qui écrivent.)\n   ' : `Interface      http://127.0.0.1:${WEB_PORT}\n   `}${avecRh ? `Application RH http://127.0.0.1:${HR_PORT}  (même compte ; en local, se connecter sur l'une remplace la session de l'autre : même hôte)\n   ` : ''}API (Swagger)  http://127.0.0.1:${API_PORT}/api/docs
    Journaux       ${join(home, 'logs')}
    E-mails        (invitations, réinitialisations) : liens écrits dans ${join(home, 'logs', 'api.log')}
    Ctrl+C pour tout arrêter ; les données sont conservées.`);
