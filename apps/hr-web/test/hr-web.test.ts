@@ -54,6 +54,14 @@ describe('écrans de connexion communs', () => {
   });
 });
 
+describe('nom de la plateforme', () => {
+  it('l’application RH se nomme « Investally RH » (métadonnées, titre des pages, retour à l’accueil)', () => {
+    const layout = read(join(app, 'app', 'layout.tsx'));
+    expect(layout).toContain("title: 'Investally RH'");
+    expect(layout).toContain('<PlatformProvider name="Investally RH" homeLabel="Annuaire">');
+  });
+});
+
 describe('sécurité', () => {
   it('mêmes en-têtes de sécurité que l’application CRM (seuls les ports du rechargement à chaud diffèrent)', () => {
     const block = (path: string) => /const csp = \[[\s\S]*?const securityHeaders = \[[\s\S]*?\];/.exec(read(path))![0];

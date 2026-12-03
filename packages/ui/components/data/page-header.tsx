@@ -1,19 +1,27 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { usePlatform } from '../../lib/platform';
 import { PageHeading } from '../page-heading';
 
 /**
- * En-tête de page du design : fil d'Ariane (retour à la Vue d'ensemble), domaine, titre (qui renseigne aussi le titre du
+ * En-tête de page du design : fil d'Ariane (retour à l'accueil de la plateforme, absent sur l'accueil lui-même), domaine, titre (qui renseigne aussi le titre du
  * document), description et actions principales à droite.
  */
 export function PageHeader({ eyebrow, title, description, actions, stacked = false }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode; stacked?: boolean }) {
+  const { homeLabel } = usePlatform();
+  const atHome = usePathname() === '/';
   return (
     <header className="mb-6">
       <nav aria-label="Fil d’Ariane">
         <ol className="m-0 flex list-none items-center gap-3 p-0 text-xs text-ink-2">
-          <li>
-            <Link href="/" className="border-r border-line-strong pr-3 font-semibold text-brand-strong no-underline hover:underline">← Vue d’ensemble</Link>
-          </li>
+          {!atHome && (
+            <li>
+              <Link href="/" className="border-r border-line-strong pr-3 font-semibold text-brand-strong no-underline hover:underline">← {homeLabel}</Link>
+            </li>
+          )}
           <li aria-current="page">{title}</li>
         </ol>
       </nav>

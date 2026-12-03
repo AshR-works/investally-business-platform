@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@investally/ui/lib/auth-context';
+import { PlatformProvider } from '@investally/ui/lib/platform';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -14,7 +15,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr">
       <body>
-        <AuthProvider>{children}</AuthProvider>
+        <PlatformProvider name="Investally RH" homeLabel="Annuaire">
+          <AuthProvider>{children}</AuthProvider>
+        </PlatformProvider>
       </body>
     </html>
   );
