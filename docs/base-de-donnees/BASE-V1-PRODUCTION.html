@@ -41,12 +41,12 @@ node scripts/db-docs/v1-manifest.mjs check
 # --fresh exige en plus qu&#x27;AUCUNE donnée métier n&#x27;existe (base neuve, avant le premier compte)
 DATABASE_URL=postgresql://… node scripts/db-docs/v1-manifest.mjs check --fresh
 
-# Les 22 vérifications d&#x27;intégrité (lecture seule), voir README
+# Les 33 vérifications d&#x27;intégrité (lecture seule), voir README
 DATABASE_URL=postgresql://… node scripts/db-docs/run-verifications.mjs</code></pre>
 <p>Les deux scripts sont en <strong>lecture seule</strong>. Sortie : code 0 si tout est conforme, 1 sinon.</p>
 <h2>La répéter en local (sans serveur, sans Docker)</h2>
 <pre><code>node scripts/local-stack.mjs --db-only          # variables : INVESTALLY_LOCAL_HOME, LOCAL_DB_PORT</code></pre>
-<p>Démarre <strong>la base seule</strong> : migrations et rôles, aucun compte, ni API ni interface ; contrôle le manifeste en mode <code>--fresh</code> puis les 22 vérifications ; la base reste ouverte (Ctrl+C pour l'arrêter) et ses données sont conservées. Résultat de référence (2026-11-12) : <strong>31 migrations appliquées avec les mêmes sommes de contrôle, base neuve, 22 / 22 vérifications</strong>.</p>
+<p>Démarre <strong>la base seule</strong> : migrations et rôles, aucun compte, ni API ni interface ; contrôle le manifeste en mode <code>--fresh</code> puis les 33 vérifications ; la base reste ouverte (Ctrl+C pour l'arrêter) et ses données sont conservées. Résultat de référence (2026-11-12) : <strong>31 migrations appliquées avec les mêmes sommes de contrôle, base neuve, 22 / 22 vérifications</strong> (mesuré avant l'ajout, le 2026-11-13, de 11 contrôles de références vers les comptes, D70 : à rejouer pour obtenir 33 / 33).</p>
 <h2>Installer en production (le jour venu)</h2>
 <ol><li>Serveur, domaine et relais d'e-mail prêts (<a href="../EXPLOITATION-V1.html">EXPLOITATION-V1, § 2</a>).</li><li><code>docker compose -f docker-compose.prod.yml up -d --build</code> : le service <code>migrate</code> construit la base V1.</li><li>Vérifier : <code>DATABASE_URL=… node scripts/db-docs/v1-manifest.mjs check --fresh</code>.</li><li>Créer le premier, puis un second super administrateur (<a href="../EXPLOITATION-V1.html">EXPLOITATION-V1, § 3</a>).</li><li>Faire une <strong>première sauvegarde</strong> et vérifier qu'elle se restaure (<a href="../EXPLOITATION-V1.html">EXPLOITATION-V1, § 6</a>).</li></ol>
 <h2>Ce qui reste ouvert</h2>

@@ -17,7 +17,7 @@
 ## Les documents
 - [**BASE-V1-PRODUCTION.md**](BASE-V1-PRODUCTION.md) : la **base de production V1** (migrations figées, données de référence, vérification, répétition en local) et son [manifeste](V1-MANIFESTE.json).
 - [**DICTIONNAIRE.md**](DICTIONNAIRE.md) (généré) : les **43 tables**, leurs colonnes (type, nullité, défaut, description), clés, règles garanties par la base, index, types énumérés, un diagramme des relations par schéma, et la liste des références par identifiant.
-- [**verifications.sql**](verifications.sql) : **22 vérifications d'intégrité en lecture seule**. Chacune renvoie zéro ligne quand tout va bien.
+- [**verifications.sql**](verifications.sql) : **33 vérifications d'intégrité en lecture seule**. Chacune renvoie zéro ligne quand tout va bien.
 
 ## Tester la base
 ```bash
@@ -25,9 +25,9 @@ DATABASE_URL=postgresql://… node scripts/db-docs/run-verifications.mjs        
 DATABASE_URL=postgresql://… node scripts/db-docs/run-verifications.mjs --json  # même chose, lisible par un outil
 psql "$DATABASE_URL" -f docs/base-de-donnees/verifications.sql                 # sans Node : chaque résultat non vide est une anomalie
 ```
-Elles couvrent ce que la base ne peut pas garantir seule : références entre contextes (apprenant → entreprise, inscription → agrément, entreprise → responsable, fiche employé → compte), cumuls (places d'une session, places et montant d'un agrément), cohérence entre tables (entreprise recopiée sur l'inscription, payeur d'un apprenant sans entreprise), chevauchement d'absences, solde de congé, comptes actifs sans rôle, second facteur sans secret, traces d'audit sans auteur.
+Elles couvrent ce que la base ne peut pas garantir seule : références entre contextes (apprenant → entreprise, inscription → agrément, entreprise → responsable, fiche employé → compte, et, depuis le 2026-11-13 (D70), toute référence d'auteur, de créateur ou d'organisateur vers un compte : ambassadeurs, facilitateurs, rendez-vous, formateurs, congés, parcours, présences, documents, audit, tentatives de connexion), cumuls (places d'une session, places et montant d'un agrément), cohérence entre tables (entreprise recopiée sur l'inscription, payeur d'un apprenant sans entreprise), chevauchement d'absences, solde de congé, comptes actifs sans rôle, second facteur sans secret, traces d'audit sans auteur.
 
-**Résultat de référence** (pile jetable avec le jeu de démonstration et les parcours Postman) : **22 / 22**. Leur pouvoir de détection a été vérifié : cinq d'entre elles (responsable sorti, places dépassées, compte sans rôle, payeur incohérent, chevauchement d'absences) détectent bien une anomalie injectée dans une transaction annulée.
+**Résultat de référence** (pile jetable avec le jeu de démonstration et les parcours Postman) : **22 / 22** (mesuré avant l'ajout, le 2026-11-13, de 11 contrôles de références vers les comptes : à rejouer pour obtenir 33 / 33). Leur pouvoir de détection a été vérifié : cinq d'entre elles (responsable sorti, places dépassées, compte sans rôle, payeur incohérent, chevauchement d'absences) détectent bien une anomalie injectée dans une transaction annulée.
 
 > **Postman ne sait pas interroger une base de données** : le test de la base se fait par ce script (ou `psql`), pas par la collection Postman. Les règles de la base sont aussi exercées indirectement par les tests d'API (la base refuse ce que l'API refuserait) et par les tests d'intégration du projet (`particuliers-http`, `hr-leave-http`, `core-schema`…).
 
