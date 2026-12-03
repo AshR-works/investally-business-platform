@@ -31,6 +31,7 @@ Chaque cadrage dit **ce que la session fait et ne fait pas**, **l'état de dépa
 | — | **Arbitrage** emplacement et calendrier de la tranche budgets et dépenses | [ARBITRAGE-FINANCE-EMPLACEMENT-PREMIERE-TRANCHE.md](ARBITRAGE-FINANCE-EMPLACEMENT-PREMIERE-TRANCHE.md) | Options A à C (**à trancher**, 2026-11-26) |
 | — | **Analyse** des dépendances du module RH avant la séparation | [ANALYSE-DEPENDANCES-RH.md](ANALYSE-DEPENDANCES-RH.md) | Manière de ne pas reprendre à décider (2026-11-27) |
 | — | **Observations de recette** : téléphones, fenêtres qui débordent, cohérence visuelle, jeu de données de démonstration | [OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md](OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md) | Analyse et plan (2026-11-03) ; tâches T1 à T4, points Q1 à Q9 à confirmer |
+| — | **Arbitrage** jet de l'application RH à présenter aux Ressources humaines (application séparée ou statu quo en mode V1) | [ARBITRAGE-JET-RH.md](ARBITRAGE-JET-RH.md) | **Décidé : A et D** (2026-12-03) |
 | — | **Arbitrage** productions des analystes (Streamlit) : lien avec la plateforme | [ARBITRAGE-PRODUCTIONS-ANALYSTES.md](ARBITRAGE-PRODUCTIONS-ANALYSTES.md) | ARB-ANA-1 à 5 (**à trancher**, 2026-11-25) |
 
 ## Recommandations en un coup d'œil

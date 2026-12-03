@@ -1,0 +1,62 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arbitrage : jet de l&#x27;application RH à présenter aux Ressources humaines (JET-RH)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="README.html">Index des cadrages</a> · <a href="../INDEX.html">Documentation</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Arbitrage : jet de l'application RH à présenter aux Ressources humaines (JET-RH)</h1>
+<p><strong>Date</strong> : 2026-12-03 · <strong>Demandeur</strong> : Direction produit (Henri Bebey) · <strong>Décision</strong> : <strong>A et D</strong>, par la direction produit, le 2026-12-03 · <strong>Méthode</strong> : <a href="../METHODE-D-ARBITRAGE.html">METHODE-D-ARBITRAGE.md</a></p>
+<blockquote><p><strong>Périmètre</strong> : un <strong>jet</strong> (version d'essai sur données fictives) à montrer aux Ressources humaines. Il ne fige <strong>aucune</strong> des décisions d'architecture encore ouvertes (voir « Ce que ce jet ne décide pas »). L'API et la base de données ne changent pas.</p></blockquote>
+<h2>Contexte</h2>
+<ul><li>La Direction générale a validé à l'oral l'architecture cible (D82, ADR-0021, <code>CADRAGE-PREPROD-IDENTITE-ET-RH.md</code>, en cours de relecture sur la branche <code>docs/architecture-validee-dg</code>) : <strong>même compte et même écran de connexion</strong> pour toutes les plateformes, <strong>une session par plateforme</strong> (pas d'authentification unique), plateformes séparées (RH, Finance, CRM, Assets, Administration), une application web par plateforme avec un paquet d'interface partagé <strong>sans écran métier</strong>.</li><li>Le périmètre de la RH en V1 (D81 : organigramme et absences ; D191 : contrats, parcours et présences non repris) a été décidé <strong>sans consulter les Ressources humaines</strong>. La Direction produit veut leur montrer un jet avant d'aller plus loin.</li><li><strong>La RH juge des écrans et des parcours, pas l'architecture.</strong> Ce qu'on lui montre doit donc ressembler à ce qu'elle utilisera (une application RH à part, son propre menu), sans engager les choix techniques qui restent ouverts.</li></ul>
+<h2>Ce que ce jet ne décide pas</h2>
+<p>Restent ouverts, et ne doivent pas être figés par le code du jet : l'extraction du service des comptes ; l'organisation du code de l'API ; l'isolation des bases ; le choix entre révocation immédiate des sessions et survie à une panne du service des comptes ; les points IW-1 à IW-7.</p>
+<h2>Options</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>Description</th><th>Réversibilité</th></tr></thead><tbody>
+<tr><td><strong>A. Application RH séparée sur l'API actuelle</strong></td><td>Nouvelle application web <code>apps/hr-web</code> (son propre menu, ses propres adresses) qui appelle l'API actuelle sans la modifier ; écrans génériques (connexion, MFA, tableaux, fenêtres) déplacés dans un paquet partagé <code>packages/ui</code></td><td>Bonne : l'application et le paquet se retirent ou se reprennent sans toucher à l'API ni à la base</td></tr>
+<tr><td><strong>B. A + service des comptes extrait</strong></td><td>Comme A, mais en sortant dès maintenant la gestion des comptes et des sessions dans un service à part</td><td>Faible : fige une décision ouverte et touche l'API, la base et la sécurité</td></tr>
+<tr><td><strong>C. Maquette sans code</strong></td><td>Écrans dessinés (prototype statique) montrés à la RH</td><td>Totale</td></tr>
+<tr><td><strong>D. Statu quo en mode V1</strong></td><td>L'application actuelle, lancée avec <code>RELEASED_DOMAINS=iam,hr</code> : seuls la connexion et la RH sont publiés</td><td>Totale : un paramètre de lancement</td></tr>
+</tbody></table></div>
+<h2>Grille pondérée (maximum 105)</h2>
+<p>Notes de 1 à 5 ; pour « Risque d'avoir à refaire », 5 = risque faible.</p>
+<div class="table-wrap"><table><thead><tr><th>Critère</th><th>Poids</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody>
+<tr><td>Valeur pour la RH (ce qu'elle voit ressemble à ce qu'elle aura)</td><td>5</td><td>5</td><td>5</td><td>3</td><td>3</td></tr>
+<tr><td>Réversibilité</td><td>4</td><td>5</td><td>2</td><td>5</td><td>5</td></tr>
+<tr><td>Charge pour un développeur seul</td><td>5</td><td>4</td><td>1</td><td>5</td><td>5</td></tr>
+<tr><td>Fidélité à D82 (plateformes séparées)</td><td>3</td><td>3</td><td>5</td><td>2</td><td>1</td></tr>
+<tr><td>Risque d'avoir à refaire</td><td>4</td><td>4</td><td>2</td><td>3</td><td>5</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>90</strong></td><td><strong>61</strong></td><td><strong>78</strong></td><td><strong>83</strong></td></tr>
+</tbody></table></div>
+<p>Détail du calcul : A = 25 + 20 + 20 + 9 + 16 = 90 ; D = 15 + 20 + 25 + 3 + 20 = 83 ; C = 15 + 20 + 25 + 6 + 12 = 78 ; B = 25 + 8 + 5 + 15 + 8 = 61.</p>
+<p>Lecture : A et D sont proches (7 points). D ne coûte presque rien mais montre l'application CRM, ce qui brouille le message « la RH aura son application ». C laisse la RH juger sur des images, sans vrai parcours (connexion, demande, approbation). B tranche une décision ouverte pour un simple jet.</p>
+<h2>Risques et dette</h2>
+<div class="table-wrap"><table><thead><tr><th>Risque ou dette</th><th>Effet</th><th>Traitement</th></tr></thead><tbody>
+<tr><td><strong>Écrans RH en double</strong> (dans <code>apps/web</code> et dans <code>apps/hr-web</code>) jusqu'à la mise en production de la RH</td><td>Une correction faite d'un côté peut manquer de l'autre</td><td>Inscrit au registre de la dette ; les écrans RH de <code>apps/web</code> seront retirés quand la RH partira en production</td></tr>
+<tr><td><strong>Fichiers de renvoi</strong> dans <code>apps/web</code> vers <code>packages/ui</code> (anciens chemins conservés)</td><td>Deux chemins pour le même code</td><td>Remplacer les imports par <code>@investally/ui/...</code> puis supprimer les renvois, dans un lot dédié</td></tr>
+<tr><td><strong>Cookie de rafraîchissement partagé en local</strong> : les deux applications sont servies par le même hôte <code>127.0.0.1</code> (ports 3000 et 3002), or un cookie ne distingue pas les ports</td><td>En local, se connecter sur l'une remplace la session de l'autre : ce n'est <strong>pas</strong> encore « une session par plateforme »</td><td>Accepté pour le jet ; disparaît avec des adresses distinctes (un nom d'hôte par plateforme), sujet de l'arbitrage d'adressage</td></tr>
+<tr><td><strong>La RH prend le jet pour la version finale</strong></td><td>Attentes faussées (données, finitions, fonctions absentes)</td><td>En-tête explicite dans la fiche de présentation : jet sur données fictives, pas la version finale</td></tr>
+<tr><td>Paquet partagé qui grossit en « fourre-tout »</td><td>Écrans métier glissés dans <code>packages/ui</code></td><td>Règle : <code>packages/ui</code> ne contient <strong>aucun</strong> écran métier ; le code RH est copié dans <code>apps/hr-web</code></td></tr>
+</tbody></table></div>
+<h2>Recommandation</h2>
+<p><strong>A</strong>, avec <strong>D comme première rencontre</strong> : D se montre dès aujourd'hui (aucun code) pour recueillir les premières réactions sur les écrans RH existants, puis A montre la forme cible (application RH à part, même connexion) sans engager l'architecture encore ouverte.</p>
+<h2>Décision</h2>
+<p><strong>A et D</strong>, décidée le 2026-12-03 par la direction produit.</p>
+<p>Fiche de présentation et questions pour la RH : <a href="JET-RH-PRESENTATION.html">JET-RH-PRESENTATION.md</a>.</p></main></body></html>
