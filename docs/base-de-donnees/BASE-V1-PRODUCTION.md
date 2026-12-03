@@ -26,7 +26,7 @@ node scripts/db-docs/v1-manifest.mjs check
 # --fresh exige en plus qu'AUCUNE donnée métier n'existe (base neuve, avant le premier compte)
 DATABASE_URL=postgresql://… node scripts/db-docs/v1-manifest.mjs check --fresh
 
-# Les 22 vérifications d'intégrité (lecture seule), voir README
+# Les 33 vérifications d'intégrité (lecture seule), voir README
 DATABASE_URL=postgresql://… node scripts/db-docs/run-verifications.mjs
 ```
 Les deux scripts sont en **lecture seule**. Sortie : code 0 si tout est conforme, 1 sinon.
@@ -35,7 +35,7 @@ Les deux scripts sont en **lecture seule**. Sortie : code 0 si tout est conforme
 ```bash
 node scripts/local-stack.mjs --db-only          # variables : INVESTALLY_LOCAL_HOME, LOCAL_DB_PORT
 ```
-Démarre **la base seule** : migrations et rôles, aucun compte, ni API ni interface ; contrôle le manifeste en mode `--fresh` puis les 22 vérifications ; la base reste ouverte (Ctrl+C pour l'arrêter) et ses données sont conservées. Résultat de référence (2026-11-12) : **31 migrations appliquées avec les mêmes sommes de contrôle, base neuve, 22 / 22 vérifications**.
+Démarre **la base seule** : migrations et rôles, aucun compte, ni API ni interface ; contrôle le manifeste en mode `--fresh` puis les 33 vérifications ; la base reste ouverte (Ctrl+C pour l'arrêter) et ses données sont conservées. Résultat de référence (2026-11-12) : **31 migrations appliquées avec les mêmes sommes de contrôle, base neuve, 22 / 22 vérifications** (mesuré avant l'ajout, le 2026-11-13, de 11 contrôles de références vers les comptes, D70 : à rejouer pour obtenir 33 / 33).
 
 ## Installer en production (le jour venu)
 1. Serveur, domaine et relais d'e-mail prêts ([EXPLOITATION-V1, § 2](../EXPLOITATION-V1.md)).

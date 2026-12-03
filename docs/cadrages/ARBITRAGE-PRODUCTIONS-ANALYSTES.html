@@ -1,0 +1,66 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arbitrage : exploiter dans l&#x27;application les productions des analystes (Streamlit)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="README.html">Index des cadrages</a> · <a href="../INDEX.html">Documentation</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Arbitrage : exploiter dans l'application les productions des analystes (Streamlit)</h1>
+<p><strong>Date</strong> : 2026-11-25 · <strong>Statut</strong> : <strong>à trancher</strong> (aucune décision prise) · <strong>Méthode</strong> : <a href="../METHODE-D-ARBITRAGE.html">METHODE-D-ARBITRAGE.md</a> (options comparées, recommandation, décision laissée à la direction produit).</p>
+<h2>Contexte</h2>
+<p>Les analystes d'Investally réalisent leurs productions (analyses, tableaux, graphiques) dans des applications <strong>Streamlit</strong>. La question posée : comment relier ces productions à la plateforme pour les <strong>consulter et les exploiter</strong> : ne rien changer, déposer les fichiers à la main, publier automatiquement depuis Streamlit, ou afficher les applications dans la plateforme ?</p>
+<p><strong>Hypothèses de départ</strong> (les réponses n'ont pas été données, elles sont posées explicitement) : quelques productions par mois, sous forme de fichiers (PDF, exports), à lire par des utilisateurs internes. Voir « Sensibilité » plus bas.</p>
+<p><strong>Exigences et décisions existantes</strong></p>
+<ul><li>Les analyses financières sont sensibles : le Responsable de la Conformité et du Contrôle Interne (RCCI) doit dire qui peut les lire et si une validation précède la publication. <strong>Aucun avis n'a encore été recueilli.</strong></li><li>Le second facteur est obligatoire pour <strong>tous</strong> les comptes (D4) : un programme ne peut pas s'authentifier comme une personne.</li><li>L'idempotence des appels d'API est <strong>renvoyée à la V2</strong> (décision du 2026-11-11).</li><li>Le <strong>module de documents</strong> existe déjà : versions numérotées, empreinte SHA-256, statuts, catégorie, audit des consultations et téléchargements, rattachement à un objet par type et identifiant (voir <a href="CADRAGE-S3-6-DOCUMENTS.html">CADRAGE-S3-6-DOCUMENTS.md</a>).</li><li>Un schéma de base par contexte, sans clé étrangère entre contextes (D70).</li><li>Aucun rôle « analyste » n'existe, à notre connaissance, dans la matrice des droits.</li></ul>
+<p><strong>Constat à vérifier avant tout choix</strong> : qui peut voir aujourd'hui ces applications Streamlit ? Sur Streamlit Community Cloud, une application peut être accessible à toute personne disposant du lien (à vérifier dans la documentation de Streamlit). Si c'est le cas, les analyses sont déjà exposées, quelle que soit l'option retenue.</p>
+<p><strong>Ce que Streamlit permet ou non</strong> (à vérifier dans sa documentation) : Streamlit est un cadre qui construit des applications web, pas un serveur de contenu ; à notre connaissance, il n'offre pas d'API publique pour lister des applications ni lire ce qu'elles affichent. Lire ses pages par programme est fragile (l'affichage se construit dans le navigateur) et peut contrevenir aux conditions d'utilisation. Les applications d'un compte gratuit se mettent en veille après une période d'inactivité (comportement connu, à confirmer).</p>
+<h2>Options</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>Avantages</th><th>Inconvénients</th><th>Réversibilité</th></tr></thead><tbody>
+<tr><td><strong>A. Statu quo</strong> : rien ne change</td><td>Aucun effort</td><td>Aucune exploitation. L'exposition actuelle éventuelle des applications reste.</td><td>Totale</td></tr>
+<tr><td><strong>B. Dépôt manuel</strong> dans l'application, via le module de documents, rattaché à une entreprise ou à une catégorie « Analyse »</td><td>Réutilise l'existant (droits, versions, audit). Aucun changement côté Streamlit. Décision humaine de publier.</td><td>Une étape manuelle (oubli possible). Deux sources : l'application et le fichier déposé.</td><td>Totale : ce sont des documents ordinaires</td></tr>
+<tr><td><strong>C. Publication automatique</strong> : bouton « Publier » dans chaque application Streamlit, vers une API d'envoi</td><td>Automatique, métadonnées structurées.</td><td>Modifier chaque application. Identifiant pour programme à créer et à sécuriser. Envois en double à gérer.</td><td>Moyenne : contrat d'API et comptes de service à retirer</td></tr>
+<tr><td><strong>D. Affichage intégré</strong> (iframe) des applications dans la plateforme</td><td>Rapide. Vue interactive en direct.</td><td>Aucune donnée dans la plateforme (ni recherche ni lien). Règles de sécurité du site à relâcher. Dépend de l'hébergeur (mise en veille, visibilité).</td><td>Bonne</td></tr>
+</tbody></table></div>
+<h2>Grille pondérée</h2>
+<p>Poids de 1 à 5, notes de 1 à 5, maximum possible : <strong>90</strong>.</p>
+<div class="table-wrap"><table><thead><tr><th>Critère</th><th>Poids</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody>
+<tr><td>Sécurité et conformité (accès, audit)</td><td>5</td><td>3</td><td>5</td><td>3</td><td>2</td></tr>
+<tr><td>Effort et risque de mise en œuvre</td><td>4</td><td>5</td><td>4</td><td>2</td><td>4</td></tr>
+<tr><td>Valeur d'exploitation dans la plateforme</td><td>4</td><td>1</td><td>3</td><td>4</td><td>2</td></tr>
+<tr><td>Fiabilité (version figée, auteur identifié)</td><td>3</td><td>3</td><td>4</td><td>4</td><td>2</td></tr>
+<tr><td>Réversibilité</td><td>2</td><td>5</td><td>5</td><td>3</td><td>4</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>58</strong></td><td><strong>75</strong></td><td><strong>57</strong></td><td><strong>48</strong></td></tr>
+</tbody></table></div>
+<p>Calculs : A = 15+20+4+9+10, B = 25+16+12+12+10, C = 15+8+16+12+6, D = 10+16+8+6+8.</p>
+<h3>Sensibilité</h3>
+<p>Si les hypothèses sont fausses (gros volume, automatisation très valorisée) : en donnant à C la note 5 sur la valeur et la fiabilité, et en baissant B à 2 et 3, on obtient <strong>B 68, C 64</strong>. B reste devant, de peu.</p>
+<h2>Risques et dette de l'option recommandée (B)</h2>
+<ul><li><strong>Antivirus absent</strong> : le statut d'analyse antivirus des fichiers reste « en attente » tant que ce service n'existe pas (voir CAD-S36-2). Un fichier déposé n'est pas analysé.</li><li><strong>Étape manuelle</strong> : un catalogue incomplet si les analystes oublient de déposer.</li><li><strong>Rattachement non contrôlé</strong> : un document est rattaché à un objet par type et identifiant, sans contrôle automatique. Les contrôles d'orphelins de D70 ne couvrent pas ce lien.</li><li><strong>Rôle manquant</strong> : décider qui dépose et qui lit, donc créer ou réutiliser un rôle.</li><li><strong>Sauvegardes</strong> : le dossier des documents est inclus dans le plan de sauvegarde (à vérifier à l'installation).</li></ul>
+<h2>Recommandation</h2>
+<p><strong>B : dépôt manuel via le module de documents</strong>, avec une évolution possible vers <strong>C</strong> si le volume le justifie. B a la meilleure note, ne change rien aux règles de sécurité, et reste en tête dans le scénario le plus favorable à C. La grille et la recommandation concordent. D n'est pas recommandée : elle déplace le problème vers l'hébergeur Streamlit au lieu de le résoudre.</p>
+<h2>Décision attendue</h2>
+<div class="table-wrap"><table><thead><tr><th>Réf.</th><th>Question</th><th>Réponse attendue</th></tr></thead><tbody>
+<tr><td><strong>ARB-ANA-1</strong></td><td>Quelle option ?</td><td><strong>A</strong>, <strong>B</strong>, <strong>C</strong>, <strong>D</strong>, ou <strong>B puis C</strong></td></tr>
+<tr><td><strong>ARB-ANA-2</strong></td><td>Qui lit ces productions (direction, commercial, Investudy, autres) ?</td><td>À préciser</td></tr>
+<tr><td><strong>ARB-ANA-3</strong></td><td>Rattachement : à une entreprise de la base commerciale, à une catégorie seule, ou autre ?</td><td>À préciser</td></tr>
+<tr><td><strong>ARB-ANA-4</strong></td><td>Validation par la conformité avant publication ?</td><td>Oui / non</td></tr>
+<tr><td><strong>ARB-ANA-5</strong></td><td>Quel rôle pour les analystes qui déposent ?</td><td>À préciser</td></tr>
+</tbody></table></div>
+<p><strong>Action préalable (hors décision)</strong> : vérifier qui peut voir aujourd'hui les applications Streamlit.</p>
+<p><strong>Après la réponse</strong> : consigner dans le registre des décisions (référence, date, qui, valeur) ; un ADR si l'option C est retenue (identifiant pour programme, interface d'envoi) ; puis seulement exécuter.</p></main></body></html>
