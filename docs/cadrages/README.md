@@ -19,6 +19,7 @@ Chaque cadrage dit **ce que la session fait et ne fait pas**, **l'état de dépa
 | — | **Arbitrage** parcours d'entrée aux applications (connexion commune, liens propres) | [ARBITRAGE-PARCOURS-D-ENTREE-AUX-APPLICATIONS.md](ARBITRAGE-PARCOURS-D-ENTREE-AUX-APPLICATIONS.md) | Options 0, A, B, C, 9 sous-décisions (**à trancher**, 2026-11-25) |
 | — | **Arbitrage** administration et supervision transverses des plateformes (Super administrateur unique ou fonctions séparées) | [ARBITRAGE-ADMINISTRATION-ET-SUPERVISION-DES-PLATEFORMES.md](ARBITRAGE-ADMINISTRATION-ET-SUPERVISION-DES-PLATEFORMES.md) | Options A à D, 6 sous-décisions (**à trancher**, 2026-11-25) |
 | — | **Arbitrage** échanges et événements entre les plateformes (informations transversales, audit, indicateurs, notifications) | [ARBITRAGE-ECHANGES-ET-EVENEMENTS-ENTRE-PLATEFORMES.md](ARBITRAGE-ECHANGES-ET-EVENEMENTS-ENTRE-PLATEFORMES.md) | Options 0, A à D, 7 sous-décisions (**à trancher**, 2026-11-25) |
+| — | **Arbitrage** interfaces web de la restructuration (un seul Next.js ou plusieurs) et sens de la connexion commune | [ARBITRAGE-INTERFACES-WEB.md](ARBITRAGE-INTERFACES-WEB.md) | Options A à D ; **D retenue** par la Direction produit le 2026-12-03 ; sous-décisions IW-1 à IW-7 **à trancher** ; à consigner au registre |
 | — | **Rapport** pour l'entretien avec la Direction générale : état, retours, propositions et huit décisions à prendre | [RAPPORT-DG-ETAT-ET-DECISIONS.md](RAPPORT-DG-ETAT-ET-DECISIONS.md) | Document de travail (2026-11-25) |
 | — | **Schéma annoté** de l'architecture : actuelle et cible proposée, avec ce qui change | [SCHEMA-ARCHITECTURE-RESTRUCTURATION.md](SCHEMA-ARCHITECTURE-RESTRUCTURATION.md) | Synthèse, rien de décidé (2026-11-25) |
 | — | **Arbitrage** Finance : construire ou acheter le cœur comptable | [ARBITRAGE-FINANCE-CONSTRUIRE-OU-ACHETER.md](ARBITRAGE-FINANCE-CONSTRUIRE-OU-ACHETER.md) | **Décidé : C** (D80, 2026-11-26) |
@@ -32,6 +33,7 @@ Chaque cadrage dit **ce que la session fait et ne fait pas**, **l'état de dépa
 | — | **Analyse** des dépendances du module RH avant la séparation | [ANALYSE-DEPENDANCES-RH.md](ANALYSE-DEPENDANCES-RH.md) | Manière de ne pas reprendre à décider (2026-11-27) |
 | — | **Observations de recette** : téléphones, fenêtres qui débordent, cohérence visuelle, jeu de données de démonstration | [OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md](OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md) | Analyse et plan (2026-11-03) ; tâches T1 à T4, points Q1 à Q9 à confirmer |
 | — | **Arbitrage** productions des analystes (Streamlit) : lien avec la plateforme | [ARBITRAGE-PRODUCTIONS-ANALYSTES.md](ARBITRAGE-PRODUCTIONS-ANALYSTES.md) | ARB-ANA-1 à 5 (**à trancher**, 2026-11-25) |
+| — | **Arbitrage** badge de traçage des entrées et sorties des locaux | [ARBITRAGE-BADGE-ACCES-LOCAUX.md](ARBITRAGE-BADGE-ACCES-LOCAUX.md) | BAD-1 décidé (option B, D45) ; BAD-2 à BAD-7 : valeurs par défaut à confirmer (2026-11-05) |
 
 ## Recommandations en un coup d'œil
 | Décision | Recommandation | Note |
