@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | Accepté pour le principe et le périmètre (2026-11-27, réponses d'Henri Bebey, D81). **Adressage, parcours d'entrée, architecture, administration et échanges : non décidés.** Direction générale et RH non consultées sur ce périmètre. |
+| **Statut** | Accepté pour le principe et le périmètre (2026-11-27, réponses d'Henri Bebey, D81). **Adressage, parcours d'entrée, architecture, administration et échanges : non décidés.** Direction générale et RH non consultées sur ce périmètre. **Complété par l'[ADR-0021](0021-identite-commune-et-plateformes-separees.md) (2026-12-03, D82)** : adressage, parcours d'entrée, administration et échanges décidés par la Direction générale ; sous-décisions ouvertes listées dans l'ADR-0021. |
 | **Contexte** | Après la démonstration du 2026-11-25, la Direction générale a demandé des applications distinctes ; la RH est attendue autour de l'organigramme, des absences et des demandes de formation externes. Développeur seul. |
 | **Lié à** | ADR-0009 (RH légère dans le CRM, remise en cause), [analyse des dépendances](../cadrages/ANALYSE-DEPENDANCES-RH.md), [arbitrage d'adressage](../cadrages/ARBITRAGE-ADRESSAGE-ET-ISOLATION-DES-APPLICATIONS.md), [parcours d'entrée](../cadrages/ARBITRAGE-PARCOURS-D-ENTREE-AUX-APPLICATIONS.md), D191, D192 |
 
