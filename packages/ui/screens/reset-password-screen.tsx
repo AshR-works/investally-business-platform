@@ -2,20 +2,20 @@
 
 import Link from 'next/link';
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { AuthLayout } from '../../components/auth/auth-layout';
-import { AuthNotice } from '../../components/auth/auth-notice';
-import { NewPasswordFields } from '../../components/auth/new-password-fields';
-import { api } from '../../lib/api';
-import { authErrorMessage } from '../../lib/auth-errors';
-import { parseInvitationFragment } from '../../lib/invitation';
-import { passwordHints } from '../../lib/password';
+import { AuthLayout } from '../components/auth/auth-layout';
+import { AuthNotice } from '../components/auth/auth-notice';
+import { NewPasswordFields } from '../components/auth/new-password-fields';
+import { api } from '../lib/api';
+import { authErrorMessage } from '../lib/auth-errors';
+import { parseInvitationFragment } from '../lib/invitation';
+import { passwordHints } from '../lib/password';
 
 /**
  * Page ouverte depuis le lien reçu par e-mail (A10 à A12). Le jeton est dans le FRAGMENT de l'URL (jamais envoyé au
  * serveur ni dans le Referer) : il est lu une fois, gardé en mémoire seulement, et effacé de la barre d'adresse et de
  * l'historique.
  */
-export default function ResetPasswordPage() {
+export function ResetPasswordScreen() {
   const token = useRef<string | null>(null);
   const [ready, setReady] = useState(false);
   const [password, setPassword] = useState('');

@@ -2,17 +2,17 @@
 
 import Link from 'next/link';
 import { FormEvent, useState } from 'react';
-import { AuthLayout } from '../../components/auth/auth-layout';
-import { AuthNotice } from '../../components/auth/auth-notice';
-import { PasswordField } from '../../components/auth/password-field';
-import { Gate } from '../../components/gate';
-import { Icon } from '../../components/icon';
-import { useAuth } from '../../lib/auth-context';
-import { authErrorMessage, isRateLimited, RATE_LIMIT_WAIT_SECONDS } from '../../lib/auth-errors';
-import { useCooldown } from '../../lib/use-cooldown';
+import { AuthLayout } from '../components/auth/auth-layout';
+import { AuthNotice } from '../components/auth/auth-notice';
+import { PasswordField } from '../components/auth/password-field';
+import { Gate } from '../components/gate';
+import { Icon } from '../components/icon';
+import { useAuth } from '../lib/auth-context';
+import { authErrorMessage, isRateLimited, RATE_LIMIT_WAIT_SECONDS } from '../lib/auth-errors';
+import { useCooldown } from '../lib/use-cooldown';
 
 /** Page de connexion, réservée aux visiteurs non connectés. */
-export default function LoginPage() {
+export function LoginScreen() {
   return (
     <Gate allow={['anonymous']}>
       <LoginForm />

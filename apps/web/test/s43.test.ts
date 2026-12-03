@@ -6,9 +6,10 @@ import { Contact, ContactRole } from '../../api/src/modules/business-development
 import { buildContactBody, CONTACT_ROLES, contactRoleLabel, EMPTY_CONTACT_FORM, formFromContact, isDuplicateConflict, validateContactFields, type ContactForm } from '../lib/contacts';
 import { MODULES, availableModules } from '../lib/modules';
 import type { Contact as ContactView, Profile } from '../lib/types';
+import { readSource } from './support/source';
 
 const root = join(__dirname, '..');
-const read = (path: string) => readFileSync(join(root, path), 'utf8');
+const read = (path: string) => readSource(join(root, path));
 const form = (patch: Partial<ContactForm> = {}): ContactForm => ({ ...EMPTY_CONTACT_FORM, companyId: 'c-1', lastName: 'Fotso', firstName: 'Alain', ...patch });
 const view = (patch: Partial<ContactView> = {}): ContactView => ({
   id: 'k-1', companyId: 'c-1', companyName: 'Atlas', lastName: 'Fotso', firstName: 'Alain', role: 'FINANCE_DIRECTOR', email: 'a@atlas.cm', phone: '+237 699 00 11 22', createdAt: '2026-10-30T09:00:00.000Z', version: 4, ...patch,

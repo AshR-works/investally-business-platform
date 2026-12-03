@@ -11,9 +11,10 @@ import {
   toggleRole,
 } from '../lib/roles';
 import type { RoleView } from '../lib/types';
+import { readSource } from './support/source';
 
 const root = join(__dirname, '..');
-const read = (path: string) => readFileSync(join(root, path), 'utf8');
+const read = (path: string) => readSource(join(root, path));
 
 /** Les rôles tels que `GET /admin/roles` les expose, construits depuis la vraie matrice du serveur. */
 const serverRoles: RoleView[] = ROLES.map((r) => ({

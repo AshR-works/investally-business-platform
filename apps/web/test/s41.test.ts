@@ -3,9 +3,10 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildCompanyBody, EMPTY_COMPANY_FORM, type CompanyForm, validateCompanyFields, validateCompanyForm } from '../lib/facilitation';
 import { COUNTRY_SUGGESTIONS } from '../lib/countries';
+import { readSource } from './support/source';
 
 const root = join(__dirname, '..');
-const read = (path: string) => readFileSync(join(root, path), 'utf8');
+const read = (path: string) => readSource(join(root, path));
 const form = (patch: Partial<CompanyForm> = {}): CompanyForm => ({ ...EMPTY_COMPANY_FORM, name: 'Acme', ...patch });
 const css = read('app/globals.css');
 const rule = (selector: string) => css.slice(css.indexOf(selector), css.indexOf('}', css.indexOf(selector)) + 1);

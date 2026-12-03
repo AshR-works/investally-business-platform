@@ -8,6 +8,7 @@ vi.mock('../lib/api', () => ({ api: vi.fn() }));
 import { api } from '../lib/api';
 import { HITS_PER_TYPE, MIN_QUERY_LENGTH, searchAll } from '../lib/search';
 import { readTheme } from '../lib/theme';
+import { readSource } from './support/source';
 
 const profile = (codes: string[]): Profile => ({
   userId: 'u1', email: 'a@e2e.test', displayName: 'A', roles: [], mfaEnrolled: true,
@@ -17,7 +18,7 @@ const profile = (codes: string[]): Profile => ({
 describe('jetons du design', () => {
   /** Déclarations `--nom: valeur;` d'un fichier de jetons, hors polices (les chemins diffèrent entre prototype et application). */
   const declarations = (path: string) =>
-    readFileSync(resolve(__dirname, path), 'utf8')
+    readSource(resolve(__dirname, path))
       .split('\n')
       .map((line) => line.trim())
       .filter((line) => /^--[a-z0-9-]+:/.test(line));

@@ -2,19 +2,19 @@
 
 import Link from 'next/link';
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { AuthLayout } from '../../components/auth/auth-layout';
-import { AuthNotice } from '../../components/auth/auth-notice';
-import { NewPasswordFields } from '../../components/auth/new-password-fields';
-import { api } from '../../lib/api';
-import { authErrorMessage } from '../../lib/auth-errors';
-import { parseInvitationFragment } from '../../lib/invitation';
-import { passwordHints } from '../../lib/password';
+import { AuthLayout } from '../components/auth/auth-layout';
+import { AuthNotice } from '../components/auth/auth-notice';
+import { NewPasswordFields } from '../components/auth/new-password-fields';
+import { api } from '../lib/api';
+import { authErrorMessage } from '../lib/auth-errors';
+import { parseInvitationFragment } from '../lib/invitation';
+import { passwordHints } from '../lib/password';
 
 /**
  * Page d'activation d'un compte invité (A13) : lit le jeton dans le fragment de l'URL, l'efface de l'adresse, puis laisse
  * choisir le mot de passe.
  */
-export default function InvitationPage() {
+export function InvitationScreen() {
   // Le jeton n'est gardé qu'en mémoire : le fragment est effacé de l'adresse et de l'historique dès la lecture.
   const token = useRef<string | null>(null);
   const [ready, setReady] = useState(false);

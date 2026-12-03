@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PASSWORD_AUTO_HIDE_MS } from '../lib/password';
 import { CODES_FILE_NAME, codesFileText } from '../lib/secret-codes';
+import { readSource } from './support/source';
 
 const root = join(__dirname, '..');
 const sourceFiles = (dir: string): string[] =>
@@ -11,7 +12,7 @@ const sourceFiles = (dir: string): string[] =>
     if (name === 'node_modules' || name === '.next') return [];
     return statSync(path).isDirectory() ? sourceFiles(path) : /\.(tsx|ts)$/.test(name) ? [path] : [];
   });
-const read = (path: string) => readFileSync(path, 'utf8');
+const read = (path: string) => readSource(path);
 
 describe('fichier des codes de secours (UX-04)', () => {
   const codes = ['AAAAA-11111', 'BBBBB-22222', 'CCCCC-33333'];
@@ -38,7 +39,7 @@ describe('fichier des codes de secours (UX-04)', () => {
 
 describe('uniformité du champ mot de passe (UX-01)', () => {
   it('AUCUN écran ne déclare de champ mot de passe en dehors du composant PasswordField', () => {
-    const offenders = [...sourceFiles(join(root, 'app')), ...sourceFiles(join(root, 'components'))]
+    const offenders = [...sourceFiles(join(root, 'app')), ...sourceFiles(join(root, 'components')), ...sourceFiles(join(root, '..', '..', 'packages', 'ui'))]
       .filter((file) => !file.endsWith('password-field.tsx'))
       .filter((file) => /type=["']password["']/.test(read(file)));
     expect(offenders).toEqual([]);

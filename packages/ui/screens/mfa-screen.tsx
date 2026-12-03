@@ -2,28 +2,28 @@
 
 import QRCode from 'qrcode';
 import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
-import { AuthLayout } from '../../components/auth/auth-layout';
-import { AuthNotice } from '../../components/auth/auth-notice';
-import { OtpInput } from '../../components/auth/otp-input';
-import { SecretCodesPanel } from '../../components/auth/secret-codes-panel';
-import { Gate } from '../../components/gate';
-import { Icon } from '../../components/icon';
-import { useAuth } from '../../lib/auth-context';
-import { authErrorMessage, isRateLimited, RATE_LIMIT_WAIT_SECONDS } from '../../lib/auth-errors';
-import { OTP_LENGTH } from '../../lib/otp';
-import { useCooldown } from '../../lib/use-cooldown';
+import { AuthLayout } from '../components/auth/auth-layout';
+import { AuthNotice } from '../components/auth/auth-notice';
+import { OtpInput } from '../components/auth/otp-input';
+import { SecretCodesPanel } from '../components/auth/secret-codes-panel';
+import { Gate } from '../components/gate';
+import { Icon } from '../components/icon';
+import { useAuth } from '../lib/auth-context';
+import { authErrorMessage, isRateLimited, RATE_LIMIT_WAIT_SECONDS } from '../lib/auth-errors';
+import { OTP_LENGTH } from '../lib/otp';
+import { useCooldown } from '../lib/use-cooldown';
 
 /** Page du second facteur : vérification d'un code, ou première configuration si le MFA n'est pas encore en place. */
-export default function MfaPage() {
+export function MfaScreen() {
   return (
     <Gate allow={['mfa-enroll', 'mfa-verify']}>
-      <MfaScreen />
+      <MfaStep />
     </Gate>
   );
 }
 
 /** Choisit l'écran (configuration ou vérification) selon l'état de la session. */
-function MfaScreen() {
+function MfaStep() {
   const { status } = useAuth();
   return status === 'mfa-enroll' ? <Enrollment /> : <Verification />;
 }

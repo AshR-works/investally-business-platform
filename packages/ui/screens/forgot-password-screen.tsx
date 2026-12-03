@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { FormEvent, useState } from 'react';
-import { AuthLayout } from '../../components/auth/auth-layout';
-import { AuthNotice } from '../../components/auth/auth-notice';
-import { Gate } from '../../components/gate';
-import { api } from '../../lib/api';
-import { authErrorMessage } from '../../lib/auth-errors';
+import { AuthLayout } from '../components/auth/auth-layout';
+import { AuthNotice } from '../components/auth/auth-notice';
+import { Gate } from '../components/gate';
+import { api } from '../lib/api';
+import { authErrorMessage } from '../lib/auth-errors';
 
 /** Page « Mot de passe oublié » : accessible sans connexion, réservée aux visiteurs non connectés. */
-export default function ForgotPasswordPage() {
+export function ForgotPasswordScreen() {
   return (
     <Gate allow={['anonymous']}>
       <ForgotPasswordForm />
