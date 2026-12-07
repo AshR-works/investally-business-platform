@@ -5,6 +5,8 @@
 ## Réalisations majeures
 
 - `remise-a-jour-suivi-validated` (2026-12-07) : Remise à jour des documents de suivi au 2026-12-07 validée par la Direction produit (PR #107)
+- `validation-jet-rh-validated` (2026-12-07) : D83 et D84 (jet RH validé par la DGA, profil manager d'équipe) validées par la Direction produit (PR #108)
+- `reunion-finance-validated` (2026-12-07) : Dossier de la réunion Finance du 2026-12-07 validé par la Direction produit (PR #109)
 
 **Résumés quotidiens**
 
@@ -15,20 +17,21 @@
 | Indicateur | Valeur |
 |---|---|
 | Jours actifs | 1 |
-| Commits | 8 (dont 1 fusion(s)) |
-| Fichiers distincts touchés | 35 |
-| Lignes | +1433 / −701 |
-| Sessions validées | 1 |
+| Commits | 14 (dont 3 fusion(s)) |
+| Fichiers distincts touchés | 41 |
+| Lignes | +1777 / −745 |
+| Sessions validées | 3 |
 | Rapports journaliers | 1 |
 
 ## Fonctionnalités terminées
 
 - Remise à jour des documents de suivi au 2026-12-07 validée par la Direction produit (PR #107) (`remise-a-jour-suivi-validated`)
+- D83 et D84 (jet RH validé par la DGA, profil manager d'équipe) validées par la Direction produit (PR #108) (`validation-jet-rh-validated`)
+- Dossier de la réunion Finance du 2026-12-07 validé par la Direction produit (PR #109) (`reunion-finance-validated`)
 
 ## En cours
 
-- `docs/remise-a-jour-suivi` (dernière activité 2026-12-07)
-- `docs/validation-jet-rh` (dernière activité 2026-12-07)
+- `docs/jours-ouvres-et-contraintes-finance` (dernière activité 2026-12-07)
 
 ## Risques
 

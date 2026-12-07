@@ -113,7 +113,7 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 | Décision | À prendre avant | Recommandation |
 |---|---|---|
 | **Question 10** : sous-domaines et certificats (PP-Q2) | installation de la préprod | Désigner qui et quand |
-| Confirmer MGR-2, MGR-4 à MGR-6 et les 30 jours **ouvrés** (valeurs par défaut de D83, D84) | recette du lot manager | Voir l'[arbitrage](../cadrages/ARBITRAGE-PROFIL-MANAGER-RH.md) |
+| Confirmer MGR-2, MGR-4 à MGR-6 (valeurs par défaut de D84 ; les 30 jours **ouvrés** sont décidés depuis le 2026-12-07) | recette du lot manager | Voir l'[arbitrage](../cadrages/ARBITRAGE-PROFIL-MANAGER-RH.md) |
 | **CAD-PP-1 à CAD-PP-5** (contenu de la préprod, isolation des bases, e-mails, critère de fin, données) | lot des comptes | B, C, B, C, A ([cadrage](../cadrages/CADRAGE-PREPROD-IDENTITE-ET-RH.md)) |
 | **IW-1 à IW-7** (interfaces web, dont comptes d'administration et compte de secours) | lot des comptes | Recommandations de l'[arbitrage](../cadrages/ARBITRAGE-INTERFACES-WEB.md) |
 | Serveur (PP-Q5) | installation de la préprod | Choix et achat par la direction |

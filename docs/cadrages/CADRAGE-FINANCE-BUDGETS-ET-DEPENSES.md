@@ -52,6 +52,12 @@ Annulation possible avant réception, avec motif.
 | F-B10 | Pièces conservées dix ans (AUDCIF art. 24 pour les pièces comptables) | Responsable financier |
 | F-B11 | En cas d'absence d'un valideur : délégation datée | DG |
 
+## 4 bis. Contraintes réglementaires (ajout du 2026-12-07)
+Détail et sources : [référentiel réglementaire](FINANCE-01-REFERENTIEL-REGLEMENTAIRE.md). Résumé sans valeur de certification, à confirmer avec l'expert-comptable et le RCCI.
+- **OHADA (AUDCIF) et SYSCOHADA révisé** : chaque catégorie de budget est rattachée à un **compte de charges du plan SYSCOHADA** (classe 6, ou classe 2 pour une immobilisation) ; l'export pour la comptabilité suit ce plan de comptes ; montants en XAF ; exercice = année civile ; pièce justificative pour chaque dépense ; conservation dix ans ; ce qui est validé n'est jamais modifié (F-B2, F-B9), préfigurant l'irréversibilité des écritures du futur grand livre.
+- **CEMAC** : une dépense en devises garde ses justificatifs (règlement des changes n°02/18) ; vigilance sur les fournisseurs (lutte contre le blanchiment, règlement n°02/24).
+- **COSUMAF** : selon le statut d'Investally ; si l'agrément s'applique, séparation des tâches et piste d'audit exploitables par le RCCI, et aucun fonds de client dans ce circuit.
+- **Fiscalité** : aucun taux (TVA, retenues) codé en dur ; chaque règle porte une date d'effet et une source.
 ## 5. Rôles
 | Action | Demandeur | Responsable de service | Responsable financier | DG | RCCI |
 |---|---|---|---|---|---|
