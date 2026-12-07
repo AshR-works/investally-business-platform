@@ -51,6 +51,7 @@
 | 37 | [Un parcours](interfaces/37-un-parcours.md) | `/hr/journeys/[id]` | RH-3c, RH-3d | |
 | 38 | [Modèles de parcours](interfaces/38-modeles-de-parcours.md) | `/hr/journeys/templates` | RH-3c, RH-3d | |
 | 39 | [Présences](interfaces/39-presences.md) | `/hr/presences` | RH-4b, RH-4c | |
+| 40 | [Présences (application RH)](interfaces/40-presences-application-rh.md) | `/presences` (`apps/hr-web`) | RH-5b | |
 
 ## Fiches de session (42)
 
