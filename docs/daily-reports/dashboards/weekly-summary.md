@@ -15,9 +15,9 @@
 | Indicateur | Valeur |
 |---|---|
 | Jours actifs | 1 |
-| Commits | 4 (dont 1 fusion(s)) |
-| Fichiers distincts touchés | 29 |
-| Lignes | +1000 / −480 |
+| Commits | 6 (dont 1 fusion(s)) |
+| Fichiers distincts touchés | 35 |
+| Lignes | +1316 / −612 |
 | Sessions validées | 1 |
 | Rapports journaliers | 1 |
 
@@ -43,6 +43,6 @@
 
 ## Prochaines actions
 
-1. Faire valider la branche `docs/validation-jet-rh` (D83).
-2. Trancher CAD-PP-1 à 5 et IW-1 à IW-7.
-3. Démarrer le lot des comptes (identité commune).
+1. Faire valider la branche `docs/validation-jet-rh` (D83, D84).
+2. Ouvrir le lot RH du manager d'équipe (rôle, présences dans l'application RH, congés à 30 jours).
+3. Trancher CAD-PP-1 à 5 et IW-1 à IW-7, puis démarrer le lot des comptes.

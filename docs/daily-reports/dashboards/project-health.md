@@ -10,7 +10,7 @@
 | Dernière étiquette | `remise-a-jour-suivi-validated` |
 | Branches non fusionnées | 2 |
 | Dette technique suivie | 199 (dont 2 bloquante(s) pour la production) |
-| Questions de décision encore ouvertes | 83 |
+| Questions de décision encore ouvertes | 84 |
 | Intégration continue | voir l'onglet Actions du dépôt |
 
 ## Branches non fusionnées
