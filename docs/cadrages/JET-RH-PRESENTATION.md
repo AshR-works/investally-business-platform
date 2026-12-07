@@ -42,21 +42,22 @@ Prérequis : dépôt à jour, `pnpm install --frozen-lockfile`, Node 22 (voir [G
 
 Mots de passe : `..\investally-local\demo-accounts.json` (local, hors dépôt). Le jeu contient dix fiches fictives (dont une personne sortie), une hiérarchie sur trois niveaux et des absences dans tous les états : à valider, validée, refusée, demi-journée, saisie par la RH.
 
-## Déroulé proposé (45 minutes)
+## Déroulé proposé (50 minutes)
 | Durée | Étape | Compte | Ce qu'on regarde |
 |---|---|---|---|
 | 5 min | Cadre | — | Lire l'avertissement en tête de cette fiche : jet, données fictives, rien de figé |
 | 10 min | **D** sur `:3000` | `rh@` | Le menu ne propose que la RH ; annuaire, organigramme, absences tels qu'aujourd'hui |
 | 5 min | **A** : connexion sur `:3002` | `compte1@` | Même écran de connexion, code du second facteur, arrivée dans l'application RH (menu propre à la RH, aucune autre plateforme) |
 | 5 min | Demande de congé | `compte1@` | « Absences et congés » → « Demander une absence » : type, période, demi-journée, motif ; le solde se met à jour |
-| 5 min | Approbation | `commercial@` | « Absences et congés » → onglet « À valider » : valider, ou refuser avec un motif (obligatoire, vu par l’employé) ; la décision se voit chez `compte1@` |
+| 5 min | Approbation (Manager d'équipe) | `commercial@` | Profil « Responsable commercial, Manager d'équipe » (D84). « Absences et congés » → onglet « À valider » : seulement les demandes de ses collaborateurs directs ; valider, ou refuser avec un motif (obligatoire, vu par l’employé) ; la décision se voit chez `compte1@` |
+| 5 min | Présences (RH-5b) | `commercial@`, puis `compte1@` | « Présences » : le manager voit son équipe et déclare pour une collaboratrice (sur site, télétravail, déplacement ; ni heure ni lieu) ; `compte1@` ne voit que sa ligne, avec la déclaration |
 | 5 min | Organigramme et personnel | `rh@` | Qui rend compte à qui ; fiche d'un employé (identité professionnelle seulement) ; calendrier de l'équipe ; soldes |
 | 10 min | Questions | — | La fiche ci-dessous, remplie avec la RH |
 
 Le thème sombre (bouton lune en haut à droite) peut être montré à tout moment.
 
 ## Ce que le jet ne montre pas (et pourquoi)
-- **Contrats, parcours d'intégration et de départ, présences** : existent dans l'application actuelle mais ne sont **pas** repris dans la V1 (D191). La question de les garder est posée à la RH ci-dessous.
+- **Contrats, parcours d'intégration et de départ** : existent dans l'application actuelle mais ne sont **pas** repris dans la V1 (D191, confirmé par la DGA : D83). Les **présences** sont revenues avec le Manager d'équipe (RH-5b) ; les congés sont passés à **30 jours ouvrés par an** (RH-5c).
 - **Justificatifs d'absence** (dépôt de fichiers) : pas encore prévus (PP-Q4).
 - **Données réelles, adresses définitives, une session distincte par plateforme** : viendront avec la mise en production.
 

@@ -10,6 +10,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; le
 
 - feat(hr): rôle Manager d'équipe pour les absences et présences (RH-5a) (`4cdd2a3`)
 - feat(hr-web): écran Présences avec saisie du manager d'équipe (RH-5b) (`47009a4`)
+- feat(hr): congés de 30 jours ouvrés par an et parcours Postman RH-5 (RH-5c) (`4295179`)
 - Arbitrage du profil « Manager d'équipe » de l'application RH et décision D84 (option C)
 
 ### Modifications
@@ -30,6 +31,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; le
 - docs(hr): droits, recette et dettes de RH-5a (`673a11e`)
 - docs: rapport journalier du 2026-12-07 (RH-5a) (`310a36b`)
 - docs(hr): recette et fiche de test de RH-5b (`f987dd5`)
+- docs: rapport journalier du 2026-12-07 (RH-5b) (`0a00852`)
+- docs(hr): recette du lot RH-5, fiche de session et guide du jet (`88a847e`)
 - Documents de suivi remis à jour au 2026-12-07 : `CLAUDE.md`, état d'avancement, suivi des sessions, en-tête du registre des décisions
 - D83 consignée : jet RH validé par la DGA avec trois spécifications, trace écrite de D82 levée (registre, ADR-0021, cadrage de la préprod, présentation du jet, dette D191)
 

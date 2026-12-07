@@ -424,7 +424,21 @@ const scenarioFolders = () => {
     ],
     event: [runId],
   };
-  return [entreprises, formation, conges, contratsParcours, presences, cloturePresences, evaluationsSeuils, certificationsAmbassadeurs];
+  const year = { listen: 'prerequest', script: { type: 'text/javascript', exec: ["pm.environment.set('rh5Year', String(new Date().getUTCFullYear()));", "pm.environment.set('presenceDay', new Date().toISOString().slice(0, 10));"] } };
+  const managerEquipe = {
+    name: '90.9 — RH : congés à 30 jours et équipe du manager (RH-5)',
+    description: 'Joué avec le compte de la collection (Super administrateur). Ce que voit et fait un Manager d’équipe (son équipe seulement, refus hors équipe) est prouvé par les tests d’intégration hr-leave-http et hr-presences-http, qui changent de compte.',
+    item: [
+      step('Règles de départ : 2,5 jours par mois, samedi non compté (D83)', 'GET', '/hr/leave/settings', { extraTests: ["pm.test('30 jours ouvrés par an', () => { const s = pm.response.json(); pm.expect(s.accrualDaysPerMonth).to.eql(2.5); pm.expect(s.countsSaturday).to.eql(false); });"] }),
+      step('Créer un manager', 'POST', '/hr/employees', { body: { lastName: `Manager${suffix}`, firstName: 'Ada', jobTitle: 'Responsable', department: 'Finance', hiredOn: '2020-01-01' }, expect: [201], save: { rh5ManagerId: 'pm.response.json().id' } }),
+      step('Créer un collaborateur direct', 'POST', '/hr/employees', { body: { lastName: `Equipe${suffix}`, firstName: 'Bo', jobTitle: 'Analyste', department: 'Finance', hiredOn: '2020-01-01', managerEmployeeId: '{{rh5ManagerId}}' }, expect: [201], save: { rh5MemberId: 'pm.response.json().id' }, extraTests: ["pm.test('Rattaché au manager dans l’organigramme', () => pm.expect(pm.response.json().managerEmployeeId).to.eql(pm.environment.get('rh5ManagerId')));"] }),
+      step('Solde du collaborateur : 30 jours sur une année pleine', 'GET', '/hr/leave/balance?employeeId={{rh5MemberId}}&year={{rh5Year}}', { query: [{ key: 'employeeId', value: '{{rh5MemberId}}' }, { key: 'year', value: '{{rh5Year}}' }], extraTests: ["pm.test('Droit annuel de 30 jours', () => pm.expect(pm.response.json().entitlement).to.eql(30));"] }),
+      step('Le tableau des présences dit pour qui l’on saisit', 'GET', '/hr/presences?from={{presenceDay}}&to={{presenceDay}}', { query: [{ key: 'from', value: '{{presenceDay}}' }, { key: 'to', value: '{{presenceDay}}' }], extraTests: ["pm.test('Pour tous (pas une saisie d’équipe)', () => { const b = pm.response.json(); pm.expect(b.canDeclareForAll).to.eql(true); pm.expect(b.canDeclareForTeam).to.eql(false); });"] }),
+      step('La liste « équipe » des demandes est ouverte à qui valide', 'GET', '/hr/leave/requests?view=team', { query: [{ key: 'view', value: 'team' }], extraTests: ["pm.test('Liste paginée', () => pm.expect(pm.response.json()).to.include.keys('items', 'total'));"] }),
+    ],
+    event: [runId, year],
+  };
+  return [entreprises, formation, conges, contratsParcours, presences, cloturePresences, evaluationsSeuils, certificationsAmbassadeurs, managerEquipe];
 };
 
 // ───────────────────────────── Écritures de test (à rejouer à la main) ─────────────────────────────

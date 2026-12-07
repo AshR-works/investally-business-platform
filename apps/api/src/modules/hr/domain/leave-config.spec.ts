@@ -5,7 +5,7 @@ const settings = { accrualDaysPerMonth: 1.5, countsSaturday: false, allowHalfDay
 
 describe('règles de congés', () => {
   it('les valeurs de départ sont celles du cadrage (« à confirmer »)', () => {
-    expect(DEFAULT_LEAVE_SETTINGS).toEqual({ accrualDaysPerMonth: 1.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false, version: 1 });
+    expect(DEFAULT_LEAVE_SETTINGS).toEqual({ accrualDaysPerMonth: 2.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false, version: 1 });
   });
 
   it('accepte un nombre de jours par mois entre 0 et 5, au centième', () => {

@@ -44,6 +44,9 @@ function build() {
   const employees = new InMemoryEmployees();
   const requests = new InMemoryLeaveRequests();
   const config = new InMemoryLeaveConfig();
+  // Banc d'essai figé à 1,5 jour par mois : les calculs de solde ci-dessous en dépendent. La valeur de départ réelle (2,5, D83) est vérifiée par
+  // leave-config.spec.ts et par l'intégration (migration RH-5c).
+  config.current = { ...config.current, accrualDaysPerMonth: 1.5 };
   const adjustments = new InMemoryLeaveAdjustments();
   const audit: AuditRecord[] = [];
   let seq = 0;

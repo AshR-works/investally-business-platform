@@ -99,6 +99,7 @@
 | [lot-c](sessions/lot-c.md) | Lot C — exports d'administration | `lot-c-validated` | 10 | |
 | [rh-3](sessions/rh-3.md) | RH-3 — contrats et parcours | `rh-3a-validated`, `rh-3b-validated` | 15 | |
 | [rh-4](sessions/rh-4.md) | RH-4 — présences déclaratives | `rh-4a-validated`, `rh-4b-validated` | 14 | |
+| [rh-5](sessions/rh-5.md) | RH-5 — manager d'équipe, présences dans l'application RH, congés à 30 jours | `rh-5a-validated`, `rh-5b-validated` | 10 | |
 | [s5-3a](sessions/s5-3a.md) | S5.3a — clôture de session et présences aux séances | — | 14 | |
 | [s5-3b](sessions/s5-3b.md) | S5.3b — évaluations et seuils d'éligibilité | — | 13 | |
 | [s5-3c](sessions/s5-3c.md) | S5.3c — certificats, attestations et suggestion d'ambassadeur | — | 15 | |

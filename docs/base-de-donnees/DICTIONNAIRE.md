@@ -1536,7 +1536,7 @@ Règles de congés (UNE seule ligne, `id = 1`) : valeurs de départ « à confir
 | Colonne | Type | Null | Défaut | Description |
 |---|---|---|---|---|
 | `id` | integer | non | `1` |  |
-| `accrual_days_per_month` | numeric(4,2) | non | `1.5` | Jours acquis par mois de service. |
+| `accrual_days_per_month` | numeric(4,2) | non | `2.5` | Jours acquis par mois de service (30 jours ouvrés par an, D83 ; 1,5 avant RH-5c). |
 | `counts_saturday` | boolean | non | `false` | Faux : jours ouvrés du lundi au vendredi ; vrai : le samedi compte aussi (jours ouvrables). |
 | `allow_half_days` | boolean | non | `true` |  |
 | `allow_negative_balance` | boolean | non | `false` |  |

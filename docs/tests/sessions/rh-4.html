@@ -20,7 +20,7 @@ th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertic
 th{background:var(--code)}
 hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
-@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — RH-4 — présences déclaratives</h1>
 <div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
 <tr><td><strong>Session</strong></td><td><code>rh-4</code></td></tr>
@@ -29,7 +29,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td><strong>Contexte</strong></td><td>Décision D69, <a href="../../adr/0015-presences-declaratives.html">ADR-0015</a> · valeurs de départ « à confirmer » avec la Direction produit · <strong>pas de pointage</strong></td></tr>
 <tr><td><strong>Écrans concernés</strong></td><td><a href="../interfaces/39-presences.html">Présences</a></td></tr>
 </tbody></table></div>
-<p><em>Fiche de session de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>, <strong>dérivée des recettes</strong> du lot : en cas de doute, la recette fait foi.</em></p>
+<p><em>Fiche de session de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>, <strong>dérivée des recettes</strong> du lot : en cas de doute, la recette fait foi.</em> <strong>Depuis RH-5 (D84)</strong>, un responsable de l'organigramme ne voit et ne déclare pour ses collaborateurs que s'il a le rôle Manager d'équipe : pour les lignes 3 et 7, voir la <a href="rh-5.html">fiche rh-5</a>.</p>
 <h2>Avant de commencer</h2>
 <ul><li>Réinitialiser la pile (<code>node scripts/local-stack.mjs reset</code>, puis <code>--demo --rebuild</code>) ; comptes de démonstration (mots de passe dans le fichier local, jamais dans le dépôt).</li><li>Rôles utiles : RH, Super administrateur, Direction, un employé avec compte (chargé de compte), son responsable (Responsable commercial), un employé tiers, un compte sans fiche employé.</li><li>Le jeu de démonstration contient dix personnes avec une semaine et demie de présences ; vérifier d'abord que le bloc « presences » est chargé.</li></ul>
 <h2>Vérifications à rejouer</h2>

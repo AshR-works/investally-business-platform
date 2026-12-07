@@ -10,7 +10,7 @@ _À compléter._
 
 ## Progression globale
 
-- Sessions validées ce mois : **7** (cumul depuis le début : **64**)
+- Sessions validées ce mois : **8** (cumul depuis le début : **65**)
   - `architecture-dg-validated` (2026-12-03) : Architecture validée par le DG (D82, ADR-0021), cadrage de la préprod, PR #105
   - `pp-rh-jet-validated` (2026-12-03) : Jet RH validé par la Direction produit le 2026-12-03 (PR #106) : packages/ui, apps/hr-web, options --version-rh et --avec-rh, arbitrage, fiche de présentation et fiche de test.
   - `remise-a-jour-suivi-validated` (2026-12-07) : Remise à jour des documents de suivi au 2026-12-07 validée par la Direction produit (PR #107)
@@ -18,21 +18,22 @@ _À compléter._
   - `reunion-finance-validated` (2026-12-07) : Dossier de la réunion Finance du 2026-12-07 validé par la Direction produit (PR #109)
   - `jours-ouvres-et-contraintes-finance-validated` (2026-12-07) : Congés en jours ouvrés et contraintes réglementaires Finance validés (PR #110)
   - `rh-5a-validated` (2026-12-07) : RH-5a validé : rôle Manager d'équipe (absences et présences, API)
+  - `rh-5b-validated` (2026-12-07) : RH-5b validé : écran Présences de l'application RH avec saisie du manager d'équipe
 - Rapports journaliers : 1 · jours actifs : 2
 
 | Semaine | Jours actifs | Commits | Sessions validées |
 |---|---|---|---|
 | 2026-W49 | 1 | 22 | 2 |
-| 2026-W50 | 1 | 23 | 5 |
+| 2026-W50 | 1 | 27 | 6 |
 
 ## Indicateurs
 
 | Indicateur | Valeur |
 |---|---|
-| Commits | 45 |
-| Fichiers distincts touchés | 298 |
-| Lignes | +14251 / −4757 |
-| Commits par jour actif | 22.5 |
+| Commits | 49 |
+| Fichiers distincts touchés | 318 |
+| Lignes | +15039 / −4882 |
+| Commits par jour actif | 24.5 |
 
 ## Dette technique
 
@@ -43,8 +44,8 @@ _À compléter._
 
 | Auteur | Commits |
 |---|---|
-| AshR-Works | 36 |
-| AshR-works | 9 |
+| AshR-Works | 39 |
+| AshR-works | 10 |
 
 - Délai moyen d'une session (premier commit de la branche → fusion dans `main`) : **0.5 jour(s)** sur 124 fusion(s) mesurée(s).
 
@@ -56,3 +57,4 @@ _À compléter._
   - `docs/jours-ouvres-et-contraintes-finance` (dernière activité 2026-12-07)
   - `sprint/rh-5-manager-equipe` (dernière activité 2026-12-07)
   - `sprint/rh-5b-presences` (dernière activité 2026-12-07)
+  - `sprint/rh-5c-conges-recette` (dernière activité 2026-12-07)
