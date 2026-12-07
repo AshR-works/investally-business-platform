@@ -1,6 +1,6 @@
 # CLAUDE.md : Investally Business Platform
 
-> Complète `C:\dev\CLAUDE.md` et **prime** en cas de conflit. Dernière révision : 2026-10-22. *(Exemple produit avec le modèle `templates/CLAUDE.project.md` ; Investally n'avait pas encore de CLAUDE.md : ses règles vivaient dans la mémoire des chats.)*
+> Complète `C:\dev\CLAUDE.md` et **prime** en cas de conflit. Dernière révision : 2026-12-07. *(Exemple produit avec le modèle `templates/CLAUDE.project.md` ; Investally n'avait pas encore de CLAUDE.md : ses règles vivaient dans la mémoire des chats.)*
 
 ## À lire impérativement avant toute modification
 1. `docs/livrables/05-ETAT-D-AVANCEMENT.md` et `04-SUIVI-DES-SESSIONS.md` (état réel, sessions validées).
@@ -11,43 +11,49 @@
 
 ## Présentation
 Plateforme propriétaire d'Investally : **CRM** (Business Development + centre de formation Investudy), puis **ERP** (stocks, reporting, RH, finance, fiscalité). Pays : Cameroun. Langue de travail : **français**.
+- **Restructuration en cours** (D81, D82, ADR-0020, ADR-0021, validée **oralement** par la Direction générale le 2026-12-03) : identité commune (même compte, même écran de connexion, une session par plateforme) et **quatre plateformes séparées** : RH, Finances, CRM avec Investudy, Assets, plus une application Administration. Ordre de mise en production : identité, RH, Finance, puis CRM et Assets. Le code actuel reste un monolithe ; la séparation ne commence qu'après la trace écrite de la validation (PP-Q1).
 - **Périmètre de ce chat** : Investally uniquement. KwataBall (`C:\dev\kwataball`) est un projet distinct, avec son propre chat : ne pas le lire ni le modifier ici. Les enseignements transversaux passent par les standards et Skills partagés (`C:\dev\CLAUDE.md`, `C:\dev\skills`).
 - Dépôt : `https://github.com/AshR-works/investally-business-platform` (**public** : aucun secret, aucun e-mail, aucun détail exploitable d'une faille). Responsable produit : l'utilisateur (« Je valide X » = fusion).
 
 ## Vision
 Un seul système, sécurisé et audité, pour piloter l'activité commerciale, la formation puis les opérations de l'entreprise. Détail : `docs/VISION.md`.
-- **Hors périmètre actuel** : modules ERP (S7 et après), antivirus (bloquant pour la production), Microsoft 365 réel.
+- **Hors périmètre actuel** : Finance au-delà du cadrage (budgets et dépenses d'abord, grand livre et fiscalité ensuite, D80), Assets, Stocks, Reporting, antivirus (bloquant pour la production), Microsoft 365 réel.
 
 ## Stack
 | Couche | Choix | Contrainte |
 |---|---|---|
 | Monorepo | pnpm 12 | `pnpm install --frozen-lockfile` ; scripts d'installation à déclarer dans `allowBuilds` |
-| API | NestJS 11 (CommonJS), Prisma 7 multiSchema (`bd`, `audit`, `iam`, `docs`) | Node **22** (`.nvmrc`) |
+| API | NestJS 11 (CommonJS), Prisma 7 multiSchema (`bd`, `audit`, `iam`, `docs`, `training`, `hr`) | Node **22** (`.nvmrc`) ; sur un clone neuf, `pnpm --filter @investally/crm-api prisma:generate` avant `pnpm run typecheck` |
 | Base | PostgreSQL 17 | tests : base **jetable** (`apps/api/scripts/test-db.mjs`) |
-| Web | Next.js 16.4.2, React 19, Tailwind CSS 4.3.3 (figé) | jetons copiés du design, test d'identité |
+| Web | Next.js 16.4.6 (D78), React 19, Tailwind CSS 4.3.3 (figé) ; `apps/web` (CRM), `apps/hr-web` (RH, jet), composants communs dans `packages/ui` | jetons copiés du design, test d'identité |
 | Tests | Jest (API), Vitest (web), dependency-cruiser, axe-core via `scripts/a11y-audit.mjs` | `pnpm run ci` = types + architecture + tests |
 
 ## Architecture
 Monolithe modulaire, Clean Architecture ; règles testées par `pnpm arch` (domaine pur, application sans persistance ni HTTP, présentation sans persistance, ORM confiné, frontière de module, pas de cycle). Contrat anti-IDOR : `test/support/idor-registry.ts`.
 
-## Modules (état au 2026-10-22)
+## Modules (état au 2026-12-07)
 | Module | Rôle | État |
 |---|---|---|
-| `iam` | connexion, MFA, rôles (10), permissions (plus de 100), sessions, invitations | livré (S3.1–S3.5, H2, S3.7–S3.8) |
+| `iam` | connexion, MFA, rôles (10), permissions (plus de 100), sessions, invitations, exports d'administration | livré (S3.1–S3.5, H2, S3.7–S3.8, lot C) |
 | `audit` | journal transactionnel, historique des connexions | livré |
-| `business-development` | entreprises (statuts, responsable, fiche 360°), facilitateurs et commissions, contacts, offres, décharges, relances, agenda, opportunités, agréments | livré et complet (S1, S4.0 à S4.4c : ambassadeurs, correctifs D41 et commissions à verser compris) |
+| `business-development` | entreprises (statuts, responsable, fiche 360°), facilitateurs et commissions, contacts, offres, décharges, relances, agenda, opportunités, agréments, ambassadeurs | livré et complet (S1, S4.0 à S4.4c, N1 à N6) |
 | `documents` | pièces jointes versionnées, stockage derrière un port | livré (S3.6) |
-| `training` | catalogue Investudy : programmes, certificats, modules, salles, formateurs, rythmes | livré (S5.1) et sessions de formation (S5.2a) ; apprenants et inscriptions (S5.2b), suivi pédagogique (S5.3) : à venir |
-| Stocks, Reporting, ERP | | à venir (S6, S7) |
+| `training` | Investudy : catalogue, sessions, apprenants et inscriptions, clôture et présences, évaluations et seuils, certificats et attestations | livré et complet (S5.1 à S5.3c, lot B) |
+| `hr` | annuaire, organigramme, absences et congés, contrats, parcours d'intégration et de départ, présences déclaratives | livré dans le CRM (RH-1 à RH-4) ; plateforme RH séparée en **jet** (`apps/hr-web`, organigramme et absences seulement, D81, D191), à présenter aux RH |
+| `notifications` | envoi des e-mails derrière un port (journal en local, relais SMTP pour la V1, D62) | livré ; aucun envoi réel éprouvé |
+| Finance | budgets et dépenses (première tranche), puis grand livre | cadrage seulement (D80, ADR-0019), aucun code |
+| Assets, Stocks, Reporting | | à venir |
+
+Version déployable : V1 = `iam` et `hr` (`RELEASED_DOMAINS`, D60, D61), composition Docker de production écrite le 2026-11-10, **aucun serveur** (PP-Q5). Étiquette `investally-bp-beta` : état de l'application au 2026-11-25, avant la restructuration.
 
 ## Décisions techniques structurantes
-ADR-0001 monolithe modulaire · 0002 Prisma confiné à l'infrastructure · 0003 domaine distinct de la persistance · 0004 stratégie d'audit · 0005 CRM séparé de l'ERP · 0006 accès et sécurité · 0007 Stocks autonome hébergé · 0008 stockage des documents derrière un port. Liste complète : `docs/adr/`.
+ADR-0001 monolithe modulaire · 0002 Prisma confiné à l'infrastructure · 0003 domaine distinct de la persistance · 0004 stratégie d'audit · 0005 CRM séparé de l'ERP · 0006 accès et sécurité · 0007 Stocks autonome hébergé · 0008 stockage des documents derrière un port · 0009 RH légère dans le CRM · 0010 hébergement V1 et relais Google · 0011 à 0018 décisions métier (apprenant, exports, contrats, parcours, présences, Investudy) · 0019 Finance en solution propre · 0020 RH en plateforme séparée · **0021 identité commune et plateformes séparées** (validation orale). Liste complète : `docs/adr/`.
 
 ## Dossiers importants
-`apps/api/` (API) · `apps/web/` (interface) · `docs/` (documentation, `cadrages/`, `design/`, `accessibilite/`, `daily-reports/`, `livrables/`) · `scripts/` (audit d'accessibilité, lancement local, rapports journaliers, conversion HTML).
+`apps/api/` (API) · `apps/web/` (interface CRM) · `apps/hr-web/` (application RH, jet) · `packages/ui/` (composants communs, sans écran métier) · `deploy/` (production) · `docs/` (documentation, `cadrages/`, `design/`, `accessibilite/`, `daily-reports/`, `livrables/`) · `scripts/` (audit d'accessibilité, lancement local, rapports journaliers, conversion HTML).
 
 ## Roadmap et backlog (résumé)
-Ordre décidé (DEC-005) : cadrage UX (fait) → S4.1 à S4.4 (S4.1 à S4.4c livrés : module commercial terminé) → S5 (Investudy : S5.1 catalogue et S5.2a sessions livrés) → S6 (reporting) → Stocks → S7 (production). Sources : `docs/GANTT-PROJET.md`, `docs/RESTE-A-FAIRE-DEVELOPPEMENT.md`, `docs/livrables/05-ETAT-D-AVANCEMENT.md`.
+Livré : module commercial (S4), Investudy (S5), RH (RH-1 à RH-4), V1 prête à déployer, jet RH. L'ordre DEC-005 (S6 reporting → Stocks → S7) est **remplacé dans les faits par D81 et D82** : préproduction de l'identité commune, de l'Administration et de la RH ([CADRAGE-PREPROD-IDENTITE-ET-RH](docs/cadrages/CADRAGE-PREPROD-IDENTITE-ET-RH.md)), puis Finance (budgets et dépenses), puis CRM et Assets. Sources : `docs/livrables/05-ETAT-D-AVANCEMENT.md`, `docs/cadrages/`, `docs/GANTT-PROJET.md` et `docs/RESTE-A-FAIRE-DEVELOPPEMENT.md` (ces deux derniers datent d'avant la restructuration).
 
 ## Standards spécifiques
 - **Tests** : suivre `docs/CHARTE-DE-TESTS.md` (définition de « terminé » d'un lot) ; une fiche de test par écran (`docs/tests/interfaces/`) et par session (`docs/tests/sessions/`), à tenir à jour à chaque lot ; mutants versionnés dans `scripts/mutants/` (un par lot).
@@ -59,8 +65,10 @@ Ordre décidé (DEC-005) : cadrage UX (fait) → S4.1 à S4.4 (S4.1 à S4.4c liv
 - **Commandes** : installer `pnpm install --frozen-lockfile` · qualité `pnpm run ci` · intégration `node apps/api/scripts/test-db.mjs` · lancer en local `node scripts/local-stack.mjs --demo` · clôturer la journée `pnpm report:close`.
 - **Pièges connus** : Node 26 local alors que le projet vise Node 22 ; pnpm 12 refuse les scripts d'installation non déclarés (CI Linux) ; les réécritures Next.js sont figées à la compilation (recompiler si le port de l'API change) ; `scripts/test-db.mjs` doit sortir en erreur si un test échoue ; `pnpm ci` (sans `run`) est la commande intégrée de pnpm 12 qui supprime et réinstalle tous les `node_modules`, pas le script qualité (D199).
 
-## Priorités actuelles
-1. Valider **S3.7** (mot de passe affichable, confirmation, codes de secours à affichage unique) puis lot **UX-02** (rôles par groupes + aperçu des droits).
-2. **Cadrage UX** : l'utilisateur doit choisir les 5 écrans clés avant S4.1.
-3. Compléter la protection de `main` (vérification `verify` obligatoire) et poursuivre les rapports journaliers.
-**Décisions qui attendent l'utilisateur** : 5 écrans du cadrage UX · défauts des documents (D22/D45) · avis juridique · deux Super administrateurs nommés · écoute avec un lecteur d'écran réel (D31).
+## Priorités actuelles (2026-12-07)
+1. **Présenter le jet RH aux Ressources humaines** ([JET-RH-PRESENTATION](docs/cadrages/JET-RH-PRESENTATION.md)) et consigner leurs réponses Q1 à Q6 au registre des décisions.
+2. **Obtenir la trace écrite** de la validation de l'architecture par la Direction générale (PP-Q1, PP-Q3) : aucun commit de restructuration avant.
+3. **Trancher les décisions de la préprod** (CAD-PP-1 à CAD-PP-5) et des interfaces web (IW-1 à IW-7), puis démarrer le lot des comptes (identité commune).
+4. Tenir les rapports journaliers (`pnpm report:close`) : aucun rapport entre le 2026-10-23 et le 2026-12-06.
+
+**Décisions qui attendent l'utilisateur** : PP-Q1 à PP-Q7 du cadrage de la préprod (dont la question 10 : sous-domaines et certificats, et le serveur) · CAD-PP-1 à 5 · IW-1 à IW-7 · réponses des RH (Q1 à Q6, dont D191 et les justificatifs PP-Q4) · consultation du responsable des affaires financières et du RCCI (D80) · avis juridique (D11) · défauts « à confirmer » du registre.

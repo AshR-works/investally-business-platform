@@ -20,140 +20,116 @@ th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertic
 th{background:var(--code)}
 hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
-@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — livrables · <a href="01-RECAPITULATIF-REALISATIONS.html">Récapitulatif</a> · <a href="02-GUIDE-DU-CODE.html">Guide du code</a> · <a href="03-INDEX-DES-FONCTIONS.html">Index des fonctions</a> · <a href="04-SUIVI-DES-SESSIONS.html">Suivi des sessions</a> · <a href="05-ETAT-D-AVANCEMENT.html">État d&#8217;avancement</a> · <a href="06-BESOINS-STYLE-GRAPHIQUE.html">Style graphique</a></nav><h1>Livrable 5 — État d'avancement et tableau de bord</h1>
-<p><strong>Projet</strong> : Investally Business Platform · <strong>Date</strong> : 2026-11-02 (mise à jour ; photographie initiale du 2026-10-21 conservée aux sections 2, 3 et 5 à 7) · <strong>Statut global</strong> : 🟢 socle solide · 🟢 module commercial largement livré · 🔴 dépendances externes à débloquer</p>
-<blockquote><p>Ce tableau répond à trois questions : <strong>où en est-on, qu'est-ce qui nous freine, et qu'est-ce que la direction doit décider.</strong> Les chiffres sont recomptés à partir du plan (<code>DESIGN-CODE-ARCHITECTURE-PLAN.md</code>), des recettes et du code.</p></blockquote>
+<p><strong>Projet</strong> : Investally Business Platform · <strong>Date</strong> : 2026-12-07 (remplace la version du 2026-11-02 ; la photographie initiale du 2026-10-21 reste lisible dans l'historique Git de ce fichier) · <strong>Statut global</strong> : 🟢 CRM, Investudy et RH livrés dans le monolithe · 🟠 restructuration en plateformes séparées décidée, pas commencée · 🔴 décisions et dépendances externes à débloquer</p>
+<blockquote><p>Ce tableau répond à trois questions : <strong>où en est-on, qu'est-ce qui nous freine, et qu'est-ce que la direction doit décider.</strong> Sources : historique Git (fusions et étiquettes), recettes, registre des décisions (<code>QUESTIONS-ET-DECISIONS.md</code>, jusqu'à D82), dette technique (<code>TECH-DEBT.md</code>, jusqu'à D199) et cadrages de <code>docs/cadrages/</code>.</p></blockquote>
 <hr>
 <h2>1. Synthèse en dix lignes</h2>
-<ol><li><strong>39 sessions validées</strong> (de S1 à S5.2a, avec l'accessibilité, l'habillage, le contrat anti-IDOR, les cadrages, les correctifs de recette 1 et le jeu de données de démonstration), toutes fusionnées dans <code>main</code> et étiquetées <code>…-validated</code>.</li><li>Le <strong>socle de sécurité et d'accès est complet</strong> : comptes, connexion, second facteur, rôles et périmètres, invitations, mot de passe oublié, sessions, audit.</li><li>Le <strong>module commercial est largement livré</strong> : entreprises (statuts, responsable, fiche 360°), contacts, offres, décharges signées, relances, agenda, opportunités (pipeline), agréments, documents. Les commissions à verser (S4.4c) sont livrées : <strong>le module commercial est terminé</strong>.</li><li><strong>1005 tests unitaires</strong>, <strong>392 d'intégration</strong> (PostgreSQL jetable) et <strong>555 d'interface</strong>, tous verts (en passe d'intégration complète, quelques suites dépassent leur délai sur cette machine, D149 ; chacune passe seule) ; <strong>0 violation</strong> d'architecture ; contrat anti-IDOR sur chaque route d'objet.</li><li>Les <strong>mutants</strong> (fautes injectées) de chaque lot sont <strong>tous détectés</strong> (environ 220, scripts dans <code>scripts/mutants/</code>) ; l'<strong>audit navigateur</strong> (axe-core) relève <strong>0 violation</strong> sur les écrans livrés.</li><li>Une <strong>charte de tests</strong> et des <strong>fiches de test</strong> (16 par écran, 28 par session) cadrent la recette (<code>docs/CHARTE-DE-TESTS.md</code>, <code>docs/tests/</code>).</li><li>Les <strong>blocages réels</strong> ne sont pas techniques : accès <strong>Microsoft 365</strong>, <strong>avis juridique</strong> sur les données de performance, <strong>second SuperAdmin</strong>, logos au format SVG.</li><li><strong>Décisions à confirmer</strong> : valeurs par défaut D36 à D39 (opportunités, statuts, valeur, agréments) ; l'agrément applique D1 à D5 du registre.</li><li>La <strong>CI GitHub</strong> (contrôle <code>verify</code>) est active et obligatoire avant toute fusion ; <strong>Docker, sauvegardes, supervision</strong> restent à faire (S7).</li><li><strong>Prochaine étape</strong> : S5.2b (apprenants et inscriptions), puis S5.3, S6 (pilotage) et S7 (mise en production), après vos réponses sur FD-9 et FD-11. Détail : <code>docs/GANTT-PROJET.md</code> et <code>docs/RESTE-A-FAIRE-DEVELOPPEMENT.md</code>.</li></ol>
+<ol><li><strong>59 étiquettes <code>…-validated</code></strong> dans le dépôt, auxquelles s'ajoutent des lots fusionnés par pull request sans étiquette (S5.3a à S5.3c, V1, environnement local : voir le livrable 4, § 1bis).</li><li>Le <strong>socle d'accès</strong> est complet : comptes, connexion, second facteur, rôles et portées, invitations, mot de passe oublié, sessions, audit, exports d'administration (D66).</li><li>Le <strong>module commercial</strong> est terminé depuis le 2026-11-05 (S4.0 à S4.4c), la navigation par domaines depuis le 2026-11-09 (N1 à N6).</li><li><strong>Investudy</strong> est terminé depuis le 2026-11-24 : catalogue, sessions, apprenants et inscriptions, clôture et présences, évaluations et seuils, certificats et attestations (S5.1 à S5.3c).</li><li>La <strong>RH</strong> est livrée dans le CRM (RH-1 à RH-4 : annuaire, organigramme, absences et congés, contrats, parcours, présences déclaratives).</li><li>La <strong>V1</strong> (accès et RH, <code>RELEASED_DOMAINS = iam,hr</code>) est prête à déployer depuis le 2026-11-10 (images, composition de production, sauvegardes), mais <strong>aucun serveur</strong> n'existe (PP-Q5).</li><li><strong>Restructuration</strong> : la Direction générale a validé <strong>oralement</strong> le 2026-12-03 une identité commune et quatre plateformes séparées (RH, Finances, CRM avec Investudy, Assets) plus une application Administration (D81, D82, ADR-0020, ADR-0021). Le <strong>jet RH</strong> (<code>apps/hr-web</code>, <code>packages/ui</code>) est prêt à être montré aux Ressources humaines.</li><li><strong>Finance</strong> : solution propre décidée (D80, ADR-0019), première tranche budgets et dépenses cadrée ; <strong>aucun code</strong>, et le responsable des affaires financières et le RCCI n'ont pas encore été consultés.</li><li><strong>Qualité</strong> : CI verte sur <code>main</code> (contrôles <code>verify</code> et <code>images</code>, dernière exécution le 2026-12-03). Relevé du 2026-12-07 lors de la préparation de la nouvelle machine : types et architecture sans erreur, <strong>1 561 tests unitaires</strong> et <strong>547 tests d'intégration</strong> verts (chiffres non relancés pour cette mise à jour).</li><li><strong>Prochaine étape</strong> : présenter le jet RH, obtenir la trace écrite du DG, trancher CAD-PP-1 à 5 et IW-1 à IW-7, puis démarrer la préproduction (identité commune, Administration, RH). Aucune date n'est annoncée (risque de charge, § 6).</li></ol>
 <hr>
 <h2>2. Avancement par ligne du plan</h2>
-<p>Légende : ✅ validé · 🟦 livré, validation attendue · ⏳ à faire</p>
-<div class="table-wrap"><table><thead><tr><th>#</th><th>Ligne du plan</th><th>Produit</th><th>Statut</th><th>Avancement</th></tr></thead><tbody>
-<tr><td>1</td><td>S0 Cadrage</td><td>—</td><td>✅</td><td>▓▓▓▓▓▓▓▓▓▓ 100 %</td></tr>
-<tr><td>2</td><td>S1 Squelette CRM</td><td>CRM</td><td>✅ (réserves : Docker/CI)</td><td>▓▓▓▓▓▓▓▓▓▓ 100 %</td></tr>
-<tr><td>3</td><td>S2 Sécurité et données Core</td><td>CRM</td><td>✅</td><td>▓▓▓▓▓▓▓▓▓▓ 100 %</td></tr>
-<tr><td>4</td><td>S3.1 Authentification</td><td>CRM</td><td>✅</td><td>▓▓▓▓▓▓▓▓▓▓ 100 %</td></tr>
-<tr><td>5</td><td>S3.2 Second facteur et amorçage</td><td>CRM</td><td>✅</td><td>▓▓▓▓▓▓▓▓▓▓ 100 %</td></tr>
-<tr><td>6</td><td>S3.3 Autorisation et administration</td><td>CRM</td><td>✅</td><td>▓▓▓▓▓▓▓▓▓▓ 100 %</td></tr>
-<tr><td>7</td><td>S3.4 Interface de base</td><td>CRM</td><td>🟦</td><td>▓▓▓▓▓▓▓▓▓▓ 100 % (à valider)</td></tr>
-<tr><td>8</td><td>S3.5 Mot de passe oublié, commentaires, livrables</td><td>CRM</td><td>🟦</td><td>▓▓▓▓▓▓▓▓▓▓ 100 % (à valider)</td></tr>
-<tr><td>9</td><td>S3.6 Documents</td><td>CRM</td><td>⏳</td><td>░░░░░░░░░░ 0 %</td></tr>
-<tr><td>10</td><td>Cadrage UX (maquettes)</td><td>CRM</td><td>⏳</td><td>░░░░░░░░░░ 0 %</td></tr>
-<tr><td>11</td><td>S4.1 Entreprises et contacts</td><td>CRM</td><td>⏳ <em>(tranche « entreprise » déjà livrée)</em></td><td>▓░░░░░░░░░ 10 %</td></tr>
-<tr><td>12</td><td>S4.2 Offres, décharges, relances</td><td>CRM</td><td>⏳</td><td>░░░░░░░░░░ 0 %</td></tr>
-<tr><td>13</td><td>S4.3 Rendez-vous, visites, opportunités</td><td>CRM</td><td>⏳</td><td>░░░░░░░░░░ 0 %</td></tr>
-<tr><td>14</td><td>S4.4 Agrément, ambassadeurs, commissions</td><td>CRM</td><td>✅</td><td>▓▓▓▓▓▓▓▓▓▓ 100 %</td></tr>
-<tr><td>15</td><td>S5.1 Catalogue Investudy</td><td>CRM</td><td>✅</td><td>▓▓▓▓▓▓▓▓▓▓ 100 %</td></tr>
-<tr><td>16</td><td>S5.2a Sessions de formation</td><td>CRM</td><td>✅</td><td>▓▓▓▓▓▓▓▓▓▓ 100 %</td></tr>
-<tr><td>17</td><td>S5.2b Apprenants et inscriptions</td><td>CRM</td><td>⏳</td><td>░░░░░░░░░░ 0 %</td></tr>
-<tr><td>18</td><td>S5.3 Suivi pédagogique</td><td>CRM</td><td>⏳</td><td>░░░░░░░░░░ 0 %</td></tr>
-<tr><td>18</td><td>S6.1 KPI et tableaux de bord commerciaux</td><td>CRM</td><td>⏳</td><td>░░░░░░░░░░ 0 %</td></tr>
-<tr><td>19</td><td>S6.2 Tableaux de bord Investudy, Administration, Sécurité</td><td>CRM</td><td>⏳</td><td>░░░░░░░░░░ 0 %</td></tr>
-<tr><td>20</td><td>S7.1 Durcissement</td><td>CRM</td><td>⏳</td><td>░░░░░░░░░░ 0 %</td></tr>
-<tr><td>21</td><td>S7.2 Mise en production</td><td>CRM</td><td>⏳</td><td>░░░░░░░░░░ 0 %</td></tr>
-<tr><td>22</td><td>ERP-1…n (Finance, RH, Fiscalité, direction)</td><td>ERP</td><td>⏳</td><td>░░░░░░░░░░ 0 %</td></tr>
-<tr><td>23</td><td>Final (stratégie .NET, dette, recommandation)</td><td>—</td><td>⏳</td><td>░░░░░░░░░░ 0 %</td></tr>
+<p>Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou partiel · ⏳ à faire · ⤳ remplacé</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Ligne du plan</th><th>Produit</th><th>Statut</th></tr></thead><tbody>
+<tr><td>1</td><td>S0 Cadrage</td><td>—</td><td>✅</td></tr>
+<tr><td>2</td><td>S1 Squelette CRM</td><td>CRM</td><td>✅</td></tr>
+<tr><td>3</td><td>S2 Sécurité et données Core</td><td>CRM</td><td>✅</td></tr>
+<tr><td>4</td><td>S3.1 à S3.8 Authentification, second facteur, autorisation, interface, mot de passe oublié, documents, UX de l'authentification, rôles</td><td>CRM</td><td>✅</td></tr>
+<tr><td>5</td><td>Habillage H1, H2, accessibilité, contrat anti-IDOR</td><td>CRM</td><td>✅</td></tr>
+<tr><td>6</td><td>Cadrage UX</td><td>CRM</td><td>✅</td></tr>
+<tr><td>7</td><td>S4.0 à S4.4c Module commercial</td><td>CRM</td><td>✅</td></tr>
+<tr><td>8</td><td>N1 à N6 Navigation par domaines et fiches</td><td>CRM</td><td>✅</td></tr>
+<tr><td>9</td><td>S5.1 à S5.3c Investudy</td><td>CRM</td><td>✅</td></tr>
+<tr><td>10</td><td>RH-1 à RH-4 Ressources humaines (dans le CRM)</td><td>CRM</td><td>✅</td></tr>
+<tr><td>11</td><td>V1 déployable (accès et RH)</td><td>CRM</td><td>🟡 prête, non déployée (pas de serveur)</td></tr>
+<tr><td>12</td><td>Jet RH (application RH séparée, données fictives)</td><td>RH</td><td>🟦 validé par la Direction produit, à présenter aux RH</td></tr>
+<tr><td>13</td><td>Préproduction : identité commune, Administration, RH</td><td>Identité, RH</td><td>⏳ (décisions et trace écrite attendues)</td></tr>
+<tr><td>14</td><td>Finance : budgets et dépenses</td><td>Finance</td><td>⏳ (cadrage fait)</td></tr>
+<tr><td>15</td><td>S6 Tableaux de bord et indicateurs</td><td>CRM</td><td>⏳</td></tr>
+<tr><td>16</td><td>Stocks / Assets</td><td>Assets</td><td>⏳</td></tr>
+<tr><td>17</td><td>S7 Durcissement et mise en production</td><td>—</td><td>⤳ repris par le cadrage de la préprod et l'ordre de D82</td></tr>
+<tr><td>18</td><td>Final (stratégie .NET, dette, recommandation)</td><td>—</td><td>⏳</td></tr>
 </tbody></table></div>
-<p><strong>Compte</strong> : 6 lignes validées · 2 livrées en attente · 15 à faire → <strong>26 % validé</strong>, <strong>35 % livré</strong> (par nombre de lignes).</p>
-<blockquote><p><strong>Commentaire — pourquoi ce pourcentage est trompeur, dans les deux sens.</strong> Par nombre de lignes, l'avancement paraît faible ; or le socle est la partie où une erreur coûte le plus cher et où l'on ne peut pas « rattraper plus tard ». À l'inverse, les lignes restantes <strong>ne sont pas de poids égal</strong> : S4 à S6 contiennent l'essentiel de la valeur métier et de l'incertitude (agrément, règle du rendez-vous décideur). Je ne donne <strong>pas</strong> de date de fin : tant que le cadrage UX et les détails de l'agrément ne sont pas là, une date serait une invention.</p></blockquote>
+<blockquote><p><strong>Commentaire</strong> — Le plan initial (une seule application, puis S6 et S7) ne décrit plus la suite : depuis D81 et D82, la suite se lit dans <a href="../cadrages/CADRAGE-PREPROD-IDENTITE-ET-RH.html">CADRAGE-PREPROD-IDENTITE-ET-RH</a>. <code>GANTT-PROJET.md</code> et <code>RESTE-A-FAIRE-DEVELOPPEMENT.md</code> datent d'avant la restructuration et doivent être revus.</p></blockquote>
 <h2>3. Avancement par bloc</h2>
-<div class="table-wrap"><table><thead><tr><th>Bloc</th><th>Contenu</th><th>Lignes faites / total</th><th>État</th></tr></thead><tbody>
-<tr><td><strong>A. Fondations</strong></td><td>Cadrage, squelette, données, audit</td><td>3 / 3</td><td>🟢 terminé</td></tr>
-<tr><td><strong>B. Identité et accès</strong></td><td>Authentification, MFA, droits, administration, interface d'accès, mot de passe oublié</td><td>5 / 5 <em>(2 en attente de validation)</em></td><td>🟢 terminé</td></tr>
-<tr><td><strong>C. Services transverses</strong></td><td>Documents</td><td>0 / 1</td><td>🟠 à faire (S3.6)</td></tr>
-<tr><td><strong>D. CRM commercial</strong></td><td>Cadrage UX, entreprises/contacts, offres, rendez-vous, agrément</td><td>0 / 5</td><td>🟠 à faire</td></tr>
-<tr><td><strong>E. Investudy</strong></td><td>Catalogue, sessions, suivi pédagogique</td><td>0 / 3</td><td>⏳</td></tr>
-<tr><td><strong>F. Pilotage</strong></td><td>Tableaux de bord et indicateurs</td><td>0 / 2</td><td>⏳</td></tr>
-<tr><td><strong>G. Mise en production</strong></td><td>Durcissement, déploiement</td><td>0 / 2</td><td>⏳</td></tr>
-<tr><td><strong>H. ERP et clôture</strong></td><td>Finance, RH, fiscalité, stratégie .NET</td><td>0 / 2</td><td>⏳</td></tr>
+<div class="table-wrap"><table><thead><tr><th>Bloc</th><th>Contenu</th><th>État</th></tr></thead><tbody>
+<tr><td><strong>A. Fondations</strong></td><td>Cadrage, squelette, données, audit</td><td>🟢 terminé</td></tr>
+<tr><td><strong>B. Identité et accès</strong></td><td>Authentification, MFA, droits, administration, mot de passe oublié, exports</td><td>🟢 terminé dans le monolithe ; 🟠 identité commune à construire (D82)</td></tr>
+<tr><td><strong>C. Services transverses</strong></td><td>Documents, envoi des e-mails</td><td>🟢 livrés ; antivirus absent (D42, bloquant pour la production)</td></tr>
+<tr><td><strong>D. CRM commercial</strong></td><td>Entreprises, contacts, offres, rendez-vous, opportunités, agréments, ambassadeurs, commissions</td><td>🟢 terminé</td></tr>
+<tr><td><strong>E. Investudy</strong></td><td>Catalogue, sessions, inscriptions, suivi pédagogique, certifications</td><td>🟢 terminé</td></tr>
+<tr><td><strong>F. RH</strong></td><td>Annuaire, organigramme, absences, contrats, parcours, présences</td><td>🟢 dans le CRM ; 🟡 plateforme séparée en jet</td></tr>
+<tr><td><strong>G. Finance</strong></td><td>Budgets et dépenses, puis grand livre et fiscalité</td><td>🟠 cadrage seulement</td></tr>
+<tr><td><strong>H. Pilotage</strong></td><td>Tableaux de bord et indicateurs</td><td>⏳</td></tr>
+<tr><td><strong>I. Mise en production</strong></td><td>Serveur, DNS, certificats, sauvegardes éprouvées, supervision</td><td>🔴 bloquée par des dépendances externes</td></tr>
 </tbody></table></div>
 <h2>4. Ce que le système fait aujourd'hui (capacités)</h2>
 <div class="table-wrap"><table><thead><tr><th>Capacité</th><th>Statut</th><th>Preuve</th></tr></thead><tbody>
-<tr><td>Inviter un collègue par lien à usage unique, activation du compte</td><td>✅</td><td>recettes S3.3, S3.4</td></tr>
-<tr><td>Second facteur obligatoire (QR, codes de secours), connexion sécurisée</td><td>✅</td><td>recettes S3.1, S3.2, S3.7</td></tr>
-<tr><td>Droits par rôle et par périmètre (propre / équipe / tous) ; sélecteur de rôles</td><td>✅</td><td>matrice <code>docs/RBAC.md</code>, recette S3.8</td></tr>
-<tr><td>Administration : rôles, désactivation, sessions, MFA ; sessions et historique des connexions</td><td>✅</td><td>recettes S3.3, S3.4, H2b</td></tr>
-<tr><td>Mot de passe oublié (libre-service et administrateur)</td><td>✅</td><td>recette S3.5</td></tr>
-<tr><td>Journal d'audit inaltérable</td><td>✅</td><td>triggers + tests</td></tr>
-<tr><td>Documents versionnés (empreinte SHA-256, visibles dans la portée)</td><td>✅</td><td>recette S3.6</td></tr>
-<tr><td>Entreprises : tableau (filtres, tri, effectifs, colonnes), création avec facilitateur et commission, modification, export</td><td>✅</td><td>recettes S4.0, S4.0c, S4.1b</td></tr>
-<tr><td>Statut d'une entreprise (un cran), responsable, fiche 360°, colonne « Valeur »</td><td>✅</td><td>recettes S4.3b, S4.3c</td></tr>
-<tr><td>Contacts (doublons, portée)</td><td>✅</td><td>recette S4.1a</td></tr>
-<tr><td>Offres (références, cycle d'états), décharges signées, relances</td><td>✅</td><td>recettes S4.2a à S4.2c</td></tr>
-<tr><td>Agenda : rendez-vous et visites, conflit d'horaire, report, tenue, annulation ; lien à une opportunité</td><td>✅</td><td>recettes S4.2d, S4.3c</td></tr>
-<tr><td>Opportunités : pipeline en cinq étapes, accord de principe (rendez-vous décideur ou dérogation), clôtures</td><td>✅</td><td>recette S4.3a</td></tr>
-<tr><td>Agréments : promesse de paiement signée, entreprise « Cliente », honorer / expirer / annuler</td><td>✅</td><td>recette S4.4a</td></tr>
-<tr><td>Agrément demandé puis reçu, payeur tiers, constat du paiement par la Finance, second facteur à la réattribution (D41)</td><td>✅</td><td>recette S4.4a-bis</td></tr>
-<tr><td>Envoyer de vrais e-mails (Microsoft 365)</td><td>❌ <strong>non testé</strong></td><td>en attente d'accès</td></tr>
-<tr><td>Ambassadeurs : création manuelle, origine client ou apprenant, liste</td><td>✅</td><td>recette S4.4b</td></tr>
-<tr><td>Commissions à verser (due à l'honneur de l'agrément, déblocage par la Finance, versement avec justificatif)</td><td>✅</td><td>recette S4.4c</td></tr>
-<tr><td>Catalogue de formation (programmes, certificats, modules, salles, formateurs, rythmes)</td><td>✅</td><td>recette S5.1</td></tr>
-<tr><td>Sessions de formation (planifier, ouvrir, reporter, annuler ; salle, formateur et capacité contrôlés)</td><td>✅</td><td>recette S5.2a</td></tr>
-<tr><td>Apprenants, inscriptions, suivi pédagogique (Investudy)</td><td>⏳</td><td>S5.2b, S5.3</td></tr>
+<tr><td>Inviter un collègue, activer un compte, second facteur obligatoire, mot de passe oublié</td><td>✅</td><td>recettes S3.1 à S3.7</td></tr>
+<tr><td>Droits par rôle et par portée (propre, équipe, tous) ; sélecteur de rôles</td><td>✅</td><td><code>docs/RBAC.md</code>, recette S3.8</td></tr>
+<tr><td>Administration des comptes et des sessions ; exports CSV pour les audits</td><td>✅</td><td>recettes S3.3, H2b, lot C</td></tr>
+<tr><td>Journal d'audit inaltérable</td><td>✅</td><td>déclencheurs et tests</td></tr>
+<tr><td>Documents versionnés (empreinte SHA-256)</td><td>✅</td><td>recette S3.6</td></tr>
+<tr><td>Module commercial complet (entreprises, contacts, offres, décharges, relances, agenda, opportunités, agréments, ambassadeurs, commissions)</td><td>✅</td><td>recettes S4.0 à S4.4c</td></tr>
+<tr><td>Investudy complet (catalogue, sessions, apprenants, inscriptions, présences aux séances, évaluations, certificats)</td><td>✅</td><td>recettes S5.1 à S5.3c, lot B</td></tr>
+<tr><td>RH : annuaire, organigramme, absences et congés, contrats, parcours, présences déclaratives</td><td>✅</td><td>recettes RH-1 à RH-4</td></tr>
+<tr><td>Application RH séparée avec la même connexion (jet, organigramme et absences)</td><td>🟦</td><td>fiche de test <code>jet-rh</code> ; une session commune aux deux applications en local (D196)</td></tr>
+<tr><td>Envoyer de vrais e-mails</td><td>❌ <strong>non testé</strong></td><td>relais Google décidé (D62), prérequis DNS et serveur absents</td></tr>
 <tr><td>Tableaux de bord et indicateurs</td><td>⏳</td><td>S6</td></tr>
+<tr><td>Finance</td><td>⏳</td><td>cadrage</td></tr>
 </tbody></table></div>
 <h2>5. Indicateurs de santé</h2>
 <div class="table-wrap"><table><thead><tr><th>Indicateur</th><th>Valeur</th><th>Seuil visé</th><th>État</th></tr></thead><tbody>
-<tr><td>Tests unitaires API</td><td>380</td><td>tous verts</td><td>🟢</td></tr>
-<tr><td>Tests d'intégration API (base réelle)</td><td>141</td><td>tous verts</td><td>🟢 <em>(un passage sous charge a eu 4 échecs de délai, non reproduits)</em></td></tr>
-<tr><td>Tests interface</td><td>24</td><td>tous verts</td><td>🟢</td></tr>
-<tr><td>Violations d'architecture</td><td>0 (129 modules)</td><td>0</td><td>🟢</td></tr>
-<tr><td>Routes non protégées par oubli</td><td>0 (32 routes, test structurel)</td><td>0</td><td>🟢</td></tr>
-<tr><td>Vulnérabilités hautes (dépendances)</td><td>0</td><td>0</td><td>🟢 (1 moyenne connue, D6)</td></tr>
-<tr><td>Mutations de sécurité détectées</td><td>23 sur 24 d'emblée, 24 sur 24 après correction</td><td>100 %</td><td>🟢</td></tr>
-<tr><td>Fonctions commentées</td><td>535 déclarations, 0 oubli</td><td>100 %</td><td>🟢</td></tr>
-<tr><td>Dette technique ouverte</td><td>27 entrées (voir <code>TECH-DEBT.md</code>)</td><td>suivie, avec propriétaire</td><td>🟠</td></tr>
-<tr><td>Parcours d'écrans automatisés</td><td>0</td><td>à terme</td><td>🟠 (D22)</td></tr>
-<tr><td>Docker / CI exécutés</td><td>non</td><td>oui avant production</td><td>🔴 (S7)</td></tr>
-<tr><td>Sauvegardes, supervision</td><td>non</td><td>oui avant production</td><td>🔴 (S7)</td></tr>
+<tr><td>CI sur <code>main</code></td><td>verte (5 dernières exécutions, la dernière le 2026-12-03)</td><td>verte</td><td>🟢</td></tr>
+<tr><td>Tests unitaires API</td><td>1 561 verts (relevé du 2026-12-07, non relancé ici)</td><td>tous verts</td><td>🟢</td></tr>
+<tr><td>Tests d'intégration API (base jetable)</td><td>547 verts (relevé du 2026-12-07, non relancé ici)</td><td>tous verts</td><td>🟢</td></tr>
+<tr><td>Tests d'interface</td><td>non recomptés pour cette mise à jour</td><td>tous verts</td><td>—</td></tr>
+<tr><td>Violations d'architecture</td><td>0 (relevé du 2026-12-07)</td><td>0</td><td>🟢</td></tr>
+<tr><td>Vulnérabilités hautes (dépendances)</td><td>0 au retriage du 2026-11-24 (D78)</td><td>0</td><td>🟢 (moyennes acceptées : D6, D190)</td></tr>
+<tr><td>Dette technique</td><td>199 entrées numérotées ; ouvertes récentes : D191 à D198 (jet RH et restructuration)</td><td>suivie, avec propriétaire</td><td>🟠</td></tr>
+<tr><td>Décisions architecture</td><td>21 ADR (dernière : ADR-0021, validation orale)</td><td>—</td><td>🟠 trace écrite attendue</td></tr>
+<tr><td>Rapports journaliers</td><td>aucun entre le 2026-10-23 et le 2026-12-06</td><td>un par jour travaillé</td><td>🔴 rattrapage partiel le 2026-12-07</td></tr>
+<tr><td>Déploiement, sauvegardes éprouvées, supervision</td><td>non</td><td>oui avant production</td><td>🔴</td></tr>
 </tbody></table></div>
 <h2>6. Risques et points d'attention</h2>
 <div class="table-wrap"><table><thead><tr><th>#</th><th>Risque</th><th>Probabilité</th><th>Impact</th><th>Réponse</th></tr></thead><tbody>
-<tr><td>1</td><td><strong>Microsoft 365 non testé</strong> : aucune invitation ni aucun mot de passe oublié réels ne partira tant que l'accès n'est pas fourni</td><td>Certaine</td><td><strong>Élevé</strong></td><td>Fournir tenant, application et boîte d'expédition ; test réel dès réception</td></tr>
-<tr><td>2</td><td><strong>Un seul SuperAdmin</strong> : compte perdu = administration bloquée</td><td>Moyenne</td><td><strong>Élevé</strong></td><td>Désigner deux SuperAdmin nominatifs ; garde-fou « dernier SuperAdmin » déjà en place</td></tr>
-<tr><td>3</td><td>Détails de l'<strong>agrément</strong> flous (montant, validité, annulation)</td><td>Certaine</td><td>Moyen</td><td>5 questions à trancher avant S4.4 ; défauts proposés dans le registre</td></tr>
-<tr><td>4</td><td>Écrans du pipeline codés <strong>sans maquettes validées</strong></td><td>Moyenne</td><td>Moyen</td><td><strong>Cadrage UX</strong> avant S4.1</td></tr>
-<tr><td>5</td><td><strong>Mise en production</strong> sans Docker/CI/sauvegarde éprouvés</td><td>Certaine si on saute S7</td><td><strong>Élevé</strong></td><td>S7 non négociable avant ouverture aux 20 utilisateurs</td></tr>
-<tr><td>6</td><td>Validation juridique de l'audit sur <strong>10 ans</strong> et des données personnelles</td><td>Moyenne</td><td>Élevé (conformité)</td><td>Lancer en parallèle dès maintenant</td></tr>
-<tr><td>7</td><td>Tests d'écran non automatisés : régression silencieuse possible</td><td>Moyenne</td><td>Moyen</td><td>Tests de bout en bout (Playwright) en S7</td></tr>
-<tr><td>8</td><td>Environnement de test lent : tests sensibles aux délais</td><td>Moyenne</td><td>Faible</td><td>Délais relevés ; à surveiller</td></tr>
-<tr><td>9</td><td>Dépendances logicielles (Next.js 16, Prisma 7…) très récentes</td><td>Faible</td><td>Moyen</td><td>Versions épinglées ; audit à chaque sprint</td></tr>
+<tr><td>1</td><td><strong>Charge</strong> : service des comptes à extraire, trois applications, au moins deux bases, sauvegardes et supervision, pour un développeur seul (R9)</td><td>Élevée</td><td><strong>Élevé</strong></td><td>Préprod limitée à identité, Administration et RH (CAD-PP-1 B) ; aucune date annoncée</td></tr>
+<tr><td>2</td><td><strong>Validation orale seulement</strong> de l'architecture (D82) : un désaccord découvert après le début du chantier coûterait cher</td><td>Moyenne</td><td><strong>Élevé</strong></td><td>Aucun commit de restructuration avant la trace écrite (PP-Q1)</td></tr>
+<tr><td>3</td><td><strong>Périmètre RH décidé sans les RH</strong> (D81, D191)</td><td>Moyenne</td><td>Moyen</td><td>Présentation du jet et fiche de questions Q1 à Q6</td></tr>
+<tr><td>4</td><td><strong>Dépendances externes</strong> : DNS (question 10), serveur, Microsoft 365</td><td>Certaine</td><td><strong>Élevé</strong></td><td>Chacune bloque la préprod sans que le code soit en cause ; à suivre au livrable 4, § 6</td></tr>
+<tr><td>5</td><td><strong>Écrans RH en double</strong> dans <code>apps/web</code> et <code>apps/hr-web</code> (D193)</td><td>Certaine</td><td>Moyen</td><td>Retirer les écrans RH du CRM à la mise en production de la plateforme RH</td></tr>
+<tr><td>6</td><td>Validation juridique (audit 10 ans, données personnelles)</td><td>Moyenne</td><td>Élevé (conformité)</td><td>D11, avant la production</td></tr>
+<tr><td>7</td><td>Antivirus absent (D42)</td><td>Certaine</td><td>Élevé</td><td>Bloquant pour la production, à solder ou requalifier en fin de préprod</td></tr>
+<tr><td>8</td><td>Suivi documentaire en retard (rapports journaliers, livrables, Gantt)</td><td>Constatée</td><td>Moyen</td><td>Rattrapage du 2026-12-07 ; <code>pnpm report:close</code> en fin de journée</td></tr>
 </tbody></table></div>
 <h2>7. Décisions attendues de la direction</h2>
 <div class="table-wrap"><table><thead><tr><th>Décision</th><th>À prendre avant</th><th>Recommandation</th></tr></thead><tbody>
-<tr><td><strong>Valider S3.4 puis S3.5</strong></td><td>maintenant</td><td>Oui, après lecture des deux recettes</td></tr>
-<tr><td><strong>Fournir l'accès Microsoft 365</strong></td><td>tout usage réel</td><td>À débloquer en priorité</td></tr>
-<tr><td><strong>Désigner deux SuperAdmin</strong></td><td>tout usage réel</td><td>Oui</td></tr>
-<tr><td>Exiger un MFA récent pour changer un responsable (D16)</td><td>S3.6</td><td>Oui</td></tr>
-<tr><td>Confirmer : MFA pour <em>tous</em> les rôles ; apprenant distinct du contact</td><td>S5.2</td><td>Confirmer les deux</td></tr>
-<tr><td>Réponses sur l'<strong>agrément</strong> (5 questions)</td><td>S4.4</td><td>Voir <code>QUESTIONS-ET-DECISIONS.md</code> §D</td></tr>
-<tr><td><strong>Cadrage UX</strong> : valider le principe de maquettes avant le code</td><td>S4.1</td><td>Oui, séance courte sur 5 écrans clés</td></tr>
-<tr><td>Lancer la validation juridique (audit 10 ans)</td><td>production</td><td>En parallèle</td></tr>
-<tr><td>Supprimer l'ancienne copie OneDrive</td><td>à convenance</td><td>Oui, après votre accord explicite</td></tr>
+<tr><td><strong>Trace écrite</strong> de la validation du DG (PP-Q1, PP-Q3)</td><td>premier commit de restructuration</td><td>Fiche signée ou e-mail</td></tr>
+<tr><td><strong>Question 10</strong> : sous-domaines et certificats (PP-Q2)</td><td>installation de la préprod</td><td>Désigner qui et quand</td></tr>
+<tr><td><strong>CAD-PP-1 à CAD-PP-5</strong> (contenu de la préprod, isolation des bases, e-mails, critère de fin, données)</td><td>lot des comptes</td><td>B, C, B, C, A (<a href="../cadrages/CADRAGE-PREPROD-IDENTITE-ET-RH.html">cadrage</a>)</td></tr>
+<tr><td><strong>IW-1 à IW-7</strong> (interfaces web, dont comptes d'administration et compte de secours)</td><td>lot des comptes</td><td>Recommandations de l'<a href="../cadrages/ARBITRAGE-INTERFACES-WEB.html">arbitrage</a></td></tr>
+<tr><td>Réponses des RH au jet (Q1 à Q6)</td><td>lot RH de la préprod</td><td>Présenter le jet (<a href="../cadrages/JET-RH-PRESENTATION.html">présentation</a>)</td></tr>
+<tr><td>Serveur (PP-Q5)</td><td>installation de la préprod</td><td>Choix et achat par la direction</td></tr>
+<tr><td>Consultation Finance (responsable des affaires financières, RCCI)</td><td>lot Finance</td><td>Remettre les documents à valider</td></tr>
+<tr><td>Validation juridique (D11), revue de <code>SECURITY.md</code> (D12)</td><td>production</td><td>En parallèle</td></tr>
+<tr><td>Défauts « à confirmer » du registre (D29 à D50, D59, D64, D67 à D69…)</td><td>au fil des lots</td><td>Les confirmer par lot</td></tr>
 </tbody></table></div>
 <h2>8. Prochains pas proposés</h2>
 <div class="table-wrap"><table><thead><tr><th>Ordre</th><th>Étape</th><th>Objet</th><th>Pré-requis</th></tr></thead><tbody>
-<tr><td>3</td><td>Confirmation des valeurs par défaut</td><td>D36 à D39</td><td>Votre décision</td></tr>
-<tr><td>4</td><td><strong>S5</strong> Investudy</td><td>Catalogue, sessions, inscriptions, certifications</td><td>Cas d'usage validés</td></tr>
-<tr><td>5</td><td><strong>S6</strong> Pilotage</td><td>Tableaux de bord commerciaux et de direction</td><td>S4, S5</td></tr>
-<tr><td>6</td><td><strong>S7</strong></td><td>Durcissement, Docker, sauvegardes, supervision, mise en production</td><td>Accès M365, avis juridique</td></tr>
+<tr><td>1</td><td>Présentation du jet RH</td><td>Recueillir Q1 à Q6, les consigner au registre</td><td>Rencontre avec les RH</td></tr>
+<tr><td>2</td><td>Décisions de la préprod</td><td>CAD-PP-1 à 5, IW-1 à IW-7</td><td>Votre arbitrage</td></tr>
+<tr><td>3</td><td><strong>Lot des comptes</strong></td><td>Identité commune : un compte, une session par plateforme</td><td>Trace écrite du DG</td></tr>
+<tr><td>4</td><td>Application Administration et plateforme RH</td><td>Préprod sur données fictives</td><td>Lot 3, serveur, DNS</td></tr>
+<tr><td>5</td><td>Finance : budgets et dépenses</td><td>Première tranche</td><td>Consultation du responsable des affaires financières et du RCCI</td></tr>
+<tr><td>6</td><td>CRM et Assets sur l'identité commune</td><td>Suite de l'ordre de D82</td><td>Lots 3 à 5</td></tr>
 </tbody></table></div>
-<p>---|---|---|---|</p>
-<p>| 1 | Validation S3.4 puis S3.5 | Fusion dans <code>main</code>, étiquettes | Votre « Je valide » |</p>
-<p>| 2 | <strong>S3.6 Documents</strong> | Téléversement, versions, empreinte SHA-256, traçabilité | — |</p>
-<p>| 3 | <strong>Cadrage UX</strong> | Maquettes des écrans du parcours commercial | Séance avec vous |</p>
-<p>| 4 | <strong>S4.1</strong> Entreprises et contacts | API et écrans livrés ensemble | Cadrage UX |</p>
-<p>| 5 | <strong>S4.2 → S4.4</strong> | Offres, relances, rendez-vous, opportunités, agrément, ambassadeurs | Réponses sur l'agrément |</p>
-<p>| 6 | <strong>S5, S6</strong> | Investudy, tableaux de bord | — |</p>
-<p>| 7 | <strong>S7</strong> | Durcissement, Docker/CI réels, sauvegardes, supervision, mise en production | Accès M365, validation juridique |</p>
 <hr>
 <h2>9. Où trouver quoi</h2>
 <div class="table-wrap"><table><thead><tr><th>Besoin</th><th>Document</th></tr></thead><tbody>
 <tr><td>Récapitulatif détaillé des réalisations</td><td><a href="01-RECAPITULATIF-REALISATIONS.html">01-RECAPITULATIF-REALISATIONS.md</a></td></tr>
 <tr><td>Comprendre l'organisation du code</td><td><a href="02-GUIDE-DU-CODE.html">02-GUIDE-DU-CODE.md</a></td></tr>
 <tr><td>Rôle de chaque fonction</td><td><a href="03-INDEX-DES-FONCTIONS.html">03-INDEX-DES-FONCTIONS.md</a></td></tr>
-<tr><td>Historique session par session</td><td><a href="04-SUIVI-DES-SESSIONS.html">04-SUIVI-DES-SESSIONS.md</a></td></tr>
-<tr><td>Plan de sprints, décisions, risques, dette</td><td><code>docs/DESIGN-CODE-ARCHITECTURE-PLAN.md</code>, <code>QUESTIONS-ET-DECISIONS.md</code>, <code>RISKS.md</code>, <code>TECH-DEBT.md</code></td></tr>
+<tr><td>Historique session par session, actions en attente</td><td><a href="04-SUIVI-DES-SESSIONS.html">04-SUIVI-DES-SESSIONS.md</a></td></tr>
+<tr><td>Décisions, dette, risques</td><td><code>QUESTIONS-ET-DECISIONS.md</code>, <code>TECH-DEBT.md</code>, <code>RISKS.md</code></td></tr>
+<tr><td>Restructuration et préprod</td><td><code>docs/cadrages/CADRAGE-PREPROD-IDENTITE-ET-RH.md</code>, <code>docs/adr/0020-…</code>, <code>docs/adr/0021-…</code></td></tr>
 </tbody></table></div></main></body></html>

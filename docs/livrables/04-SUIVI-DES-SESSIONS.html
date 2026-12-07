@@ -20,9 +20,9 @@ th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertic
 th{background:var(--code)}
 hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
-@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — livrables · <a href="01-RECAPITULATIF-REALISATIONS.html">Récapitulatif</a> · <a href="02-GUIDE-DU-CODE.html">Guide du code</a> · <a href="03-INDEX-DES-FONCTIONS.html">Index des fonctions</a> · <a href="04-SUIVI-DES-SESSIONS.html">Suivi des sessions</a> · <a href="05-ETAT-D-AVANCEMENT.html">État d&#8217;avancement</a> · <a href="06-BESOINS-STYLE-GRAPHIQUE.html">Style graphique</a></nav><h1>Livrable 4 — Suivi des sessions de travail</h1>
-<p><strong>Projet</strong> : Investally Business Platform · <strong>Période</strong> : du 2026-10-20 (16 h 30) au 2026-10-21 · <strong>Mis à jour</strong> : 2026-10-21 <strong>Source</strong> : historique Git (dates réelles des commits, des fusions et des étiquettes), plans de recette, registre des décisions et échanges avec la direction produit.</p>
+<p><strong>Projet</strong> : Investally Business Platform · <strong>Période</strong> : du 2026-10-20 (16 h 30) au 2026-12-03 · <strong>Mis à jour</strong> : 2026-12-07 (fiches détaillées S0 à S3.5 ; sessions suivantes au § 1bis) <strong>Source</strong> : historique Git (dates réelles des commits, des fusions et des étiquettes), plans de recette, registre des décisions et échanges avec la direction produit.</p>
 <blockquote><p><strong>Comment lire ce document</strong> — une <em>session</em> est un sprint mené par l'ingénieur logiciel d'Investally. Chaque fiche dit <strong>ce qui était demandé, ce qui a été livré, ce qui a été validé (et par qui), ce qui a mal tourné et ce qui est reporté</strong>. Rien n'y est arrondi : un suivi flatteur ne permet pas de décider.</p></blockquote>
 <hr>
 <h2>1. Vue d'ensemble</h2>
@@ -48,7 +48,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <p><strong>Règles de conduite tenues depuis S0</strong></p>
 <ol><li>Jamais de commit direct sur <code>main</code> (décidé après la question « Est-ce judicieux de commit sur master ? »).</li><li>Recette exécutée <strong>avant</strong> toute demande de validation.</li><li>Validation <strong>explicite</strong> (« Je valide Sx ») avant fusion <code>--no-ff</code> et étiquette <code>sN-validated</code>.</li><li>Registre des décisions tenu à jour à chaque sprint.</li><li>Dépôt hors OneDrive (<code>C:\dev\investally-platform</code>), ancienne copie <strong>non supprimée</strong> sans votre accord.</li></ol>
 <hr>
-<h2>1bis. Sessions validées après S3.5 (mise à jour du 2026-11-02)</h2>
+<h2>1bis. Sessions validées après S3.5 (mise à jour du 2026-12-07)</h2>
 <p><em>Les fiches détaillées ci-dessous (§ 2) décrivent les premières sessions (S0 à S3.5) telles qu'elles ont été vécues. Les sessions suivantes sont consignées dans leur <strong>recette</strong>, leur <strong>fiche de test</strong> et le <strong>journal des tests</strong> (<code>docs/TESTING.md</code>) ; le calendrier est dans <code>docs/GANTT-PROJET.md</code>. Date de validation = date de l'étiquette Git.</em></p>
 <div class="table-wrap"><table><thead><tr><th>Session</th><th>Validée le</th><th>Objet</th><th>Recette</th><th>Fiche de test</th></tr></thead><tbody>
 <tr><td><code>a11y-1</code></td><td>2026-10-21 18:58</td><td>Accessibilité 1 — vérification « lecteurs d'écran »</td><td><a href="../SPRINT-A11Y-1-RECETTE.html">SPRINT-A11Y-1-RECETTE.md</a></td><td><a href="../tests/sessions/a11y-1.html">a11y-1</a></td></tr>
@@ -73,7 +73,43 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td><code>s4-3b</code></td><td>2026-11-02 06:01</td><td>S4.3b — statuts d'entreprise, responsable, fiche 360°</td><td><a href="../SPRINT-S4-3B-RECETTE.html">SPRINT-S4-3B-RECETTE.md</a></td><td><a href="../tests/sessions/s4-3b.html">s4-3b</a></td></tr>
 <tr><td><code>s4-3c</code></td><td>2026-11-02 09:11</td><td>S4.3c — valeur des opportunités et lien rendez-vous ↔ opportunité</td><td><a href="../SPRINT-S4-3C-RECETTE.html">SPRINT-S4-3C-RECETTE.md</a></td><td><a href="../tests/sessions/s4-3c.html">s4-3c</a></td></tr>
 <tr><td><code>s4-4a</code></td><td>2026-11-02 10:58</td><td>S4.4a — agréments : la promesse de paiement signée</td><td><a href="../SPRINT-S4-4A-RECETTE.html">SPRINT-S4-4A-RECETTE.md</a></td><td><a href="../tests/sessions/s4-4a.html">s4-4a</a></td></tr>
+<tr><td><code>s4-4b</code></td><td>2026-11-02 15:52</td><td>S4.4b — ambassadeurs</td><td><a href="../SPRINT-S4-4B-RECETTE.html">SPRINT-S4-4B-RECETTE.md</a></td><td><a href="../tests/sessions/s4-4b.html">s4-4b</a></td></tr>
+<tr><td><code>correctifs-1</code></td><td>2026-11-03 16:21</td><td>Correctifs de recette n° 1 — téléphones, fenêtres, tableaux</td><td><a href="../SPRINT-CORRECTIFS-1-RECETTE.html">SPRINT-CORRECTIFS-1-RECETTE.md</a></td><td><a href="../tests/sessions/correctifs-1.html">correctifs-1</a></td></tr>
+<tr><td><code>s4-4a-bis</code></td><td>2026-11-04 08:34</td><td>S4.4a-bis — correctifs D41 (agrément demandé, payeur, droits de la Finance, second facteur à la réattribution)</td><td><a href="../SPRINT-S4-4A-BIS-RECETTE.html">SPRINT-S4-4A-BIS-RECETTE.md</a></td><td><a href="../tests/sessions/s4-4a-bis.html">s4-4a-bis</a></td></tr>
+<tr><td><code>jeu-de-donnees</code></td><td>2026-11-04 08:50</td><td>Jeu de démonstration du commercial</td><td><a href="../SPRINT-JEU-DE-DONNEES-RECETTE.html">SPRINT-JEU-DE-DONNEES-RECETTE.md</a></td><td><a href="../tests/sessions/jeu-de-donnees.html">jeu-de-donnees</a></td></tr>
+<tr><td><code>jeu-de-donnees-enrichi</code></td><td>2026-11-04 09:15</td><td>Jeu de démonstration enrichi</td><td><a href="../SPRINT-JEU-DE-DONNEES-RECETTE.html">SPRINT-JEU-DE-DONNEES-RECETTE.md</a></td><td><a href="../tests/sessions/jeu-de-donnees.html">jeu-de-donnees</a></td></tr>
+<tr><td><code>s4-4c</code></td><td>2026-11-05 08:56</td><td>S4.4c — commissions à verser : <strong>module commercial terminé</strong></td><td><a href="../SPRINT-S4-4C-RECETTE.html">SPRINT-S4-4C-RECETTE.md</a></td><td><a href="../tests/sessions/s4-4c.html">s4-4c</a></td></tr>
+<tr><td><code>s5-1</code></td><td>2026-11-06 12:37</td><td>S5.1 — catalogue Investudy</td><td><a href="../SPRINT-S5-1-RECETTE.html">SPRINT-S5-1-RECETTE.md</a></td><td><a href="../tests/sessions/s5-1.html">s5-1</a></td></tr>
+<tr><td><code>s5-2a</code></td><td>2026-11-07 16:52</td><td>S5.2a — sessions de formation</td><td><a href="../SPRINT-S5-2A-RECETTE.html">SPRINT-S5-2A-RECETTE.md</a></td><td><a href="../tests/sessions/s5-2a.html">s5-2a</a></td></tr>
+<tr><td><code>s5-2b</code></td><td>2026-11-09 15:56</td><td>S5.2b — apprenants et inscriptions</td><td><a href="../SPRINT-S5-2B-RECETTE.html">SPRINT-S5-2B-RECETTE.md</a></td><td><a href="../tests/sessions/s5-2b.html">s5-2b</a></td></tr>
+<tr><td><code>n</code></td><td>2026-11-09 17:46</td><td>N1 à N6 et RH-1 — navigation par domaines, fiches, ambassadeurs, annuaire et organigramme</td><td><a href="../SPRINT-N-RECETTE.html">SPRINT-N-RECETTE.md</a>, <a href="../SPRINT-RH-1-RECETTE.html">SPRINT-RH-1-RECETTE.md</a></td><td><a href="../tests/sessions/rh-1.html">rh-1</a></td></tr>
+<tr><td><em>(sans étiquette)</em></td><td>2026-11-10</td><td>V1 — images et composition de production, relais Google, publication par domaine, sauvegardes (D60 à D63)</td><td>—</td><td>—</td></tr>
+<tr><td><code>lot-a</code></td><td>2026-11-11 08:32</td><td>Lot A — correctifs d'interface</td><td>—</td><td>—</td></tr>
+<tr><td><code>exports-charte</code></td><td>2026-11-11 08:42</td><td>Exports de fiche selon la charte graphique</td><td>—</td><td>—</td></tr>
+<tr><td><code>rh-2a</code></td><td>2026-11-11 08:53</td><td>RH-2a — absences et congés (API)</td><td><a href="../SPRINT-RH-2A-RECETTE.html">SPRINT-RH-2A-RECETTE.md</a></td><td><a href="../tests/sessions/rh-2.html">rh-2</a></td></tr>
+<tr><td><code>rh-2b</code></td><td>2026-11-11 09:31</td><td>RH-2b — écrans des congés</td><td><a href="../SPRINT-RH-2B-RECETTE.html">SPRINT-RH-2B-RECETTE.md</a></td><td><a href="../tests/sessions/rh-2.html">rh-2</a></td></tr>
+<tr><td><code>rh-2c</code></td><td>2026-11-11 09:59</td><td>RH-2c — recette des congés</td><td><a href="../SPRINT-RH-2C-RECETTE.html">SPRINT-RH-2C-RECETTE.md</a></td><td><a href="../tests/sessions/rh-2.html">rh-2</a></td></tr>
+<tr><td><code>lot-b</code></td><td>2026-11-11 11:34</td><td>Lot B — apprenant sans entreprise, payeur désigné (D65)</td><td><a href="../SPRINT-LOT-B-RECETTE.html">SPRINT-LOT-B-RECETTE.md</a></td><td><a href="../tests/sessions/lot-b.html">lot-b</a></td></tr>
+<tr><td><code>lot-c</code></td><td>2026-11-11 13:43</td><td>Lot C — exports d'administration (D66)</td><td><a href="../SPRINT-LOT-C-RECETTE.html">SPRINT-LOT-C-RECETTE.md</a></td><td><a href="../tests/sessions/lot-c.html">lot-c</a></td></tr>
+<tr><td><code>rh-3a</code></td><td>2026-11-11 14:28</td><td>RH-3a — contrats du personnel (API)</td><td><a href="../SPRINT-RH-3A-RECETTE.html">SPRINT-RH-3A-RECETTE.md</a></td><td><a href="../tests/sessions/rh-3.html">rh-3</a></td></tr>
+<tr><td><code>lot-d</code></td><td>2026-11-11 16:33</td><td>Lot D — finitions d'interface</td><td><a href="../SPRINT-LOT-D-RECETTE.html">SPRINT-LOT-D-RECETTE.md</a></td><td>—</td></tr>
+<tr><td><code>rh-3b</code></td><td>2026-11-11 16:40</td><td>RH-3b — parcours d'intégration et de départ</td><td><a href="../SPRINT-RH-3B-RECETTE.html">SPRINT-RH-3B-RECETTE.md</a></td><td><a href="../tests/sessions/rh-3.html">rh-3</a></td></tr>
+<tr><td><code>renommage-api-web</code></td><td>2026-11-12 08:16</td><td>Renommage <code>apps/crm-api</code> en <code>apps/api</code> et <code>apps/crm-web</code> en <code>apps/web</code></td><td>—</td><td>—</td></tr>
+<tr><td><code>rh-3c</code></td><td>2026-11-12 08:41</td><td>RH-3c — écrans des contrats et parcours</td><td><a href="../SPRINT-RH-3C-RECETTE.html">SPRINT-RH-3C-RECETTE.md</a></td><td><a href="../tests/sessions/rh-3.html">rh-3</a></td></tr>
+<tr><td><code>rh-3d</code></td><td>2026-11-12 08:46</td><td>RH-3d — recette des contrats et parcours</td><td><a href="../SPRINT-RH-3D-RECETTE.html">SPRINT-RH-3D-RECETTE.md</a></td><td><a href="../tests/sessions/rh-3.html">rh-3</a></td></tr>
+<tr><td><code>rh-4a</code></td><td>2026-11-12 10:59</td><td>RH-4a — présences déclaratives (API)</td><td><a href="../SPRINT-RH-4A-RECETTE.html">SPRINT-RH-4A-RECETTE.md</a></td><td><a href="../tests/sessions/rh-4.html">rh-4</a></td></tr>
+<tr><td><code>rh-4b</code></td><td>2026-11-12 11:00</td><td>RH-4b — écrans des présences</td><td><a href="../SPRINT-RH-4B-RECETTE.html">SPRINT-RH-4B-RECETTE.md</a></td><td><a href="../tests/sessions/rh-4.html">rh-4</a></td></tr>
+<tr><td><code>rh-4c</code></td><td>2026-11-12 12:29</td><td>RH-4c — recette des présences (étiquette <code>bd-v1</code> posée le même jour : base de production V1, migrations figées)</td><td><a href="../SPRINT-RH-4C-RECETTE.html">SPRINT-RH-4C-RECETTE.md</a></td><td><a href="../tests/sessions/rh-4.html">rh-4</a></td></tr>
+<tr><td><em>(sans étiquette)</em></td><td>2026-11-14</td><td>Environnement local unique à seed nommé (D71)</td><td>—</td><td>—</td></tr>
+<tr><td><em>(sans étiquette)</em></td><td>2026-11-17</td><td>S5.3a — clôture de session et présences aux séances (PR #79, #81, #82)</td><td><a href="../SPRINT-S5-3A-RECETTE.html">SPRINT-S5-3A-RECETTE.md</a></td><td><a href="../tests/sessions/s5-3a.html">s5-3a</a></td></tr>
+<tr><td><em>(sans étiquette)</em></td><td>2026-11-23</td><td>S5.3b — évaluations et seuils d'éligibilité (PR #85 à #87)</td><td><a href="../SPRINT-S5-3B-RECETTE.html">SPRINT-S5-3B-RECETTE.md</a></td><td><a href="../tests/sessions/s5-3b.html">s5-3b</a></td></tr>
+<tr><td><em>(sans étiquette)</em></td><td>2026-11-24</td><td>S5.3c — certificats, attestations, suggestion d'ambassadeur (PR #88, #91, #93) : <strong>Investudy terminé</strong></td><td><a href="../SPRINT-S5-3C-RECETTE.html">SPRINT-S5-3C-RECETTE.md</a></td><td><a href="../tests/sessions/s5-3c.html">s5-3c</a></td></tr>
+<tr><td><code>investally-bp-beta</code></td><td>2026-11-25 13:27</td><td>Photographie de l'application avant la restructuration (pas une validation de lot)</td><td>—</td><td>—</td></tr>
+<tr><td><em>(sans étiquette)</em></td><td>2026-11-25 au 2026-11-27</td><td>Arbitrages de la restructuration, cadrage Finance, D80 et D81 (PR #94 à #102, documentation seule)</td><td>—</td><td>—</td></tr>
+<tr><td><code>architecture-dg-validated</code></td><td>2026-12-03 19:23</td><td>Architecture validée oralement par la Direction générale (D82, ADR-0021), cadrage de la préprod (PR #105)</td><td>—</td><td>—</td></tr>
+<tr><td><code>pp-rh-jet-validated</code></td><td>2026-12-03 20:55</td><td>Jet RH : <code>packages/ui</code>, <code>apps/hr-web</code>, options <code>--version-rh</code> et <code>--avec-rh</code> (PR #106)</td><td><a href="../cadrages/JET-RH-PRESENTATION.html">JET-RH-PRESENTATION.md</a></td><td><a href="../tests/sessions/jet-rh.html">jet-rh</a></td></tr>
 </tbody></table></div>
+<blockquote><p><strong>Écart constaté le 2026-12-07</strong> : depuis le 2026-11-14, plusieurs lots validés ont été fusionnés par pull request <strong>sans étiquette <code>…-validated</code></strong> (S5.3a à S5.3c notamment), contrairement à la règle des branches. La validation se lit dans la fusion et la recette ; poser les étiquettes manquantes après coup demande votre accord.</p></blockquote>
 <h2>2. Fiches de session</h2>
 <h3>S0 — Cadrage (2026-10-20, ≈ 16 h 30)</h3>
 <div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
@@ -187,16 +223,22 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td>S3.5</td><td>6 (dont 1 incident d'outil et 1 fragilité d'environnement)</td><td>mutations, exécution</td><td>moyenne</td></tr>
 </tbody></table></div>
 <p><strong>Enseignement transversal</strong> : les défauts graves ont été trouvés par <strong>trois méthodes complémentaires</strong> — revue de conception avant le code, mutations volontaires, et recette réelle dans un navigateur. Aucune ne suffit seule.</p>
-<h2>6. Actions en attente (suivi)</h2>
+<h2>6. Actions en attente (suivi, mis à jour le 2026-12-07)</h2>
 <div class="table-wrap"><table><thead><tr><th>#</th><th>Action</th><th>Responsable</th><th>Depuis</th><th>À faire avant</th><th>État</th></tr></thead><tbody>
-<tr><td>1</td><td>Valider S3.4 puis S3.5</td><td>Ingénieur logiciel</td><td>10-20 / 10-21</td><td>fusion dans <code>main</code></td><td>⏳</td></tr>
-<tr><td>2</td><td><strong>Accès Microsoft 365</strong> (locataire, application, boîte d'expédition, SPF/DKIM/DMARC)</td><td>Administrateur M365</td><td>S3.2</td><td>toute utilisation réelle</td><td>⏳ <strong>bloquant</strong></td></tr>
-<tr><td>3</td><td><strong>Deux futurs SuperAdmin nominatifs</strong></td><td>Direction produit</td><td>S3.2</td><td>mise à disposition des collègues</td><td>⏳ <strong>bloquant</strong></td></tr>
-<tr><td>4</td><td>Trancher D16 (MFA récent pour changer un responsable)</td><td>Direction produit</td><td>S3.3</td><td>S3.6</td><td>⏳</td></tr>
-<tr><td>5</td><td>Confirmer deux interprétations (MFA pour tous ; apprenant distinct)</td><td>Direction produit</td><td>S2</td><td>S5.2</td><td>⏳</td></tr>
-<tr><td>6</td><td>Détails de l'agrément (5 questions)</td><td>Direction commerciale</td><td>S2</td><td>S4.4</td><td>⏳</td></tr>
-<tr><td>7</td><td>Validation juridique : audit 10 ans, données personnelles</td><td>Juridique</td><td>S2</td><td>mise en production</td><td>⏳</td></tr>
-<tr><td>8</td><td>Revue de <code>SECURITY.md</code> (valeurs de départ)</td><td>RSSI</td><td>S2</td><td>mise en production</td><td>⏳</td></tr>
-<tr><td>9</td><td>Suppression de l'ancienne copie OneDrive</td><td>Ingénieur logiciel</td><td>S2</td><td>à votre convenance</td><td>⏳</td></tr>
-<tr><td>10</td><td>Exécuter Docker et la CI pour de vrai</td><td>Ingénieur logiciel</td><td>S1</td><td>S7.2</td><td>⏳</td></tr>
+<tr><td>1</td><td>Valider S3.4 puis S3.5</td><td>Ingénieur logiciel</td><td>10-20 / 10-21</td><td>fusion dans <code>main</code></td><td>✅ validées le 2026-10-21</td></tr>
+<tr><td>2</td><td><strong>Accès Microsoft 365</strong> (locataire, application, boîte d'expédition, SPF/DKIM/DMARC)</td><td>Administrateur M365</td><td>S3.2</td><td>toute utilisation réelle</td><td>⏸ contourné pour la V1 par le relais Google (D62) ; la préprod propose M365 (CAD-PP-3, PP-Q6) : ⏳</td></tr>
+<tr><td>3</td><td><strong>Deux futurs SuperAdmin nominatifs</strong></td><td>Direction produit</td><td>S3.2</td><td>mise à disposition des collègues</td><td>🟡 personnes désignées (D82, question 9, noms hors dépôt) ; compte de secours à trancher (IW-7)</td></tr>
+<tr><td>4</td><td>Trancher D16 (MFA récent pour changer un responsable)</td><td>Direction produit</td><td>S3.3</td><td>S3.6</td><td>✅ second facteur récent exigé (FD-6 B, D41)</td></tr>
+<tr><td>5</td><td>Confirmer deux interprétations (MFA pour tous ; apprenant distinct)</td><td>Direction produit</td><td>S2</td><td>S5.2</td><td>🟡 apprenant distinct décidé (D-SESS-4 B, D47) ; MFA pour tous toujours à confirmer (D6)</td></tr>
+<tr><td>6</td><td>Détails de l'agrément (5 questions)</td><td>Direction commerciale</td><td>S2</td><td>S4.4</td><td>✅ défauts appliqués puis révisés (D39, D41)</td></tr>
+<tr><td>7</td><td>Validation juridique : audit 10 ans, données personnelles</td><td>Juridique</td><td>S2</td><td>mise en production</td><td>⏳ (D11)</td></tr>
+<tr><td>8</td><td>Revue de <code>SECURITY.md</code> (valeurs de départ)</td><td>RSSI</td><td>S2</td><td>mise en production</td><td>⏳ (D12)</td></tr>
+<tr><td>9</td><td>Suppression de l'ancienne copie OneDrive</td><td>Ingénieur logiciel</td><td>S2</td><td>à votre convenance</td><td>⏳ (copie incomplète, ne pas y travailler ; suppression sur accord)</td></tr>
+<tr><td>10</td><td>Exécuter Docker et la CI pour de vrai</td><td>Ingénieur logiciel</td><td>S1</td><td>S7.2</td><td>🟡 CI (<code>verify</code>, <code>images</code>) exécutée à chaque pull request ; composition de production écrite le 2026-11-10, jamais déployée faute de serveur (PP-Q5)</td></tr>
+<tr><td>11</td><td><strong>Trace écrite</strong> de la validation de l'architecture (PP-Q1) et des réponses 4, 7 et 8 (PP-Q3)</td><td>Direction générale</td><td>2026-12-03</td><td>premier commit de restructuration</td><td>⏳ <strong>bloquant</strong></td></tr>
+<tr><td>12</td><td>Question 10 : qui crée les sous-domaines et les certificats, et quand (PP-Q2)</td><td>Direction générale</td><td>2026-12-03</td><td>installation de la préprod</td><td>⏳ <strong>bloquant</strong></td></tr>
+<tr><td>13</td><td>Décisions CAD-PP-1 à CAD-PP-5 et IW-1 à IW-7</td><td>Direction produit</td><td>2026-12-03</td><td>lot des comptes</td><td>⏳</td></tr>
+<tr><td>14</td><td>Présenter le jet RH aux Ressources humaines, consigner Q1 à Q6 (dont D191, PP-Q4)</td><td>Direction produit, RH</td><td>2026-12-03</td><td>lot RH de la préprod</td><td>⏳</td></tr>
+<tr><td>15</td><td>Choix et achat du serveur (PP-Q5)</td><td>Direction produit, Direction générale</td><td>2026-12-03</td><td>installation de la préprod</td><td>⏳</td></tr>
+<tr><td>16</td><td>Consulter le responsable des affaires financières et le RCCI sur la Finance (D80)</td><td>Direction produit</td><td>2026-11-26</td><td>lot Finance</td><td>⏳</td></tr>
 </tbody></table></div></main></body></html>
