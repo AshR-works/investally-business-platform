@@ -102,6 +102,8 @@
 | *(sans étiquette)* | 2026-11-25 au 2026-11-27 | Arbitrages de la restructuration, cadrage Finance, D80 et D81 (PR #94 à #102, documentation seule) | — | — |
 | `architecture-dg-validated` | 2026-12-03 19:23 | Architecture validée oralement par la Direction générale (D82, ADR-0021), cadrage de la préprod (PR #105) | — | — |
 | `pp-rh-jet-validated` | 2026-12-03 20:55 | Jet RH : `packages/ui`, `apps/hr-web`, options `--version-rh` et `--avec-rh` (PR #106) | [JET-RH-PRESENTATION.md](../cadrages/JET-RH-PRESENTATION.md) | [jet-rh](../tests/sessions/jet-rh.md) |
+| *(sans étiquette)* | 2026-12-04 | Jet RH présenté à la DGA, qui représente la RH : validé avec trois spécifications (consigné le 2026-12-07, D83 ; profil manager : D84) | [JET-RH-PRESENTATION.md](../cadrages/JET-RH-PRESENTATION.md) | — |
+| `remise-a-jour-suivi-validated` | 2026-12-07 | Remise à jour des documents de suivi (PR #107) | — | — |
 
 > **Écart constaté le 2026-12-07** : depuis le 2026-11-14, plusieurs lots validés ont été fusionnés par pull request **sans étiquette `…-validated`** (S5.3a à S5.3c notamment), contrairement à la règle des branches. La validation se lit dans la fusion et la recette ; poser les étiquettes manquantes après coup demande votre accord.
 
@@ -251,9 +253,10 @@
 | 8 | Revue de `SECURITY.md` (valeurs de départ) | RSSI | S2 | mise en production | ⏳ (D12) |
 | 9 | Suppression de l'ancienne copie OneDrive | Ingénieur logiciel | S2 | à votre convenance | ⏳ (copie incomplète, ne pas y travailler ; suppression sur accord) |
 | 10 | Exécuter Docker et la CI pour de vrai | Ingénieur logiciel | S1 | S7.2 | 🟡 CI (`verify`, `images`) exécutée à chaque pull request ; composition de production écrite le 2026-11-10, jamais déployée faute de serveur (PP-Q5) |
-| 11 | **Trace écrite** de la validation de l'architecture (PP-Q1) et des réponses 4, 7 et 8 (PP-Q3) | Direction générale | 2026-12-03 | premier commit de restructuration | ⏳ **bloquant** |
+| 11 | **Trace écrite** de la validation de l'architecture (PP-Q1) et des réponses 4, 7 et 8 (PP-Q3) | Direction générale | 2026-12-03 | premier commit de restructuration | ✅ levée le 2026-12-07 par la Direction produit (D83) : le DG est tenu informé |
 | 12 | Question 10 : qui crée les sous-domaines et les certificats, et quand (PP-Q2) | Direction générale | 2026-12-03 | installation de la préprod | ⏳ **bloquant** |
 | 13 | Décisions CAD-PP-1 à CAD-PP-5 et IW-1 à IW-7 | Direction produit | 2026-12-03 | lot des comptes | ⏳ |
-| 14 | Présenter le jet RH aux Ressources humaines, consigner Q1 à Q6 (dont D191, PP-Q4) | Direction produit, RH | 2026-12-03 | lot RH de la préprod | ⏳ |
+| 14 | Présenter le jet RH aux Ressources humaines, consigner Q1 à Q6 (dont D191, PP-Q4) | Direction produit, RH | 2026-12-03 | lot RH de la préprod | ✅ présenté à la DGA le 2026-12-04 : trois spécifications (D83), profil manager décidé (D84) |
+| 17 | Confirmer MGR-2, MGR-4 à MGR-6 et les 30 jours ouvrés (MGR-1 et MGR-3 décidées le 2026-12-07) | Direction produit, DGA | 2026-12-07 | recette du lot manager | ⏳ valeurs par défaut appliquées |
 | 15 | Choix et achat du serveur (PP-Q5) | Direction produit, Direction générale | 2026-12-03 | installation de la préprod | ⏳ |
 | 16 | Consulter le responsable des affaires financières et le RCCI sur la Finance (D80) | Direction produit | 2026-11-26 | lot Finance | ⏳ |

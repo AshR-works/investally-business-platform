@@ -63,14 +63,16 @@ Le thème sombre (bouton lune en haut à droite) peut être montré à tout mome
 ## Fiche de questions pour la RH
 À remplir pendant la rencontre ; chaque réponse est reportée dans `docs/QUESTIONS-ET-DECISIONS.md`.
 
+**Rencontre du vendredi 2026-12-04** avec la DGA, qui représente la RH pour le moment : jet validé avec trois spécifications (congés de 30 jours par an, profil « Manager d'équipe », parcours et liens aux contrats retirés) ; sur le reste, réponses par défaut retenues (D83 et D84, consignées le 2026-12-07).
+
 | N° | Question | Réponse de la RH |
 |---|---|---|
-| Q1 | **Organigramme** : la présentation (qui rend compte à qui, services, postes) correspond-elle à la façon dont la RH voit l'organisation ? Que manque-t-il (intérims, postes vacants, double rattachement) ? | |
-| Q2 | **Circuit d'approbation des congés** : le responsable direct valide, la RH voit tout et peut saisir pour un collègue. Est-ce le bon circuit ? Faut-il une seconde validation (RH, direction) au-delà d'une durée ou pour certains types ? Qui valide quand le responsable est absent ? | |
-| Q3 | **Justificatifs d'absence et dépôt de fichiers (PP-Q4)** : quelles absences exigent une pièce (maladie, événement familial…) ? Qui la dépose, qui la voit, combien de temps la garder ? Une absence sans pièce est-elle bloquée ou seulement signalée ? | |
-| Q4 | **Contrats, parcours, présences (D191)** : la RH a-t-elle besoin de l'un d'eux dès la première version ? Lequel en premier, et pour quel usage concret ? | |
-| Q5 | **Validation du jet et recette (CAD-PP-4)** : qui, côté RH, valide ce jet ? Qui prononcera la recette de la version finale, et sur quels critères ? | |
-| Q6 | Remarques libres sur les écrans (libellés, ordre du menu, informations manquantes ou inutiles) | |
+| Q1 | **Organigramme** : la présentation (qui rend compte à qui, services, postes) correspond-elle à la façon dont la RH voit l'organisation ? Que manque-t-il (intérims, postes vacants, double rattachement) ? | Aucune remarque : organigramme tel que présenté (D83) |
+| Q2 | **Circuit d'approbation des congés** : le responsable direct valide, la RH voit tout et peut saisir pour un collègue. Est-ce le bon circuit ? Faut-il une seconde validation (RH, direction) au-delà d'une durée ou pour certains types ? Qui valide quand le responsable est absent ? | Aucune remarque : circuit actuel, sans seconde validation (D83) |
+| Q3 | **Justificatifs d'absence et dépôt de fichiers (PP-Q4)** : quelles absences exigent une pièce (maladie, événement familial…) ? Qui la dépose, qui la voit, combien de temps la garder ? Une absence sans pièce est-elle bloquée ou seulement signalée ? | Aucune remarque : pas de justificatif ni de dépôt de fichier dans la V1 (D83, PP-Q4) |
+| Q4 | **Contrats, parcours, présences (D191)** : la RH a-t-elle besoin de l'un d'eux dès la première version ? Lequel en premier, et pour quel usage concret ? | Contrats et parcours retirés de l'application RH ; **présences reprises**, gérées par le manager d'équipe (D83, D84) |
+| Q5 | **Validation du jet et recette (CAD-PP-4)** : qui, côté RH, valide ce jet ? Qui prononcera la recette de la version finale, et sur quels critères ? | La DGA valide le jet et prononcera la recette métier (D83) |
+| Q6 | Remarques libres sur les écrans (libellés, ordre du menu, informations manquantes ou inutiles) | Congés de **30 jours par an** ; profil **« Manager d'équipe »** qui gère les présences et absences de ses collaborateurs (D83, D84) |
 
 ## Après la rencontre
 - Reporter les réponses dans `docs/QUESTIONS-ET-DECISIONS.md` et, si elles changent le périmètre, ouvrir l'arbitrage correspondant (méthode d'arbitrage).

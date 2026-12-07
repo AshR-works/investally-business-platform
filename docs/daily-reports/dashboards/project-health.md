@@ -5,17 +5,18 @@
 | Indicateur | Valeur |
 |---|---|
 | Dernier rapport journalier | 2026-12-07 |
-| Sessions validées (étiquettes `…-validated`) | 59 |
+| Sessions validées (étiquettes `…-validated`) | 60 |
 | Versions du design (étiquettes `design-v…`) | 4 |
-| Dernière étiquette | `pp-rh-jet-validated` |
-| Branches non fusionnées | 1 |
+| Dernière étiquette | `remise-a-jour-suivi-validated` |
+| Branches non fusionnées | 2 |
 | Dette technique suivie | 199 (dont 2 bloquante(s) pour la production) |
-| Questions de décision encore ouvertes | 82 |
+| Questions de décision encore ouvertes | 84 |
 | Intégration continue | voir l'onglet Actions du dépôt |
 
 ## Branches non fusionnées
 
 - `docs/remise-a-jour-suivi` (dernière activité 2026-12-07)
+- `docs/validation-jet-rh` (dernière activité 2026-12-07)
 
 ## Points d'attention
 
