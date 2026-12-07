@@ -8,6 +8,7 @@
 - `validation-jet-rh-validated` (2026-12-07) : D83 et D84 (jet RH validé par la DGA, profil manager d'équipe) validées par la Direction produit (PR #108)
 - `reunion-finance-validated` (2026-12-07) : Dossier de la réunion Finance du 2026-12-07 validé par la Direction produit (PR #109)
 - `jours-ouvres-et-contraintes-finance-validated` (2026-12-07) : Congés en jours ouvrés et contraintes réglementaires Finance validés (PR #110)
+- `rh-5a-validated` (2026-12-07) : RH-5a validé : rôle Manager d'équipe (absences et présences, API)
 
 **Résumés quotidiens**
 
@@ -18,10 +19,10 @@
 | Indicateur | Valeur |
 |---|---|
 | Jours actifs | 1 |
-| Commits | 19 (dont 4 fusion(s)) |
-| Fichiers distincts touchés | 64 |
-| Lignes | +2693 / −1196 |
-| Sessions validées | 4 |
+| Commits | 23 (dont 5 fusion(s)) |
+| Fichiers distincts touchés | 77 |
+| Lignes | +3543 / −1314 |
+| Sessions validées | 5 |
 | Rapports journaliers | 1 |
 
 ## Fonctionnalités terminées
@@ -30,12 +31,14 @@
 - D83 et D84 (jet RH validé par la DGA, profil manager d'équipe) validées par la Direction produit (PR #108) (`validation-jet-rh-validated`)
 - Dossier de la réunion Finance du 2026-12-07 validé par la Direction produit (PR #109) (`reunion-finance-validated`)
 - Congés en jours ouvrés et contraintes réglementaires Finance validés (PR #110) (`jours-ouvres-et-contraintes-finance-validated`)
+- RH-5a validé : rôle Manager d'équipe (absences et présences, API) (`rh-5a-validated`)
 
 ## En cours
 
 - `claude/docs-decisions-finance-0fd3ee` (dernière activité 2026-12-07)
 - `docs/jours-ouvres-et-contraintes-finance` (dernière activité 2026-12-07)
 - `sprint/rh-5-manager-equipe` (dernière activité 2026-12-07)
+- `sprint/rh-5b-presences` (dernière activité 2026-12-07)
 
 ## Risques
 
@@ -50,7 +53,7 @@
 
 ## Prochaines actions
 
-1. Faire valider RH-5a (`sprint/rh-5-manager-equipe`), puis RH-5b (écran des présences dans l'application RH) et RH-5c (congés à 30 jours, démonstration, Postman, fiches de test).
+1. Faire valider RH-5b (`sprint/rh-5b-presences`), puis RH-5c (congés à 30 jours, démonstration, Postman, fiches de test).
 2. Obtenir de la RH la liste des managers d'équipe avant la mise en production (D201).
 3. Consigner les décisions de la réunion Finance (session dédiée, à partir de D85).
 4. Trancher CAD-PP-1 à 5 et IW-1 à IW-7, puis démarrer le lot des comptes.

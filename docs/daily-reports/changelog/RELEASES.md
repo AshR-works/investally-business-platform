@@ -5,6 +5,7 @@
 | Étiquette | Date | Type | Commit | Description |
 |---|---|---|---|---|
 | `validation-jet-rh-validated` | 2026-12-07 | Session validée | `1438bde` | D83 et D84 (jet RH validé par la DGA, profil manager d'équipe) validées par la Direction produit (PR #108) |
+| `rh-5a-validated` | 2026-12-07 | Session validée | `786021f` | RH-5a validé : rôle Manager d'équipe (absences et présences, API) |
 | `reunion-finance-validated` | 2026-12-07 | Session validée | `707fc92` | Dossier de la réunion Finance du 2026-12-07 validé par la Direction produit (PR #109) |
 | `remise-a-jour-suivi-validated` | 2026-12-07 | Session validée | `4e2347f` | Remise à jour des documents de suivi au 2026-12-07 validée par la Direction produit (PR #107) |
 | `jours-ouvres-et-contraintes-finance-validated` | 2026-12-07 | Session validée | `1bab64e` | Congés en jours ouvrés et contraintes réglementaires Finance validés (PR #110) |
