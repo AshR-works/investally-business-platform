@@ -1,0 +1,130 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Réunion Finance : règles de gestion de l&#x27;application Finance</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="README.html">Index des cadrages</a> · <a href="../INDEX.html">Documentation</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Réunion Finance : règles de gestion de l'application Finance</h1>
+<p><strong>Date</strong> : lundi 2026-12-07, vers 15 h · <strong>Durée proposée</strong> : 1 h 30 · <strong>Participants</strong> : responsable des affaires financières, RCCI, Direction produit (Henri Bebey, qui anime et note) <strong>Objet</strong> : recueillir les règles de gestion de la future application Finance et ce qui doit y entrer, avant d'écrire la moindre ligne de code.</p>
+<blockquote><p><strong>Confidentialité</strong> : ce dossier est publié dans un dépôt public. Les réponses brutes (volumes, montants, noms, procédures internes) restent <strong>hors du dépôt</strong>, sur le support de la réunion ; seules les <strong>décisions</strong> sont ensuite reportées au <a href="../QUESTIONS-ET-DECISIONS.html">registre des décisions</a>. Aucun mot de passe, numéro de compte bancaire ni salaire individuel, ni ici ni dans les réponses.</p></blockquote>
+<hr>
+<h2>1. Où en est-on (5 minutes, à dire en ouverture)</h2>
+<ul><li><strong>Décision de la Direction générale</strong> (D80, 2026-11-26) : une <strong>application Finance propre à l'entreprise</strong> plutôt qu'un logiciel du marché, pour sa modularité, payer moins et maîtriser les dépenses.</li><li><strong>Architecture validée</strong> (D82, 2026-12-03) : Finances est une <strong>plateforme séparée</strong>, isolée dès la conception, avec le même compte de connexion que les autres applications. Les <strong>écritures comptables ne se modifient ni ne se suppriment</strong> (réponse 4 de la fiche validée par le DG). L'ancien arbitrage sur l'emplacement de la première tranche est donc dépassé.</li><li><strong>Ordre de mise en production</strong> (D81, D82) : identité commune, puis RH, puis <strong>Finance, quand le responsable des affaires financières et le RCCI la jugent opérationnelle</strong>. C'est vous qui direz quand elle est prête.</li><li><strong>Première tranche proposée</strong> : <strong>budgets et dépenses</strong> (qui engage quoi, sur quel budget, avec quelle pièce). Le grand livre et la fiscalité viennent ensuite.</li><li><strong>Rien n'est construit</strong> : tout ce qui suit est une proposition à valider, corriger ou rejeter.</li></ul>
+<h2>2. Ordre du jour</h2>
+<div class="table-wrap"><table><thead><tr><th>Heure</th><th>Durée</th><th>Sujet</th><th>Section</th></tr></thead><tbody>
+<tr><td>15 h 00</td><td>5 min</td><td>Contexte et objectif</td><td>§ 1</td></tr>
+<tr><td>15 h 05</td><td>15 min</td><td>Vos priorités et votre organisation</td><td>§ 3</td></tr>
+<tr><td>15 h 20</td><td>25 min</td><td>Règles de gestion des budgets et dépenses</td><td>§ 4</td></tr>
+<tr><td>15 h 45</td><td>20 min</td><td>Contrôle interne (questions au RCCI)</td><td>§ 5</td></tr>
+<tr><td>16 h 05</td><td>10 min</td><td>Obligations et cadre comptable</td><td>§ 6</td></tr>
+<tr><td>16 h 15</td><td>10 min</td><td>Documents à remettre, suite, critère de fin</td><td>§ 7, § 8</td></tr>
+<tr><td>16 h 25</td><td>5 min</td><td>Relecture du relevé de décisions</td><td>§ 9</td></tr>
+</tbody></table></div>
+<h2>3. Vos priorités et votre organisation (responsable des affaires financières)</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Question</th><th>Réponse</th></tr></thead><tbody>
+<tr><td>P1</td><td>Quelles sont les trois tâches qui vous coûtent le plus de temps ou causent le plus d'erreurs ?</td><td></td></tr>
+<tr><td>P2</td><td>Que doit résoudre la première version pour vous être utile, et pour quand ? La tranche « budgets et dépenses » est-elle la bonne priorité ?</td><td></td></tr>
+<tr><td>P3</td><td>Qui tient la comptabilité (l'équipe, un cabinet, les deux) et avec quel logiciel ou quels tableurs ?</td><td></td></tr>
+<tr><td>P4</td><td>Combien de personnes en finance, avec quels rôles ? Qui remplace qui ?</td><td></td></tr>
+<tr><td>P5</td><td>Volumes par mois : factures reçues, demandes d'achat, paiements ?</td><td></td></tr>
+<tr><td>P6</td><td>Comment une dépense est-elle décidée et payée aujourd'hui, de bout en bout ? Quelles dépenses échappent au circuit (urgences, petite caisse, abonnements) ?</td><td></td></tr>
+</tbody></table></div>
+<h2>4. Règles de gestion proposées pour les budgets et dépenses</h2>
+<p>Source : <a href="CADRAGE-FINANCE-BUDGETS-ET-DEPENSES.html">CADRAGE-FINANCE-BUDGETS-ET-DEPENSES.md</a>. <strong>Décision</strong> : V = validé · R = à revoir (noter la règle voulue) · SO = sans objet.</p>
+<p><strong>Circuit proposé</strong> : demande → approbation (ou refus) → bon de commande → réception → facture rapprochée → bonne à payer → paiement constaté avec justificatif. Une demande soumise <strong>réserve</strong> le montant sur le budget, le bon de commande l'<strong>engage</strong>, la facture le <strong>réalise</strong>.</p>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Règle proposée</th><th>Qui tranche</th><th>Décision</th><th>Règle voulue si R</th></tr></thead><tbody>
+<tr><td>F-B1</td><td>Un budget par exercice (année civile), par service et par catégorie, en XAF</td><td>Responsable financier</td><td></td><td></td></tr>
+<tr><td>F-B2</td><td>Un budget publié ne se modifie pas : une <strong>révision</strong> datée et motivée s'ajoute</td><td>Responsable financier</td><td></td><td></td></tr>
+<tr><td>F-B3</td><td>Dépassement de budget : alerte et approbation de niveau supérieur, sans blocage absolu</td><td>DG (à lui soumettre)</td><td></td><td></td></tr>
+<tr><td>F-B4</td><td>Seuils d'approbation paramétrables : <strong>quels montants, et qui approuve à chaque niveau ?</strong></td><td>DG, responsable financier</td><td></td><td></td></tr>
+<tr><td>F-B5</td><td>Nul n'approuve sa propre demande</td><td>RCCI</td><td></td><td></td></tr>
+<tr><td>F-B6</td><td>La réception est faite par une autre personne que le valideur</td><td>RCCI</td><td></td><td></td></tr>
+<tr><td>F-B7</td><td>Écart entre facture et commande : bloquant au-delà d'une tolérance (nulle par défaut)</td><td>Responsable financier</td><td></td><td></td></tr>
+<tr><td>F-B8</td><td>Un même couple fournisseur et numéro de facture ne peut être saisi deux fois</td><td>Responsable financier</td><td></td><td></td></tr>
+<tr><td>F-B9</td><td>Rien n'est supprimé : annulation motivée, tout est tracé</td><td>RCCI</td><td></td><td></td></tr>
+<tr><td>F-B10</td><td>Pièces conservées dix ans</td><td>Responsable financier</td><td></td><td></td></tr>
+<tr><td>F-B11</td><td>Absence d'un valideur : délégation datée</td><td>DG (à lui soumettre)</td><td></td><td></td></tr>
+</tbody></table></div>
+<p><strong>Questions complémentaires</strong></p>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Question</th><th>Réponse</th></tr></thead><tbody>
+<tr><td>R1</td><td>Quels <strong>services</strong> et quelles <strong>catégories de budget</strong> utilisez-vous ?</td><td></td></tr>
+<tr><td>R2</td><td>Comment les budgets sont-ils établis, approuvés et révisés aujourd'hui ? Qui les publie ?</td><td></td></tr>
+<tr><td>R3</td><td>Que doit contenir l'<strong>export pour la comptabilité</strong>, et vers quel outil ?</td><td></td></tr>
+<tr><td>R4</td><td>Que faut-il <strong>reprendre de l'exercice en cours</strong> (budgets, engagements, factures en attente) ?</td><td></td></tr>
+<tr><td>R5</td><td>Commissions des facilitateurs : comment sont-elles débloquées et payées aujourd'hui ? Le déblocage par une seule personne est-il acceptable ?</td><td></td></tr>
+</tbody></table></div>
+<p><strong>Rôles proposés</strong> (à corriger en séance)</p>
+<div class="table-wrap"><table><thead><tr><th>Action</th><th>Demandeur</th><th>Responsable de service</th><th>Responsable financier</th><th>DG</th><th>RCCI</th></tr></thead><tbody>
+<tr><td>Créer une demande</td><td>Oui</td><td>Oui</td><td>Oui</td><td>Oui</td><td>Non</td></tr>
+<tr><td>Approuver</td><td>Non</td><td>Sous le seuil</td><td>Sous le seuil</td><td>Au-delà</td><td>Non</td></tr>
+<tr><td>Préparer et publier un budget</td><td>Non</td><td>Propose</td><td>Prépare</td><td>Publie</td><td>Non</td></tr>
+<tr><td>Bon de commande, facture, constat du paiement</td><td>Non</td><td>Non</td><td>Oui</td><td>Non</td><td>Non</td></tr>
+<tr><td>Consulter</td><td>Ses demandes</td><td>Son service</td><td>Tout</td><td>Tout</td><td>Tout, sans écrire</td></tr>
+</tbody></table></div>
+<p><strong>Point de fragilité à discuter</strong> : si une seule personne tient la finance, commander, saisir la facture et constater le paiement lui reviennent. Contrôle compensatoire proposé : une revue mensuelle des paiements par le DG ou le RCCI.</p>
+<h2>5. Contrôle interne : questions au RCCI</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Question</th><th>Réponse</th></tr></thead><tbody>
+<tr><td>C1</td><td>Quelles actions ne doivent <strong>jamais</strong> revenir à la même personne (demander, approuver, commander, réceptionner, enregistrer, payer, clôturer) ?</td><td></td></tr>
+<tr><td>C2</td><td>Quand la séparation est impossible faute d'effectif, quel <strong>contrôle compensatoire</strong> acceptez-vous (revue mensuelle, double signature, autre) ? Par qui, à quel rythme ?</td><td></td></tr>
+<tr><td>C3</td><td>Qui <strong>signe les paiements</strong> ? Combien de signatures, et à partir de quel montant ?</td><td></td></tr>
+<tr><td>C4</td><td>Que doit contenir la <strong>piste d'audit</strong> pour vous : qui, quoi, quand, ancienne et nouvelle valeur, motif ? Combien de temps la garder ?</td><td></td></tr>
+<tr><td>C5</td><td>Comment doit se faire une <strong>correction</strong> : contre-passation, annulation motivée, validation par un tiers ?</td><td></td></tr>
+<tr><td>C6</td><td>Quels <strong>contrôles périodiques</strong> faites-vous ou voulez-vous (rapprochements bancaires, revue des accès, revue des engagements ouverts) ? L'application doit-elle les préparer ?</td><td></td></tr>
+<tr><td>C7</td><td>Que doivent pouvoir <strong>consulter</strong> le DG, la DGA, un auditeur externe et vous-même ? En lecture seule ? Avec export ?</td><td></td></tr>
+<tr><td>C8</td><td>Quelle <strong>revue des droits d'accès</strong> attendez-vous (qui a quel rôle), et à quel rythme ?</td><td></td></tr>
+<tr><td>C9</td><td>Y a-t-il des exigences de la <strong>COSUMAF</strong> ou de lutte contre le blanchiment qui touchent les paiements ou les clients ?</td><td></td></tr>
+<tr><td>C10</td><td>Quels <strong>incidents ou anomalies</strong> doivent vous être signalés automatiquement (dépassement, doublon, paiement sans justificatif) ?</td><td></td></tr>
+</tbody></table></div>
+<h2>6. Obligations et cadre comptable (à confirmer, sinon à renvoyer à une séance suivante)</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Question</th><th>Réponse</th></tr></thead><tbody>
+<tr><td>O1</td><td>Quel régime comptable (système normal ou minimal de trésorerie) et quel régime fiscal pour chaque société ?</td><td></td></tr>
+<tr><td>O2</td><td>Quel est le statut auprès de la COSUMAF, et quels rapports lui sont dus ?</td><td></td></tr>
+<tr><td>O3</td><td>Investudy et les autres sociétés ont-elles des comptes séparés ? Faut-il consolider ?</td><td></td></tr>
+<tr><td>O4</td><td>Quels états et indicateurs remettez-vous à la direction, à quel rythme ?</td><td></td></tr>
+<tr><td>O5</td><td>Paie : des écritures globales, sans salaire individuel, vous suffisent-elles ?</td><td></td></tr>
+</tbody></table></div>
+<p>Le questionnaire complet (42 questions) est à laisser au responsable des affaires financières : <a href="QUESTIONS-RESPONSABLE-FINANCIER-APPLICATION-FINANCE.html">QUESTIONS-RESPONSABLE-FINANCIER-APPLICATION-FINANCE.md</a>. La liste des documents exigés par OHADA, CEMAC et COSUMAF est à valider avec l'expert-comptable : <a href="FINANCE-03-DOCUMENTS-A-VALIDER.html">FINANCE-03-DOCUMENTS-A-VALIDER.md</a> (commencer par la partie A : statut, régime, matrice des rôles et des signatures).</p>
+<h2>7. Documents à obtenir (anonymisés)</h2>
+<div class="table-wrap"><table><thead><tr><th>Document</th><th>Qui le fournit</th><th>Pour quand</th><th>Reçu</th></tr></thead><tbody>
+<tr><td>Liste des services et des catégories de budget</td><td>Responsable financier</td><td></td><td></td></tr>
+<tr><td>Budget de l'exercice en cours (structure, sans détail sensible)</td><td>Responsable financier</td><td></td><td></td></tr>
+<tr><td>Matrice des rôles, des signatures, des seuils et des délégations</td><td>Responsable financier, RCCI</td><td></td><td></td></tr>
+<tr><td>Procédures écrites existantes (achats, paiements, contrôle interne)</td><td>RCCI</td><td></td><td></td></tr>
+<tr><td>Modèles de bon de commande, d'ordre de paiement, de facture fournisseur</td><td>Responsable financier</td><td></td><td></td></tr>
+<tr><td>Plan comptable, journaux et axes analytiques</td><td>Responsable financier</td><td></td><td></td></tr>
+<tr><td>Format attendu de l'export comptable (exemple d'un mois)</td><td>Responsable financier</td><td></td><td></td></tr>
+</tbody></table></div>
+<h2>8. Suite et critère de fin</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Question</th><th>Réponse</th></tr></thead><tbody>
+<tr><td>S1</td><td><strong>Qui valide</strong> les règles de l'application et <strong>teste</strong> les résultats (recette) ?</td><td></td></tr>
+<tr><td>S2</td><td>À quoi reconnaîtrez-vous que l'application est <strong>opérationnelle</strong> (le critère de mise en production de D81) ? Proposition : comptabilité des dépenses opérationnelle, exports fonctionnels, archives consultables.</td><td></td></tr>
+<tr><td>S3</td><td>Quels <strong>indicateurs « avant »</strong> relever dès maintenant (part des dépenses approuvées avant l'achat, délai entre demande et décision, factures retrouvées avec leur demande) ?</td><td></td></tr>
+<tr><td>S4</td><td>Date de la <strong>prochaine séance</strong> et sujets à y traiter</td><td></td></tr>
+</tbody></table></div>
+<h2>9. Relevé de décisions (à remplir en séance)</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Décision</th><th>Qui</th><th>Échéance</th></tr></thead><tbody>
+<tr><td>1</td><td></td><td></td><td></td></tr>
+<tr><td>2</td><td></td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td><td></td></tr>
+<tr><td>4</td><td></td><td></td><td></td></tr>
+<tr><td>5</td><td></td><td></td><td></td></tr>
+</tbody></table></div>
+<p><strong>Après la réunion</strong> : reporter les décisions au registre (<code>docs/QUESTIONS-ET-DECISIONS.md</code>) et les règles validées dans le cadrage des budgets et dépenses ; garder les réponses brutes hors du dépôt public.</p>
+<p><strong>Présents</strong> : ______________________ · ______________________ · ______________________</p></main></body></html>

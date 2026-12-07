@@ -29,6 +29,7 @@ Chaque cadrage dit **ce que la session fait et ne fait pas**, **l'état de dépa
 | — | **Finance** : documents à faire valider par le responsable des affaires financières | [FINANCE-03-DOCUMENTS-A-VALIDER.md](FINANCE-03-DOCUMENTS-A-VALIDER.md) | Liste de travail à valider (2026-11-26) |
 | — | **Finance** : inventaire documentaire de la gestion comptable et fiscale | [FINANCE-04-INVENTAIRE-DOCUMENTAIRE.md](FINANCE-04-INVENTAIRE-DOCUMENTAIRE.md) | Propositions à corriger (2026-11-26) |
 | — | **Cadrage** Finance, première tranche : budgets et dépenses | [CADRAGE-FINANCE-BUDGETS-ET-DEPENSES.md](CADRAGE-FINANCE-BUDGETS-ET-DEPENSES.md) | Valeurs par défaut à confirmer (2026-11-26) |
+| — | **Réunion** Finance avec le responsable des affaires financières et le RCCI : ordre du jour, règles de gestion à valider, questions de contrôle interne, relevé de décisions | [REUNION-FINANCE-2026-12-07.md](REUNION-FINANCE-2026-12-07.md) | Dossier pour la séance du 2026-12-07 |
 | — | **Arbitrage** emplacement et calendrier de la tranche budgets et dépenses | [ARBITRAGE-FINANCE-EMPLACEMENT-PREMIERE-TRANCHE.md](ARBITRAGE-FINANCE-EMPLACEMENT-PREMIERE-TRANCHE.md) | Options A à C (**à trancher**, 2026-11-26) |
 | — | **Analyse** des dépendances du module RH avant la séparation | [ANALYSE-DEPENDANCES-RH.md](ANALYSE-DEPENDANCES-RH.md) | Manière de ne pas reprendre à décider (2026-11-27) |
 | — | **Cadrage** préproduction : identité commune et plateforme RH | [CADRAGE-PREPROD-IDENTITE-ET-RH.md](CADRAGE-PREPROD-IDENTITE-ET-RH.md) | CAD-PP-1 à 5 (**à trancher**, 2026-12-03) |
