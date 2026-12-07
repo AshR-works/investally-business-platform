@@ -43,16 +43,18 @@
 ## Décision
 **C**, décidée le 2026-12-07 par la Direction produit.
 
-## Sous-décisions (valeurs par défaut appliquées, à confirmer)
-| N° | Question | Valeur par défaut |
+## Sous-décisions
+MGR-1 et MGR-3 sont **décidées** par la Direction produit le 2026-12-07 ; les autres sont des valeurs par défaut appliquées, à confirmer.
+
+| N° | Question | Valeur retenue |
 |---|---|---|
-| MGR-1 | Que fait le manager sur les **absences** de ses collaborateurs directs ? | Valider ou refuser, **saisir** une absence pour eux et **annuler** une absence à venir ; ni réglages, ni ajustements de solde (réservés à la RH) |
+| MGR-1 | Que fait le manager sur les **absences** de ses collaborateurs directs ? | ✅ **Décidé** : il **accorde (ou refuse) les absences demandées** par un membre de son équipe. Il ne saisit ni n'annule une absence à leur place ; réglages, ajustements de solde et saisie pour autrui restent à la RH |
 | MGR-2 | La validation des congés reste-t-elle ouverte au responsable de l'organigramme **sans** le rôle ? | **Non** : avec le rôle, la validation passe par le rôle ; sans manager habilité, la RH valide (circuit de D64) |
-| MGR-3 | Que fait le manager sur les **présences** ? | Déclarer et corriger celles de ses collaborateurs directs, dans les fenêtres de D69 (7 jours en arrière, 30 en avant) |
+| MGR-3 | Que fait le manager sur les **présences** ? | ✅ **Décidé** : il **trace les présences de son équipe** (déclarer et corriger pour ses collaborateurs directs). Valeur par défaut, à confirmer : dans les fenêtres de D69 (7 jours en arrière, 30 en avant) |
 | MGR-4 | Portée | **Collaborateurs directs** seulement (un niveau, comme D3) ; hors portée = « introuvable » |
 | MGR-5 | Qui attribue le rôle ? | L'administration des comptes (Super administrateur), comme les autres rôles ; attribution tracée dans l'audit |
 | MGR-6 | Second facteur | Obligatoire, comme pour tous les rôles (D6) |
 
 ## Spécifications liées, données le 2026-12-04 (D83)
-- **Congés : 30 jours par an**, soit **2,5 jours acquis par mois** dans le réglage existant (au lieu de 1,5). Valeur par défaut, à confirmer : **jours ouvrés** du lundi au vendredi (réglage actuel, samedi non compté). La RH peut la modifier elle-même dans les réglages des congés ; le jeu de démonstration sera aligné.
-- **Parcours d'intégration et de départ, et tout lien aux contrats** : absents de l'application RH. C'est déjà le cas du jet, et un test le vérifie. Valeur par défaut, à confirmer : **aucune suppression de code** ; les écrans du CRM qui les portent disparaissent avec les écrans RH du CRM (D193).
+- **Congés : 30 jours par an**, soit **2,5 jours acquis par mois** dans le réglage existant (au lieu de 1,5). Valeur par défaut, à confirmer : **jours ouvrés** du lundi au vendredi (réglage actuel, samedi non compté). La RH peut la modifier elle-même dans les réglages des congés ; le jeu de démonstration sera aligné. **Vérifié dans le code** (`hr/domain/leave-calendar.ts`, 2026-12-07) : une absence ne consomme jamais le dimanche ni un jour férié, et le samedi seulement si le réglage le prévoit ; un décompte en **jours calendaires** demanderait une modification du calcul.
+- **Parcours d'intégration et de départ, et tout lien aux contrats** : ✅ **décidé** le 2026-12-07, « sauter » signifie **écartés de la version actuelle de l'application RH**. C'est déjà le cas du jet, et un test le vérifie ; **aucune suppression de code**.

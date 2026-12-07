@@ -257,6 +257,6 @@
 | 12 | Question 10 : qui crée les sous-domaines et les certificats, et quand (PP-Q2) | Direction générale | 2026-12-03 | installation de la préprod | ⏳ **bloquant** |
 | 13 | Décisions CAD-PP-1 à CAD-PP-5 et IW-1 à IW-7 | Direction produit | 2026-12-03 | lot des comptes | ⏳ |
 | 14 | Présenter le jet RH aux Ressources humaines, consigner Q1 à Q6 (dont D191, PP-Q4) | Direction produit, RH | 2026-12-03 | lot RH de la préprod | ✅ présenté à la DGA le 2026-12-04 : trois spécifications (D83), profil manager décidé (D84) |
-| 17 | Confirmer MGR-1 à MGR-6 et les 30 jours ouvrés | Direction produit, DGA | 2026-12-07 | recette du lot manager | ⏳ valeurs par défaut appliquées |
+| 17 | Confirmer MGR-2, MGR-4 à MGR-6 et les 30 jours ouvrés (MGR-1 et MGR-3 décidées le 2026-12-07) | Direction produit, DGA | 2026-12-07 | recette du lot manager | ⏳ valeurs par défaut appliquées |
 | 15 | Choix et achat du serveur (PP-Q5) | Direction produit, Direction générale | 2026-12-03 | installation de la préprod | ⏳ |
 | 16 | Consulter le responsable des affaires financières et le RCCI sur la Finance (D80) | Direction produit | 2026-11-26 | lot Finance | ⏳ |
