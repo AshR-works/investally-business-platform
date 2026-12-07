@@ -75,7 +75,7 @@ describeDb('Absences et congés (HTTP + PostgreSQL)', () => {
     expect(types.map((x) => x.code)).toEqual(expect.arrayContaining(['ANNUAL', 'SICK', 'SPECIAL', 'UNPAID', 'PARENTAL']));
     expect(types.find((x) => x.code === 'ANNUAL')!.deductsBalance).toBe(true);
     for (const x of types.filter((y) => y.code !== 'ANNUAL' && ['SICK', 'SPECIAL', 'UNPAID', 'PARENTAL'].includes(y.code))) expect(x.deductsBalance).toBe(false);
-    expect((await api.call('GET', '/api/v1/hr/leave/settings', w.member)).body).toMatchObject({ accrualDaysPerMonth: 1.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false });
+    expect((await api.call('GET', '/api/v1/hr/leave/settings', w.member)).body).toMatchObject({ accrualDaysPerMonth: 2.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false }); // 30 jours ouvrés par an (D83)
     expect((await api.call('GET', `/api/v1/hr/leave/holidays?year=${yearOf(monday(1))}`, w.member)).body).toEqual([]);
   });
 
@@ -94,12 +94,12 @@ describeDb('Absences et congés (HTTP + PostgreSQL)', () => {
 
     // Solde : 5 jours réservés.
     const year = yearOf(start);
-    expect((await api.call('GET', `/api/v1/hr/leave/balance?year=${year}`, w.member)).body).toMatchObject({ entitlement: 18, taken: 0, pending: 5, available: 13 });
+    expect((await api.call('GET', `/api/v1/hr/leave/balance?year=${year}`, w.member)).body).toMatchObject({ entitlement: 30, taken: 0, pending: 5, available: 25 });
 
     const approved = await api.call('POST', `/api/v1/hr/leave/requests/${asked.body.id}/decision`, { ...w.boss, body: { decision: 'APPROVE', version: 1 } });
     expect(approved.status).toBe(200);
     expect(approved.body).toMatchObject({ status: 'APPROVED', version: 2 });
-    expect((await api.call('GET', `/api/v1/hr/leave/balance?year=${year}`, w.member)).body).toMatchObject({ taken: 5, pending: 0, available: 13 });
+    expect((await api.call('GET', `/api/v1/hr/leave/balance?year=${year}`, w.member)).body).toMatchObject({ taken: 5, pending: 0, available: 25 });
 
     // Calendrier d'équipe : la collègue voit « absente » sans le type ; le responsable voit le type.
     const calendarOf = (as: As) => api.call('GET', `/api/v1/hr/leave/calendar?from=${start}&to=${end}`, as);
@@ -115,7 +115,7 @@ describeDb('Absences et congés (HTTP + PostgreSQL)', () => {
     const cancelled = await api.call('POST', `/api/v1/hr/leave/requests/${asked.body.id}/cancel`, { ...w.hr, body: { version: 2, reason: 'Erreur de saisie' } });
     expect(cancelled.status).toBe(200);
     expect(cancelled.body).toMatchObject({ status: 'CANCELLED', cancelReason: 'Erreur de saisie' });
-    expect((await api.call('GET', `/api/v1/hr/leave/balance?year=${year}`, w.member)).body).toMatchObject({ taken: 0, pending: 0, available: 18 });
+    expect((await api.call('GET', `/api/v1/hr/leave/balance?year=${year}`, w.member)).body).toMatchObject({ taken: 0, pending: 0, available: 30 });
     expect((await calendarOf(w.colleague)).body.entries).toEqual([]);
 
     // Audit : création, validation, annulation, avec avant et après.
@@ -257,7 +257,7 @@ describeDb('Absences et congés (HTTP + PostgreSQL)', () => {
     expect(saved.body).toMatchObject({ accrualDaysPerMonth: 2, version: current.version + 1 });
     expect((await api.call('PUT', '/api/v1/hr/leave/settings', { ...w.hr, body: { version: current.version, accrualDaysPerMonth: 1.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false } })).status).toBe(409);
     expect((await api.call('GET', `/api/v1/hr/leave/balance?year=${yearOf(start)}`, w.member)).body.entitlement).toBe(24); // 12 mois × 2
-    await api.call('PUT', '/api/v1/hr/leave/settings', { ...w.hr, body: { version: current.version + 1, accrualDaysPerMonth: 1.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false } });
+    await api.call('PUT', '/api/v1/hr/leave/settings', { ...w.hr, body: { version: current.version + 1, accrualDaysPerMonth: 2.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false } });
     // Jours fériés : un seul par date, retirés avec une trace.
     const day = addDays(monday(30), 2);
     const holiday = await api.call('POST', '/api/v1/hr/leave/holidays', { ...w.hr, body: { day, label: 'Fête de test' } });
