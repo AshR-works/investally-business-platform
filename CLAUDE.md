@@ -39,7 +39,7 @@ Monolithe modulaire, Clean Architecture ; règles testées par `pnpm arch` (doma
 | `business-development` | entreprises (statuts, responsable, fiche 360°), facilitateurs et commissions, contacts, offres, décharges, relances, agenda, opportunités, agréments, ambassadeurs | livré et complet (S1, S4.0 à S4.4c, N1 à N6) |
 | `documents` | pièces jointes versionnées, stockage derrière un port | livré (S3.6) |
 | `training` | Investudy : catalogue, sessions, apprenants et inscriptions, clôture et présences, évaluations et seuils, certificats et attestations | livré et complet (S5.1 à S5.3c, lot B) |
-| `hr` | annuaire, organigramme, absences et congés, contrats, parcours d'intégration et de départ, présences déclaratives | livré dans le CRM (RH-1 à RH-4) ; plateforme RH séparée en **jet** (`apps/hr-web`, organigramme et absences seulement, D81, D191), validé par la DGA pour la RH le 2026-12-04 (D83) |
+| `hr` | annuaire, organigramme, absences et congés, contrats, parcours d'intégration et de départ, présences déclaratives | livré dans le CRM (RH-1 à RH-4) ; plateforme RH séparée en **jet** (`apps/hr-web`, organigramme et absences seulement, D81, D191), validé par la DGA pour la RH le 2026-12-04 avec trois spécifications (D83) : congés de 30 jours par an, profil « Manager d'équipe » (D84, à construire) et retour des présences, contrats et parcours retirés |
 | `notifications` | envoi des e-mails derrière un port (journal en local, relais SMTP pour la V1, D62) | livré ; aucun envoi réel éprouvé |
 | Finance | budgets et dépenses (première tranche), puis grand livre | cadrage seulement (D80, ADR-0019), aucun code |
 | Assets, Stocks, Reporting | | à venir |
@@ -67,7 +67,8 @@ Livré : module commercial (S4), Investudy (S5), RH (RH-1 à RH-4), V1 prête à
 
 ## Priorités actuelles (2026-12-07)
 1. **Trancher les décisions de la préprod** (CAD-PP-1 à CAD-PP-5) et des interfaces web (IW-1 à IW-7), puis démarrer le lot des comptes (identité commune). Le jet RH est validé et la trace écrite n'est plus exigée (D83).
-2. Obtenir la réponse à la **question 10** (sous-domaines et certificats, PP-Q2) et le serveur (PP-Q5) avant l'installation de la préprod.
-3. Tenir les rapports journaliers (`pnpm report:close`) : aucun rapport entre le 2026-10-23 et le 2026-12-06.
+2. **Lot RH du manager d'équipe** (D84, [arbitrage](docs/cadrages/ARBITRAGE-PROFIL-MANAGER-RH.md)) : onzième rôle, portée par l'organigramme, présences reprises dans `apps/hr-web`, congés à 30 jours ; lot à risque réel (mutants, Postman).
+3. Obtenir la réponse à la **question 10** (sous-domaines et certificats, PP-Q2) et le serveur (PP-Q5) avant l'installation de la préprod.
+4. Tenir les rapports journaliers (`pnpm report:close`) : aucun rapport entre le 2026-10-23 et le 2026-12-06.
 
-**Décisions qui attendent l'utilisateur** : CAD-PP-1 à 5 · IW-1 à IW-7 · PP-Q2, PP-Q5 à PP-Q7 du cadrage de la préprod · consultation du responsable des affaires financières et du RCCI (D80) · avis juridique (D11) · défauts « à confirmer » du registre.
+**Décisions qui attendent l'utilisateur** : CAD-PP-1 à 5 · IW-1 à IW-7 · MGR-1 à MGR-6 et 30 jours ouvrés ou calendaires (valeurs par défaut appliquées, D83, D84) · PP-Q2, PP-Q5 à PP-Q7 du cadrage de la préprod · consultation du responsable des affaires financières et du RCCI (D80) · avis juridique (D11) · défauts « à confirmer » du registre.

@@ -14,10 +14,10 @@
 4. **Investudy** est terminé depuis le 2026-11-24 : catalogue, sessions, apprenants et inscriptions, clôture et présences, évaluations et seuils, certificats et attestations (S5.1 à S5.3c).
 5. La **RH** est livrée dans le CRM (RH-1 à RH-4 : annuaire, organigramme, absences et congés, contrats, parcours, présences déclaratives).
 6. La **V1** (accès et RH, `RELEASED_DOMAINS = iam,hr`) est prête à déployer depuis le 2026-11-10 (images, composition de production, sauvegardes), mais **aucun serveur** n'existe (PP-Q5).
-7. **Restructuration** : la Direction générale a validé **oralement** le 2026-12-03 une identité commune et quatre plateformes séparées (RH, Finances, CRM avec Investudy, Assets) plus une application Administration (D81, D82, ADR-0020, ADR-0021). Le **jet RH** (`apps/hr-web`, `packages/ui`) a été présenté le 2026-12-04 à la DGA, qui représente la RH : aucune remarque, jet validé ; la trace écrite de la validation du DG n'est plus exigée (D83).
+7. **Restructuration** : la Direction générale a validé **oralement** le 2026-12-03 une identité commune et quatre plateformes séparées (RH, Finances, CRM avec Investudy, Assets) plus une application Administration (D81, D82, ADR-0020, ADR-0021). Le **jet RH** (`apps/hr-web`, `packages/ui`) a été présenté le 2026-12-04 à la DGA, qui représente la RH : jet validé avec trois spécifications (congés de 30 jours par an, profil « Manager d'équipe » décidé en option C par D84, contrats et parcours retirés ; les présences reviennent) ; la trace écrite de la validation du DG n'est plus exigée (D83).
 8. **Finance** : solution propre décidée (D80, ADR-0019), première tranche budgets et dépenses cadrée ; **aucun code**, et le responsable des affaires financières et le RCCI n'ont pas encore été consultés.
 9. **Qualité** : CI verte sur `main` (contrôles `verify` et `images`, dernière exécution le 2026-12-03). Relevé du 2026-12-07 lors de la préparation de la nouvelle machine : types et architecture sans erreur, **1 561 tests unitaires** et **547 tests d'intégration** verts (chiffres non relancés pour cette mise à jour).
-10. **Prochaine étape** : trancher CAD-PP-1 à 5 et IW-1 à IW-7, puis démarrer la préproduction (identité commune, Administration, RH). Aucune date n'est annoncée (risque de charge, § 6).
+10. **Prochaine étape** : le lot RH du manager d'équipe (D84) et, de votre côté, CAD-PP-1 à 5 et IW-1 à IW-7, puis démarrer la préproduction (identité commune, Administration, RH). Aucune date n'est annoncée (risque de charge, § 6).
 
 ---
 
@@ -39,6 +39,7 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 | 10 | RH-1 à RH-4 Ressources humaines (dans le CRM) | CRM | ✅ |
 | 11 | V1 déployable (accès et RH) | CRM | 🟡 prête, non déployée (pas de serveur) |
 | 12 | Jet RH (application RH séparée, données fictives) | RH | ✅ validé par la Direction produit (2026-12-03) et par la DGA pour la RH (2026-12-04, D83) |
+| 12 bis | Profil « Manager d'équipe », présences reprises, congés à 30 jours (D83, D84) | RH | ⏳ décidé, à construire |
 | 13 | Préproduction : identité commune, Administration, RH | Identité, RH | ⏳ (décisions CAD-PP et IW attendues) |
 | 14 | Finance : budgets et dépenses | Finance | ⏳ (cadrage fait) |
 | 15 | S6 Tableaux de bord et indicateurs | CRM | ⏳ |
@@ -100,7 +101,7 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 |---|---|---|---|---|
 | 1 | **Charge** : service des comptes à extraire, trois applications, au moins deux bases, sauvegardes et supervision, pour un développeur seul (R9) | Élevée | **Élevé** | Préprod limitée à identité, Administration et RH (CAD-PP-1 B) ; aucune date annoncée |
 | 2 | **Validation orale seulement** de l'architecture (D82) : un désaccord découvert après le début du chantier coûterait cher et n'aurait pas de trace | Moyenne | **Élevé** | **Risque assumé** par la Direction produit (D83, 2026-12-07) : le DG est tenu informé des avancées |
-| 3 | **Périmètre RH** décidé avant de consulter la RH (D81, D191) | Faible | Moyen | Jet présenté à la DGA le 2026-12-04, aucune remarque (D83) ; la RH n'est représentée que par la DGA pour le moment |
+| 3 | **Périmètre RH** décidé avant de consulter la RH (D81, D191) | Faible | Moyen | Jet présenté à la DGA le 2026-12-04, trois spécifications consignées (D83, D84) ; la RH n'est représentée que par la DGA pour le moment |
 | 4 | **Dépendances externes** : DNS (question 10), serveur, Microsoft 365 | Certaine | **Élevé** | Chacune bloque la préprod sans que le code soit en cause ; à suivre au livrable 4, § 6 |
 | 5 | **Écrans RH en double** dans `apps/web` et `apps/hr-web` (D193) | Certaine | Moyen | Retirer les écrans RH du CRM à la mise en production de la plateforme RH |
 | 6 | Validation juridique (audit 10 ans, données personnelles) | Moyenne | Élevé (conformité) | D11, avant la production |
@@ -112,6 +113,7 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 | Décision | À prendre avant | Recommandation |
 |---|---|---|
 | **Question 10** : sous-domaines et certificats (PP-Q2) | installation de la préprod | Désigner qui et quand |
+| Confirmer MGR-1 à MGR-6 et les 30 jours **ouvrés** (valeurs par défaut de D83, D84) | recette du lot manager | Voir l'[arbitrage](../cadrages/ARBITRAGE-PROFIL-MANAGER-RH.md) |
 | **CAD-PP-1 à CAD-PP-5** (contenu de la préprod, isolation des bases, e-mails, critère de fin, données) | lot des comptes | B, C, B, C, A ([cadrage](../cadrages/CADRAGE-PREPROD-IDENTITE-ET-RH.md)) |
 | **IW-1 à IW-7** (interfaces web, dont comptes d'administration et compte de secours) | lot des comptes | Recommandations de l'[arbitrage](../cadrages/ARBITRAGE-INTERFACES-WEB.md) |
 | Serveur (PP-Q5) | installation de la préprod | Choix et achat par la direction |
@@ -124,6 +126,7 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 | Ordre | Étape | Objet | Pré-requis |
 |---|---|---|---|
 | 1 | ~~Présentation du jet RH~~ | Faite le 2026-12-04 (D83) | — |
+| 1 bis | **Lot RH du manager d'équipe** | Onzième rôle, portée par l'organigramme, présences dans `apps/hr-web`, congés à 30 jours (D84) | Aucun : peut démarrer |
 | 2 | Décisions de la préprod | CAD-PP-1 à 5, IW-1 à IW-7 | Votre arbitrage |
 | 3 | **Lot des comptes** | Identité commune : un compte, une session par plateforme | Étape 2 |
 | 4 | Application Administration et plateforme RH | Préprod sur données fictives | Lot 3, serveur, DNS |

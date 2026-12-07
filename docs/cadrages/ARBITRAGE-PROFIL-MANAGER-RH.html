@@ -1,0 +1,60 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arbitrage : profil « Manager d&#x27;équipe » de l&#x27;application RH (MGR-RH)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="README.html">Index des cadrages</a> · <a href="../INDEX.html">Documentation</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Arbitrage : profil « Manager d'équipe » de l'application RH (MGR-RH)</h1>
+<p><strong>Date</strong> : 2026-12-07 · <strong>Demandeur</strong> : DGA, qui représente la RH (spécification donnée à la présentation du jet du 2026-12-04), rapportée par Henri Bebey · <strong>Décision</strong> : <strong>C</strong>, par la Direction produit, le 2026-12-07 (<a href="../QUESTIONS-ET-DECISIONS.html">D84</a>) · <strong>Méthode</strong> : <a href="../METHODE-D-ARBITRAGE.html">METHODE-D-ARBITRAGE.md</a></p>
+<blockquote><p><strong>Périmètre</strong> : qui gère les présences et les absences des collaborateurs d'une équipe dans l'application RH, et comment ce droit est attribué. Ce document ne décide ni l'organisation du code de la restructuration, ni l'identité commune (CAD-PP, IW).</p></blockquote>
+<h2>Contexte</h2>
+<ul><li>La DGA demande un <strong>profil supplémentaire</strong> dans l'application RH : le <strong>manager d'équipe</strong>, qui gère les présences et les absences des collaborateurs dont il s'occupe (D83).</li><li><strong>Ce qui existe déjà, sans rôle dédié</strong> (vérifié dans <code>apps/api/src/modules/hr/application</code>, 2026-12-07) :</li><li>la personne désignée comme <strong>responsable dans l'organigramme RH</strong> (<code>manager_employee_id</code>) <strong>valide les congés</strong> de ses collaborateurs directs (<code>hr.leave.approve</code> en portée « Propre », complétée par la relation d'organigramme) ;</li><li>elle <strong>lit les présences</strong> de ses collaborateurs directs ;</li><li>chacun déclare ses propres présences et demande ses propres congés ; seule la RH (et le Super administrateur) saisit pour les autres.</li><li><strong>Ce qui manque</strong> pour « gérer » : déclarer ou corriger les présences de l'équipe, saisir ou annuler une absence pour un collaborateur.</li><li><strong>Écart connu</strong> (D58) : l'organigramme RH ne modifie pas la hiérarchie des comptes (<code>users.manager_id</code>), qui pilote la portée « Équipe » de tous les autres droits. Les deux hiérarchies peuvent diverger.</li><li><strong>Présences</strong> : exclues de la RH V1 par D191 ; elles y <strong>reviennent</strong> avec ce profil (D83).</li></ul>
+<h2>Options</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Principe</th><th>Avantages</th><th>Inconvénients</th><th>Réversibilité</th></tr></thead><tbody>
+<tr><td><strong>A. Statu quo élargi</strong></td><td>Le responsable dans l'organigramme reçoit ces droits par la seule relation hiérarchique, sans rôle</td><td>Aucun rôle nouveau, rien à administrer</td><td>Modifier l'organigramme ouvre des droits sans passer par l'administration des comptes ni laisser de trace côté droits</td><td>🟢 facile</td></tr>
+<tr><td><strong>B. Nouveau rôle, équipe des comptes</strong></td><td>Rôle « Manager d'équipe » ; l'équipe est celle de <code>users.manager_id</code></td><td>Droits attribués explicitement et tracés</td><td>Deux hiérarchies à tenir (comptes et organigramme), écart D58 aggravé ; la validation des congés suit déjà l'organigramme</td><td>🟡 moyenne</td></tr>
+<tr><td><strong>C. Nouveau rôle, équipe de l'organigramme RH</strong></td><td>Le rôle ouvre les droits ; l'organigramme RH dit sur qui ils portent (collaborateurs directs)</td><td>Attribution tracée ; une seule hiérarchie pour la RH ; cohérent avec la validation des congés actuelle et avec des rôles propres à chaque plateforme (D82)</td><td>Onzième rôle ; tests de droits, d'IDOR et mutants (lot à risque, D73)</td><td>🟡 moyenne</td></tr>
+</tbody></table></div>
+<h2>Grille pondérée (maximum 90)</h2>
+<div class="table-wrap"><table><thead><tr><th>Critère</th><th>Poids</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>
+<tr><td>Sécurité et traçabilité des droits</td><td>5</td><td>2</td><td>4</td><td>5</td></tr>
+<tr><td>Cohérence avec D82 (rôles par plateforme)</td><td>4</td><td>3</td><td>4</td><td>5</td></tr>
+<tr><td>Coût de réalisation</td><td>3</td><td>5</td><td>3</td><td>3</td></tr>
+<tr><td>Simplicité d'administration</td><td>3</td><td>5</td><td>2</td><td>4</td></tr>
+<tr><td>Réversibilité</td><td>3</td><td>4</td><td>3</td><td>4</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>64</strong></td><td><strong>60</strong></td><td><strong>78</strong></td></tr>
+</tbody></table></div>
+<h2>Risques et dette</h2>
+<ul><li><strong>A</strong> : une simple modification de l'organigramme suffit à ouvrir les données d'une équipe.</li><li><strong>C</strong> : un manager sans rôle mais désigné responsable dans l'organigramme garde-t-il la validation des congés actuelle ? Voir MGR-2.</li><li>Lot classé <strong>à risque réel</strong> (droits sur des données du personnel, D73) : mutants et collection Postman à la recette.</li><li>Les écrans RH du CRM (<code>apps/web</code>) ne reçoivent pas ce profil : ils disparaissent à la mise en production de la plateforme RH (D193).</li></ul>
+<h2>Recommandation</h2>
+<p><strong>C</strong> : le droit est attribué et tracé par l'administration des comptes, et sa portée suit l'organigramme que la RH tient déjà.</p>
+<h2>Décision</h2>
+<p><strong>C</strong>, décidée le 2026-12-07 par la Direction produit.</p>
+<h2>Sous-décisions (valeurs par défaut appliquées, à confirmer)</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Question</th><th>Valeur par défaut</th></tr></thead><tbody>
+<tr><td>MGR-1</td><td>Que fait le manager sur les <strong>absences</strong> de ses collaborateurs directs ?</td><td>Valider ou refuser, <strong>saisir</strong> une absence pour eux et <strong>annuler</strong> une absence à venir ; ni réglages, ni ajustements de solde (réservés à la RH)</td></tr>
+<tr><td>MGR-2</td><td>La validation des congés reste-t-elle ouverte au responsable de l'organigramme <strong>sans</strong> le rôle ?</td><td><strong>Non</strong> : avec le rôle, la validation passe par le rôle ; sans manager habilité, la RH valide (circuit de D64)</td></tr>
+<tr><td>MGR-3</td><td>Que fait le manager sur les <strong>présences</strong> ?</td><td>Déclarer et corriger celles de ses collaborateurs directs, dans les fenêtres de D69 (7 jours en arrière, 30 en avant)</td></tr>
+<tr><td>MGR-4</td><td>Portée</td><td><strong>Collaborateurs directs</strong> seulement (un niveau, comme D3) ; hors portée = « introuvable »</td></tr>
+<tr><td>MGR-5</td><td>Qui attribue le rôle ?</td><td>L'administration des comptes (Super administrateur), comme les autres rôles ; attribution tracée dans l'audit</td></tr>
+<tr><td>MGR-6</td><td>Second facteur</td><td>Obligatoire, comme pour tous les rôles (D6)</td></tr>
+</tbody></table></div>
+<h2>Spécifications liées, données le 2026-12-04 (D83)</h2>
+<ul><li><strong>Congés : 30 jours par an</strong>, soit <strong>2,5 jours acquis par mois</strong> dans le réglage existant (au lieu de 1,5). Valeur par défaut, à confirmer : <strong>jours ouvrés</strong> du lundi au vendredi (réglage actuel, samedi non compté). La RH peut la modifier elle-même dans les réglages des congés ; le jeu de démonstration sera aligné.</li><li><strong>Parcours d'intégration et de départ, et tout lien aux contrats</strong> : absents de l'application RH. C'est déjà le cas du jet, et un test le vérifie. Valeur par défaut, à confirmer : <strong>aucune suppression de code</strong> ; les écrans du CRM qui les portent disparaissent avec les écrans RH du CRM (D193).</li></ul></main></body></html>
