@@ -30,6 +30,7 @@ export const ROLE_LABELS: Record<string, string> = {
   SUPPORT: 'Support',
   FINANCE: 'Finance',
   HR: 'Ressources humaines',
+  TEAM_MANAGER: "Manager d'équipe",
   TAX: 'Fiscalité',
 };
 /** Libellé français d'un rôle (le code brut si le rôle est inconnu). */

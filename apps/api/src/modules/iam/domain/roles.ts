@@ -22,6 +22,8 @@ export enum RoleCode {
   Finance = 'FINANCE',
   Hr = 'HR',
   Tax = 'TAX',
+  /** Manager d'équipe (D84, option C) : valide les absences et trace les présences de ses collaborateurs directs dans l'organigramme RH. */
+  TeamManager = 'TEAM_MANAGER',
 }
 
 /**
@@ -46,6 +48,7 @@ export const ROLES: readonly RoleDefinition[] = [
   { code: RoleCode.Support, label: 'Support', description: 'Consultation pour assister les utilisateurs et les clients.', mfaRequired: true },
   { code: RoleCode.Finance, label: 'Finance', description: "Accès CRM limité à la préparation de facturation (l'ERP couvrira le reste).", mfaRequired: true },
   { code: RoleCode.Hr, label: 'RH', description: "Gère l'annuaire du personnel (identité professionnelle) ; la paie et les données sensibles relèvent de l'ERP.", mfaRequired: true },
+  { code: RoleCode.TeamManager, label: "Manager d'équipe", description: "Accorde ou refuse les absences demandées par ses collaborateurs directs (organigramme RH) et trace leurs présences. S'ajoute au rôle métier de la personne.", mfaRequired: true },
   { code: RoleCode.Tax, label: 'Fiscalité', description: "Aucun accès métier CRM (l'ERP couvrira le périmètre fiscal).", mfaRequired: true },
 ];
 
@@ -73,7 +76,7 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     g('reporting.*', All),
   ],
   [RoleCode.Direction]: [
-    g('hr.employee.read', All), g('hr.directory.read', All), g('hr.leave.read', All), g('hr.contract.read', All), g('hr.journey.read', All), g('hr.presence.read', All), g('hr.presence.declare', Own), g('hr.leave.create', Own), g('hr.leave.approve', Own),
+    g('hr.employee.read', All), g('hr.directory.read', All), g('hr.leave.read', All), g('hr.contract.read', All), g('hr.journey.read', All), g('hr.presence.read', All), g('hr.presence.declare', Own), g('hr.leave.create', Own),
     g('bd.company.read', All), g('bd.company.export', All),
     g('bd.contact.read', All), g('bd.offer.read', All), g('bd.receipt.read', All),
     g('bd.followup.read', All), g('bd.appointment.read', All), g('bd.visit.read', All),
@@ -90,7 +93,7 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     g('iam.session.read', Own), g('iam.session.revoke', Own),
   ],
   [RoleCode.HeadOfSales]: [
-    g('hr.employee.read', Team), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own), g('hr.leave.approve', Own),
+    g('hr.employee.read', Team), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own),
     g('bd.company.read', Team), g('bd.company.create', Team), g('bd.company.update', Team), g('bd.company.archive', Team), g('bd.company.reassign', Team), g('bd.company.export', Team),
     g('bd.contact.*', Team), g('bd.offer.*', Team), g('bd.receipt.*', Team),
     g('bd.followup.*', Team), g('bd.appointment.*', Team), g('bd.visit.*', Team),
@@ -107,7 +110,7 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     g('iam.session.read', Own), g('iam.session.revoke', Own),
   ],
   [RoleCode.AccountManager]: [
-    g('hr.employee.read', Own), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own), g('hr.leave.approve', Own),
+    g('hr.employee.read', Own), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own),
     g('bd.company.read', Own), g('bd.company.create', Own), g('bd.company.update', Own),
     g('bd.contact.read', Own), g('bd.contact.create', Own), g('bd.contact.update', Own),
     g('bd.offer.read', Own), g('bd.offer.create', Own), g('bd.offer.update', Own), g('bd.offer.withdraw', Own),
@@ -127,7 +130,7 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     g('iam.session.read', Own), g('iam.session.revoke', Own),
   ],
   [RoleCode.TrainingManager]: [
-    g('hr.employee.read', Team), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own), g('hr.leave.approve', Own),
+    g('hr.employee.read', Team), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own),
     g('training.*', All),
     g('bd.company.read', All), g('bd.contact.read', All), g('bd.opportunity.read', All), g('bd.ambassador.read', All),
     g('docs.document.read', All), g('docs.document.create', All), g('docs.document.update', All), g('docs.document.download', All),
@@ -136,7 +139,7 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     g('iam.session.read', Own), g('iam.session.revoke', Own),
   ],
   [RoleCode.Trainer]: [
-    g('hr.employee.read', Own), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own), g('hr.leave.approve', Own),
+    g('hr.employee.read', Own), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own),
     g('training.program.read', All), g('training.room.read', All),
     g('training.session.read', Own), g('training.learner.read', Own),
     // Présences et évaluations : jamais saisies ni lues par le formateur (externe, sans compte, S1/ADR-0016) ; retiré ici (S5.3a pour les
@@ -147,13 +150,13 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     g('iam.session.read', Own), g('iam.session.revoke', Own),
   ],
   [RoleCode.Support]: [
-    g('hr.employee.read', Own), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own), g('hr.leave.approve', Own),
+    g('hr.employee.read', Own), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own),
     g('bd.company.read', All), g('bd.contact.read', All),
     g('training.session.read', All), g('training.learner.read', All), g('training.enrollment.read', All),
     g('iam.session.read', Own), g('iam.session.revoke', Own),
   ],
   [RoleCode.Finance]: [
-    g('hr.employee.read', Own), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own), g('hr.leave.approve', Own),
+    g('hr.employee.read', Own), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own),
     g('bd.company.read', All), g('bd.approval.read', All), g('bd.approval.honor', All), g('bd.facilitator.read', All), g('bd.commission.read', All), g('bd.commission.release', All),
     g('training.enrollment.read', All), g('training.session.read', All),
     g('reporting.kpi.read', All),
@@ -163,7 +166,14 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     g('hr.employee.read', All), g('hr.employee.create', All), g('hr.employee.update', All), g('hr.employee.archive', All), g('hr.directory.read', All), g('hr.leave.read', All), g('hr.leave.create', All), g('hr.leave.approve', All), g('hr.leave.manage', All), g('hr.contract.read', All), g('hr.contract.manage', All), g('hr.journey.read', All), g('hr.journey.manage', All), g('hr.presence.read', All), g('hr.presence.declare', All),
     g('iam.session.read', Own), g('iam.session.revoke', Own),
   ],
-  [RoleCode.Tax]: [g('hr.employee.read', Own), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own), g('hr.leave.approve', Own), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  // Manager d'équipe (D84) : en portée Équipe, le module RH lit l'ORGANIGRAMME RH (collaborateurs directs, MGR-4), pas la hiérarchie des comptes (D58).
+  // Seul ce rôle ouvre la validation des absences d'autrui (MGR-2) ; la RH garde la portée Tous.
+  [RoleCode.TeamManager]: [
+    g('hr.employee.read', Own), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.leave.create', Own), g('hr.leave.approve', Team),
+    g('hr.presence.read', Team), g('hr.presence.declare', Team),
+    g('iam.session.read', Own), g('iam.session.revoke', Own),
+  ],
+  [RoleCode.Tax]: [g('hr.employee.read', Own), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own), g('iam.session.read', Own), g('iam.session.revoke', Own)],
 };
 
 /** Droit élargi : un motif est remplacé par les permissions exactes du catalogue. */

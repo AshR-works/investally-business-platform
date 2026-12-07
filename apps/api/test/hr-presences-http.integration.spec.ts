@@ -44,7 +44,8 @@ describeDb('Présences déclaratives (HTTP + PostgreSQL)', () => {
   async function world() {
     const hrUser = await createUserWithRoles(t, [RoleCode.Hr]);
     const dirUser = await createUserWithRoles(t, [RoleCode.Direction]);
-    const bossUser = await createUserWithRoles(t, [RoleCode.HeadOfSales]);
+    // Responsable dans l'organigramme ET manager d'équipe (D84) : seul ce rôle ouvre la validation et la saisie pour l'équipe directe (MGR-2).
+    const bossUser = await createUserWithRoles(t, [RoleCode.HeadOfSales, RoleCode.TeamManager]);
     const memberUser = await createUserWithRoles(t, [RoleCode.AccountManager]);
     const peerUser = await createUserWithRoles(t, [RoleCode.AccountManager]);
     const strangerUser = await createUserWithRoles(t, [RoleCode.Support]);
@@ -85,13 +86,13 @@ describeDb('Présences déclaratives (HTTP + PostgreSQL)', () => {
     expect(await t.prisma.db.presenceDeclaration.count({ where: { id: created.body.id } })).toBe(0);
   });
 
-  it('la RH déclare et retire pour un autre ; un collègue, un responsable et la Direction ne le peuvent pas (introuvable)', async () => {
+  it('la RH déclare et retire pour un autre ; un collègue, la Direction et un tiers ne le peuvent pas (introuvable) ; le manager d’équipe, voir plus haut', async () => {
     const w = await world();
     const day = today();
     const byHr = await put(w.hr, day, 'ON_SITE', w.memberEmp.id);
     expect(byHr.status).toBe(200);
     expect(byHr.body).toMatchObject({ employeeId: w.memberEmp.id, enteredByOther: true });
-    for (const as of [w.peer, w.boss, w.dir, w.stranger]) {
+    for (const as of [w.peer, w.dir, w.stranger]) {
       expect([(await put(as, day, 'REMOTE', w.memberEmp.id)).status, (await del(as, day, w.memberEmp.id)).status]).toEqual([404, 404]);
     }
     expect(await t.prisma.db.presenceDeclaration.count({ where: { employeeId: w.memberEmp.id } })).toBe(1);
@@ -114,6 +115,19 @@ describeDb('Présences déclaratives (HTTP + PostgreSQL)', () => {
     expect((await api.call('PUT', `/api/v1/hr/presences/${today()}`, { ...w.member, body: { mode: 'REMOTE', checkIn: '08:30' } })).status).toBe(400);
     expect((await api.call('PUT', `/api/v1/hr/presences/${today()}?employeeId=pas-un-uuid`, { ...w.member, body: { mode: 'REMOTE' } })).status).toBe(400);
     expect(await t.prisma.db.presenceDeclaration.count({ where: { employeeId: w.memberEmp.id } })).toBe(0);
+  });
+
+  it('manager d’équipe (D84) : déclare, corrige et retire pour son collaborateur direct, dans la fenêtre de l’employé ; hors équipe « introuvable »', async () => {
+    const w = await world();
+    const day = today();
+    const declared = await put(w.boss, day, 'ON_SITE', w.memberEmp.id);
+    expect(declared.status).toBe(200);
+    expect(declared.body).toMatchObject({ employeeId: w.memberEmp.id, mode: 'ON_SITE' });
+    expect((await put(w.boss, day, 'REMOTE', w.memberEmp.id)).body.mode).toBe('REMOTE');
+    expect((await put(w.boss, addDays(day, -8), 'REMOTE', w.memberEmp.id)).status).toBe(400);
+    expect((await put(w.boss, day, 'REMOTE', w.peerEmp.id)).status).toBe(404);
+    expect((await put(w.member, day, 'REMOTE', w.bossEmp.id)).status).toBe(404);
+    expect((await api.call('DELETE', `/api/v1/hr/presences/${day}?employeeId=${w.memberEmp.id}`, w.boss)).status).toBe(204);
   });
 
   it('fenêtre de saisie : employé 7 jours en arrière et 30 en avant ; RH 90 et 90', async () => {
@@ -165,7 +179,8 @@ describeDb('Présences déclaratives (HTTP + PostgreSQL)', () => {
     expect(await names(w.stranger)).toEqual([]);
     const row = ((await board(w.boss, day, day)).body.rows as { employeeId: string; entries: { day: string; mode: string }[] }[]).find((r) => r.employeeId === w.memberEmp.id)!;
     expect(row.entries).toEqual([{ day, mode: 'REMOTE' }]);
-    expect((await board(w.boss, day, day)).body).toMatchObject({ viewerEmployeeId: w.bossEmp.id, canDeclareForAll: false });
+    expect((await board(w.boss, day, day)).body).toMatchObject({ viewerEmployeeId: w.bossEmp.id, canDeclareForAll: false, canDeclareForTeam: true });
+    expect((await board(w.member, day, day)).body).toMatchObject({ canDeclareForAll: false, canDeclareForTeam: false });
     expect((await board(w.hr, day, day)).body.canDeclareForAll).toBe(true);
     expect(await names(w.hr, '&department=introuvable')).toEqual([]);
   });

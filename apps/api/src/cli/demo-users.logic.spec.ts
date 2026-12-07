@@ -4,7 +4,7 @@ import { assertNotProduction, DEMO_USERS, generateDemoPassword } from './demo-us
 
 describe('comptes de démonstration', () => {
   it('couvre tous les rôles sauf SuperAdmin (créé par admin:create)', () => {
-    const covered = new Set(DEMO_USERS.map((u) => u.role));
+    const covered = new Set(DEMO_USERS.flatMap((u) => [u.role, ...(u.extraRoles ?? [])]));
     for (const role of Object.values(RoleCode)) {
       expect(covered.has(role)).toBe(role !== RoleCode.SuperAdmin);
     }
