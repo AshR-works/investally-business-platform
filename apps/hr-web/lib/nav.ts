@@ -14,14 +14,15 @@ export interface HrNavItem {
 }
 
 /**
- * Menu de l'application RH (V1, D81) : annuaire, personnel, organigramme, absences. Les contrats, les parcours et les présences
- * ne sont pas repris (D191) ; aucune autre plateforme n'est listée ici.
+ * Menu de l'application RH (V1, D81) : annuaire, personnel, organigramme, absences, présences. Les présences reviennent avec le
+ * manager d'équipe (D83, D84, RH-5b) ; les contrats et les parcours ne sont pas repris (D191) ; aucune autre plateforme n'est listée ici.
  */
 export const HR_NAV: readonly HrNavItem[] = [
   { id: 'directory', label: 'Annuaire', href: '/', icon: 'users', permission: 'hr.directory.read', allScope: false },
   { id: 'employees', label: 'Personnel', href: '/employees', icon: 'brief', permission: 'hr.employee.read', allScope: true },
   { id: 'org-chart', label: 'Organigramme', href: '/org-chart', icon: 'building', permission: 'hr.directory.read', allScope: false },
   { id: 'leave', label: 'Absences et congés', href: '/leave', icon: 'cal', permission: 'hr.leave.read', allScope: false },
+  { id: 'presences', label: 'Présences', href: '/presences', icon: 'grid', permission: 'hr.presence.read', allScope: false },
 ];
 
 /** Entrées du menu visibles pour ce profil. */
