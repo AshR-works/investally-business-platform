@@ -20,7 +20,7 @@ th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertic
 th{background:var(--code)}
 hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
-@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Paramètres des congés</h1>
 <div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
 <tr><td><strong>Route</strong></td><td><code>/hr/leave/settings</code></td></tr>
@@ -31,10 +31,10 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 </tbody></table></div>
 <p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
 <h2>Préconditions</h2>
-<p>Pile locale réinitialisée : règles de départ (1,5 jour par mois, lundi au vendredi, demi-journées permises, solde négatif interdit), cinq types d'absence, aucun jour férié.</p>
+<p>Pile locale réinitialisée : règles de départ (2,5 jours par mois depuis RH-5c, D83 ; lundi au vendredi, demi-journées permises, solde négatif interdit), cinq types d'absence, aucun jour férié.</p>
 <h2>Scénarios</h2>
 <div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
-<tr><td>1</td><td><strong>Règles de départ</strong></td><td>Ouvrir la page.</td><td>1,5 jour par mois, « Soit 18 jours par an » ; demi-journées cochées ; samedi et solde négatif décochés.</td><td>☐</td><td></td></tr>
+<tr><td>1</td><td><strong>Règles de départ</strong></td><td>Ouvrir la page.</td><td>2,5 jours par mois, « Soit 30 jours par an » ; demi-journées cochées ; samedi et solde négatif décochés.</td><td>☐</td><td></td></tr>
 <tr><td>2</td><td><strong>Modifier les règles</strong></td><td>Passer à 2,5 jours par mois ; enregistrer.</td><td>Message « Les règles sont enregistrées » ; le total annuel passe à 30 jours ; les soldes de l'écran « Soldes » changent en conséquence.</td><td>☐</td><td></td></tr>
 <tr><td>3</td><td><strong>Règles refusées</strong></td><td>Saisir 6, puis -1, puis 1,505, puis vide.</td><td>Chaque cas est refusé avec son message (de 0 à 5, deux décimales, nombre obligatoire) ; rien n'est enregistré.</td><td>☐</td><td></td></tr>
 <tr><td>4</td><td><strong>Conflit de version</strong></td><td>Ouvrir la page dans deux onglets ; enregistrer dans les deux.</td><td>Le second reçoit « Les règles de congés ont été modifiées… ».</td><td>☐</td><td></td></tr>

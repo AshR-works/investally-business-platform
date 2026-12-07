@@ -1,0 +1,52 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RH-5 — manager d&#x27;équipe : recette du lot (RH-5c et synthèse)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>RH-5 — manager d'équipe : recette du lot (RH-5c et synthèse)</h1>
+<p><em>Branche <code>sprint/rh-5c-conges-recette</code> · 2026-12-07 · décisions D83, D84 (option C) · <a href="cadrages/LOT-RH-5-MANAGER-EQUIPE.html">plan du lot</a> · tranches précédentes : <a href="SPRINT-RH-5A-RECETTE.html">RH-5a</a> (<code>rh-5a-validated</code>), <a href="SPRINT-RH-5B-RECETTE.html">RH-5b</a> (<code>rh-5b-validated</code>) · fiche de session <a href="tests/sessions/rh-5.html"><code>rh-5</code></a>.</em></p>
+<p>Dernière tranche de RH-5 : les <strong>congés à 30 jours ouvrés par an</strong> demandés par la DGA (D83), la collection Postman, la fiche de test de session et la mise à jour du guide de présentation du jet.</p>
+<h2>RH-5c : ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Congés à 30 jours</strong></td><td>Valeur de départ des règles de congés : <strong>2,5 jours acquis par mois</strong> (au lieu de 1,5, D64), samedi non compté (jours ouvrés du lundi au vendredi ; jours fériés non décomptés). Domaine (<code>DEFAULT_LEAVE_SETTINGS</code>), schéma Prisma et migration <code>20261207000000_rh_5c_conges_30_jours</code></td></tr>
+<tr><td><strong>Migration prudente</strong></td><td>La valeur par défaut de la colonne passe à 2,5. La ligne existante n'est mise à jour <strong>que si elle n'a jamais été modifiée</strong> (1,5 en version 1) ; sa version augmente, pour qu'un formulaire ouvert avant la migration ne réécrive pas l'ancienne valeur. Un réglage déjà changé par la RH est conservé. La RH garde la main dans « Paramètres RH »</td></tr>
+<tr><td><strong>Démonstration</strong></td><td>Le compte fictif <code>commercial@</code> porte déjà le rôle Manager d'équipe avec son équipe de trois personnes (livré en RH-5a) ; les soldes du jeu <code>demo</code> suivent le nouveau réglage sans autre changement</td></tr>
+<tr><td><strong>Postman</strong></td><td>Parcours <strong>90.9</strong> de la collection (régénérée par <code>scripts/api-docs/build-postman.mjs</code>) : règles de départ, solde de 30 jours d'un collaborateur, indicateur <code>canDeclareForTeam</code> du tableau des présences, liste « équipe » des demandes. Le comportement propre au manager (son équipe seulement, refus hors équipe) est prouvé par les tests d'intégration, qui changent de compte</td></tr>
+<tr><td><strong>Fiches</strong></td><td>Fiche de session <a href="tests/sessions/rh-5.html"><code>rh-5</code></a> ; fiches d'interface 28 (Mes absences) et 32 (Paramètres des congés) passées à 30 jours ; dictionnaire de la base mis à jour</td></tr>
+<tr><td><strong>Guide du jet</strong></td><td><a href="cadrages/JET-RH-PRESENTATION.html"><code>JET-RH-PRESENTATION.md</code></a> : étape « Présences » ajoutée au déroulé (50 minutes), manager d'équipe nommé, périmètre à jour</td></tr>
+</tbody></table></div>
+<h2>Preuves de RH-5c (dossier de travail, 2026-12-07)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Types et architecture</td><td><code>pnpm run typecheck</code> et <code>pnpm arch</code> propres</td></tr>
+<tr><td>Tests unitaires de l'API</td><td>1 571 réussis (1 ignoré, existant). Le banc des tests de solde est figé à 1,5 jour par mois (ses calculs en dépendent) ; la valeur de départ de 2,5 est vérifiée par <code>leave-config.spec.ts</code></td></tr>
+<tr><td>Intégration (base jetable neuve)</td><td><strong>549 réussis</strong>, 37 suites. <code>hr-leave-http</code> : règles de départ à 2,5 après migration, solde d'une année pleine à <strong>30 jours</strong> (25 disponibles avec 5 en attente)</td></tr>
+<tr><td>Tests web</td><td>Application RH : 21 ; CRM : 846</td></tr>
+<tr><td><strong>Mutants</strong></td><td><code>scripts/mutants/rh5c-conges.py</code> : <strong>2 sur 2 tués</strong> — D1 (valeur de départ ramenée à 1,5) et M1 (migration qui ne met plus la valeur à jour, rejouée sur une base jetable neuve)</td></tr>
+<tr><td><strong>Recette sur une base existante</strong> (pile locale jetable déjà chargée, jeu <code>demo</code> fictif)</td><td>La migration s'applique au redémarrage ; « Paramètres RH » affiche 2,5 et « Soit 30 jours par an pour une année complète » ; la collaboratrice <code>compte1@</code> voit Acquis 30 jours, En attente 5, Disponible 25</td></tr>
+</tbody></table></div>
+<h2>Synthèse du lot RH-5</h2>
+<div class="table-wrap"><table><thead><tr><th>Tranche</th><th>Contenu</th><th>Preuves principales</th><th>État</th></tr></thead><tbody>
+<tr><td>RH-5a</td><td>Rôle <code>TEAM_MANAGER</code> (onzième rôle, second facteur obligatoire) ; validation des absences et saisie des présences pour les collaborateurs directs de l'organigramme RH ; la validation en portée Propre retirée des autres rôles (MGR-2)</td><td>14 mutants sur 14 ; intégration 549</td><td>validée (<code>rh-5a-validated</code>)</td></tr>
+<tr><td>RH-5b</td><td>Écran Présences dans l'application RH ; saisie du manager pour son équipe</td><td>7 mutants sur 7 ; recette réelle sur pile locale ; axe-core sans violation</td><td>validée (<code>rh-5b-validated</code>)</td></tr>
+<tr><td>RH-5c</td><td>Congés à 30 jours ouvrés ; Postman ; fiche de session ; guide du jet</td><td>2 mutants sur 2 ; intégration sur base neuve</td><td>à valider</td></tr>
+</tbody></table></div>
+<h2>Limites connues du lot</h2>
+<ul><li><strong>Valeurs par défaut à confirmer par la DGA</strong> : MGR-2 (validation retirée aux responsables sans le rôle), MGR-4 (équipe = collaborateurs directs de l'organigramme), MGR-5 (attribution par l'administration des comptes), MGR-6 (second facteur obligatoire).</li><li><strong>D201</strong> : avant la mise en production, la RH doit fournir la liste des managers pour qu'on leur attribue le rôle ; sinon toutes les demandes lui reviennent.</li><li><strong>D200</strong> : la portée « Équipe » a deux sens (organigramme dans le module RH, hiérarchie des comptes ailleurs).</li><li>La migration n'écrit pas de ligne dans le journal d'audit pour le passage de 1,5 à 2,5 : le changement est tracé par la migration versionnée et la version de la ligne.</li><li>Les écrans RH du CRM (<code>apps/web</code>) suivent les droits mais ne proposent pas la saisie au manager ; ils disparaîtront avec la plateforme RH (D193).</li><li><strong>Le parcours Postman 90.9 n'a pas été exécuté</strong> : Newman n'est pas installé sur ce poste (installation à autoriser). La collection est régénérée et ses routes vérifiées contre la description OpenAPI.</li><li>Écoute réelle au lecteur d'écran et plusieurs scénarios manuels des fiches 40 et <code>rh-5</code> restent à jouer.</li></ul></main></body></html>

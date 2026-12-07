@@ -16,7 +16,7 @@ Pile locale avec le jeu de démonstration (blocs « rh » et « conges »). Comp
 ## Scénarios
 | N° | Scénario | Étapes | Résultat attendu | Constaté (✔ / ✘) | Date et initiales |
 |---|---|---|---|---|---|
-| 1 | **Solde** | Ouvrir la page avec `compte1`. | Cinq cartes : Disponible, Acquis, Ajustements, Pris, En attente. Acquis 18 jours (1,5 par mois), En attente 5 jours, Disponible 13 jours (18 − 5). | ☐ | |
+| 1 | **Solde** | Ouvrir la page avec `compte1`. | Cinq cartes : Disponible, Acquis, Ajustements, Pris, En attente. Acquis 30 jours (2,5 par mois, D83), En attente 5 jours, Disponible 25 jours (30 − 5). | ☐ | |
 | 2 | **Historique et filtres** | Filtrer Toutes / En attente / Validées / Refusées / Annulées ; changer l'année. | Le compteur et le tableau suivent le filtre ; une année sans demande dit « Aucune demande en <année> ». | ☐ | |
 | 3 | **Demande valide** | « Demander une absence » ; type Congé annuel, deux jours ouvrés dans le futur ; envoyer. | Message « La demande est enregistrée » ; la ligne apparaît « En attente » ; le solde « En attente » augmente de la durée. | ☐ | |
 | 4 | **Champs obligatoires** | Envoyer le formulaire vide (type non choisi). | Le champ « Type d'absence » est en surbrillance avec son message écrit ; rien n'est envoyé. | ☐ | |

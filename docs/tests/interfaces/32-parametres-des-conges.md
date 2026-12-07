@@ -11,12 +11,12 @@
 *Fiche d'interface de la [charte de tests](../../CHARTE-DE-TESTS.md). À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.*
 
 ## Préconditions
-Pile locale réinitialisée : règles de départ (1,5 jour par mois, lundi au vendredi, demi-journées permises, solde négatif interdit), cinq types d'absence, aucun jour férié.
+Pile locale réinitialisée : règles de départ (2,5 jours par mois depuis RH-5c, D83 ; lundi au vendredi, demi-journées permises, solde négatif interdit), cinq types d'absence, aucun jour férié.
 
 ## Scénarios
 | N° | Scénario | Étapes | Résultat attendu | Constaté (✔ / ✘) | Date et initiales |
 |---|---|---|---|---|---|
-| 1 | **Règles de départ** | Ouvrir la page. | 1,5 jour par mois, « Soit 18 jours par an » ; demi-journées cochées ; samedi et solde négatif décochés. | ☐ | |
+| 1 | **Règles de départ** | Ouvrir la page. | 2,5 jours par mois, « Soit 30 jours par an » ; demi-journées cochées ; samedi et solde négatif décochés. | ☐ | |
 | 2 | **Modifier les règles** | Passer à 2,5 jours par mois ; enregistrer. | Message « Les règles sont enregistrées » ; le total annuel passe à 30 jours ; les soldes de l'écran « Soldes » changent en conséquence. | ☐ | |
 | 3 | **Règles refusées** | Saisir 6, puis -1, puis 1,505, puis vide. | Chaque cas est refusé avec son message (de 0 à 5, deux décimales, nombre obligatoire) ; rien n'est enregistré. | ☐ | |
 | 4 | **Conflit de version** | Ouvrir la page dans deux onglets ; enregistrer dans les deux. | Le second reçoit « Les règles de congés ont été modifiées… ». | ☐ | |

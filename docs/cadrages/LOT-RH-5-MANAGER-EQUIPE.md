@@ -2,6 +2,8 @@
 
 **Ouvert le** : 2026-12-07 · **Branche** : `sprint/rh-5-manager-equipe` · **Décisions** : [D83, D84](../QUESTIONS-ET-DECISIONS.md), [arbitrage](ARBITRAGE-PROFIL-MANAGER-RH.md) (option C) · **Classement** : lot **à risque réel** (droits sur des données du personnel, D73) : mutants, tests d'IDOR et collection Postman obligatoires.
 
+**État (2026-12-07)** : RH-5a validée (`rh-5a-validated`), RH-5b validée (`rh-5b-validated`), RH-5c livrée sur `sprint/rh-5c-conges-recette`, à valider ; [recette du lot](../SPRINT-RH-5-RECETTE.md).
+
 ## 1. But
 Un onzième rôle, **« Manager d'équipe »**, attribué par l'administration des comptes, permet à son titulaire, **pour ses collaborateurs directs dans l'organigramme RH** :
 - d'**accorder ou de refuser** leurs demandes d'absence (MGR-1) ;

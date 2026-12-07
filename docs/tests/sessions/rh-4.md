@@ -8,7 +8,7 @@
 | **Contexte** | Décision D69, [ADR-0015](../../adr/0015-presences-declaratives.md) · valeurs de départ « à confirmer » avec la Direction produit · **pas de pointage** |
 | **Écrans concernés** | [Présences](../interfaces/39-presences.md) |
 
-*Fiche de session de la [charte de tests](../../CHARTE-DE-TESTS.md), **dérivée des recettes** du lot : en cas de doute, la recette fait foi.*
+*Fiche de session de la [charte de tests](../../CHARTE-DE-TESTS.md), **dérivée des recettes** du lot : en cas de doute, la recette fait foi.* **Depuis RH-5 (D84)**, un responsable de l'organigramme ne voit et ne déclare pour ses collaborateurs que s'il a le rôle Manager d'équipe : pour les lignes 3 et 7, voir la [fiche rh-5](rh-5.md).
 
 ## Avant de commencer
 - Réinitialiser la pile (`node scripts/local-stack.mjs reset`, puis `--demo --rebuild`) ; comptes de démonstration (mots de passe dans le fichier local, jamais dans le dépôt).
