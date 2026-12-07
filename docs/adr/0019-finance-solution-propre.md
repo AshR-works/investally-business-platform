@@ -21,6 +21,7 @@
 - (−) Le motif « payer moins » reste à démontrer : le coût sur cinq ans n'est pas chiffré.
 - (−) Dépendance à un développeur seul.
 - Pour garder la suite possible : chaque dépense porte dès le début sa pièce, son budget et un export exploitable par la comptabilité.
+- Cadre imposé (précisé le 2026-12-07) : OHADA (AUDCIF) et plan de comptes **SYSCOHADA révisé**, réglementation **CEMAC** (changes, lutte contre le blanchiment), **COSUMAF** selon le statut d'Investally ; détail dans le [référentiel réglementaire](../cadrages/FINANCE-01-REFERENTIEL-REGLEMENTAIRE.md).
 
 ## À revoir si
 Le coût chiffré sur cinq ans dépasse celui d'une solution du marché, ou si le grand livre ne peut pas être validé.

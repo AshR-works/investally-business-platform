@@ -14,10 +14,21 @@
 - **Première tranche proposée** : **budgets et dépenses** (qui engage quoi, sur quel budget, avec quelle pièce). Le grand livre et la fiscalité viennent ensuite.
 - **Rien n'est construit** : tout ce qui suit est une proposition à valider, corriger ou rejeter.
 
+## 1 bis. Contraintes réglementaires de l'application (à rappeler, non négociables)
+Résumé du [référentiel réglementaire](FINANCE-01-REFERENTIEL-REGLEMENTAIRE.md) (2026-11-26). Il ne certifie aucune conformité : à confirmer avec l'expert-comptable et le RCCI.
+
+| Cadre | Ce que l'application devra respecter | À confirmer en séance |
+|---|---|---|
+| **OHADA** (Acte uniforme relatif au droit comptable, AUDCIF 2017) | Exercice de douze mois ; enregistrement exhaustif en partie double, en XAF, chaque écriture avec sa pièce ; **écriture validée irréversible** (correction par écriture en négatif, jamais de modification ni de suppression) ; clôture informatique au moins trimestrielle ; états financiers arrêtés au plus tard quatre mois après la clôture ; **livres et pièces conservés dix ans** ; comptes consolidés pour une entité qui en contrôle d'autres | Système **normal** ou **minimal de trésorerie** pour chaque société (O1) ; consolidation (O3) |
+| **SYSCOHADA révisé** (plan comptable) | Plan de comptes normalisé, extensible par subdivisions ; journaux, grand livre, balance, livre d'inventaire ; états financiers aux modèles SYSCOHADA. Pour la tranche budgets et dépenses : chaque catégorie de budget est rattachée à un compte de charges, et l'export comptable suit le plan de comptes | Plan de comptes et journaux actuels (documents § 7) |
+| **CEMAC** | Réglementation des changes (règlement n°02/18) : justificatifs pour toute opération en devises ; lutte contre le blanchiment (règlement n°02/24) : vigilance sur les tiers et les paiements | Opérations en devises ? Qui est responsable de la vigilance (C9) ? |
+| **COSUMAF** (Règlement général du 2023-05-23) | **Selon le statut d'Investally** : s'il est agréé, RCCI indépendant, rapport annuel de contrôle interne et cartographie des risques, conservation dix ans, procédures comptables donnant rapidement une image fidèle ; un conseiller en investissements ne reçoit **ni fonds ni titres** de clients | Statut exact auprès de la COSUMAF (O2) : **question à trancher en premier** |
+| **Fiscalité** (Cameroun) | Aucun taux, seuil ou échéance codé en dur : chaque règle porte une date d'effet, une source et un valideur | Déclarations et facturation électronique : séance suivante |
+
 ## 2. Ordre du jour
 | Heure | Durée | Sujet | Section |
 |---|---|---|---|
-| 15 h 00 | 5 min | Contexte et objectif | § 1 |
+| 15 h 00 | 5 min | Contexte, objectif et contraintes réglementaires | § 1, § 1 bis |
 | 15 h 05 | 15 min | Vos priorités et votre organisation | § 3 |
 | 15 h 20 | 25 min | Règles de gestion des budgets et dépenses | § 4 |
 | 15 h 45 | 20 min | Contrôle interne (questions au RCCI) | § 5 |
