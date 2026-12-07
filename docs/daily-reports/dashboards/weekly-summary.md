@@ -4,7 +4,7 @@
 
 ## Réalisations majeures
 
-_Aucune session validée cette semaine._
+- `remise-a-jour-suivi-validated` (2026-12-07) : Remise à jour des documents de suivi au 2026-12-07 validée par la Direction produit (PR #107)
 
 **Résumés quotidiens**
 
@@ -15,32 +15,34 @@ _Aucune session validée cette semaine._
 | Indicateur | Valeur |
 |---|---|
 | Jours actifs | 1 |
-| Commits | 1 (dont 0 fusion(s)) |
-| Fichiers distincts touchés | 7 |
-| Lignes | +314 / −271 |
-| Sessions validées | 0 |
+| Commits | 4 (dont 1 fusion(s)) |
+| Fichiers distincts touchés | 29 |
+| Lignes | +1000 / −480 |
+| Sessions validées | 1 |
 | Rapports journaliers | 1 |
 
 ## Fonctionnalités terminées
 
-_Aucune._
+- Remise à jour des documents de suivi au 2026-12-07 validée par la Direction produit (PR #107) (`remise-a-jour-suivi-validated`)
 
 ## En cours
 
 - `docs/remise-a-jour-suivi` (dernière activité 2026-12-07)
+- `docs/validation-jet-rh` (dernière activité 2026-12-07)
 
 ## Risques
 
 **2026-12-07**
 
-- **Restructuration bloquée** : trace écrite de la validation du DG (PP-Q1, PP-Q3) et question 10 (sous-domaines et certificats, PP-Q2) attendues ; aucun serveur (PP-Q5).
-- **Décisions ouvertes** : CAD-PP-1 à CAD-PP-5, IW-1 à IW-7, réponses des RH au jet (Q1 à Q6).
+- **Préprod** : question 10 (sous-domaines et certificats, PP-Q2) attendue ; aucun serveur (PP-Q5).
+- **Décisions ouvertes** : CAD-PP-1 à CAD-PP-5, IW-1 à IW-7 ; elles conditionnent le lot des comptes.
+- **Validation orale** de l'architecture sans trace écrite (D83) : risque assumé.
 - **Suivi documentaire** : aucun rapport journalier entre le 2026-10-23 et le 2026-12-06 (non reconstitués) ; `GANTT-PROJET.md` et `RESTE-A-FAIRE-DEVELOPPEMENT.md` datent d'avant la restructuration ; lots fusionnés sans étiquette `…-validated` depuis le 2026-11-14.
 - **Nouvelle machine** : identité Git non configurée (aucun commit possible avant la décision du responsable produit).
 
 
 ## Prochaines actions
 
-1. Faire relire et valider la branche `docs/remise-a-jour-suivi`.
-2. Présenter le jet RH aux Ressources humaines et consigner leurs réponses.
-3. Obtenir la trace écrite du DG ; trancher CAD-PP-1 à 5 et IW-1 à IW-7.
+1. Faire valider la branche `docs/validation-jet-rh` (D83).
+2. Trancher CAD-PP-1 à 5 et IW-1 à IW-7.
+3. Démarrer le lot des comptes (identité commune).

@@ -9,7 +9,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; le
 ### Modifications
 
 - docs: remettre à jour le suivi au 2026-12-07 (`c02d052`)
+- docs: rapport journalier du 2026-12-07 (reprise et rattrapage) (`89088ef`)
+- docs: consigner D83 (jet RH validé, trace écrite de D82 levée) (`a4b5ab8`)
 - Documents de suivi remis à jour au 2026-12-07 : `CLAUDE.md`, état d'avancement, suivi des sessions, en-tête du registre des décisions
+- D83 consignée : jet RH validé par la DGA, trace écrite de D82 levée (registre, ADR-0021, cadrage de la préprod, présentation du jet)
 
 ## 2026-10-22
 
