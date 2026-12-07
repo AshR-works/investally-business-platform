@@ -1,0 +1,44 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RH-5b — présences dans l&#x27;application RH</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>RH-5b — présences dans l'application RH</h1>
+<p><em>Branche <code>sprint/rh-5b-presences</code> · 2026-12-07 · décisions D83, D84 (option C) · <a href="cadrages/LOT-RH-5-MANAGER-EQUIPE.html">plan du lot</a> · suite de <a href="SPRINT-RH-5A-RECETTE.html">RH-5a</a>.</em></p>
+<p>Deuxième tranche de RH-5 : l'écran <strong>Présences</strong> revient dans l'application RH (<code>apps/hr-web</code>), comme l'a demandé la DGA (D83). Il s'appuie sur les droits livrés par RH-5a ; l'API n'est pas modifiée.</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Écran</strong></td><td><code>/presences</code> : tableau de la semaine, une ligne par personne, une colonne par jour ; mode dit par un symbole ET un texte ; absences validées marquées ; total du jour ; navigation de semaine ; filtre par service pour qui voit tout le personnel. Repris de l'écran du CRM (RH-4b) avec les composants communs de <code>packages/ui</code></td></tr>
+<tr><td><strong>Qui voit quoi</strong></td><td>Collaborateur : sa ligne. <strong>Manager d'équipe</strong> : sa ligne et celles de ses collaborateurs directs de l'organigramme RH. RH et Direction : tout le personnel. Le serveur choisit les lignes ; l'écran n'élargit rien</td></tr>
+<tr><td><strong>Saisie</strong></td><td>Chacun pour soi ; le <strong>manager pour son équipe</strong> (<code>canDeclareForTeam</code>), dans la fenêtre de l'employé (7 jours en arrière, 30 en avant) ; la RH pour tous (90 et 90). Jamais sur un jour d'absence validée. La note sous le tableau dit la fenêtre selon le profil</td></tr>
+<tr><td><strong>Menu</strong></td><td>Entrée « Présences » pour qui détient <code>hr.presence.read</code> (tous les rôles du personnel). Le test qui interdisait les présences dans l'application RH (D191) est mis à jour : contrats et parcours restent écartés</td></tr>
+<tr><td><strong>Onglet « À valider »</strong></td><td>Déjà ouvert au manager par RH-5a (droit <code>hr.leave.approve</code> en portée Équipe) : constaté en recette, aucun changement</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-07)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Types et architecture</td><td><code>pnpm run typecheck</code> et <code>pnpm arch</code> propres</td></tr>
+<tr><td>Tests web</td><td>Application RH : 21 réussis, dont 5 nouveaux sur la saisie (soi, manager et bornes de sa fenêtre, RH, absence validée) ; CRM : 846 réussis</td></tr>
+<tr><td><strong>Mutants</strong></td><td><code>scripts/mutants/rh5b-presences.py</code> : <strong>7 sur 7 tués</strong> (manager privé de saisie, saisie ouverte à tous, fenêtre de la RH donnée au manager, saisie sur une absence, fenêtre allongée, entrée de menu retirée, entrée de menu sans le droit)</td></tr>
+<tr><td><strong>Recette sur pile locale</strong> (jeu <code>demo</code> fictif, base jetable)</td><td>RH : 10 lignes, toutes modifiables. Manager (<code>commercial@</code>) : menu Annuaire, Organigramme, Absences et congés, Présences ; 4 lignes (lui et ses 3 collaborateurs directs), toutes modifiables ; <strong>déclaration réelle</strong> « Télétravail » pour une collaboratrice, enregistrée et relue. Collaboratrice (<code>compte1@</code>) : sa seule ligne, où elle voit la déclaration de son manager</td></tr>
+<tr><td><strong>Accessibilité</strong></td><td>axe-core (WCAG 2.0 à 2.2 A et AA, bonnes pratiques) sur le tableau RH, le tableau manager, la fenêtre de saisie et le tableau du collaborateur : <strong>aucune violation</strong>. <code>scripts/a11y-audit.mjs</code> ne couvre que le CRM : l'audit a été joué par un script de recette local, non versionné</td></tr>
+</tbody></table></div>
+<h2>Limites connues</h2>
+<ul><li>Pas de fiche de test de session ni de Postman : ce sera RH-5c.</li><li>L'écran des présences du <strong>CRM</strong> (<code>apps/web</code>) ne propose pas la saisie au manager (il ne lit pas <code>canDeclareForTeam</code>) ; il disparaîtra avec la plateforme RH (D193).</li><li>Écoute réelle au lecteur d'écran non faite (audit automatisé seulement).</li><li>MGR-2, MGR-4 à MGR-6 restent des valeurs par défaut à confirmer par la DGA ; D201 (liste des managers à fournir par la RH) reste ouverte.</li></ul></main></body></html>
