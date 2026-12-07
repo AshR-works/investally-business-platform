@@ -71,4 +71,4 @@ Livré : module commercial (S4), Investudy (S5), RH (RH-1 à RH-4), V1 prête à
 3. Obtenir la réponse à la **question 10** (sous-domaines et certificats, PP-Q2) et le serveur (PP-Q5) avant l'installation de la préprod.
 4. Tenir les rapports journaliers (`pnpm report:close`) : aucun rapport entre le 2026-10-23 et le 2026-12-06.
 
-**Décisions qui attendent l'utilisateur** : CAD-PP-1 à 5 · IW-1 à IW-7 · MGR-2, MGR-4 à MGR-6 et 30 jours ouvrés ou calendaires (valeurs par défaut appliquées, D83, D84) · PP-Q2, PP-Q5 à PP-Q7 du cadrage de la préprod · consultation du responsable des affaires financières et du RCCI (D80) · avis juridique (D11) · défauts « à confirmer » du registre.
+**Décisions qui attendent l'utilisateur** : CAD-PP-1 à 5 · IW-1 à IW-7 · MGR-2, MGR-4 à MGR-6 (valeurs par défaut appliquées, D84 ; congés en jours ouvrés décidés le 2026-12-07) · PP-Q2, PP-Q5 à PP-Q7 du cadrage de la préprod · consultation du responsable des affaires financières et du RCCI (D80) · avis juridique (D11) · défauts « à confirmer » du registre.
