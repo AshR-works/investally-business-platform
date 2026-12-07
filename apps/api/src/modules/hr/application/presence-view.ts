@@ -36,5 +36,7 @@ export interface PresenceBoardView {
   viewerEmployeeId: string | null;
   /** Vrai si le demandeur peut déclarer pour n'importe quel employé (la RH). */
   canDeclareForAll: boolean;
+  /** Vrai si le demandeur peut déclarer pour ses collaborateurs directs dans l'organigramme RH (manager d'équipe, D84). */
+  canDeclareForTeam: boolean;
   rows: PresenceBoardRow[];
 }

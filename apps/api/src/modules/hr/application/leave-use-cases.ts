@@ -35,23 +35,29 @@ function scopeOf(access: AccessContext, permission: string): Scope | null {
 const todayOf = (clock: Clock): string => clock.now().toISOString().slice(0, 10);
 
 /**
- * Qui voit les absences d'un employé : la RH et la Direction (lecture en portée Tous), l'employé lui-même, et son RESPONSABLE de l'organigramme (RH, D58) s'il a
- * le droit de valider. Hors de ces cas, la demande est « introuvable ».
+ * L'employé fait-il partie de l'équipe de l'acteur pour la validation ? Seulement si l'acteur a `hr.leave.approve` en portée Équipe (rôle « Manager d'équipe », D84)
+ * et qu'il est son RESPONSABLE DIRECT dans l'organigramme RH (MGR-4, D58). La portée Propre ne donne aucun droit sur autrui (MGR-2).
+ */
+function isTeamMemberForApproval(access: AccessContext, employee: Employee, actorEmployee: Employee | null): boolean {
+  return scopeOf(access, 'hr.leave.approve') === Scope.Team && actorEmployee !== null && employee.managerEmployeeId === actorEmployee.id;
+}
+
+/**
+ * Qui voit les absences d'un employé : la RH et la Direction (lecture en portée Tous), l'employé lui-même, et son manager d'équipe (responsable direct dans
+ * l'organigramme, avec le rôle). Hors de ces cas, la demande est « introuvable ».
  */
 function canView(access: AccessContext, employee: Employee, actorEmployee: Employee | null): boolean {
   const read = scopeOf(access, 'hr.leave.read');
   if (read === Scope.All) return true;
   if (read !== null && employee.userId === access.actorId) return true;
-  return scopeOf(access, 'hr.leave.approve') !== null && actorEmployee !== null && employee.managerEmployeeId === actorEmployee.id;
+  return isTeamMemberForApproval(access, employee, actorEmployee);
 }
 
-/** Qui valide ou refuse : jamais sa propre demande ; la RH (portée Tous) toute demande ; sinon le responsable direct de l'organigramme. */
+/** Qui valide ou refuse : jamais sa propre demande ; la RH (portée Tous) toute demande ; sinon le manager d'équipe de l'employé (MGR-1). */
 function canApprove(access: AccessContext, employee: Employee, actorEmployee: Employee | null): boolean {
   if (employee.userId === access.actorId) return false;
-  const approve = scopeOf(access, 'hr.leave.approve');
-  if (approve === null) return false;
-  if (approve === Scope.All) return true;
-  return actorEmployee !== null && employee.managerEmployeeId === actorEmployee.id;
+  if (scopeOf(access, 'hr.leave.approve') === Scope.All) return true;
+  return isTeamMemberForApproval(access, employee, actorEmployee);
 }
 
 const canManage = (access: AccessContext): boolean => scopeOf(access, 'hr.leave.manage') === Scope.All;
@@ -315,7 +321,8 @@ export class ListLeaveRequestsHandler {
     if (view === 'all') {
       if (scopeOf(query.access, 'hr.leave.read') !== Scope.All) throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de voir toutes les demandes");
     } else if (view === 'team') {
-      if (scopeOf(query.access, 'hr.leave.approve') === null) throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de valider des demandes");
+      const approve = scopeOf(query.access, 'hr.leave.approve');
+      if (approve !== Scope.Team && approve !== Scope.All) throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de valider des demandes");
       employeeIds = mine ? (await this.employees.allActive(MAX_EMPLOYEES)).filter((e) => e.managerEmployeeId === mine.id).map((e) => e.id) : [];
     } else {
       if (scopeOf(query.access, 'hr.leave.read') === null) throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de voir des demandes");

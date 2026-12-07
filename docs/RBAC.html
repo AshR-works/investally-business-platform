@@ -20,7 +20,7 @@ th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertic
 th{background:var(--code)}
 hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
-@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>RBAC — CRM Investally</h1>
 <blockquote><p><strong>Document généré</strong> par <code>pnpm crm-api docs:rbac</code> à partir du code (<code>apps/api/src/modules/iam/domain</code>). Ne pas modifier à la main : modifier le code puis régénérer. Les tests <code>roles.spec.ts</code> et <code>core-schema.integration.spec.ts</code> garantissent que la base contient exactement cette matrice.</p></blockquote>
 <h2>1. Modèle</h2>
@@ -66,171 +66,172 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td><code>SUPPORT</code></td><td>Support</td><td>oui</td><td>Consultation pour assister les utilisateurs et les clients.</td></tr>
 <tr><td><code>FINANCE</code></td><td>Finance</td><td>oui</td><td>Accès CRM limité à la préparation de facturation (l'ERP couvrira le reste).</td></tr>
 <tr><td><code>HR</code></td><td>RH</td><td>oui</td><td>Gère l'annuaire du personnel (identité professionnelle) ; la paie et les données sensibles relèvent de l'ERP.</td></tr>
+<tr><td><code>TEAM_MANAGER</code></td><td>Manager d'équipe</td><td>oui</td><td>Accorde ou refuse les absences demandées par ses collaborateurs directs (organigramme RH) et trace leurs présences. S'ajoute au rôle métier de la personne.</td></tr>
 <tr><td><code>TAX</code></td><td>Fiscalité</td><td>oui</td><td>Aucun accès métier CRM (l'ERP couvrira le périmètre fiscal).</td></tr>
 </tbody></table></div>
 <h2>3. Matrice d'accès par module et par rôle</h2>
 <p>Légende : <strong>L:x</strong> lecture (consulter, télécharger, exporter, tableaux de bord) · <strong>E:x</strong> écriture et actions (créer, modifier, valider, révoquer…) · <strong>x</strong> = portée la plus large du rôle sur le module : <strong>O</strong> ses objets, <strong>E</strong> son équipe, <strong>T</strong> tous · <strong>—</strong> aucun accès. Exemple : <code>L:T E:O</code> = lit tout, écrit seulement sur ses propres objets.</p>
-<div class="table-wrap"><table><thead><tr><th>Module</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TAX</th></tr></thead><tbody>
-<tr><td>Identité et accès</td><td>L:T E:T</td><td>L:O E:O</td><td>L:O E:O</td><td>L:O E:O</td><td>L:O E:O</td><td>L:O E:O</td><td>L:O E:O</td><td>L:O E:O</td><td>L:O E:O</td><td>L:O E:O</td></tr>
-<tr><td>Audit</td><td>L:T</td><td>L:T</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-<tr><td>Documents</td><td>L:T E:T</td><td>L:T</td><td>L:E E:E</td><td>L:O E:O</td><td>L:T E:T</td><td>L:O</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-<tr><td>Business Development</td><td>L:T E:T</td><td>L:T</td><td>L:T E:E</td><td>L:O E:O</td><td>L:T</td><td>—</td><td>L:T</td><td>L:T E:T</td><td>—</td><td>—</td></tr>
-<tr><td>Investudy</td><td>L:T E:T</td><td>L:T</td><td>L:T</td><td>L:T E:O</td><td>L:T E:T</td><td>L:T</td><td>L:T</td><td>L:T</td><td>—</td><td>—</td></tr>
-<tr><td>Ressources humaines</td><td>L:T E:T</td><td>L:T E:O</td><td>L:T E:O</td><td>L:T E:O</td><td>L:T E:O</td><td>L:T E:O</td><td>L:T E:O</td><td>L:T E:O</td><td>L:T E:T</td><td>L:T E:O</td></tr>
-<tr><td>Reporting</td><td>L:T</td><td>L:T</td><td>L:T</td><td>L:O</td><td>L:T</td><td>L:O</td><td>—</td><td>L:T</td><td>—</td><td>—</td></tr>
+<div class="table-wrap"><table><thead><tr><th>Module</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TEAM_MANAGER</th><th>TAX</th></tr></thead><tbody>
+<tr><td>Identité et accès</td><td>L:T E:T</td><td>L:O E:O</td><td>L:O E:O</td><td>L:O E:O</td><td>L:O E:O</td><td>L:O E:O</td><td>L:O E:O</td><td>L:O E:O</td><td>L:O E:O</td><td>L:O E:O</td><td>L:O E:O</td></tr>
+<tr><td>Audit</td><td>L:T</td><td>L:T</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Documents</td><td>L:T E:T</td><td>L:T</td><td>L:E E:E</td><td>L:O E:O</td><td>L:T E:T</td><td>L:O</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Business Development</td><td>L:T E:T</td><td>L:T</td><td>L:T E:E</td><td>L:O E:O</td><td>L:T</td><td>—</td><td>L:T</td><td>L:T E:T</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Investudy</td><td>L:T E:T</td><td>L:T</td><td>L:T</td><td>L:T E:O</td><td>L:T E:T</td><td>L:T</td><td>L:T</td><td>L:T</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Ressources humaines</td><td>L:T E:T</td><td>L:T E:O</td><td>L:T E:O</td><td>L:T E:O</td><td>L:T E:O</td><td>L:T E:O</td><td>L:T E:O</td><td>L:T E:O</td><td>L:T E:T</td><td>L:T E:E</td><td>L:T E:O</td></tr>
+<tr><td>Reporting</td><td>L:T</td><td>L:T</td><td>L:T</td><td>L:O</td><td>L:T</td><td>L:O</td><td>—</td><td>L:T</td><td>—</td><td>—</td><td>—</td></tr>
 </tbody></table></div>
 <h2>4. Matrice détaillée rôles × permissions</h2>
 <p>Cellule : <strong>O</strong>, <strong>É</strong>, <strong>T</strong> = portée accordée ; vide = non accordée.</p>
 <h3>Identité et accès (<code>iam</code>)</h3>
-<div class="table-wrap"><table><thead><tr><th>Permission</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TAX</th></tr></thead><tbody>
-<tr><td><code>iam.user.read</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>iam.user.create</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>iam.user.update</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>iam.user.disable</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>iam.user.assign_role</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>iam.user.reset_mfa</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>iam.user.reset_password</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>iam.role.read</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>iam.role.manage</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>iam.session.read</code></td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td></tr>
-<tr><td><code>iam.session.revoke</code></td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td></tr>
-<tr><td><code>iam.export.read</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<div class="table-wrap"><table><thead><tr><th>Permission</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TEAM_MANAGER</th><th>TAX</th></tr></thead><tbody>
+<tr><td><code>iam.user.read</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>iam.user.create</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>iam.user.update</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>iam.user.disable</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>iam.user.assign_role</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>iam.user.reset_mfa</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>iam.user.reset_password</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>iam.role.read</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>iam.role.manage</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>iam.session.read</code></td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td></tr>
+<tr><td><code>iam.session.revoke</code></td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td></tr>
+<tr><td><code>iam.export.read</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 </tbody></table></div>
 <h3>Audit (<code>audit</code>)</h3>
-<div class="table-wrap"><table><thead><tr><th>Permission</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TAX</th></tr></thead><tbody>
-<tr><td><code>audit.log.read</code></td><td>T</td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>audit.log.export</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<div class="table-wrap"><table><thead><tr><th>Permission</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TEAM_MANAGER</th><th>TAX</th></tr></thead><tbody>
+<tr><td><code>audit.log.read</code></td><td>T</td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>audit.log.export</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 </tbody></table></div>
 <h3>Documents (<code>docs</code>)</h3>
-<div class="table-wrap"><table><thead><tr><th>Permission</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TAX</th></tr></thead><tbody>
-<tr><td><code>docs.document.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td>O</td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>docs.document.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>docs.document.update</code></td><td>T</td><td></td><td></td><td>O</td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>docs.document.delete</code></td><td>T</td><td></td><td>E</td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>docs.document.download</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td>O</td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>docs.document.export</code></td><td>T</td><td>T</td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
+<div class="table-wrap"><table><thead><tr><th>Permission</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TEAM_MANAGER</th><th>TAX</th></tr></thead><tbody>
+<tr><td><code>docs.document.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td>O</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>docs.document.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>docs.document.update</code></td><td>T</td><td></td><td></td><td>O</td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>docs.document.delete</code></td><td>T</td><td></td><td>E</td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>docs.document.download</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td>O</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>docs.document.export</code></td><td>T</td><td>T</td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 </tbody></table></div>
 <h3>Business Development (<code>bd</code>)</h3>
-<div class="table-wrap"><table><thead><tr><th>Permission</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TAX</th></tr></thead><tbody>
-<tr><td><code>bd.company.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td></td><td>T</td><td>T</td><td></td><td></td></tr>
-<tr><td><code>bd.company.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.company.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.company.archive</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.company.reassign</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.company.export</code></td><td>T</td><td>T</td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.contact.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td></td><td>T</td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.contact.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.contact.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.contact.delete</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.offer.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.offer.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.offer.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.offer.withdraw</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.receipt.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.receipt.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.receipt.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.followup.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.followup.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.followup.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.followup.complete</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.appointment.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.appointment.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.appointment.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.appointment.cancel</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.visit.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.visit.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.visit.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.opportunity.read</code></td><td>T</td><td>T</td><td>T</td><td>O</td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.opportunity.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.opportunity.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.opportunity.advance</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.opportunity.close_lost</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.opportunity.close_won</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.opportunity.override</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.opportunity.export</code></td><td>T</td><td>T</td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.approval.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td>T</td><td></td><td></td></tr>
-<tr><td><code>bd.approval.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.approval.cancel</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.approval.honor</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td><td></td></tr>
-<tr><td><code>bd.ambassador.read</code></td><td>T</td><td>T</td><td>T</td><td>O</td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.ambassador.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.ambassador.update</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.facilitator.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td>T</td><td></td><td></td></tr>
-<tr><td><code>bd.facilitator.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.commission.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td>T</td><td></td><td></td></tr>
-<tr><td><code>bd.commission.manage</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>bd.commission.release</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td><td></td></tr>
-<tr><td><code>bd.commission.pay</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<div class="table-wrap"><table><thead><tr><th>Permission</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TEAM_MANAGER</th><th>TAX</th></tr></thead><tbody>
+<tr><td><code>bd.company.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td></td><td>T</td><td>T</td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.company.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.company.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.company.archive</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.company.reassign</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.company.export</code></td><td>T</td><td>T</td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.contact.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td></td><td>T</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.contact.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.contact.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.contact.delete</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.offer.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.offer.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.offer.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.offer.withdraw</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.receipt.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.receipt.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.receipt.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.followup.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.followup.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.followup.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.followup.complete</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.appointment.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.appointment.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.appointment.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.appointment.cancel</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.visit.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.visit.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.visit.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.opportunity.read</code></td><td>T</td><td>T</td><td>T</td><td>O</td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.opportunity.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.opportunity.update</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.opportunity.advance</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.opportunity.close_lost</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.opportunity.close_won</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.opportunity.override</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.opportunity.export</code></td><td>T</td><td>T</td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.approval.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.approval.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.approval.cancel</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.approval.honor</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.ambassador.read</code></td><td>T</td><td>T</td><td>T</td><td>O</td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.ambassador.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.ambassador.update</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.facilitator.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.facilitator.create</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.commission.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.commission.manage</code></td><td>T</td><td></td><td>E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.commission.release</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td></tr>
+<tr><td><code>bd.commission.pay</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 </tbody></table></div>
 <h3>Investudy (<code>training</code>)</h3>
-<div class="table-wrap"><table><thead><tr><th>Permission</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TAX</th></tr></thead><tbody>
-<tr><td><code>training.program.read</code></td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.program.create</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.program.update</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.program.archive</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.training.read</code></td><td>T</td><td>T</td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.training.create</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.training.update</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.session.read</code></td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>O</td><td>T</td><td>T</td><td></td><td></td></tr>
-<tr><td><code>training.session.create</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.session.update</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.session.cancel</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.session.close</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.session.reopen</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.room.read</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td>T</td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.room.manage</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.trainer.read</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.trainer.manage</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.learner.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td>O</td><td>T</td><td></td><td></td><td></td></tr>
-<tr><td><code>training.learner.create</code></td><td>T</td><td></td><td></td><td>O</td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.learner.update</code></td><td>T</td><td></td><td></td><td>O</td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.learner.delete</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.enrollment.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td></td><td>T</td><td>T</td><td></td><td></td></tr>
-<tr><td><code>training.enrollment.create</code></td><td>T</td><td></td><td></td><td>O</td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.enrollment.update</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.enrollment.cancel</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.attendance.read</code></td><td>T</td><td>T</td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.attendance.record</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.evaluation.read</code></td><td>T</td><td>T</td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.evaluation.record</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.evaluation.manage</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.certification.read</code></td><td>T</td><td>T</td><td>E</td><td></td><td>T</td><td>O</td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.certification.issue</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>training.certification.revoke</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
+<div class="table-wrap"><table><thead><tr><th>Permission</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TEAM_MANAGER</th><th>TAX</th></tr></thead><tbody>
+<tr><td><code>training.program.read</code></td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.program.create</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.program.update</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.program.archive</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.training.read</code></td><td>T</td><td>T</td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.training.create</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.training.update</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.session.read</code></td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>O</td><td>T</td><td>T</td><td></td><td></td><td></td></tr>
+<tr><td><code>training.session.create</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.session.update</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.session.cancel</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.session.close</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.session.reopen</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.room.read</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.room.manage</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.trainer.read</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.trainer.manage</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.learner.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td>O</td><td>T</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.learner.create</code></td><td>T</td><td></td><td></td><td>O</td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.learner.update</code></td><td>T</td><td></td><td></td><td>O</td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.learner.delete</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.enrollment.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td>T</td><td></td><td>T</td><td>T</td><td></td><td></td><td></td></tr>
+<tr><td><code>training.enrollment.create</code></td><td>T</td><td></td><td></td><td>O</td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.enrollment.update</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.enrollment.cancel</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.attendance.read</code></td><td>T</td><td>T</td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.attendance.record</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.evaluation.read</code></td><td>T</td><td>T</td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.evaluation.record</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.evaluation.manage</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.certification.read</code></td><td>T</td><td>T</td><td>E</td><td></td><td>T</td><td>O</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.certification.issue</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>training.certification.revoke</code></td><td>T</td><td></td><td></td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 </tbody></table></div>
 <h3>Ressources humaines (<code>hr</code>)</h3>
-<div class="table-wrap"><table><thead><tr><th>Permission</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TAX</th></tr></thead><tbody>
-<tr><td><code>hr.employee.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td>E</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td></tr>
-<tr><td><code>hr.employee.create</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td></tr>
-<tr><td><code>hr.employee.update</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td></tr>
-<tr><td><code>hr.employee.archive</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td></tr>
-<tr><td><code>hr.directory.read</code></td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
-<tr><td><code>hr.leave.read</code></td><td>T</td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td></tr>
-<tr><td><code>hr.leave.create</code></td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td></tr>
-<tr><td><code>hr.leave.approve</code></td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td></tr>
-<tr><td><code>hr.leave.manage</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td></tr>
-<tr><td><code>hr.contract.read</code></td><td>T</td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td></tr>
-<tr><td><code>hr.contract.manage</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td></tr>
-<tr><td><code>hr.journey.read</code></td><td>T</td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td></tr>
-<tr><td><code>hr.journey.manage</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td></tr>
-<tr><td><code>hr.presence.read</code></td><td>T</td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td></tr>
-<tr><td><code>hr.presence.declare</code></td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td></tr>
+<div class="table-wrap"><table><thead><tr><th>Permission</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TEAM_MANAGER</th><th>TAX</th></tr></thead><tbody>
+<tr><td><code>hr.employee.read</code></td><td>T</td><td>T</td><td>E</td><td>O</td><td>E</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td><td>O</td></tr>
+<tr><td><code>hr.employee.create</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td><td></td></tr>
+<tr><td><code>hr.employee.update</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td><td></td></tr>
+<tr><td><code>hr.employee.archive</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td><td></td></tr>
+<tr><td><code>hr.directory.read</code></td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+<tr><td><code>hr.leave.read</code></td><td>T</td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td><td>O</td></tr>
+<tr><td><code>hr.leave.create</code></td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td><td>O</td></tr>
+<tr><td><code>hr.leave.approve</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td>E</td><td></td></tr>
+<tr><td><code>hr.leave.manage</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td><td></td></tr>
+<tr><td><code>hr.contract.read</code></td><td>T</td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td><td>O</td></tr>
+<tr><td><code>hr.contract.manage</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td><td></td></tr>
+<tr><td><code>hr.journey.read</code></td><td>T</td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>O</td><td>O</td></tr>
+<tr><td><code>hr.journey.manage</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>T</td><td></td><td></td></tr>
+<tr><td><code>hr.presence.read</code></td><td>T</td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>E</td><td>O</td></tr>
+<tr><td><code>hr.presence.declare</code></td><td>T</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>O</td><td>T</td><td>E</td><td>O</td></tr>
 </tbody></table></div>
 <h3>Reporting (<code>reporting</code>)</h3>
-<div class="table-wrap"><table><thead><tr><th>Permission</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TAX</th></tr></thead><tbody>
-<tr><td><code>reporting.dashboard.account_manager</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>reporting.dashboard.head_of_sales</code></td><td>T</td><td>T</td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>reporting.dashboard.training</code></td><td>T</td><td>T</td><td></td><td></td><td>T</td><td>O</td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>reporting.dashboard.direction</code></td><td>T</td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>reporting.dashboard.security</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>reporting.dashboard.admin</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>reporting.kpi.read</code></td><td>T</td><td>T</td><td>T</td><td></td><td>T</td><td></td><td></td><td>T</td><td></td><td></td></tr>
-<tr><td><code>reporting.report.read</code></td><td>T</td><td>T</td><td>T</td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>reporting.report.export</code></td><td>T</td><td>T</td><td>E</td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td></tr>
+<div class="table-wrap"><table><thead><tr><th>Permission</th><th>SUPER_ADMIN</th><th>DIRECTION</th><th>HEAD_OF_SALES</th><th>ACCOUNT_MANAGER</th><th>TRAINING_MANAGER</th><th>TRAINER</th><th>SUPPORT</th><th>FINANCE</th><th>HR</th><th>TEAM_MANAGER</th><th>TAX</th></tr></thead><tbody>
+<tr><td><code>reporting.dashboard.account_manager</code></td><td>T</td><td></td><td>E</td><td>O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>reporting.dashboard.head_of_sales</code></td><td>T</td><td>T</td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>reporting.dashboard.training</code></td><td>T</td><td>T</td><td></td><td></td><td>T</td><td>O</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>reporting.dashboard.direction</code></td><td>T</td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>reporting.dashboard.security</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>reporting.dashboard.admin</code></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>reporting.kpi.read</code></td><td>T</td><td>T</td><td>T</td><td></td><td>T</td><td></td><td></td><td>T</td><td></td><td></td><td></td></tr>
+<tr><td><code>reporting.report.read</code></td><td>T</td><td>T</td><td>T</td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>reporting.report.export</code></td><td>T</td><td>T</td><td>E</td><td></td><td>T</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 </tbody></table></div>
 <h2>5. Règles de gouvernance</h2>
 <ol><li><strong>Le <code>SUPER_ADMIN</code> a un accès complet</strong> (décision produit du 2026-10-20) : toutes les permissions, en portée Tous. C'est un compte à très haut risque ; garde-fous compensatoires : MFA obligatoire, toutes ses actions auditées, interdiction de modifier ses propres rôles, au moins <strong>deux</strong> comptes SuperAdmin pour la continuité, revue périodique de la liste. Test automatisé.</li><li><strong>Seul le <code>SUPER_ADMIN</code></strong> crée/modifie/désactive des utilisateurs, attribue des rôles, réinitialise le MFA et gère les rôles. Test automatisé.</li><li><strong>Nul ne modifie ni ne supprime le journal d'audit</strong> : le catalogue ne contient que <code>audit.log.read</code> et <code>audit.log.export</code>. Test automatisé + déclencheur SQL.</li><li>La <strong>Direction</strong> est en lecture seule (consulter, télécharger, exporter) sur le métier. Test automatisé.</li><li>Un utilisateur <strong>ne peut pas modifier ses propres rôles</strong>, SuperAdmin compris (règle à implémenter dans l'attribution de rôle en S3, avec test).</li><li>Tout changement de rôle est audité (<code>ROLE_CHANGE</code>) et exige un MFA récent (step-up).</li></ol>
-<p>6 bis. Le changement de responsable d'une entreprise (<code>bd.company.reassign</code>) exige aussi un MFA récent (step-up, décision D41, FD-6). 6 ter. Absences et congés (<code>hr.leave.*</code>, décision D64) : chacun demande et lit les siennes (portée Propre) ; <strong>valider</strong> ou refuser revient au responsable direct de l'organigramme RH (pas à <code>users.manager_id</code>) ou à la RH, <strong>jamais à l'auteur de la demande</strong> ; la RH et le Super administrateur paramètrent (types, règles, jours fériés, ajustements) ; la Direction lit tout ; un collègue ne voit dans le calendrier que « absent », sans type.</p>
+<p>6 bis. Le changement de responsable d'une entreprise (<code>bd.company.reassign</code>) exige aussi un MFA récent (step-up, décision D41, FD-6). 6 ter. Absences et congés (<code>hr.leave.*</code>, décision D64) : chacun demande et lit les siennes (portée Propre) ; <strong>valider</strong> ou refuser revient au <strong>manager d'équipe</strong> (rôle <code>TEAM_MANAGER</code>, D84) pour ses collaborateurs directs dans l'organigramme RH (pas <code>users.manager_id</code>), ou à la RH, <strong>jamais à l'auteur de la demande</strong> ; sans ce rôle, un responsable de l'organigramme ne valide pas (MGR-2) ; la RH et le Super administrateur paramètrent (types, règles, jours fériés, ajustements) ; la Direction lit tout ; un collègue ne voit dans le calendrier que « absent », sans type. 6 quater. Présences et manager d'équipe (D84, MGR-3, MGR-4) : pour le module RH, la portée <strong>Équipe</strong> des droits <code>hr.leave.approve</code>, <code>hr.presence.read</code> et <code>hr.presence.declare</code> désigne les <strong>collaborateurs directs dans l'organigramme RH</strong> (<code>manager_employee_id</code>), et non la hiérarchie des comptes des autres modules (écart D58 assumé) ; le manager déclare et corrige dans la fenêtre de saisie de l'employé ; hors de son équipe, un employé est « introuvable ».</p>
 <ol><li>Aucun export massif pour les rôles chargé de compte, support et formateur. Test automatisé.</li><li>Droits de base <strong>implicites</strong> pour tout utilisateur authentifié, hors catalogue : consulter son profil, changer son mot de passe, gérer son MFA et voir/révoquer ses propres sessions.</li></ol>
 <h2>6. Décisions prises et points restants</h2>
 <p><strong>Décidé le 2026-10-20 :</strong></p>

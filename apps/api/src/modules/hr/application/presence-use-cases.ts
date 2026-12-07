@@ -25,19 +25,20 @@ const todayOf = (clock: Clock): string => clock.now().toISOString().slice(0, 10)
 const nameOf = (employee: Employee) => ({ name: employee.fullName, userId: employee.userId });
 
 /**
- * L'employé visé par une saisie ou une suppression : le sien (compte lié) ou, pour la RH (déclarer en portée Tous), n'importe lequel. Hors de ce périmètre, il est
- * « introuvable » : on ne révèle pas qu'il existe.
+ * L'employé visé par une saisie ou une suppression : le sien (compte lié) ; pour le manager d'équipe (déclarer en portée Équipe, D84), un collaborateur direct dans
+ * l'organigramme RH (MGR-3, MGR-4) ; pour la RH (portée Tous), n'importe lequel. Hors de ce périmètre, il est « introuvable » : on ne révèle pas qu'il existe.
  */
 async function targetOf(employees: EmployeeRepository, access: AccessContext, declare: Scope, employeeId: string | undefined): Promise<Employee> {
   const mine = await employees.findByUserId(access.actorId);
   const employee = employeeId ? await employees.findById(employeeId) : mine;
   if (!employeeId && !employee) throw new DomainError('VALIDATION', "Aucune fiche employé n'est liée à votre compte : demandez à la RH de la relier");
-  if (!employee || !(declare === Scope.All || employee.userId === access.actorId)) throw new DomainError('NOT_FOUND', 'Employé introuvable');
+  const inTeam = declare === Scope.Team && employee !== null && mine !== null && employee.managerEmployeeId === mine.id;
+  if (!employee || !(declare === Scope.All || employee.userId === access.actorId || inTeam)) throw new DomainError('NOT_FOUND', 'Employé introuvable');
   return employee;
 }
 
 /**
- * Le jour est dans la fenêtre de saisie du demandeur (courte pour l'employé, plus large pour la RH) et pas avant l'entrée de l'employé. Pas de contrôle sur la date de départ : un employé qui
+ * Le jour est dans la fenêtre de saisie du demandeur (courte pour l'employé et pour le manager d'équipe, MGR-3 ; plus large pour la RH) et pas avant l'entrée de l'employé. Pas de contrôle sur la date de départ : un employé qui
  * en a une est archivé, et déclarer pour un employé archivé est refusé avant d'arriver ici ; le retrait, lui, reste permis (la RH nettoie une présence restée après un départ).
  */
 function assertDayAllowed(day: string, today: string, declare: Scope, employee: Employee): void {
@@ -141,7 +142,8 @@ export class RemovePresenceUseCase {
 
 /**
  * Tableau des présences d'une période : un employé par ligne, ses déclarations et ses jours d'absence validée. La RH et la Direction (lecture en portée Tous)
- * voient tout le personnel en poste (filtrable par service) ; les autres voient leur propre ligne et celles de leurs subordonnés directs (organigramme, D58).
+ * voient tout le personnel en poste (filtrable par service) ; le manager d'équipe (portée Équipe, D84) voit sa ligne et celles de ses collaborateurs directs dans
+ * l'organigramme RH ; les autres, leur seule ligne.
  */
 @Injectable()
 export class GetPresenceBoardHandler {
@@ -162,7 +164,7 @@ export class GetPresenceBoardHandler {
     const department = query.department?.trim() || null;
     const active = wide || mine ? await this.employees.allActive(MAX_EMPLOYEES) : [];
     const visible = active
-      .filter((e) => wide || e.id === mine!.id || e.managerEmployeeId === mine!.id)
+      .filter((e) => wide || e.id === mine!.id || (read === Scope.Team && e.managerEmployeeId === mine!.id))
       .filter((e) => department === null || e.department.toLowerCase() === department.toLowerCase());
     const ids = visible.map((e) => e.id);
     const [declared, leaves] = await Promise.all([this.presences.between(query.from, query.to, ids), this.leave.approvedBetween(query.from, query.to, ids)]);
@@ -183,6 +185,7 @@ export class GetPresenceBoardHandler {
       };
     });
     rows.sort((a, b) => a.employeeName.localeCompare(b.employeeName, 'fr') || a.employeeId.localeCompare(b.employeeId));
-    return { from: query.from, to: query.to, department, viewerEmployeeId: mine?.id ?? null, canDeclareForAll: scopeOf(query.access, 'hr.presence.declare') === Scope.All, rows };
+    const declare = scopeOf(query.access, 'hr.presence.declare');
+    return { from: query.from, to: query.to, department, viewerEmployeeId: mine?.id ?? null, canDeclareForAll: declare === Scope.All, canDeclareForTeam: declare === Scope.Team, rows };
   }
 }

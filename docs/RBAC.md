@@ -62,21 +62,22 @@ flowchart TD
 | `SUPPORT` | Support | oui | Consultation pour assister les utilisateurs et les clients. |
 | `FINANCE` | Finance | oui | Accès CRM limité à la préparation de facturation (l'ERP couvrira le reste). |
 | `HR` | RH | oui | Gère l'annuaire du personnel (identité professionnelle) ; la paie et les données sensibles relèvent de l'ERP. |
+| `TEAM_MANAGER` | Manager d'équipe | oui | Accorde ou refuse les absences demandées par ses collaborateurs directs (organigramme RH) et trace leurs présences. S'ajoute au rôle métier de la personne. |
 | `TAX` | Fiscalité | oui | Aucun accès métier CRM (l'ERP couvrira le périmètre fiscal). |
 
 ## 3. Matrice d'accès par module et par rôle
 
 Légende : **L:x** lecture (consulter, télécharger, exporter, tableaux de bord) · **E:x** écriture et actions (créer, modifier, valider, révoquer…) · **x** = portée la plus large du rôle sur le module : **O** ses objets, **E** son équipe, **T** tous · **—** aucun accès. Exemple : `L:T E:O` = lit tout, écrit seulement sur ses propres objets.
 
-| Module | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TAX |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Identité et accès | L:T E:T | L:O E:O | L:O E:O | L:O E:O | L:O E:O | L:O E:O | L:O E:O | L:O E:O | L:O E:O | L:O E:O |
-| Audit | L:T | L:T | — | — | — | — | — | — | — | — |
-| Documents | L:T E:T | L:T | L:E E:E | L:O E:O | L:T E:T | L:O | — | — | — | — |
-| Business Development | L:T E:T | L:T | L:T E:E | L:O E:O | L:T | — | L:T | L:T E:T | — | — |
-| Investudy | L:T E:T | L:T | L:T | L:T E:O | L:T E:T | L:T | L:T | L:T | — | — |
-| Ressources humaines | L:T E:T | L:T E:O | L:T E:O | L:T E:O | L:T E:O | L:T E:O | L:T E:O | L:T E:O | L:T E:T | L:T E:O |
-| Reporting | L:T | L:T | L:T | L:O | L:T | L:O | — | L:T | — | — |
+| Module | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TEAM_MANAGER | TAX |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Identité et accès | L:T E:T | L:O E:O | L:O E:O | L:O E:O | L:O E:O | L:O E:O | L:O E:O | L:O E:O | L:O E:O | L:O E:O | L:O E:O |
+| Audit | L:T | L:T | — | — | — | — | — | — | — | — | — |
+| Documents | L:T E:T | L:T | L:E E:E | L:O E:O | L:T E:T | L:O | — | — | — | — | — |
+| Business Development | L:T E:T | L:T | L:T E:E | L:O E:O | L:T | — | L:T | L:T E:T | — | — | — |
+| Investudy | L:T E:T | L:T | L:T | L:T E:O | L:T E:T | L:T | L:T | L:T | — | — | — |
+| Ressources humaines | L:T E:T | L:T E:O | L:T E:O | L:T E:O | L:T E:O | L:T E:O | L:T E:O | L:T E:O | L:T E:T | L:T E:E | L:T E:O |
+| Reporting | L:T | L:T | L:T | L:O | L:T | L:O | — | L:T | — | — | — |
 
 ## 4. Matrice détaillée rôles × permissions
 
@@ -84,164 +85,164 @@ Cellule : **O**, **É**, **T** = portée accordée ; vide = non accordée.
 
 ### Identité et accès (`iam`)
 
-| Permission | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TAX |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `iam.user.read` | T |  |  |  |  |  |  |  |  |  |
-| `iam.user.create` | T |  |  |  |  |  |  |  |  |  |
-| `iam.user.update` | T |  |  |  |  |  |  |  |  |  |
-| `iam.user.disable` | T |  |  |  |  |  |  |  |  |  |
-| `iam.user.assign_role` | T |  |  |  |  |  |  |  |  |  |
-| `iam.user.reset_mfa` | T |  |  |  |  |  |  |  |  |  |
-| `iam.user.reset_password` | T |  |  |  |  |  |  |  |  |  |
-| `iam.role.read` | T |  |  |  |  |  |  |  |  |  |
-| `iam.role.manage` | T |  |  |  |  |  |  |  |  |  |
-| `iam.session.read` | T | O | O | O | O | O | O | O | O | O |
-| `iam.session.revoke` | T | O | O | O | O | O | O | O | O | O |
-| `iam.export.read` | T |  |  |  |  |  |  |  |  |  |
+| Permission | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TEAM_MANAGER | TAX |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `iam.user.read` | T |  |  |  |  |  |  |  |  |  |  |
+| `iam.user.create` | T |  |  |  |  |  |  |  |  |  |  |
+| `iam.user.update` | T |  |  |  |  |  |  |  |  |  |  |
+| `iam.user.disable` | T |  |  |  |  |  |  |  |  |  |  |
+| `iam.user.assign_role` | T |  |  |  |  |  |  |  |  |  |  |
+| `iam.user.reset_mfa` | T |  |  |  |  |  |  |  |  |  |  |
+| `iam.user.reset_password` | T |  |  |  |  |  |  |  |  |  |  |
+| `iam.role.read` | T |  |  |  |  |  |  |  |  |  |  |
+| `iam.role.manage` | T |  |  |  |  |  |  |  |  |  |  |
+| `iam.session.read` | T | O | O | O | O | O | O | O | O | O | O |
+| `iam.session.revoke` | T | O | O | O | O | O | O | O | O | O | O |
+| `iam.export.read` | T |  |  |  |  |  |  |  |  |  |  |
 
 ### Audit (`audit`)
 
-| Permission | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TAX |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `audit.log.read` | T | T |  |  |  |  |  |  |  |  |
-| `audit.log.export` | T |  |  |  |  |  |  |  |  |  |
+| Permission | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TEAM_MANAGER | TAX |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `audit.log.read` | T | T |  |  |  |  |  |  |  |  |  |
+| `audit.log.export` | T |  |  |  |  |  |  |  |  |  |  |
 
 ### Documents (`docs`)
 
-| Permission | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TAX |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `docs.document.read` | T | T | E | O | T | O |  |  |  |  |
-| `docs.document.create` | T |  | E | O | T |  |  |  |  |  |
-| `docs.document.update` | T |  |  | O | T |  |  |  |  |  |
-| `docs.document.delete` | T |  | E |  | T |  |  |  |  |  |
-| `docs.document.download` | T | T | E | O | T | O |  |  |  |  |
-| `docs.document.export` | T | T |  |  | T |  |  |  |  |  |
+| Permission | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TEAM_MANAGER | TAX |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `docs.document.read` | T | T | E | O | T | O |  |  |  |  |  |
+| `docs.document.create` | T |  | E | O | T |  |  |  |  |  |  |
+| `docs.document.update` | T |  |  | O | T |  |  |  |  |  |  |
+| `docs.document.delete` | T |  | E |  | T |  |  |  |  |  |  |
+| `docs.document.download` | T | T | E | O | T | O |  |  |  |  |  |
+| `docs.document.export` | T | T |  |  | T |  |  |  |  |  |  |
 
 ### Business Development (`bd`)
 
-| Permission | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TAX |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `bd.company.read` | T | T | E | O | T |  | T | T |  |  |
-| `bd.company.create` | T |  | E | O |  |  |  |  |  |  |
-| `bd.company.update` | T |  | E | O |  |  |  |  |  |  |
-| `bd.company.archive` | T |  | E |  |  |  |  |  |  |  |
-| `bd.company.reassign` | T |  | E |  |  |  |  |  |  |  |
-| `bd.company.export` | T | T | E |  |  |  |  |  |  |  |
-| `bd.contact.read` | T | T | E | O | T |  | T |  |  |  |
-| `bd.contact.create` | T |  | E | O |  |  |  |  |  |  |
-| `bd.contact.update` | T |  | E | O |  |  |  |  |  |  |
-| `bd.contact.delete` | T |  | E |  |  |  |  |  |  |  |
-| `bd.offer.read` | T | T | E | O |  |  |  |  |  |  |
-| `bd.offer.create` | T |  | E | O |  |  |  |  |  |  |
-| `bd.offer.update` | T |  | E | O |  |  |  |  |  |  |
-| `bd.offer.withdraw` | T |  | E | O |  |  |  |  |  |  |
-| `bd.receipt.read` | T | T | E | O |  |  |  |  |  |  |
-| `bd.receipt.create` | T |  | E | O |  |  |  |  |  |  |
-| `bd.receipt.update` | T |  | E | O |  |  |  |  |  |  |
-| `bd.followup.read` | T | T | E | O |  |  |  |  |  |  |
-| `bd.followup.create` | T |  | E | O |  |  |  |  |  |  |
-| `bd.followup.update` | T |  | E | O |  |  |  |  |  |  |
-| `bd.followup.complete` | T |  | E | O |  |  |  |  |  |  |
-| `bd.appointment.read` | T | T | E | O |  |  |  |  |  |  |
-| `bd.appointment.create` | T |  | E | O |  |  |  |  |  |  |
-| `bd.appointment.update` | T |  | E | O |  |  |  |  |  |  |
-| `bd.appointment.cancel` | T |  | E | O |  |  |  |  |  |  |
-| `bd.visit.read` | T | T | E | O |  |  |  |  |  |  |
-| `bd.visit.create` | T |  | E | O |  |  |  |  |  |  |
-| `bd.visit.update` | T |  | E | O |  |  |  |  |  |  |
-| `bd.opportunity.read` | T | T | T | O | T |  |  |  |  |  |
-| `bd.opportunity.create` | T |  | E | O |  |  |  |  |  |  |
-| `bd.opportunity.update` | T |  | E | O |  |  |  |  |  |  |
-| `bd.opportunity.advance` | T |  | E | O |  |  |  |  |  |  |
-| `bd.opportunity.close_lost` | T |  | E | O |  |  |  |  |  |  |
-| `bd.opportunity.close_won` | T |  | E |  |  |  |  |  |  |  |
-| `bd.opportunity.override` | T |  | E |  |  |  |  |  |  |  |
-| `bd.opportunity.export` | T | T | E |  |  |  |  |  |  |  |
-| `bd.approval.read` | T | T | E | O |  |  |  | T |  |  |
-| `bd.approval.create` | T |  | E | O |  |  |  |  |  |  |
-| `bd.approval.cancel` | T |  | E |  |  |  |  |  |  |  |
-| `bd.approval.honor` | T |  |  |  |  |  |  | T |  |  |
-| `bd.ambassador.read` | T | T | T | O | T |  |  |  |  |  |
-| `bd.ambassador.create` | T |  | E | O |  |  |  |  |  |  |
-| `bd.ambassador.update` | T |  | E |  |  |  |  |  |  |  |
-| `bd.facilitator.read` | T | T | E | O |  |  |  | T |  |  |
-| `bd.facilitator.create` | T |  | E | O |  |  |  |  |  |  |
-| `bd.commission.read` | T | T | E | O |  |  |  | T |  |  |
-| `bd.commission.manage` | T |  | E |  |  |  |  |  |  |  |
-| `bd.commission.release` | T |  |  |  |  |  |  | T |  |  |
-| `bd.commission.pay` | T |  | E | O |  |  |  |  |  |  |
+| Permission | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TEAM_MANAGER | TAX |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `bd.company.read` | T | T | E | O | T |  | T | T |  |  |  |
+| `bd.company.create` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.company.update` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.company.archive` | T |  | E |  |  |  |  |  |  |  |  |
+| `bd.company.reassign` | T |  | E |  |  |  |  |  |  |  |  |
+| `bd.company.export` | T | T | E |  |  |  |  |  |  |  |  |
+| `bd.contact.read` | T | T | E | O | T |  | T |  |  |  |  |
+| `bd.contact.create` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.contact.update` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.contact.delete` | T |  | E |  |  |  |  |  |  |  |  |
+| `bd.offer.read` | T | T | E | O |  |  |  |  |  |  |  |
+| `bd.offer.create` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.offer.update` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.offer.withdraw` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.receipt.read` | T | T | E | O |  |  |  |  |  |  |  |
+| `bd.receipt.create` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.receipt.update` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.followup.read` | T | T | E | O |  |  |  |  |  |  |  |
+| `bd.followup.create` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.followup.update` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.followup.complete` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.appointment.read` | T | T | E | O |  |  |  |  |  |  |  |
+| `bd.appointment.create` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.appointment.update` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.appointment.cancel` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.visit.read` | T | T | E | O |  |  |  |  |  |  |  |
+| `bd.visit.create` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.visit.update` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.opportunity.read` | T | T | T | O | T |  |  |  |  |  |  |
+| `bd.opportunity.create` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.opportunity.update` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.opportunity.advance` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.opportunity.close_lost` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.opportunity.close_won` | T |  | E |  |  |  |  |  |  |  |  |
+| `bd.opportunity.override` | T |  | E |  |  |  |  |  |  |  |  |
+| `bd.opportunity.export` | T | T | E |  |  |  |  |  |  |  |  |
+| `bd.approval.read` | T | T | E | O |  |  |  | T |  |  |  |
+| `bd.approval.create` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.approval.cancel` | T |  | E |  |  |  |  |  |  |  |  |
+| `bd.approval.honor` | T |  |  |  |  |  |  | T |  |  |  |
+| `bd.ambassador.read` | T | T | T | O | T |  |  |  |  |  |  |
+| `bd.ambassador.create` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.ambassador.update` | T |  | E |  |  |  |  |  |  |  |  |
+| `bd.facilitator.read` | T | T | E | O |  |  |  | T |  |  |  |
+| `bd.facilitator.create` | T |  | E | O |  |  |  |  |  |  |  |
+| `bd.commission.read` | T | T | E | O |  |  |  | T |  |  |  |
+| `bd.commission.manage` | T |  | E |  |  |  |  |  |  |  |  |
+| `bd.commission.release` | T |  |  |  |  |  |  | T |  |  |  |
+| `bd.commission.pay` | T |  | E | O |  |  |  |  |  |  |  |
 
 ### Investudy (`training`)
 
-| Permission | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TAX |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `training.program.read` | T | T | T | T | T | T |  |  |  |  |
-| `training.program.create` | T |  |  |  | T |  |  |  |  |  |
-| `training.program.update` | T |  |  |  | T |  |  |  |  |  |
-| `training.program.archive` | T |  |  |  | T |  |  |  |  |  |
-| `training.training.read` | T | T |  |  | T |  |  |  |  |  |
-| `training.training.create` | T |  |  |  | T |  |  |  |  |  |
-| `training.training.update` | T |  |  |  | T |  |  |  |  |  |
-| `training.session.read` | T | T | T | T | T | O | T | T |  |  |
-| `training.session.create` | T |  |  |  | T |  |  |  |  |  |
-| `training.session.update` | T |  |  |  | T |  |  |  |  |  |
-| `training.session.cancel` | T |  |  |  | T |  |  |  |  |  |
-| `training.session.close` | T |  |  |  | T |  |  |  |  |  |
-| `training.session.reopen` | T |  |  |  | T |  |  |  |  |  |
-| `training.room.read` | T |  |  |  | T | T |  |  |  |  |
-| `training.room.manage` | T |  |  |  | T |  |  |  |  |  |
-| `training.trainer.read` | T |  |  |  | T |  |  |  |  |  |
-| `training.trainer.manage` | T |  |  |  | T |  |  |  |  |  |
-| `training.learner.read` | T | T | E | O | T | O | T |  |  |  |
-| `training.learner.create` | T |  |  | O | T |  |  |  |  |  |
-| `training.learner.update` | T |  |  | O | T |  |  |  |  |  |
-| `training.learner.delete` | T |  |  |  | T |  |  |  |  |  |
-| `training.enrollment.read` | T | T | E | O | T |  | T | T |  |  |
-| `training.enrollment.create` | T |  |  | O | T |  |  |  |  |  |
-| `training.enrollment.update` | T |  |  |  | T |  |  |  |  |  |
-| `training.enrollment.cancel` | T |  |  |  | T |  |  |  |  |  |
-| `training.attendance.read` | T | T |  |  | T |  |  |  |  |  |
-| `training.attendance.record` | T |  |  |  | T |  |  |  |  |  |
-| `training.evaluation.read` | T | T |  |  | T |  |  |  |  |  |
-| `training.evaluation.record` | T |  |  |  | T |  |  |  |  |  |
-| `training.evaluation.manage` | T |  |  |  | T |  |  |  |  |  |
-| `training.certification.read` | T | T | E |  | T | O |  |  |  |  |
-| `training.certification.issue` | T |  |  |  | T |  |  |  |  |  |
-| `training.certification.revoke` | T |  |  |  | T |  |  |  |  |  |
+| Permission | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TEAM_MANAGER | TAX |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `training.program.read` | T | T | T | T | T | T |  |  |  |  |  |
+| `training.program.create` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.program.update` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.program.archive` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.training.read` | T | T |  |  | T |  |  |  |  |  |  |
+| `training.training.create` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.training.update` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.session.read` | T | T | T | T | T | O | T | T |  |  |  |
+| `training.session.create` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.session.update` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.session.cancel` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.session.close` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.session.reopen` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.room.read` | T |  |  |  | T | T |  |  |  |  |  |
+| `training.room.manage` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.trainer.read` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.trainer.manage` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.learner.read` | T | T | E | O | T | O | T |  |  |  |  |
+| `training.learner.create` | T |  |  | O | T |  |  |  |  |  |  |
+| `training.learner.update` | T |  |  | O | T |  |  |  |  |  |  |
+| `training.learner.delete` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.enrollment.read` | T | T | E | O | T |  | T | T |  |  |  |
+| `training.enrollment.create` | T |  |  | O | T |  |  |  |  |  |  |
+| `training.enrollment.update` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.enrollment.cancel` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.attendance.read` | T | T |  |  | T |  |  |  |  |  |  |
+| `training.attendance.record` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.evaluation.read` | T | T |  |  | T |  |  |  |  |  |  |
+| `training.evaluation.record` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.evaluation.manage` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.certification.read` | T | T | E |  | T | O |  |  |  |  |  |
+| `training.certification.issue` | T |  |  |  | T |  |  |  |  |  |  |
+| `training.certification.revoke` | T |  |  |  | T |  |  |  |  |  |  |
 
 ### Ressources humaines (`hr`)
 
-| Permission | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TAX |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `hr.employee.read` | T | T | E | O | E | O | O | O | T | O |
-| `hr.employee.create` | T |  |  |  |  |  |  |  | T |  |
-| `hr.employee.update` | T |  |  |  |  |  |  |  | T |  |
-| `hr.employee.archive` | T |  |  |  |  |  |  |  | T |  |
-| `hr.directory.read` | T | T | T | T | T | T | T | T | T | T |
-| `hr.leave.read` | T | T | O | O | O | O | O | O | T | O |
-| `hr.leave.create` | T | O | O | O | O | O | O | O | T | O |
-| `hr.leave.approve` | T | O | O | O | O | O | O | O | T | O |
-| `hr.leave.manage` | T |  |  |  |  |  |  |  | T |  |
-| `hr.contract.read` | T | T | O | O | O | O | O | O | T | O |
-| `hr.contract.manage` | T |  |  |  |  |  |  |  | T |  |
-| `hr.journey.read` | T | T | O | O | O | O | O | O | T | O |
-| `hr.journey.manage` | T |  |  |  |  |  |  |  | T |  |
-| `hr.presence.read` | T | T | O | O | O | O | O | O | T | O |
-| `hr.presence.declare` | T | O | O | O | O | O | O | O | T | O |
+| Permission | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TEAM_MANAGER | TAX |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `hr.employee.read` | T | T | E | O | E | O | O | O | T | O | O |
+| `hr.employee.create` | T |  |  |  |  |  |  |  | T |  |  |
+| `hr.employee.update` | T |  |  |  |  |  |  |  | T |  |  |
+| `hr.employee.archive` | T |  |  |  |  |  |  |  | T |  |  |
+| `hr.directory.read` | T | T | T | T | T | T | T | T | T | T | T |
+| `hr.leave.read` | T | T | O | O | O | O | O | O | T | O | O |
+| `hr.leave.create` | T | O | O | O | O | O | O | O | T | O | O |
+| `hr.leave.approve` | T |  |  |  |  |  |  |  | T | E |  |
+| `hr.leave.manage` | T |  |  |  |  |  |  |  | T |  |  |
+| `hr.contract.read` | T | T | O | O | O | O | O | O | T | O | O |
+| `hr.contract.manage` | T |  |  |  |  |  |  |  | T |  |  |
+| `hr.journey.read` | T | T | O | O | O | O | O | O | T | O | O |
+| `hr.journey.manage` | T |  |  |  |  |  |  |  | T |  |  |
+| `hr.presence.read` | T | T | O | O | O | O | O | O | T | E | O |
+| `hr.presence.declare` | T | O | O | O | O | O | O | O | T | E | O |
 
 ### Reporting (`reporting`)
 
-| Permission | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TAX |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `reporting.dashboard.account_manager` | T |  | E | O |  |  |  |  |  |  |
-| `reporting.dashboard.head_of_sales` | T | T | T |  |  |  |  |  |  |  |
-| `reporting.dashboard.training` | T | T |  |  | T | O |  |  |  |  |
-| `reporting.dashboard.direction` | T | T |  |  |  |  |  |  |  |  |
-| `reporting.dashboard.security` | T |  |  |  |  |  |  |  |  |  |
-| `reporting.dashboard.admin` | T |  |  |  |  |  |  |  |  |  |
-| `reporting.kpi.read` | T | T | T |  | T |  |  | T |  |  |
-| `reporting.report.read` | T | T | T |  | T |  |  |  |  |  |
-| `reporting.report.export` | T | T | E |  | T |  |  |  |  |  |
+| Permission | SUPER_ADMIN | DIRECTION | HEAD_OF_SALES | ACCOUNT_MANAGER | TRAINING_MANAGER | TRAINER | SUPPORT | FINANCE | HR | TEAM_MANAGER | TAX |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `reporting.dashboard.account_manager` | T |  | E | O |  |  |  |  |  |  |  |
+| `reporting.dashboard.head_of_sales` | T | T | T |  |  |  |  |  |  |  |  |
+| `reporting.dashboard.training` | T | T |  |  | T | O |  |  |  |  |  |
+| `reporting.dashboard.direction` | T | T |  |  |  |  |  |  |  |  |  |
+| `reporting.dashboard.security` | T |  |  |  |  |  |  |  |  |  |  |
+| `reporting.dashboard.admin` | T |  |  |  |  |  |  |  |  |  |  |
+| `reporting.kpi.read` | T | T | T |  | T |  |  | T |  |  |  |
+| `reporting.report.read` | T | T | T |  | T |  |  |  |  |  |  |
+| `reporting.report.export` | T | T | E |  | T |  |  |  |  |  |  |
 
 ## 5. Règles de gouvernance
 
@@ -252,7 +253,8 @@ Cellule : **O**, **É**, **T** = portée accordée ; vide = non accordée.
 5. Un utilisateur **ne peut pas modifier ses propres rôles**, SuperAdmin compris (règle à implémenter dans l'attribution de rôle en S3, avec test).
 6. Tout changement de rôle est audité (`ROLE_CHANGE`) et exige un MFA récent (step-up).
 6 bis. Le changement de responsable d'une entreprise (`bd.company.reassign`) exige aussi un MFA récent (step-up, décision D41, FD-6).
-6 ter. Absences et congés (`hr.leave.*`, décision D64) : chacun demande et lit les siennes (portée Propre) ; **valider** ou refuser revient au responsable direct de l'organigramme RH (pas à `users.manager_id`) ou à la RH, **jamais à l'auteur de la demande** ; la RH et le Super administrateur paramètrent (types, règles, jours fériés, ajustements) ; la Direction lit tout ; un collègue ne voit dans le calendrier que « absent », sans type.
+6 ter. Absences et congés (`hr.leave.*`, décision D64) : chacun demande et lit les siennes (portée Propre) ; **valider** ou refuser revient au **manager d'équipe** (rôle `TEAM_MANAGER`, D84) pour ses collaborateurs directs dans l'organigramme RH (pas `users.manager_id`), ou à la RH, **jamais à l'auteur de la demande** ; sans ce rôle, un responsable de l'organigramme ne valide pas (MGR-2) ; la RH et le Super administrateur paramètrent (types, règles, jours fériés, ajustements) ; la Direction lit tout ; un collègue ne voit dans le calendrier que « absent », sans type.
+6 quater. Présences et manager d'équipe (D84, MGR-3, MGR-4) : pour le module RH, la portée **Équipe** des droits `hr.leave.approve`, `hr.presence.read` et `hr.presence.declare` désigne les **collaborateurs directs dans l'organigramme RH** (`manager_employee_id`), et non la hiérarchie des comptes des autres modules (écart D58 assumé) ; le manager déclare et corrige dans la fenêtre de saisie de l'employé ; hors de son équipe, un employé est « introuvable ».
 7. Aucun export massif pour les rôles chargé de compte, support et formateur. Test automatisé.
 8. Droits de base **implicites** pour tout utilisateur authentifié, hors catalogue : consulter son profil, changer son mot de passe, gérer son MFA et voir/révoquer ses propres sessions.
 
