@@ -19,6 +19,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; le
 - docs: consigner les spécifications de la DGA et D84 (manager d'équipe) (`9f3fb37`)
 - docs: rapport journalier du 2026-12-07 (D84) (`4763aea`)
 - docs: préciser D83 et D84 (rôle du manager, parcours écartés) (`01c4be2`)
+- docs: rapport journalier du 2026-12-07 (précisions D84) (`c7d28bc`)
+- docs: dossier de la réunion Finance du 2026-12-07 (`f4c7f55`)
+- docs: consigner le décompte des congés en jours ouvrés (D83, D84) (`0e24842`)
+- docs(finance): rappeler les contraintes OHADA, SYSCOHADA, CEMAC, COSUMAF (`bb9de47`)
 - Documents de suivi remis à jour au 2026-12-07 : `CLAUDE.md`, état d'avancement, suivi des sessions, en-tête du registre des décisions
 - D83 consignée : jet RH validé par la DGA avec trois spécifications, trace écrite de D82 levée (registre, ADR-0021, cadrage de la préprod, présentation du jet, dette D191)
 

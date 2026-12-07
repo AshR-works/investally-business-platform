@@ -4,7 +4,11 @@
 
 | Étiquette | Date | Type | Commit | Description |
 |---|---|---|---|---|
+| `validation-jet-rh-validated` | 2026-12-07 | Session validée | `1438bde` | D83 et D84 (jet RH validé par la DGA, profil manager d'équipe) validées par la Direction produit (PR #108) |
+| `reunion-finance-validated` | 2026-12-07 | Session validée | `707fc92` | Dossier de la réunion Finance du 2026-12-07 validé par la Direction produit (PR #109) |
 | `remise-a-jour-suivi-validated` | 2026-12-07 | Session validée | `4e2347f` | Remise à jour des documents de suivi au 2026-12-07 validée par la Direction produit (PR #107) |
+| `archive/fix-demo-facilitateurs` | 2026-12-07 | Autre | `4396293` | Archive de la branche fix/demo-facilitateurs (non fusionnée, 2026-10-29), supprimée le 2026-12-07 |
+| `archive/docs-brief-figma-s4-1` | 2026-12-07 | Autre | `bdd2ddc` | Archive de la branche docs/brief-figma-s4-1 (non fusionnée, 2026-10-29), supprimée le 2026-12-07 |
 | `pp-rh-jet-validated` | 2026-12-03 | Session validée | `d5a92bf` | Jet RH validé par la Direction produit le 2026-12-03 (PR #106) : packages/ui, apps/hr-web, options --version-rh et --avec-rh, arbitrage, fiche de présentation et fiche de test. |
 | `architecture-dg-validated` | 2026-12-03 | Session validée | `bbf8517` | Architecture validée par le DG (D82, ADR-0021), cadrage de la préprod, PR #105 |
 | `investally-bp-beta` | 2026-11-25 | Autre | `36c3cf1` | Investally BP - Beta : etat de l'application au 2026-11-25, avant la restructuration decidee avec la Direction. |
