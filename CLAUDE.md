@@ -11,7 +11,7 @@
 
 ## Présentation
 Plateforme propriétaire d'Investally : **CRM** (Business Development + centre de formation Investudy), puis **ERP** (stocks, reporting, RH, finance, fiscalité). Pays : Cameroun. Langue de travail : **français**.
-- **Restructuration en cours** (D81, D82, ADR-0020, ADR-0021, validée **oralement** par la Direction générale le 2026-12-03) : identité commune (même compte, même écran de connexion, une session par plateforme) et **quatre plateformes séparées** : RH, Finances, CRM avec Investudy, Assets, plus une application Administration. Ordre de mise en production : identité, RH, Finance, puis CRM et Assets. Le code actuel reste un monolithe ; la séparation ne commence qu'après la trace écrite de la validation (PP-Q1).
+- **Restructuration en cours** (D81, D82, ADR-0020, ADR-0021, validée **oralement** par la Direction générale le 2026-12-03) : identité commune (même compte, même écran de connexion, une session par plateforme) et **quatre plateformes séparées** : RH, Finances, CRM avec Investudy, Assets, plus une application Administration. Ordre de mise en production : identité, RH, Finance, puis CRM et Assets. Le code actuel reste un monolithe ; la trace écrite n'est plus exigée (D83, 2026-12-07) : la séparation peut commencer une fois CAD-PP et IW tranchées.
 - **Périmètre de ce chat** : Investally uniquement. KwataBall (`C:\dev\kwataball`) est un projet distinct, avec son propre chat : ne pas le lire ni le modifier ici. Les enseignements transversaux passent par les standards et Skills partagés (`C:\dev\CLAUDE.md`, `C:\dev\skills`).
 - Dépôt : `https://github.com/AshR-works/investally-business-platform` (**public** : aucun secret, aucun e-mail, aucun détail exploitable d'une faille). Responsable produit : l'utilisateur (« Je valide X » = fusion).
 
@@ -39,7 +39,7 @@ Monolithe modulaire, Clean Architecture ; règles testées par `pnpm arch` (doma
 | `business-development` | entreprises (statuts, responsable, fiche 360°), facilitateurs et commissions, contacts, offres, décharges, relances, agenda, opportunités, agréments, ambassadeurs | livré et complet (S1, S4.0 à S4.4c, N1 à N6) |
 | `documents` | pièces jointes versionnées, stockage derrière un port | livré (S3.6) |
 | `training` | Investudy : catalogue, sessions, apprenants et inscriptions, clôture et présences, évaluations et seuils, certificats et attestations | livré et complet (S5.1 à S5.3c, lot B) |
-| `hr` | annuaire, organigramme, absences et congés, contrats, parcours d'intégration et de départ, présences déclaratives | livré dans le CRM (RH-1 à RH-4) ; plateforme RH séparée en **jet** (`apps/hr-web`, organigramme et absences seulement, D81, D191), à présenter aux RH |
+| `hr` | annuaire, organigramme, absences et congés, contrats, parcours d'intégration et de départ, présences déclaratives | livré dans le CRM (RH-1 à RH-4) ; plateforme RH séparée en **jet** (`apps/hr-web`, organigramme et absences seulement, D81, D191), validé par la DGA pour la RH le 2026-12-04 (D83) |
 | `notifications` | envoi des e-mails derrière un port (journal en local, relais SMTP pour la V1, D62) | livré ; aucun envoi réel éprouvé |
 | Finance | budgets et dépenses (première tranche), puis grand livre | cadrage seulement (D80, ADR-0019), aucun code |
 | Assets, Stocks, Reporting | | à venir |
@@ -66,9 +66,8 @@ Livré : module commercial (S4), Investudy (S5), RH (RH-1 à RH-4), V1 prête à
 - **Pièges connus** : Node 26 local alors que le projet vise Node 22 ; pnpm 12 refuse les scripts d'installation non déclarés (CI Linux) ; les réécritures Next.js sont figées à la compilation (recompiler si le port de l'API change) ; `scripts/test-db.mjs` doit sortir en erreur si un test échoue ; `pnpm ci` (sans `run`) est la commande intégrée de pnpm 12 qui supprime et réinstalle tous les `node_modules`, pas le script qualité (D199).
 
 ## Priorités actuelles (2026-12-07)
-1. **Présenter le jet RH aux Ressources humaines** ([JET-RH-PRESENTATION](docs/cadrages/JET-RH-PRESENTATION.md)) et consigner leurs réponses Q1 à Q6 au registre des décisions.
-2. **Obtenir la trace écrite** de la validation de l'architecture par la Direction générale (PP-Q1, PP-Q3) : aucun commit de restructuration avant.
-3. **Trancher les décisions de la préprod** (CAD-PP-1 à CAD-PP-5) et des interfaces web (IW-1 à IW-7), puis démarrer le lot des comptes (identité commune).
-4. Tenir les rapports journaliers (`pnpm report:close`) : aucun rapport entre le 2026-10-23 et le 2026-12-06.
+1. **Trancher les décisions de la préprod** (CAD-PP-1 à CAD-PP-5) et des interfaces web (IW-1 à IW-7), puis démarrer le lot des comptes (identité commune). Le jet RH est validé et la trace écrite n'est plus exigée (D83).
+2. Obtenir la réponse à la **question 10** (sous-domaines et certificats, PP-Q2) et le serveur (PP-Q5) avant l'installation de la préprod.
+3. Tenir les rapports journaliers (`pnpm report:close`) : aucun rapport entre le 2026-10-23 et le 2026-12-06.
 
-**Décisions qui attendent l'utilisateur** : PP-Q1 à PP-Q7 du cadrage de la préprod (dont la question 10 : sous-domaines et certificats, et le serveur) · CAD-PP-1 à 5 · IW-1 à IW-7 · réponses des RH (Q1 à Q6, dont D191 et les justificatifs PP-Q4) · consultation du responsable des affaires financières et du RCCI (D80) · avis juridique (D11) · défauts « à confirmer » du registre.
+**Décisions qui attendent l'utilisateur** : CAD-PP-1 à 5 · IW-1 à IW-7 · PP-Q2, PP-Q5 à PP-Q7 du cadrage de la préprod · consultation du responsable des affaires financières et du RCCI (D80) · avis juridique (D11) · défauts « à confirmer » du registre.

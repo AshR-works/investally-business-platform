@@ -147,10 +147,10 @@ La préprod est terminée quand **chaque ligne** est vérifiée par un essai ré
 ## 8. Questions ouvertes
 | Réf. | Question | Qui répond | Avant | Défaut si pas de réponse |
 |---|---|---|---|---|
-| PP-Q1 | Trace écrite de la validation du 2026-12-03 (fiche signée ou e-mail) | Direction générale | Premier commit de restructuration | Aucun ; l'ADR-0021 reste « validation orale » |
+| PP-Q1 | Trace écrite de la validation du 2026-12-03 (fiche signée ou e-mail) | Direction générale | Premier commit de restructuration | ✅ **Levée le 2026-12-07 (D83)** : le DG étant tenu informé, la Direction produit n'exige plus de trace écrite ; l'ADR-0021 reste « validation orale » |
 | PP-Q2 | Question 10 : qui crée les sous-domaines et les certificats, et quand | Direction générale | Installation de la préprod | Préprod bloquée à l'étape DNS |
-| PP-Q3 | Confirmation écrite des réponses 4, 7 et 8 (comprises dans la validation globale) | Direction générale | Premier commit | Considérées validées, réversible |
-| PP-Q4 | La RH V1 accepte-t-elle des fichiers (justificatifs d'absence) ? | Direction produit, RH | Début du lot RH | Pas de fichier en préprod |
+| PP-Q3 | Confirmation écrite des réponses 4, 7 et 8 (comprises dans la validation globale) | Direction générale | Premier commit | ✅ **Levée le 2026-12-07 (D83)** : considérées validées |
+| PP-Q4 | La RH V1 accepte-t-elle des fichiers (justificatifs d'absence) ? | Direction produit, RH | Début du lot RH | ✅ **Répondu le 2026-12-07 (D83)** : non, aucun fichier dans la RH V1 |
 | PP-Q5 | Choix et achat du serveur | Direction produit, Direction générale | Installation | Rien n'est acheté par l'équipe technique |
 | PP-Q6 | Enregistrement de l'application d'envoi dans M365 et boîte d'expédition dédiée | Administrateur M365 | Essai des e-mails | Ligne 9 du critère de fin non tenue |
 | PP-Q7 | Sous-décisions nécessaires à la préprod : organisation du code, audit (ADR-0021), IW-1 à IW-7 de l'arbitrage des interfaces web, dont IW-6 (comptes d'administration) | Direction produit | Début du lot des comptes | Recommandations des arbitrages |
