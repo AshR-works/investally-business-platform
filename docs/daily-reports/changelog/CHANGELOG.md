@@ -4,6 +4,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; les dates sont celles du fuseau du projet (Africa/Douala).
 
+## 2026-12-07
+
+### Modifications
+
+- docs: remettre à jour le suivi au 2026-12-07 (`c02d052`)
+- Documents de suivi remis à jour au 2026-12-07 : `CLAUDE.md`, état d'avancement, suivi des sessions, en-tête du registre des décisions
+
 ## 2026-10-22
 
 ### Ajouts

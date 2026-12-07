@@ -1,6 +1,6 @@
 # Livrable 4 — Suivi des sessions de travail
 
-**Projet** : Investally Business Platform · **Période** : du 2026-10-20 (16 h 30) au 2026-10-21 · **Mis à jour** : 2026-10-21
+**Projet** : Investally Business Platform · **Période** : du 2026-10-20 (16 h 30) au 2026-12-03 · **Mis à jour** : 2026-12-07 (fiches détaillées S0 à S3.5 ; sessions suivantes au § 1bis)
 **Source** : historique Git (dates réelles des commits, des fusions et des étiquettes), plans de recette, registre des décisions et échanges avec la direction produit.
 
 > **Comment lire ce document** — une *session* est un sprint mené par l'ingénieur logiciel d'Investally. Chaque fiche dit **ce qui était demandé, ce qui a été livré, ce qui a été validé (et par qui), ce qui a mal tourné et ce qui est reporté**. Rien n'y est arrondi : un suivi flatteur ne permet pas de décider.
@@ -39,7 +39,7 @@
 
 ---
 
-## 1bis. Sessions validées après S3.5 (mise à jour du 2026-11-02)
+## 1bis. Sessions validées après S3.5 (mise à jour du 2026-12-07)
 
 *Les fiches détaillées ci-dessous (§ 2) décrivent les premières sessions (S0 à S3.5) telles qu'elles ont été vécues. Les sessions suivantes sont consignées dans leur **recette**, leur **fiche de test** et le **journal des tests** (`docs/TESTING.md`) ; le calendrier est dans `docs/GANTT-PROJET.md`. Date de validation = date de l'étiquette Git.*
 
@@ -67,6 +67,43 @@
 | `s4-3b` | 2026-11-02 06:01 | S4.3b — statuts d'entreprise, responsable, fiche 360° | [SPRINT-S4-3B-RECETTE.md](../SPRINT-S4-3B-RECETTE.md) | [s4-3b](../tests/sessions/s4-3b.md) |
 | `s4-3c` | 2026-11-02 09:11 | S4.3c — valeur des opportunités et lien rendez-vous ↔ opportunité | [SPRINT-S4-3C-RECETTE.md](../SPRINT-S4-3C-RECETTE.md) | [s4-3c](../tests/sessions/s4-3c.md) |
 | `s4-4a` | 2026-11-02 10:58 | S4.4a — agréments : la promesse de paiement signée | [SPRINT-S4-4A-RECETTE.md](../SPRINT-S4-4A-RECETTE.md) | [s4-4a](../tests/sessions/s4-4a.md) |
+| `s4-4b` | 2026-11-02 15:52 | S4.4b — ambassadeurs | [SPRINT-S4-4B-RECETTE.md](../SPRINT-S4-4B-RECETTE.md) | [s4-4b](../tests/sessions/s4-4b.md) |
+| `correctifs-1` | 2026-11-03 16:21 | Correctifs de recette n° 1 — téléphones, fenêtres, tableaux | [SPRINT-CORRECTIFS-1-RECETTE.md](../SPRINT-CORRECTIFS-1-RECETTE.md) | [correctifs-1](../tests/sessions/correctifs-1.md) |
+| `s4-4a-bis` | 2026-11-04 08:34 | S4.4a-bis — correctifs D41 (agrément demandé, payeur, droits de la Finance, second facteur à la réattribution) | [SPRINT-S4-4A-BIS-RECETTE.md](../SPRINT-S4-4A-BIS-RECETTE.md) | [s4-4a-bis](../tests/sessions/s4-4a-bis.md) |
+| `jeu-de-donnees` | 2026-11-04 08:50 | Jeu de démonstration du commercial | [SPRINT-JEU-DE-DONNEES-RECETTE.md](../SPRINT-JEU-DE-DONNEES-RECETTE.md) | [jeu-de-donnees](../tests/sessions/jeu-de-donnees.md) |
+| `jeu-de-donnees-enrichi` | 2026-11-04 09:15 | Jeu de démonstration enrichi | [SPRINT-JEU-DE-DONNEES-RECETTE.md](../SPRINT-JEU-DE-DONNEES-RECETTE.md) | [jeu-de-donnees](../tests/sessions/jeu-de-donnees.md) |
+| `s4-4c` | 2026-11-05 08:56 | S4.4c — commissions à verser : **module commercial terminé** | [SPRINT-S4-4C-RECETTE.md](../SPRINT-S4-4C-RECETTE.md) | [s4-4c](../tests/sessions/s4-4c.md) |
+| `s5-1` | 2026-11-06 12:37 | S5.1 — catalogue Investudy | [SPRINT-S5-1-RECETTE.md](../SPRINT-S5-1-RECETTE.md) | [s5-1](../tests/sessions/s5-1.md) |
+| `s5-2a` | 2026-11-07 16:52 | S5.2a — sessions de formation | [SPRINT-S5-2A-RECETTE.md](../SPRINT-S5-2A-RECETTE.md) | [s5-2a](../tests/sessions/s5-2a.md) |
+| `s5-2b` | 2026-11-09 15:56 | S5.2b — apprenants et inscriptions | [SPRINT-S5-2B-RECETTE.md](../SPRINT-S5-2B-RECETTE.md) | [s5-2b](../tests/sessions/s5-2b.md) |
+| `n` | 2026-11-09 17:46 | N1 à N6 et RH-1 — navigation par domaines, fiches, ambassadeurs, annuaire et organigramme | [SPRINT-N-RECETTE.md](../SPRINT-N-RECETTE.md), [SPRINT-RH-1-RECETTE.md](../SPRINT-RH-1-RECETTE.md) | [rh-1](../tests/sessions/rh-1.md) |
+| *(sans étiquette)* | 2026-11-10 | V1 — images et composition de production, relais Google, publication par domaine, sauvegardes (D60 à D63) | — | — |
+| `lot-a` | 2026-11-11 08:32 | Lot A — correctifs d'interface | — | — |
+| `exports-charte` | 2026-11-11 08:42 | Exports de fiche selon la charte graphique | — | — |
+| `rh-2a` | 2026-11-11 08:53 | RH-2a — absences et congés (API) | [SPRINT-RH-2A-RECETTE.md](../SPRINT-RH-2A-RECETTE.md) | [rh-2](../tests/sessions/rh-2.md) |
+| `rh-2b` | 2026-11-11 09:31 | RH-2b — écrans des congés | [SPRINT-RH-2B-RECETTE.md](../SPRINT-RH-2B-RECETTE.md) | [rh-2](../tests/sessions/rh-2.md) |
+| `rh-2c` | 2026-11-11 09:59 | RH-2c — recette des congés | [SPRINT-RH-2C-RECETTE.md](../SPRINT-RH-2C-RECETTE.md) | [rh-2](../tests/sessions/rh-2.md) |
+| `lot-b` | 2026-11-11 11:34 | Lot B — apprenant sans entreprise, payeur désigné (D65) | [SPRINT-LOT-B-RECETTE.md](../SPRINT-LOT-B-RECETTE.md) | [lot-b](../tests/sessions/lot-b.md) |
+| `lot-c` | 2026-11-11 13:43 | Lot C — exports d'administration (D66) | [SPRINT-LOT-C-RECETTE.md](../SPRINT-LOT-C-RECETTE.md) | [lot-c](../tests/sessions/lot-c.md) |
+| `rh-3a` | 2026-11-11 14:28 | RH-3a — contrats du personnel (API) | [SPRINT-RH-3A-RECETTE.md](../SPRINT-RH-3A-RECETTE.md) | [rh-3](../tests/sessions/rh-3.md) |
+| `lot-d` | 2026-11-11 16:33 | Lot D — finitions d'interface | [SPRINT-LOT-D-RECETTE.md](../SPRINT-LOT-D-RECETTE.md) | — |
+| `rh-3b` | 2026-11-11 16:40 | RH-3b — parcours d'intégration et de départ | [SPRINT-RH-3B-RECETTE.md](../SPRINT-RH-3B-RECETTE.md) | [rh-3](../tests/sessions/rh-3.md) |
+| `renommage-api-web` | 2026-11-12 08:16 | Renommage `apps/crm-api` en `apps/api` et `apps/crm-web` en `apps/web` | — | — |
+| `rh-3c` | 2026-11-12 08:41 | RH-3c — écrans des contrats et parcours | [SPRINT-RH-3C-RECETTE.md](../SPRINT-RH-3C-RECETTE.md) | [rh-3](../tests/sessions/rh-3.md) |
+| `rh-3d` | 2026-11-12 08:46 | RH-3d — recette des contrats et parcours | [SPRINT-RH-3D-RECETTE.md](../SPRINT-RH-3D-RECETTE.md) | [rh-3](../tests/sessions/rh-3.md) |
+| `rh-4a` | 2026-11-12 10:59 | RH-4a — présences déclaratives (API) | [SPRINT-RH-4A-RECETTE.md](../SPRINT-RH-4A-RECETTE.md) | [rh-4](../tests/sessions/rh-4.md) |
+| `rh-4b` | 2026-11-12 11:00 | RH-4b — écrans des présences | [SPRINT-RH-4B-RECETTE.md](../SPRINT-RH-4B-RECETTE.md) | [rh-4](../tests/sessions/rh-4.md) |
+| `rh-4c` | 2026-11-12 12:29 | RH-4c — recette des présences (étiquette `bd-v1` posée le même jour : base de production V1, migrations figées) | [SPRINT-RH-4C-RECETTE.md](../SPRINT-RH-4C-RECETTE.md) | [rh-4](../tests/sessions/rh-4.md) |
+| *(sans étiquette)* | 2026-11-14 | Environnement local unique à seed nommé (D71) | — | — |
+| *(sans étiquette)* | 2026-11-17 | S5.3a — clôture de session et présences aux séances (PR #79, #81, #82) | [SPRINT-S5-3A-RECETTE.md](../SPRINT-S5-3A-RECETTE.md) | [s5-3a](../tests/sessions/s5-3a.md) |
+| *(sans étiquette)* | 2026-11-23 | S5.3b — évaluations et seuils d'éligibilité (PR #85 à #87) | [SPRINT-S5-3B-RECETTE.md](../SPRINT-S5-3B-RECETTE.md) | [s5-3b](../tests/sessions/s5-3b.md) |
+| *(sans étiquette)* | 2026-11-24 | S5.3c — certificats, attestations, suggestion d'ambassadeur (PR #88, #91, #93) : **Investudy terminé** | [SPRINT-S5-3C-RECETTE.md](../SPRINT-S5-3C-RECETTE.md) | [s5-3c](../tests/sessions/s5-3c.md) |
+| `investally-bp-beta` | 2026-11-25 13:27 | Photographie de l'application avant la restructuration (pas une validation de lot) | — | — |
+| *(sans étiquette)* | 2026-11-25 au 2026-11-27 | Arbitrages de la restructuration, cadrage Finance, D80 et D81 (PR #94 à #102, documentation seule) | — | — |
+| `architecture-dg-validated` | 2026-12-03 19:23 | Architecture validée oralement par la Direction générale (D82, ADR-0021), cadrage de la préprod (PR #105) | — | — |
+| `pp-rh-jet-validated` | 2026-12-03 20:55 | Jet RH : `packages/ui`, `apps/hr-web`, options `--version-rh` et `--avec-rh` (PR #106) | [JET-RH-PRESENTATION.md](../cadrages/JET-RH-PRESENTATION.md) | [jet-rh](../tests/sessions/jet-rh.md) |
+
+> **Écart constaté le 2026-12-07** : depuis le 2026-11-14, plusieurs lots validés ont été fusionnés par pull request **sans étiquette `…-validated`** (S5.3a à S5.3c notamment), contrairement à la règle des branches. La validation se lit dans la fusion et la recette ; poser les étiquettes manquantes après coup demande votre accord.
 
 ## 2. Fiches de session
 
@@ -200,17 +237,23 @@
 
 **Enseignement transversal** : les défauts graves ont été trouvés par **trois méthodes complémentaires** — revue de conception avant le code, mutations volontaires, et recette réelle dans un navigateur. Aucune ne suffit seule.
 
-## 6. Actions en attente (suivi)
+## 6. Actions en attente (suivi, mis à jour le 2026-12-07)
 
 | # | Action | Responsable | Depuis | À faire avant | État |
 |---|---|---|---|---|---|
-| 1 | Valider S3.4 puis S3.5 | Ingénieur logiciel | 10-20 / 10-21 | fusion dans `main` | ⏳ |
-| 2 | **Accès Microsoft 365** (locataire, application, boîte d'expédition, SPF/DKIM/DMARC) | Administrateur M365 | S3.2 | toute utilisation réelle | ⏳ **bloquant** |
-| 3 | **Deux futurs SuperAdmin nominatifs** | Direction produit | S3.2 | mise à disposition des collègues | ⏳ **bloquant** |
-| 4 | Trancher D16 (MFA récent pour changer un responsable) | Direction produit | S3.3 | S3.6 | ⏳ |
-| 5 | Confirmer deux interprétations (MFA pour tous ; apprenant distinct) | Direction produit | S2 | S5.2 | ⏳ |
-| 6 | Détails de l'agrément (5 questions) | Direction commerciale | S2 | S4.4 | ⏳ |
-| 7 | Validation juridique : audit 10 ans, données personnelles | Juridique | S2 | mise en production | ⏳ |
-| 8 | Revue de `SECURITY.md` (valeurs de départ) | RSSI | S2 | mise en production | ⏳ |
-| 9 | Suppression de l'ancienne copie OneDrive | Ingénieur logiciel | S2 | à votre convenance | ⏳ |
-| 10 | Exécuter Docker et la CI pour de vrai | Ingénieur logiciel | S1 | S7.2 | ⏳ |
+| 1 | Valider S3.4 puis S3.5 | Ingénieur logiciel | 10-20 / 10-21 | fusion dans `main` | ✅ validées le 2026-10-21 |
+| 2 | **Accès Microsoft 365** (locataire, application, boîte d'expédition, SPF/DKIM/DMARC) | Administrateur M365 | S3.2 | toute utilisation réelle | ⏸ contourné pour la V1 par le relais Google (D62) ; la préprod propose M365 (CAD-PP-3, PP-Q6) : ⏳ |
+| 3 | **Deux futurs SuperAdmin nominatifs** | Direction produit | S3.2 | mise à disposition des collègues | 🟡 personnes désignées (D82, question 9, noms hors dépôt) ; compte de secours à trancher (IW-7) |
+| 4 | Trancher D16 (MFA récent pour changer un responsable) | Direction produit | S3.3 | S3.6 | ✅ second facteur récent exigé (FD-6 B, D41) |
+| 5 | Confirmer deux interprétations (MFA pour tous ; apprenant distinct) | Direction produit | S2 | S5.2 | 🟡 apprenant distinct décidé (D-SESS-4 B, D47) ; MFA pour tous toujours à confirmer (D6) |
+| 6 | Détails de l'agrément (5 questions) | Direction commerciale | S2 | S4.4 | ✅ défauts appliqués puis révisés (D39, D41) |
+| 7 | Validation juridique : audit 10 ans, données personnelles | Juridique | S2 | mise en production | ⏳ (D11) |
+| 8 | Revue de `SECURITY.md` (valeurs de départ) | RSSI | S2 | mise en production | ⏳ (D12) |
+| 9 | Suppression de l'ancienne copie OneDrive | Ingénieur logiciel | S2 | à votre convenance | ⏳ (copie incomplète, ne pas y travailler ; suppression sur accord) |
+| 10 | Exécuter Docker et la CI pour de vrai | Ingénieur logiciel | S1 | S7.2 | 🟡 CI (`verify`, `images`) exécutée à chaque pull request ; composition de production écrite le 2026-11-10, jamais déployée faute de serveur (PP-Q5) |
+| 11 | **Trace écrite** de la validation de l'architecture (PP-Q1) et des réponses 4, 7 et 8 (PP-Q3) | Direction générale | 2026-12-03 | premier commit de restructuration | ⏳ **bloquant** |
+| 12 | Question 10 : qui crée les sous-domaines et les certificats, et quand (PP-Q2) | Direction générale | 2026-12-03 | installation de la préprod | ⏳ **bloquant** |
+| 13 | Décisions CAD-PP-1 à CAD-PP-5 et IW-1 à IW-7 | Direction produit | 2026-12-03 | lot des comptes | ⏳ |
+| 14 | Présenter le jet RH aux Ressources humaines, consigner Q1 à Q6 (dont D191, PP-Q4) | Direction produit, RH | 2026-12-03 | lot RH de la préprod | ⏳ |
+| 15 | Choix et achat du serveur (PP-Q5) | Direction produit, Direction générale | 2026-12-03 | installation de la préprod | ⏳ |
+| 16 | Consulter le responsable des affaires financières et le RCCI sur la Finance (D80) | Direction produit | 2026-11-26 | lot Finance | ⏳ |
