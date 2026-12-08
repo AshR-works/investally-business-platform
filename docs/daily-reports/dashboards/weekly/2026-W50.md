@@ -13,6 +13,7 @@
 - `rh-5c-validated` (2026-12-07) : RH-5c validé : congés de 30 jours ouvrés par an, recette du lot RH-5
 - `decisions-preprod-iw-validated` (2026-12-08) : Décisions D85 et D86 validées (PR #114)
 - `captures-interfaces-validated` (2026-12-08) : Captures des écrans livrés depuis S5.1 et fiches d'écran 41 à 64 (PR #115)
+- `d87-docker-validated` (2026-12-08) : D87 et gabarit Docker validés (PR #116)
 
 **Résumés quotidiens**
 
@@ -24,10 +25,10 @@
 | Indicateur | Valeur |
 |---|---|
 | Jours actifs | 2 |
-| Commits | 39 (dont 10 fusion(s)) |
-| Fichiers distincts touchés | 309 |
-| Lignes | +9029 / −1734 |
-| Sessions validées | 9 |
+| Commits | 44 (dont 11 fusion(s)) |
+| Fichiers distincts touchés | 316 |
+| Lignes | +10145 / −1911 |
+| Sessions validées | 10 |
 | Rapports journaliers | 2 |
 
 ## Fonctionnalités terminées
@@ -41,14 +42,17 @@
 - RH-5c validé : congés de 30 jours ouvrés par an, recette du lot RH-5 (`rh-5c-validated`)
 - Décisions D85 et D86 validées (PR #114) (`decisions-preprod-iw-validated`)
 - Captures des écrans livrés depuis S5.1 et fiches d'écran 41 à 64 (PR #115) (`captures-interfaces-validated`)
+- D87 et gabarit Docker validés (PR #116) (`d87-docker-validated`)
 
 ## En cours
 
 - `claude/docs-decisions-finance-0fd3ee` (dernière activité 2026-12-07)
 - `claude/nostalgic-meninsky-7fd8ed` (dernière activité 2026-12-07)
+- `claude/optimistic-bohr-3c194b` (dernière activité 2026-12-08)
 - `docs/captures-interfaces-2026-12` (dernière activité 2026-12-08)
 - `docs/decisions-preprod-et-interfaces` (dernière activité 2026-12-08)
 - `docs/jours-ouvres-et-contraintes-finance` (dernière activité 2026-12-07)
+- `docs/plan-lot-comptes` (dernière activité 2026-12-08)
 - `sprint/pp-docker-plateformes` (dernière activité 2026-12-08)
 - `sprint/rh-5-manager-equipe` (dernière activité 2026-12-07)
 - `sprint/rh-5b-presences` (dernière activité 2026-12-07)

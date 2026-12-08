@@ -96,4 +96,4 @@ Les personnes de la question 9 sont désignées (D82) ; leurs noms ne figurent p
 
 **Décidé le 2026-12-08 ([D86](../QUESTIONS-ET-DECISIONS.md))** : IW-1, IW-2, IW-4, IW-5 ([ADR-0022](../adr/0022-service-des-comptes-separe.md)) et IW-7 selon les recommandations (IW-7 : enveloppe scellée au coffre) ; IW-6 avec la validation à deux ; **IW-3 modifiée** : 3 heures d'inactivité hors Finance, 1 heure pour la Finance, avertissement avant déconnexion partout.
 
-**À compléter :** IW-1 à IW-7 (« applique les recommandations » vaut décision pour toutes), puis consignation au [registre des décisions](../QUESTIONS-ET-DECISIONS.md) et ADR. Les questions 1 et 3 de la fiche de validation ont reçu leur réponse (D82) ; sa trace écrite reste nécessaire avant le premier commit de restructuration.
+~~**À compléter :**~~ fait le 2026-12-08 (D86) ; questions 1 et 3 de la fiche répondues (D82), trace écrite plus exigée (D83).

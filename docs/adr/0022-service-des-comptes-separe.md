@@ -27,5 +27,5 @@
 - (−) **Contrat** : le format des jetons et les droits qu'ils portent deviennent une interface entre services, à versionner et à tester.
 
 ## Avant tout code
-- Découpage du module `iam` et format des jetons écrits dans le plan du lot des comptes.
+- Découpage du module `iam` et format des jetons écrits dans le plan du lot des comptes : [LOT-COMPTES-IDENTITE-COMMUNE](../cadrages/LOT-COMPTES-IDENTITE-COMMUNE.md) (rédigé le 2026-12-08, décisions LC-1 à LC-6 prises, D88).
 - Tests rôle × route sur les trois services (critère de fin, point 4) et mutants sur l'accès par plateforme, le compte de secours et la validation à deux (IW-6).

@@ -17,6 +17,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; le
 - docs: captures des écrans livrés depuis S5.1, index et fiches d'écran (`29c0c51`)
 - docs(tests): fiches d'écran 41 à 64 pour les écrans qui n'en avaient pas (`a14a9fd`)
 - docs: décisions D87 (code, échanges, audit, hébergement) (`1138131`)
+- docs: rapport journalier du 2026-12-08 (D87, gabarit Docker) (`63cf338`)
+- docs(deploy): suivi des tâches Docker des plateformes séparées (`8089d59`)
+- docs: plan du lot des comptes (identité commune et RH séparée) (`b2764e9`)
+
+### Sécurité
+
+- feat(deploy): générateur de secrets des plateformes séparées (`ad780b8`)
 
 ## 2026-12-07
 
