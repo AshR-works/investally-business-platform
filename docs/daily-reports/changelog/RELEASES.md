@@ -4,6 +4,7 @@
 
 | Étiquette | Date | Type | Commit | Description |
 |---|---|---|---|---|
+| `plan-lot-comptes-validated` | 2026-12-08 | Session validée | `ac85cef` | Plan du lot des comptes et D88 validés (PR #117) |
 | `decisions-preprod-iw-validated` | 2026-12-08 | Session validée | `dda7b0c` | Décisions D85 et D86 validées (PR #114) |
 | `d87-docker-validated` | 2026-12-08 | Session validée | `7d47acf` | D87 et gabarit Docker validés (PR #116) |
 | `captures-interfaces-validated` | 2026-12-08 | Session validée | `6b33268` | Captures des écrans livrés depuis S5.1 et fiches d'écran 41 à 64 (PR #115) |

@@ -2,7 +2,7 @@
 
 **Ouvert le** : 2026-12-08 · **Branche du plan** : `docs/plan-lot-comptes` · **Décisions** : [D82, D85, D86, D87](../QUESTIONS-ET-DECISIONS.md), [ADR-0021](../adr/0021-identite-commune-et-plateformes-separees.md), [ADR-0022](../adr/0022-service-des-comptes-separe.md), [cadrage de la préprod](CADRAGE-PREPROD-IDENTITE-ET-RH.md) · **Classement** : lot **à risque réel** (identité, droits, sessions, données du personnel, D73) : mutants, tests d'IDOR, tests rôle × route et collection Postman obligatoires.
 
-**État** : plan rédigé ; **décisions LC-1 à LC-6 prises le 2026-12-08 ([D88](../QUESTIONS-ET-DECISIONS.md))**, toutes selon la recommandation : LC-1 = C, LC-2 = A, LC-3 = A, LC-4 = A, LC-5 = A, LC-6 = A. Prochaine étape : CPT-0.
+**État** : plan rédigé ; **décisions LC-1 à LC-6 prises le 2026-12-08 ([D88](../QUESTIONS-ET-DECISIONS.md))**, toutes selon la recommandation : LC-1 = C, LC-2 = A, LC-3 = A, LC-4 = A, LC-5 = A, LC-6 = A. CPT-0 livré le 2026-12-08 sur `sprint/cpt-0-socle-commun` ([recette](../SPRINT-CPT-0-RECETTE.md)), à valider ; ajout de `packages/noyau` (dépendance de l'audit).
 
 ## 1. But
 Construire ce que la préprod doit prouver (CAD-PP-1 = B) :

@@ -1,0 +1,50 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CPT-0 — socle commun du lot des comptes : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>CPT-0 — socle commun du lot des comptes : recette</h1>
+<p><em>Branche <code>sprint/cpt-0-socle-commun</code> · 2026-12-08 · décisions <a href="QUESTIONS-ET-DECISIONS.html">D86 (IW-1, IW-2), D87, D88 (LC-5, LC-6)</a> · <a href="cadrages/LOT-COMPTES-IDENTITE-COMMUNE.html">plan du lot</a>.</em></p>
+<p>Premier sous-lot du lot des comptes. Il prépare le code commun dont auront besoin le service des comptes (CPT-1) et l'API RH séparée (CPT-2). <strong>Aucun changement de comportement</strong> : mêmes routes, mêmes droits, mêmes réponses.</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong><code>packages/noyau</code></strong> (<code>@investally/noyau</code>)</td><td>Ancien <code>apps/api/src/shared-kernel/</code>, déplacé (historique Git conservé) : erreurs et événements du domaine, ports (horloge, identifiants), contexte d'acteur. Ajouté au plan (LC-5 ne nommait que <code>acces</code> et <code>audit</code>) parce que le journal d'audit en dépend</td></tr>
+<tr><td><strong><code>packages/acces</code></strong> (<code>@investally/acces</code>)</td><td>Catalogue des permissions, rôles, portées, règle d'accès, et leurs tests, déplacés depuis <code>iam/domain</code> (LC-2). Le module <code>iam</code> les réexporte par son <code>index.ts</code> : les autres modules n'ont pas changé</td></tr>
+<tr><td><strong><code>packages/audit</code></strong> (<code>@investally/audit</code>)</td><td>Domaine, ports et services d'enregistrement et de lecture du journal d'audit ; le stockage Prisma et le module NestJS restent dans <code>apps/api/src/modules/audit</code></td></tr>
+<tr><td><strong>Compilation</strong></td><td>Les paquets se compilent dans leur dossier <code>dist</code> (<code>pnpm build:packages</code>), consommé par l'API comme une dépendance. Une compilation de l'API qui inclurait leurs sources est impossible (<code>rootDir</code>, essai consigné). <code>pnpm typecheck</code> et <code>pnpm test</code> compilent d'abord les paquets ; la pile locale (<code>scripts/local-stack.mjs</code>), la base jetable (<code>apps/api/scripts/test-db.mjs</code>) et l'image de l'API (<code>apps/api/Dockerfile</code>) aussi</td></tr>
+<tr><td><strong>Règles d'architecture</strong></td><td><code>pnpm arch</code> couvre désormais <code>apps/web</code>, <code>apps/hr-web</code> et <code>packages/</code> : <code>noyau-pur</code>, <code>acces-pur</code>, <code>audit-sans-stockage</code>, <code>paquet-sans-application</code> (IW-1), <code>application-isolee</code> (D87 ; exception : tests de parité des interfaces dans <code>test/</code>)</td></tr>
+<tr><td><strong>Catalogue pnpm (IW-2)</strong></td><td><code>pnpm-workspace.yaml</code> fixe Next.js 16.4.6, React 19.3.1, Tailwind CSS 4.3.3 et TypeScript 5.9.3 ; <code>apps/web</code>, <code>apps/hr-web</code>, <code>packages/ui</code>, l'API et les paquets utilisent <code>catalog:</code></td></tr>
+<tr><td><strong>Documentation RBAC</strong></td><td><code>apps/api/scripts/gen-rbac-doc.mjs</code> lit le paquet <code>@investally/acces</code> ; <code>docs/RBAC.md</code> régénéré, <strong>identique</strong></td></tr>
+</tbody></table></div>
+<p><strong>Écart constaté au plan</strong> : l'import direct de <code>iam/domain/roles</code> par <code>training</code> signalé à la lecture du code n'existe que dans des fichiers de test (exclus des règles) ; aucune correction nécessaire.</p>
+<h2>Preuves (dossier de travail, 2026-12-08)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Types</td><td><code>pnpm run typecheck</code> propre (paquets, API, applications web, <code>packages/ui</code>)</td></tr>
+<tr><td>Architecture</td><td><code>pnpm arch</code> : aucune violation (1 438 modules)</td></tr>
+<tr><td><strong>Mutants</strong></td><td><code>scripts/mutants/cpt0-architecture.py</code> : <strong>6 sur 6 tués</strong> (accès qui importe NestJS, noyau qui importe Prisma, audit qui importe le pilote PostgreSQL, paquet qui importe une application, application RH qui importe le CRM, contournement du point d'entrée d'un module)</td></tr>
+<tr><td>Tests unitaires de l'API</td><td>1 533 réussis (1 ignoré, existant) + <strong>38</strong> dans <code>packages/acces</code> = <strong>1 571</strong>, comme avant</td></tr>
+<tr><td>Intégration (base jetable neuve)</td><td><strong>549 réussis</strong>, 37 suites, comme avant</td></tr>
+<tr><td>Tests web</td><td>CRM : 846 ; application RH : 21, comme avant</td></tr>
+<tr><td>Installation figée</td><td><code>pnpm install --frozen-lockfile</code> à jour</td></tr>
+<tr><td>Pile locale (jeu <code>demo</code> fictif, <code>--rebuild</code>)</td><td>Paquets puis API compilés ; santé « ok » ; route RH sans jeton : 401 ; connexion d'un compte fictif : 200, second facteur demandé</td></tr>
+</tbody></table></div>
+<h2>Limites</h2>
+<ul><li><strong>L'image de l'API n'a pas été construite localement</strong> (Docker absent du poste) : la CI (<code>images</code>) la construit.</li><li>Sur un clone neuf, lancer <code>pnpm build:packages</code> après <code>pnpm install</code> (README) ; la pile locale et la base jetable le font d'elles-mêmes si les dossiers <code>dist</code> manquent. Le piège mérite une ligne dans <code>CLAUDE.md</code> (à faire avec ton accord, configuration persistante).</li><li>Dette LC-6 inchangée : <code>apps/api</code> garde ses modules <code>iam</code> et <code>hr</code> jusqu'au lot CRM.</li></ul></main></body></html>
