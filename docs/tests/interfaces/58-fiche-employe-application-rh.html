@@ -1,0 +1,56 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Fiche d&#x27;un employé (application RH)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Fiche d'un employé (application RH)</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td><code>/employees/[id]</code> de l'application RH (<code>apps/hr-web</code>, port 3002 en local)</td></tr>
+<tr><td><strong>Livrée par</strong></td><td>Jet RH (PR #106, D81) ; écran repris de la <a href="27-fiche-employe.html">fiche 27</a> du CRM (<code>/hr/employees/[id]</code>) ; seuls diffèrent les liens de retour (<code>/employees</code>)</td></tr>
+<tr><td><strong>Accès</strong></td><td>Depuis le nom d'un employé dans <a href="57-personnel-application-rh.html">Personnel</a> ou l'encadré des écarts, ou par l'adresse. L'annuaire et l'organigramme ne mènent pas à la fiche.</td></tr>
+<tr><td><strong>Droits</strong></td><td><strong>Lire</strong> : <code>hr.employee.read</code> selon la portée — Tous (RH, Direction, Super administrateur) ; Équipe pour le Responsable commercial (hiérarchie des comptes, D200) ; Propre pour les autres. Le rôle Manager d'équipe n'ajoute rien ici. Hors portée : « introuvable ». <strong>La consultation est enregistrée dans l'audit.</strong></td></tr>
+<tr><td><strong>Rôles de test</strong></td><td>rh, direction, commercial (Responsable commercial + Manager d'équipe), compte1 (collaboratrice de commercial)</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale jetable lancée avec <code>node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh</code> ; application RH sur <code>http://127.0.0.1:3002</code>. Jeu de démonstration fictif (11 fiches, dont une sortie). Relever l'identifiant d'une fiche hors de l'équipe de commercial (par exemple dans la liste en rh). En local, un navigateur par compte (D196).</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Résumé</strong></td><td>En rh, ouvrir une fiche depuis Personnel.</td><td>En-tête « Ressources humaines · Employé » ; État, Matricule, Poste, Service, Responsable, « Compte d’accès », « E-mail professionnel », « Téléphone professionnel », Entrée (Sortie et « Motif de sortie » pour un sorti) ; fil d'Ariane « ← Annuaire »</td><td>☐</td><td></td></tr>
+<tr><td>2</td><td><strong>Retour à la liste</strong></td><td>Cliquer « ← Tout le personnel ».</td><td>Retour à <code>3002/employees</code> (jamais à une adresse du CRM)</td><td>☐</td><td></td></tr>
+<tr><td>3</td><td><strong>Responsable</strong></td><td>Cliquer le nom du responsable en rh, puis regarder la même fiche en commercial.</td><td>rh : lien vers la fiche du responsable ; commercial : le nom sans lien</td><td>☐</td><td></td></tr>
+<tr><td>4</td><td><strong>Manager : hors portée</strong></td><td>En commercial, ouvrir l'adresse d'une fiche hors de son équipe, puis une adresse inventée.</td><td>« Fiche introuvable » dans les deux cas, même message</td><td>☐</td><td></td></tr>
+<tr><td>5</td><td><strong>Collaboratrice : sa fiche</strong></td><td>En compte1, ouvrir sa propre fiche par son adresse, puis celle d'un collègue.</td><td>Sa fiche s'ouvre ; celle du collègue est « Fiche introuvable »</td><td>☐</td><td></td></tr>
+<tr><td>6</td><td><strong>Aucune donnée sensible, audit</strong></td><td>Rejouer les scénarios 2 et 6 de la <a href="27-fiche-employe.html">fiche 27</a> sur 3002.</td><td>Même comportement que dans le CRM ; l'entrée d'audit est la même quelle que soit l'application</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>☐ Rejouer la liste de la <a href="27-fiche-employe.html">fiche 27</a>.</li><li>☐ Le chargement est annoncé (« Chargement de la fiche de l’employé… ») ; l'erreur « introuvable » est annoncée (<code>role=alert</code>).</li><li>☐ Audit automatisé : aucun audit axe-core consigné pour cet écran sur 3002 (D197).</li></ul>
+<h2>Tests automatisés qui couvrent cet écran</h2>
+<ul><li>Application RH : <code>apps/hr-web/test/hr-web.test.ts</code> — « menu de l’application RH » (« ne reprend ni contrats ni parcours, et ne liste aucune autre plateforme » : aucun <code>href</code> ni <code>listHref</code> vers <code>/companies</code>, <code>/offers</code>, <code>/training</code>, <code>/commissions</code> ou <code>/hr/…</code> ; entrée active « Personnel » sur <code>/employees/…</code>).</li><li>API : <code>hr-employees-http.integration</code> (portée, 404 identique, audit de consultation), <code>idor-contract.integration</code>.</li><li>Web du CRM : <code>apps/web/test/n7-hr.test.ts</code> porte sur la copie du CRM (D193).</li></ul>
+<h2>Limites connues</h2>
+<ul><li>Écran en double avec le CRM (D193).</li><li>Fiche en lecture : les modifications se font depuis la liste du personnel.</li><li>Le lien « ← Tout le personnel » est proposé aussi à qui n'a pas l'entrée de menu Personnel ; il ouvre la liste réduite à sa portée.</li></ul>
+<h2>Captures</h2>
+<p><em>Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : <a href="../../accessibilite/INDEX-CAPTURES.html">INDEX-CAPTURES</a>.</em></p>
+<ul><li><a href="../../accessibilite/jet-rh-captures/fiche-employe-vue-rh.png">Vue RH</a></li></ul>
+<h2>Écarts constatés</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scénario</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div></main></body></html>

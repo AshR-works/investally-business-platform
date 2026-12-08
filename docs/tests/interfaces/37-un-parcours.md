@@ -39,6 +39,11 @@ Pile locale avec le jeu de démonstration : une intégration en cours (trois tâ
 ## Limites connues
 - Seule la RH coche (D182) ; pas de commentaire ni de pièce jointe par tâche (D184).
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH](../../accessibilite/rh-3c-captures/un-parcours.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

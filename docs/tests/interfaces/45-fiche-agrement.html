@@ -1,0 +1,60 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Fiche d&#x27;un agrément</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Fiche d'un agrément</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td><code>/approvals/[id]</code></td></tr>
+<tr><td><strong>Livrée par</strong></td><td>N4</td></tr>
+<tr><td><strong>Accès</strong></td><td>Utilisateur avec <code>bd.approval.read</code> : chargé de compte (les siens), Responsable commercial (son équipe), Direction, Finance et Super administrateur (tous). On y arrive par le titre d'un agrément (liste Agréments, fiche entreprise).</td></tr>
+<tr><td><strong>Droits</strong></td><td>Fiche en <strong>lecture seule</strong> : le cycle (déclarer reçu, honorer, déclarer expiré, annuler) se pilote depuis la <a href="44-agrements.html">liste des agréments</a>. L'opportunité n'est un lien qu'avec <code>bd.opportunity.read</code> (sinon texte simple, par exemple pour la Finance) ; « Inscriptions aux sessions » n'apparaît qu'avec <code>training.enrollment.read</code>.</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td>cc, cc (autre équipe), rc, fin, dir</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale avec le jeu de démonstration ; un agrément « Reçu », un « Demandé » avec payeur tiers, un « Annulé » ou « Expiré » avec motif, un dont la validité est dépassée ; un second chargé de compte d'une autre équipe.</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Ouvrir depuis la liste</strong></td><td>Agréments : cliquer le titre d'un agrément.</td><td>Surtitre « Business Development · Agrément », titre = le titre de l'opportunité, phrase « Promesse de paiement signée par le client… » ; lien « ← Tous les agréments ».</td><td>☐</td><td></td></tr>
+<tr><td>2</td><td><strong>Faits</strong></td><td>Lire la grille d'un agrément reçu.</td><td>État (pastille), Entreprise (lien), Opportunité, Couvre (montant et/ou places), Payeur (« Le client » ou « Nom (Type) »), Reçu le, Valide jusqu'au (« — » si absente), Créé le.</td><td>☐</td><td></td></tr>
+<tr><td>3</td><td><strong>Demandé</strong></td><td>Ouvrir un agrément « Demandé » avec payeur tiers.</td><td>« Reçu le » vaut « — » ; payeur « Nom (Employeur / Organisme / Bailleur) ».</td><td>☐</td><td></td></tr>
+<tr><td>4</td><td><strong>Clôturé</strong></td><td>Ouvrir un agrément annulé ou expiré.</td><td>En plus : « Clôturé le » et « Motif ».</td><td>☐</td><td></td></tr>
+<tr><td>5</td><td><strong>Validité dépassée</strong></td><td>Ouvrir un agrément reçu dont la fin de validité est passée.</td><td>Pastille « Validité dépassée » à côté de l'état.</td><td>☐</td><td></td></tr>
+<tr><td>6</td><td><strong>Liens</strong></td><td>Cliquer l'entreprise, l'opportunité, « Autres agréments de … ».</td><td>Fiche entreprise ; fiche opportunité ; liste des agréments filtrée sur l'entreprise (<code>?companyId=</code>).</td><td>☐</td><td></td></tr>
+<tr><td>7</td><td><strong>Finance</strong></td><td>Se connecter en Finance ; ouvrir un agrément.</td><td>Fiche lisible ; l'opportunité est affichée en texte, sans lien ; « Inscriptions aux sessions » proposé (lecture des inscriptions).</td><td>☐</td><td></td></tr>
+<tr><td>8</td><td><strong>Inscriptions</strong></td><td>Cliquer « Inscriptions aux sessions ».</td><td>La liste générale des inscriptions s'ouvre (non filtrée sur l'agrément).</td><td>☐</td><td></td></tr>
+<tr><td>9</td><td><strong>Aucune action</strong></td><td>Parcourir la fiche.</td><td>Aucun bouton de cycle ni d'enregistrement.</td><td>☐</td><td></td></tr>
+<tr><td>10</td><td><strong>Hors portée</strong></td><td>En chargé de compte d'une autre équipe, coller l'adresse.</td><td>« Fiche introuvable » avec le message du serveur (même réponse qu'un identifiant inexistant) et « ← Tous les agréments ».</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>☐ Clavier seul : liens atteignables ; focus visible.</li><li>☐ Un seul titre de niveau 1.</li><li>☐ Faits en liste de définitions ; état et « Validité dépassée » dits en texte.</li><li>☐ Navigation nommée « Autour de &lt;entreprise&gt; » ; les liens disent où ils mènent.</li><li>☐ Chargement annoncé (<code>role=status</code>), introuvable annoncé (<code>role=alert</code>).</li><li>☐ Lisible à 200 % de zoom et à 375 px de large, sans défilement horizontal de la page.</li></ul>
+<h2>Tests automatisés qui couvrent cet écran</h2>
+<ul><li>API : <code>approvals-http.integration</code> (lecture, portée : le collègue reçoit « introuvable »), <code>approval-use-cases.spec</code>, <code>idor-contract.integration</code></li><li>Web : <code>n3-sheets</code> (« sa fiche suit la coque commune » ; la fiche entreprise renvoie vers la fiche de chaque agrément)</li><li>Mutants : non lancés pour N4 ; audit navigateur : non rejoué (recette N)</li></ul>
+<h2>Limites connues</h2>
+<ul><li>Pas de lien vers les inscriptions qui consomment l'agrément : la liste des inscriptions n'a pas de filtre par agrément (réserve de la recette N).</li><li>Le document signé ne se consulte pas depuis la fiche : passer par le menu de ligne de la liste ou par la fiche entreprise.</li><li>Fiche en lecture seule (D53).</li></ul>
+<h2>Captures</h2>
+<p><em>Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : <a href="../../accessibilite/INDEX-CAPTURES.html">INDEX-CAPTURES</a>.</em></p>
+<ul><li><a href="../../accessibilite/n-captures/fiche-agrement.png">Fiche d'un agrément (Responsable commercial)</a></li></ul>
+<h2>Écarts constatés</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scénario</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div></main></body></html>

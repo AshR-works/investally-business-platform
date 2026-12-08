@@ -52,6 +52,21 @@ Pile locale avec le jeu de démonstration ; ouvrir la session « en cours » ou 
 - Pas de certificats ni d'attestations délivrés, ni de suggestion d'ambassadeur (lot c de S5.3) ; pas de calendrier (D150).
 - Pas d'alerte avant l'oubli de clôturer ; la réouverture ne notifie personne.
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Session ouverte, inscriptions en attente (S5.2b)](../../accessibilite/s52b-captures/fiche-session-ouverte-inscrits-en-attente.png)
+- [Session terminée, avant la saisie (S5.3a)](../../accessibilite/s53a-captures/fiche-session-terminee-avant-saisie.png)
+- [Fenêtre de présence d'une séance (S5.3a)](../../accessibilite/s53a-captures/presence-dialogue-saisie.png)
+- [Feuille de présences saisie (S5.3a)](../../accessibilite/s53a-captures/presences-saisies.png)
+- [Fenêtre de note (S5.3b)](../../accessibilite/s53b-captures/evaluation-dialogue-note.png)
+- [Évaluations et suggestions (S5.3b)](../../accessibilite/s53b-captures/evaluations-et-suggestions.png)
+- [Fenêtre de clôture (S5.3c)](../../accessibilite/s53c-captures/cloture-dialogue.png)
+- [Session clôturée (S5.3c)](../../accessibilite/s53c-captures/fiche-session-cloturee.png)
+- [Fenêtre de délivrance (S5.3c)](../../accessibilite/s53c-captures/delivrance-dialogue.png)
+- [Certificat et attestation délivrés (S5.3c)](../../accessibilite/s53c-captures/certificats-et-attestations-delivres.png)
+- [Fiche complète après délivrance](../../accessibilite/s53c-captures/fiche-session-complete.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

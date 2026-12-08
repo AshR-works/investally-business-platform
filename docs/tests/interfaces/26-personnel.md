@@ -46,6 +46,11 @@ Pile locale réinitialisée avec le jeu de démonstration (bloc « rh » : 11 fi
 - Pas d'export du personnel, pas d'historique des postes.
 - Un compte déjà lié à une fiche archivée n'est plus proposé (l'unicité vaut pour tous).
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH](../../accessibilite/rh-1-captures/personnel.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

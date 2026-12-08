@@ -41,6 +41,11 @@ Plusieurs entreprises avec des contacts ; un contact existant (nom, e-mail).
 ## Limites connues
 - Un contact appartient à une seule entreprise (CU-C-12 non réalisé).
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Fiche dédiée d'un contact (N3)](../../accessibilite/n-captures/fiche-contact.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

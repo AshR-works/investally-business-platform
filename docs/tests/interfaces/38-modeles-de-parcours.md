@@ -40,6 +40,11 @@ Pile locale avec le jeu de démonstration : deux modèles (Départ : 5 tâches, 
 - Un modèle par nature, pas de variante par service ; modification en bloc, sans historique propre en dehors de l'audit (D184).
 - Le responsable d'une tâche est une étiquette, pas un droit.
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH](../../accessibilite/rh-3c-captures/modeles-de-parcours.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

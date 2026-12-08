@@ -38,6 +38,12 @@ Comptes de rôles différents (chargé de compte, Direction, Super administrateu
 ## Limites connues
 - Modules Formation, Finance, RH, Fiscalité, Stocks, Reporting, Sécurité : à venir.
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Hub en Responsable commercial : menu par domaines (N1)](../../accessibilite/n-captures/hub-menu-par-domaines.png)
+- [Navigation complète dépliée depuis un module (N1)](../../accessibilite/n-captures/menu-domaines-deplie.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

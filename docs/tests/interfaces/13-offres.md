@@ -44,6 +44,14 @@ Une entreprise ; l'offre passera par brouillon, déposée, décharge reçue, ré
 ## Limites connues
 - Pas d'envoi réel de l'offre au client ; la décharge se téléverse en deux temps (D117 analogue).
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Offres filtrées sur une entreprise, bandeau de contexte (N2)](../../accessibilite/n-captures/bandeau-contexte-offres-d-une-entreprise.png)
+- [Fiche dédiée d'une offre (N3)](../../accessibilite/n-captures/fiche-offre.png)
+- [Fenêtre de clonage d'une offre (N5b)](../../accessibilite/n-captures/offre-dialogue-cloner.png)
+- [Export de l'offre selon la charte graphique](../../accessibilite/exports-charte-captures/export-offre-charte.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

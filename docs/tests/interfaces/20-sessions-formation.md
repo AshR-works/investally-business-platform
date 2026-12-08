@@ -50,6 +50,12 @@ Pile locale avec le jeu de démonstration (7 sessions de démonstration : deux t
 - Pas de vue calendrier (D150) ; pas d'inscriptions ni de contrôle sur le nombre d'inscrits (S5.2b, D151) ; pas de signalement quand une panne réduit les places utiles (D152) ; « aujourd'hui » compté en UTC et jours fériés ignorés (D153, D147).
 - Pas d'alerte avant l'oubli de clôturer une session terminée (S5.3a) ; la réouverture ne notifie personne.
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Liste des sessions, Responsable Investudy](../../accessibilite/s52a-captures/sessions-liste.png)
+- [Fenêtre « Nouvelle session »](../../accessibilite/s52a-captures/sessions-dialogue-nouvelle.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

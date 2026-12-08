@@ -39,6 +39,11 @@ Pile locale réinitialisée avec le jeu de démonstration (bloc « rh » : 11 fi
 - La fiche est en lecture : les modifications se font depuis la liste.
 - Pas de lien vers le compte d'accès lui-même.
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH](../../accessibilite/rh-1-captures/fiche-employe.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

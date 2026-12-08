@@ -45,6 +45,12 @@ Une entreprise ; pour la règle de l'accord de principe, un rendez-vous décideu
 ## Limites connues
 - Pas d'export du pipeline (D97) ; limite d'affichage à 200 opportunités (D98) ; clôture gagnée sans effet en aval avant S4.4 (D96, partiellement soldée par l'agrément).
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Opportunités filtrées sur une entreprise (N2)](../../accessibilite/n-captures/bandeau-contexte-opportunites-d-une-entreprise.png)
+- [Fiche dédiée d'une opportunité (N3)](../../accessibilite/n-captures/fiche-opportunite.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

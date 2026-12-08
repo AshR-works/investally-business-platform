@@ -43,6 +43,11 @@ Pile locale avec le jeu de démonstration : 12 contrats (10 en cours, 2 terminé
 - Ni salaire, ni document, ni avenant (D179) ; aucune règle légale codée (D180) ; pas de notification (D181).
 - Les contrats d'un employé n'apparaissent pas encore sur sa fiche.
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH](../../accessibilite/rh-3c-captures/contrats.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

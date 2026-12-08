@@ -44,6 +44,11 @@ Pile locale avec le jeu de démonstration (11 comptes, plusieurs sessions). Comp
 - Le fichier contient des adresses IP et des appareils : durée de conservation et base légale à fixer (D177).
 - Export refusé au-delà de 10 000 utilisateurs ou 50 000 sessions : réduire la période.
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Super administrateur](../../accessibilite/lot-c-captures/exports-d-administration.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

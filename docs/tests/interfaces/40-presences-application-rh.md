@@ -33,3 +33,11 @@ Pile locale avec le jeu de démonstration (`--version-rh --avec-rh`) : dix perso
 - ☐ Clavier seul : navigation de semaine, chaque case modifiable, boutons de la fenêtre ; Échap ferme la fenêtre et le focus revient à la case.
 - ☐ Lecteur d'écran (écoute réelle) : chaque case dit le nom, le jour et le mode ; le titre de semaine est annoncé au changement.
 - ☐ Mode sombre et affichage étroit : tableau défilant horizontalement avec la colonne des noms fixe.
+
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH : tout le personnel](../../accessibilite/rh-5-captures/rh-presences-tout-le-personnel.png)
+- [Vue du manager d'équipe](../../accessibilite/rh-5-captures/manager-presences-equipe.png)
+- [Fenêtre de saisie du manager](../../accessibilite/rh-5-captures/manager-presences-dialogue-saisie.png)
+- [Vue d'un collaborateur](../../accessibilite/rh-5-captures/collaborateur-presences.png)

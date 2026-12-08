@@ -39,6 +39,12 @@ Pile locale réinitialisée avec le jeu de démonstration (bloc « rh » : 11 fi
 - Pas d'export ni d'impression de l'annuaire.
 - Les contacts affichés sont ceux saisis par la RH : aucune synchronisation avec les comptes.
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH](../../accessibilite/rh-1-captures/annuaire.png)
+- [Vue d'un chargé de compte](../../accessibilite/rh-1-captures/annuaire-vue-collaborateur.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|
