@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../platform/prisma.service';
-import { DomainError, Page } from '../../../shared-kernel';
+import { DomainError, Page } from '@investally/noyau';
 import { Consumption } from '../domain/approval-cover';
 import { Enrollment, SEAT_STATUSES } from '../domain/enrollment';
 import { EnrollmentListQuery, EnrollmentRepository, LearnerListQuery, LearnerRepository } from '../domain/enrollment-repositories';

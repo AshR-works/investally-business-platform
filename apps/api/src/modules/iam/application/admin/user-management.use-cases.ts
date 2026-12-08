@@ -1,11 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ActorContext, CLOCK, Clock, DomainError, UNIT_OF_WORK, UnitOfWork } from '../../../../shared-kernel';
+import { ActorContext, CLOCK, Clock, DomainError, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../../audit';
 import {
   REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository, SESSION_REPOSITORY, SessionRepository, USER_REPOSITORY, UserRepository,
 } from '../../domain/auth-repositories';
 import { MAX_HIERARCHY_DEPTH, createsCycle } from '../../domain/hierarchy';
-import { RoleCode } from '../../domain/roles';
+import { RoleCode } from '@investally/acces';
 import { UserStatus } from '../../domain/user';
 import { parseRoles } from './invitations.use-cases';
 import { UserView, toUserView } from './user-view';

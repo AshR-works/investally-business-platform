@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { Logger } from '@nestjs/common';
-import { AppConfig } from '../../../shared-kernel';
+import { AppConfig } from '@investally/noyau';
 import { SecretCipher } from '../application/mfa-ports';
 
 const VERSION = 'v1';

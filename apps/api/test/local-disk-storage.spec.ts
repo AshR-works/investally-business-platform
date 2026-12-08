@@ -2,7 +2,7 @@ import { mkdtemp, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LocalDiskObjectStorage } from '../src/modules/documents/infrastructure/local-disk-object-storage';
-import type { AppConfig } from '../src/shared-kernel';
+import type { AppConfig } from '@investally/noyau';
 
 const KEY = `ab/cd/${'0123456789abcdef'.repeat(3)}`;
 

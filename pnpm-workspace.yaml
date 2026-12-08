@@ -1,6 +1,16 @@
 packages:
   - "apps/*"
   - "packages/*"
+# Catalogue commun des interfaces (IW-2, D86) : une seule version de Next.js, React, Tailwind CSS et TypeScript pour toutes les applications web
+# et packages/ui. Sortir du catalogue reste possible au cas par cas, justifié par écrit (registre des décisions).
+catalog:
+  next: 16.4.6
+  react: 19.3.1
+  react-dom: 19.3.1
+  tailwindcss: 4.3.3
+  '@tailwindcss/postcss': 4.3.3
+  typescript: 5.9.3
+
 allowBuilds:
   '@parcel/watcher': false
   '@scarf/scarf': false

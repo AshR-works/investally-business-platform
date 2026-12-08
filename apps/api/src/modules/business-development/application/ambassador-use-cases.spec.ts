@@ -1,5 +1,5 @@
 import { InMemoryAmbassadors } from '../../../../test/support/in-memory-ambassadors';
-import { ActorContext, Page } from '../../../shared-kernel';
+import { ActorContext, Page } from '@investally/noyau';
 import { AuditAction, AuditRecord } from '../../audit';
 import type { AccessContext } from '../../iam';
 import { RoleCode, resolveGrants, visibilityFor } from '../../iam';

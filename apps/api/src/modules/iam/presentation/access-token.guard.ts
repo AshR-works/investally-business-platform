@@ -1,5 +1,5 @@
 import { CanActivate, ExecutionContext, Injectable, createParamDecorator } from '@nestjs/common';
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { AuthenticateAccessTokenUseCase, AuthenticatedActor } from '../application/authenticate-access-token.use-case';
 
 const BEARER = /^Bearer ([A-Za-z0-9._~+/=-]+)$/;

@@ -3,7 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
-import { RoleCode, Scope, resolveGrants } from '../src/modules/iam/domain/roles';
+import { RoleCode, Scope, resolveGrants } from '@investally/acces';
 import { loadAppConfig } from '../src/platform/app-config.loader';
 import { IDOR_ROUTES, OBJECT_ID_IN_QUERY } from './support/idor-registry';
 import { discoverRoutes, Route } from './support/route-discovery';

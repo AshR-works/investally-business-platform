@@ -1,6 +1,6 @@
 import 'reflect-metadata';
-import { RoleCode } from '../src/modules/iam/domain/roles';
-import { CLOCK } from '../src/shared-kernel';
+import { RoleCode } from '@investally/acces';
+import { CLOCK } from '@investally/noyau';
 import { buildPlan, FORMATION_CLIENTS, RH_EMAIL_DOMAIN, Who } from '../src/cli/seed/seed-plan';
 import { ListHierarchyGapsHandler } from '../src/modules/hr/application/employee-use-cases';
 import { GetLeaveBalanceHandler } from '../src/modules/hr/application/leave-use-cases';

@@ -1,4 +1,4 @@
-import { Page } from '../../src/shared-kernel';
+import { Page } from '@investally/noyau';
 import { ApprovalRef, CompanyDirectory, CompanyRef } from '../../src/modules/business-development';
 import { Consumption } from '../../src/modules/training/domain/approval-cover';
 import { Enrollment, SEAT_STATUSES } from '../../src/modules/training/domain/enrollment';

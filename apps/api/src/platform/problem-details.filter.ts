@@ -1,6 +1,6 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger } from '@nestjs/common';
 import { Response } from 'express';
-import { DomainError, DomainErrorCode } from '../shared-kernel';
+import { DomainError, DomainErrorCode } from '@investally/noyau';
 
 const STATUS_BY_CODE: Record<DomainErrorCode, number> = {
   VALIDATION: 400,

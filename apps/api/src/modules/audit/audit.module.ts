@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { AUDIT_READER, DefaultAuditReader } from './application/audit-reader';
-import { AUDIT_RECORDER, DefaultAuditRecorder } from './application/audit-recorder';
-import { AUDIT_REPOSITORY } from './domain/audit-repository';
+import { AUDIT_READER, DefaultAuditReader } from '@investally/audit';
+import { AUDIT_RECORDER, DefaultAuditRecorder } from '@investally/audit';
+import { AUDIT_REPOSITORY } from '@investally/audit';
 import { PrismaAuditRepository } from './infrastructure/prisma-audit.repository';
 
 /** Composition root du module Audit. */

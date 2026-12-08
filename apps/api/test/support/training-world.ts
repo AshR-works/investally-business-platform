@@ -11,7 +11,7 @@ import {
 import { GetAttendanceSheetHandler, RecordAttendanceUseCase } from '../../src/modules/training/application/attendance-use-cases';
 import { GetEvaluationSheetHandler, GetTrainingThresholdsHandler, RecordEvaluationUseCase, UpdateTrainingThresholdsUseCase } from '../../src/modules/training/application/evaluation-use-cases';
 import { GetAmbassadorSuggestionsHandler, GetCertificationSheetHandler, IssueCertificationUseCase, RevokeCertificationUseCase } from '../../src/modules/training/application/certification-use-cases';
-import { ActorContext } from '../../src/shared-kernel';
+import { ActorContext } from '@investally/noyau';
 import { AuditRecord } from '../../src/modules/audit';
 import { InMemoryAttendances } from './in-memory-attendance';
 import { InMemoryEvaluations, InMemoryTrainingThresholds } from './in-memory-evaluation';

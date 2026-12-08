@@ -1,4 +1,4 @@
-import { DomainError, Page } from '../../src/shared-kernel';
+import { DomainError, Page } from '@investally/noyau';
 import { Employee, EmployeeStatus } from '../../src/modules/hr/domain/employee';
 import { EmployeeListQuery, EmployeeRepository } from '../../src/modules/hr/domain/employee-repository';
 import { UserDirectory, UserRef } from '../../src/modules/hr/domain/user-directory';

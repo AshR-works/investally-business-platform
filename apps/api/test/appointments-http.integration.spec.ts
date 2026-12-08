@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { PrismaAppointmentRepository } from '../src/modules/business-development/infrastructure/prisma-appointment.repository';
 import { Api, createUserWithRoles, mfaSession, startRbacApp } from './support/rbac-http';
 import { TestApp } from './support/test-app';

@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError } from '../../../shared-kernel';
+import { AggregateRoot, DomainError } from '@investally/noyau';
 import { ApprovalReceived } from './events/approval-received';
 import { DEFAULT_CURRENCY } from './commission';
 

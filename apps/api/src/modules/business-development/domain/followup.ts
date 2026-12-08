@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError } from '../../../shared-kernel';
+import { AggregateRoot, DomainError } from '@investally/noyau';
 
 /** Canal de la relance. */
 export enum FollowupChannel {

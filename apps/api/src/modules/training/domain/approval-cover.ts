@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { amountLabel, fromCents, toCents } from './money';
 import { IsoDate } from './session-dates';
 

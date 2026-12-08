@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { IdGenerator } from '../shared-kernel';
+import { IdGenerator } from '@investally/noyau';
 
 /** UUID v7 (RFC 9562) : 48 bits d'horodatage ms + aléa. Triable par date de création. */
 export class UuidV7Generator implements IdGenerator {

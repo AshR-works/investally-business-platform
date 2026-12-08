@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common';
-import { AppConfig } from '../../../shared-kernel';
+import { AppConfig } from '@investally/noyau';
 import { EmailMessage, EmailResult, EmailSender, invalidReason } from '../application/email-sender';
 
 type Credentials = NonNullable<AppConfig['email']['microsoft365']>;

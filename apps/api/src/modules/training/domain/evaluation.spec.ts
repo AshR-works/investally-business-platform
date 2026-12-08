@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { computeEligibility, DEFAULT_TRAINING_THRESHOLDS, Evaluation, parseScore, validateTrainingThresholds } from './evaluation';
 
 const NOW = new Date('2026-11-06T09:00:00.000Z');

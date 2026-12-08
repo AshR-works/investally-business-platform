@@ -1,7 +1,7 @@
 import { Controller, Get, Param, ParseEnumPipe, Query, Req, Res } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { actorContextFrom } from '../../../shared-kernel';
+import { actorContextFrom } from '@investally/noyau';
 import { ADMIN_EXPORT_KINDS, AdminExportKind, ExportAdminDataHandler } from '../application/admin/admin-exports';
 import type { AccessContext } from '../application/access-types';
 import type { AuthenticatedActor } from '../application/authenticate-access-token.use-case';

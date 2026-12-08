@@ -31,12 +31,40 @@ module.exports = {
       },
     },
     {
-      name: 'shared-kernel-pur',
+      name: 'noyau-pur',
+      comment: "Noyau partagé (packages/noyau, D88) : aucune dépendance de cadre, de base ni d'application.",
       severity: 'error',
-      from: { path: '^apps/api/src/shared-kernel' },
-      to: {
-        path: ['node_modules/@nestjs', 'node_modules/@prisma', '^apps/api/src/modules', '^apps/api/src/platform'],
-      },
+      from: { path: '^packages/noyau/' },
+      to: { path: ['node_modules/@nestjs', 'node_modules/@prisma', '^@nestjs/', '^@prisma/', '^apps/'] },
+    },
+    {
+      name: 'acces-pur',
+      comment: "Domaine du contrôle d'accès (packages/acces, D88, LC-2) : pur, partagé par le service des comptes et les plateformes.",
+      severity: 'error',
+      from: { path: '^packages/acces/' },
+      to: { path: ['node_modules/@nestjs', 'node_modules/@prisma', 'node_modules/class-validator', 'node_modules/class-transformer', 'node_modules/express', '^@nestjs/', '^@prisma/', '^class-validator$', '^class-transformer$', '^express$', '^apps/'] },
+    },
+    {
+      name: 'audit-sans-stockage',
+      comment: "Journal d'audit commun (packages/audit) : le stockage (Prisma) reste dans chaque service.",
+      severity: 'error',
+      from: { path: '^packages/audit/' },
+      to: { path: ['node_modules/@prisma', 'node_modules/pg', '^@prisma/', '^pg$', '^apps/'] },
+    },
+    {
+      name: 'paquet-sans-application',
+      comment: "Un paquet commun n'importe jamais une application (IW-1 : packages/ui sans écran métier ; D87 : code commun dans packages/).",
+      severity: 'error',
+      from: { path: '^packages/' },
+      to: { path: '^apps/' },
+    },
+    {
+      name: 'application-isolee',
+      comment:
+        "D87 : une application (service ou interface) n'importe jamais le code d'une autre ; ce qui est commun passe par packages/. Exception : les tests d'une interface vérifient la parité de ses règles avec celles de l'API (dossier test/).",
+      severity: 'error',
+      from: { path: '^apps/([^/]+)/', pathNot: '^apps/[^/]+/test/' },
+      to: { path: '^apps/', pathNot: '^apps/$1/' },
     },
     {
       name: 'application-sans-persistance-ni-http',

@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, Inject, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { APP_CONFIG, AppConfig, DomainError } from '../shared-kernel';
+import { APP_CONFIG, AppConfig, DomainError } from '@investally/noyau';
 import { domainOfPermission, isDomainReleased } from './released-domains';
 
 /** Clé de métadonnée posée par `@Protected(permission)` (même valeur que dans le module IAM : la plateforme ne l'importe pas, elle lit la métadonnée). */

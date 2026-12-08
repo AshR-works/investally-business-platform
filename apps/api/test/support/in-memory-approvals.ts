@@ -1,9 +1,9 @@
-import { Page } from '../../src/shared-kernel';
+import { Page } from '@investally/noyau';
 import { Approval, ACTIVE_APPROVAL_STATUSES } from '../../src/modules/business-development/domain/approval';
 import { ApprovalListItem, ApprovalListQuery, ApprovalRepository } from '../../src/modules/business-development/domain/approval-repository';
 import { Company } from '../../src/modules/business-development/domain/company';
 import { Opportunity } from '../../src/modules/business-development/domain/opportunity';
-import { DomainError } from '../../src/shared-kernel';
+import { DomainError } from '@investally/noyau';
 
 /** Dépôt d'agréments en mémoire ; il lit entreprises et opportunités pour appliquer la portée comme le fait la base, y compris l'unicité de l'agrément actif. */
 export class InMemoryApprovals implements ApprovalRepository {

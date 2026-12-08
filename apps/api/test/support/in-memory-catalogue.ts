@@ -1,4 +1,4 @@
-import { Page } from '../../src/shared-kernel';
+import { Page } from '@investally/noyau';
 import { CatalogueListQuery, ModuleRepository, ProgramRepository, RoomRepository, TrainerRepository, TrainingRepository } from '../../src/modules/training/domain/catalogue-repositories';
 import { CourseModule } from '../../src/modules/training/domain/course-module';
 import { Program } from '../../src/modules/training/domain/program';

@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { PrismaJourneyTemplateRepository } from '../src/modules/hr/infrastructure/prisma-journey.repositories';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { Api, createUserWithRoles, mfaSession, startRbacApp } from './support/rbac-http';
 import { TestApp } from './support/test-app';
 

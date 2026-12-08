@@ -132,7 +132,15 @@ const rebuild = flag('rebuild');
 const tsc = join(apiDir, 'node_modules', 'typescript', 'bin', 'tsc');
 const prismaCli = join(apiDir, 'node_modules', 'prisma', 'build', 'index.js');
 const nextCli = join(webDir, 'node_modules', 'next', 'dist', 'bin', 'next');
-if (rebuild || !existsSync(join(apiDir, 'dist', 'src', 'main.js'))) {
+// Paquets communs consommés par l'API depuis leur dossier dist (D88, CPT-0) : compilés en premier, dans l'ordre des dépendances.
+const PACKAGES = ['noyau', 'acces', 'audit'];
+const packagesDir = join(repo, 'packages');
+const packagesMissing = PACKAGES.some((name) => !existsSync(join(packagesDir, name, 'dist', 'index.js')));
+if (rebuild || packagesMissing) {
+  say('\n▶ Compilation des paquets communs');
+  for (const name of PACKAGES) node(join(packagesDir, name), tsc, ['-p', 'tsconfig.build.json'], appEnv, `compilation du paquet ${name}`);
+}
+if (rebuild || packagesMissing || !existsSync(join(apiDir, 'dist', 'src', 'main.js'))) {
   say('\n▶ Compilation de l\'API');
   node(apiDir, prismaCli, ['generate'], appEnv, 'prisma generate');
   node(apiDir, tsc, ['-p', 'tsconfig.build.json'], appEnv, 'compilation API');

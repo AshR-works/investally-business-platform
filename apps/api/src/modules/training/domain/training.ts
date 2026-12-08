@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError } from '../../../shared-kernel';
+import { AggregateRoot, DomainError } from '@investally/noyau';
 import { assertActive, CatalogueStatus, keyOf, optionalText, requiredText } from './catalogue-fields';
 
 /** Tarifs d'un certificat dans une même devise : prix complet et/ou prix de chaque module (le prix complet n'est pas la somme des modules). */

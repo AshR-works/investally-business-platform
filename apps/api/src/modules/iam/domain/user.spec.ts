@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { Email } from './email';
 import { LOCKOUT_THRESHOLD, User, UserStatus } from './user';
 

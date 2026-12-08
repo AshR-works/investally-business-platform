@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError } from '../../../shared-kernel';
+import { AggregateRoot, DomainError } from '@investally/noyau';
 import { assertActive, CatalogueStatus, keyOf, optionalText, requiredText } from './catalogue-fields';
 
 export interface ProgramProps {

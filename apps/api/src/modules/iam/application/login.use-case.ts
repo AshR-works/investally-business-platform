@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork,
-} from '../../../shared-kernel';
+} from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import {
   LOGIN_ATTEMPT_REPOSITORY, LoginAttemptRepository, LoginOutcome, SESSION_REPOSITORY, SessionRepository,
@@ -9,7 +9,7 @@ import {
 } from '../domain/auth-repositories';
 import { Email } from '../domain/email';
 import { deviceFingerprint, networkRangeOf } from '../domain/network';
-import { ROLES } from '../domain/roles';
+import { ROLES } from '@investally/acces';
 import { hasPrivilegedRole, sessionPolicyFor } from '../domain/session-policy';
 import { RiskLevel, assessRisk } from '../domain/session-risk';
 import { UserSession } from '../domain/user-session';

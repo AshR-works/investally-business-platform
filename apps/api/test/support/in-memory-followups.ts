@@ -1,4 +1,4 @@
-import { Page } from '../../src/shared-kernel';
+import { Page } from '@investally/noyau';
 import { Company } from '../../src/modules/business-development/domain/company';
 import { Followup, FollowupStatus } from '../../src/modules/business-development/domain/followup';
 import { FollowupDue, FollowupListItem, FollowupRepository } from '../../src/modules/business-development/domain/followup-repository';

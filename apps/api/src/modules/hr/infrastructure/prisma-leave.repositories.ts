@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../platform/prisma.service';
-import { DomainError, Page } from '../../../shared-kernel';
+import { DomainError, Page } from '@investally/noyau';
 import { LeaveAdjustment, LeaveSettings, LeaveType, PublicHoliday, DEFAULT_LEAVE_SETTINGS } from '../domain/leave-config';
 import { LeaveAdjustmentRepository, LeaveConfigRepository, LeaveRequestListQuery, LeaveRequestRepository } from '../domain/leave-repositories';
 import { LeaveRequest, LeaveStatus } from '../domain/leave-request';

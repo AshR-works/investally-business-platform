@@ -1,8 +1,8 @@
 import { AuditAction } from '../src/modules/audit';
 import { AcceptInvitationUseCase, InviteUserUseCase } from '../src/modules/iam/application/admin/invitations.use-cases';
-import { RoleCode, ROLES, resolveGrants } from '../src/modules/iam/domain/roles';
+import { RoleCode, ROLES, resolveGrants } from '@investally/acces';
 import { UserStatus } from '../src/modules/iam/domain/user';
-import { AppConfig } from '../src/shared-kernel';
+import { AppConfig } from '@investally/noyau';
 import { actor } from './support/iam-fakes';
 import { buildIamWorld } from './support/iam-world';
 

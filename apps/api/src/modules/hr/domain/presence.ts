@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError } from '../../../shared-kernel';
+import { AggregateRoot, DomainError } from '@investally/noyau';
 import { LeavePeriod, dayOrdinal, isIsoDate } from './leave-calendar';
 
 /**

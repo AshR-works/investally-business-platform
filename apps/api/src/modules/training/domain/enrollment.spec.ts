@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { assertApprovalCovers, assertApprovalValid, CoverApproval } from './approval-cover';
 import { Enrollment } from './enrollment';
 import { Learner } from './learner';

@@ -1,7 +1,7 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { UserInvitationRecord } from './invitation';
 import { RefreshTokenRecord } from './refresh-token';
-import { ResolvedGrant, RoleCode } from './roles';
+import { ResolvedGrant, RoleCode } from '@investally/acces';
 import { User, UserStatus } from './user';
 import { UserSession } from './user-session';
 

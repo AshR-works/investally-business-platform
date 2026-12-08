@@ -7,7 +7,7 @@
 // généré à chaque exécution. NE JAMAIS pointer ce script vers une vraie base.
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { rmSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -97,6 +97,11 @@ async function stop() {
 }
 
 try {
+  // Paquets communs consommés depuis leur dossier dist (D88, CPT-0) : compilés s'ils manquent (clone neuf), dans l'ordre des dépendances.
+  const packagesDir = join(root, '..', '..', 'packages');
+  for (const name of ['noyau', 'acces', 'audit']) {
+    if (!existsSync(join(packagesDir, name, 'dist', 'index.js'))) await run(`compilation du paquet ${name}`, [join(root, 'node_modules/typescript/bin/tsc'), '-p', join(packagesDir, name, 'tsconfig.build.json')]);
+  }
   console.log(`▶ Démarrage de PostgreSQL embarqué sur 127.0.0.1:${port}`);
   await server.initialise();
   await server.start();

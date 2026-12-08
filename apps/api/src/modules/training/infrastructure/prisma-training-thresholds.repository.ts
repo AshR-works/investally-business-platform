@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../platform/prisma.service';
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { DEFAULT_TRAINING_THRESHOLDS, TrainingThresholds } from '../domain/evaluation';
 import { TrainingThresholdsRepository } from '../domain/evaluation-repositories';
 

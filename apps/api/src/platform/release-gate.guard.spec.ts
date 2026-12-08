@@ -1,6 +1,6 @@
 import { ExecutionContext, SetMetadata } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { AppConfig, DomainError } from '../shared-kernel';
+import { AppConfig, DomainError } from '@investally/noyau';
 import { domainOfPermission, isDomainReleased } from './released-domains';
 import { ReleaseGateGuard } from './release-gate.guard';
 

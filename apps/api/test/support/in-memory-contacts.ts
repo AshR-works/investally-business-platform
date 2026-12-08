@@ -1,4 +1,4 @@
-import { Page } from '../../src/shared-kernel';
+import { Page } from '@investally/noyau';
 import { Company } from '../../src/modules/business-development/domain/company';
 import { Contact, ContactRole } from '../../src/modules/business-development/domain/contact';
 import { ContactListItem, ContactRepository } from '../../src/modules/business-development/domain/contact-repository';

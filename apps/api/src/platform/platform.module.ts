@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import { APP_CONFIG, CLOCK, ID_GENERATOR, UNIT_OF_WORK } from '../shared-kernel';
+import { APP_CONFIG, CLOCK, ID_GENERATOR, UNIT_OF_WORK } from '@investally/noyau';
 import { loadAppConfig } from './app-config.loader';
 import { HealthController } from './health.controller';
 import { PrismaService } from './prisma.service';

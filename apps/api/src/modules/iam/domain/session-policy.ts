@@ -1,4 +1,4 @@
-import { RoleCode } from './roles';
+import { RoleCode } from '@investally/acces';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;

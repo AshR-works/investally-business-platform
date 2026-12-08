@@ -1,5 +1,5 @@
 import { CanActivate, ExecutionContext, Inject, Injectable } from '@nestjs/common';
-import { APP_CONFIG, AppConfig, DomainError } from '../shared-kernel';
+import { APP_CONFIG, AppConfig, DomainError } from '@investally/noyau';
 
 const SAFE_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD', 'OPTIONS']);
 

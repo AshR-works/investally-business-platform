@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { CreateUserUseCase } from '../src/modules/iam/application/create-user.use-case';
 import { base32Decode } from '../src/modules/iam/domain/base32';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { totp } from '../src/modules/iam/domain/totp';
 import { SYSTEM_ACTOR, TEST_PASSWORD, TestApp, startTestApp, uniqueEmail } from './support/test-app';
 

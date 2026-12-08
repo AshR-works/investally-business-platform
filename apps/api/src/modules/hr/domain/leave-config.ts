@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { isIsoDate } from './leave-calendar';
 
 /** Règles de congés (une seule ligne), modifiables par la RH avec trace. Départ : 30 jours ouvrés par an, soit 2,5 jours acquis par mois (D83, au lieu de 1,5 : D64). */

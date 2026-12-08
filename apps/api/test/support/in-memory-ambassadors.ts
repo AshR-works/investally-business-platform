@@ -1,4 +1,4 @@
-import { DomainError, Page } from '../../src/shared-kernel';
+import { DomainError, Page } from '@investally/noyau';
 import { Ambassador } from '../../src/modules/business-development/domain/ambassador';
 import { AmbassadorListItem, AmbassadorListQuery, AmbassadorRepository } from '../../src/modules/business-development/domain/ambassador-repository';
 import { Company } from '../../src/modules/business-development/domain/company';

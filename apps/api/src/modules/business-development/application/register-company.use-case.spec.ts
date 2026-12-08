@@ -1,4 +1,4 @@
-import { ActorContext, DomainError, Page } from '../../../shared-kernel';
+import { ActorContext, DomainError, Page } from '@investally/noyau';
 import { AuditAction, AuditRecord } from '../../audit';
 import type { AccessContext } from '../../iam';
 import { RoleCode, resolveGrants } from '../../iam';

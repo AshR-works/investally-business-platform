@@ -1,4 +1,4 @@
-import { DomainEvent } from '../../../../shared-kernel';
+import { DomainEvent } from '@investally/noyau';
 
 /**
  * Événement de domaine : un agrément vient d'être reçu pour une opportunité (« agrément accordé », flux F1). Il est destiné au module

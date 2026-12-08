@@ -1,6 +1,6 @@
 import 'reflect-metadata';
-import { PERMISSIONS } from '../src/modules/iam/domain/permission-catalog';
-import { ROLES, resolveGrants } from '../src/modules/iam/domain/roles';
+import { PERMISSIONS } from '@investally/acces';
+import { ROLES, resolveGrants } from '@investally/acces';
 import { seedCore } from '../src/modules/iam/infrastructure/seed-core';
 import { PrismaService } from '../src/platform/prisma.service';
 import { UuidV7Generator } from '../src/platform/uuid-v7-generator';

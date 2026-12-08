@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { Journey, JourneyKind, JourneyStatus, JourneyTemplate } from './journey';
 
 export interface JourneyListQuery {

@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { Approval, ApprovalStatus } from './approval';
 
 /** Un agrément avec le nom de son entreprise et l'intitulé de son opportunité (pour les listes). */

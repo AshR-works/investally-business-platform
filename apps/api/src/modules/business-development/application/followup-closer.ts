@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ActorContext } from '../../../shared-kernel';
+import { ActorContext } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import { FOLLOWUP_REPOSITORY, FollowupRepository } from '../domain/followup-repository';
 import { Offer } from '../domain/offer';

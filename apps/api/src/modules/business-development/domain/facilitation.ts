@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { Commission } from './commission';
 
 /** Façons de prendre contact avec l'entreprise via le facilitateur. */

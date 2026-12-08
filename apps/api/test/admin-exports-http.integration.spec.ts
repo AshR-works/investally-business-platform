@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { ADMIN_EXPORT_READER, AdminExportReader } from '../src/modules/iam/application/admin/admin-exports';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { Api, createUserWithRoles, mfaSession, startRbacApp } from './support/rbac-http';
 import { TestApp } from './support/test-app';
 

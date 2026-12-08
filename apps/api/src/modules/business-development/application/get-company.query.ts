@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { decideFor } from '../../iam';
 import type { AccessContext } from '../../iam';
 import { COMPANY_REPOSITORY, CompanyRepository } from '../domain/company-repository';

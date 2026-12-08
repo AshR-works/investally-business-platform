@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { Approval, ApprovalStatus } from './approval';
 
 const now = new Date('2026-11-07T10:00:00Z');

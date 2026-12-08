@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { INVALID_PHONES, VALID_PHONES } from '../../../../test/support/phone-cases';
 import { normalizePhone, phoneProblem } from './contact-info';
 

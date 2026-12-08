@@ -4,7 +4,7 @@ import cookieParser from 'cookie-parser';
 import type { Application, NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { ProblemDetailsFilter } from './platform/problem-details.filter';
-import { AppConfig } from './shared-kernel';
+import { AppConfig } from '@investally/noyau';
 
 /**
  * Configuration commune à l'application réelle et aux tests de bout en bout : ce que les tests exercent

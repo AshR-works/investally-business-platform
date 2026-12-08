@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ActorContext, CLOCK, Clock, DomainError } from '../../../../shared-kernel';
+import { ActorContext, CLOCK, Clock, DomainError } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../../audit';
-import { decideFor } from '../../domain/access-context';
-import { RESOURCES } from '../../domain/permission-catalog';
-import { Scope } from '../../domain/roles';
+import { decideFor } from '@investally/acces';
+import { RESOURCES } from '@investally/acces';
+import { Scope } from '@investally/acces';
 import type { AccessContext } from '../access-types';
 import { ADMIN_EXPORT_HEADERS, AdminExportKind, DEFAULT_SESSION_DAYS, MAX_SESSION_DAYS, MAX_SESSION_ROWS, MAX_USER_ROWS } from './admin-export-spec';
 import { toCsv } from './csv';

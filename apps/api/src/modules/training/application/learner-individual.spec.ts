@@ -1,8 +1,8 @@
 import { actor, buildTrainingWorld } from '../../../../test/support/training-world';
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { AuditAction } from '../../audit';
 import type { AccessContext } from '../../iam';
-import { RoleCode, resolveGrants } from '../../iam/domain/roles';
+import { RoleCode, resolveGrants } from '@investally/acces';
 
 /**
  * Lot B (option C) : étudiant ou particulier, sans entreprise ni agrément, avec un payeur désigné (lui-même ou un tiers). Les apprenants n'ont pas accès à la plateforme :

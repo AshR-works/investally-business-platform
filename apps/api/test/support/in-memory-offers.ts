@@ -1,4 +1,4 @@
-import { Page } from '../../src/shared-kernel';
+import { Page } from '@investally/noyau';
 import { Company } from '../../src/modules/business-development/domain/company';
 import { Offer, OfferStatus } from '../../src/modules/business-development/domain/offer';
 import { OfferListItem, OfferRepository } from '../../src/modules/business-development/domain/offer-repository';

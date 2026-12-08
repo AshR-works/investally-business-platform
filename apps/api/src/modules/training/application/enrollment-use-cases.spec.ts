@@ -1,8 +1,8 @@
 import { actor, buildTrainingWorld, TrainingWorld } from '../../../../test/support/training-world';
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { AuditAction } from '../../audit';
 import type { AccessContext } from '../../iam';
-import { RoleCode, resolveGrants } from '../../iam/domain/roles';
+import { RoleCode, resolveGrants } from '@investally/acces';
 import { TrainingSession } from '../domain/training-session';
 
 let currentNow = new Date('2026-11-06T09:00:00Z'); // vendredi

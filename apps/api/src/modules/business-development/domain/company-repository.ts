@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { Company } from './company';
 import { CompanyName } from './company-name';
 import { CompanyStatus } from './company-status';

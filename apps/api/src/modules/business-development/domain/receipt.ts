@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError } from '../../../shared-kernel';
+import { AggregateRoot, DomainError } from '@investally/noyau';
 
 /** État d'une décharge : valide, ou annulée (avec son motif) ; une offre n'a jamais plus d'une décharge valide. */
 export enum ReceiptStatus {

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../platform/prisma.service';
-import { AuditAction, AuditEntry } from '../domain/audit-entry';
-import { AuditRepository, LoginEventQuery } from '../domain/audit-repository';
+import { AuditAction, AuditEntry } from '@investally/audit';
+import { AuditRepository, LoginEventQuery } from '@investally/audit';
 
 /** Convertit une valeur facultative en JSON Prisma (`null` devient NULL en base, pas la chaîne « null »). */
 const asJson = (value: Record<string, unknown> | null) =>
