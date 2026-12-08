@@ -1,6 +1,6 @@
 # Cadrage — préproduction : identité commune et plateforme RH
 
-*Rédigé le 2026-12-03, après la validation orale de l'architecture par la Direction générale ([D82](../QUESTIONS-ET-DECISIONS.md), [ADR-0021](../adr/0021-identite-commune-et-plateformes-separees.md)). Document de travail : les décisions CAD-PP-1 à CAD-PP-5 sont des **propositions**, rien n'est décidé tant que la Direction produit n'a pas répondu. Méthode : [METHODE-D-ARBITRAGE](../METHODE-D-ARBITRAGE.md). Aucune date de mise en production n'est annoncée.*
+*Rédigé le 2026-12-03, après la validation orale de l'architecture par la Direction générale ([D82](../QUESTIONS-ET-DECISIONS.md), [ADR-0021](../adr/0021-identite-commune-et-plateformes-separees.md)). **Décisions prises le 2026-12-08 ([D85](../QUESTIONS-ET-DECISIONS.md))** : CAD-PP-1 = B, CAD-PP-2 = C, CAD-PP-3 = B, CAD-PP-4 = C (critère de fin de la section 6 validé), CAD-PP-5 = A. Texte d'origine : les décisions CAD-PP-1 à CAD-PP-5 étaient des **propositions**, rien n'est décidé tant que la Direction produit n'a pas répondu. Méthode : [METHODE-D-ARBITRAGE](../METHODE-D-ARBITRAGE.md). Aucune date de mise en production n'est annoncée.*
 
 ## 1. Objet
 Mettre en place une **préproduction** : un environnement hébergé, au plus près de la future production, où l'on vérifie que l'identité commune et la plateforme RH fonctionnent, se protègent et s'exploitent **avant** d'y mettre des données réelles. La préprod sert à prouver ; elle ne sert pas aux agents au quotidien.
@@ -39,6 +39,7 @@ Mettre en place une **préproduction** : un environnement hébergé, au plus pr�
 Grille commune (sauf CAD-PP-4) : **Isolation et sécurité** 5 · **Charge pour un développeur seul** 5 · **Réversibilité** 4 · **Exploitation** (sauvegarde, supervision, délivrabilité) 4 · **Coût** 3. Maximum : 21 × 5 = **105**. Notes de 1 (mauvais) à 5 (bon) ; ce sont mes appréciations, modifiables, et je recalcule.
 
 ### CAD-PP-1 — Que déploie-t-on en préprod ?
+**Décidé le 2026-12-08 : B** ([D85](../QUESTIONS-ET-DECISIONS.md)).
 | Option | Principe | Réversibilité |
 |---|---|---|
 | **A. Statu quo** | L'application actuelle (monolithe V1, `iam` et `hr`) | Totale |
@@ -55,6 +56,7 @@ A contredit D82 (une seule application) : elle ne prouve rien de l'architecture 
 **Recommandation : B.**
 
 ### CAD-PP-2 — Jusqu'où isoler les bases ?
+**Décidé le 2026-12-08 : C** ([D85](../QUESTIONS-ET-DECISIONS.md)).
 La réponse 1 du DG demande qu'une panne ne traverse pas les plateformes ; une base partagée est un point commun de panne (disque plein, connexions épuisées, mise à jour).
 
 | Option | Principe | Respecte la réponse 1 ? |
@@ -73,6 +75,7 @@ La réponse 1 du DG demande qu'une panne ne traverse pas les plateformes ; une b
 **Recommandation : C.** B reste le repli si la mémoire du serveur ne suffit pas, à condition d'écrire que l'instance commune est une exception à la réponse 1.
 
 ### CAD-PP-3 — Par où partent les e-mails ?
+**Décidé le 2026-12-08 : B** ([D85](../QUESTIONS-ET-DECISIONS.md)).
 | Option | Principe | Réversibilité |
 |---|---|---|
 | **A. Statu quo** | Relais SMTP Google par adresse IP (D62, ADR-0010) | Totale |
@@ -89,6 +92,7 @@ A est rejetée par le SPF actuel et repose sur Google, que l'entreprise quitte. 
 **Recommandation : B.** Une fois décidée, elle **remplace D62** (« remplacée par » au registre) et l'ADR-0010 pour la partie e-mails.
 
 ### CAD-PP-4 — Quand la préprod est-elle terminée, et qui le dit ?
+**Décidé le 2026-12-08 : C** ([D85](../QUESTIONS-ET-DECISIONS.md)).
 Grille propre : **Indépendance du verdict** 5 · **Couverture du métier** 5 · **Délai** 4 · **Traçabilité** 4. Maximum : 18 × 5 = **90**.
 
 | Option | Principe |
@@ -106,6 +110,7 @@ Grille propre : **Indépendance du verdict** 5 · **Couverture du métier** 5 ·
 **Recommandation : C.** Le développeur ne peut pas être le seul juge de son propre travail, et la RH est la seule à pouvoir dire si l'organigramme et les absences correspondent à la réalité.
 
 ### CAD-PP-5 — Quelles données dans la préprod ?
+**Décidé le 2026-12-08 : A** ([D85](../QUESTIONS-ET-DECISIONS.md)).
 | Option | Principe |
 |---|---|
 | **A. Statu quo** | Données fictives (seeds nommés, D71) |
@@ -153,7 +158,7 @@ La préprod est terminée quand **chaque ligne** est vérifiée par un essai ré
 | PP-Q4 | La RH V1 accepte-t-elle des fichiers (justificatifs d'absence) ? | Direction produit, RH | Début du lot RH | ✅ **Répondu le 2026-12-07 (D83)** : non, aucun fichier dans la RH V1 |
 | PP-Q5 | Choix et achat du serveur | Direction produit, Direction générale | Installation | Rien n'est acheté par l'équipe technique |
 | PP-Q6 | Enregistrement de l'application d'envoi dans M365 et boîte d'expédition dédiée | Administrateur M365 | Essai des e-mails | Ligne 9 du critère de fin non tenue |
-| PP-Q7 | Sous-décisions nécessaires à la préprod : organisation du code, audit (ADR-0021), IW-1 à IW-7 de l'arbitrage des interfaces web, dont IW-6 (comptes d'administration) | Direction produit | Début du lot des comptes | Recommandations des arbitrages |
+| PP-Q7 | Sous-décisions nécessaires à la préprod : organisation du code, audit (ADR-0021), IW-1 à IW-7 de l'arbitrage des interfaces web, dont IW-6 (comptes d'administration) | Direction produit | Début du lot des comptes | **IW-1 à IW-7 décidées le 2026-12-08 (D86)** ; restent l'organisation du code, le mécanisme d'échange et l'audit |
 
 ## 9. Risques et dette
 - **Charge** : service des comptes à extraire, trois applications (comptes, Administration, RH), deux bases au moins, sauvegardes et supervision, pour un développeur seul (R9). C'est le risque principal ; aucune date n'est annoncée.
