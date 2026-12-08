@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError } from '../../../shared-kernel';
+import { AggregateRoot, DomainError } from '@investally/noyau';
 import { LeavePeriod, assertPeriod } from './leave-calendar';
 
 /** État d'une demande d'absence : en attente, validée, refusée (motif obligatoire), annulée. */

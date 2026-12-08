@@ -14,6 +14,7 @@
 - `decisions-preprod-iw-validated` (2026-12-08) : Décisions D85 et D86 validées (PR #114)
 - `captures-interfaces-validated` (2026-12-08) : Captures des écrans livrés depuis S5.1 et fiches d'écran 41 à 64 (PR #115)
 - `d87-docker-validated` (2026-12-08) : D87 et gabarit Docker validés (PR #116)
+- `plan-lot-comptes-validated` (2026-12-08) : Plan du lot des comptes et D88 validés (PR #117)
 
 **Résumés quotidiens**
 
@@ -25,10 +26,10 @@
 | Indicateur | Valeur |
 |---|---|
 | Jours actifs | 2 |
-| Commits | 44 (dont 11 fusion(s)) |
-| Fichiers distincts touchés | 316 |
-| Lignes | +10145 / −1911 |
-| Sessions validées | 10 |
+| Commits | 51 (dont 12 fusion(s)) |
+| Fichiers distincts touchés | 694 |
+| Lignes | +12574 / −3489 |
+| Sessions validées | 11 |
 | Rapports journaliers | 2 |
 
 ## Fonctionnalités terminées
@@ -43,6 +44,7 @@
 - Décisions D85 et D86 validées (PR #114) (`decisions-preprod-iw-validated`)
 - Captures des écrans livrés depuis S5.1 et fiches d'écran 41 à 64 (PR #115) (`captures-interfaces-validated`)
 - D87 et gabarit Docker validés (PR #116) (`d87-docker-validated`)
+- Plan du lot des comptes et D88 validés (PR #117) (`plan-lot-comptes-validated`)
 
 ## En cours
 
@@ -51,8 +53,10 @@
 - `claude/optimistic-bohr-3c194b` (dernière activité 2026-12-08)
 - `docs/captures-interfaces-2026-12` (dernière activité 2026-12-08)
 - `docs/decisions-preprod-et-interfaces` (dernière activité 2026-12-08)
+- `docs/finance-ecarts-cahier-des-charges` (dernière activité 2026-12-08)
 - `docs/jours-ouvres-et-contraintes-finance` (dernière activité 2026-12-07)
 - `docs/plan-lot-comptes` (dernière activité 2026-12-08)
+- `sprint/cpt-0-socle-commun` (dernière activité 2026-12-08)
 - `sprint/pp-docker-plateformes` (dernière activité 2026-12-08)
 - `sprint/rh-5-manager-equipe` (dernière activité 2026-12-07)
 - `sprint/rh-5b-presences` (dernière activité 2026-12-07)

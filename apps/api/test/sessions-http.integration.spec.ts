@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { Attendance } from '../src/modules/training/domain/attendance';
 import { ATTENDANCE_REPOSITORY, AttendanceRepository } from '../src/modules/training/domain/attendance-repositories';
 import { Certification } from '../src/modules/training/domain/certification';

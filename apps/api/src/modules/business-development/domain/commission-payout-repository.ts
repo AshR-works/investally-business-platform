@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { CommissionPayout, PayoutStatus } from './commission-payout';
 
 /** Un versement avec le nom de son entreprise et de son facilitateur (pour les listes). */

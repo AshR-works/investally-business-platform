@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 
 /** Fonctions PURES de calendrier pour les absences : dates « AAAA-MM-JJ » (jamais de fuseau), jours décomptés, demi-journées, chevauchements, droits annuels. */
 

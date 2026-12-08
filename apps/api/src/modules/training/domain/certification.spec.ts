@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { CERTIFICATION_KINDS, Certification, parseCertificationKind } from './certification';
 
 const NOW = new Date('2026-11-06T09:00:00.000Z');

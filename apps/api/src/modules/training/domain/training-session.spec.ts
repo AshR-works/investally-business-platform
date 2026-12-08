@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { RHYTHMS } from './rhythms';
 import { endDateFor, isWorkingDay, overlaps, parseIsoDate, workingDaysBetween } from './session-dates';
 import { TrainingSession } from './training-session';

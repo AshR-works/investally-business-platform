@@ -10,7 +10,7 @@ _À compléter._
 
 ## Progression globale
 
-- Sessions validées ce mois : **12** (cumul depuis le début : **69**)
+- Sessions validées ce mois : **13** (cumul depuis le début : **70**)
   - `architecture-dg-validated` (2026-12-03) : Architecture validée par le DG (D82, ADR-0021), cadrage de la préprod, PR #105
   - `pp-rh-jet-validated` (2026-12-03) : Jet RH validé par la Direction produit le 2026-12-03 (PR #106) : packages/ui, apps/hr-web, options --version-rh et --avec-rh, arbitrage, fiche de présentation et fiche de test.
   - `remise-a-jour-suivi-validated` (2026-12-07) : Remise à jour des documents de suivi au 2026-12-07 validée par la Direction produit (PR #107)
@@ -23,21 +23,22 @@ _À compléter._
   - `decisions-preprod-iw-validated` (2026-12-08) : Décisions D85 et D86 validées (PR #114)
   - `captures-interfaces-validated` (2026-12-08) : Captures des écrans livrés depuis S5.1 et fiches d'écran 41 à 64 (PR #115)
   - `d87-docker-validated` (2026-12-08) : D87 et gabarit Docker validés (PR #116)
+  - `plan-lot-comptes-validated` (2026-12-08) : Plan du lot des comptes et D88 validés (PR #117)
 - Rapports journaliers : 2 · jours actifs : 3
 
 | Semaine | Jours actifs | Commits | Sessions validées |
 |---|---|---|---|
 | 2026-W49 | 1 | 22 | 2 |
-| 2026-W50 | 2 | 44 | 10 |
+| 2026-W50 | 2 | 51 | 11 |
 
 ## Indicateurs
 
 | Indicateur | Valeur |
 |---|---|
-| Commits | 66 |
-| Fichiers distincts touchés | 535 |
-| Lignes | +20853 / −5354 |
-| Commits par jour actif | 22.0 |
+| Commits | 73 |
+| Fichiers distincts touchés | 906 |
+| Lignes | +23282 / −6932 |
+| Commits par jour actif | 24.3 |
 
 ## Dette technique
 
@@ -48,8 +49,8 @@ _À compléter._
 
 | Auteur | Commits |
 |---|---|
-| AshR-Works | 52 |
-| AshR-works | 14 |
+| AshR-Works | 58 |
+| AshR-works | 15 |
 
 - Délai moyen d'une session (premier commit de la branche → fusion dans `main`) : **0.5 jour(s)** sur 124 fusion(s) mesurée(s).
 
@@ -62,8 +63,10 @@ _À compléter._
   - `claude/optimistic-bohr-3c194b` (dernière activité 2026-12-08)
   - `docs/captures-interfaces-2026-12` (dernière activité 2026-12-08)
   - `docs/decisions-preprod-et-interfaces` (dernière activité 2026-12-08)
+  - `docs/finance-ecarts-cahier-des-charges` (dernière activité 2026-12-08)
   - `docs/jours-ouvres-et-contraintes-finance` (dernière activité 2026-12-07)
   - `docs/plan-lot-comptes` (dernière activité 2026-12-08)
+  - `sprint/cpt-0-socle-commun` (dernière activité 2026-12-08)
   - `sprint/pp-docker-plateformes` (dernière activité 2026-12-08)
   - `sprint/rh-5-manager-equipe` (dernière activité 2026-12-07)
   - `sprint/rh-5b-presences` (dernière activité 2026-12-07)

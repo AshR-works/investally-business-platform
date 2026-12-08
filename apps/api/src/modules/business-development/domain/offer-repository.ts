@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { Offer, OfferStatus } from './offer';
 
 /** Une offre et le nom de son entreprise (pour les listes). */

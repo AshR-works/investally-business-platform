@@ -1,6 +1,6 @@
 import { DEFAULT_TRAINING_THRESHOLDS, Evaluation, TrainingThresholds } from '../../src/modules/training/domain/evaluation';
 import { EvaluationRepository, TrainingThresholdsRepository } from '../../src/modules/training/domain/evaluation-repositories';
-import { DomainError } from '../../src/shared-kernel';
+import { DomainError } from '@investally/noyau';
 
 /** Évaluations en mémoire : au plus une par inscription. Les versions ne sont pas incrémentées (travail de la base). */
 export class InMemoryEvaluations implements EvaluationRepository {

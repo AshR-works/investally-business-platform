@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { CLOCK, Clock } from '../../../shared-kernel';
+import { CLOCK, Clock } from '@investally/noyau';
 import { SESSION_REPOSITORY, SessionRepository, USER_REPOSITORY, UserRepository } from '../domain/auth-repositories';
 import { ACCESS_TOKEN_SERVICE, AccessTokenService } from './ports';
 

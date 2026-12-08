@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Put, Query, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
-import { actorContextFrom } from '../../../shared-kernel';
+import { actorContextFrom } from '@investally/noyau';
 import { Access, CurrentActor, Protected } from '../../iam';
 import type { AccessContext, AuthenticatedActor } from '../../iam';
 import { DeclarePresenceUseCase, GetPresenceBoardHandler, RemovePresenceUseCase } from '../application/presence-use-cases';

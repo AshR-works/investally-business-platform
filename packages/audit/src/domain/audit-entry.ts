@@ -1,4 +1,4 @@
-import { ActorContext } from '../../../shared-kernel';
+import { ActorContext } from '@investally/noyau';
 
 export enum AuditAction {
   Create = 'CREATE',

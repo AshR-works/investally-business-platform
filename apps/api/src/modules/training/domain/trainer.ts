@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError, normalizeEmail, normalizePhone } from '../../../shared-kernel';
+import { AggregateRoot, DomainError, normalizeEmail, normalizePhone } from '@investally/noyau';
 import { assertActive, CatalogueStatus, optionalText, requiredText } from './catalogue-fields';
 
 export interface TrainerProps {

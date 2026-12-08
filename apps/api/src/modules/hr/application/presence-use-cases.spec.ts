@@ -1,7 +1,7 @@
 import { InMemoryEmployees } from '../../../../test/support/in-memory-employees';
 import { InMemoryLeaveRequests } from '../../../../test/support/in-memory-leave';
 import { InMemoryPresences } from '../../../../test/support/in-memory-presences';
-import { ActorContext } from '../../../shared-kernel';
+import { ActorContext } from '@investally/noyau';
 import { AuditAction, AuditRecord } from '../../audit';
 import type { AccessContext } from '../../iam';
 import { RoleCode, Scope, resolveGrants } from '../../iam';

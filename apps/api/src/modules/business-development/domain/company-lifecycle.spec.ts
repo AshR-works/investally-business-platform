@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { Company } from './company';
 import { CompanyStatus } from './company-status';
 

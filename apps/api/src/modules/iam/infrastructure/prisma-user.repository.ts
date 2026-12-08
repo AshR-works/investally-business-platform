@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../platform/prisma.service';
-import { DomainError, Page } from '../../../shared-kernel';
+import { DomainError, Page } from '@investally/noyau';
 import { UserRepository } from '../domain/auth-repositories';
 import { Email } from '../domain/email';
-import { RoleCode } from '../domain/roles';
+import { RoleCode } from '@investally/acces';
 import { User, UserStatus } from '../domain/user';
 
 type UserRow = Prisma.UserGetPayload<object>;

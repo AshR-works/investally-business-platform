@@ -10,6 +10,7 @@ Documentation : `docs/` (vision, architecture, ADR, risques, plan des sprints).
 ## Démarrage CRM API
 ```bash
 pnpm install
+pnpm build:packages                 # paquets communs (packages/noyau, acces, audit) compilés avant l'API
 cp .env.example apps/api/.env        # renseigner DATABASE_URL (jamais committé)
 pnpm crm-api prisma:generate
 pnpm crm-api prisma:migrate:deploy        # sur une base dédiée

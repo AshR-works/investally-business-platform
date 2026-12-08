@@ -1,4 +1,4 @@
-import { Page } from '../../src/shared-kernel';
+import { Page } from '@investally/noyau';
 import { Contract, ContractType } from '../../src/modules/hr/domain/contract';
 import { ContractListQuery, ContractRepository, ContractTypeRepository } from '../../src/modules/hr/domain/contract-repositories';
 

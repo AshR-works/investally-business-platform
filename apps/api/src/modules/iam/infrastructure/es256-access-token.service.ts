@@ -3,7 +3,7 @@ import { Logger } from '@nestjs/common';
 import {
   KeyLike, SignJWT, calculateJwkThumbprint, exportJWK, generateKeyPair, importPKCS8, importSPKI, jwtVerify,
 } from 'jose';
-import { AppConfig } from '../../../shared-kernel';
+import { AppConfig } from '@investally/noyau';
 import { AccessTokenClaims, AccessTokenService } from '../application/ports';
 
 const ALGORITHM = 'ES256';

@@ -23,7 +23,7 @@ import { DecideLeaveUseCase, RequestLeaveUseCase } from '../../modules/hr/applic
 import { AuthorizationService } from '../../modules/iam/application/authorization.service';
 import type { AccessContext } from '../../modules/iam';
 import { PrismaService } from '../../platform/prisma.service';
-import { ActorContext, CLOCK } from '../../shared-kernel';
+import { ActorContext, CLOCK } from '@investally/noyau';
 import { blockOf, COMPANIES, FORMATION_CLIENTS, INDIVIDUALS_EMAIL_DOMAIN, RH_EMAIL_DOMAIN, SEED_BLOCKS, SeedBlock, SeedEvent, SeedOp, Who } from './seed-plan';
 
 /** Ce dont le chargeur a besoin de l'application : retrouver un service, sans en dépendre autrement (l'application complète ou un test). */

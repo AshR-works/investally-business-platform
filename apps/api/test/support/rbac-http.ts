@@ -1,6 +1,6 @@
 import { AccessTokenService, ACCESS_TOKEN_SERVICE } from '../../src/modules/iam/application/ports';
 import { CreateUserUseCase } from '../../src/modules/iam/application/create-user.use-case';
-import { RoleCode } from '../../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { SYSTEM_ACTOR, TEST_PASSWORD, TestApp, startTestApp, uniqueEmail } from './test-app';
 
 export interface ApiResponse {

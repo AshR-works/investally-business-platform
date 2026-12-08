@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../platform/prisma.service';
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { PresenceDeclaration, PresenceMode } from '../domain/presence';
 import { PresenceRepository } from '../domain/presence-repositories';
 

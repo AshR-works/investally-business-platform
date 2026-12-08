@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { Email } from './email';
 import { PRIVILEGED_POLICY } from './session-policy';
 import { RiskLevel } from './session-risk';

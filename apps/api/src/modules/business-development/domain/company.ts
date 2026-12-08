@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError } from '../../../shared-kernel';
+import { AggregateRoot, DomainError } from '@investally/noyau';
 import { CompanyName } from './company-name';
 import { CompanyStatus, MANUAL_STATUS_TRANSITIONS } from './company-status';
 import { normalizeEmail, normalizePhone } from './contact-info';

@@ -1,5 +1,5 @@
-import { AggregateRoot, DomainError } from '../../../shared-kernel';
-import { normalizeEmail, normalizePhone } from '../../../shared-kernel/contact-format';
+import { AggregateRoot, DomainError } from '@investally/noyau';
+import { normalizeEmail, normalizePhone } from '@investally/noyau';
 
 /** Un employé est actif ou archivé : l'archivage (sortie du personnel) est réversible, il ne supprime rien. */
 export enum EmployeeStatus {

@@ -1,5 +1,5 @@
 import { SignJWT, exportPKCS8, exportSPKI, generateKeyPair } from 'jose';
-import { AppConfig } from '../../../shared-kernel';
+import { AppConfig } from '@investally/noyau';
 import { Argon2PasswordHasher } from './argon2-password-hasher';
 import { Es256AccessTokenService } from './es256-access-token.service';
 import { Sha256RefreshTokenFactory } from './sha256-refresh-token-factory';

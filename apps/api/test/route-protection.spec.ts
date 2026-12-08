@@ -3,7 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
-import { PERMISSION_CODES } from '../src/modules/iam/domain/permission-catalog';
+import { PERMISSION_CODES } from '@investally/acces';
 import { loadAppConfig } from '../src/platform/app-config.loader';
 import { discoverRoutes, Route } from './support/route-discovery';
 

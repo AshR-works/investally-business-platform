@@ -1,4 +1,4 @@
-import { DomainError, Page } from '../../src/shared-kernel';
+import { DomainError, Page } from '@investally/noyau';
 import { Company } from '../../src/modules/business-development/domain/company';
 import { CommissionPayout } from '../../src/modules/business-development/domain/commission-payout';
 import { CommissionPayoutRepository, PayoutListItem, PayoutListQuery } from '../../src/modules/business-development/domain/commission-payout-repository';

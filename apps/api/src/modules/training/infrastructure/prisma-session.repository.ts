@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../platform/prisma.service';
-import { DomainError, Page } from '../../../shared-kernel';
+import { DomainError, Page } from '@investally/noyau';
 import { IsoDate, toIsoDate } from '../domain/session-dates';
 import { SessionListQuery, SessionRepository } from '../domain/session-repositories';
 import { TrainingSession } from '../domain/training-session';

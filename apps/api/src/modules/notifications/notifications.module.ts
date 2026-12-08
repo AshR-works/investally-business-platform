@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { APP_CONFIG, AppConfig } from '../../shared-kernel';
+import { APP_CONFIG, AppConfig } from '@investally/noyau';
 import { EMAIL_SENDER, EmailSender } from './application/email-sender';
 import { createEmailSender } from './infrastructure/email-sender.factory';
 

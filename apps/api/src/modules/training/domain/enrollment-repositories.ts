@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { Consumption } from './approval-cover';
 import { Enrollment, EnrollmentStatus } from './enrollment';
 import { IsoDate } from './session-dates';

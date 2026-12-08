@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { CatalogueStatus } from './catalogue-fields';
 import { CourseModule } from './course-module';
 import { Program } from './program';

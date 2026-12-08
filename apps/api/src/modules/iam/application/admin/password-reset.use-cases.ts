@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   APP_CONFIG, ActorContext, AppConfig, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork,
-} from '../../../../shared-kernel';
+} from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../../audit';
 import { EMAIL_SENDER, EmailSender } from '../../../notifications';
 import {

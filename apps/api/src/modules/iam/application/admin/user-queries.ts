@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { DomainError, Page } from '../../../../shared-kernel';
+import { DomainError, Page } from '@investally/noyau';
 import { USER_REPOSITORY, UserRepository } from '../../domain/auth-repositories';
 import { UserStatus } from '../../domain/user';
 import type { UserStatusName } from '../access-types';

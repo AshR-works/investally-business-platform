@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { PrismaReceiptRepository } from '../src/modules/business-development/infrastructure/prisma-receipt.repository';
 import { Api, createUserWithRoles, mfaSession, startRbacApp } from './support/rbac-http';
 import { TestApp } from './support/test-app';

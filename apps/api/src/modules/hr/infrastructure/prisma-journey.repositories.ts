@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../platform/prisma.service';
-import { DomainError, Page } from '../../../shared-kernel';
+import { DomainError, Page } from '@investally/noyau';
 import { Journey, JourneyKind, JourneyStatus, JourneyTaskOwner, JourneyTemplate } from '../domain/journey';
 import { JourneyListQuery, JourneyRepository, JourneyTemplateRepository } from '../domain/journey-repositories';
 

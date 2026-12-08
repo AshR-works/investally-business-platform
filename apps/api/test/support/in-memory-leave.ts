@@ -1,4 +1,4 @@
-import { Page } from '../../src/shared-kernel';
+import { Page } from '@investally/noyau';
 import { DEFAULT_LEAVE_SETTINGS, LeaveAdjustment, LeaveSettings, LeaveType, PublicHoliday } from '../../src/modules/hr/domain/leave-config';
 import { LeaveAdjustmentRepository, LeaveConfigRepository, LeaveRequestListQuery, LeaveRequestRepository } from '../../src/modules/hr/domain/leave-repositories';
 import { LeaveRequest } from '../../src/modules/hr/domain/leave-request';

@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError } from '../../../shared-kernel';
+import { AggregateRoot, DomainError } from '@investally/noyau';
 import { normalizeEmail, normalizePhone } from './contact-info';
 
 /** Fonction de l'interlocuteur dans l'entreprise (liste proposée à la direction produit, à confirmer). */

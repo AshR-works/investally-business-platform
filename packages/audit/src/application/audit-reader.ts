@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { CLOCK, Clock } from '../../../shared-kernel';
+import { CLOCK, Clock } from '@investally/noyau';
 import { AuditAction, AuditEntry } from '../domain/audit-entry';
 import { AUDIT_REPOSITORY, AuditRepository } from '../domain/audit-repository';
 

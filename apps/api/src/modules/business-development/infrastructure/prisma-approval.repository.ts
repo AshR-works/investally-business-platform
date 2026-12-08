@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../platform/prisma.service';
-import { DomainError, Page } from '../../../shared-kernel';
+import { DomainError, Page } from '@investally/noyau';
 import { ACTIVE_APPROVAL_STATUSES, Approval, ApprovalStatus, PayerType } from '../domain/approval';
 import { ApprovalListItem, ApprovalListQuery, ApprovalRepository } from '../domain/approval-repository';
 

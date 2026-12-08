@@ -1,5 +1,5 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { AuthenticatedActor } from '../application/authenticate-access-token.use-case';
 
 /** Lit l'identité posée sur la requête par la garde d'authentification. */

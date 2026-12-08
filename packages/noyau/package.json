@@ -1,0 +1,19 @@
+{
+  "name": "@investally/noyau",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Noyau partagé des services Investally (lot des comptes, D88) : erreurs et événements du domaine, ports (horloge, identifiants), contexte d'acteur. Aucune dépendance de cadre.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "typescript": "catalog:"
+  }
+}

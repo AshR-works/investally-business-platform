@@ -1,7 +1,7 @@
 import { AuditRecord } from '../../src/modules/audit';
 import { RoleCatalogReader, RoleView } from '../../src/modules/iam/application/admin/user-view';
 import { UserInvitationRecord } from '../../src/modules/iam/domain/invitation';
-import { ROLES, ResolvedGrant, resolveGrants } from '../../src/modules/iam/domain/roles';
+import { ROLES, ResolvedGrant, resolveGrants } from '@investally/acces';
 import { UserStatus } from '../../src/modules/iam/domain/user';
 import {
   GrantReader, InvitationRepository, KnownFingerprints, LoginAttemptRepository, LoginOutcome, PasswordHistoryRepository, RefreshTokenRepository,
@@ -9,12 +9,12 @@ import {
 } from '../../src/modules/iam/domain/auth-repositories';
 import { deviceFingerprint, networkRangeOf } from '../../src/modules/iam/domain/network';
 import { RefreshTokenRecord } from '../../src/modules/iam/domain/refresh-token';
-import { RoleCode } from '../../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { User } from '../../src/modules/iam/domain/user';
 import { UserSession } from '../../src/modules/iam/domain/user-session';
 import { RecoveryCodeRepository } from '../../src/modules/iam/application/mfa-ports';
 import { AccessTokenClaims, AccessTokenService, PasswordHasher, RefreshTokenFactory } from '../../src/modules/iam/application/ports';
-import { ActorContext, Clock, IdGenerator } from '../../src/shared-kernel';
+import { ActorContext, Clock, IdGenerator } from '@investally/noyau';
 
 export class InMemoryUsers implements UserRepository {
   readonly items = new Map<string, User>();

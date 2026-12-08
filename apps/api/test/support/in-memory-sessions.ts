@@ -1,4 +1,4 @@
-import { Page } from '../../src/shared-kernel';
+import { Page } from '@investally/noyau';
 import { IsoDate, overlaps } from '../../src/modules/training/domain/session-dates';
 import { SessionListQuery, SessionRepository } from '../../src/modules/training/domain/session-repositories';
 import { TrainingSession } from '../../src/modules/training/domain/training-session';

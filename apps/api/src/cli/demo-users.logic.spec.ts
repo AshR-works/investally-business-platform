@@ -1,5 +1,5 @@
 import { checkPasswordPolicy } from '../modules/iam/domain/password-policy';
-import { RoleCode } from '../modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { assertNotProduction, DEMO_USERS, generateDemoPassword } from './demo-users.logic';
 
 describe('comptes de démonstration', () => {

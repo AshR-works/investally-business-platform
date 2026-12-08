@@ -1,5 +1,5 @@
 import { AuditAction } from '../src/modules/audit';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { UserStatus } from '../src/modules/iam/domain/user';
 import { actor } from './support/iam-fakes';
 import { buildIamWorld } from './support/iam-world';

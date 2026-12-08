@@ -6,7 +6,7 @@ import { CreateUserUseCase } from '../src/modules/iam/application/create-user.us
 import { LoginUseCase } from '../src/modules/iam/application/login.use-case';
 import { LogoutUseCase } from '../src/modules/iam/application/logout.use-case';
 import { RefreshSessionUseCase } from '../src/modules/iam/application/refresh-session.use-case';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { REUSE_GRACE_MS } from '../src/modules/iam/domain/refresh-token';
 import { SYSTEM_ACTOR, TEST_PASSWORD, TestApp, startTestApp, uniqueEmail } from './support/test-app';
 

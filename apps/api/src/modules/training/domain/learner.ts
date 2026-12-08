@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError, normalizeEmail, normalizePhone } from '../../../shared-kernel';
+import { AggregateRoot, DomainError, normalizeEmail, normalizePhone } from '@investally/noyau';
 import { keyOf, requiredText } from './catalogue-fields';
 
 /**

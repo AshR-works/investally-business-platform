@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { AppConfig } from '../../../shared-kernel';
+import { AppConfig } from '@investally/noyau';
 import { AesGcmSecretCipher } from './aes-gcm-secret-cipher';
 
 const key = () => randomBytes(32);

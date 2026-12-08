@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { createsCycle, MAX_HIERARCHY_DEPTH } from './hierarchy';
 import { Email } from './email';
 import { INVITATION_TTL_MS, UserInvitationRecord, evaluateInvitation } from './invitation';

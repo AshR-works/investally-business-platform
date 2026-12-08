@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { Employee, EmployeeStatus } from './employee';
 
 export interface EmployeeListQuery {

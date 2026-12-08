@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError } from '../../../shared-kernel';
+import { AggregateRoot, DomainError } from '@investally/noyau';
 
 /** Nature du rendez-vous : avec le DAF, avec le décideur, ou visite de l'entreprise chez Investally. */
 export enum AppointmentType {

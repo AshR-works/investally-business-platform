@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { KNOWN_DOMAINS, domainOfPermission } from '../src/platform/released-domains';
 import { Api, createUserWithRoles, mfaSession, startRbacApp } from './support/rbac-http';
 import { discoverRoutes } from './support/route-discovery';

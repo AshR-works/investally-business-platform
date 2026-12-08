@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 
 const MAX_LENGTH = 254;
 // Volontairement simple : la vraie validation est l'envoi d'un e-mail de confirmation.

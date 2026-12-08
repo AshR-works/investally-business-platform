@@ -105,7 +105,12 @@ src/modules/<contexte>/
   presentation/    controllers/ dto/ guards/
   <contexte>.module.ts   ← composition root du module
 ```
-`src/shared-kernel/` : types minimaux partagés (Result, Id, Money, DomainEvent). Pas de logique métier d'un contexte.
+**Paquets communs** (CPT-0, D88, 2026-12-08) : le code partagé par les services vit dans `packages/` et se compile dans leur dossier `dist` (`pnpm build:packages`), que les API consomment comme des dépendances :
+- `packages/noyau` (`@investally/noyau`, ancien `src/shared-kernel/`) : erreurs et événements du domaine, ports (horloge, identifiants), contexte d'acteur. Pas de logique métier d'un contexte ;
+- `packages/acces` (`@investally/acces`) : catalogue des permissions, rôles, portées, règle d'accès (LC-2), pur ;
+- `packages/audit` (`@investally/audit`) : domaine, ports et services du journal d'audit ; le stockage (Prisma) reste dans chaque service.
+
+Le module `iam` réexporte le domaine d'accès par son `index.ts` ; les autres modules continuent de passer par lui.
 
 ### Communication entre modules
 - Un module n'importe jamais le `domain/` ou `infrastructure/` d'un autre. Il consomme son **API publique** (`index.ts` : use cases exposés, événements) ou ses **événements de domaine**.
@@ -114,6 +119,8 @@ src/modules/<contexte>/
 
 ### Garde-fous automatiques (Sprint 1)
 Tests d'architecture (`dependency-cruiser` ou `eslint-plugin-boundaries`) bloquant la CI si : Domain importe `@nestjs/*`, `@prisma/client`, `class-validator` ; Application importe `@prisma/client` ; Controller importe Prisma ; un module importe les internes d'un autre.
+
+Depuis CPT-0 (D87, D88), `pnpm arch` couvre aussi `apps/web`, `apps/hr-web` et `packages/` : `noyau-pur`, `acces-pur` (ni cadre ni base), `audit-sans-stockage`, `paquet-sans-application` (un paquet n'importe jamais une application ; IW-1 pour `packages/ui`), `application-isolee` (une application n'importe jamais le code d'une autre, sauf les tests de parité d'une interface, dans `test/`). Preuve : `scripts/mutants/cpt0-architecture.py` (6 mutants).
 
 ### Violations connues
 | Violation | Location | Fix | Status |

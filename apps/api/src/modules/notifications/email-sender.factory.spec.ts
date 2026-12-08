@@ -1,4 +1,4 @@
-import { AppConfig } from '../../shared-kernel';
+import { AppConfig } from '@investally/noyau';
 import { createEmailSender } from './infrastructure/email-sender.factory';
 import { LogEmailSender } from './infrastructure/log-email-sender';
 import { MicrosoftGraphEmailSender } from './infrastructure/microsoft-graph-email-sender';

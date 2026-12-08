@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ActorContext, CLOCK, Clock, DomainError, UNIT_OF_WORK, UnitOfWork } from '../../../../shared-kernel';
+import { ActorContext, CLOCK, Clock, DomainError, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_READER, AUDIT_RECORDER, AuditAction, AuditReader, AuditRecorder, LoginHistoryPage } from '../../../audit';
-import { AccessContext, decideFor } from '../../domain/access-context';
+import { AccessContext, decideFor } from '@investally/acces';
 import {
   REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository, SESSION_REPOSITORY, SessionRepository, USER_REPOSITORY, UserRepository,
 } from '../../domain/auth-repositories';

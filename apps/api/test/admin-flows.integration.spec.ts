@@ -3,7 +3,7 @@ import { AssignRolesUseCase, SetUserStatusUseCase } from '../src/modules/iam/app
 import { AcceptInvitationUseCase, InviteUserUseCase } from '../src/modules/iam/application/admin/invitations.use-cases';
 import { AuthorizationService } from '../src/modules/iam/application/authorization.service';
 import { base32Decode } from '../src/modules/iam/domain/base32';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { totp } from '../src/modules/iam/domain/totp';
 import { LogEmailSender } from '../src/modules/notifications/infrastructure/log-email-sender';
 import { EMAIL_SENDER } from '../src/modules/notifications';

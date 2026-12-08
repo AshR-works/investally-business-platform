@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { PrismaLeaveRequestRepository } from '../src/modules/hr/infrastructure/prisma-leave.repositories';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { Api, createUserWithRoles, mfaSession, startRbacApp } from './support/rbac-http';
 import { TestApp } from './support/test-app';
 

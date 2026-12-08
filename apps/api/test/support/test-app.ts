@@ -7,7 +7,7 @@ import { seedCore } from '../../src/modules/iam/infrastructure/seed-core';
 import { loadAppConfig } from '../../src/platform/app-config.loader';
 import { PrismaService } from '../../src/platform/prisma.service';
 import { UuidV7Generator } from '../../src/platform/uuid-v7-generator';
-import { ActorContext } from '../../src/shared-kernel';
+import { ActorContext } from '@investally/noyau';
 
 export const TEST_PASSWORD = 'phrase de passe tres longue 42';
 export const SYSTEM_ACTOR: ActorContext = { userId: null, sessionId: null, ipAddress: '127.0.0.1', device: 'integration-test' };

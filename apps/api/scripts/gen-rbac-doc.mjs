@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const { PERMISSIONS, RESOURCES } = require(join(root, 'dist/src/modules/iam/domain/permission-catalog.js'));
-const { ROLES, resolveGrants } = require(join(root, 'dist/src/modules/iam/domain/roles.js'));
+// Domaine du contrôle d'accès : paquet commun @investally/acces (compilé par `pnpm build:packages`).
+const { PERMISSIONS, RESOURCES, ROLES, resolveGrants } = require('@investally/acces');
 
 const SCOPE = { OWN: 'O', TEAM: 'E', ALL: 'T' };
 const READ_ACTIONS = new Set(['read', 'download', 'export', 'account_manager', 'head_of_sales', 'training', 'direction', 'security', 'admin']);

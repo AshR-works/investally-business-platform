@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { IsoDate } from './session-dates';
 import { SessionStatus, TrainingSession } from './training-session';
 

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { DomainError, Page } from '../../../shared-kernel';
+import { DomainError, Page } from '@investally/noyau';
 import { decideFor } from '../../iam';
 import type { AccessContext, Visibility } from '../../iam';
 import { FACILITATOR_REPOSITORY, FacilitatorRepository } from '../domain/facilitator-repository';

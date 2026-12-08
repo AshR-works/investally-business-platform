@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../platform/prisma.service';
-import { DomainError, Page } from '../../../shared-kernel';
+import { DomainError, Page } from '@investally/noyau';
 import { CatalogueListQuery, ModuleRepository, ProgramRepository, RoomRepository, TrainerRepository, TrainingRepository } from '../domain/catalogue-repositories';
 import { CourseModule } from '../domain/course-module';
 import { Program } from '../domain/program';

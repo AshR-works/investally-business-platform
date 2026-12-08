@@ -3,7 +3,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ApiBearerAuth } from '@nestjs/swagger';
-import { DomainError, actorContextFrom } from '../../../shared-kernel';
+import { DomainError, actorContextFrom } from '@investally/noyau';
 import { AuthenticatedActor } from '../application/authenticate-access-token.use-case';
 import { AuthorizationService } from '../application/authorization.service';
 import type { AccessContext, ScopeName } from '../application/access-types';

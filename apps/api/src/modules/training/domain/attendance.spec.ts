@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { ATTENDANCE_STATUSES, Attendance, AttendanceStatus, assertDayWithinSession, parseAttendanceStatus } from './attendance';
 
 const NOW = new Date('2026-11-06T09:00:00.000Z');

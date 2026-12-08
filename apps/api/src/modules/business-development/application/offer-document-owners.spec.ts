@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import type { AccessContext } from '../../iam';
 import { RoleCode, resolveGrants } from '../../iam';
 import { InMemoryOffers } from '../../../../test/support/in-memory-offers';

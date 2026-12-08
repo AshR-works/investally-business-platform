@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { Ambassador, AmbassadorOrigin } from './ambassador';
 
 const now = new Date('2026-11-08T10:00:00Z');

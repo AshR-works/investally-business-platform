@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ID_GENERATOR, IdGenerator } from '../../../shared-kernel';
+import { ID_GENERATOR, IdGenerator } from '@investally/noyau';
 import { REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository } from '../domain/auth-repositories';
 import { SessionPolicy } from '../domain/session-policy';
 import { UserSession } from '../domain/user-session';
