@@ -1,0 +1,39 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ADR-0022 — Service des comptes séparé</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../INDEX.html">Index</a> · <a href="../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../ARCHITECTURE.html">Architecture</a> · <a href="../SECURITY.html">Sécurité</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../TECH-DEBT.html">Dette</a> · <a href="../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../tests/README.html">Fiches de test</a> · <a href="../design/README.html">Design</a> · <a href="../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>ADR-0022 — Service des comptes séparé</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Statut</strong></td><td>Accepté (2026-12-08, D86, IW-5) par la Direction produit</td></tr>
+<tr><td><strong>Contexte</strong></td><td>L'architecture validée par la Direction générale (<a href="0021-identite-commune-et-plateformes-separees.html">ADR-0021</a>, D82) prévoit un compte unique, une connexion commune et une session par plateforme. La réponse 1 du DG exige qu'un incident dans une plateforme n'atteigne pas les autres. La Direction produit a retenu une instance PostgreSQL par plateforme (D85, CAD-PP-2). Aujourd'hui, les comptes, les seconds facteurs, les rôles et les sessions vivent dans le module <code>iam</code> de l'API unique. Le monolithe modulaire reste la règle (ADR-0001) ; extraire un service demande une justification écrite : c'est l'objet de cet ADR.</td></tr>
+<tr><td><strong>Lié à</strong></td><td>ADR-0001, ADR-0006, <a href="0021-identite-commune-et-plateformes-separees.html">ADR-0021</a>, D82, D85, D86, <a href="../cadrages/ARBITRAGE-INTERFACES-WEB.html">arbitrage des interfaces web</a>, <a href="../cadrages/CADRAGE-PREPROD-IDENTITE-ET-RH.html">cadrage de la préprod</a></td></tr>
+</tbody></table></div>
+<h2>Options considérées</h2>
+<ol><li><strong>Statu quo</strong> : les comptes restent dans l'API actuelle, qui sert aussi la RH ; chaque nouvelle plateforme appelle cette API pour se connecter.</li><li><strong>Service des comptes séparé</strong> : un processus à part, avec sa propre base (comptes, mots de passe, seconds facteurs, rôles, sessions), qui délivre aux plateformes des jetons signés ; chaque plateforme vérifie ces jetons sans accéder à la base des comptes.</li></ol>
+<h2>Décision</h2>
+<p><strong>Option 2.</strong> Le service des comptes est un processus et une base à part. C'est la <strong>seule</strong> extraction décidée : chaque plateforme reste, à l'intérieur, un monolithe modulaire (ADR-0001).</p>
+<h2>Pourquoi</h2>
+<ul><li><strong>Pannes</strong> : avec l'option 1, une panne ou une saturation de l'API RH empêcherait de se connecter à l'Administration, puis à la Finance, contre la réponse 1 du DG.</li><li><strong>Secrets</strong> : mots de passe et seconds facteurs ne se trouvent que dans ce service ; une plateforme métier compromise n'y a pas accès.</li><li><strong>Base unique</strong> : une seule source pour les comptes et les sessions, ce qui permet la révocation de toutes les sessions d'un compte d'un coup ou d'une seule plateforme (IW-4) et l'administration séparée (IW-6).</li></ul>
+<h2>Conséquences</h2>
+<ul><li>(+) Une plateforme arrêtée n'empêche pas de se connecter aux autres ; l'essai figure au critère de fin de la préprod (point 7).</li><li>(+) Le code existant (<code>iam</code>), testé, est déplacé plutôt que réécrit.</li><li>(−) <strong>Point unique pour l'entrée</strong> : si le service des comptes est arrêté, aucune nouvelle session ne s'ouvre ; les sessions en cours durent jusqu'au renouvellement du jeton d'accès (15 minutes au plus). Chaque plateforme doit l'indiquer proprement.</li><li>(−) <strong>Délai de révocation</strong> : sans vérification de la session à chaque requête, une coupure peut mettre jusqu'à la durée du jeton d'accès à prendre effet ; le lot des comptes tranche ce point (le critère de fin exige une coupure effective).</li><li>(−) <strong>Exploitation</strong> : un service, une base, une sauvegarde et une restauration de plus, pour un développeur seul.</li><li>(−) <strong>Contrat</strong> : le format des jetons et les droits qu'ils portent deviennent une interface entre services, à versionner et à tester.</li></ul>
+<h2>Avant tout code</h2>
+<ul><li>Découpage du module <code>iam</code> et format des jetons écrits dans le plan du lot des comptes.</li><li>Tests rôle × route sur les trois services (critère de fin, point 4) et mutants sur l'accès par plateforme, le compte de secours et la validation à deux (IW-6).</li></ul></main></body></html>

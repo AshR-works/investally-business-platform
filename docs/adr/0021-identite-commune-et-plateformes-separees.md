@@ -38,10 +38,10 @@ Celles des cinq arbitrages du 2026-11-25. Pour l'adressage, qui fixe le reste :
 
 ## Ce qui n'est pas décidé ici (Direction produit)
 1. **Organisation du code** : même dépôt et bibliothèques communes avec des déploiements séparés (prolongement de l'option D de l'arbitrage d'architecture), ou dépôts séparés. Les options A et B de cet arbitrage (un seul processus) sont **écartées de fait** par les réponses 1 et 3.
-2. **Niveau d'isolation des bases** : une instance PostgreSQL par plateforme, ou plusieurs bases dans une même instance (point commun de panne). Voir le cadrage de la préprod (CAD-PP-2).
+2. ✅ **Décidé (D85, CAD-PP-2 = C : une instance par plateforme).** **Niveau d'isolation des bases** : une instance PostgreSQL par plateforme, ou plusieurs bases dans une même instance (point commun de panne). Voir le cadrage de la préprod (CAD-PP-2).
 3. **Hébergement** : un serveur avec des réseaux isolés, ou un serveur par plateforme ; fournisseur (D63, défauts non confirmés).
 4. **Mécanisme d'échange** : boîte d'envoi et interface interne signée (option B, recommandée), ou courtier de messages (option C) ; liste initiale des événements à soumettre au DG.
-5. **Sessions et comptes** (sous-décisions IW-1 à IW-7 de l'arbitrage des interfaces web) : durée des sessions (IW-3), révocation (IW-4), service des comptes dans un processus séparé ou non (IW-5 ; la réponse 1 penche pour un processus séparé), comptes d'administration (IW-6), compte de secours (IW-7).
+5. ✅ **Décidé (D86 ; service des comptes séparé : [ADR-0022](0022-service-des-comptes-separe.md)).** **Sessions et comptes** (sous-décisions IW-1 à IW-7 de l'arbitrage des interfaces web) : durée des sessions (IW-3), révocation (IW-4), service des comptes dans un processus séparé ou non (IW-5 ; la réponse 1 penche pour un processus séparé), comptes d'administration (IW-6), compte de secours (IW-7).
 6. **Audit** : journal complet par plateforme et remontée expurgée au superviseur (recommandé), ou autre.
 7. **Interface** : **décidée** le 2026-12-03 par la Direction produit (option D : un Next.js par plateforme, créé au fil de la construction, et une application Administration). Avec quatre plateformes séparées, cela fait **cinq** applications web : RH, Finance, CRM, Assets, Administration. L'arbitrage, rédigé avant la réponse 3, mentionne encore « CRM avec Assets » : à corriger.
 

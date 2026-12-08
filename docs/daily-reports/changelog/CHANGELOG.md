@@ -4,6 +4,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; les dates sont celles du fuseau du projet (Africa/Douala).
 
+## 2026-12-08
+
+### Modifications
+
+- docs: décisions de la préprod (D85) et des interfaces web (D86) (`9acc74a`)
+
 ## 2026-12-07
 
 ### Ajouts
