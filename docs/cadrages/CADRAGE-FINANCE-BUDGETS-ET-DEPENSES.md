@@ -1,5 +1,7 @@
 # Cadrage — Finance, première tranche : budgets et dépenses
 
+> **Mise à jour du 2026-12-08 (D85, [ADR-0022](../adr/0022-finance-v1-socle-comptable-et-depenses.md))** : la V1 de l'application Finance ne se limite plus aux budgets et dépenses. Elle réunit le circuit décrit ici **et** le noyau comptable SYSCOHADA (plan de comptes, journaux, partie double, écritures générées depuis les factures et paiements, trésorerie, grand livre, balances, clôture de période). Les règles F-B1 à F-B11 restent valables et sont reprises dans le [registre des exigences Finance](../exigences/finance/REGISTRE-EXIGENCES-FINANCE.md) (blocs BUD, DEP, CTL) ; la mention « aucune écriture au grand livre dans cette tranche » ne s'applique plus.
+
 *2026-11-26 · Suite de D80 et de l'[ADR-0019](../adr/0019-finance-solution-propre.md). **Aucun code** tant que l'[emplacement](ARBITRAGE-FINANCE-EMPLACEMENT-PREMIERE-TRANCHE.md) n'est pas choisi. Les règles ci-dessous sont des **valeurs par défaut proposées**, validées ni par le responsable des affaires financières ni par le RCCI.*
 
 ## 1. But et mesure du succès

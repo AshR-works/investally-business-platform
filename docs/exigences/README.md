@@ -19,4 +19,4 @@
 ## Registres
 | Plateforme | Registre | État |
 |---|---|---|
-| Finance | [finance/](finance/README.md) | Premier jet (2026-12-08), issu du retour du responsable des affaires financières ; en attente du RCCI et de la décision sur le périmètre de la V1 |
+| Finance | [finance/](finance/README.md) | Premier jet (2026-12-08), issu du retour du responsable des affaires financières ; périmètre de la V1 décidé (option C, D85) ; en attente du RCCI |

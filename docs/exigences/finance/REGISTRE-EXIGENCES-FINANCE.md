@@ -4,8 +4,8 @@
 
 ## Lecture
 - **Origine** : identifiant du cahier des charges du responsable des affaires financières (PAR, SAI, TIE, LET, BAN, REG, REL, ANA, BUD, TVA, EFA, EDI, CLO, IMM, § n), règle du cadrage (F-B), texte (AUDCIF, CEMAC, COSUMAF), décision (D…) ou ajout pour le contexte africain (**AFR**).
-- **Priorité** proposée selon l'**option C** de la note d'orientation (recommandée, non décidée) : **V1** = incontournable avant la production ; **V2** = peu après ; **Plus tard** ; **SO** = sans objet (motif).
-- **Bloc** : sert à lire les autres options. **Option A** (statu quo, D80) : seuls les blocs **SOC**, **CTL**, **BUD**, **DEP** et **TIE** sont en V1. **Option B** (cahier des charges intégral) : toutes les exigences marquées M dans le cahier des charges sont en V1.
+- **Priorité** selon l'**option C**, retenue le 2026-12-08 (D85, [ADR-0022](../../adr/0022-finance-v1-socle-comptable-et-depenses.md)) ; les mentions « V1 si option C » valent donc **V1** : **V1** = incontournable avant la production ; **V2** = peu après ; **Plus tard** ; **SO** = sans objet (motif).
+- **Bloc** : regroupe les exigences par domaine. Pour mémoire, les options écartées : A (seuls les blocs SOC, CTL, BUD, DEP et TIE en V1) et B (toutes les exigences marquées M dans le cahier des charges en V1).
 - **Valideur** : RAF = responsable des affaires financières · RCCI · DG · EC = expert-comptable · DP = Direction produit.
 
 ## 1. Socle (SOC)
