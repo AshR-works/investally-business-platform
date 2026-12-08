@@ -20,7 +20,7 @@ th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertic
 th{background:var(--code)}
 hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
-@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Contrats</h1>
 <div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
 <tr><td><strong>Route</strong></td><td><code>/hr/contracts</code></td></tr>
@@ -52,6 +52,9 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <ul><li>API : <code>hr-contracts-http.integration</code> (cycle complet, un seul contrat en cours même simultané, refus métier, droits par rôle, échéances, types, absence de salaire, règles de la base), <code>contract.spec</code>, <code>contract-use-cases.spec</code>, sondes anti-IDOR, matrice des rôles.</li><li>Web : <code>rh-3c.test</code> (règles de saisie identiques au serveur, actions par état et droit, menu par profil, aucun champ de rémunération ni de texte libre) ; mutants RH-3 (voir la recette 3d) ; audit navigateur : non rejoué.</li></ul>
 <h2>Limites connues</h2>
 <ul><li>Ni salaire, ni document, ni avenant (D179) ; aucune règle légale codée (D180) ; pas de notification (D181).</li><li>Les contrats d'un employé n'apparaissent pas encore sur sa fiche.</li></ul>
+<h2>Captures</h2>
+<p><em>Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : <a href="../../accessibilite/INDEX-CAPTURES.html">INDEX-CAPTURES</a>.</em></p>
+<ul><li><a href="../../accessibilite/rh-3c-captures/contrats.png">Vue RH</a></li></ul>
 <h2>Écarts constatés</h2>
 <div class="table-wrap"><table><thead><tr><th>Date</th><th>Scénario</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
 <tr><td></td><td></td><td></td><td></td></tr>

@@ -39,6 +39,11 @@ Pile locale avec le jeu de démonstration : trois parcours (une intégration en 
 ## Limites connues
 - Lancement manuel seulement ; aucune notification (D183).
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH](../../accessibilite/rh-3c-captures/parcours.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

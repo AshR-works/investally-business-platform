@@ -20,7 +20,7 @@ th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertic
 th{background:var(--code)}
 hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
-@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Apprenants</h1>
 <div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
 <tr><td><strong>Route</strong></td><td><code>/training/learners</code></td></tr>
@@ -54,6 +54,9 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <ul><li>API : <code>enrollment-use-cases.spec</code> (21 scénarios), <code>enrollments-http.integration</code> (10 scénarios), <code>idor-contract</code> (6 routes « objet » d'apprenants)</li><li>Web : <code>s57-enrollments</code> (16 scénarios, dont la comparaison avec le domaine réel du serveur) ; audit navigateur : non rejoué</li></ul>
 <h2>Limites connues</h2>
 <ul><li>Pas de fiche détaillée par apprenant ni d'historique de ses formations (S5.3) ; durée de conservation des données non fixée (D11, D65) : suppression logique seulement.</li></ul>
+<h2>Captures</h2>
+<p><em>Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : <a href="../../accessibilite/INDEX-CAPTURES.html">INDEX-CAPTURES</a>.</em></p>
+<ul><li><a href="../../accessibilite/s52b-captures/apprenants-liste.png">Liste des apprenants</a></li><li><a href="../../accessibilite/lot-b-captures/apprenants-particuliers.png">Filtre Particuliers (lot B)</a></li><li><a href="../../accessibilite/lot-b-captures/apprenants-etudiants.png">Filtre Étudiants (lot B)</a></li><li><a href="../../accessibilite/lot-b-captures/apprenant-dialogue-nouveau.png">Fenêtre « Nouvel apprenant »</a></li><li><a href="../../accessibilite/lot-b-captures/apprenant-dialogue-sans-entreprise.png">Apprenant sans entreprise : nature (lot B)</a></li><li><a href="../../accessibilite/n-captures/fiche-apprenant.png">Fiche dédiée d'un apprenant (N5b)</a></li></ul>
 <h2>Écarts constatés</h2>
 <div class="table-wrap"><table><thead><tr><th>Date</th><th>Scénario</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
 <tr><td></td><td></td><td></td><td></td></tr>

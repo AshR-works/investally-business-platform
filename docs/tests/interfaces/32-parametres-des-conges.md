@@ -44,6 +44,11 @@ Pile locale réinitialisée : règles de départ (2,5 jours par mois depuis RH-5
 - Aucun jour férié n'est présumé : la liste est à la charge de la RH (D172).
 - Un type ne se supprime pas : il se désactive.
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH](../../accessibilite/rh-2b-captures/parametres-des-conges.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

@@ -44,6 +44,12 @@ Jeu de démonstration (bloc « conges ») : le Responsable commercial (`commerci
 - Pas de suppléant : si le responsable est absent, la demande attend ; la RH peut valider (D170).
 - Aucun e-mail au responsable à la demande (D169).
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH](../../accessibilite/rh-2b-captures/absences-a-valider-vue-rh.png)
+- [Vue du Responsable commercial (manager d'équipe)](../../accessibilite/rh-2b-captures/absences-a-valider-vue-responsable.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

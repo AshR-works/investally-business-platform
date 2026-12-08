@@ -43,6 +43,13 @@ Pile locale avec le jeu de démonstration (15 inscriptions : confirmées, en att
 ## Limites connues
 - Pas de notification (V8, D156) ; pas d'alerte quand une session annulée laisse des inscrits à replacer (D157) ; un agrément qui expire après la confirmation n'est pas signalé (D158) ; paiement non affiché (la Finance n'existe pas encore).
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Liste des inscriptions (dont un payeur désigné, lot B)](../../accessibilite/s52b-captures/inscriptions-liste.png)
+- [Fenêtre « Nouvelle inscription »](../../accessibilite/s52b-captures/inscriptions-dialogue-nouvelle.png)
+- [Inscription d'un étudiant : payeur désigné (lot B)](../../accessibilite/lot-b-captures/inscription-dialogue-payeur.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

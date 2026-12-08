@@ -47,6 +47,13 @@ Un chargé de compte et son Responsable commercial ; une entreprise du chargé d
 ## Limites connues
 - Pas de suggestion « après certification » (attend Investudy, D118) ; pas de fin d'ambassade ni de suppression (D119) ; le chargé de compte ne modifie pas ses ambassadeurs (D120) ; pas de panneau sur la fiche entreprise (D122).
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Fiche d'un ambassadeur (N3)](../../accessibilite/n-captures/fiche-ambassadeur.png)
+- [Archivage réversible (N5a)](../../accessibilite/n-captures/ambassadeur-dialogue-archiver.png)
+- [Suggestions d'ambassadeur après délivrance (S5.3c)](../../accessibilite/s53c-captures/suggestions-d-ambassadeur.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

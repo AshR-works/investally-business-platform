@@ -46,6 +46,13 @@ Pile locale avec le jeu de démonstration (blocs « rh » et « conges »). Comp
 - Une demande à cheval sur deux années est comptée sur l'année de début (D167) ; « aujourd'hui » se compte en UTC (D168) ; aucune notification au responsable (D169).
 - Seul le mode clair est vérifié ; mode sombre, 1280 et 1920 px à contrôler.
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH](../../accessibilite/rh-2b-captures/mes-absences-vue-rh.png)
+- [Vue d'un chargé de compte](../../accessibilite/rh-2b-captures/mes-absences-vue-collaborateur.png)
+- [Fenêtre « Demander une absence »](../../accessibilite/rh-2b-captures/absence-dialogue-demande.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

@@ -46,6 +46,16 @@ Pile locale avec le jeu de démonstration (12 apprenants répartis sur 5 entrepr
 ## Limites connues
 - Pas de fiche détaillée par apprenant ni d'historique de ses formations (S5.3) ; durée de conservation des données non fixée (D11, D65) : suppression logique seulement.
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Liste des apprenants](../../accessibilite/s52b-captures/apprenants-liste.png)
+- [Filtre Particuliers (lot B)](../../accessibilite/lot-b-captures/apprenants-particuliers.png)
+- [Filtre Étudiants (lot B)](../../accessibilite/lot-b-captures/apprenants-etudiants.png)
+- [Fenêtre « Nouvel apprenant »](../../accessibilite/lot-b-captures/apprenant-dialogue-nouveau.png)
+- [Apprenant sans entreprise : nature (lot B)](../../accessibilite/lot-b-captures/apprenant-dialogue-sans-entreprise.png)
+- [Fiche dédiée d'un apprenant (N5b)](../../accessibilite/n-captures/fiche-apprenant.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

@@ -39,6 +39,11 @@ Pile locale réinitialisée avec le jeu de démonstration (bloc « rh » : 11 fi
 - Pas de vue graphique en cases : arbre de listes imbriquées.
 - Pas de filtre par service.
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH](../../accessibilite/rh-1-captures/organigramme.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

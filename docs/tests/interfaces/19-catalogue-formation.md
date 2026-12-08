@@ -46,6 +46,11 @@ Pile locale avec le jeu de démonstration (programme « Certificats Marchés fin
 ## Limites connues
 - Pas de fiche détaillée par élément (décision D-FORM-3) ; pas de suppression (archivage seulement, D-FORM-1) ; rythmes non administrables (D-FORM-2, D147) ; le compte d'un formateur n'est pas proposé dans l'interface (D142) ; pas d'export ni de tri personnalisé (D145) ; pas de sessions (S5.2).
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Rubrique adressable `?rubrique=rooms` (N6)](../../accessibilite/n-captures/catalogue-rubrique-salles.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

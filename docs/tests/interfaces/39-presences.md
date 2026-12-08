@@ -35,3 +35,10 @@ Pile locale avec le jeu de démonstration : dix personnes, une semaine et demie 
 - ☐ Lecteur d'écran : chaque case dit le nom, le jour et le mode (ou « non déclaré », « absent (absence validée) ») ; le titre de semaine est annoncé au changement ; le groupe de choix est nommé.
 - ☐ Aucune information portée par la couleur ou le symbole seul ; contraste suffisant des symboles sur fond de mode et fond de week-end.
 - ☐ Mode sombre et affichage étroit : tableau défilant horizontalement avec la colonne des noms fixe.
+
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH](../../accessibilite/rh-4b-captures/presences-vue-rh.png)
+- [Vue du Responsable commercial (manager d'équipe)](../../accessibilite/rh-4b-captures/presences-vue-responsable-equipe.png)
+- [Vue d'un chargé de compte](../../accessibilite/rh-4b-captures/presences-vue-collaborateur.png)

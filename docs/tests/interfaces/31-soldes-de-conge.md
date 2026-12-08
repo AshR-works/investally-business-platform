@@ -43,6 +43,11 @@ Jeu de démonstration (blocs « rh » et « conges »). Compte `rh@demo…`.
 - Une requête de solde par employé de la page, 20 au plus (D174).
 - Aucun report automatique d'une année sur l'autre : la RH ajuste (D172).
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH](../../accessibilite/rh-2b-captures/soldes-de-conge.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

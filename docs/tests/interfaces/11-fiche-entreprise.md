@@ -49,6 +49,11 @@ Une entreprise avec un contact, une offre, une opportunité à l'accord de princ
 ## Limites connues
 - Fiche 360° en lecture sans chronologie (D103) ; pas de page « Agréments » transverse (D116).
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Export de la fiche selon la charte graphique](../../accessibilite/exports-charte-captures/export-fiche-entreprise-charte.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|
