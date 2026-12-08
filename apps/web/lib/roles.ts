@@ -14,7 +14,7 @@ export const ROLE_GROUPS: readonly RoleGroup[] = [
   { id: 'pilotage', label: 'Pilotage', description: 'Supervision et tableaux de bord de direction.', roles: ['DIRECTION'] },
   { id: 'commercial', label: 'Commercial', description: 'Entreprises, offres, relances et pipeline.', roles: ['HEAD_OF_SALES', 'ACCOUNT_MANAGER'] },
   { id: 'investudy', label: 'Investudy (formation)', description: 'Programmes, sessions, formateurs et apprenants.', roles: ['TRAINING_MANAGER', 'TRAINER'] },
-  { id: 'fonctions', label: 'Support et fonctions support', description: 'Assistance et préparation de la gestion.', roles: ['SUPPORT', 'FINANCE', 'HR', 'TAX'] },
+  { id: 'fonctions', label: 'Support et fonctions support', description: 'Assistance et préparation de la gestion.', roles: ['SUPPORT', 'FINANCE', 'HR', 'TEAM_MANAGER', 'TAX'] },
   { id: 'administration', label: 'Administration', description: 'Accès complet au système.', roles: ['SUPER_ADMIN'] },
 ];
 const OTHERS: RoleGroup = { id: 'autres', label: 'Autres rôles', description: 'Rôles hors des familles connues.', roles: [] };

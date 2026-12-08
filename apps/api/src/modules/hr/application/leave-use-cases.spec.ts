@@ -16,11 +16,20 @@ import {
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const actor: ActorContext = { userId: 'u-x', sessionId: 's1', ipAddress: '10.0.0.1', device: 'jest' };
 const as = (role: RoleCode, actorId: string, teamMemberIds: string[] = []): AccessContext => ({ actorId, grants: resolveGrants(role), teamMemberIds });
+/** Plusieurs rôles cumulés : pour chaque permission, la portée la plus large l'emporte (comme à la connexion). */
+const RANK = { [Scope.Own]: 1, [Scope.Team]: 2, [Scope.All]: 3 };
+const withRoles = (actorId: string, ...roles: RoleCode[]): AccessContext => {
+  const best = new Map<string, Scope>();
+  for (const grant of roles.flatMap((role) => resolveGrants(role))) if (!best.has(grant.permission) || RANK[grant.scope] > RANK[best.get(grant.permission)!]) best.set(grant.permission, grant.scope);
+  return { actorId, grants: [...best].map(([permission, scope]) => ({ permission, scope })), teamMemberIds: [] };
+};
 const now = new Date('2026-11-10T09:00:00Z'); // un mardi
 
 // Décembre 2026 : lundi 7, 14, 21, 28 ; samedi 5, 12, 19, 26.
-const boss = as(RoleCode.Direction, 'u-boss');
-const claire = as(RoleCode.AccountManager, 'u-claire');
+// Bruno et Claire sont responsables dans l'organigramme ET ont le rôle « Manager d'équipe » (D84) ; `claireNoRole` est la même Claire sans le rôle (MGR-2).
+const boss = withRoles('u-boss', RoleCode.Direction, RoleCode.TeamManager);
+const claire = withRoles('u-claire', RoleCode.AccountManager, RoleCode.TeamManager);
+const claireNoRole = as(RoleCode.AccountManager, 'u-claire');
 const paul = as(RoleCode.AccountManager, 'u-paul');
 const sam = as(RoleCode.Support, 'u-sam');
 const ines = as(RoleCode.Finance, 'u-ines');
@@ -35,6 +44,9 @@ function build() {
   const employees = new InMemoryEmployees();
   const requests = new InMemoryLeaveRequests();
   const config = new InMemoryLeaveConfig();
+  // Banc d'essai figé à 1,5 jour par mois : les calculs de solde ci-dessous en dépendent. La valeur de départ réelle (2,5, D83) est vérifiée par
+  // leave-config.spec.ts et par l'intégration (migration RH-5c).
+  config.current = { ...config.current, accrualDaysPerMonth: 1.5 };
   const adjustments = new InMemoryLeaveAdjustments();
   const audit: AuditRecord[] = [];
   let seq = 0;
@@ -386,6 +398,44 @@ describe('Absences — décider', () => {
   });
 });
 
+describe('Absences — manager d’équipe (D84, MGR-1, MGR-2, MGR-4)', () => {
+  it('sans le rôle, le responsable de l’organigramme ne voit ni ne valide la demande de son collaborateur : « introuvable »', async () => {
+    const w = build();
+    const asked = await ask(w, sam);
+    const hidden = await decide(w, asked.id, claireNoRole).catch((e) => e);
+    const missing = await decide(w, uuid(999), claireNoRole).catch((e) => e);
+    expect(hidden).toMatchObject({ code: 'NOT_FOUND' });
+    expect(hidden.message).toBe(missing.message);
+    await expect(w.get.execute({ id: asked.id, access: claireNoRole })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(w.balance.execute({ employeeId: ID.sam, access: claireNoRole })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect(w.requests.items[0]!.status).toBe(LeaveStatus.Pending);
+  });
+
+  it('sans le rôle, la liste « team » est refusée ; la RH reste la voie de validation', async () => {
+    const w = build();
+    const asked = await ask(w, sam);
+    await expect(w.list.execute({ ...first, view: 'team', access: claireNoRole })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    expect((await decide(w, asked.id, hr)).status).toBe('APPROVED');
+  });
+
+  it('avec le rôle, la portée suit l’organigramme RH : un collaborateur d’un autre responsable reste « introuvable »', async () => {
+    const w = build();
+    const other = await ask(w, paul); // Paul rend compte à Bruno, pas à Claire
+    await expect(decide(w, other.id, claire)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(w.get.execute({ id: other.id, access: claire })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('avec le rôle, accorde ou refuse (avec motif) ; ne peut ni annuler ni saisir pour son collaborateur', async () => {
+    const w = build();
+    const a = await ask(w, sam);
+    expect((await decide(w, a.id, claire, { decision: 'REJECT', note: 'Période chargée' })).status).toBe('REJECTED');
+    const b = await ask(w, sam, { start: '2027-01-11', end: '2027-01-12' });
+    expect((await decide(w, b.id, claire)).status).toBe('APPROVED');
+    await expect(cancel(w, b.id, claire, { reason: 'x' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(ask(w, claire, { employeeId: ID.sam })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+});
+
 describe('Absences — annuler', () => {
   it('l’employé annule sa demande en attente, sans motif', async () => {
     const w = build();
@@ -490,7 +540,7 @@ describe('Absences — lire et lister', () => {
     await ask(w, claire);
     expect((await w.list.execute({ ...first, view: 'team', access: claire })).items.map((r) => r.employeeName)).toEqual(['Sam Test']);
     expect((await w.list.execute({ ...first, view: 'team', access: boss })).items.map((r) => r.employeeName).sort()).toEqual(['Claire Test', 'Paul Test']);
-    expect((await w.list.execute({ ...first, view: 'team', access: as(RoleCode.Support, 'u-sans-fiche') })).items).toEqual([]);
+    expect((await w.list.execute({ ...first, view: 'team', access: withRoles('u-sans-fiche', RoleCode.Support, RoleCode.TeamManager) })).items).toEqual([]);
     await expect(w.list.execute({ ...first, view: 'team', access: nobody })).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 

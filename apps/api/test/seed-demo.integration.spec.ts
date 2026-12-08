@@ -20,7 +20,7 @@ describeDb('Jeu de données de démonstration (cas d’usage + PostgreSQL)', () 
 
   beforeAll(async () => {
     t = await startTestApp();
-    const commercial = await createUserWithRoles(t, [RoleCode.HeadOfSales], { name: 'Hugo Responsable Commercial' });
+    const commercial = await createUserWithRoles(t, [RoleCode.HeadOfSales, RoleCode.TeamManager], { name: 'Hugo Responsable Commercial' }); // manager d'équipe (D84), comme le compte de démonstration
     const am = async (n: number) => (await createUserWithRoles(t, [RoleCode.AccountManager], { managerId: commercial.id, name: `Chargé de compte ${n}` })).id;
     const finance = await createUserWithRoles(t, [RoleCode.Finance], { name: 'Félix Finance' });
     const investudy = await createUserWithRoles(t, [RoleCode.TrainingManager], { name: 'Inès Investudy' });

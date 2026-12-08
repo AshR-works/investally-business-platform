@@ -6,6 +6,8 @@ export interface DemoUser {
   email: string;
   name: string;
   role: RoleCode;
+  /** Rôles ajoutés au rôle métier (ex. « Manager d'équipe », D84, qui s'ajoute au rôle de la personne). */
+  extraRoles?: readonly RoleCode[];
   /** Adresse du responsable hiérarchique (sert aux portées « équipe »), à créer avant. */
   managerEmail?: string;
 }
@@ -19,7 +21,8 @@ const domain = 'demo.investally.test';
  */
 export const DEMO_USERS: readonly DemoUser[] = [
   { email: `direction@${domain}`, name: 'Diane Direction', role: RoleCode.Direction },
-  { email: `commercial@${domain}`, name: 'Hugo Responsable Commercial', role: RoleCode.HeadOfSales },
+  // Responsable de l'équipe commerciale dans l'organigramme RH ET manager d'équipe (D84) : il valide les absences et trace les présences de ses collaborateurs directs.
+  { email: `commercial@${domain}`, name: 'Hugo Responsable Commercial', role: RoleCode.HeadOfSales, extraRoles: [RoleCode.TeamManager] },
   { email: `compte1@${domain}`, name: 'Camille Chargée de Compte', role: RoleCode.AccountManager, managerEmail: `commercial@${domain}` },
   { email: `compte2@${domain}`, name: 'Karim Chargé de Compte', role: RoleCode.AccountManager, managerEmail: `commercial@${domain}` },
   { email: `compte3@${domain}`, name: 'Estelle Chargée de Compte', role: RoleCode.AccountManager, managerEmail: `commercial@${domain}` },

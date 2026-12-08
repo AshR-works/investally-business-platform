@@ -1,0 +1,48 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lot RH-5 : manager d&#x27;équipe de l&#x27;application RH</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="README.html">Index des cadrages</a> · <a href="../INDEX.html">Documentation</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Lot RH-5 : manager d'équipe de l'application RH</h1>
+<p><strong>Ouvert le</strong> : 2026-12-07 · <strong>Branche</strong> : <code>sprint/rh-5-manager-equipe</code> · <strong>Décisions</strong> : <a href="../QUESTIONS-ET-DECISIONS.html">D83, D84</a>, <a href="ARBITRAGE-PROFIL-MANAGER-RH.html">arbitrage</a> (option C) · <strong>Classement</strong> : lot <strong>à risque réel</strong> (droits sur des données du personnel, D73) : mutants, tests d'IDOR et collection Postman obligatoires.</p>
+<p><strong>État (2026-12-07)</strong> : RH-5a validée (<code>rh-5a-validated</code>), RH-5b validée (<code>rh-5b-validated</code>), RH-5c livrée sur <code>sprint/rh-5c-conges-recette</code>, à valider ; <a href="../SPRINT-RH-5-RECETTE.html">recette du lot</a>.</p>
+<h2>1. But</h2>
+<p>Un onzième rôle, <strong>« Manager d'équipe »</strong>, attribué par l'administration des comptes, permet à son titulaire, <strong>pour ses collaborateurs directs dans l'organigramme RH</strong> :</p>
+<ul><li>d'<strong>accorder ou de refuser</strong> leurs demandes d'absence (MGR-1) ;</li><li>de <strong>tracer leurs présences</strong> : déclarer et corriger (MGR-3).</li></ul>
+<p>En complément (D83) : congés de <strong>30 jours ouvrés par an</strong> et <strong>présences reprises</strong> dans l'application RH (<code>apps/hr-web</code>).</p>
+<h2>2. État de départ (lu dans le code le 2026-12-07)</h2>
+<div class="table-wrap"><table><thead><tr><th>Point</th><th>Aujourd'hui</th><th>Fichier</th></tr></thead><tbody>
+<tr><td>Validation des congés</td><td><strong>Tous les rôles</strong> ont <code>hr.leave.approve</code> en portée « Propre » : toute personne désignée responsable dans l'organigramme valide ses collaborateurs directs, quel que soit son rôle</td><td><code>iam/domain/roles.ts</code>, <code>hr/application/leave-use-cases.ts</code> (l. 45 à 54)</td></tr>
+<tr><td>Présences</td><td>Chacun déclare pour soi (fenêtre 7 jours en arrière, 30 en avant) ; la RH pour tous (90 / 90) ; le responsable de l'organigramme <strong>lit</strong> celles de ses collaborateurs directs ; la portée « Équipe » de <code>hr.presence.declare</code> n'ouvre rien de plus que « Propre »</td><td><code>hr/application/presence-use-cases.ts</code>, <code>hr/domain/presence.ts</code></td></tr>
+<tr><td>Application RH</td><td>Annuaire, organigramme, absences (demande, validation, soldes, calendrier, réglages) ; <strong>pas de présences</strong> (D191)</td><td><code>apps/hr-web/app/(app)/</code></td></tr>
+<tr><td>Congés</td><td>Réglage <code>accrualDaysPerMonth</code> à 1,5 (18 jours par an) ; samedi non compté</td><td><code>hr/domain/leave-config.ts</code>, <code>leave-calendar.ts</code></td></tr>
+</tbody></table></div>
+<h2>3. Découpage proposé</h2>
+<div class="table-wrap"><table><thead><tr><th>Sous-lot</th><th>Contenu</th><th>Preuves attendues</th></tr></thead><tbody>
+<tr><td><strong>RH-5a : rôle et droits (API)</strong></td><td>Rôle <code>TEAM_MANAGER</code> « Manager d'équipe » (MFA obligatoire, MGR-6), créé par migration ; droits <code>hr.leave.approve</code>, <code>hr.presence.declare</code> et <code>hr.presence.read</code> en portée <strong>Équipe</strong>, <code>hr.employee.read</code> et <code>hr.leave.read</code> sur l'équipe ; dans le module RH, la portée <strong>Équipe = collaborateurs directs de l'organigramme RH</strong> (MGR-4) ; retrait de <code>hr.leave.approve</code> « Propre » des autres rôles (MGR-2) ; fenêtre de saisie du manager = celle de l'employé (MGR-3) ; hors portée = « introuvable »</td><td>Tests unitaires et d'intégration (base jetable) : nominal, 401, 403, 404, validation ; registre IDOR ; <strong>mutant</strong> <code>scripts/mutants/rh-5a-manager.py</code> (retrait du contrôle de portée → un test échoue) ; Postman</td></tr>
+<tr><td><strong>RH-5b : présences dans l'application RH</strong></td><td>Écran « Présences » dans <code>apps/hr-web</code> (la personne, son équipe pour le manager, tout le monde pour la RH) ; menu selon les droits ; l'onglet « À valider » des absences ouvert au manager ; mise à jour du test qui vérifiait l'absence des présences (D191)</td><td>Tests Vitest, audit d'accessibilité (<code>scripts/a11y-audit.mjs</code>), fiche de test d'interface</td></tr>
+<tr><td><strong>RH-5c : congés à 30 jours, démonstration et recette</strong></td><td>Réglage par défaut à 2,5 jours par mois (migration de la valeur, la RH garde la main dans les réglages) ; jeu <code>demo</code> : un compte fictif « manager d'équipe » et son équipe ; <code>RBAC.md</code>, <code>DATA-MODEL.md</code>, fiche de session <code>rh-5</code>, <code>SPRINT-RH-5-RECETTE.md</code>, guide de présentation du jet</td><td>Recette sur la pile locale, plan de démonstration, rapport journalier</td></tr>
+</tbody></table></div>
+<p>Chaque sous-lot fait l'objet d'une PR distincte, validée par « Je valide RH-5x » puis étiquetée <code>rh-5x-validated</code>.</p>
+<h2>4. Points d'attention</h2>
+<ol><li><strong>Conséquence de MGR-2 (valeur par défaut)</strong> : un responsable de l'organigramme <strong>sans</strong> le rôle ne validera plus les absences de son équipe ; elles iront à la RH. Dans le jeu de démonstration, <code>commercial@</code> perd la validation tant qu'on ne lui donne pas le rôle. <strong>Avant la mise en production, la RH devra attribuer le rôle aux managers</strong>, sinon toutes les demandes lui reviennent.</li><li><strong>Écart D58</strong> : la portée « Équipe » des autres modules reste celle des comptes (<code>users.manager_id</code>) ; seul le module RH lit l'organigramme. C'est voulu (option C) et sera écrit dans <code>RBAC.md</code>.</li><li><strong>Écrans RH du CRM</strong> (<code>apps/web</code>) : non modifiés ; ils disparaissent à la mise en production de la plateforme RH (D193).</li><li><strong>Parcours et contrats</strong> : restent écartés de l'application RH, aucun code supprimé (D83).</li></ol>
+<h2>5. Hors périmètre</h2>
+<p>Seconde validation, délégation pendant l'absence du manager, manager de plusieurs niveaux (portée indirecte), justificatifs d'absence (PP-Q4), identité commune (CAD-PP, IW).</p></main></body></html>

@@ -1,0 +1,51 @@
+# Fiche de test — Personnel (application RH)
+
+| | |
+|---|---|
+| **Route** | `/employees` de l'application RH (`apps/hr-web`, port 3002 en local) |
+| **Livrée par** | Jet RH (PR #106, D81) ; écran repris de la [fiche 26](26-personnel.md) du CRM (`/hr/employees`), code copié dans `apps/hr-web` (D193) |
+| **Accès** | Menu › Personnel pour qui détient `hr.employee.read` **en portée Tous** (RH, Direction, Super administrateur). Sans cette portée, pas d'entrée de menu ; l'adresse reste ouvrable et le serveur ne renvoie que les fiches de la portée du profil. |
+| **Droits** | **Lire** : `hr.employee.read` — Tous (RH, Direction, Super administrateur) ; Équipe pour le Responsable commercial (hiérarchie **des comptes**, pas l'organigramme RH : D200) ; Propre pour les autres. Le rôle Manager d'équipe n'ajoute aucun droit sur cet écran (D84). **Créer, modifier, enregistrer une sortie, réintégrer** : RH et Super administrateur. |
+| **Rôles de test** | rh, direction, commercial (Responsable commercial + Manager d'équipe), compte1 (collaboratrice de commercial) |
+
+*Fiche d'interface de la [charte de tests](../../CHARTE-DE-TESTS.md). À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.*
+
+## Préconditions
+Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh` ; application RH sur `http://127.0.0.1:3002`. Jeu de démonstration fictif : 11 fiches, dont une personne sortie. En local, se connecter sur une application remplace la session de l'autre (D196) : un navigateur par compte.
+
+## Scénarios
+| N° | Scénario | Étapes | Résultat attendu | Constaté (✔ / ✘) | Date et initiales |
+|---|---|---|---|---|---|
+| 1 | **Menu** | Se connecter en rh, direction, commercial, compte1. | « Personnel » au menu pour rh et direction seulement ; ni pour le manager ni pour la collaboratrice | ✔ (manager) | 2026-12-07, recette RH-5b |
+| 2 | **RH : tout le personnel** | En rh, ouvrir Personnel. | 10 en poste au départ ; bouton « Nouvel employé » ; menu de ligne ; encadré « Écarts avec la hiérarchie des comptes » ; fil d'Ariane « ← Annuaire » | ☐ | |
+| 3 | **Direction : lecture seule** | En direction, ouvrir Personnel. | Toutes les fiches et l'encadré des écarts ; ni « Nouvel employé » ni action de ligne | ☐ | |
+| 4 | **Manager par l'adresse** | En commercial, ouvrir `3002/employees` par l'adresse. | Sa fiche et celles des comptes qui lui sont rattachés (4 lignes dans la démonstration) ; aucun « Nouvel employé », aucune action, pas d'encadré des écarts | ☐ | |
+| 5 | **Collaboratrice par l'adresse** | En compte1, ouvrir `3002/employees`. | Sa seule fiche ; aucune action | ☐ | |
+| 6 | **Créer, modifier, sortir, réintégrer** | En rh, rejouer les scénarios 1 et 3 à 11 de la [fiche 26](26-personnel.md) sur 3002. | Même comportement que dans le CRM ; une fiche créée apparaît aussi dans l'annuaire et l'organigramme de l'application RH, et dans le CRM (même API, même base) | ☐ | |
+| 7 | **Organigramme et manager** | En rh, changer le responsable d'une personne de l'équipe de commercial ; reconnecter commercial. | Le changement d'organigramme change l'équipe du manager pour les absences et les présences (D84, MGR-4), pas la liste de cet écran (hiérarchie des comptes, D200) | ☐ | |
+
+## Accessibilité
+- ☐ Rejouer la liste de la [fiche 26](26-personnel.md) (fenêtre de saisie, menu de ligne « Actions pour <nom> », messages annoncés).
+- ☐ Audit automatisé : aucun audit axe-core consigné pour cet écran sur 3002 (D197).
+
+## Tests automatisés qui couvrent cet écran
+- Application RH : `apps/hr-web/test/hr-web.test.ts` — « menu de l’application RH » (« un employé sans droit RH étendu ne voit pas « Personnel » », entrée active sur `/employees/…`).
+- API : `hr-employees-http.integration` (cycle, droits et portée, archivage, écarts, verrou optimiste, audit), `employee-use-cases.spec`, `employee.spec`, `idor-contract.integration`.
+- Web du CRM : `apps/web/test/n7-hr.test.ts` porte sur la copie du CRM (`apps/web/lib/hr.ts`), pas sur `apps/hr-web/lib/hr.ts` (D193).
+
+## Limites connues
+- Écran en double avec le CRM (D193) ; aucun test ne vérifie que les deux copies restent identiques.
+- La portée Équipe de cet écran suit la hiérarchie des comptes, celle des absences et présences suit l'organigramme RH (D200) : le manager peut voir ici une liste différente de son équipe RH.
+- L'écran est atteignable par son adresse sans entrée de menu : comportement voulu (le serveur filtre), hérité du CRM.
+- Pas d'export du personnel ni d'historique des postes.
+
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH](../../accessibilite/jet-rh-captures/personnel-vue-rh.png)
+- [Vue du manager d'équipe, ouverte par l'adresse](../../accessibilite/rh-5-captures/manager-personnel-equipe.png)
+
+## Écarts constatés
+| Date | Scénario | Description | Défaut ouvert (D…) |
+|---|---|---|---|
+| | | | |

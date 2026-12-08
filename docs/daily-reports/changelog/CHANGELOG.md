@@ -4,10 +4,34 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; les dates sont celles du fuseau du projet (Africa/Douala).
 
+## 2026-12-08
+
+### Ajouts
+
+- chore(deploy): gabarit Docker des plateformes séparées (D87) (`d1d9cb3`)
+
+### Modifications
+
+- docs: décisions de la préprod (D85) et des interfaces web (D86) (`9acc74a`)
+- docs: rapport journalier du 2026-12-08 (décisions D85, D86) (`a983b43`)
+- docs: captures des écrans livrés depuis S5.1, index et fiches d'écran (`29c0c51`)
+- docs(tests): fiches d'écran 41 à 64 pour les écrans qui n'en avaient pas (`a14a9fd`)
+- docs: décisions D87 (code, échanges, audit, hébergement) (`1138131`)
+- docs: rapport journalier du 2026-12-08 (D87, gabarit Docker) (`63cf338`)
+- docs(deploy): suivi des tâches Docker des plateformes séparées (`8089d59`)
+- docs: plan du lot des comptes (identité commune et RH séparée) (`b2764e9`)
+
+### Sécurité
+
+- feat(deploy): générateur de secrets des plateformes séparées (`ad780b8`)
+
 ## 2026-12-07
 
 ### Ajouts
 
+- feat(hr): rôle Manager d'équipe pour les absences et présences (RH-5a) (`4cdd2a3`)
+- feat(hr-web): écran Présences avec saisie du manager d'équipe (RH-5b) (`47009a4`)
+- feat(hr): congés de 30 jours ouvrés par an et parcours Postman RH-5 (RH-5c) (`4295179`)
 - Arbitrage du profil « Manager d'équipe » de l'application RH et décision D84 (option C)
 
 ### Modifications
@@ -23,6 +47,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; le
 - docs: dossier de la réunion Finance du 2026-12-07 (`f4c7f55`)
 - docs: consigner le décompte des congés en jours ouvrés (D83, D84) (`0e24842`)
 - docs(finance): rappeler les contraintes OHADA, SYSCOHADA, CEMAC, COSUMAF (`bb9de47`)
+- docs: rapport journalier du 2026-12-07 (jours ouvrés, contraintes Finance) (`b8d2d4b`)
+- docs: plan du lot RH-5 (manager d'équipe) (`75a3047`)
+- docs(hr): droits, recette et dettes de RH-5a (`673a11e`)
+- docs: rapport journalier du 2026-12-07 (RH-5a) (`310a36b`)
+- docs(hr): recette et fiche de test de RH-5b (`f987dd5`)
+- docs: rapport journalier du 2026-12-07 (RH-5b) (`0a00852`)
+- docs(hr): recette du lot RH-5, fiche de session et guide du jet (`88a847e`)
 - Documents de suivi remis à jour au 2026-12-07 : `CLAUDE.md`, état d'avancement, suivi des sessions, en-tête du registre des décisions
 - D83 consignée : jet RH validé par la DGA avec trois spécifications, trace écrite de D82 levée (registre, ADR-0021, cadrage de la préprod, présentation du jet, dette D191)
 

@@ -1,6 +1,6 @@
 {
   "titre": "Investally Business Platform : catalogue des tests de l’API",
-  "genereLe": "2026-11-24",
+  "genereLe": "2026-12-07",
   "source": "Généré avec la collection Postman par scripts/api-docs/build-postman.mjs (docs/api/postman/Investally-API.postman_collection.json). La collection est le fichier EXÉCUTABLE ; ce catalogue en est la version lisible.",
   "executer": {
     "postman": "Importer la collection et l’environnement, renseigner email, password et mfaSecret, lancer « 00 — Authentification » puis le dossier voulu.",
@@ -3412,8 +3412,8 @@
     {
       "nom": "90 — Parcours de bout en bout",
       "description": "Scénarios qui créent leurs propres données et vérifient les règles métier (agrément, payeur, portée). À lancer après la connexion, avec un compte qui a les droits (par exemple le Super administrateur de test).",
-      "requetes": 99,
-      "assertions": 142,
+      "requetes": 105,
+      "assertions": 153,
       "detail": [
         {
           "nom": "Créer une entreprise",
@@ -4869,6 +4869,96 @@
           "tests": [
             "Lire les suggestions d’ambassadeur (contrat ; cet inscrit est sans entreprise, aucune suggestion créée pour lui) : statut 200",
             "Liste"
+          ]
+        },
+        {
+          "nom": "Règles de départ : 2,5 jours par mois, samedi non compté (D83)",
+          "methode": "GET",
+          "chemin": "/api/v1/hr/leave/settings",
+          "permission": null,
+          "protegee": null,
+          "succesAttendus": null,
+          "corps": null,
+          "tests": [
+            "Règles de départ : 2,5 jours par mois, samedi non compté (D83) : statut 200",
+            "30 jours ouvrés par an"
+          ]
+        },
+        {
+          "nom": "Créer un manager",
+          "methode": "POST",
+          "chemin": "/api/v1/hr/employees",
+          "permission": null,
+          "protegee": null,
+          "succesAttendus": null,
+          "corps": {
+            "lastName": "Manager{{runId}}",
+            "firstName": "Ada",
+            "jobTitle": "Responsable",
+            "department": "Finance",
+            "hiredOn": "2020-01-01"
+          },
+          "tests": [
+            "Créer un manager : statut 201"
+          ]
+        },
+        {
+          "nom": "Créer un collaborateur direct",
+          "methode": "POST",
+          "chemin": "/api/v1/hr/employees",
+          "permission": null,
+          "protegee": null,
+          "succesAttendus": null,
+          "corps": {
+            "lastName": "Equipe{{runId}}",
+            "firstName": "Bo",
+            "jobTitle": "Analyste",
+            "department": "Finance",
+            "hiredOn": "2020-01-01",
+            "managerEmployeeId": "{{rh5ManagerId}}"
+          },
+          "tests": [
+            "Créer un collaborateur direct : statut 201",
+            "Rattaché au manager dans l’organigramme"
+          ]
+        },
+        {
+          "nom": "Solde du collaborateur : 30 jours sur une année pleine",
+          "methode": "GET",
+          "chemin": "/api/v1/hr/leave/balance?employeeId={{rh5MemberId}}&year={{rh5Year}}",
+          "permission": null,
+          "protegee": null,
+          "succesAttendus": null,
+          "corps": null,
+          "tests": [
+            "Solde du collaborateur : 30 jours sur une année pleine : statut 200",
+            "Droit annuel de 30 jours"
+          ]
+        },
+        {
+          "nom": "Le tableau des présences dit pour qui l’on saisit",
+          "methode": "GET",
+          "chemin": "/api/v1/hr/presences?from={{presenceDay}}&to={{presenceDay}}",
+          "permission": null,
+          "protegee": null,
+          "succesAttendus": null,
+          "corps": null,
+          "tests": [
+            "Le tableau des présences dit pour qui l’on saisit : statut 200",
+            "Pour tous (pas une saisie d’équipe)"
+          ]
+        },
+        {
+          "nom": "La liste « équipe » des demandes est ouverte à qui valide",
+          "methode": "GET",
+          "chemin": "/api/v1/hr/leave/requests?view=team",
+          "permission": null,
+          "protegee": null,
+          "succesAttendus": null,
+          "corps": null,
+          "tests": [
+            "La liste « équipe » des demandes est ouverte à qui valide : statut 200",
+            "Liste paginée"
           ]
         }
       ]
@@ -9642,8 +9732,8 @@
   ],
   "resume": {
     "dossiers": 33,
-    "requetes": 532,
-    "testsDefinis": 2060,
+    "requetes": 538,
+    "testsDefinis": 2071,
     "resultatDeReference": "Pile jetable, jeu de démonstration, compte Super administrateur : 443 requêtes, 1 626 assertions exécutées, 0 échec (dossiers 00b et 98 à part : 12 requêtes, 54 assertions, 0 échec)."
   }
 }

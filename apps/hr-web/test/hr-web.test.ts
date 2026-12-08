@@ -19,20 +19,22 @@ const profile = (grants: [string, 'OWN' | 'TEAM' | 'ALL'][], releasedDomains?: s
   permissions: grants.map(([code, scope]) => ({ code, scope })),
 });
 
-describe('menu de l’application RH (V1, D81 et D191)', () => {
-  it('annuaire, personnel, organigramme, absences : rien d’autre', () => {
-    expect(HR_NAV.map((i) => i.id)).toEqual(['directory', 'employees', 'org-chart', 'leave']);
+describe('menu de l’application RH (V1, D81, D191 ; présences : D84)', () => {
+  it('annuaire, personnel, organigramme, absences, présences : rien d’autre', () => {
+    expect(HR_NAV.map((i) => i.id)).toEqual(['directory', 'employees', 'org-chart', 'leave', 'presences']);
   });
-  it('ne reprend ni contrats, ni parcours, ni présences, et ne liste aucune autre plateforme', () => {
+  it('ne reprend ni contrats ni parcours, et ne liste aucune autre plateforme', () => {
     const source = files(app).filter((f) => !f.includes(`${sep}test${sep}`)).map(read).join('\n');
-    expect(source).not.toMatch(/\/hr\/(contracts|journeys|presences)/);
+    expect(source).not.toMatch(/\/hr\/(contracts|journeys)/);
     expect(source).not.toMatch(/(href|listHref)=["'`]\/(companies|offers|training|commissions|hr\/)/);
   });
   it('n’affiche que les entrées permises : un employé sans droit RH étendu ne voit pas « Personnel »', () => {
-    const employee = profile([['hr.directory.read', 'ALL'], ['hr.leave.read', 'OWN'], ['hr.employee.read', 'OWN']]);
-    expect(visibleNav(employee).map((i) => i.id)).toEqual(['directory', 'org-chart', 'leave']);
-    const hr = profile([['hr.directory.read', 'ALL'], ['hr.leave.read', 'ALL'], ['hr.employee.read', 'ALL']]);
-    expect(visibleNav(hr).map((i) => i.id)).toEqual(['directory', 'employees', 'org-chart', 'leave']);
+    const employee = profile([['hr.directory.read', 'ALL'], ['hr.leave.read', 'OWN'], ['hr.employee.read', 'OWN'], ['hr.presence.read', 'OWN']]);
+    expect(visibleNav(employee).map((i) => i.id)).toEqual(['directory', 'org-chart', 'leave', 'presences']);
+    const hr = profile([['hr.directory.read', 'ALL'], ['hr.leave.read', 'ALL'], ['hr.employee.read', 'ALL'], ['hr.presence.read', 'ALL']]);
+    expect(visibleNav(hr).map((i) => i.id)).toEqual(['directory', 'employees', 'org-chart', 'leave', 'presences']);
+    const noPresence = profile([['hr.directory.read', 'ALL'], ['hr.leave.read', 'OWN']]);
+    expect(visibleNav(noPresence).map((i) => i.id)).not.toContain('presences');
   });
   it('rien n’est proposé si le domaine RH n’est pas publié', () => {
     expect(visibleNav(profile([['hr.directory.read', 'ALL'], ['hr.leave.read', 'ALL']], ['iam']))).toEqual([]);
@@ -41,6 +43,7 @@ describe('menu de l’application RH (V1, D81 et D191)', () => {
     expect(activeNav(HR_NAV, '/')?.id).toBe('directory');
     expect(activeNav(HR_NAV, '/leave/approvals')?.id).toBe('leave');
     expect(activeNav(HR_NAV, '/employees/abc')?.id).toBe('employees');
+    expect(activeNav(HR_NAV, '/presences')?.id).toBe('presences');
     expect(activeNav(HR_NAV, '/inconnu')).toBeUndefined();
   });
   it('les onglets des absences pointent vers les adresses de l’application RH', () => {

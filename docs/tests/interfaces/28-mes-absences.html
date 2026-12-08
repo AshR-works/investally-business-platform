@@ -20,7 +20,7 @@ th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertic
 th{background:var(--code)}
 hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
-@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Mes absences</h1>
 <div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
 <tr><td><strong>Route</strong></td><td><code>/hr/leave</code></td></tr>
@@ -34,7 +34,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <p>Pile locale avec le jeu de démonstration (blocs « rh » et « conges »). Comptes : <code>compte1@demo…</code> (chargée de compte, une demande en attente), <code>compte2@demo…</code> (trois demandes), <code>rh@demo…</code>. Aucun jour férié n'est saisi au départ.</p>
 <h2>Scénarios</h2>
 <div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
-<tr><td>1</td><td><strong>Solde</strong></td><td>Ouvrir la page avec <code>compte1</code>.</td><td>Cinq cartes : Disponible, Acquis, Ajustements, Pris, En attente. Acquis 18 jours (1,5 par mois), En attente 5 jours, Disponible 13 jours (18 − 5).</td><td>☐</td><td></td></tr>
+<tr><td>1</td><td><strong>Solde</strong></td><td>Ouvrir la page avec <code>compte1</code>.</td><td>Cinq cartes : Disponible, Acquis, Ajustements, Pris, En attente. Acquis 30 jours (2,5 par mois, D83), En attente 5 jours, Disponible 25 jours (30 − 5).</td><td>☐</td><td></td></tr>
 <tr><td>2</td><td><strong>Historique et filtres</strong></td><td>Filtrer Toutes / En attente / Validées / Refusées / Annulées ; changer l'année.</td><td>Le compteur et le tableau suivent le filtre ; une année sans demande dit « Aucune demande en &lt;année&gt; ».</td><td>☐</td><td></td></tr>
 <tr><td>3</td><td><strong>Demande valide</strong></td><td>« Demander une absence » ; type Congé annuel, deux jours ouvrés dans le futur ; envoyer.</td><td>Message « La demande est enregistrée » ; la ligne apparaît « En attente » ; le solde « En attente » augmente de la durée.</td><td>☐</td><td></td></tr>
 <tr><td>4</td><td><strong>Champs obligatoires</strong></td><td>Envoyer le formulaire vide (type non choisi).</td><td>Le champ « Type d'absence » est en surbrillance avec son message écrit ; rien n'est envoyé.</td><td>☐</td><td></td></tr>
@@ -53,6 +53,9 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <ul><li>API : <code>hr-leave-http.integration</code> (cycle complet, droits et portée, validations, demandes simultanées), <code>leave-use-cases.spec</code>, <code>leave-calendar.spec</code>, contrat IDOR (routes de demandes) ; Web : <code>leave.test</code> (dates, durées, validation de la demande, annulation, motifs, menu par profil), <code>lib/leave.ts</code> couvert par les mutants de RH-2c ; audit navigateur : voir la recette RH-2c</li></ul>
 <h2>Limites connues</h2>
 <ul><li>Une demande à cheval sur deux années est comptée sur l'année de début (D167) ; « aujourd'hui » se compte en UTC (D168) ; aucune notification au responsable (D169).</li><li>Seul le mode clair est vérifié ; mode sombre, 1280 et 1920 px à contrôler.</li></ul>
+<h2>Captures</h2>
+<p><em>Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : <a href="../../accessibilite/INDEX-CAPTURES.html">INDEX-CAPTURES</a>.</em></p>
+<ul><li><a href="../../accessibilite/rh-2b-captures/mes-absences-vue-rh.png">Vue RH</a></li><li><a href="../../accessibilite/rh-2b-captures/mes-absences-vue-collaborateur.png">Vue d'un chargé de compte</a></li><li><a href="../../accessibilite/rh-2b-captures/absence-dialogue-demande.png">Fenêtre « Demander une absence »</a></li></ul>
 <h2>Écarts constatés</h2>
 <div class="table-wrap"><table><thead><tr><th>Date</th><th>Scénario</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
 <tr><td></td><td></td><td></td><td></td></tr>

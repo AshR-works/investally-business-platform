@@ -22,7 +22,7 @@ hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 @media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="README.html">Index des cadrages</a> · <a href="../INDEX.html">Documentation</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Cadrage — préproduction : identité commune et plateforme RH</h1>
-<p><em>Rédigé le 2026-12-03, après la validation orale de l'architecture par la Direction générale (<a href="../QUESTIONS-ET-DECISIONS.html">D82</a>, <a href="../adr/0021-identite-commune-et-plateformes-separees.html">ADR-0021</a>). Document de travail : les décisions CAD-PP-1 à CAD-PP-5 sont des <strong>propositions</strong>, rien n'est décidé tant que la Direction produit n'a pas répondu. Méthode : <a href="../METHODE-D-ARBITRAGE.html">METHODE-D-ARBITRAGE</a>. Aucune date de mise en production n'est annoncée.</em></p>
+<p><em>Rédigé le 2026-12-03, après la validation orale de l'architecture par la Direction générale (<a href="../QUESTIONS-ET-DECISIONS.html">D82</a>, <a href="../adr/0021-identite-commune-et-plateformes-separees.html">ADR-0021</a>). <strong>Décisions prises le 2026-12-08 (<a href="../QUESTIONS-ET-DECISIONS.html">D85</a>)</strong> : CAD-PP-1 = B, CAD-PP-2 = C, CAD-PP-3 = B, CAD-PP-4 = C (critère de fin de la section 6 validé), CAD-PP-5 = A. Texte d'origine : les décisions CAD-PP-1 à CAD-PP-5 étaient des <strong>propositions</strong>, rien n'est décidé tant que la Direction produit n'a pas répondu. Méthode : <a href="../METHODE-D-ARBITRAGE.html">METHODE-D-ARBITRAGE</a>. Aucune date de mise en production n'est annoncée.</em></p>
 <h2>1. Objet</h2>
 <p>Mettre en place une <strong>préproduction</strong> : un environnement hébergé, au plus près de la future production, où l'on vérifie que l'identité commune et la plateforme RH fonctionnent, se protègent et s'exploitent <strong>avant</strong> d'y mettre des données réelles. La préprod sert à prouver ; elle ne sert pas aux agents au quotidien.</p>
 <h2>2. État de départ (vérifié dans le dépôt, <code>origin/main</code> du 2026-11-27)</h2>
@@ -48,6 +48,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <h2>5. Décisions à prendre</h2>
 <p>Grille commune (sauf CAD-PP-4) : <strong>Isolation et sécurité</strong> 5 · <strong>Charge pour un développeur seul</strong> 5 · <strong>Réversibilité</strong> 4 · <strong>Exploitation</strong> (sauvegarde, supervision, délivrabilité) 4 · <strong>Coût</strong> 3. Maximum : 21 × 5 = <strong>105</strong>. Notes de 1 (mauvais) à 5 (bon) ; ce sont mes appréciations, modifiables, et je recalcule.</p>
 <h3>CAD-PP-1 — Que déploie-t-on en préprod ?</h3>
+<p><strong>Décidé le 2026-12-08 : B</strong> (<a href="../QUESTIONS-ET-DECISIONS.html">D85</a>).</p>
 <div class="table-wrap"><table><thead><tr><th>Option</th><th>Principe</th><th>Réversibilité</th></tr></thead><tbody>
 <tr><td><strong>A. Statu quo</strong></td><td>L'application actuelle (monolithe V1, <code>iam</code> et <code>hr</code>)</td><td>Totale</td></tr>
 <tr><td><strong>B. Comptes, Administration et RH seulement</strong></td><td>Le service des comptes, l'application Administration et la plateforme RH, chacun séparé</td><td>Bonne</td></tr>
@@ -60,7 +61,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 </tbody></table></div>
 <p>A contredit D82 (une seule application) : elle ne prouve rien de l'architecture validée. C avance le CRM avant Finance, contre l'ordre de la question 8. <strong>Recommandation : B.</strong></p>
 <h3>CAD-PP-2 — Jusqu'où isoler les bases ?</h3>
-<p>La réponse 1 du DG demande qu'une panne ne traverse pas les plateformes ; une base partagée est un point commun de panne (disque plein, connexions épuisées, mise à jour).</p>
+<p><strong>Décidé le 2026-12-08 : C</strong> (<a href="../QUESTIONS-ET-DECISIONS.html">D85</a>). La réponse 1 du DG demande qu'une panne ne traverse pas les plateformes ; une base partagée est un point commun de panne (disque plein, connexions épuisées, mise à jour).</p>
 <div class="table-wrap"><table><thead><tr><th>Option</th><th>Principe</th><th>Respecte la réponse 1 ?</th></tr></thead><tbody>
 <tr><td><strong>A. Statu quo</strong></td><td>Une instance PostgreSQL, un schéma par contexte (D70), partagée par le service des comptes et la RH</td><td>Non</td></tr>
 <tr><td><strong>B. Une instance, une base par plateforme</strong></td><td>Bases et rôles séparés dans la même instance</td><td>En partie : l'instance reste commune</td></tr>
@@ -73,6 +74,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 </tbody></table></div>
 <p><strong>Écart entre la grille et la recommandation</strong> : B devance C de deux points parce qu'elle coûte un peu moins à exploiter. Mais la réponse 1 est une <strong>exigence</strong> du DG, pas un critère à pondérer : B ne la satisfait qu'en partie. <strong>Recommandation : C.</strong> B reste le repli si la mémoire du serveur ne suffit pas, à condition d'écrire que l'instance commune est une exception à la réponse 1.</p>
 <h3>CAD-PP-3 — Par où partent les e-mails ?</h3>
+<p><strong>Décidé le 2026-12-08 : B</strong> (<a href="../QUESTIONS-ET-DECISIONS.html">D85</a>).</p>
 <div class="table-wrap"><table><thead><tr><th>Option</th><th>Principe</th><th>Réversibilité</th></tr></thead><tbody>
 <tr><td><strong>A. Statu quo</strong></td><td>Relais SMTP Google par adresse IP (D62, ADR-0010)</td><td>Totale</td></tr>
 <tr><td><strong>B. Microsoft Graph</strong></td><td>Application enregistrée dans M365, <strong>permission d'envoi limitée à une boîte d'expédition dédiée</strong> (cf. question D9 du registre)</td><td>Bonne (adaptateur d'envoi derrière un port)</td></tr>
@@ -85,7 +87,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 </tbody></table></div>
 <p>A est rejetée par le SPF actuel et repose sur Google, que l'entreprise quitte. C dépend d'un mode d'authentification que Microsoft restreint progressivement (calendrier <strong>non vérifié</strong> ici, à contrôler à la mise en œuvre). <strong>Recommandation : B.</strong> Une fois décidée, elle <strong>remplace D62</strong> (« remplacée par » au registre) et l'ADR-0010 pour la partie e-mails.</p>
 <h3>CAD-PP-4 — Quand la préprod est-elle terminée, et qui le dit ?</h3>
-<p>Grille propre : <strong>Indépendance du verdict</strong> 5 · <strong>Couverture du métier</strong> 5 · <strong>Délai</strong> 4 · <strong>Traçabilité</strong> 4. Maximum : 18 × 5 = <strong>90</strong>.</p>
+<p><strong>Décidé le 2026-12-08 : C</strong> (<a href="../QUESTIONS-ET-DECISIONS.html">D85</a>). Grille propre : <strong>Indépendance du verdict</strong> 5 · <strong>Couverture du métier</strong> 5 · <strong>Délai</strong> 4 · <strong>Traçabilité</strong> 4. Maximum : 18 × 5 = <strong>90</strong>.</p>
 <div class="table-wrap"><table><thead><tr><th>Option</th><th>Principe</th></tr></thead><tbody>
 <tr><td><strong>A. Statu quo</strong></td><td>Aucun critère écrit ; le développeur estime que c'est prêt</td></tr>
 <tr><td><strong>B. Liste technique, prononcée par la Direction produit</strong></td><td>La liste de la section 6 cochée, Henri Bebey prononce la fin</td></tr>
@@ -98,6 +100,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 </tbody></table></div>
 <p><strong>Recommandation : C.</strong> Le développeur ne peut pas être le seul juge de son propre travail, et la RH est la seule à pouvoir dire si l'organigramme et les absences correspondent à la réalité.</p>
 <h3>CAD-PP-5 — Quelles données dans la préprod ?</h3>
+<p><strong>Décidé le 2026-12-08 : A</strong> (<a href="../QUESTIONS-ET-DECISIONS.html">D85</a>).</p>
 <div class="table-wrap"><table><thead><tr><th>Option</th><th>Principe</th></tr></thead><tbody>
 <tr><td><strong>A. Statu quo</strong></td><td>Données fictives (seeds nommés, D71)</td></tr>
 <tr><td><strong>B. Données réelles</strong></td><td>Organigramme et absences réels du personnel</td></tr>
@@ -122,7 +125,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td>PP-Q4</td><td>La RH V1 accepte-t-elle des fichiers (justificatifs d'absence) ?</td><td>Direction produit, RH</td><td>Début du lot RH</td><td>✅ <strong>Répondu le 2026-12-07 (D83)</strong> : non, aucun fichier dans la RH V1</td></tr>
 <tr><td>PP-Q5</td><td>Choix et achat du serveur</td><td>Direction produit, Direction générale</td><td>Installation</td><td>Rien n'est acheté par l'équipe technique</td></tr>
 <tr><td>PP-Q6</td><td>Enregistrement de l'application d'envoi dans M365 et boîte d'expédition dédiée</td><td>Administrateur M365</td><td>Essai des e-mails</td><td>Ligne 9 du critère de fin non tenue</td></tr>
-<tr><td>PP-Q7</td><td>Sous-décisions nécessaires à la préprod : organisation du code, audit (ADR-0021), IW-1 à IW-7 de l'arbitrage des interfaces web, dont IW-6 (comptes d'administration)</td><td>Direction produit</td><td>Début du lot des comptes</td><td>Recommandations des arbitrages</td></tr>
+<tr><td>PP-Q7</td><td>Sous-décisions nécessaires à la préprod : organisation du code, audit (ADR-0021), IW-1 à IW-7 de l'arbitrage des interfaces web, dont IW-6 (comptes d'administration)</td><td>Direction produit</td><td>Début du lot des comptes</td><td>✅ <strong>Levée le 2026-12-08</strong> : IW-1 à IW-7 (D86) ; organisation du code, échanges, audit et hébergement (D87). Suite : <a href="LOT-COMPTES-IDENTITE-COMMUNE.html">plan du lot des comptes</a></td></tr>
 </tbody></table></div>
 <h2>9. Risques et dette</h2>
 <ul><li><strong>Charge</strong> : service des comptes à extraire, trois applications (comptes, Administration, RH), deux bases au moins, sauvegardes et supervision, pour un développeur seul (R9). C'est le risque principal ; aucune date n'est annoncée.</li><li><strong>Second opérateur absent</strong> : la procédure de restauration n'est éprouvée que si une autre personne peut la suivre.</li><li><strong>Dépendances externes</strong> : DNS (question 10), M365, serveur. Chacune peut bloquer la préprod sans que le code soit en cause.</li><li><strong>Dette créée</strong> : la préprod ne couvre ni Finance ni les échanges ; leur conception reste à faire. Les dettes D42, D165 et D166 doivent être soldées ou requalifiées à la fin de la préprod.</li></ul></main></body></html>

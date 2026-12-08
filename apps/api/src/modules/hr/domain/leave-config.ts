@@ -1,7 +1,7 @@
 import { DomainError } from '../../../shared-kernel';
 import { isIsoDate } from './leave-calendar';
 
-/** Règles de congés (une seule ligne) : valeurs de départ « à confirmer » (D64), modifiables par la RH avec trace. */
+/** Règles de congés (une seule ligne), modifiables par la RH avec trace. Départ : 30 jours ouvrés par an, soit 2,5 jours acquis par mois (D83, au lieu de 1,5 : D64). */
 export interface LeaveSettings {
   /** Jours acquis par mois de service. */
   accrualDaysPerMonth: number;
@@ -12,7 +12,7 @@ export interface LeaveSettings {
   version: number;
 }
 
-export const DEFAULT_LEAVE_SETTINGS: LeaveSettings = { accrualDaysPerMonth: 1.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false, version: 1 };
+export const DEFAULT_LEAVE_SETTINGS: LeaveSettings = { accrualDaysPerMonth: 2.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false, version: 1 };
 
 /** Valide des règles de congés : un nombre de jours par mois entre 0 et 5, au centième. */
 export function validateLeaveSettings(input: { accrualDaysPerMonth: number; countsSaturday: boolean; allowHalfDays: boolean; allowNegativeBalance: boolean }): void {

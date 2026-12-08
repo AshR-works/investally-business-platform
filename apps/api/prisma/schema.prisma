@@ -1562,7 +1562,7 @@ model PublicHoliday {
 model LeaveSettings {
   id                   Int      @id @default(1)
   /// Jours acquis par mois de service.
-  accrualDaysPerMonth  Decimal  @default(1.5) @map("accrual_days_per_month") @db.Decimal(4, 2)
+  accrualDaysPerMonth  Decimal  @default(2.5) @map("accrual_days_per_month") @db.Decimal(4, 2)
   /// Faux : jours ouvrés du lundi au vendredi ; vrai : le samedi compte aussi (jours ouvrables).
   countsSaturday       Boolean  @default(false) @map("counts_saturday")
   allowHalfDays        Boolean  @default(true) @map("allow_half_days")

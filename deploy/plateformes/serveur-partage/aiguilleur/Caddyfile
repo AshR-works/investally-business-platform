@@ -1,0 +1,42 @@
+# Aiguilleur du serveur partagé : un sous-domaine par plateforme, certificat automatique pour chacun (PP-Q2 : qui crée les sous-domaines, à obtenir).
+# Règle commune : /api/v1/auth/* va au service des comptes (connexion, second facteur, sessions : ADR-0022), le reste de /api/* à l'API de la plateforme,
+# tout le reste à son application web. Chaque sous-domaine porte ses propres cookies : une session par plateforme (D82, IW).
+# CIBLE : le partage des routes entre le service des comptes et les API des plateformes sera fixé par le plan du lot des comptes.
+{
+	email {$ACME_EMAIL}
+}
+
+(securite) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}
+
+# Application Administration : ses appels vont tous au service des comptes (comptes, rôles, exports d'administration).
+{$ADMIN_DOMAIN} {
+	import securite
+	handle /api/* {
+		reverse_proxy comptes-api:3001
+	}
+	handle {
+		reverse_proxy administration-web:3000
+	}
+}
+
+# Plateforme RH.
+{$RH_DOMAIN} {
+	import securite
+	handle /api/v1/auth/* {
+		reverse_proxy comptes-api:3001
+	}
+	handle /api/* {
+		reverse_proxy rh-api:3001
+	}
+	handle {
+		reverse_proxy rh-web:3000
+	}
+}
+
+# À venir : {$CRM_DOMAIN}, {$ASSETS_DOMAIN} sur le même modèle. La Finance a son propre aiguilleur (serveur-finance/).

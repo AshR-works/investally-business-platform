@@ -20,7 +20,7 @@ th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertic
 th{background:var(--code)}
 hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
-@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../INDEX.html">Index</a> · <a href="../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../ARCHITECTURE.html">Architecture</a> · <a href="../SECURITY.html">Sécurité</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../TECH-DEBT.html">Dette</a> · <a href="../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../tests/README.html">Fiches de test</a> · <a href="../design/README.html">Design</a> · <a href="../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Dictionnaire de la base de données</h1>
 <p><em>Généré depuis la base réelle (PostgreSQL 17.10, 31 migrations appliquées) et les commentaires du schéma Prisma, par <code>scripts/db-docs/build-dictionary.mjs</code>. Ne pas modifier à la main : régénérer.</em></p>
 <h2>Vue d’ensemble</h2>
@@ -1007,7 +1007,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <p>Règles de congés (UNE seule ligne, <code>id = 1</code>) : valeurs de départ « à confirmer » (D64), modifiables par la RH avec trace.</p>
 <div class="table-wrap"><table><thead><tr><th>Colonne</th><th>Type</th><th>Null</th><th>Défaut</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>id</code></td><td>integer</td><td>non</td><td><code>1</code></td><td></td></tr>
-<tr><td><code>accrual_days_per_month</code></td><td>numeric(4,2)</td><td>non</td><td><code>1.5</code></td><td>Jours acquis par mois de service.</td></tr>
+<tr><td><code>accrual_days_per_month</code></td><td>numeric(4,2)</td><td>non</td><td><code>2.5</code></td><td>Jours acquis par mois de service (30 jours ouvrés par an, D83 ; 1,5 avant RH-5c).</td></tr>
 <tr><td><code>counts_saturday</code></td><td>boolean</td><td>non</td><td><code>false</code></td><td>Faux : jours ouvrés du lundi au vendredi ; vrai : le samedi compte aussi (jours ouvrables).</td></tr>
 <tr><td><code>allow_half_days</code></td><td>boolean</td><td>non</td><td><code>true</code></td><td></td></tr>
 <tr><td><code>allow_negative_balance</code></td><td>boolean</td><td>non</td><td><code>false</code></td><td></td></tr>

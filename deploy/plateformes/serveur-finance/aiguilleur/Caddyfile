@@ -1,0 +1,24 @@
+# Aiguilleur du serveur Finance. Même règle que le serveur partagé : /api/v1/auth/* au service des comptes, /api/* à l'API Finance, le reste à l'application web.
+# CIBLE : le service des comptes est sur l'autre serveur ; la liaison (relais HTTPS vers son adresse publique, ou lien privé chez l'hébergeur) est à définir avec le lot Finance.
+{
+	email {$ACME_EMAIL}
+}
+
+{$FINANCE_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	handle /api/v1/auth/* {
+		reverse_proxy {$COMPTES_PUBLIC_URL} {
+			header_up Host {upstream_hostport}
+		}
+	}
+	handle /api/* {
+		reverse_proxy finance-api:3001
+	}
+	handle {
+		reverse_proxy finance-web:3000
+	}
+}

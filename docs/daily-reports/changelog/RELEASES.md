@@ -4,9 +4,16 @@
 
 | Étiquette | Date | Type | Commit | Description |
 |---|---|---|---|---|
+| `decisions-preprod-iw-validated` | 2026-12-08 | Session validée | `dda7b0c` | Décisions D85 et D86 validées (PR #114) |
+| `d87-docker-validated` | 2026-12-08 | Session validée | `7d47acf` | D87 et gabarit Docker validés (PR #116) |
+| `captures-interfaces-validated` | 2026-12-08 | Session validée | `6b33268` | Captures des écrans livrés depuis S5.1 et fiches d'écran 41 à 64 (PR #115) |
 | `validation-jet-rh-validated` | 2026-12-07 | Session validée | `1438bde` | D83 et D84 (jet RH validé par la DGA, profil manager d'équipe) validées par la Direction produit (PR #108) |
+| `rh-5c-validated` | 2026-12-07 | Session validée | `7d6cc31` | RH-5c validé : congés de 30 jours ouvrés par an, recette du lot RH-5 |
+| `rh-5b-validated` | 2026-12-07 | Session validée | `a34c24b` | RH-5b validé : écran Présences de l'application RH avec saisie du manager d'équipe |
+| `rh-5a-validated` | 2026-12-07 | Session validée | `786021f` | RH-5a validé : rôle Manager d'équipe (absences et présences, API) |
 | `reunion-finance-validated` | 2026-12-07 | Session validée | `707fc92` | Dossier de la réunion Finance du 2026-12-07 validé par la Direction produit (PR #109) |
 | `remise-a-jour-suivi-validated` | 2026-12-07 | Session validée | `4e2347f` | Remise à jour des documents de suivi au 2026-12-07 validée par la Direction produit (PR #107) |
+| `jours-ouvres-et-contraintes-finance-validated` | 2026-12-07 | Session validée | `1bab64e` | Congés en jours ouvrés et contraintes réglementaires Finance validés (PR #110) |
 | `archive/fix-demo-facilitateurs` | 2026-12-07 | Autre | `4396293` | Archive de la branche fix/demo-facilitateurs (non fusionnée, 2026-10-29), supprimée le 2026-12-07 |
 | `archive/docs-brief-figma-s4-1` | 2026-12-07 | Autre | `bdd2ddc` | Archive de la branche docs/brief-figma-s4-1 (non fusionnée, 2026-10-29), supprimée le 2026-12-07 |
 | `pp-rh-jet-validated` | 2026-12-03 | Session validée | `d5a92bf` | Jet RH validé par la Direction produit le 2026-12-03 (PR #106) : packages/ui, apps/hr-web, options --version-rh et --avec-rh, arbitrage, fiche de présentation et fiche de test. |

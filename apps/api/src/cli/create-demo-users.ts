@@ -37,7 +37,7 @@ async function main() {
         email: demo.email,
         displayName: demo.name,
         password,
-        roles: [demo.role],
+        roles: [demo.role, ...(demo.extraRoles ?? [])],
         managerId: demo.managerEmail ? ids.get(demo.managerEmail) ?? null : null,
         actor: { userId: null, sessionId: null, ipAddress: 'cli', device: 'cli:demo:users' },
       });

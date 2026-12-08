@@ -1,0 +1,48 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RH-5a — manager d&#x27;équipe : rôle et droits (API)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>RH-5a — manager d'équipe : rôle et droits (API)</h1>
+<p><em>Branche <code>sprint/rh-5-manager-equipe</code> · 2026-12-07 · décisions D83, D84 (<a href="cadrages/ARBITRAGE-PROFIL-MANAGER-RH.html">arbitrage</a>, option C) · <a href="cadrages/LOT-RH-5-MANAGER-EQUIPE.html">plan du lot</a>.</em></p>
+<p>Première tranche de RH-5 : le <strong>rôle</strong> et les <strong>droits</strong> dans l'API. L'écran des présences dans l'application RH vient en RH-5b ; les congés à 30 jours, la démonstration complète, Postman et les fiches de test en RH-5c.</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Rôle</strong></td><td><code>TEAM_MANAGER</code>, « Manager d'équipe », second facteur obligatoire (MGR-6). Il s'ajoute au rôle métier de la personne et s'attribue par l'administration des comptes, comme les autres (MGR-5). Aucune migration : <code>seed-core</code> synchronise les rôles et leurs droits</td></tr>
+<tr><td><strong>Droits</strong></td><td><code>hr.leave.approve</code>, <code>hr.presence.read</code> et <code>hr.presence.declare</code> en portée <strong>Équipe</strong>. Dans le module RH, l'équipe désigne les <strong>collaborateurs directs de l'organigramme RH</strong> (MGR-4)</td></tr>
+<tr><td><strong>Absences</strong></td><td>Le manager accorde ou refuse les demandes de son équipe (MGR-1). Il ne les annule pas et ne saisit pas à leur place. <strong>La portée « Propre » de <code>hr.leave.approve</code> est retirée de tous les autres rôles</strong> (MGR-2) : un responsable de l'organigramme sans le rôle ne voit plus ni ne valide les demandes de son équipe, et la RH valide</td></tr>
+<tr><td><strong>Présences</strong></td><td>Le manager déclare, corrige et retire les présences de ses collaborateurs directs, dans la fenêtre de l'employé : 7 jours en arrière, 30 en avant (MGR-3). Le tableau lui montre son équipe et indique <code>canDeclareForTeam</code>. Sans le rôle, chacun ne voit que sa ligne</td></tr>
+<tr><td><strong>Administration des comptes (CRM)</strong></td><td>Libellé « Manager d'équipe » (<code>packages/ui</code>) et rangement dans la famille « Support et fonctions support » de l'écran des rôles, pour que l'administration puisse l'attribuer</td></tr>
+<tr><td><strong>Démonstration</strong></td><td>Le compte fictif <code>commercial@</code> reçoit aussi le rôle (champ <code>extraRoles</code> des comptes de démonstration)</td></tr>
+<tr><td><strong>Documentation</strong></td><td><code>RBAC.md</code> régénéré (11 rôles, règles 6 ter et 6 quater), D84 complétée, dettes D200 et D201, plan du lot</td></tr>
+</tbody></table></div>
+<h2>Comportement HTTP à noter</h2>
+<p>Sans le droit <code>hr.leave.approve</code>, la route <code>POST /hr/leave/requests/:id/decision</code> répond <strong>403</strong> avant de lire la demande. La réponse est la même que la demande existe ou non : elle ne révèle rien. Avec le droit, une demande hors de l'équipe reste <strong>« introuvable » (404)</strong>, comme une demande inexistante.</p>
+<h2>Preuves (dossier de travail, 2026-12-07)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Types et architecture</td><td><code>pnpm run typecheck</code> et <code>pnpm arch</code> propres</td></tr>
+<tr><td>Suites complètes</td><td>API unitaires : 1 571 réussis (1 ignoré, existant) ; intégration sur base jetable neuve : <strong>549 réussis</strong>, 37 suites ; web : CRM 846, RH 16</td></tr>
+<tr><td>Tests unitaires</td><td>Matrice <code>roles.spec.ts</code> mise à jour. <code>leave-use-cases.spec.ts</code> : 4 cas « manager d'équipe » (sans le rôle : introuvable et liste refusée ; hors équipe : introuvable ; accorder et refuser oui, annuler et saisir non). <code>presence-use-cases.spec.ts</code> : 6 cas (déclarer et corriger, retirer, hors équipe, sans le rôle, fenêtre aux bornes, absence validée) ; tableau par rôle</td></tr>
+<tr><td>Intégration (base jetable)</td><td><code>hr-leave-http</code> et <code>hr-presences-http</code> mis à jour, avec un nouveau cas HTTP pour le manager ; jeu de démonstration (<code>seed-demo</code>) avec le rôle</td></tr>
+<tr><td><strong>Mutants</strong></td><td><code>scripts/mutants/rh5a-manager.py</code> : <strong>14 sur 14 tués</strong> (validation sans le rôle, hors équipe, liste d'équipe ouverte, manager privé de son équipe, auto-validation ; déclaration pour l'équipe retirée ou élargie, fenêtre de la RH donnée au manager, tableau sans le rôle, indicateur de saisie ; matrice élargie, second facteur retiré, validation rendue à la Direction)</td></tr>
+</tbody></table></div>
+<h2>Limites connues</h2>
+<ul><li><strong>Pas d'écran</strong> pour les présences dans l'application RH : ce sera RH-5b. <strong>Pas de Postman ni de fiche de test de session</strong> : ce sera RH-5c.</li><li>MGR-2, MGR-4 à MGR-6 sont des valeurs par défaut appliquées, à confirmer par la DGA.</li><li><strong>D201</strong> : sur une base existante, les responsables de l'organigramme ne valident plus tant qu'on ne leur attribue pas le rôle. La RH doit fournir la liste des managers avant la mise en production.</li><li><strong>D200</strong> : la portée « Équipe » a deux sens. Dans le module RH, c'est l'organigramme ; ailleurs, la hiérarchie des comptes.</li><li>Les écrans RH du CRM (<code>apps/web</code>) suivent les mêmes droits ; ils disparaîtront avec la plateforme RH (D193).</li></ul></main></body></html>

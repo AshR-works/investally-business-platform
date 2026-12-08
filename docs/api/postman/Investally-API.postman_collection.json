@@ -15833,6 +15833,277 @@
               }
             }
           ]
+        },
+        {
+          "name": "90.9 — RH : congés à 30 jours et équipe du manager (RH-5)",
+          "description": "Joué avec le compte de la collection (Super administrateur). Ce que voit et fait un Manager d’équipe (son équipe seulement, refus hors équipe) est prouvé par les tests d’intégration hr-leave-http et hr-presences-http, qui changent de compte.",
+          "item": [
+            {
+              "name": "Règles de départ : 2,5 jours par mois, samedi non compté (D83)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/hr/leave/settings",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "hr",
+                    "leave",
+                    "settings"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Règles de départ : 2,5 jours par mois, samedi non compté (D83) : statut 200', () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.test('30 jours ouvrés par an', () => { const s = pm.response.json(); pm.expect(s.accrualDaysPerMonth).to.eql(2.5); pm.expect(s.countsSaturday).to.eql(false); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Créer un manager",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/hr/employees",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "hr",
+                    "employees"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"lastName\": \"Manager{{runId}}\",\n  \"firstName\": \"Ada\",\n  \"jobTitle\": \"Responsable\",\n  \"department\": \"Finance\",\n  \"hiredOn\": \"2020-01-01\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Créer un manager : statut 201', () => pm.expect([201]).to.include(pm.response.code));",
+                      "if ([201].includes(pm.response.code)) pm.environment.set('rh5ManagerId', String(pm.response.json().id));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Créer un collaborateur direct",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/hr/employees",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "hr",
+                    "employees"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"lastName\": \"Equipe{{runId}}\",\n  \"firstName\": \"Bo\",\n  \"jobTitle\": \"Analyste\",\n  \"department\": \"Finance\",\n  \"hiredOn\": \"2020-01-01\",\n  \"managerEmployeeId\": \"{{rh5ManagerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Créer un collaborateur direct : statut 201', () => pm.expect([201]).to.include(pm.response.code));",
+                      "if ([201].includes(pm.response.code)) pm.environment.set('rh5MemberId', String(pm.response.json().id));",
+                      "pm.test('Rattaché au manager dans l’organigramme', () => pm.expect(pm.response.json().managerEmployeeId).to.eql(pm.environment.get('rh5ManagerId')));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Solde du collaborateur : 30 jours sur une année pleine",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/hr/leave/balance?employeeId={{rh5MemberId}}&year={{rh5Year}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "hr",
+                    "leave",
+                    "balance"
+                  ],
+                  "query": [
+                    {
+                      "key": "employeeId",
+                      "value": "{{rh5MemberId}}"
+                    },
+                    {
+                      "key": "year",
+                      "value": "{{rh5Year}}"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Solde du collaborateur : 30 jours sur une année pleine : statut 200', () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.test('Droit annuel de 30 jours', () => pm.expect(pm.response.json().entitlement).to.eql(30));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Le tableau des présences dit pour qui l’on saisit",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/hr/presences?from={{presenceDay}}&to={{presenceDay}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "hr",
+                    "presences"
+                  ],
+                  "query": [
+                    {
+                      "key": "from",
+                      "value": "{{presenceDay}}"
+                    },
+                    {
+                      "key": "to",
+                      "value": "{{presenceDay}}"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Le tableau des présences dit pour qui l’on saisit : statut 200', () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.test('Pour tous (pas une saisie d’équipe)', () => { const b = pm.response.json(); pm.expect(b.canDeclareForAll).to.eql(true); pm.expect(b.canDeclareForTeam).to.eql(false); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "La liste « équipe » des demandes est ouverte à qui valide",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/hr/leave/requests?view=team",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "hr",
+                    "leave",
+                    "requests"
+                  ],
+                  "query": [
+                    {
+                      "key": "view",
+                      "value": "team"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('La liste « équipe » des demandes est ouverte à qui valide : statut 200', () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.test('Liste paginée', () => pm.expect(pm.response.json()).to.include.keys('items', 'total'));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('runId')) pm.collectionVariables.set('runId', Math.random().toString(36).slice(2, 8));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('rh5Year', String(new Date().getUTCFullYear()));",
+                  "pm.environment.set('presenceDay', new Date().toISOString().slice(0, 10));"
+                ]
+              }
+            }
+          ]
         }
       ],
       "description": "Scénarios qui créent leurs propres données et vérifient les règles métier (agrément, payeur, portée). À lancer après la connexion, avec un compte qui a les droits (par exemple le Super administrateur de test)."

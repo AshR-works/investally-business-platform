@@ -46,7 +46,8 @@ describeDb('Absences et congés (HTTP + PostgreSQL)', () => {
   async function world() {
     const hrUser = await createUserWithRoles(t, [RoleCode.Hr]);
     const dirUser = await createUserWithRoles(t, [RoleCode.Direction]);
-    const bossUser = await createUserWithRoles(t, [RoleCode.HeadOfSales]);
+    // Responsable dans l'organigramme ET manager d'équipe (D84) : seul ce rôle ouvre la validation et la saisie pour l'équipe directe (MGR-2).
+    const bossUser = await createUserWithRoles(t, [RoleCode.HeadOfSales, RoleCode.TeamManager]);
     const memberUser = await createUserWithRoles(t, [RoleCode.AccountManager]);
     const colleagueUser = await createUserWithRoles(t, [RoleCode.AccountManager]);
     const strangerUser = await createUserWithRoles(t, [RoleCode.Support]);
@@ -74,7 +75,7 @@ describeDb('Absences et congés (HTTP + PostgreSQL)', () => {
     expect(types.map((x) => x.code)).toEqual(expect.arrayContaining(['ANNUAL', 'SICK', 'SPECIAL', 'UNPAID', 'PARENTAL']));
     expect(types.find((x) => x.code === 'ANNUAL')!.deductsBalance).toBe(true);
     for (const x of types.filter((y) => y.code !== 'ANNUAL' && ['SICK', 'SPECIAL', 'UNPAID', 'PARENTAL'].includes(y.code))) expect(x.deductsBalance).toBe(false);
-    expect((await api.call('GET', '/api/v1/hr/leave/settings', w.member)).body).toMatchObject({ accrualDaysPerMonth: 1.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false });
+    expect((await api.call('GET', '/api/v1/hr/leave/settings', w.member)).body).toMatchObject({ accrualDaysPerMonth: 2.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false }); // 30 jours ouvrés par an (D83)
     expect((await api.call('GET', `/api/v1/hr/leave/holidays?year=${yearOf(monday(1))}`, w.member)).body).toEqual([]);
   });
 
@@ -86,19 +87,19 @@ describeDb('Absences et congés (HTTP + PostgreSQL)', () => {
     expect(asked.status).toBe(201);
     expect(asked.body).toMatchObject({ employeeId: w.memberEmp.id, status: 'PENDING', days: 5, start, end, note: 'Voyage', version: 1 });
 
-    // Le responsable voit la demande dans sa liste d'équipe ; la collègue, non ; l'employée la voit dans les siennes.
+    // Le manager d'équipe voit la demande dans sa liste d'équipe ; la collègue, sans le rôle, n'a pas de liste d'équipe (MGR-2) ; l'employée la voit dans les siennes.
     expect(((await api.call('GET', '/api/v1/hr/leave/requests?view=team&status=PENDING', w.boss)).body.items as { id: string }[]).map((r) => r.id)).toEqual([asked.body.id]);
-    expect((await api.call('GET', '/api/v1/hr/leave/requests?view=team', w.colleague)).body.items).toEqual([]);
+    expect((await api.call('GET', '/api/v1/hr/leave/requests?view=team', w.colleague)).status).toBe(403);
     expect(((await api.call('GET', '/api/v1/hr/leave/requests', w.member)).body.items as { id: string }[]).map((r) => r.id)).toEqual([asked.body.id]);
 
     // Solde : 5 jours réservés.
     const year = yearOf(start);
-    expect((await api.call('GET', `/api/v1/hr/leave/balance?year=${year}`, w.member)).body).toMatchObject({ entitlement: 18, taken: 0, pending: 5, available: 13 });
+    expect((await api.call('GET', `/api/v1/hr/leave/balance?year=${year}`, w.member)).body).toMatchObject({ entitlement: 30, taken: 0, pending: 5, available: 25 });
 
     const approved = await api.call('POST', `/api/v1/hr/leave/requests/${asked.body.id}/decision`, { ...w.boss, body: { decision: 'APPROVE', version: 1 } });
     expect(approved.status).toBe(200);
     expect(approved.body).toMatchObject({ status: 'APPROVED', version: 2 });
-    expect((await api.call('GET', `/api/v1/hr/leave/balance?year=${year}`, w.member)).body).toMatchObject({ taken: 5, pending: 0, available: 13 });
+    expect((await api.call('GET', `/api/v1/hr/leave/balance?year=${year}`, w.member)).body).toMatchObject({ taken: 5, pending: 0, available: 25 });
 
     // Calendrier d'équipe : la collègue voit « absente » sans le type ; le responsable voit le type.
     const calendarOf = (as: As) => api.call('GET', `/api/v1/hr/leave/calendar?from=${start}&to=${end}`, as);
@@ -114,7 +115,7 @@ describeDb('Absences et congés (HTTP + PostgreSQL)', () => {
     const cancelled = await api.call('POST', `/api/v1/hr/leave/requests/${asked.body.id}/cancel`, { ...w.hr, body: { version: 2, reason: 'Erreur de saisie' } });
     expect(cancelled.status).toBe(200);
     expect(cancelled.body).toMatchObject({ status: 'CANCELLED', cancelReason: 'Erreur de saisie' });
-    expect((await api.call('GET', `/api/v1/hr/leave/balance?year=${year}`, w.member)).body).toMatchObject({ taken: 0, pending: 0, available: 18 });
+    expect((await api.call('GET', `/api/v1/hr/leave/balance?year=${year}`, w.member)).body).toMatchObject({ taken: 0, pending: 0, available: 30 });
     expect((await calendarOf(w.colleague)).body.entries).toEqual([]);
 
     // Audit : création, validation, annulation, avec avant et après.
@@ -134,7 +135,9 @@ describeDb('Absences et congés (HTTP + PostgreSQL)', () => {
     expect([strangerRead.status, strangerRead.body]).toEqual([missingRead.status, missingRead.body]);
     expect(strangerRead.status).toBe(404);
     expect((await api.call('GET', `/api/v1/hr/leave/requests/${id}`, w.colleague)).status).toBe(404);
-    expect((await api.call('POST', `/api/v1/hr/leave/requests/${id}/decision`, { ...w.colleague, body: { decision: 'APPROVE', version: 1 } })).status).toBe(404);
+    // Sans le droit de valider (aucun rôle « Manager d'équipe »), la route refuse avant de charger la demande : 403, identique que la demande existe ou non.
+    expect((await api.call('POST', `/api/v1/hr/leave/requests/${id}/decision`, { ...w.colleague, body: { decision: 'APPROVE', version: 1 } })).status).toBe(403);
+    expect((await api.call('POST', `/api/v1/hr/leave/requests/${NIL}/decision`, { ...w.colleague, body: { decision: 'APPROVE', version: 1 } })).status).toBe(403);
     for (const reader of [w.member, w.boss, w.hr, w.dir]) expect((await api.call('GET', `/api/v1/hr/leave/requests/${id}`, reader)).status).toBe(200);
     // La Direction voit tout mais n'est pas le responsable de Marie : « interdit ». Marie ne valide pas sa propre demande.
     expect((await api.call('POST', `/api/v1/hr/leave/requests/${id}/decision`, { ...w.dir, body: { decision: 'APPROVE', version: 1 } })).status).toBe(403);
@@ -210,7 +213,7 @@ describeDb('Absences et congés (HTTP + PostgreSQL)', () => {
     expect(mine.body.items.filter((r: { start: string }) => r.start === start)).toHaveLength(1);
   }, 120_000);
 
-  it('les règles du responsable : seul le responsable DIRECT valide, jamais le supérieur du responsable', async () => {
+  it('les règles du responsable : seul le manager d’équipe DIRECT valide, jamais le supérieur ; sans le rôle, le responsable de l’organigramme ne voit pas la demande (MGR-2)', async () => {
     const w = await world();
     // Coralie rend compte à Bruno ; Bruno (HeadOfSales) n'a pas de responsable. Une employée dont le responsable est Marie : Marie valide, pas Bruno.
     const underlingUser = await createUserWithRoles(t, [RoleCode.AccountManager]);
@@ -221,7 +224,11 @@ describeDb('Absences et congés (HTTP + PostgreSQL)', () => {
     const asked = await request(underling, { leaveTypeId: w.annual, start, end: start });
     expect(asked.status).toBe(201);
     expect((await api.call('POST', `/api/v1/hr/leave/requests/${asked.body.id}/decision`, { ...w.boss, body: { decision: 'APPROVE', version: 1 } })).status).toBe(404);
-    expect((await api.call('POST', `/api/v1/hr/leave/requests/${asked.body.id}/decision`, { ...w.member, body: { decision: 'APPROVE', version: 1 } })).status).toBe(200);
+    // Marie est la responsable directe dans l'organigramme mais n'a pas le rôle « Manager d'équipe » : « introuvable » ; la RH valide.
+    expect((await api.call('POST', `/api/v1/hr/leave/requests/${asked.body.id}/decision`, { ...w.member, body: { decision: 'APPROVE', version: 1 } })).status).toBe(403);
+    expect((await api.call('GET', `/api/v1/hr/leave/requests/${asked.body.id}`, w.member)).status).toBe(404);
+    expect((await api.call('GET', `/api/v1/hr/leave/requests?view=team`, w.member)).status).toBe(403);
+    expect((await api.call('POST', `/api/v1/hr/leave/requests/${asked.body.id}/decision`, { ...w.hr, body: { decision: 'APPROVE', version: 1 } })).status).toBe(200);
   }, 120_000);
 
   it('paramétrage par la RH : types, règles, jours fériés, ajustements ; les autres sont refusés', async () => {
@@ -250,7 +257,7 @@ describeDb('Absences et congés (HTTP + PostgreSQL)', () => {
     expect(saved.body).toMatchObject({ accrualDaysPerMonth: 2, version: current.version + 1 });
     expect((await api.call('PUT', '/api/v1/hr/leave/settings', { ...w.hr, body: { version: current.version, accrualDaysPerMonth: 1.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false } })).status).toBe(409);
     expect((await api.call('GET', `/api/v1/hr/leave/balance?year=${yearOf(start)}`, w.member)).body.entitlement).toBe(24); // 12 mois × 2
-    await api.call('PUT', '/api/v1/hr/leave/settings', { ...w.hr, body: { version: current.version + 1, accrualDaysPerMonth: 1.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false } });
+    await api.call('PUT', '/api/v1/hr/leave/settings', { ...w.hr, body: { version: current.version + 1, accrualDaysPerMonth: 2.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false } });
     // Jours fériés : un seul par date, retirés avec une trace.
     const day = addDays(monday(30), 2);
     const holiday = await api.call('POST', '/api/v1/hr/leave/holidays', { ...w.hr, body: { day, label: 'Fête de test' } });

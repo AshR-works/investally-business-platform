@@ -7,7 +7,7 @@
 ## 1. La question
 Comment découper l'interface web entre les plateformes de la nouvelle architecture : **une seule application Next.js**, **un même code compilé une fois par plateforme**, ou **une application Next.js par plateforme** ?
 
-Plateformes prises en compte : **RH**, **Finance**, **CRM** (avec Assets, selon la réponse à la question 3 de la fiche de validation) et **Administration** des comptes.
+Plateformes prises en compte : **RH**, **Finance**, **CRM** (Assets était alors rattaché au CRM ; depuis la réponse 3 du DG, D82, Assets est une plateforme à part) et **Administration** des comptes.
 
 > **Mise à jour du 2026-12-03 ([D82](../QUESTIONS-ET-DECISIONS.md), [ADR-0021](../adr/0021-identite-commune-et-plateformes-separees.md))** : la Direction générale a répondu « **quatre séparées** » à la question 3 et « **les deux** » (accès et pannes) à la question 1. Assets a donc sa propre application : l'option D compte **cinq** applications web (RH, Finance, CRM, Assets, Administration), et l'application actuelle devient celle du CRM seul. La grille de la section 4 n'en est pas modifiée : les options sont comparées sur leur principe.
 
@@ -94,4 +94,6 @@ Les personnes de la question 9 sont désignées (D82) ; leurs noms ne figurent p
 ## 8. Décision attendue
 **Réponse principale :** « D », donnée par la Direction produit le 2026-12-03.
 
-**À compléter :** IW-1 à IW-7 (« applique les recommandations » vaut décision pour toutes), puis consignation au [registre des décisions](../QUESTIONS-ET-DECISIONS.md) et ADR. Les questions 1 et 3 de la fiche de validation ont reçu leur réponse (D82) ; sa trace écrite reste nécessaire avant le premier commit de restructuration.
+**Décidé le 2026-12-08 ([D86](../QUESTIONS-ET-DECISIONS.md))** : IW-1, IW-2, IW-4, IW-5 ([ADR-0022](../adr/0022-service-des-comptes-separe.md)) et IW-7 selon les recommandations (IW-7 : enveloppe scellée au coffre) ; IW-6 avec la validation à deux ; **IW-3 modifiée** : 3 heures d'inactivité hors Finance, 1 heure pour la Finance, avertissement avant déconnexion partout.
+
+~~**À compléter :**~~ fait le 2026-12-08 (D86) ; questions 1 et 3 de la fiche répondues (D82), trace écrite plus exigée (D83).

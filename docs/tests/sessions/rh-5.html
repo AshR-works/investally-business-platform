@@ -1,0 +1,47 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — RH-5 — manager d&#x27;équipe, présences dans l&#x27;application RH, congés à 30 jours</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — RH-5 — manager d'équipe, présences dans l'application RH, congés à 30 jours</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Session</strong></td><td><code>rh-5</code></td></tr>
+<tr><td><strong>Recettes de référence</strong></td><td><a href="../../SPRINT-RH-5A-RECETTE.html"><code>SPRINT-RH-5A-RECETTE.md</code></a> (rôle et droits, API), <a href="../../SPRINT-RH-5B-RECETTE.html"><code>SPRINT-RH-5B-RECETTE.md</code></a> (écran des présences de l'application RH), <a href="../../SPRINT-RH-5-RECETTE.html"><code>SPRINT-RH-5-RECETTE.md</code></a> (congés à 30 jours, Postman, synthèse du lot)</td></tr>
+<tr><td><strong>Étiquette</strong></td><td><code>rh-5a-validated</code>, <code>rh-5b-validated</code> (5c : à la validation)</td></tr>
+<tr><td><strong>Contexte</strong></td><td>Décisions D83 et D84 (option C), <a href="../../cadrages/ARBITRAGE-PROFIL-MANAGER-RH.html">arbitrage</a> · MGR-2, MGR-4 à MGR-6 : valeurs par défaut à confirmer par la DGA</td></tr>
+<tr><td><strong>Écrans concernés</strong></td><td>Application RH : <a href="../interfaces/40-presences-application-rh.html">Présences</a>, <a href="../interfaces/28-mes-absences.html">Mes absences</a>, <a href="../interfaces/32-parametres-des-conges.html">Paramètres des congés</a>, onglet « À valider » des absences</td></tr>
+</tbody></table></div>
+<p><em>Fiche de session de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>, <strong>dérivée des recettes</strong> du lot : en cas de doute, la recette fait foi. Elle remplace, pour le responsable sans le rôle, les lignes 3 et 7 de la <a href="rh-4.html">fiche rh-4</a>.</em></p>
+<h2>Avant de commencer</h2>
+<ul><li>Pile locale neuve : <code>node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh --rebuild</code> (base jetable) ; mots de passe des comptes fictifs dans le fichier local, jamais dans le dépôt.</li><li>Comptes utiles : <code>rh</code>, <code>commercial</code> (Responsable commercial <strong>et</strong> Manager d'équipe ; responsable de trois collaborateurs dans l'organigramme), <code>compte1</code> (une de ses collaboratrices), un compte d'un autre service, la Direction.</li></ul>
+<h2>Vérifications à rejouer</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Vérification</th><th>Résultat attendu (d'après les recettes)</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td>Le rôle</td><td>« Manager d'équipe » existe (onzième rôle), second facteur obligatoire ; il s'ajoute au rôle métier par l'administration des comptes</td><td>☐</td><td></td></tr>
+<tr><td>2</td><td>Valider les absences de son équipe</td><td>Le manager voit dans « À valider » les seules demandes de ses collaborateurs directs de l'organigramme RH ; il accorde ou refuse (motif obligatoire au refus) ; il n'annule pas et ne demande pas à leur place</td><td>☐</td><td></td></tr>
+<tr><td>3</td><td>Hors de son équipe</td><td>Une demande d'une autre personne est « introuvable » (404), comme une demande inexistante</td><td>☐</td><td></td></tr>
+<tr><td>4</td><td>Responsable sans le rôle (MGR-2)</td><td>Sans le rôle, un responsable de l'organigramme n'a plus de liste « équipe » (403) ; les demandes vont à la RH</td><td>☐</td><td></td></tr>
+<tr><td>5</td><td>Présences de l'équipe</td><td>Le manager voit sa ligne et celles de ses collaborateurs directs ; il déclare, corrige et retire pour eux dans la fenêtre de l'employé (7 jours en arrière, 30 en avant) ; jamais sur un jour d'absence validée</td><td>☐</td><td></td></tr>
+<tr><td>6</td><td>Application RH</td><td>Menu Annuaire, Organigramme, Absences et congés, Présences pour le manager ; ni Personnel, ni Soldes, ni Paramètres RH</td><td>✔ (recette RH-5b)</td><td>2026-12-07</td></tr>
+<tr><td>7</td><td>Congés à 30 jours</td><td>Règles de départ : 2,5 jours par mois, samedi non compté ; « Soit 30 jours par an » dans les paramètres ; solde d'une année pleine : 30 jours</td><td>☐</td><td></td></tr>
+<tr><td>8</td><td>Réglage déjà modifié</td><td>Sur une base où la RH avait changé le réglage, la migration ne le touche pas (seule la valeur de départ 1,5 en version 1 passe à 2,5)</td><td>☐</td><td></td></tr>
+<tr><td>9</td><td>Postman</td><td>Parcours 90.9 de la collection : règles de départ, solde de 30 jours, indicateur de saisie d'équipe, liste « équipe »</td><td>☐</td><td></td></tr>
+<tr><td>10</td><td>Audit</td><td>Chaque décision du manager et chaque déclaration pour un collaborateur est tracée avec son auteur</td><td>☐</td><td></td></tr>
+</tbody></table></div></main></body></html>

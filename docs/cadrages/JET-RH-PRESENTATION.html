@@ -47,19 +47,20 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td><code>direction@</code></td><td>Direction</td><td>—</td><td>Vue de la direction (lecture de toute l'équipe)</td></tr>
 </tbody></table></div>
 <p>Mots de passe : <code>..\investally-local\demo-accounts.json</code> (local, hors dépôt). Le jeu contient dix fiches fictives (dont une personne sortie), une hiérarchie sur trois niveaux et des absences dans tous les états : à valider, validée, refusée, demi-journée, saisie par la RH.</p>
-<h2>Déroulé proposé (45 minutes)</h2>
+<h2>Déroulé proposé (50 minutes)</h2>
 <div class="table-wrap"><table><thead><tr><th>Durée</th><th>Étape</th><th>Compte</th><th>Ce qu'on regarde</th></tr></thead><tbody>
 <tr><td>5 min</td><td>Cadre</td><td>—</td><td>Lire l'avertissement en tête de cette fiche : jet, données fictives, rien de figé</td></tr>
 <tr><td>10 min</td><td><strong>D</strong> sur <code>:3000</code></td><td><code>rh@</code></td><td>Le menu ne propose que la RH ; annuaire, organigramme, absences tels qu'aujourd'hui</td></tr>
 <tr><td>5 min</td><td><strong>A</strong> : connexion sur <code>:3002</code></td><td><code>compte1@</code></td><td>Même écran de connexion, code du second facteur, arrivée dans l'application RH (menu propre à la RH, aucune autre plateforme)</td></tr>
 <tr><td>5 min</td><td>Demande de congé</td><td><code>compte1@</code></td><td>« Absences et congés » → « Demander une absence » : type, période, demi-journée, motif ; le solde se met à jour</td></tr>
-<tr><td>5 min</td><td>Approbation</td><td><code>commercial@</code></td><td>« Absences et congés » → onglet « À valider » : valider, ou refuser avec un motif (obligatoire, vu par l’employé) ; la décision se voit chez <code>compte1@</code></td></tr>
+<tr><td>5 min</td><td>Approbation (Manager d'équipe)</td><td><code>commercial@</code></td><td>Profil « Responsable commercial, Manager d'équipe » (D84). « Absences et congés » → onglet « À valider » : seulement les demandes de ses collaborateurs directs ; valider, ou refuser avec un motif (obligatoire, vu par l’employé) ; la décision se voit chez <code>compte1@</code></td></tr>
+<tr><td>5 min</td><td>Présences (RH-5b)</td><td><code>commercial@</code>, puis <code>compte1@</code></td><td>« Présences » : le manager voit son équipe et déclare pour une collaboratrice (sur site, télétravail, déplacement ; ni heure ni lieu) ; <code>compte1@</code> ne voit que sa ligne, avec la déclaration</td></tr>
 <tr><td>5 min</td><td>Organigramme et personnel</td><td><code>rh@</code></td><td>Qui rend compte à qui ; fiche d'un employé (identité professionnelle seulement) ; calendrier de l'équipe ; soldes</td></tr>
 <tr><td>10 min</td><td>Questions</td><td>—</td><td>La fiche ci-dessous, remplie avec la RH</td></tr>
 </tbody></table></div>
 <p>Le thème sombre (bouton lune en haut à droite) peut être montré à tout moment.</p>
 <h2>Ce que le jet ne montre pas (et pourquoi)</h2>
-<ul><li><strong>Contrats, parcours d'intégration et de départ, présences</strong> : existent dans l'application actuelle mais ne sont <strong>pas</strong> repris dans la V1 (D191). La question de les garder est posée à la RH ci-dessous.</li><li><strong>Justificatifs d'absence</strong> (dépôt de fichiers) : pas encore prévus (PP-Q4).</li><li><strong>Données réelles, adresses définitives, une session distincte par plateforme</strong> : viendront avec la mise en production.</li></ul>
+<ul><li><strong>Contrats, parcours d'intégration et de départ</strong> : existent dans l'application actuelle mais ne sont <strong>pas</strong> repris dans la V1 (D191, confirmé par la DGA : D83). Les <strong>présences</strong> sont revenues avec le Manager d'équipe (RH-5b) ; les congés sont passés à <strong>30 jours ouvrés par an</strong> (RH-5c).</li><li><strong>Justificatifs d'absence</strong> (dépôt de fichiers) : pas encore prévus (PP-Q4).</li><li><strong>Données réelles, adresses définitives, une session distincte par plateforme</strong> : viendront avec la mise en production.</li></ul>
 <h2>Fiche de questions pour la RH</h2>
 <p>À remplir pendant la rencontre ; chaque réponse est reportée dans <code>docs/QUESTIONS-ET-DECISIONS.md</code>.</p>
 <p><strong>Rencontre du vendredi 2026-12-04</strong> avec la DGA, qui représente la RH pour le moment : jet validé avec trois spécifications (congés de 30 jours par an, profil « Manager d'équipe », parcours et liens aux contrats retirés) ; sur le reste, réponses par défaut retenues (D83 et D84, consignées le 2026-12-07).</p>

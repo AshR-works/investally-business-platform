@@ -86,16 +86,16 @@ describe('Matrice rôles → permissions', () => {
     expect(codesOf(RoleCode.SuperAdmin).filter((c) => c.startsWith('hr.') && !c.startsWith('hr.leave.') && !c.startsWith('hr.contract.') && !c.startsWith('hr.journey.') && !c.startsWith('hr.presence.')).sort()).toEqual(['hr.directory.read', 'hr.employee.archive', 'hr.employee.create', 'hr.employee.read', 'hr.employee.update']);
   });
 
-  it('absences et congés (D64) : chacun demande et lit les siennes et valide celles de son équipe directe ; la RH et le Super administrateur gèrent ; la Direction lit tout', () => {
+  it('absences et congés (D64, D84) : chacun demande et lit les siennes ; seul le manager d’équipe valide celles de son équipe directe ; la RH et le Super administrateur gèrent ; la Direction lit tout', () => {
     const scope = (role: RoleCode, permission: string) => resolveGrants(role).find((g) => g.permission === permission)?.scope;
     for (const role of Object.values(RoleCode)) {
       expect([role, scope(role, 'hr.leave.create') !== undefined]).toEqual([role, true]);
-      expect([role, scope(role, 'hr.leave.approve') !== undefined]).toEqual([role, true]);
       expect([role, scope(role, 'hr.leave.read') !== undefined]).toEqual([role, true]);
     }
     for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.Hr && r !== RoleCode.SuperAdmin)) {
       expect([role, scope(role, 'hr.leave.create')]).toEqual([role, Scope.Own]);
-      expect([role, scope(role, 'hr.leave.approve')]).toEqual([role, Scope.Own]);
+      // MGR-2 : la validation des absences d'autrui passe par le rôle « Manager d'équipe » (portée Équipe = organigramme RH), aucun autre rôle ne l'a.
+      expect([role, scope(role, 'hr.leave.approve')]).toEqual([role, role === RoleCode.TeamManager ? Scope.Team : undefined]);
       expect([role, scope(role, 'hr.leave.manage')]).toEqual([role, undefined]);
       expect([role, scope(role, 'hr.leave.read')]).toEqual([role, role === RoleCode.Direction ? Scope.All : Scope.Own]);
     }
@@ -117,12 +117,13 @@ describe('Matrice rôles → permissions', () => {
     for (const role of Object.values(RoleCode)) expect(codesOf(role).filter((c) => /salary|salaire|payroll|paie/.test(c))).toEqual([]);
   });
 
-  it('présences déclaratives (D69) : chacun déclare pour soi et lit sa ligne ; la RH et le Super administrateur déclarent pour tous ; la RH et la Direction lisent tout', () => {
+  it('présences déclaratives (D69, D84) : chacun déclare pour soi et lit sa ligne ; le manager d’équipe déclare et lit pour son équipe ; la RH et le Super administrateur déclarent pour tous ; la RH et la Direction lisent tout', () => {
     const scope = (role: RoleCode, permission: string) => resolveGrants(role).find((g) => g.permission === permission)?.scope;
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.Hr && r !== RoleCode.SuperAdmin)) {
+    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.Hr && r !== RoleCode.SuperAdmin && r !== RoleCode.TeamManager)) {
       expect([role, 'declare', scope(role, 'hr.presence.declare')]).toEqual([role, 'declare', Scope.Own]);
       expect([role, 'read', scope(role, 'hr.presence.read')]).toEqual([role, 'read', role === RoleCode.Direction ? Scope.All : Scope.Own]);
     }
+    for (const action of ['read', 'declare']) expect([action, scope(RoleCode.TeamManager, `hr.presence.${action}`)]).toEqual([action, Scope.Team]);
     for (const role of [RoleCode.Hr, RoleCode.SuperAdmin]) {
       for (const action of ['read', 'declare']) expect([role, action, scope(role, `hr.presence.${action}`)]).toEqual([role, action, Scope.All]);
     }

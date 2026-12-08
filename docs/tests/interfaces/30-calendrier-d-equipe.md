@@ -44,6 +44,11 @@ Jeu de démonstration (bloc « conges ») : trois absences validées (maladie de
 - Un mois à la fois ; période de trois mois au plus côté serveur.
 - Beaucoup de personnes absentes : le tableau défile dans son cadre (colonne des noms figée).
 
+## Captures
+*Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Vue RH](../../accessibilite/rh-2b-captures/calendrier-d-equipe.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

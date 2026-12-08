@@ -1,0 +1,66 @@
+# Plateforme Finance, sur son SERVEUR DÉDIÉ (D87, hébergement C ; réponse 4 du DG : Finance isolée, écritures immuables).
+#   docker compose -f finance/compose.yml --env-file finance/.env up -d --build
+# CIBLE : aucun code Finance n'existe (cadrage D80, ADR-0019). Gabarit à compléter quand le lot Finance démarre.
+# Session : 1 heure d'inactivité avec avertissement (IW-3, à soumettre au RAF et au RCCI).
+name: investally-finance
+
+services:
+  finance-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: finance
+      POSTGRES_PASSWORD: ${FINANCE_DB_PASSWORD:?FINANCE_DB_PASSWORD manquant}
+      POSTGRES_DB: finance
+    volumes:
+      - finance-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finance -d finance"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: ${FINANCE_DB_MEM:-1g}
+    cpus: ${FINANCE_DB_CPUS:-1}
+    networks: [interne]
+
+  finance-api:
+    build:
+      context: ../../../..
+      dockerfile: apps/finance-api/Dockerfile # à créer (lot Finance)
+    image: investally-finance-api:${FINANCE_VERSION:-local}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://finance:${FINANCE_DB_PASSWORD:?FINANCE_DB_PASSWORD manquant}@finance-db:5432/finance
+      PORT: "3001"
+      ALLOWED_ORIGINS: https://${FINANCE_DOMAIN:?FINANCE_DOMAIN manquant}
+      TRUST_PROXY: uniquelocal
+      JWT_PUBLIC_KEY_PEM: ${JWT_PUBLIC_KEY_PEM:?JWT_PUBLIC_KEY_PEM manquant (copie de celle du service des comptes)}
+      # Le service des comptes est sur l'AUTRE serveur : liaison chiffrée et authentifiée à définir avec le lot Finance.
+      COMPTES_API_URL: ${COMPTES_API_URL:?COMPTES_API_URL manquant}
+    depends_on:
+      finance-db:
+        condition: service_healthy
+    mem_limit: ${FINANCE_API_MEM:-512m}
+    cpus: ${FINANCE_API_CPUS:-1}
+    networks: [interne, bord-finance]
+
+  finance-web:
+    build:
+      context: ../../../..
+      dockerfile: apps/finance-web/Dockerfile # à créer (lot Finance)
+    image: investally-finance-web:${FINANCE_VERSION:-local}
+    restart: unless-stopped
+    mem_limit: ${FINANCE_WEB_MEM:-384m}
+    cpus: ${FINANCE_WEB_CPUS:-0.5}
+    networks: [interne, bord-finance]
+
+networks:
+  interne:
+    internal: true
+  bord-finance:
+    name: investally-bord-finance
+    external: true
+
+volumes:
+  finance-pgdata:
