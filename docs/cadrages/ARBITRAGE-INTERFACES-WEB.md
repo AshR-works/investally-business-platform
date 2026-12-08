@@ -7,7 +7,7 @@
 ## 1. La question
 Comment découper l'interface web entre les plateformes de la nouvelle architecture : **une seule application Next.js**, **un même code compilé une fois par plateforme**, ou **une application Next.js par plateforme** ?
 
-Plateformes prises en compte : **RH**, **Finance**, **CRM** (avec Assets, selon la réponse à la question 3 de la fiche de validation) et **Administration** des comptes.
+Plateformes prises en compte : **RH**, **Finance**, **CRM** (Assets était alors rattaché au CRM ; depuis la réponse 3 du DG, D82, Assets est une plateforme à part) et **Administration** des comptes.
 
 > **Mise à jour du 2026-12-03 ([D82](../QUESTIONS-ET-DECISIONS.md), [ADR-0021](../adr/0021-identite-commune-et-plateformes-separees.md))** : la Direction générale a répondu « **quatre séparées** » à la question 3 et « **les deux** » (accès et pannes) à la question 1. Assets a donc sa propre application : l'option D compte **cinq** applications web (RH, Finance, CRM, Assets, Administration), et l'application actuelle devient celle du CRM seul. La grille de la section 4 n'en est pas modifiée : les options sont comparées sur leur principe.
 
