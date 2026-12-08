@@ -1,0 +1,60 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Fiche d&#x27;un contact</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Fiche d'un contact</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td><code>/contacts/[id]</code></td></tr>
+<tr><td><strong>Livrée par</strong></td><td>N3 (fiches dédiées, D53)</td></tr>
+<tr><td><strong>Accès</strong></td><td>Utilisateur avec <code>bd.contact.read</code> : chargé de compte (contacts de ses entreprises), Responsable commercial (son équipe), Direction, Responsable Investudy, Support et Super administrateur (tous). Pas d'entrée de menu : on y arrive par le nom d'un contact (liste Contacts, fiche entreprise).</td></tr>
+<tr><td><strong>Droits</strong></td><td>Fiche en <strong>lecture seule</strong> : aucune modification ici (elle se fait depuis la liste des contacts ou la fiche de l'entreprise). Les liens « autour de l'entreprise » n'apparaissent que si le profil lit la liste visée (<code>bd.offer.read</code>, <code>bd.opportunity.read</code>, <code>bd.appointment.read</code>, <code>bd.contact.read</code>).</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td>cc, cc (autre équipe), rc, dir, sup</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale avec le jeu de démonstration ; un contact d'une entreprise du chargé de compte (<code>compte1@…</code>) ; un second chargé de compte d'une autre équipe pour le refus.</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Ouvrir depuis la liste</strong></td><td>Contacts : cliquer le nom d'un contact.</td><td>La fiche s'ouvre : surtitre « Business Development · Contact », titre « Prénom Nom », phrase « Interlocuteur d'une entreprise. Modifiez-le depuis la liste des contacts ou la fiche de son entreprise. »</td><td>☐</td><td></td></tr>
+<tr><td>2</td><td><strong>Faits affichés</strong></td><td>Lire la grille.</td><td>Fonction (pastille), Entreprise (lien), E-mail (lien de messagerie), Téléphone (« — » s'il manque), Créé le.</td><td>☐</td><td></td></tr>
+<tr><td>3</td><td><strong>Lien vers l'entreprise</strong></td><td>Cliquer le nom de l'entreprise.</td><td>La fiche de l'entreprise s'ouvre.</td><td>☐</td><td></td></tr>
+<tr><td>4</td><td><strong>Retour à la liste</strong></td><td>Cliquer « ← Tous les contacts ».</td><td>Retour à <code>/contacts</code>.</td><td>☐</td><td></td></tr>
+<tr><td>5</td><td><strong>Listes de l'entreprise</strong></td><td>En chargé de compte, cliquer tour à tour « Offres de … », « Opportunités de … », « Agenda de … », « Autres contacts de … ».</td><td>Chaque liste s'ouvre <strong>déjà filtrée</strong> sur l'entreprise (<code>?companyId=</code> dans l'adresse, bandeau de contexte, D52).</td><td>☐</td><td></td></tr>
+<tr><td>6</td><td><strong>Liens selon les droits</strong></td><td>Se connecter en Support ; ouvrir la fiche d'un contact.</td><td>Seul « Autres contacts de … » est proposé (le Support ne lit ni offres, ni opportunités, ni agenda).</td><td>☐</td><td></td></tr>
+<tr><td>7</td><td><strong>Aucune modification</strong></td><td>Parcourir la fiche.</td><td>Aucun bouton de modification ni de suppression.</td><td>☐</td><td></td></tr>
+<tr><td>8</td><td><strong>Hors portée</strong></td><td>En chargé de compte d'une autre équipe, coller l'adresse de la fiche.</td><td>« Fiche introuvable » avec le message du serveur (même réponse qu'un identifiant inexistant, anti-IDOR) et le lien « ← Tous les contacts ».</td><td>☐</td><td></td></tr>
+<tr><td>9</td><td><strong>Identifiant mal écrit</strong></td><td>Ouvrir <code>/contacts/abc</code>.</td><td>« Fiche introuvable » avec le message d'erreur du serveur (identifiant refusé).</td><td>☐</td><td></td></tr>
+<tr><td>10</td><td><strong>Portée large</strong></td><td>Se connecter en Direction puis en Responsable commercial.</td><td>Direction : fiche de n'importe quel contact ; Responsable commercial : contacts des entreprises de son équipe.</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>☐ Clavier seul : tous les liens de la fiche sont atteignables dans un ordre logique ; focus toujours visible.</li><li>☐ Un seul titre de niveau 1 (le nom du contact).</li><li>☐ Les faits sont une liste de définitions (<code>dl</code>, <code>dt</code>, <code>dd</code>) : chaque valeur est annoncée avec son libellé.</li><li>☐ Le lien d'entreprise dit où il mène (nom accessible du composant <code>EntityLink</code>).</li><li>☐ Le bloc de liens est une navigation nommée « Autour de &lt;entreprise&gt; ».</li><li>☐ « Chargement de la fiche de le contact… » est annoncé (<code>role=status</code>) ; l'erreur « introuvable » aussi (<code>role=alert</code>).</li><li>☐ Lisible à 200 % de zoom et à 375 px de large, sans défilement horizontal de la page.</li></ul>
+<h2>Tests automatisés qui couvrent cet écran</h2>
+<ul><li>API : <code>contacts-http.integration</code> (portée : un autre chargé de compte reçoit 404 ; le Support lit sans créer), <code>contact-use-cases.spec</code>, <code>idor-contract.integration</code></li><li>Web : <code>n3-sheets</code> (adresses des fiches, coque commune en lecture seule, introuvable en alerte, liens filtrés par entreprise), <code>n2-context</code> (filtre d'entreprise porté par l'adresse)</li><li>Mutants : non lancés pour N3 ; audit navigateur : non rejoué (recette N)</li></ul>
+<h2>Limites connues</h2>
+<ul><li>Fiche en lecture seule par décision (D53) : la modification passe par la liste ou la fiche entreprise.</li><li>Le message de chargement est construit à partir d'un article (« de le contact ») : formulation à confirmer à l'écoute.</li><li>Pour un profil sans <code>bd.contact.read</code>, la page n'a pas de garde côté interface : elle affiche « Fiche introuvable » avec le refus du serveur (texte exact à confirmer).</li><li>Recette N : écran <strong>non vu</strong> dans un navigateur au moment de la livraison (D160) ; seule la capture du 2026-12-08 l'atteste.</li></ul>
+<h2>Captures</h2>
+<p><em>Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : <a href="../../accessibilite/INDEX-CAPTURES.html">INDEX-CAPTURES</a>.</em></p>
+<ul><li><a href="../../accessibilite/n-captures/fiche-contact.png">Fiche d'un contact (Responsable commercial)</a></li></ul>
+<h2>Écarts constatés</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scénario</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div></main></body></html>

@@ -16,7 +16,7 @@
 | S5.1 (catalogue Investudy) | `s51-captures` | 2026-11-06 |
 
 ## Série du 2026-12-08 : écrans livrés depuis S5.1
-89 captures dans 15 dossiers. La colonne « Fiche » renvoie à la fiche d'écran de `docs/tests/interfaces/` ; « aucune » signale un écran sans fiche (voir la dernière section).
+89 captures dans 15 dossiers. La colonne « Fiche » renvoie à la fiche d'écran de `docs/tests/interfaces/` ; numéro de fiche d'écran de test.
 
 ### S5.2a : sessions de formation (validé le 2026-11-07), `s52a-captures/`
 | Capture | Écran | Rôle | Fiche |
@@ -39,17 +39,17 @@
 | [menu-domaines-deplie](n-captures/menu-domaines-deplie.png) | Navigation complète dépliée (N1) | Responsable commercial | [09](../tests/interfaces/09-vue-d-ensemble.md) |
 | [bandeau-contexte-offres-d-une-entreprise](n-captures/bandeau-contexte-offres-d-une-entreprise.png) | `/offers?companyId=…` (N2) | Responsable commercial | [13](../tests/interfaces/13-offres.md) |
 | [bandeau-contexte-opportunites-d-une-entreprise](n-captures/bandeau-contexte-opportunites-d-une-entreprise.png) | `/opportunities?companyId=…` (N2) | Responsable commercial | [16](../tests/interfaces/16-opportunites.md) |
-| [fiche-contact](n-captures/fiche-contact.png) | `/contacts/[id]` (N3) | Responsable commercial | aucune (renvoi depuis [12](../tests/interfaces/12-contacts.md)) |
-| [fiche-offre](n-captures/fiche-offre.png) | `/offers/[id]` (N3) | Responsable commercial | aucune (renvoi depuis [13](../tests/interfaces/13-offres.md)) |
-| [offre-dialogue-cloner](n-captures/offre-dialogue-cloner.png) | Fenêtre de clonage d'une offre (N5b) | Responsable commercial | aucune (renvoi depuis [13](../tests/interfaces/13-offres.md)) |
-| [fiche-opportunite](n-captures/fiche-opportunite.png) | `/opportunities/[id]` (N3) | Responsable commercial | aucune (renvoi depuis [16](../tests/interfaces/16-opportunites.md)) |
-| [agrements-liste](n-captures/agrements-liste.png) | `/approvals` (N4) | Responsable commercial | aucune |
-| [fiche-agrement](n-captures/fiche-agrement.png) | `/approvals/[id]` (N4) | Responsable commercial | aucune |
-| [fiche-ambassadeur](n-captures/fiche-ambassadeur.png) | `/ambassadors/[id]` (N3) | Responsable commercial | aucune (renvoi depuis [17](../tests/interfaces/17-ambassadeurs.md)) |
+| [fiche-contact](n-captures/fiche-contact.png) | `/contacts/[id]` (N3) | Responsable commercial | [41](../tests/interfaces/41-fiche-contact.md) |
+| [fiche-offre](n-captures/fiche-offre.png) | `/offers/[id]` (N3) | Responsable commercial | [42](../tests/interfaces/42-fiche-offre.md) |
+| [offre-dialogue-cloner](n-captures/offre-dialogue-cloner.png) | Fenêtre de clonage d'une offre (N5b) | Responsable commercial | [42](../tests/interfaces/42-fiche-offre.md) |
+| [fiche-opportunite](n-captures/fiche-opportunite.png) | `/opportunities/[id]` (N3) | Responsable commercial | [43](../tests/interfaces/43-fiche-opportunite.md) |
+| [agrements-liste](n-captures/agrements-liste.png) | `/approvals` (N4) | Responsable commercial | [44](../tests/interfaces/44-agrements.md) |
+| [fiche-agrement](n-captures/fiche-agrement.png) | `/approvals/[id]` (N4) | Responsable commercial | [45](../tests/interfaces/45-fiche-agrement.md) |
+| [fiche-ambassadeur](n-captures/fiche-ambassadeur.png) | `/ambassadors/[id]` (N3) | Responsable commercial | [46](../tests/interfaces/46-fiche-ambassadeur.md) |
 | [ambassadeur-dialogue-archiver](n-captures/ambassadeur-dialogue-archiver.png) | Archivage réversible (N5a) | Responsable commercial | [17](../tests/interfaces/17-ambassadeurs.md) |
-| [fiche-apprenant](n-captures/fiche-apprenant.png) | `/training/learners/[id]` (N5b) | Responsable Investudy | aucune (renvoi depuis [21](../tests/interfaces/21-apprenants.md)) |
+| [fiche-apprenant](n-captures/fiche-apprenant.png) | `/training/learners/[id]` (N5b) | Responsable Investudy | [48](../tests/interfaces/48-fiche-apprenant.md) |
 | [catalogue-rubrique-salles](n-captures/catalogue-rubrique-salles.png) | `/training?rubrique=rooms` (N6) | Responsable Investudy | [19](../tests/interfaces/19-catalogue-formation.md) |
-| [administration-droits](n-captures/administration-droits.png) | `/admin/rights` (N6) | Super administrateur | aucune |
+| [administration-droits](n-captures/administration-droits.png) | `/admin/rights` (N6) | Super administrateur | [50](../tests/interfaces/50-droits.md) |
 
 ### RH-1 : annuaire et organigramme dans le CRM (2026-11-09), `rh-1-captures/`
 | Capture | Écran | Rôle | Fiche |
@@ -122,7 +122,7 @@
 ### S5.3b : évaluations et seuils (2026-11-23), `s53b-captures/`
 | Capture | Écran | Rôle | Fiche |
 |---|---|---|---|
-| [seuils-d-eligibilite](s53b-captures/seuils-d-eligibilite.png) | `/training/thresholds` | Responsable Investudy | aucune |
+| [seuils-d-eligibilite](s53b-captures/seuils-d-eligibilite.png) | `/training/thresholds` | Responsable Investudy | [49](../tests/interfaces/49-seuils-d-eligibilite.md) |
 | [evaluation-dialogue-note](s53b-captures/evaluation-dialogue-note.png) | Fenêtre « Note de l'apprenant » | Responsable Investudy | [23](../tests/interfaces/23-fiche-session.md) |
 | [evaluations-et-suggestions](s53b-captures/evaluations-et-suggestions.png) | Évaluations : certificat, attestation, aucune suggestion | Responsable Investudy | [23](../tests/interfaces/23-fiche-session.md) |
 
@@ -134,41 +134,41 @@
 | [delivrance-dialogue](s53c-captures/delivrance-dialogue.png) | Fenêtre « Délivrer un certificat ou une attestation » | Responsable Investudy | [23](../tests/interfaces/23-fiche-session.md) |
 | [certificats-et-attestations-delivres](s53c-captures/certificats-et-attestations-delivres.png) | Certificat et attestation délivrés, références | Responsable Investudy | [23](../tests/interfaces/23-fiche-session.md) |
 | [fiche-session-complete](s53c-captures/fiche-session-complete.png) | Fiche entière après délivrance | Responsable Investudy | [23](../tests/interfaces/23-fiche-session.md) |
-| [suggestions-d-ambassadeur](s53c-captures/suggestions-d-ambassadeur.png) | `/ambassadors/suggestions` | Responsable commercial | aucune (renvoi depuis [17](../tests/interfaces/17-ambassadeurs.md)) |
+| [suggestions-d-ambassadeur](s53c-captures/suggestions-d-ambassadeur.png) | `/ambassadors/suggestions` | Responsable commercial | [47](../tests/interfaces/47-suggestions-d-ambassadeur.md) |
 
 ### Jet RH : application RH séparée `apps/hr-web` (2026-12-03), `jet-rh-captures/`
 | Capture | Écran | Rôle | Fiche |
 |---|---|---|---|
-| [connexion](jet-rh-captures/connexion.png) | `/login` | non connecté | aucune |
-| [second-facteur](jet-rh-captures/second-facteur.png) | `/mfa`, saisie du code | RH | aucune |
-| [mot-de-passe-oublie](jet-rh-captures/mot-de-passe-oublie.png) | `/forgot-password` | non connecté | aucune |
-| [nouveau-mot-de-passe-lien-invalide](jet-rh-captures/nouveau-mot-de-passe-lien-invalide.png) | `/reset-password` sans jeton | non connecté | aucune |
-| [invitation-lien-invalide](jet-rh-captures/invitation-lien-invalide.png) | `/invitation` sans jeton | non connecté | aucune |
-| [annuaire-vue-rh](jet-rh-captures/annuaire-vue-rh.png) | `/` (annuaire) | RH | aucune |
-| [personnel-vue-rh](jet-rh-captures/personnel-vue-rh.png) | `/employees` | RH | aucune |
-| [fiche-employe-vue-rh](jet-rh-captures/fiche-employe-vue-rh.png) | `/employees/[id]` | RH | aucune |
-| [organigramme](jet-rh-captures/organigramme.png) | `/org-chart` | RH | aucune |
-| [absences-mes-demandes](jet-rh-captures/absences-mes-demandes.png) | `/leave` | RH | aucune |
-| [absences-a-valider-vue-rh](jet-rh-captures/absences-a-valider-vue-rh.png) | `/leave/approvals` | RH | aucune |
-| [absences-calendrier](jet-rh-captures/absences-calendrier.png) | `/leave/calendar` | RH | aucune |
-| [absences-soldes](jet-rh-captures/absences-soldes.png) | `/leave/balances` (30 jours depuis RH-5c) | RH | aucune |
+| [connexion](jet-rh-captures/connexion.png) | `/login` | non connecté | [51](../tests/interfaces/51-connexion-application-rh.md) |
+| [second-facteur](jet-rh-captures/second-facteur.png) | `/mfa`, saisie du code | RH | [52](../tests/interfaces/52-second-facteur-application-rh.md) |
+| [mot-de-passe-oublie](jet-rh-captures/mot-de-passe-oublie.png) | `/forgot-password` | non connecté | [53](../tests/interfaces/53-mot-de-passe-oublie-application-rh.md) |
+| [nouveau-mot-de-passe-lien-invalide](jet-rh-captures/nouveau-mot-de-passe-lien-invalide.png) | `/reset-password` sans jeton | non connecté | [54](../tests/interfaces/54-nouveau-mot-de-passe-application-rh.md) |
+| [invitation-lien-invalide](jet-rh-captures/invitation-lien-invalide.png) | `/invitation` sans jeton | non connecté | [55](../tests/interfaces/55-activation-invitation-application-rh.md) |
+| [annuaire-vue-rh](jet-rh-captures/annuaire-vue-rh.png) | `/` (annuaire) | RH | [56](../tests/interfaces/56-annuaire-application-rh.md) |
+| [personnel-vue-rh](jet-rh-captures/personnel-vue-rh.png) | `/employees` | RH | [57](../tests/interfaces/57-personnel-application-rh.md) |
+| [fiche-employe-vue-rh](jet-rh-captures/fiche-employe-vue-rh.png) | `/employees/[id]` | RH | [58](../tests/interfaces/58-fiche-employe-application-rh.md) |
+| [organigramme](jet-rh-captures/organigramme.png) | `/org-chart` | RH | [59](../tests/interfaces/59-organigramme-application-rh.md) |
+| [absences-mes-demandes](jet-rh-captures/absences-mes-demandes.png) | `/leave` | RH | [60](../tests/interfaces/60-mes-absences-application-rh.md) |
+| [absences-a-valider-vue-rh](jet-rh-captures/absences-a-valider-vue-rh.png) | `/leave/approvals` | RH | [61](../tests/interfaces/61-absences-a-valider-application-rh.md) |
+| [absences-calendrier](jet-rh-captures/absences-calendrier.png) | `/leave/calendar` | RH | [62](../tests/interfaces/62-calendrier-d-equipe-application-rh.md) |
+| [absences-soldes](jet-rh-captures/absences-soldes.png) | `/leave/balances` (30 jours depuis RH-5c) | RH | [63](../tests/interfaces/63-soldes-de-conge-application-rh.md) |
 
 ### RH-5a à RH-5c : manager d'équipe, présences, congés à 30 jours (2026-12-07), `rh-5-captures/`
 | Capture | Écran | Rôle | Fiche |
 |---|---|---|---|
-| [rh-parametres-conges-30-jours](rh-5-captures/rh-parametres-conges-30-jours.png) | `/leave/settings` | RH | aucune |
+| [rh-parametres-conges-30-jours](rh-5-captures/rh-parametres-conges-30-jours.png) | `/leave/settings` | RH | [64](../tests/interfaces/64-parametres-des-conges-application-rh.md) |
 | [rh-presences-tout-le-personnel](rh-5-captures/rh-presences-tout-le-personnel.png) | `/presences` | RH | [40](../tests/interfaces/40-presences-application-rh.md) |
-| [manager-annuaire](rh-5-captures/manager-annuaire.png) | `/` | Manager d'équipe | aucune |
-| [manager-personnel-equipe](rh-5-captures/manager-personnel-equipe.png) | `/employees`, lui-même et ses collaborateurs directs | Manager d'équipe | aucune |
-| [manager-organigramme](rh-5-captures/manager-organigramme.png) | `/org-chart` | Manager d'équipe | aucune |
-| [manager-absences-a-valider](rh-5-captures/manager-absences-a-valider.png) | `/leave/approvals` | Manager d'équipe | aucune |
-| [manager-absences-dialogue-valider](rh-5-captures/manager-absences-dialogue-valider.png) | Fenêtre « Valider la demande » | Manager d'équipe | aucune |
-| [manager-absences-calendrier](rh-5-captures/manager-absences-calendrier.png) | `/leave/calendar` | Manager d'équipe | aucune |
-| [manager-soldes-reserves-a-la-rh](rh-5-captures/manager-soldes-reserves-a-la-rh.png) | `/leave/balances` : refus (réservé à la RH) | Manager d'équipe | aucune |
+| [manager-annuaire](rh-5-captures/manager-annuaire.png) | `/` | Manager d'équipe | [56](../tests/interfaces/56-annuaire-application-rh.md) |
+| [manager-personnel-equipe](rh-5-captures/manager-personnel-equipe.png) | `/employees`, lui-même et ses collaborateurs directs | Manager d'équipe | [57](../tests/interfaces/57-personnel-application-rh.md) |
+| [manager-organigramme](rh-5-captures/manager-organigramme.png) | `/org-chart` | Manager d'équipe | [59](../tests/interfaces/59-organigramme-application-rh.md) |
+| [manager-absences-a-valider](rh-5-captures/manager-absences-a-valider.png) | `/leave/approvals` | Manager d'équipe | [61](../tests/interfaces/61-absences-a-valider-application-rh.md) |
+| [manager-absences-dialogue-valider](rh-5-captures/manager-absences-dialogue-valider.png) | Fenêtre « Valider la demande » | Manager d'équipe | [61](../tests/interfaces/61-absences-a-valider-application-rh.md) |
+| [manager-absences-calendrier](rh-5-captures/manager-absences-calendrier.png) | `/leave/calendar` | Manager d'équipe | [62](../tests/interfaces/62-calendrier-d-equipe-application-rh.md) |
+| [manager-soldes-reserves-a-la-rh](rh-5-captures/manager-soldes-reserves-a-la-rh.png) | `/leave/balances` : refus (réservé à la RH) | Manager d'équipe | [63](../tests/interfaces/63-soldes-de-conge-application-rh.md) |
 | [manager-presences-equipe](rh-5-captures/manager-presences-equipe.png) | `/presences` | Manager d'équipe | [40](../tests/interfaces/40-presences-application-rh.md) |
 | [manager-presences-dialogue-saisie](rh-5-captures/manager-presences-dialogue-saisie.png) | Fenêtre « Présence du jour » | Manager d'équipe | [40](../tests/interfaces/40-presences-application-rh.md) |
-| [collaborateur-annuaire](rh-5-captures/collaborateur-annuaire.png) | `/` | Collaborateur (chargé de compte) | aucune |
-| [collaborateur-mes-absences-solde-30-jours](rh-5-captures/collaborateur-mes-absences-solde-30-jours.png) | `/leave`, solde de 30 jours | Collaborateur | aucune |
+| [collaborateur-annuaire](rh-5-captures/collaborateur-annuaire.png) | `/` | Collaborateur (chargé de compte) | [56](../tests/interfaces/56-annuaire-application-rh.md) |
+| [collaborateur-mes-absences-solde-30-jours](rh-5-captures/collaborateur-mes-absences-solde-30-jours.png) | `/leave`, solde de 30 jours | Collaborateur | [60](../tests/interfaces/60-mes-absences-application-rh.md) |
 | [collaborateur-presences](rh-5-captures/collaborateur-presences.png) | `/presences` | Collaborateur | [40](../tests/interfaces/40-presences-application-rh.md) |
 
 *Les captures prises le 2026-12-07 sur les branches du lot RH-5, avant leur fusion, ne sont pas versionnées : cette série les remplace, prise sur `main` après la fusion.*
@@ -184,7 +184,5 @@
 | Actions de la Finance sur un agrément (honorer) | Écran inchangé depuis S4.4a-bis, déjà capturé dans `s44a-captures` et `s44abis-captures` ; N4 n'a ajouté que la page et la fiche des agréments, capturées ici. |
 | Fichiers CSV des exports d'administration | Ce sont des fichiers téléchargés, pas des écrans : seule la page `/admin/exports` est capturée. |
 
-## Écrans sans fiche d'écran (à créer)
-Ces écrans ont leur capture, mais pas encore de fiche de test dans `docs/tests/interfaces/` :
-- **CRM** : fiche d'un contact (`/contacts/[id]`), d'une offre (`/offers/[id]`), d'une opportunité (`/opportunities/[id]`), d'un ambassadeur (`/ambassadors/[id]`), d'un apprenant (`/training/learners/[id]`) ; agréments (`/approvals`, `/approvals/[id]`) ; droits (`/admin/rights`) ; seuils d'éligibilité (`/training/thresholds`) ; suggestions d'ambassadeur (`/ambassadors/suggestions`).
-- **Application RH** (`apps/hr-web`) : tous ses écrans sauf les présences (fiche 40). La fiche de session [jet-rh](../tests/sessions/jet-rh.md) décrit le jet, mais pas écran par écran.
+## Fiches d'écran
+Depuis le 2026-12-08, chaque écran de cette série a sa fiche de test : les fiches 41 à 50 couvrent les écrans du CRM qui n'en avaient pas (fiches dédiées, agréments, suggestions, seuils, droits), les fiches 51 à 64 ceux de l'application RH (`apps/hr-web`), en plus de la fiche 40 (présences). Sommaire : [docs/tests/README](../tests/README.md).

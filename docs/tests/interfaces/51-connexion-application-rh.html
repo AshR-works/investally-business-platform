@@ -1,0 +1,58 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Connexion (application RH)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Connexion (application RH)</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td><code>/login</code> de l'application RH (<code>apps/hr-web</code>, port 3002 en local)</td></tr>
+<tr><td><strong>Livrée par</strong></td><td>Jet RH (PR #106, D82 : même compte, même écran de connexion) ; écran commun <code>LoginScreen</code> de <code>packages/ui</code>, repris de la <a href="01-connexion.html">fiche 01</a> du CRM</td></tr>
+<tr><td><strong>Accès</strong></td><td>Visiteur non connecté seulement ; un utilisateur déjà connecté est redirigé vers l'accueil de l'application RH (<code>/</code>, l'Annuaire). Toute page de l'application ouverte sans session renvoie ici.</td></tr>
+<tr><td><strong>Droits</strong></td><td>Aucun droit requis. Après connexion, le menu dépend des droits RH du profil (voir les fiches 56 à 64).</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td>rh, commercial (Responsable commercial + Manager d'équipe), compte1 (collaboratrice de commercial)</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale jetable lancée avec <code>node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh</code> ; application RH sur <code>http://127.0.0.1:3002</code>, CRM sur <code>http://127.0.0.1:3000</code>. Comptes fictifs du domaine <code>demo.investally.test</code> ; mots de passe dans le fichier local de la pile, jamais dans le dépôt. <strong>En local, les deux applications partagent l'hôte <code>127.0.0.1</code> : se connecter (ou se déconnecter) sur l'une remplace la session de l'autre (D196).</strong> Un navigateur ou une fenêtre privée par compte. Le parcours connexion et second facteur a été joué sur le port 3002 le 2026-12-03 (fiche de session <a href="../sessions/jet-rh.html">jet-rh</a>, cas 3), sans consignation scénario par scénario.</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Même écran que le CRM</strong></td><td>Ouvrir <code>http://127.0.0.1:3002/login</code>.</td><td>Titre « Connexion », champs « Adresse e-mail » et « Mot de passe », lien « Mot de passe oublié ? », bouton « Se connecter », étape 1 sur 2 ; titre de l'onglet « Connexion — Investally RH »</td><td>☐</td><td></td></tr>
+<tr><td>2</td><td><strong>Page protégée sans session</strong></td><td>Sans être connecté, ouvrir <code>/leave</code> puis <code>/employees</code>.</td><td>Rien n'est affiché avant la redirection vers <code>/login</code></td><td>☐</td><td></td></tr>
+<tr><td>3</td><td><strong>Connexion valide</strong></td><td>Se connecter avec <code>compte1@</code>.</td><td>Passage au second facteur (<code>/mfa</code>, étape 2 sur 2), puis arrivée sur l'Annuaire de l'application RH (et non sur la page demandée au départ)</td><td>☐</td><td></td></tr>
+<tr><td>4</td><td><strong>Coque RH après connexion</strong></td><td>Après le second facteur, regarder la barre supérieure et le menu.</td><td>« Investally RH » en haut ; libellé « Ressources humaines » sous le logo ; nom et rôles de la personne ; aucune entrée vers une autre plateforme ; « Se déconnecter » en bas du menu</td><td>☐</td><td></td></tr>
+<tr><td>5</td><td><strong>Même compte que le CRM</strong></td><td>Se connecter sur 3002 avec un compte créé dans le CRM, sans autre manipulation.</td><td>Connexion acceptée : aucun compte propre à l'application RH</td><td>☐</td><td></td></tr>
+<tr><td>6</td><td><strong>Échecs, limitation, œil, déjà connecté</strong></td><td>Rejouer les scénarios 2 à 7 de la <a href="01-connexion.html">fiche 01</a> sur 3002.</td><td>Même comportement que dans le CRM (même message pour un mauvais mot de passe et un compte inconnu, compte à rebours, œil)</td><td>☐</td><td></td></tr>
+<tr><td>7</td><td><strong>Session partagée en local</strong></td><td>Se connecter sur 3002 avec <code>rh@</code>, puis, dans le même navigateur, se connecter sur 3000 avec <code>compte1@</code> ; revenir sur 3002 et recharger.</td><td>Comportement documenté (D196) : la session de l'une remplace celle de l'autre ; ce n'est pas un défaut du jet</td><td>☐</td><td></td></tr>
+<tr><td>8</td><td><strong>Se déconnecter</strong></td><td>Menu › « Se déconnecter ».</td><td>Retour à <code>/login</code> de l'application RH</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>☐ Rejouer la liste de la <a href="01-connexion.html">fiche 01</a> (clavier seul, titre unique, libellés reliés, messages annoncés, zoom 200 % et 375 px, œil avec <code>aria-pressed</code>, compte à rebours annoncé sans répétition).</li><li>☐ Lien d'évitement « Aller au contenu » de la coque RH, visible au focus, après connexion.</li><li>☐ Audit automatisé : <code>scripts/a11y-audit.mjs</code> ne couvre que le CRM ; aucun audit axe-core consigné pour cet écran sur 3002 (D197).</li><li>☐ Mode sombre (bouton « Passer au thème sombre » de la coque, après connexion) et affichage étroit (tiroir « Ouvrir le menu »).</li></ul>
+<h2>Tests automatisés qui couvrent cet écran</h2>
+<ul><li>Application RH : <code>apps/hr-web/test/hr-web.test.ts</code> — « écrans de connexion communs » (<code>/login</code> monte l'écran du paquet partagé), « nom de la plateforme » (« Investally RH », accueil « Annuaire »), « sécurité » (mêmes en-têtes que le CRM, API appelée par la réécriture <code>/api</code>).</li><li>Code commun (<code>packages/ui</code>), vérifié par les tests du CRM à travers les renvois (D194) : <code>apps/web/test/h2a.test.ts</code>, <code>apps/web/test/s37.test.ts</code>.</li><li>API : <code>auth-http.integration</code>, <code>auth-flows.integration</code>, <code>auth-use-cases</code> (identiques pour les deux applications : même API).</li></ul>
+<h2>Limites connues</h2>
+<ul><li>Le panneau de gauche de l'écran parle du développement commercial et de la formation : texte commun à toutes les plateformes, non adapté à la RH.</li><li>Après connexion, on arrive toujours sur l'Annuaire : la page demandée avant la connexion n'est pas rouverte.</li><li>Comportement exact de la session partagée (scénario 7) à confirmer : le cookie de rafraîchissement est commun aux ports 3000 et 3002 (D196) ; la séparation viendra avec un nom d'hôte par plateforme.</li><li>Pas de page « Mon compte » dans l'application RH : changement de mot de passe, codes de secours et sessions restent dans le CRM (D197).</li></ul>
+<h2>Captures</h2>
+<p><em>Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : <a href="../../accessibilite/INDEX-CAPTURES.html">INDEX-CAPTURES</a>.</em></p>
+<ul><li><a href="../../accessibilite/jet-rh-captures/connexion.png">Connexion</a></li></ul>
+<h2>Écarts constatés</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scénario</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div></main></body></html>

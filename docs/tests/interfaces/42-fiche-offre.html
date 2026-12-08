@@ -1,0 +1,61 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Fiche d&#x27;une offre</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Fiche d'une offre</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td><code>/offers/[id]</code></td></tr>
+<tr><td><strong>Livrée par</strong></td><td>N3 (fiche), N5b (clonage), export selon la charte graphique (commit <code>66a4a69</code>)</td></tr>
+<tr><td><strong>Accès</strong></td><td>Utilisateur avec <code>bd.offer.read</code> : chargé de compte (ses offres), Responsable commercial (son équipe), Direction et Super administrateur (toutes). Pas d'entrée de menu : on y arrive par la référence d'une offre (liste Offres, fiche entreprise) ou après un clonage.</td></tr>
+<tr><td><strong>Droits</strong></td><td><strong>Exporter l'offre</strong> : quiconque voit l'offre (<code>bd.offer.read</code>), export tracé dans l'audit. <strong>Cloner en nouveau brouillon</strong> : <code>bd.offer.create</code> (chargé de compte, Responsable commercial, Super administrateur), pour tout état de l'offre ; la Direction ne clone pas. <strong>Relances de l'offre</strong> : affichées avec <code>bd.followup.read</code>. Le cycle de vie de l'offre (dépôt, acceptation…) reste dans la liste.</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td>cc, cc (autre équipe), rc, dir</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale avec le jeu de démonstration ; une offre déposée avec au moins une relance ; une offre retirée (motif) si possible ; un second chargé de compte d'une autre équipe. Navigateur autorisant les fenêtres surgissantes pour l'export.</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Ouvrir depuis la liste</strong></td><td>Offres : cliquer la référence d'une offre.</td><td>Surtitre « Business Development · Offre », titre = la référence (OFF-AAAA-NNNN), description = l'objet de l'offre ; lien « ← Toutes les offres ».</td><td>☐</td><td></td></tr>
+<tr><td>2</td><td><strong>Faits affichés</strong></td><td>Lire la grille.</td><td>État (pastille), Entreprise (lien), Montant, Déposée le, Décision le, Créée le ; « Motif du retrait » et « Note » seulement s'ils existent ; dates absentes : « — ».</td><td>☐</td><td></td></tr>
+<tr><td>3</td><td><strong>Relances de l'offre</strong></td><td>Sur une offre avec relances.</td><td>Bloc « Relances de l'offre » : date, pastille (« À faire », « Terminée », « Annulée » ou « En retard »), note ; lien « Ouvrir dans les relances » vers <code>/followups?offerId=…</code> ; sans relance : « Aucune relance pour cette offre. »</td><td>☐</td><td></td></tr>
+<tr><td>4</td><td><strong>Exporter l'offre</strong></td><td>Cliquer « Exporter l'offre ».</td><td>Une nouvelle fenêtre affiche le document de la charte (titre OFFRE, numéro, tableau, total, cadre « Bon pour accord », pied de page légal), puis la boîte d'impression s'ouvre (« Enregistrer au format PDF ») ; aucune TVA ni TTC.</td><td>☐</td><td></td></tr>
+<tr><td>5</td><td><strong>Export tracé</strong></td><td>Après l'export, consulter le journal d'audit (Super administrateur).</td><td>Une ligne « Export » sur l'offre : auteur, session, adresse ; le contenu du document n'y est pas recopié.</td><td>☐</td><td></td></tr>
+<tr><td>6</td><td><strong>Fenêtre bloquée</strong></td><td>Bloquer les fenêtres surgissantes ; cliquer « Exporter l'offre ».</td><td>Message annoncé : « Le navigateur a bloqué la nouvelle fenêtre : autorisez les fenêtres pour ce site, puis recommencez. »</td><td>☐</td><td></td></tr>
+<tr><td>7</td><td><strong>Cloner</strong></td><td>Chargé de compte, sur une offre déposée : « Cloner en nouveau brouillon ».</td><td>Fenêtre « Cloner l'offre » : explique qu'un <strong>brouillon</strong> sera créé pour la même entreprise (même objet, montant, note ; ni état, ni dates, ni décharge, ni relances) et que l'original ne change pas ; boutons « Retour » et « Créer le brouillon ».</td><td>☐</td><td></td></tr>
+<tr><td>8</td><td><strong>Arrivée sur le brouillon</strong></td><td>« Créer le brouillon ».</td><td>La fiche du nouveau brouillon s'ouvre : nouvelle référence, état « Brouillon », même entreprise ; l'offre d'origine est inchangée.</td><td>☐</td><td></td></tr>
+<tr><td>9</td><td><strong>Pas de clonage sans droit</strong></td><td>Se connecter en Direction ; ouvrir une offre.</td><td>« Exporter l'offre » présent, « Cloner en nouveau brouillon » absent.</td><td>☐</td><td></td></tr>
+<tr><td>10</td><td><strong>Listes de l'entreprise</strong></td><td>Cliquer « Contacts de … », « Opportunités de … », « Autres offres de … ».</td><td>Listes filtrées sur l'entreprise (<code>?companyId=</code>, D52).</td><td>☐</td><td></td></tr>
+<tr><td>11</td><td><strong>Hors portée</strong></td><td>En chargé de compte d'une autre équipe, coller l'adresse de la fiche.</td><td>« Fiche introuvable » avec le message du serveur ; l'export et le clonage de cette offre répondent aussi « introuvable » (404).</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>☐ Clavier seul : boutons d'action, liens et fenêtre de clonage atteignables ; focus visible.</li><li>☐ Un seul titre de niveau 1 (la référence) ; « Relances de l'offre » en niveau 2.</li><li>☐ Fenêtre « Cloner l'offre » : le focus entre dans la fenêtre, Échap la ferme, le focus revient au bouton d'origine.</li><li>☐ L'erreur d'export et l'erreur de clonage sont annoncées (<code>role=alert</code>) ; « Chargement… » des relances annoncé (<code>role=status</code>).</li><li>☐ Les pastilles d'état disent leur état en texte, pas seulement par la couleur.</li><li>☐ Lisible à 200 % de zoom et à 375 px de large, sans défilement horizontal de la page.</li></ul>
+<h2>Tests automatisés qui couvrent cet écran</h2>
+<ul><li>API : <code>offers-http.integration</code> (portée et droits ; « N5 clonage : nouveau brouillon, nouvelle référence, original intact ; hors portée = 404 ; sans droit de création refusé »), <code>offer-use-cases.spec</code>, <code>offer.spec</code>, <code>export-offer-sheet.spec</code> (formalisme de la charte, aucune taxe, échappement, aucune ressource externe, export tracé), <code>idor-contract.integration</code> (sondes <code>POST /offers/:id/clone</code> et export)</li><li>Web : <code>n3-sheets</code> (relances appelées seulement avec le droit, liens filtrés), <code>n5-ambassadors</code> (bloc « N5 : clonage d'offre » : proposé avec le droit de créer, appel de <code>POST /offers/:id/clone</code>, ouverture du brouillon), <code>exports-charte</code> (« Exporter l'offre » via la route d'export tracée, erreur annoncée)</li><li>Mutants : non lancés pour N5b ; audit navigateur : non rejoué (recette N)</li></ul>
+<h2>Limites connues</h2>
+<ul><li>Clonage vers la <strong>même entreprise</strong> seulement (réserve de la recette N).</li><li>Fiche en lecture seule (D53) : le cycle de vie se pilote depuis la liste des offres.</li><li>Le jeu de démonstration ne contient aucun exemple de clonage.</li><li>Le document exporté est un HTML imprimé par le navigateur (pas de PDF produit par le serveur) ; le rendu PDF dépend du navigateur.</li></ul>
+<h2>Captures</h2>
+<p><em>Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : <a href="../../accessibilite/INDEX-CAPTURES.html">INDEX-CAPTURES</a>.</em></p>
+<ul><li><a href="../../accessibilite/n-captures/fiche-offre.png">Fiche d'une offre (Responsable commercial)</a></li><li><a href="../../accessibilite/n-captures/offre-dialogue-cloner.png">Fenêtre « Cloner l'offre » (N5b)</a></li><li><a href="../../accessibilite/exports-charte-captures/export-offre-charte.png">Document produit par « Exporter l'offre »</a></li></ul>
+<h2>Écarts constatés</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scénario</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div></main></body></html>

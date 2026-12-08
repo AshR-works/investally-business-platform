@@ -1,0 +1,56 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Paramètres des congés (application RH)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Paramètres des congés (application RH)</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td><code>/leave/settings</code> de l'application RH (<code>apps/hr-web</code>, port 3002 en local)</td></tr>
+<tr><td><strong>Livrée par</strong></td><td>Jet RH (PR #106, D81) ; écran repris de la <a href="32-parametres-des-conges.html">fiche 32</a> du CRM (<code>/hr/leave/settings</code>), code copié dans <code>apps/hr-web</code> (D193) ; valeur de départ de 2,5 jours par mois (30 jours ouvrés par an) : RH-5c (D83)</td></tr>
+<tr><td><strong>Accès</strong></td><td>Qui détient <code>hr.leave.manage</code> <strong>en portée Tous</strong> (RH, Super administrateur) : onglet « Paramètres RH » de Absences et congés.</td></tr>
+<tr><td><strong>Droits</strong></td><td><strong>Modifier les règles, les types d'absence et les jours fériés</strong> : RH et Super administrateur ; chaque changement est audité. Le Manager d'équipe n'a aucun réglage (MGR-1, D84).</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td>rh, commercial (Responsable commercial + Manager d'équipe), compte1 (collaboratrice de commercial)</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale jetable lancée avec <code>node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh</code> ; application RH sur <code>http://127.0.0.1:3002</code>. Base neuve ou réglage jamais modifié : 2,5 jours par mois (sur une base existante, la migration <code>20261207000000_rh_5c_conges_30_jours</code> ne change la valeur que si elle était encore à 1,5 d'origine). Cinq types d'absence ; aucun jour férié. En local, un navigateur par compte (D196).</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Onglet réservé à la RH</strong></td><td>Ouvrir Absences et congés en rh, commercial, compte1.</td><td>« Paramètres RH » pour rh seulement</td><td>✔ (manager)</td><td>2026-12-07, recette RH-5b</td></tr>
+<tr><td>2</td><td><strong>Règles de départ à 30 jours</strong></td><td>En rh, onglet « Paramètres RH ».</td><td>« Jours acquis par mois de service » à 2,5 ; « Soit 30 jours par an pour une année complète de service. » ; « Les demi-journées sont autorisées » cochée ; samedi et solde négatif décochés</td><td>☐</td><td></td></tr>
+<tr><td>3</td><td><strong>Total annuel en direct</strong></td><td>Saisir 2 dans « Jours acquis par mois de service » (sans enregistrer), puis remettre 2,5.</td><td>La phrase passe à « Soit 24 jours par an… », puis revient à 30</td><td>☐</td><td></td></tr>
+<tr><td>4</td><td><strong>Enregistrer et voir le solde suivre</strong></td><td>Passer à 2, « Enregistrer les règles » ; ouvrir « Soldes » ; revenir à 2,5 et enregistrer.</td><td>« Les règles sont enregistrées. » ; « Acquis » passe à 24 jours pour une année pleine, puis revient à 30</td><td>☐</td><td></td></tr>
+<tr><td>5</td><td><strong>Manager et collaboratrice par l'adresse</strong></td><td>En commercial puis compte1, ouvrir <code>3002/leave/settings</code>.</td><td>Titre « Paramètres RH » et « Les règles des absences et congés sont réservées à la RH. » ; aucun réglage</td><td>☐</td><td></td></tr>
+<tr><td>6</td><td><strong>Règles refusées, conflit, samedi, types, plafond, jours fériés</strong></td><td>Rejouer les scénarios 3 à 9 de la <a href="32-parametres-des-conges.html">fiche 32</a> sur 3002 (boutons « Nouveau type », « Ajouter », « Retirer »).</td><td>Même comportement que dans le CRM ; un réglage fait sur 3002 s'applique aussi au CRM (même API, même base)</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>☐ Rejouer la liste de la <a href="32-parametres-des-conges.html">fiche 32</a> (onglets avec <code>aria-current=page</code>, libellés reliés, messages annoncés).</li><li>☐ Fenêtres « Nouveau type d’absence », « Modifier « &lt;type&gt; » » et « Ajouter un jour férié » : focus dans la fenêtre, Échap ferme, retour du focus.</li><li>☐ Audit automatisé : aucun audit axe-core consigné pour cet écran sur 3002 (D197).</li></ul>
+<h2>Tests automatisés qui couvrent cet écran</h2>
+<ul><li>Application RH : <code>apps/hr-web/test/hr-web.test.ts</code> — « les onglets des absences pointent vers les adresses de l’application RH ».</li><li>API : <code>leave-config.spec</code> (valeur de départ 2,5), <code>hr-leave-http.integration</code> (paramétrage, règles de départ à 2,5 après migration, verrou optimiste), <code>leave-use-cases.spec</code> (types, règles, jours fériés, audit).</li><li>Mutants : <code>scripts/mutants/rh5c-conges.py</code> — D1 (valeur de départ ramenée à 1,5) et M1 (migration qui ne met plus la valeur à jour) : 2 sur 2 tués (recette RH-5c).</li><li>Web du CRM : <code>apps/web/test/leave.test.ts</code> (« règles : affichage et bornes », types, jours fériés) porte sur la copie du CRM (D193).</li></ul>
+<h2>Limites connues</h2>
+<ul><li>La recette RH-5c a constaté « Paramètres RH » à 2,5 et « Soit 30 jours par an pour une année complète » sur une pile existante sans préciser l'application (CRM ou RH) ; l'état de l'application RH est visible sur la capture ci-dessous.</li><li>La <a href="32-parametres-des-conges.html">fiche 32</a> (scénario 2) demande de « passer à 2,5 », qui est désormais la valeur de départ : le scénario 4 ci-dessus passe par 2.</li><li>Le passage de 1,5 à 2,5 par la migration n'écrit pas de ligne d'audit (tracé par la migration et la version de la ligne, recette RH-5c).</li><li>Aucun jour férié n'est présumé (D172) ; un type se désactive, il ne se supprime pas. Écran en double avec le CRM (D193).</li></ul>
+<h2>Captures</h2>
+<p><em>Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : <a href="../../accessibilite/INDEX-CAPTURES.html">INDEX-CAPTURES</a>.</em></p>
+<ul><li><a href="../../accessibilite/rh-5-captures/rh-parametres-conges-30-jours.png">Vue RH : règles à 30 jours</a></li></ul>
+<h2>Écarts constatés</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scénario</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div></main></body></html>

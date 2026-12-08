@@ -1,0 +1,59 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Suggestions d&#x27;ambassadeur</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Suggestions d'ambassadeur</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td><code>/ambassadors/suggestions</code></td></tr>
+<tr><td><strong>Livrée par</strong></td><td>S5.3c (CU-I-62, D77, <a href="../../adr/0018-certifications-et-suggestion-d-ambassadeur.html">ADR-0018</a>)</td></tr>
+<tr><td><strong>Accès</strong></td><td>Utilisateur avec <code>bd.ambassador.read</code> : chargé de compte (suggestions des entreprises dont il est responsable), Responsable commercial, Direction, Responsable Investudy et Super administrateur (toutes). Menu CRM › Suggestions d'ambassadeur.</td></tr>
+<tr><td><strong>Droits</strong></td><td><strong>Créer un ambassadeur</strong> depuis une suggestion : <code>bd.ambassador.create</code> (chargé de compte, Responsable commercial, Super administrateur). Direction et Responsable Investudy lisent sans créer. <strong>Aucune donnée de certification</strong> n'est affichée (S8) : le chargé de compte ne lit pas les certifications.</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td>cc, rc, inv, dir, sup</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale avec le jeu de démonstration ; le jeu ne contient <strong>aucune session clôturée</strong> : clôturer une session et délivrer un certificat ou une attestation à un apprenant <strong>d'une entreprise</strong> (voir <a href="23-fiche-session.html">fiche 23</a>), et à un étudiant sans entreprise pour le contre-exemple.</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Liste vide</strong></td><td>Avant toute délivrance, ouvrir la page.</td><td>En-tête « Suggestions d'ambassadeur » et sa description ; « Aucune suggestion pour le moment. »</td><td>☐</td><td></td></tr>
+<tr><td>2</td><td><strong>Suggestion créée par la délivrance</strong></td><td>Délivrer un certificat à un apprenant d'entreprise ; rouvrir la page.</td><td>Une ligne : nom de l'apprenant, entreprise (lien vers sa fiche), « suggéré le &lt;date&gt; » ; plus récentes d'abord.</td><td>☐</td><td></td></tr>
+<tr><td>3</td><td><strong>Jamais pour un étudiant ou un particulier</strong></td><td>Délivrer à un apprenant sans entreprise.</td><td>Aucune nouvelle suggestion.</td><td>☐</td><td></td></tr>
+<tr><td>4</td><td><strong>Aucune donnée de certification</strong></td><td>Lire une ligne.</td><td>Ni type (certificat ou attestation), ni référence <code>CERT-…</code>, ni note, ni présence.</td><td>☐</td><td></td></tr>
+<tr><td>5</td><td><strong>Créer un ambassadeur</strong></td><td>Responsable commercial : « Créer un ambassadeur ».</td><td>Fenêtre « Nouvel ambassadeur » préremplie : origine Apprenant, entreprise de la suggestion, prénom (premier mot du nom) et nom, date de nomination du jour ; rien n'est créé avant « Enregistrer ».</td><td>☐</td><td></td></tr>
+<tr><td>6</td><td><strong>Enregistrer</strong></td><td>Compléter si besoin (e-mail…), « Enregistrer ».</td><td>L'ambassadeur apparaît dans <code>/ambassadors</code> ; la liste des suggestions est rechargée.</td><td>☐</td><td></td></tr>
+<tr><td>7</td><td><strong>Portée du chargé de compte</strong></td><td>Se connecter en chargé de compte responsable de l'entreprise, puis en chargé de compte d'une autre équipe.</td><td>Le premier voit la suggestion et le bouton ; le second ne la voit pas.</td><td>☐</td><td></td></tr>
+<tr><td>8</td><td><strong>Lecture sans création</strong></td><td>Se connecter en Responsable Investudy, puis en Direction.</td><td>Toutes les suggestions visibles ; aucun bouton « Créer un ambassadeur ».</td><td>☐</td><td></td></tr>
+<tr><td>9</td><td><strong>Sans accès</strong></td><td>Se connecter en Support.</td><td>Pas d'entrée de menu ; « Votre profil n'a pas accès aux suggestions d'ambassadeur. » ; l'API répond 403.</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>☐ Clavier seul : liens d'entreprise, boutons et fenêtre atteignables ; focus visible.</li><li>☐ Un seul titre de niveau 1.</li><li>☐ « Chargement… » annoncé (<code>aria-live</code>), erreur annoncée (<code>role=alert</code>).</li><li>☐ Chaque bouton « Créer un ambassadeur » est identifiable hors contexte (nom de l'apprenant) : <strong>à confirmer</strong>, le libellé est identique sur chaque ligne.</li><li>☐ Fenêtre « Nouvel ambassadeur » : focus entrant, Échap ferme, retour du focus ; erreurs de saisie reliées aux champs.</li><li>☐ Lisible à 200 % de zoom et à 375 px de large, sans défilement horizontal de la page.</li></ul>
+<h2>Tests automatisés qui couvrent cet écran</h2>
+<ul><li>API : <code>sessions-http.integration</code> (« suggestions d'ambassadeur (CU-I-62, S8) : lecture scindée des droits sur les certifications »), <code>certification-use-cases.spec</code>, <code>certification.spec</code>, <code>roles.spec</code></li><li>Web : <code>n1-navigation</code> (module « ambassador-suggestions » rangé dans le domaine CRM) ; aucun test dédié à la page</li><li>Mutants : S5.3c, 31 tués sur 31 (dont <code>G5</code>, clé de l'inscription d'une suggestion) ; Newman : parcours 90.8 (lecture des suggestions ; aucune suggestion créée, l'apprenant du parcours étant sans entreprise)</li><li>Audit navigateur : non rejoué</li></ul>
+<h2>Limites connues</h2>
+<ul><li>Une suggestion reste-t-elle listée après la création de l'ambassadeur ? Le code recharge la liste sans marquer la suggestion : <strong>à confirmer</strong> (pas de lien de consommation visible dans le code de la page).</li><li>Prénom et nom sont découpés au premier espace : un prénom composé séparé par une espace est mal réparti (à corriger dans la fenêtre avant d'enregistrer).</li><li>Le message de refus côté API pour un chargé de compte sans aucune entreprise est « Vous n'avez pas le droit de voir les suggestions d'ambassadeur » : cas limite non rejoué à l'écran.</li></ul>
+<h2>Captures</h2>
+<p><em>Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : <a href="../../accessibilite/INDEX-CAPTURES.html">INDEX-CAPTURES</a>.</em></p>
+<ul><li><a href="../../accessibilite/s53c-captures/suggestions-d-ambassadeur.png">Suggestions d'ambassadeur (Responsable commercial)</a></li></ul>
+<h2>Écarts constatés</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scénario</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div></main></body></html>

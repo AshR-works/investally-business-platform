@@ -1,0 +1,57 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Second facteur (application RH)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Second facteur (application RH)</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td><code>/mfa</code> de l'application RH (<code>apps/hr-web</code>, port 3002 en local)</td></tr>
+<tr><td><strong>Livrée par</strong></td><td>Jet RH (PR #106, D82) ; écran commun <code>MfaScreen</code> de <code>packages/ui</code>, repris de la <a href="02-second-facteur.html">fiche 02</a> du CRM</td></tr>
+<tr><td><strong>Accès</strong></td><td>Utilisateur dont la connexion attend un code (vérification) ou dont le second facteur n'est pas encore configuré (première configuration). Sinon, redirection vers l'écran qui correspond à l'état réel.</td></tr>
+<tr><td><strong>Droits</strong></td><td>Aucun droit requis. Le second facteur est obligatoire pour tous les rôles, dont Manager d'équipe (MGR-6, D84).</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td>rh, commercial (Responsable commercial + Manager d'équipe), compte1 (collaboratrice de commercial), un compte neuf sans second facteur</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale jetable lancée avec <code>node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh</code> ; application RH sur <code>http://127.0.0.1:3002</code>. Une application d'authentification. Un compte déjà enrôlé et un compte jamais connecté (premier chargement du jeu <code>demo</code> : aucun compte n'est encore enrôlé). En local, se connecter sur une application remplace la session de l'autre (D196) : un navigateur par compte. L'enrôlement puis la vérification ont été joués sur 3002 le 2026-12-03 (fiche de session <a href="../sessions/jet-rh.html">jet-rh</a>, cas 3), sans consignation scénario par scénario.</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Vérification</strong></td><td>Se connecter sur 3002 avec un compte enrôlé ; saisir le code à six chiffres.</td><td>Titre « Vérification en deux étapes », bouton « Vérifier » ; code juste : arrivée sur l'Annuaire de l'application RH, coque « Investally RH »</td><td>☐</td><td></td></tr>
+<tr><td>2</td><td><strong>Enrôlé dans un CRM, vérifié dans l'autre</strong></td><td>Avec un compte enrôlé sur 3000, se connecter sur 3002.</td><td>Pas de nouvel enrôlement : seul le code est demandé (même compte, même second facteur)</td><td>☐</td><td></td></tr>
+<tr><td>3</td><td><strong>Premier enrôlement sur 3002</strong></td><td>Avec un compte jamais connecté : « Commencer », scanner le QR code, « Confirmer » ; cocher « J’ai conservé ces codes en lieu sûr » ; « Continuer ».</td><td>Les trois étapes « Activez la vérification en deux étapes », « Scannez le QR code », « Conservez vos codes de secours » ; « Continuer » reste inactif tant que la case n'est pas cochée ; arrivée sur l'Annuaire</td><td>☐</td><td></td></tr>
+<tr><td>4</td><td><strong>Code de secours</strong></td><td>« Téléphone perdu ? Utiliser un code de secours » ; saisir un code au format XXXXX-XXXXX.</td><td>Connexion acceptée ; le code est consommé (comme dans le CRM)</td><td>☐</td><td></td></tr>
+<tr><td>5</td><td><strong>Changer de compte</strong></td><td>Sur l'écran du code, « Changer de compte ».</td><td>Retour à <code>/login</code> de l'application RH</td><td>☐</td><td></td></tr>
+<tr><td>6</td><td><strong>Manager d'équipe</strong></td><td>Se connecter avec <code>commercial@</code>.</td><td>Le code est demandé (second facteur obligatoire, MGR-6) ; la coque affiche « Responsable commercial, Manager d'équipe »</td><td>☐</td><td></td></tr>
+<tr><td>7</td><td><strong>Saisie, collage, code invalide, codes de secours</strong></td><td>Rejouer les scénarios 1 à 3, 6 et 7 de la <a href="02-second-facteur.html">fiche 02</a> sur 3002.</td><td>Même comportement que dans le CRM</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>☐ Rejouer la liste de la <a href="02-second-facteur.html">fiche 02</a> (six cases annoncées comme un seul champ, confirmation de copie annoncée, clavier seul, messages annoncés).</li><li>☐ Titre de l'onglet suffixé « — Investally RH ».</li><li>☐ Audit automatisé : aucun audit axe-core consigné pour cet écran sur 3002 (<code>scripts/a11y-audit.mjs</code> ne couvre que le CRM, D197).</li></ul>
+<h2>Tests automatisés qui couvrent cet écran</h2>
+<ul><li>Application RH : <code>apps/hr-web/test/hr-web.test.ts</code> — « écrans de connexion communs » (<code>/mfa</code> monte l'écran du paquet partagé), « nom de la plateforme ».</li><li>Code commun (<code>packages/ui</code>), vérifié par les tests du CRM à travers les renvois (D194) : <code>apps/web/test/h2a.test.ts</code> (saisie du code), <code>apps/web/test/s37.test.ts</code> (codes de secours).</li><li>API : <code>mfa-http.integration</code>, <code>mfa-flows.integration</code>, <code>mfa-use-cases</code> ; <code>roles.spec</code> (« exige le MFA pour tous les rôles », Manager d'équipe compris) ; mutant « second facteur retiré » tué (<code>scripts/mutants/rh5a-manager.py</code>, recette RH-5a).</li></ul>
+<h2>Limites connues</h2>
+<ul><li>La <a href="02-second-facteur.html">fiche 02</a> nomme « Terminer » le bouton de fin des codes de secours ; le code de l'écran commun dit « Continuer » : à corriger dans la fiche 02.</li><li>La garde de sortie ne couvre pas le bouton « Précédent » du navigateur (D47) ; PDF des codes par impression du navigateur (D46).</li><li>Pas de page « Mon compte » dans l'application RH : régénérer les codes de secours se fait dans le CRM (D197).</li></ul>
+<h2>Captures</h2>
+<p><em>Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : <a href="../../accessibilite/INDEX-CAPTURES.html">INDEX-CAPTURES</a>.</em></p>
+<ul><li><a href="../../accessibilite/jet-rh-captures/second-facteur.png">Vérification en deux étapes</a></li></ul>
+<h2>Écarts constatés</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scénario</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div></main></body></html>

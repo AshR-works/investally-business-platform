@@ -1,0 +1,59 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Droits</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Droits</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td><code>/admin/rights</code></td></tr>
+<tr><td><strong>Livrée par</strong></td><td>N6</td></tr>
+<tr><td><strong>Accès</strong></td><td>Utilisateur avec <code>iam.role.read</code> : le <strong>Super administrateur</strong> seul. Menu Administration › Droits.</td></tr>
+<tr><td><strong>Droits</strong></td><td><strong>Lecture seule</strong> : aucune modification possible ici ; la matrice est lue depuis <code>GET /admin/roles</code> (droits tels qu'enregistrés en base). Tout autre rôle : pas d'entrée de menu, message de refus, API 403.</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td>sa, dir, rh, cc</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale avec le jeu de démonstration ; compte Super administrateur ; un compte d'un autre rôle pour le refus. Garder <code>docs/RBAC.md</code> ouvert pour comparer.</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Ouvrir</strong></td><td>Super administrateur : Administration › Droits.</td><td>En-tête « Droits », phrase « Qui peut faire quoi, par rôle. Lecture seule… » ; légende : « Tous », « Équipe », « Propre », « — : aucun droit » ; nombre de permissions annoncé.</td><td>☐</td><td></td></tr>
+<tr><td>2</td><td><strong>Matrice</strong></td><td>Lire le tableau.</td><td>Une ligne par permission (action en français, domaine · ressource, code) ; une colonne par rôle (onze rôles, D84) avec le nombre de droits du rôle ; chaque case : pastille Propre / Équipe / Tous ou « — ».</td><td>☐</td><td></td></tr>
+<tr><td>3</td><td><strong>Concordance avec le RBAC</strong></td><td>Vérifier quelques lignes : <code>bd.approval.honor</code>, <code>bd.ambassador.update</code>, <code>training.evaluation.manage</code>, <code>iam.role.read</code>.</td><td>Honorer : Finance (Tous) et Super administrateur ; modifier un ambassadeur : Responsable commercial (Équipe) et Super administrateur ; gérer les seuils : Responsable Investudy et Super administrateur ; lire les rôles : Super administrateur seul. Conforme à <code>docs/RBAC.md</code>.</td><td>☐</td><td></td></tr>
+<tr><td>4</td><td><strong>Filtre par domaine</strong></td><td>Liste « Domaine » : choisir « CRM ».</td><td>Seules les permissions <code>bd.*</code> ; le compteur suit.</td><td>☐</td><td></td></tr>
+<tr><td>5</td><td><strong>Recherche</strong></td><td>Rechercher « archiver », puis <code>bd.offer</code>.</td><td>Recherche sur le code et sur le libellé français : les lignes correspondantes seulement ; sans résultat : « Aucune permission ne correspond à ces critères. »</td><td>☐</td><td></td></tr>
+<tr><td>6</td><td><strong>Aucune écriture</strong></td><td>Parcourir la page ; cliquer une pastille.</td><td>Aucun bouton, aucune case à cocher ; rien ne change.</td><td>☐</td><td></td></tr>
+<tr><td>7</td><td><strong>Info-bulle de rôle</strong></td><td>Survoler l'en-tête d'une colonne.</td><td>La description du rôle s'affiche (attribut <code>title</code>).</td><td>☐</td><td></td></tr>
+<tr><td>8</td><td><strong>Refus aux autres</strong></td><td>Se connecter en Direction, RH, chargé de compte ; ouvrir <code>/admin/rights</code>.</td><td>Pas d'entrée « Droits » ; « Votre profil n'a pas accès aux droits. » ; l'API répond 403.</td><td>☐</td><td></td></tr>
+<tr><td>9</td><td><strong>Défilement</strong></td><td>À 1440 px puis à 375 px.</td><td>Le tableau (onze colonnes de rôles) défile horizontalement dans son cadre, sans défilement horizontal de la page.</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>☐ Clavier seul : liste « Domaine », champ de recherche, puis le tableau défilant ; focus visible.</li><li>☐ Un seul titre de niveau 1.</li><li>☐ Le tableau a un titre (caption masquée « Permissions par rôle ») ; en-têtes de colonne (<code>scope=col</code>) et de ligne (<code>scope=row</code>).</li><li>☐ Une case vide est lue « Aucun droit » (texte masqué), le tiret étant caché aux lecteurs d'écran.</li><li>☐ La portée est dite en texte (Propre, Équipe, Tous), pas seulement par la couleur.</li><li>☐ Le nombre de permissions est annoncé au filtrage (<code>aria-live</code>) ; la légende est une liste nommée « Légende des portées ».</li><li>☐ Lisible à 200 % de zoom.</li></ul>
+<h2>Tests automatisés qui couvrent cet écran</h2>
+<ul><li>API : <code>rbac-http.integration</code> (droits par rôle, dont <code>GET /admin/roles</code>), <code>route-protection.spec</code> (route protégée), <code>roles.spec</code> (matrice des rôles)</li><li>Web : <code>n6-rights-catalogue</code> (bloc « page Droits : matrice en lecture seule » : construction, filtre par domaine et par texte, comptage par rôle, module d'Administration avec <code>iam.role.read</code> seulement, aucune écriture)</li><li>Mutants : non lancés pour N6 ; audit navigateur : non rejoué (recette N)</li></ul>
+<h2>Limites connues</h2>
+<ul><li>Lecture seule par conception : les droits suivent la configuration livrée avec l'application ; <code>GET /access/matrix</code> prévu au cadrage n'a pas été créé (écart assumé de la recette N).</li><li>Libellés incomplets : l'action <code>release</code> s'affiche en anglais (« release », visible sur la capture) ; le domaine <code>hr</code> n'a pas de libellé français dans le code (<code>MODULE_LABEL</code>) : affichage « hr » dans la liste « Domaine » et les lignes <strong>à confirmer</strong> à l'écran.</li><li>La matrice ne dit pas sur quoi porte « Équipe » pour le Manager d'équipe (organigramme RH, D84) ni pour les autres rôles (hiérarchie des comptes) : la légende donne une seule définition.</li></ul>
+<h2>Captures</h2>
+<p><em>Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : <a href="../../accessibilite/INDEX-CAPTURES.html">INDEX-CAPTURES</a>.</em></p>
+<ul><li><a href="../../accessibilite/n-captures/administration-droits.png">Matrice des droits (Super administrateur)</a></li></ul>
+<h2>Écarts constatés</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scénario</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div></main></body></html>

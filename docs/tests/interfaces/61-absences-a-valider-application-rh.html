@@ -1,0 +1,58 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Absences à valider (application RH)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Absences à valider (application RH)</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td><code>/leave/approvals</code> de l'application RH (<code>apps/hr-web</code>, port 3002 en local)</td></tr>
+<tr><td><strong>Livrée par</strong></td><td>Jet RH (PR #106, D81) ; écran repris de la <a href="29-absences-a-valider.html">fiche 29</a> du CRM (<code>/hr/leave/approvals</code>), code copié dans <code>apps/hr-web</code> (D193) ; droits du manager d'équipe : RH-5a (D84)</td></tr>
+<tr><td><strong>Accès</strong></td><td>Qui détient <code>hr.leave.approve</code> : onglet « À valider » de Absences et congés. Depuis RH-5a : le <strong>Manager d'équipe</strong> (portée Équipe : ses collaborateurs directs de l'organigramme RH), la RH et le Super administrateur (portée Tous). La Direction ne valide plus.</td></tr>
+<tr><td><strong>Droits</strong></td><td><strong>Valider ou refuser</strong> : le Manager d'équipe pour ses collaborateurs directs (MGR-1), la RH pour toute demande ; <strong>jamais sa propre demande</strong>. Le manager n'annule pas et ne saisit pas à leur place. Un responsable de l'organigramme <strong>sans</strong> le rôle ne valide rien : ses demandes d'équipe vont à la RH (MGR-2). <strong>« Toutes les demandes »</strong> : qui lit les absences en portée Tous (RH). Hors équipe : « introuvable ».</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td>commercial (Responsable commercial + Manager d'équipe), rh, compte1 (collaboratrice de commercial), direction</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale jetable lancée avec <code>node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh</code> ; application RH sur <code>http://127.0.0.1:3002</code>. Jeu de démonstration fictif : <code>commercial@</code> porte le rôle Manager d'équipe (sur une pile créée avant RH-5a, l'attribuer dans l'administration du CRM, D201) et a deux demandes en attente de ses collaborateurs directs (Camille Ngono, congé annuel de 5 jours ; Karim Biya, permission d'une demi-journée). La demande d'Inès Abena (Investudy) a pour responsable la direction : seule la RH la voit. En local, un navigateur par compte (D196).</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Onglet du manager</strong></td><td>En commercial, Absences et congés.</td><td>Onglet « À valider » présent et ouvrable</td><td>✔</td><td>2026-12-07, recette RH-5b</td></tr>
+<tr><td>2</td><td><strong>Son équipe seulement</strong></td><td>En commercial, onglet « À valider » (filtre « En attente » par défaut).</td><td>Description « Les demandes d’absence de vos collaborateurs directs… » ; « 2 demandes » : Camille Ngono (Congé annuel, 5 jours) et Karim Biya (Permission exceptionnelle, 0,5 jour, « (matin) ») ; rien d'Inès Abena ; pas de choix « Toutes les demandes »</td><td>☐</td><td></td></tr>
+<tr><td>3</td><td><strong>Valider</strong></td><td>Menu de ligne « Actions pour la demande de Camille Ngono » › « Valider » ; « Valider » dans la fenêtre.</td><td>Fenêtre « Valider la demande » avec « Commentaire (facultatif) » et « La décision est enregistrée dans l’audit. » ; « La demande est validée. » ; la demande passe dans « Validées » ; compte1 la voit validée</td><td>☐</td><td></td></tr>
+<tr><td>4</td><td><strong>Refuser</strong></td><td>« Refuser » sur une demande ; envoyer sans motif, puis avec motif.</td><td>Sans motif : « Motif du refus » en surbrillance avec son message, rien n'est envoyé ; avec motif : « La demande est refusée. » ; l'employé voit le motif dans « Mes absences »</td><td>☐</td><td></td></tr>
+<tr><td>5</td><td><strong>RH : toutes les demandes</strong></td><td>En rh, « À valider » ; choisir « Toutes les demandes » puis « Mon équipe ».</td><td>« Toutes les demandes » : trois en attente, dont celle d'Inès Abena ; « Mon équipe » : seulement les collaborateurs directs de la RH dans l'organigramme</td><td>☐</td><td></td></tr>
+<tr><td>6</td><td><strong>Sans le droit</strong></td><td>En compte1, puis en direction, ouvrir <code>3002/leave/approvals</code> par l'adresse.</td><td>« Votre profil ne valide pas de demandes d’absence. » ; pas d'onglet « À valider »</td><td>☐</td><td></td></tr>
+<tr><td>7</td><td><strong>Responsable sans le rôle</strong></td><td>Retirer le rôle Manager d'équipe à commercial (administration du CRM) ; se reconnecter sur 3002.</td><td>Plus d'onglet « À valider » ; ses demandes d'équipe sont visibles par la RH dans « Toutes les demandes » (D84, MGR-2)</td><td>☐</td><td></td></tr>
+<tr><td>8</td><td><strong>Pas sa propre demande, autre onglet, filtres</strong></td><td>Rejouer les scénarios 7, 8 et 10 de la <a href="29-absences-a-valider.html">fiche 29</a> sur 3002.</td><td>Même comportement que dans le CRM</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>☐ Rejouer la liste de la <a href="29-absences-a-valider.html">fiche 29</a> (onglets avec <code>aria-current=page</code>, aucune information par la couleur seule).</li><li>☐ Fenêtres « Valider la demande » et « Refuser la demande » : focus dans la fenêtre, Échap ferme, retour du focus au menu de ligne.</li><li>☐ Audit automatisé : aucun audit axe-core consigné pour cet écran sur 3002 (D197).</li></ul>
+<h2>Tests automatisés qui couvrent cet écran</h2>
+<ul><li>Application RH : <code>apps/hr-web/test/hr-web.test.ts</code> — « les onglets des absences pointent vers les adresses de l’application RH ».</li><li>API : <code>leave-use-cases.spec</code> (« Absences — manager d’équipe (D84, MGR-1, MGR-2, MGR-4) » : sans le rôle introuvable et liste refusée, hors équipe introuvable, accorder et refuser oui, annuler et saisir non), <code>hr-leave-http.integration</code> (cas HTTP du manager), <code>roles.spec</code> (matrice des rôles), <code>idor-contract.integration</code> (route de décision).</li><li>Mutants : <code>scripts/mutants/rh5a-manager.py</code> (14 sur 14 tués : validation sans le rôle, hors équipe, liste d'équipe ouverte, auto-validation, validation rendue à la Direction…, recette RH-5a).</li><li>Web du CRM : <code>apps/web/test/leave.test.ts</code> porte sur la copie du CRM (D193).</li></ul>
+<h2>Limites connues</h2>
+<ul><li>La <a href="29-absences-a-valider.html">fiche 29</a> décrit le circuit d'avant RH-5 (responsable direct sans rôle particulier, Direction avec « Toutes les demandes ») ; depuis D84, seul le Manager d'équipe valide pour son équipe et la Direction n'a plus l'écran. La fiche de session <a href="../sessions/rh-5.html">rh-5</a> fait foi.</li><li>MGR-2, MGR-4 à MGR-6 sont des valeurs par défaut à confirmer par la DGA ; D201 : la RH doit fournir la liste des managers avant la mise en production.</li><li>Pas de suppléant quand le manager est absent (D170) ; aucun e-mail au manager (D169).</li><li>Le refus « hors équipe » (404) se vérifie par l'API (Postman 90.9, non exécuté : Newman non installé, recette RH-5c), pas par l'écran, qui ne montre que l'équipe.</li></ul>
+<h2>Captures</h2>
+<p><em>Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : <a href="../../accessibilite/INDEX-CAPTURES.html">INDEX-CAPTURES</a>.</em></p>
+<ul><li><a href="../../accessibilite/jet-rh-captures/absences-a-valider-vue-rh.png">Vue RH (jet RH)</a></li><li><a href="../../accessibilite/rh-5-captures/manager-absences-a-valider.png">Vue du manager d'équipe</a></li><li><a href="../../accessibilite/rh-5-captures/manager-absences-dialogue-valider.png">Fenêtre « Valider la demande » du manager</a></li></ul>
+<h2>Écarts constatés</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scénario</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div></main></body></html>

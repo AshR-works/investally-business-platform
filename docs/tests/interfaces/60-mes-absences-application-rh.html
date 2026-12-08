@@ -1,0 +1,58 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Mes absences (application RH)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Mes absences (application RH)</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td><code>/leave</code> de l'application RH (<code>apps/hr-web</code>, port 3002 en local)</td></tr>
+<tr><td><strong>Livrée par</strong></td><td>Jet RH (PR #106, D81) ; écran repris de la <a href="28-mes-absences.html">fiche 28</a> du CRM (<code>/hr/leave</code>), code copié dans <code>apps/hr-web</code> (D193) ; congés à 30 jours ouvrés : RH-5c (D83)</td></tr>
+<tr><td><strong>Accès</strong></td><td>Tout utilisateur qui détient <code>hr.leave.read</code> : Menu › Absences et congés (premier onglet « Mes absences »).</td></tr>
+<tr><td><strong>Droits</strong></td><td><strong>Lire ses demandes et son solde</strong> : portée Propre pour tous, y compris le Manager d'équipe. <strong>Demander</strong> : tout employé dont le compte est lié à une fiche ; seule la RH (portée Tous de <code>hr.leave.create</code>) choisit un autre employé (validée d'emblée) et saisit dans le passé. Le Manager d'équipe <strong>ne demande pas</strong> pour ses collaborateurs (D84, RH-5a). <strong>Annuler</strong> : comme dans le CRM.</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td>compte1 (collaboratrice de commercial), commercial (Responsable commercial + Manager d'équipe), rh, un compte sans fiche employé</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale jetable lancée avec <code>node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh</code> ; application RH sur <code>http://127.0.0.1:3002</code>. Règles de départ : 2,5 jours acquis par mois (30 jours ouvrés par an, RH-5c). <code>compte1@</code> a une demande de congé annuel de 5 jours en attente. En local, un navigateur par compte (D196).</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Solde à 30 jours</strong></td><td>En compte1, ouvrir Absences et congés.</td><td>Cinq cartes : Disponible 25 jours, Acquis 30 jours, Ajustements 0 jour, Pris 0 jour, En attente 5 jours</td><td>☐</td><td></td></tr>
+<tr><td>2</td><td><strong>Onglets selon le profil</strong></td><td>Comparer compte1, commercial et rh.</td><td>compte1 : « Mes absences », « Calendrier d’équipe » ; commercial : en plus « À valider » ; rh : les cinq onglets (avec « Soldes » et « Paramètres RH »)</td><td>☐</td><td></td></tr>
+<tr><td>3</td><td><strong>Demande valide</strong></td><td>En compte1, « Demander une absence » ; type Congé annuel, deux jours ouvrés futurs ; « Envoyer la demande ».</td><td>« La demande est enregistrée. » ; la ligne « En attente » ; « En attente » du solde augmente ; la demande apparaît chez commercial dans « À valider » (sur 3002 comme sur 3000)</td><td>☐</td><td></td></tr>
+<tr><td>4</td><td><strong>Le manager ne demande pas pour son équipe</strong></td><td>En commercial, « Demander une absence ».</td><td>Pas de champ « Employé » : la demande est pour lui-même seulement</td><td>☐</td><td></td></tr>
+<tr><td>5</td><td><strong>Le manager n'annule pas pour son équipe</strong></td><td>En commercial, chercher dans « Mes absences » une demande d'un collaborateur.</td><td>Aucune : l'écran ne montre que ses propres demandes ; l'annulation d'une demande d'équipe n'existe pas pour lui (RH-5a)</td><td>☐</td><td></td></tr>
+<tr><td>6</td><td><strong>Saisie par la RH</strong></td><td>En rh, « Demander une absence » ; choisir un autre employé dans « Employé » (« Moi-même » par défaut).</td><td>« Saisie pour un autre employé : l’absence est validée d’emblée. » ; la demande est validée dès l'envoi</td><td>☐</td><td></td></tr>
+<tr><td>7</td><td><strong>Compte sans fiche</strong></td><td>Avec un compte non lié à une fiche employé.</td><td>« Aucune fiche employé n’est liée à votre compte : vous ne pouvez pas encore demander d’absence. Demandez à la RH de relier votre compte à votre fiche. » ; pas d'erreur technique</td><td>☐</td><td></td></tr>
+<tr><td>8</td><td><strong>Règles de saisie et annulation</strong></td><td>Rejouer les scénarios 2 et 4 à 10 de la <a href="28-mes-absences.html">fiche 28</a> sur 3002.</td><td>Même comportement que dans le CRM</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>☐ Rejouer la liste de la <a href="28-mes-absences.html">fiche 28</a> (barre d'onglets « Absences et congés » avec <code>aria-current=page</code>, aucune information par la couleur seule).</li><li>☐ Fenêtre « Demander une absence » : focus dans la fenêtre, Échap ferme, retour du focus au bouton.</li><li>☐ Audit automatisé : aucun audit axe-core consigné pour cet écran sur 3002 (D197).</li></ul>
+<h2>Tests automatisés qui couvrent cet écran</h2>
+<ul><li>Application RH : <code>apps/hr-web/test/hr-web.test.ts</code> — « les onglets des absences pointent vers les adresses de l’application RH », entrée active « Absences et congés » sur <code>/leave/…</code>.</li><li>API : <code>hr-leave-http.integration</code> (dont règles de départ à 2,5 et solde d'une année pleine à 30 jours, RH-5c), <code>leave-use-cases.spec</code> (dont « Absences — manager d’équipe » : ni annuler ni saisir pour l'équipe), <code>leave-config.spec</code> (valeur de départ 2,5), <code>leave-request.spec</code>, <code>idor-contract.integration</code>.</li><li>Mutants : <code>scripts/mutants/rh5c-conges.py</code> (2 sur 2 tués, recette RH-5c) ; <code>scripts/mutants/rh5a-manager.py</code> (recette RH-5a).</li><li>Web du CRM : <code>apps/web/test/leave.test.ts</code> porte sur la copie du CRM (<code>apps/web/lib/leave.ts</code>), pas sur <code>apps/hr-web/lib/leave.ts</code> (D193).</li></ul>
+<h2>Limites connues</h2>
+<ul><li>Le solde de 30 jours de <code>compte1@</code> (Acquis 30, En attente 5, Disponible 25) a été constaté par la recette RH-5c sans que l'application (CRM ou RH) soit précisée ; il est visible sur la capture de l'application RH ci-dessous.</li><li>Écran en double avec le CRM (D193).</li><li>Une demande à cheval sur deux années compte sur l'année de début (D167) ; « aujourd'hui » en UTC (D168) ; aucune notification au manager (D169).</li></ul>
+<h2>Captures</h2>
+<p><em>Pile locale jetable, jeu de démonstration fictif, thème clair, 1440 px de large, prises le 2026-12-08. Index : <a href="../../accessibilite/INDEX-CAPTURES.html">INDEX-CAPTURES</a>.</em></p>
+<ul><li><a href="../../accessibilite/jet-rh-captures/absences-mes-demandes.png">Mes demandes (jet RH)</a></li><li><a href="../../accessibilite/rh-5-captures/collaborateur-mes-absences-solde-30-jours.png">Collaboratrice : solde à 30 jours</a></li></ul>
+<h2>Écarts constatés</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scénario</th><th>Description</th><th>Défaut ouvert (D…)</th></tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div></main></body></html>

@@ -8,7 +8,7 @@
 3. **Un écart** : le noter dans la section « Écarts constatés » de la fiche ; il devient un défaut (charte, § 10).
 4. **Mise à jour** : un lot qui modifie un écran met à jour sa fiche d'interface ; la fiche de session d'un nouveau lot est créée à partir de sa recette (`docs/SPRINT-*-RECETTE.md`).
 
-## Fiches d'interface (38)
+## Fiches d'interface (64)
 
 | N° | Écran | Route | Lots | Dernière exécution |
 |---|---|---|---|---|
@@ -52,6 +52,30 @@
 | 38 | [Modèles de parcours](interfaces/38-modeles-de-parcours.md) | `/hr/journeys/templates` | RH-3c, RH-3d | |
 | 39 | [Présences](interfaces/39-presences.md) | `/hr/presences` | RH-4b, RH-4c | |
 | 40 | [Présences (application RH)](interfaces/40-presences-application-rh.md) | `/presences` (`apps/hr-web`) | RH-5b | |
+| 41 | [Fiche d'un contact](interfaces/41-fiche-contact.md) | `/contacts/[id]` | N3 | |
+| 42 | [Fiche d'une offre](interfaces/42-fiche-offre.md) | `/offers/[id]` | N3, N5b, exports selon la charte | |
+| 43 | [Fiche d'une opportunité](interfaces/43-fiche-opportunite.md) | `/opportunities/[id]` | N3 | |
+| 44 | [Agréments](interfaces/44-agrements.md) | `/approvals` | N4 | |
+| 45 | [Fiche d'un agrément](interfaces/45-fiche-agrement.md) | `/approvals/[id]` | N4 | |
+| 46 | [Fiche d'un ambassadeur](interfaces/46-fiche-ambassadeur.md) | `/ambassadors/[id]` | N3, N5a | |
+| 47 | [Suggestions d'ambassadeur](interfaces/47-suggestions-d-ambassadeur.md) | `/ambassadors/suggestions` | S5.3c | |
+| 48 | [Fiche d'un apprenant](interfaces/48-fiche-apprenant.md) | `/training/learners/[id]` | N5b, Lot B | |
+| 49 | [Seuils d'éligibilité](interfaces/49-seuils-d-eligibilite.md) | `/training/thresholds` | S5.3b | |
+| 50 | [Droits (administration)](interfaces/50-droits.md) | `/admin/rights` | N6 | |
+| 51 | [Connexion (application RH)](interfaces/51-connexion-application-rh.md) | `/login` (`apps/hr-web`) | Jet RH | |
+| 52 | [Second facteur (application RH)](interfaces/52-second-facteur-application-rh.md) | `/mfa` (`apps/hr-web`) | Jet RH | |
+| 53 | [Mot de passe oublié (application RH)](interfaces/53-mot-de-passe-oublie-application-rh.md) | `/forgot-password` (`apps/hr-web`) | Jet RH | |
+| 54 | [Nouveau mot de passe (application RH)](interfaces/54-nouveau-mot-de-passe-application-rh.md) | `/reset-password` (`apps/hr-web`) | Jet RH | |
+| 55 | [Activation d'une invitation (application RH)](interfaces/55-activation-invitation-application-rh.md) | `/invitation` (`apps/hr-web`) | Jet RH | |
+| 56 | [Annuaire (application RH)](interfaces/56-annuaire-application-rh.md) | `/` (`apps/hr-web`) | Jet RH, RH-5a | |
+| 57 | [Personnel (application RH)](interfaces/57-personnel-application-rh.md) | `/employees` (`apps/hr-web`) | Jet RH, RH-5a | |
+| 58 | [Fiche d'un employé (application RH)](interfaces/58-fiche-employe-application-rh.md) | `/employees/[id]` (`apps/hr-web`) | Jet RH, RH-5a | |
+| 59 | [Organigramme (application RH)](interfaces/59-organigramme-application-rh.md) | `/org-chart` (`apps/hr-web`) | Jet RH, RH-5a | |
+| 60 | [Mes absences (application RH)](interfaces/60-mes-absences-application-rh.md) | `/leave` (`apps/hr-web`) | Jet RH, RH-5c | |
+| 61 | [Absences à valider (application RH)](interfaces/61-absences-a-valider-application-rh.md) | `/leave/approvals` (`apps/hr-web`) | Jet RH, RH-5a | |
+| 62 | [Calendrier d'équipe (application RH)](interfaces/62-calendrier-d-equipe-application-rh.md) | `/leave/calendar` (`apps/hr-web`) | Jet RH, RH-5a | |
+| 63 | [Soldes de congé (application RH)](interfaces/63-soldes-de-conge-application-rh.md) | `/leave/balances` (`apps/hr-web`) | Jet RH, RH-5c | |
+| 64 | [Paramètres des congés (application RH)](interfaces/64-parametres-des-conges-application-rh.md) | `/leave/settings` (`apps/hr-web`) | Jet RH, RH-5c | |
 
 ## Fiches de session (42)
 

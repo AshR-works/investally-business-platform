@@ -25,7 +25,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <p><em>Application de la <a href="../CHARTE-DE-TESTS.html">charte de tests</a> : une fiche par <strong>interface</strong> (écran) et une fiche par <strong>session</strong> (lot). Elles servent à la recette utilisateur et à la non-régression.</em></p>
 <h2>Comment s'en servir</h2>
 <ol><li><strong>Avant une validation</strong> : ouvrir les fiches de la session et des écrans concernés, les rejouer avec les rôles indiqués, cocher, dater, signer.</li><li><strong>Après un changement d'écran</strong> : rejouer sa fiche d'interface en entier (non-régression).</li><li><strong>Un écart</strong> : le noter dans la section « Écarts constatés » de la fiche ; il devient un défaut (charte, § 10).</li><li><strong>Mise à jour</strong> : un lot qui modifie un écran met à jour sa fiche d'interface ; la fiche de session d'un nouveau lot est créée à partir de sa recette (<code>docs/SPRINT-*-RECETTE.md</code>).</li></ol>
-<h2>Fiches d'interface (38)</h2>
+<h2>Fiches d'interface (64)</h2>
 <div class="table-wrap"><table><thead><tr><th>N°</th><th>Écran</th><th>Route</th><th>Lots</th><th>Dernière exécution</th></tr></thead><tbody>
 <tr><td>01</td><td><a href="interfaces/01-connexion.html">Connexion</a></td><td><code>/login</code></td><td>S3.1, S3.4, H2a, S3.7</td><td></td></tr>
 <tr><td>02</td><td><a href="interfaces/02-second-facteur.html">Second facteur (MFA)</a></td><td><code>/mfa</code></td><td>S3.2, S3.4, H2a, S3.7</td><td></td></tr>
@@ -67,6 +67,30 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td>38</td><td><a href="interfaces/38-modeles-de-parcours.html">Modèles de parcours</a></td><td><code>/hr/journeys/templates</code></td><td>RH-3c, RH-3d</td><td></td></tr>
 <tr><td>39</td><td><a href="interfaces/39-presences.html">Présences</a></td><td><code>/hr/presences</code></td><td>RH-4b, RH-4c</td><td></td></tr>
 <tr><td>40</td><td><a href="interfaces/40-presences-application-rh.html">Présences (application RH)</a></td><td><code>/presences</code> (<code>apps/hr-web</code>)</td><td>RH-5b</td><td></td></tr>
+<tr><td>41</td><td><a href="interfaces/41-fiche-contact.html">Fiche d'un contact</a></td><td><code>/contacts/[id]</code></td><td>N3</td><td></td></tr>
+<tr><td>42</td><td><a href="interfaces/42-fiche-offre.html">Fiche d'une offre</a></td><td><code>/offers/[id]</code></td><td>N3, N5b, exports selon la charte</td><td></td></tr>
+<tr><td>43</td><td><a href="interfaces/43-fiche-opportunite.html">Fiche d'une opportunité</a></td><td><code>/opportunities/[id]</code></td><td>N3</td><td></td></tr>
+<tr><td>44</td><td><a href="interfaces/44-agrements.html">Agréments</a></td><td><code>/approvals</code></td><td>N4</td><td></td></tr>
+<tr><td>45</td><td><a href="interfaces/45-fiche-agrement.html">Fiche d'un agrément</a></td><td><code>/approvals/[id]</code></td><td>N4</td><td></td></tr>
+<tr><td>46</td><td><a href="interfaces/46-fiche-ambassadeur.html">Fiche d'un ambassadeur</a></td><td><code>/ambassadors/[id]</code></td><td>N3, N5a</td><td></td></tr>
+<tr><td>47</td><td><a href="interfaces/47-suggestions-d-ambassadeur.html">Suggestions d'ambassadeur</a></td><td><code>/ambassadors/suggestions</code></td><td>S5.3c</td><td></td></tr>
+<tr><td>48</td><td><a href="interfaces/48-fiche-apprenant.html">Fiche d'un apprenant</a></td><td><code>/training/learners/[id]</code></td><td>N5b, Lot B</td><td></td></tr>
+<tr><td>49</td><td><a href="interfaces/49-seuils-d-eligibilite.html">Seuils d'éligibilité</a></td><td><code>/training/thresholds</code></td><td>S5.3b</td><td></td></tr>
+<tr><td>50</td><td><a href="interfaces/50-droits.html">Droits (administration)</a></td><td><code>/admin/rights</code></td><td>N6</td><td></td></tr>
+<tr><td>51</td><td><a href="interfaces/51-connexion-application-rh.html">Connexion (application RH)</a></td><td><code>/login</code> (<code>apps/hr-web</code>)</td><td>Jet RH</td><td></td></tr>
+<tr><td>52</td><td><a href="interfaces/52-second-facteur-application-rh.html">Second facteur (application RH)</a></td><td><code>/mfa</code> (<code>apps/hr-web</code>)</td><td>Jet RH</td><td></td></tr>
+<tr><td>53</td><td><a href="interfaces/53-mot-de-passe-oublie-application-rh.html">Mot de passe oublié (application RH)</a></td><td><code>/forgot-password</code> (<code>apps/hr-web</code>)</td><td>Jet RH</td><td></td></tr>
+<tr><td>54</td><td><a href="interfaces/54-nouveau-mot-de-passe-application-rh.html">Nouveau mot de passe (application RH)</a></td><td><code>/reset-password</code> (<code>apps/hr-web</code>)</td><td>Jet RH</td><td></td></tr>
+<tr><td>55</td><td><a href="interfaces/55-activation-invitation-application-rh.html">Activation d'une invitation (application RH)</a></td><td><code>/invitation</code> (<code>apps/hr-web</code>)</td><td>Jet RH</td><td></td></tr>
+<tr><td>56</td><td><a href="interfaces/56-annuaire-application-rh.html">Annuaire (application RH)</a></td><td><code>/</code> (<code>apps/hr-web</code>)</td><td>Jet RH, RH-5a</td><td></td></tr>
+<tr><td>57</td><td><a href="interfaces/57-personnel-application-rh.html">Personnel (application RH)</a></td><td><code>/employees</code> (<code>apps/hr-web</code>)</td><td>Jet RH, RH-5a</td><td></td></tr>
+<tr><td>58</td><td><a href="interfaces/58-fiche-employe-application-rh.html">Fiche d'un employé (application RH)</a></td><td><code>/employees/[id]</code> (<code>apps/hr-web</code>)</td><td>Jet RH, RH-5a</td><td></td></tr>
+<tr><td>59</td><td><a href="interfaces/59-organigramme-application-rh.html">Organigramme (application RH)</a></td><td><code>/org-chart</code> (<code>apps/hr-web</code>)</td><td>Jet RH, RH-5a</td><td></td></tr>
+<tr><td>60</td><td><a href="interfaces/60-mes-absences-application-rh.html">Mes absences (application RH)</a></td><td><code>/leave</code> (<code>apps/hr-web</code>)</td><td>Jet RH, RH-5c</td><td></td></tr>
+<tr><td>61</td><td><a href="interfaces/61-absences-a-valider-application-rh.html">Absences à valider (application RH)</a></td><td><code>/leave/approvals</code> (<code>apps/hr-web</code>)</td><td>Jet RH, RH-5a</td><td></td></tr>
+<tr><td>62</td><td><a href="interfaces/62-calendrier-d-equipe-application-rh.html">Calendrier d'équipe (application RH)</a></td><td><code>/leave/calendar</code> (<code>apps/hr-web</code>)</td><td>Jet RH, RH-5a</td><td></td></tr>
+<tr><td>63</td><td><a href="interfaces/63-soldes-de-conge-application-rh.html">Soldes de congé (application RH)</a></td><td><code>/leave/balances</code> (<code>apps/hr-web</code>)</td><td>Jet RH, RH-5c</td><td></td></tr>
+<tr><td>64</td><td><a href="interfaces/64-parametres-des-conges-application-rh.html">Paramètres des congés (application RH)</a></td><td><code>/leave/settings</code> (<code>apps/hr-web</code>)</td><td>Jet RH, RH-5c</td><td></td></tr>
 </tbody></table></div>
 <h2>Fiches de session (42)</h2>
 <div class="table-wrap"><table><thead><tr><th>Session</th><th>Intitulé</th><th>Étiquette</th><th>Vérifications</th><th>Dernière exécution</th></tr></thead><tbody>
