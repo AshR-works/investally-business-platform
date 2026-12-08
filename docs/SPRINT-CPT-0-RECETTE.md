@@ -30,6 +30,6 @@ Premier sous-lot du lot des comptes. Il prépare le code commun dont auront beso
 | Pile locale (jeu `demo` fictif, `--rebuild`) | Paquets puis API compilés ; santé « ok » ; route RH sans jeton : 401 ; connexion d'un compte fictif : 200, second facteur demandé |
 
 ## Limites
-- **L'image de l'API n'a pas été construite localement** (Docker absent du poste) : la CI (`images`) la construit.
+- **L'image de l'API n'a pas été construite localement** (Docker absent du poste) : la CI (`images`) l'a construite avec succès (PR #118).
 - Sur un clone neuf, lancer `pnpm build:packages` après `pnpm install` (README) ; la pile locale et la base jetable le font d'elles-mêmes si les dossiers `dist` manquent. Le piège mérite une ligne dans `CLAUDE.md` (à faire avec ton accord, configuration persistante).
 - Dette LC-6 inchangée : `apps/api` garde ses modules `iam` et `hr` jusqu'au lot CRM.

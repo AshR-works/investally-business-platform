@@ -10,4 +10,4 @@
 | 4 | Comportement inchangé (interfaces) | `pnpm --filter @investally/crm-web test`, `pnpm --filter @investally/hr-web test` | 846 et 21 réussis | ✅ |
 | 5 | Droits inchangés | `pnpm crm-api docs:rbac` après compilation | `docs/RBAC.md` sans différence | ✅ |
 | 6 | Pile locale | `node scripts/local-stack.mjs --seed=demo --avec-rh --rebuild` | « Compilation des paquets communs », puis API prête | ✅ `--sans-interface` : paquets puis API compilés, santé « ok », route RH sans jeton 401, connexion d'un compte fictif 200 (second facteur demandé) |
-| 7 | Image de l'API | CI, tâche `images` | Image construite, pile de production démarrée | ⏳ CI |
+| 7 | Image de l'API | CI, tâche `images` | Image construite, pile de production démarrée | ✅ CI (tâche `images`, PR #118) |
