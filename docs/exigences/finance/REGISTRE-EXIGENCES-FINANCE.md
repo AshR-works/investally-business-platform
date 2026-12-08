@@ -4,7 +4,7 @@
 
 ## Lecture
 - **Origine** : identifiant du cahier des charges du responsable des affaires financières (PAR, SAI, TIE, LET, BAN, REG, REL, ANA, BUD, TVA, EFA, EDI, CLO, IMM, § n), règle du cadrage (F-B), texte (AUDCIF, CEMAC, COSUMAF), décision (D…) ou ajout pour le contexte africain (**AFR**).
-- **Priorité** selon l'**option C**, retenue le 2026-12-08 (D85, [ADR-0022](../../adr/0022-finance-v1-socle-comptable-et-depenses.md)) ; les mentions « V1 si option C » valent donc **V1** : **V1** = incontournable avant la production ; **V2** = peu après ; **Plus tard** ; **SO** = sans objet (motif).
+- **Priorité** selon l'**option C**, retenue le 2026-12-08 (D89, [ADR-0023](../../adr/0023-finance-v1-socle-comptable-et-depenses.md)) ; les mentions « V1 si option C » valent donc **V1** : **V1** = incontournable avant la production ; **V2** = peu après ; **Plus tard** ; **SO** = sans objet (motif).
 - **Bloc** : regroupe les exigences par domaine. Pour mémoire, les options écartées : A (seuls les blocs SOC, CTL, BUD, DEP et TIE en V1) et B (toutes les exigences marquées M dans le cahier des charges en V1).
 - **Valideur** : RAF = responsable des affaires financières · RCCI · DG · EC = expert-comptable · DP = Direction produit.
 
@@ -12,7 +12,7 @@
 | Réf. | Exigence | Origine | Priorité | Valideur |
 |---|---|---|---|---|
 | FIN-SOC-01 | Application web en français, sans installation sur le poste, sur la même identité que les autres plateformes (même compte, session propre à Finance) | § 6.1, D82 | V1 | DP |
-| FIN-SOC-02 | Authentification forte (MFA) obligatoire pour tout profil Finance | § 6.3, ADR-0006 | V1 | DP |
+| FIN-SOC-02 | Authentification forte (MFA) obligatoire pour tout profil Finance ; déconnexion après une heure d'inactivité | § 6.3, ADR-0006, D86 (IW-3) | V1 | DP |
 | FIN-SOC-03 | Droits vérifiés côté serveur à chaque requête, par société, par fonction et par journal ; refus par défaut ; un objet hors portée est introuvable | § 7.2, SECURITY | V1 | DP, RCCI |
 | FIN-SOC-04 | Journal d'audit inaltérable de toute action sensible (création, validation, annulation, clôture, paramétrage, export, connexion) : qui, quoi, quand, avant et après, motif | § 4, § 6.3, C4, F-B9 | V1 | RCCI |
 | FIN-SOC-05 | Rien n'est supprimé : annulation motivée et tracée ; une pièce validée ne se modifie plus | SAI-05, F-B9, AUDCIF | V1 | RCCI, EC |

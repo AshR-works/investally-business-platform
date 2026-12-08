@@ -5,8 +5,8 @@
 ## Contenu
 | Document | Rôle | État |
 |---|---|---|
-| [REGISTRE-EXIGENCES-FINANCE.md](REGISTRE-EXIGENCES-FINANCE.md) | Exigences numérotées, adaptées au contexte OHADA, CEMAC et Cameroun, avec leur priorité (V1 = incontournable avant la production, option C retenue, D85) | Périmètre décidé ; exigences à confirmer par leur valideur |
-| [Note d'écart et d'orientation](../../cadrages/FINANCE-05-ECARTS-CAHIER-DES-CHARGES-COMPTABLE.md) | Écarts entre le retour du responsable des affaires financières et les décisions prises, adaptation à l'Afrique centrale, **arbitrage du périmètre de la V1** | Décidé : option C (D85, ADR-0022) |
+| [REGISTRE-EXIGENCES-FINANCE.md](REGISTRE-EXIGENCES-FINANCE.md) | Exigences numérotées, adaptées au contexte OHADA, CEMAC et Cameroun, avec leur priorité (V1 = incontournable avant la production, option C retenue, D89) | Périmètre décidé ; exigences à confirmer par leur valideur |
+| [Note d'écart et d'orientation](../../cadrages/FINANCE-05-ECARTS-CAHIER-DES-CHARGES-COMPTABLE.md) | Écarts entre le retour du responsable des affaires financières et les décisions prises, adaptation à l'Afrique centrale, **arbitrage du périmètre de la V1** | Décidé : option C (D89, ADR-0023) |
 
 ## Sources
 - **Cahier des charges du responsable des affaires financières** (version 1.0, projet, 2026-12-08), sur le référentiel fonctionnel de Sage 100 : document **hors dépôt** ; ses identifiants (PAR, SAI, TIE…) sont cités dans la colonne « Origine ».
@@ -16,6 +16,6 @@
 
 ## Ce qui manque
 - Les réponses du **RCCI** (C1 à C10) : séparation des tâches, signatures, piste d'audit, contrôles périodiques. Les exigences du bloc « Contrôle interne » sont proposées en attendant.
-- L'**information de la Direction générale** sur D85, qui modifie la première tranche décidée par D80.
+- L'**information de la Direction générale** sur D89, qui modifie la première tranche décidée par D80.
 - Le **retour du responsable des affaires financières** sur la [note du 2026-12-08](../../cadrages/FINANCE-06-NOTE-AU-RAF-PERIMETRE-V1.md).
 - La liste des **obligations fiscales camerounaises** et de leur calendrier, à fournir par l'expert-comptable.
