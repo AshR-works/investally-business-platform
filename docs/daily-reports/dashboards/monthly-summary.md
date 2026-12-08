@@ -28,16 +28,16 @@ _À compléter._
 | Semaine | Jours actifs | Commits | Sessions validées |
 |---|---|---|---|
 | 2026-W49 | 1 | 22 | 2 |
-| 2026-W50 | 2 | 42 | 10 |
+| 2026-W50 | 2 | 44 | 10 |
 
 ## Indicateurs
 
 | Indicateur | Valeur |
 |---|---|
-| Commits | 64 |
-| Fichiers distincts touchés | 529 |
-| Lignes | +20007 / −5272 |
-| Commits par jour actif | 21.3 |
+| Commits | 66 |
+| Fichiers distincts touchés | 535 |
+| Lignes | +20853 / −5354 |
+| Commits par jour actif | 22.0 |
 
 ## Dette technique
 
@@ -48,7 +48,7 @@ _À compléter._
 
 | Auteur | Commits |
 |---|---|
-| AshR-Works | 50 |
+| AshR-Works | 52 |
 | AshR-works | 14 |
 
 - Délai moyen d'une session (premier commit de la branche → fusion dans `main`) : **0.5 jour(s)** sur 124 fusion(s) mesurée(s).

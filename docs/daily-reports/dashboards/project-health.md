@@ -10,7 +10,7 @@
 | Dernière étiquette | `d87-docker-validated` |
 | Branches non fusionnées | 11 |
 | Dette technique suivie | 201 (dont 2 bloquante(s) pour la production) |
-| Questions de décision encore ouvertes | 87 |
+| Questions de décision encore ouvertes | 88 |
 | Intégration continue | voir l'onglet Actions du dépôt |
 
 ## Branches non fusionnées

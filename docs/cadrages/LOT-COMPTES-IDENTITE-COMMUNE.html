@@ -23,7 +23,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 @media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="README.html">Index des cadrages</a> · <a href="../INDEX.html">Documentation</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Lot des comptes : identité commune, Administration et plateforme RH séparée</h1>
 <p><strong>Ouvert le</strong> : 2026-12-08 · <strong>Branche du plan</strong> : <code>docs/plan-lot-comptes</code> · <strong>Décisions</strong> : <a href="../QUESTIONS-ET-DECISIONS.html">D82, D85, D86, D87</a>, <a href="../adr/0021-identite-commune-et-plateformes-separees.html">ADR-0021</a>, <a href="../adr/0022-service-des-comptes-separe.html">ADR-0022</a>, <a href="CADRAGE-PREPROD-IDENTITE-ET-RH.html">cadrage de la préprod</a> · <strong>Classement</strong> : lot <strong>à risque réel</strong> (identité, droits, sessions, données du personnel, D73) : mutants, tests d'IDOR, tests rôle × route et collection Postman obligatoires.</p>
-<p><strong>État</strong> : plan rédigé, <strong>décisions LC-1 à LC-6 à prendre</strong> par la Direction produit. Aucun code n'est écrit avant ces décisions (ADR-0022, « Avant tout code »).</p>
+<p><strong>État</strong> : plan rédigé ; <strong>décisions LC-1 à LC-6 prises le 2026-12-08 (<a href="../QUESTIONS-ET-DECISIONS.html">D88</a>)</strong>, toutes selon la recommandation : LC-1 = C, LC-2 = A, LC-3 = A, LC-4 = A, LC-5 = A, LC-6 = A. Prochaine étape : CPT-0.</p>
 <h2>1. But</h2>
 <p>Construire ce que la préprod doit prouver (CAD-PP-1 = B) :</p>
 <ul><li>un <strong>service des comptes</strong> séparé, avec sa base : comptes, mots de passe, seconds facteurs, rôles, sessions (ADR-0022) ;</li><li>une <strong>plateforme RH</strong> séparée, avec son API et sa base : organigramme et absences (RH V1, D81) ;</li><li>une <strong>application Administration</strong> : comptes, rôles, sessions, exports, validation à deux (IW-6), compte de secours (IW-7) ;</li><li><strong>une session par plateforme</strong> sur le même écran de connexion, déconnexion après 3 h d'inactivité avec avertissement (IW-3), révocation de toutes les sessions d'un compte ou d'une seule plateforme (IW-4).</li></ul>
@@ -43,9 +43,10 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 </tbody></table></div>
 <p><strong>Conséquence principale</strong> : la vérification des droits suppose aujourd'hui l'accès à la base des comptes. Une API RH qui n'a que la clé publique (ADR-0022) ne peut pas fonctionner sans changer la façon dont les droits et l'état de la session lui parviennent (LC-1, LC-2).</p>
 <p><strong>Simplification</strong> : la V1 n'a jamais été déployée (aucun serveur, PP-Q5) et la préprod n'a que des données fictives (CAD-PP-5). <strong>Il n'y a aucune donnée réelle à migrer</strong> ; les bases du service des comptes et de la RH partent de leurs migrations et du jeu <code>demo</code>.</p>
-<h2>3. Décisions à prendre (LC-1 à LC-6)</h2>
+<h2>3. Décisions (LC-1 à LC-6, prises le 2026-12-08, D88)</h2>
 <p>Grille commune : <strong>Sécurité</strong> 5 · <strong>Isolation des pannes</strong> (réponse 1 du DG) 4 · <strong>Charge pour un développeur seul</strong> 5 · <strong>Réversibilité</strong> 3. Maximum : 17 × 5 = <strong>85</strong>. Notes de 1 (mauvais) à 5 (bon), modifiables.</p>
 <h3>LC-1 — Comment une plateforme vérifie-t-elle une requête ?</h3>
+<p><strong>Décidé le 2026-12-08 : C</strong> (<a href="../QUESTIONS-ET-DECISIONS.html">D88</a>).</p>
 <div class="table-wrap"><table><thead><tr><th>Option</th><th>Principe</th></tr></thead><tbody>
 <tr><td><strong>A. Jeton seul</strong></td><td>La plateforme vérifie la signature et l'échéance du jeton, sans rien demander au service des comptes. Une révocation prend effet à la fin du jeton (15 min au plus)</td></tr>
 <tr><td><strong>B. Question à chaque requête</strong></td><td>La plateforme demande au service des comptes, à chaque requête, si la session est valide</td></tr>
@@ -58,6 +59,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 </tbody></table></div>
 <p><strong>Écart entre la grille et la recommandation</strong> : A gagne sur la charge, mais le critère de fin (ligne 3) exige qu'une révocation <strong>coupe</strong> l'accès ; 15 minutes de délai après la coupure d'un compte compromis ne le satisfont pas. B fait tomber toutes les plateformes avec le service des comptes, contre la ligne 7. <strong>Recommandation : C.</strong> Coupure effective en une minute au plus ; service des comptes arrêté : les sessions ouvertes continuent jusqu'à 15 minutes, aucune nouvelle connexion (comportement déjà écrit dans l'ADR-0022).</p>
 <h3>LC-2 — Où vivent les rôles et les droits, et comment arrivent-ils à la plateforme ?</h3>
+<p><strong>Décidé le 2026-12-08 : A</strong> (<a href="../QUESTIONS-ET-DECISIONS.html">D88</a>).</p>
 <div class="table-wrap"><table><thead><tr><th>Option</th><th>Principe</th></tr></thead><tbody>
 <tr><td><strong>A. Catalogue central, droits dans le jeton</strong></td><td>Le service des comptes garde le catalogue des rôles et des permissions (comme aujourd'hui) ; le jeton porte les droits <strong>de la plateforme visée</strong> (<code>aud</code>) et leur portée. L'accès à une plateforme découle des droits : un compte sans aucun droit <code>hr.*</code> n'entre pas dans la RH (réponse neutre)</td></tr>
 <tr><td><strong>B. Droits gérés par chaque plateforme</strong></td><td>Le service des comptes ne connaît que l'accès à chaque plateforme ; chaque plateforme garde ses propres rôles</td></tr>
@@ -70,27 +72,28 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 </tbody></table></div>
 <p>A garde une seule administration des droits, donc une seule validation à deux (IW-6), et réutilise le catalogue existant. Un changement de rôle prend effet au prochain jeton (15 min au plus) ; une révocation (LC-1) reste le moyen d'effet immédiat. <strong>Recommandation : A.</strong></p>
 <h3>LC-3 — Que signifie la portée « Équipe » dans la plateforme RH ?</h3>
-<p>Aujourd'hui, l'équipe vient de la hiérarchie des comptes (<code>iam.users.manager_id</code>), sauf pour le Manager d'équipe, pour qui le module RH lit l'organigramme (D84, écart D200). La plateforme RH n'aura plus accès à la hiérarchie des comptes.</p>
+<p><strong>Décidé le 2026-12-08 : A</strong> (<a href="../QUESTIONS-ET-DECISIONS.html">D88</a>). Aujourd'hui, l'équipe vient de la hiérarchie des comptes (<code>iam.users.manager_id</code>), sauf pour le Manager d'équipe, pour qui le module RH lit l'organigramme (D84, écart D200). La plateforme RH n'aura plus accès à la hiérarchie des comptes.</p>
 <div class="table-wrap"><table><thead><tr><th>Option</th><th>Principe</th></tr></thead><tbody>
 <tr><td><strong>A. Organigramme RH partout dans la RH</strong></td><td>Dans la plateforme RH, « Équipe » = collaborateurs directs de l'organigramme RH, pour tous les rôles. Lève l'écart D200 pour la RH</td></tr>
 <tr><td><strong>B. Hiérarchie des comptes recopiée</strong></td><td>Le jeton (ou une copie) porte la liste des subordonnés selon les comptes</td></tr>
 </tbody></table></div>
 <p><strong>Recommandation : A.</strong> La RH est la source de l'organigramme ; recopier une seconde hiérarchie entretiendrait deux vérités. <strong>Effet à connaître</strong> : deux rôles ont aujourd'hui <code>hr.employee.read</code> en portée « Équipe » selon la hiérarchie des comptes (<code>iam/domain/roles.ts</code>, l. 96 et 133) ; avec A, ils verront les fiches de leurs collaborateurs directs de l'organigramme. Le changement sera écrit dans <code>RBAC.md</code> et couvert par un test.</p>
 <h3>LC-4 — Comment la RH connaît-elle les comptes (lien employé ↔ compte) ?</h3>
-<p>Le port <code>UserDirectory</code> lit aujourd'hui <code>iam.users</code> (nom, état, responsable) pour lier une fiche à un compte et lister les comptes assignables.</p>
+<p><strong>Décidé le 2026-12-08 : A</strong> (<a href="../QUESTIONS-ET-DECISIONS.html">D88</a>). Le port <code>UserDirectory</code> lit aujourd'hui <code>iam.users</code> (nom, état, responsable) pour lier une fiche à un compte et lister les comptes assignables.</p>
 <div class="table-wrap"><table><thead><tr><th>Option</th><th>Principe</th></tr></thead><tbody>
 <tr><td><strong>A. Interface interne de lecture</strong></td><td>La RH interroge le service des comptes par l'interface interne signée (D87), sur le réseau des échanges : recherche des comptes assignables, nom et état d'un compte</td></tr>
 <tr><td><strong>B. Copie par événements</strong></td><td>Le service des comptes publie « compte créé, modifié, désactivé » par la boîte d'envoi ; la RH garde une copie</td></tr>
 </tbody></table></div>
 <p><strong>Recommandation : A pour ce lot.</strong> Les besoins sont rares (geste d'administration RH) et la boîte d'envoi n'existe pas encore ; B pourra la remplacer quand le canal sera construit. Si le service des comptes est arrêté, la liaison d'une fiche à un compte est indisponible, le reste de la RH fonctionne.</p>
 <h3>LC-5 — Comment découper le code ?</h3>
+<p><strong>Décidé le 2026-12-08 : A</strong> (<a href="../QUESTIONS-ET-DECISIONS.html">D88</a>).</p>
 <div class="table-wrap"><table><thead><tr><th>Option</th><th>Principe</th></tr></thead><tbody>
 <tr><td><strong>A. Nouvelles applications, code déplacé</strong></td><td><code>apps/comptes-api</code> (modules <code>iam</code>, <code>audit</code>, <code>notifications</code>) et <code>apps/rh-api</code> (modules <code>hr</code>, <code>audit</code>) ; le code commun part dans <code>packages/</code> : <code>packages/acces</code> (vérification du jeton, <code>@Protected</code>, portées, catalogue des permissions) et <code>packages/audit</code> ; chaque API a son schéma Prisma et ses migrations. Le code est <strong>déplacé</strong> (historique Git conservé), pas réécrit</td></tr>
 <tr><td><strong>B. Une seule API, plusieurs points d'entrée</strong></td><td><code>apps/api</code> garde tout le code et produit deux processus (comptes, RH), chacun avec sa base</td></tr>
 </tbody></table></div>
 <p><strong>Recommandation : A</strong>, conforme à D87 (un dossier par service). B garderait dans chaque image le code et les secrets de l'autre service.</p>
 <h3>LC-6 — Que devient l'API actuelle (<code>apps/api</code>) pendant la transition ?</h3>
-<p>Le CRM (<code>apps/web</code>) et Investudy continuent d'évoluer sur l'API actuelle jusqu'au lot CRM (ordre : identité, RH, Finance, puis CRM et Assets).</p>
+<p><strong>Décidé le 2026-12-08 : A</strong> (<a href="../QUESTIONS-ET-DECISIONS.html">D88</a>). Le CRM (<code>apps/web</code>) et Investudy continuent d'évoluer sur l'API actuelle jusqu'au lot CRM (ordre : identité, RH, Finance, puis CRM et Assets).</p>
 <div class="table-wrap"><table><thead><tr><th>Option</th><th>Principe</th></tr></thead><tbody>
 <tr><td><strong>A. Elle reste entière</strong></td><td><code>apps/api</code> garde ses modules <code>iam</code> et <code>hr</code> tant que le CRM n'est pas migré ; le code commun extrait (<code>packages/acces</code>, <code>packages/audit</code>) est utilisé par les trois API ; le module <code>hr</code> de <code>apps/api</code> est gelé (D193 : les écrans RH du CRM disparaîtront)</td></tr>
 <tr><td><strong>B. Elle consomme déjà le service des comptes</strong></td><td>Le CRM passe tout de suite au service des comptes</td></tr>

@@ -2,7 +2,7 @@
 
 **Ouvert le** : 2026-12-08 · **Branche du plan** : `docs/plan-lot-comptes` · **Décisions** : [D82, D85, D86, D87](../QUESTIONS-ET-DECISIONS.md), [ADR-0021](../adr/0021-identite-commune-et-plateformes-separees.md), [ADR-0022](../adr/0022-service-des-comptes-separe.md), [cadrage de la préprod](CADRAGE-PREPROD-IDENTITE-ET-RH.md) · **Classement** : lot **à risque réel** (identité, droits, sessions, données du personnel, D73) : mutants, tests d'IDOR, tests rôle × route et collection Postman obligatoires.
 
-**État** : plan rédigé, **décisions LC-1 à LC-6 à prendre** par la Direction produit. Aucun code n'est écrit avant ces décisions (ADR-0022, « Avant tout code »).
+**État** : plan rédigé ; **décisions LC-1 à LC-6 prises le 2026-12-08 ([D88](../QUESTIONS-ET-DECISIONS.md))**, toutes selon la recommandation : LC-1 = C, LC-2 = A, LC-3 = A, LC-4 = A, LC-5 = A, LC-6 = A. Prochaine étape : CPT-0.
 
 ## 1. But
 Construire ce que la préprod doit prouver (CAD-PP-1 = B) :
@@ -31,10 +31,11 @@ Le lot s'arrête quand les lignes 1 à 7 et 12 du [critère de fin de la prépro
 
 **Simplification** : la V1 n'a jamais été déployée (aucun serveur, PP-Q5) et la préprod n'a que des données fictives (CAD-PP-5). **Il n'y a aucune donnée réelle à migrer** ; les bases du service des comptes et de la RH partent de leurs migrations et du jeu `demo`.
 
-## 3. Décisions à prendre (LC-1 à LC-6)
+## 3. Décisions (LC-1 à LC-6, prises le 2026-12-08, D88)
 Grille commune : **Sécurité** 5 · **Isolation des pannes** (réponse 1 du DG) 4 · **Charge pour un développeur seul** 5 · **Réversibilité** 3. Maximum : 17 × 5 = **85**. Notes de 1 (mauvais) à 5 (bon), modifiables.
 
 ### LC-1 — Comment une plateforme vérifie-t-elle une requête ?
+**Décidé le 2026-12-08 : C** ([D88](../QUESTIONS-ET-DECISIONS.md)).
 | Option | Principe |
 |---|---|
 | **A. Jeton seul** | La plateforme vérifie la signature et l'échéance du jeton, sans rien demander au service des comptes. Une révocation prend effet à la fin du jeton (15 min au plus) |
@@ -51,6 +52,7 @@ Grille commune : **Sécurité** 5 · **Isolation des pannes** (réponse 1 du DG)
 **Recommandation : C.** Coupure effective en une minute au plus ; service des comptes arrêté : les sessions ouvertes continuent jusqu'à 15 minutes, aucune nouvelle connexion (comportement déjà écrit dans l'ADR-0022).
 
 ### LC-2 — Où vivent les rôles et les droits, et comment arrivent-ils à la plateforme ?
+**Décidé le 2026-12-08 : A** ([D88](../QUESTIONS-ET-DECISIONS.md)).
 | Option | Principe |
 |---|---|
 | **A. Catalogue central, droits dans le jeton** | Le service des comptes garde le catalogue des rôles et des permissions (comme aujourd'hui) ; le jeton porte les droits **de la plateforme visée** (`aud`) et leur portée. L'accès à une plateforme découle des droits : un compte sans aucun droit `hr.*` n'entre pas dans la RH (réponse neutre) |
@@ -67,6 +69,7 @@ A garde une seule administration des droits, donc une seule validation à deux (
 **Recommandation : A.**
 
 ### LC-3 — Que signifie la portée « Équipe » dans la plateforme RH ?
+**Décidé le 2026-12-08 : A** ([D88](../QUESTIONS-ET-DECISIONS.md)).
 Aujourd'hui, l'équipe vient de la hiérarchie des comptes (`iam.users.manager_id`), sauf pour le Manager d'équipe, pour qui le module RH lit l'organigramme (D84, écart D200). La plateforme RH n'aura plus accès à la hiérarchie des comptes.
 
 | Option | Principe |
@@ -77,6 +80,7 @@ Aujourd'hui, l'équipe vient de la hiérarchie des comptes (`iam.users.manager_i
 **Recommandation : A.** La RH est la source de l'organigramme ; recopier une seconde hiérarchie entretiendrait deux vérités. **Effet à connaître** : deux rôles ont aujourd'hui `hr.employee.read` en portée « Équipe » selon la hiérarchie des comptes (`iam/domain/roles.ts`, l. 96 et 133) ; avec A, ils verront les fiches de leurs collaborateurs directs de l'organigramme. Le changement sera écrit dans `RBAC.md` et couvert par un test.
 
 ### LC-4 — Comment la RH connaît-elle les comptes (lien employé ↔ compte) ?
+**Décidé le 2026-12-08 : A** ([D88](../QUESTIONS-ET-DECISIONS.md)).
 Le port `UserDirectory` lit aujourd'hui `iam.users` (nom, état, responsable) pour lier une fiche à un compte et lister les comptes assignables.
 
 | Option | Principe |
@@ -87,6 +91,7 @@ Le port `UserDirectory` lit aujourd'hui `iam.users` (nom, état, responsable) po
 **Recommandation : A pour ce lot.** Les besoins sont rares (geste d'administration RH) et la boîte d'envoi n'existe pas encore ; B pourra la remplacer quand le canal sera construit. Si le service des comptes est arrêté, la liaison d'une fiche à un compte est indisponible, le reste de la RH fonctionne.
 
 ### LC-5 — Comment découper le code ?
+**Décidé le 2026-12-08 : A** ([D88](../QUESTIONS-ET-DECISIONS.md)).
 | Option | Principe |
 |---|---|
 | **A. Nouvelles applications, code déplacé** | `apps/comptes-api` (modules `iam`, `audit`, `notifications`) et `apps/rh-api` (modules `hr`, `audit`) ; le code commun part dans `packages/` : `packages/acces` (vérification du jeton, `@Protected`, portées, catalogue des permissions) et `packages/audit` ; chaque API a son schéma Prisma et ses migrations. Le code est **déplacé** (historique Git conservé), pas réécrit |
@@ -95,6 +100,7 @@ Le port `UserDirectory` lit aujourd'hui `iam.users` (nom, état, responsable) po
 **Recommandation : A**, conforme à D87 (un dossier par service). B garderait dans chaque image le code et les secrets de l'autre service.
 
 ### LC-6 — Que devient l'API actuelle (`apps/api`) pendant la transition ?
+**Décidé le 2026-12-08 : A** ([D88](../QUESTIONS-ET-DECISIONS.md)).
 Le CRM (`apps/web`) et Investudy continuent d'évoluer sur l'API actuelle jusqu'au lot CRM (ordre : identité, RH, Finance, puis CRM et Assets).
 
 | Option | Principe |
