@@ -1,0 +1,81 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finance — 05. Écarts entre le cahier des charges comptable reçu et le cadrage Finance</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="README.html">Index des cadrages</a> · <a href="../INDEX.html">Documentation</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Finance — 05. Écarts entre le cahier des charges comptable reçu et le cadrage Finance</h1>
+<p><em>2026-12-08 · Note d'analyse, <strong>rien n'est décidé</strong>. Objet : situer le cahier des charges « logiciel de comptabilité, référentiel fonctionnel Sage 100 » (version 1.0, projet, daté du 2026-12-08), transmis par le responsable des affaires financières, par rapport aux décisions D80, D82 et à l'<a href="../adr/0019-finance-solution-propre.html">ADR-0019</a>. Le document lui-même reste <strong>hors du dépôt</strong> ; seule cette analyse synthétique y figure. Les équivalences réglementaires marquées « à vérifier » ne certifient aucune conformité.</em></p>
+<h2>1. En bref</h2>
+<ol><li>Le document est un <strong>modèle rédigé pour le droit français</strong>, encore à remplir (nom de l'entreprise, rédacteur, effectifs et volumes à « [x] ») : plan comptable général, FEC, TVA CA3 et CA12, facturation électronique française, SEPA, RGPD.</li><li>Il vise le <strong>remplacement complet d'un logiciel comptable dès le premier lot</strong> (saisie, lettrage, banque, TVA, clôtures, éditions légales, reprise de l'historique). D80 et l'ADR-0019 fixent au contraire une <strong>première tranche budgets et dépenses</strong>, puis le grand livre.</li><li>Il suppose que l'entreprise <strong>utilise Sage 100</strong>, alors que l'ADR-0019 indique qu'elle <strong>ne l'utilise pas</strong> : la reprise de données Sage (§ 5 du document) est sans objet, sauf fait nouveau.</li><li>Il est écrit comme un <strong>appel d'offres à un prestataire</strong> (réponse point par point, proposition financière), alors que D80 retient une <strong>solution construite en interne</strong>.</li><li>Il apporte des exigences utiles et compatibles (écriture validée irréversible, justificatif par écriture, piste d'audit, conservation dix ans, MFA, API documentée, contrôles de reprise, fonctionnement en parallèle), mais <strong>ignore le contrôle interne</strong> attendu dans le contexte COSUMAF (pas de RCCI, pas de séparation des tâches ni de circuit d'approbation).</li></ol>
+<h2>2. Écarts avec les décisions prises</h2>
+<div class="table-wrap"><table><thead><tr><th>Point</th><th>Cahier des charges</th><th>Ce qui est décidé ou cadré</th><th>Source</th><th>Suite proposée</th></tr></thead><tbody>
+<tr><td>Premier lot</td><td>Comptabilité générale complète, moyens de paiement, rapprochement bancaire, TVA, clôtures, FEC</td><td>Budgets et dépenses d'abord, grand livre ensuite</td><td>D80, ADR-0019, <a href="CADRAGE-FINANCE-BUDGETS-ET-DEPENSES.html">cadrage</a></td><td>Demander si c'est la priorité réelle (P2) ; si oui, <strong>arbitrage de périmètre</strong> selon la <a href="../METHODE-D-ARBITRAGE.html">méthode</a></td></tr>
+<tr><td>Budgets</td><td>BUD-01, priorité S : saisie de budgets et comparaison réel / budget, sans circuit</td><td>Cœur de la tranche : réservation, engagement, réalisation, approbation par seuils (F-B1 à F-B11)</td><td>Cadrage § 3, § 4</td><td>Garder le circuit ; BUD-01 en est un sous-ensemble</td></tr>
+<tr><td>Logiciel existant</td><td>Sage 100 en place, reprise de l'historique, coexistence</td><td>L'entreprise n'utilise pas Sage</td><td>ADR-0019 (contexte)</td><td>Faire confirmer l'outil actuel (P3) ; § 5 du document sans objet sauf fait nouveau</td></tr>
+<tr><td>Mode de réalisation</td><td>Prestataire, proposition financière, dépôt du code chez un tiers</td><td>Solution propre, développée en interne</td><td>D80</td><td>Faire confirmer que le document sert de liste d'exigences, non d'appel d'offres</td></tr>
+<tr><td>Sociétés</td><td>Multi-sociétés (PAR-01) ; consolidation hors périmètre</td><td>Comptes séparés et consolidation : question ouverte</td><td>Dossier de séance, O3 ; AUDCIF (comptes consolidés)</td><td>Trancher O3 avant le grand livre</td></tr>
+<tr><td>Exercice</td><td>Durée libre jusqu'à 24 mois (PAR-03)</td><td>Exercice de douze mois, année civile (F-B1)</td><td>AUDCIF ; cadrage</td><td>Retenir douze mois, sauf cas prévus par l'AUDCIF</td></tr>
+<tr><td>Profils</td><td>Administrateur, responsable comptable, comptable, expert-comptable, direction</td><td>Demandeur, responsable de service, responsable financier, DG, <strong>RCCI en lecture seule</strong></td><td>Cadrage § 5</td><td>Ajouter le RCCI et les profils du circuit de dépense</td></tr>
+<tr><td>Contrôle interne</td><td>Absent (hors journalisation)</td><td>Séparation des tâches, contrôle compensatoire, signatures (C1 à C3) ; travailler comme si l'agrément COSUMAF était acquis</td><td>Réponse à O2 (2026-12-07) ; <a href="FINANCE-01-REFERENTIEL-REGLEMENTAIRE.html">référentiel</a></td><td>Compléter le document avec les réponses du RCCI</td></tr>
+</tbody></table></div>
+<h2>3. Transposition au contexte camerounais (à vérifier)</h2>
+<div class="table-wrap"><table><thead><tr><th>Cahier des charges (France)</th><th>Équivalent pour Investally</th><th>État</th></tr></thead><tbody>
+<tr><td>Plan comptable général (règlement ANC 2014-03)</td><td>Plan de comptes <strong>SYSCOHADA révisé</strong> ; états financiers aux modèles SYSCOHADA</td><td>Cadré (<a href="FINANCE-01-REFERENTIEL-REGLEMENTAIRE.html">référentiel</a>)</td></tr>
+<tr><td>Code de commerce, conservation dix ans</td><td>AUDCIF : livres et pièces conservés dix ans</td><td>Cadré (F-B10)</td></tr>
+<tr><td>FEC et outil Test Compta Demat</td><td>Pas de FEC : exports et déclarations attendus par l'administration fiscale camerounaise</td><td>À vérifier avec l'expert-comptable</td></tr>
+<tr><td>TVA : CA3, CA12, EDI-TVA, DES</td><td>Déclarations fiscales camerounaises ; aucun taux ni échéance codé en dur (date d'effet, source, valideur)</td><td>Séance fiscale suivante</td></tr>
+<tr><td>Facturation électronique française (plateforme agréée, Factur-X, UBL, CII)</td><td>Dispositif camerounais éventuel</td><td>À vérifier</td></tr>
+<tr><td>SEPA (pain.001, pain.008), LCR, CAMT.053, CFONB</td><td>Virements et relevés des banques de la zone CEMAC</td><td>À vérifier avec le responsable financier</td></tr>
+<tr><td>SIREN, SIRET, TVA intracommunautaire</td><td>Numéro d'identifiant unique (NIU) et régime fiscal</td><td>À vérifier</td></tr>
+<tr><td>Indemnité forfaitaire de recouvrement de 40 €</td><td>Sans objet</td><td>—</td></tr>
+<tr><td>Devises (PAR-09)</td><td>Réglementation des changes CEMAC (justificatifs)</td><td>Cadré (cadrage § 4 bis)</td></tr>
+<tr><td>RGPD</td><td>Loi camerounaise sur la protection des données personnelles</td><td>Référence à vérifier (avis juridique, D11)</td></tr>
+<tr><td>Hébergement en France ou dans l'UE</td><td>Hébergement à décider (PP-Q5)</td><td>Ouvert</td></tr>
+<tr><td>Aucune mention</td><td>Lutte contre le blanchiment (CEMAC), obligations COSUMAF</td><td>Cadré, à compléter (C9)</td></tr>
+</tbody></table></div>
+<h2>4. Exigences du document et où elles se placent</h2>
+<p>Légende : <strong>T1</strong> = tranche budgets et dépenses · <strong>GL</strong> = grand livre · <strong>Plus tard</strong> = lot ultérieur · <strong>SO</strong> = sans objet.</p>
+<div class="table-wrap"><table><thead><tr><th>Exigences</th><th>Résumé</th><th>Placement</th><th>Remarque</th></tr></thead><tbody>
+<tr><td>PAR-04, PAR-05, PAR-06</td><td>Plan de comptes, comptes collectifs, journaux</td><td>GL ; T1 pour le rattachement catégorie → compte de charges</td><td>SYSCOHADA</td></tr>
+<tr><td>PAR-07, TVA-01 à TVA-05</td><td>Codes taxes, déclarations</td><td>Plus tard (fiscalité)</td><td>Paramétré, jamais codé en dur</td></tr>
+<tr><td>PAR-08</td><td>Modèles de règlement, échéances</td><td>GL</td><td></td></tr>
+<tr><td>SAI-05, CLO-03</td><td>Brouillard puis validation irréversible</td><td>T1 (F-B2, F-B9) et GL</td><td>Converge avec l'AUDCIF</td></tr>
+<tr><td>SAI-07</td><td>Justificatif rattaché</td><td>T1</td><td>Une pièce par dépense</td></tr>
+<tr><td>SAI-08</td><td>Lecture automatique des factures</td><td>Plus tard</td><td></td></tr>
+<tr><td>SAI-10, EDI-03</td><td>Import et export d'écritures, exports PDF, Excel, CSV</td><td>T1 pour l'export comptable (R3)</td><td>Format à fixer avec le responsable financier</td></tr>
+<tr><td>TIE-01 à TIE-04</td><td>Fiches tiers</td><td>T1 pour les fournisseurs</td><td>Identifiant fiscal local ; vigilance des tiers (CEMAC)</td></tr>
+<tr><td>LET, BAN, REG, REL</td><td>Lettrage, banque, règlements, relances</td><td>GL ou trésorerie</td><td>T1 se limite au paiement constaté avec justificatif</td></tr>
+<tr><td>ANA-01 à ANA-03</td><td>Axes analytiques</td><td>T1 partiel (services, catégories), GL pour le reste</td><td>R1</td></tr>
+<tr><td>BUD-01</td><td>Budgets, réel / budget / N-1</td><td>T1</td><td>Étendu par le circuit d'engagement</td></tr>
+<tr><td>EFA-01 à EFA-05</td><td>Facturation électronique</td><td>À vérifier</td><td>Dispositif français sans objet tel quel</td></tr>
+<tr><td>EDI-01, EDI-02, EDI-05, CLO-01, CLO-02, CLO-04</td><td>Éditions légales, clôtures</td><td>GL</td><td>Clôture au moins trimestrielle (AUDCIF)</td></tr>
+<tr><td>IMM-01 à IMM-03</td><td>Immobilisations</td><td>Plus tard</td><td>Formulaires 2054, 2055 sans objet</td></tr>
+<tr><td>§ 5</td><td>Reprise Sage 100</td><td>SO, sauf fait nouveau</td><td>Reprendre l'exercice en cours reste à préciser (R4)</td></tr>
+<tr><td>§ 6.3</td><td>MFA, SSO, journalisation, sauvegardes, tests d'intrusion</td><td>Socle commun</td><td>MFA et journal d'audit déjà en place (<code>iam</code>, <code>audit</code>) ; identité commune (D82)</td></tr>
+<tr><td>§ 6.2</td><td>Performances, disponibilité</td><td>À mesurer</td><td>Volumes à obtenir (P5)</td></tr>
+<tr><td>§ 8.3</td><td>Critères de recette</td><td>S2</td><td>Remplacer le test FEC par les exports attendus localement</td></tr>
+</tbody></table></div>
+<h2>5. Ce qui manque au document</h2>
+<ul><li>Le <strong>circuit de dépense</strong> : demande, approbation par seuils, bon de commande, réception, rapprochement facture et commande, bonne à payer.</li><li>La <strong>séparation des tâches</strong> et le contrôle compensatoire quand l'effectif ne permet pas de séparer (C1, C2).</li><li>Les <strong>signatures des paiements</strong> et leurs seuils (C3).</li><li>Un <strong>profil RCCI</strong> et un accès d'auditeur en lecture seule avec export (C7).</li><li>Les <strong>anomalies signalées</strong> automatiquement : dépassement, doublon de facture, paiement sans justificatif (C10, F-B8).</li></ul>
+<h2>6. Questions à renvoyer au responsable des affaires financières</h2>
+<ol><li>Ce document est-il un <strong>modèle</strong> à adapter, ou l'expression de votre besoin tel quel ?</li><li>Quel est l'<strong>outil comptable actuel</strong> (logiciel, tableurs, cabinet) ? Sage 100 est-il utilisé, contrairement à ce que retient l'ADR-0019 ?</li><li>La priorité est-elle le <strong>remplacement complet</strong> de la comptabilité, ou les <strong>budgets et dépenses</strong> d'abord, comme le prévoit D80 ?</li><li>Les équivalences du § 3 sont-elles justes ? Quels exports et déclarations l'administration fiscale attend-elle ?</li><li>Pouvez-vous compléter le document avec les effectifs, les volumes et le contrôle interne (§ 5 de cette note) ?</li></ol>
+<h2>7. Décision qui attend</h2>
+<p>Si le responsable des affaires financières confirme que le remplacement complet de la comptabilité doit précéder les budgets et dépenses, le périmètre de la première tranche (D80, ADR-0019) est à <strong>réarbitrer</strong> : options (statu quo compris), grille pondérée, risques et recommandation, puis décision de la Direction produit et, au besoin, de la Direction générale. Tant que ce n'est pas fait, le cadrage budgets et dépenses reste la référence.</p></main></body></html>
