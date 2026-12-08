@@ -1,0 +1,30 @@
+# Aiguilleur du SERVEUR FINANCE (D87) : seul conteneur ouvert sur Internet sur ce serveur. Aucun réseau partagé avec le serveur partagé.
+#   docker compose -f aiguilleur/compose.yml --env-file aiguilleur/.env up -d
+name: investally-aiguilleur-finance
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL manquant}
+      FINANCE_DOMAIN: ${FINANCE_DOMAIN:?FINANCE_DOMAIN manquant}
+      COMPTES_PUBLIC_URL: ${COMPTES_PUBLIC_URL:?COMPTES_PUBLIC_URL manquant}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    mem_limit: ${AIGUILLEUR_MEM:-128m}
+    cpus: ${AIGUILLEUR_CPUS:-0.5}
+    networks: [bord-finance]
+
+networks:
+  bord-finance:
+    name: investally-bord-finance
+
+volumes:
+  caddy-data:
+  caddy-config:

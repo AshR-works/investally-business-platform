@@ -1,0 +1,46 @@
+# Aiguilleur du SERVEUR PARTAGÉ (D87, hébergement C) : seul conteneur ouvert sur Internet (ports 80 et 443).
+# Il crée les réseaux « de bord » (un par plateforme) et le réseau des échanges ; les plateformes s'y raccordent en « external ».
+# À démarrer EN PREMIER :
+#   docker compose -f aiguilleur/compose.yml --env-file aiguilleur/.env up -d
+# État : CIBLE. Voir deploy/plateformes/README.md (ce qui fonctionne aujourd'hui et ce qui attend le lot des comptes).
+name: investally-aiguilleur
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL manquant}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:?ADMIN_DOMAIN manquant}
+      RH_DOMAIN: ${RH_DOMAIN:?RH_DOMAIN manquant}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    mem_limit: ${AIGUILLEUR_MEM:-128m}
+    cpus: ${AIGUILLEUR_CPUS:-0.5}
+    networks:
+      - bord-comptes
+      - bord-administration
+      - bord-rh
+
+networks:
+  # Un réseau de bord par plateforme : l'aiguilleur voit chacune, aucune ne voit les autres par ce chemin.
+  bord-comptes:
+    name: investally-bord-comptes
+  bord-administration:
+    name: investally-bord-administration
+  bord-rh:
+    name: investally-bord-rh
+  # Échanges entre plateformes (D87, option B) : les API seulement, jamais les bases. Sans accès à Internet.
+  echanges:
+    name: investally-echanges
+    internal: true
+  # À venir : bord-crm, bord-assets (mêmes règles).
+
+volumes:
+  caddy-data:
+  caddy-config:
