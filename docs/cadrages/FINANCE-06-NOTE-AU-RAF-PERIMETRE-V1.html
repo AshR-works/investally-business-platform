@@ -1,0 +1,60 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Application Finance : ce que contiendra la V1</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="README.html">Index des cadrages</a> · <a href="../INDEX.html">Documentation</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Application Finance : ce que contiendra la V1</h1>
+<p><em>Note au responsable des affaires financières · 2026-12-08 · Direction produit · Réponse à votre cahier des charges du 2026-12-08 (« logiciel de comptabilité, référentiel fonctionnel Sage 100 »). Le détail figure dans le <a href="../exigences/finance/REGISTRE-EXIGENCES-FINANCE.html">registre des exigences</a> et dans la <a href="FINANCE-05-ECARTS-CAHIER-DES-CHARGES-COMPTABLE.html">note d'orientation</a>.</em></p>
+<h2>1. En résumé</h2>
+<p>Merci pour votre cahier des charges. Nous en retenons l'essentiel : l'application Finance doit être un <strong>vrai outil de comptabilité</strong>, pas seulement un suivi des budgets. La V1, c'est-à-dire ce qui sera en place <strong>avant toute mise en production</strong>, réunira donc :</p>
+<ol><li>le <strong>circuit des dépenses</strong> avec ses contrôles (demande, approbation, commande, réception, facture, paiement), relié aux <strong>budgets</strong> ;</li><li>le <strong>noyau comptable SYSCOHADA</strong> : plan de comptes, journaux, saisie en partie double, tiers, trésorerie (banques, caisse, mobile money), grand livre, balance, clôture de période ;</li><li>le <strong>socle de sécurité et de contrôle interne</strong> attendu dans le cadre de l'agrément COSUMAF en cours.</li></ol>
+<p>Les automatismes (import des relevés, lettrage automatique, préparation des déclarations fiscales, états financiers complets) viendront en <strong>V2</strong>, peu après. Comme convenu (D81), c'est <strong>vous et le RCCI</strong> qui direz quand l'application est opérationnelle.</p>
+<h2>2. Trois adaptations à votre cahier des charges</h2>
+<ol><li><strong>Le droit applicable est celui de l'OHADA et du Cameroun</strong>, non le droit français. Votre texte a été transposé : plan comptable <strong>SYSCOHADA révisé</strong> au lieu du PCG ; obligations de l'<strong>AUDCIF</strong> (exercice de douze mois, écriture validée irréversible, clôture au moins trimestrielle, conservation dix ans) ; <strong>NIU</strong> au lieu du SIREN ; déclarations camerounaises au lieu des CA3, CA12 et du FEC ; réglementation des changes et lutte contre le blanchiment de la <strong>CEMAC</strong>. Le FEC, les formats SEPA, la facturation électronique française et l'indemnité de 40 € sont <strong>sans objet</strong>.</li><li><strong>L'application est construite en interne</strong> (décision de la Direction générale, D80) : votre cahier des charges est traité comme une <strong>liste d'exigences</strong>, non comme un appel d'offres. Les parties « réponse du prestataire » et « proposition financière » ne s'appliquent pas.</li><li><strong>Sage 100 sert de repère</strong>, non de source de reprise : nous avons noté que l'entreprise ne l'utilise pas aujourd'hui. Merci de nous corriger si ce n'est pas le cas (§ 6, question 1).</li></ol>
+<h2>3. Ce qui est en V1 (incontournable avant la production)</h2>
+<div class="table-wrap"><table><thead><tr><th>Domaine</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Sécurité et traçabilité</strong></td><td>Même compte que les autres applications, double authentification ; droits par société, par fonction et par journal ; journal de toutes les actions sensibles ; rien n'est supprimé (annulation motivée) ; conservation dix ans ; sauvegardes testées ; travail conservé en cas de coupure</td></tr>
+<tr><td><strong>Contrôle interne</strong></td><td>Actions incompatibles séparées (nul n'approuve sa propre demande ; réception par une autre personne que le valideur) ; contrôle compensatoire tracé si l'effectif ne permet pas de séparer ; signatures des paiements selon des seuils ; accès en lecture seule pour le RCCI et l'auditeur externe ; alertes (dépassement, doublon de facture, paiement sans justificatif) ; délégation datée en cas d'absence</td></tr>
+<tr><td><strong>Budgets</strong></td><td>Budget par exercice, service et catégorie, chaque catégorie rattachée à un compte de charges SYSCOHADA ; révision datée et motivée ; suivi réservé, engagé, réalisé, disponible</td></tr>
+<tr><td><strong>Dépenses</strong></td><td>Circuit complet avec justificatif à chaque étape (pièce papier numérisée acceptée) ; seuils d'approbation ; écart facture et commande contrôlé ; facture en double refusée ; <strong>petite caisse</strong> avec plafond et arrêté de caisse</td></tr>
+<tr><td><strong>Tiers</strong></td><td>Fournisseurs et clients : NIU, régime fiscal, moyens de paiement (banque, mobile money) ; tout changement de coordonnées de paiement validé par une autre personne</td></tr>
+<tr><td><strong>Comptabilité</strong></td><td>Plan SYSCOHADA extensible ; journaux (achats, ventes, banque, caisse, mobile money, opérations diverses, à-nouveaux) ; partie double, brouillard puis validation irréversible, correction par contre-passation ; <strong>écritures générées automatiquement</strong> depuis les factures et paiements ; lettrage manuel ; recherche des écritures et accès au justificatif depuis un état</td></tr>
+<tr><td><strong>Trésorerie</strong></td><td>Banques, caisses et portefeuilles mobile money, chacun avec son journal ; rapprochement manuel et état de rapprochement à date ; opérations en devises avec cours daté et justificatifs</td></tr>
+<tr><td><strong>Taxes</strong></td><td>Codes taxes paramétrés et datés, calcul automatique à la saisie ; <strong>aucun taux écrit en dur</strong></td></tr>
+<tr><td><strong>Éditions</strong></td><td>Journaux, grand livre, balances ; export de toute liste en PDF, Excel et CSV ; export pour l'expert-comptable au format qu'il indique</td></tr>
+<tr><td><strong>Clôture</strong></td><td>Clôture de période (au moins trimestrielle) interdisant toute saisie sur la période</td></tr>
+<tr><td><strong>Mise en service</strong></td><td>Reprise de l'exercice en cours (budgets, engagements, factures en attente, soldes d'ouverture, tiers non lettrés), contrôlée au franc près, avec procès-verbal ; fonctionnement en parallèle avec l'outil actuel pendant au moins une clôture de période</td></tr>
+</tbody></table></div>
+<h2>4. Ce qui vient ensuite</h2>
+<div class="table-wrap"><table><thead><tr><th>Échéance</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>V2</strong> (peu après la production)</td><td>Import des relevés bancaires et mobile money ; rapprochement et lettrage automatiques ; échéancier et balance âgée ; préparation des déclarations fiscales périodiques et de la déclaration statistique et fiscale ; états financiers SYSCOHADA ; clôture annuelle et définitive ; comparaison réel, budget et N-1 ; dépenses récurrentes ; commissions des facilitateurs ; tableaux de bord de la direction</td></tr>
+<tr><td><strong>Plus tard</strong></td><td>Analytique multi-axes ; immobilisations et amortissements (avec l'application Assets) ; trésorerie prévisionnelle ; relances clients ; fichiers de virement bancaires ; lecture automatique des factures ; télédéclaration ; bilinguisme</td></tr>
+<tr><td><strong>À vérifier</strong></td><td>Facturation électronique camerounaise ; système minimal de trésorerie pour une société éligible ; besoin de consolidation</td></tr>
+</tbody></table></div>
+<h2>5. Ce qui dépend du RCCI</h2>
+<p>Les règles de contrôle interne du § 3 sont des <strong>propositions</strong> : les réponses du RCCI (actions incompatibles, contrôle compensatoire, signatures, piste d'audit, contrôles périodiques) les confirmeront ou les corrigeront avant toute construction.</p>
+<h2>6. Ce dont nous avons besoin de vous</h2>
+<p><strong>Vos réponses</strong></p>
+<ol><li>Quel est l'outil comptable actuel (logiciel, tableurs, cabinet) ? Sage 100 est-il utilisé ?</li><li>Le contenu de la V1 (§ 3) vous permet-il de travailler ? Qu'y manque-t-il d'indispensable ?</li><li>Quels moyens de paiement utilisez-vous, et sous quelle forme recevez-vous les relevés (banques, mobile money) ?</li><li>Investudy et les autres sociétés tiennent-elles des comptes séparés ? Faut-il consolider ?</li><li>Système normal ou minimal de trésorerie pour chaque société ?</li><li>Combien d'utilisateurs, et quels volumes mensuels (factures, demandes d'achat, paiements) ?</li></ol>
+<p><strong>Vos documents</strong> (sans montant sensible ni nom)</p>
+<ul><li>Plan de comptes et journaux actuels ; services et catégories de budget.</li><li>Matrice des rôles, des signatures, des seuils et des délégations (avec le RCCI).</li><li>Modèles de bon de commande, d'ordre de paiement et de facture fournisseur.</li><li>Format d'export attendu par l'expert-comptable, et la liste des déclarations fiscales avec leur calendrier.</li></ul>
+<p><strong>Vos validations</strong></p>
+<ul><li>Le contenu de la V1 et de la V2 (§ 3 et § 4).</li><li>La personne qui fera la recette avec vous, et le critère qui vous fera dire que l'application est opérationnelle.</li></ul></main></body></html>
