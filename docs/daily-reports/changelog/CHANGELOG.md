@@ -6,9 +6,17 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; le
 
 ## 2026-12-08
 
+### Ajouts
+
+- chore(deploy): gabarit Docker des plateformes séparées (D87) (`d1d9cb3`)
+
 ### Modifications
 
 - docs: décisions de la préprod (D85) et des interfaces web (D86) (`9acc74a`)
+- docs: rapport journalier du 2026-12-08 (décisions D85, D86) (`a983b43`)
+- docs: captures des écrans livrés depuis S5.1, index et fiches d'écran (`29c0c51`)
+- docs(tests): fiches d'écran 41 à 64 pour les écrans qui n'en avaient pas (`a14a9fd`)
+- docs: décisions D87 (code, échanges, audit, hébergement) (`1138131`)
 
 ## 2026-12-07
 
