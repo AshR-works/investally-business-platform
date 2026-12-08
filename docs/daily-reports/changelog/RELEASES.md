@@ -5,6 +5,7 @@
 | Étiquette | Date | Type | Commit | Description |
 |---|---|---|---|---|
 | `decisions-preprod-iw-validated` | 2026-12-08 | Session validée | `dda7b0c` | Décisions D85 et D86 validées (PR #114) |
+| `d87-docker-validated` | 2026-12-08 | Session validée | `7d47acf` | D87 et gabarit Docker validés (PR #116) |
 | `captures-interfaces-validated` | 2026-12-08 | Session validée | `6b33268` | Captures des écrans livrés depuis S5.1 et fiches d'écran 41 à 64 (PR #115) |
 | `validation-jet-rh-validated` | 2026-12-07 | Session validée | `1438bde` | D83 et D84 (jet RH validé par la DGA, profil manager d'équipe) validées par la Direction produit (PR #108) |
 | `rh-5c-validated` | 2026-12-07 | Session validée | `7d6cc31` | RH-5c validé : congés de 30 jours ouvrés par an, recette du lot RH-5 |

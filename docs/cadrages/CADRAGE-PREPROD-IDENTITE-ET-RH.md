@@ -158,7 +158,7 @@ La préprod est terminée quand **chaque ligne** est vérifiée par un essai ré
 | PP-Q4 | La RH V1 accepte-t-elle des fichiers (justificatifs d'absence) ? | Direction produit, RH | Début du lot RH | ✅ **Répondu le 2026-12-07 (D83)** : non, aucun fichier dans la RH V1 |
 | PP-Q5 | Choix et achat du serveur | Direction produit, Direction générale | Installation | Rien n'est acheté par l'équipe technique |
 | PP-Q6 | Enregistrement de l'application d'envoi dans M365 et boîte d'expédition dédiée | Administrateur M365 | Essai des e-mails | Ligne 9 du critère de fin non tenue |
-| PP-Q7 | Sous-décisions nécessaires à la préprod : organisation du code, audit (ADR-0021), IW-1 à IW-7 de l'arbitrage des interfaces web, dont IW-6 (comptes d'administration) | Direction produit | Début du lot des comptes | **IW-1 à IW-7 décidées le 2026-12-08 (D86)** ; restent l'organisation du code, le mécanisme d'échange et l'audit |
+| PP-Q7 | Sous-décisions nécessaires à la préprod : organisation du code, audit (ADR-0021), IW-1 à IW-7 de l'arbitrage des interfaces web, dont IW-6 (comptes d'administration) | Direction produit | Début du lot des comptes | ✅ **Levée le 2026-12-08** : IW-1 à IW-7 (D86) ; organisation du code, échanges, audit et hébergement (D87). Suite : [plan du lot des comptes](LOT-COMPTES-IDENTITE-COMMUNE.md) |
 
 ## 9. Risques et dette
 - **Charge** : service des comptes à extraire, trois applications (comptes, Administration, RH), deux bases au moins, sauvegardes et supervision, pour un développeur seul (R9). C'est le risque principal ; aucune date n'est annoncée.
