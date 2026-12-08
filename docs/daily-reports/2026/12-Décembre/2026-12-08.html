@@ -1,0 +1,84 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rapport journalier : 2026-12-08 (mardi)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#6b4e3d;--code:#f3f5f8;--quote:#f6f1ec}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#d9b99b;--code:#1b212a;--quote:#241f1b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:2rem 1.25rem 4rem}
+header.cover{border-bottom:3px solid var(--accent);padding-bottom:1rem;margin-bottom:1.2rem}
+header.cover .kicker{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.08em}
+h1{font-size:1.8rem;margin:.2em 0 .3em;line-height:1.25}
+h2{font-size:1.3rem;margin:2em 0 .5em;padding-bottom:.2em;border-bottom:2px solid var(--border)}
+h3{font-size:1.05rem;margin:1.4em 0 .3em}
+a{color:var(--accent)}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.5rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+.table-wrap{overflow-x:auto;margin:.8rem 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--border);padding:.35rem .55rem;text-align:left;vertical-align:top}th{background:var(--code)}
+.badge{display:inline-block;padding:.1rem .55rem;border-radius:999px;border:1px solid var(--border);font-size:.78rem;font-weight:600}
+.summary{background:var(--quote);border:1px solid var(--border);border-left:5px solid var(--accent);border-radius:8px;padding:.8rem 1.1rem;margin:1rem 0}
+.summary h2{margin:.1em 0 .4em;border:0;font-size:1.05rem}
+nav.toc{border:1px solid var(--border);border-radius:8px;padding:.6rem 1.1rem;margin:1rem 0}
+nav.toc h2{margin:.1em 0 .3em;border:0;font-size:1.05rem}nav.toc ol{margin:0;padding-left:1.3rem;columns:2}
+footer{margin-top:3rem;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border);padding-top:.6rem}
+@page{size:A4;margin:18mm 14mm 20mm;@bottom-left{content:"Investally Business Platform · Rapport";font:8pt system-ui;color:#666}@bottom-right{content:"Page " counter(page) " / " counter(pages);font:8pt system-ui;color:#666}}
+@media print{body{background:#fff;color:#000;font-size:10.5pt}main{max-width:none;padding:0}a{color:inherit;text-decoration:none}h2{break-after:avoid}table,pre,blockquote,.summary{break-inside:avoid}.cover-page{break-after:page}nav.toc ol{columns:1}th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body><main>
+<div class="cover-page"><header class="cover"><div class="kicker">Investally Business Platform · Rapport journalier</div><h1>Rapport journalier : 2026-12-08 (mardi)</h1><span class="badge">draft</span></header>
+<table><tbody><tr><th>Date</th><td>2026-12-08</td></tr><tr><th>Auteur</th><td>AshR-Works</td></tr><tr><th>Sprint</th><td>—</td></tr><tr><th>Version</th><td>rh-5c-validated · design 0.4.1</td></tr><tr><th>Branche</th><td>—</td></tr></tbody></table>
+<section class="summary"><h2>Résumé exécutif</h2><p>Journée de décisions : la Direction produit a tranché les cinq décisions de la préprod (<strong>D85</strong>, CAD-PP-1 à 5) et les sept décisions des interfaces web (<strong>D86</strong>, IW-1 à IW-7). Le service des comptes devient un service séparé (<strong>ADR-0022</strong>). Aucun code modifié.</p></section>
+<nav class="toc" aria-label="Sommaire"><h2>Sommaire</h2><ol><li><a href="#informations-generales">Informations générales</a></li><li><a href="#indicateurs-du-jour">Indicateurs du jour</a></li><li><a href="#realisations">Réalisations</a></li><li><a href="#travaux-ux-ui">Travaux UX/UI</a></li><li><a href="#developpement-backend">Développement Backend</a></li><li><a href="#developpement-frontend">Développement Frontend</a></li><li><a href="#correctifs">Correctifs</a></li><li><a href="#decisions-techniques">Décisions techniques</a></li><li><a href="#commits-git">Commits Git</a></li><li><a href="#fichiers-modifies">Fichiers modifiés</a></li><li><a href="#risques-points-bloquants">Risques / Points bloquants</a></li><li><a href="#actions-du-lendemain">Actions du lendemain</a></li><li><a href="#changelog-du-jour">Changelog du jour</a></li></ol></nav></div>
+<h2 id="informations-generales">Informations générales</h2>
+<div class="table-wrap"><table><thead><tr><th>Champ</th><th>Valeur</th></tr></thead><tbody><tr><td>Date</td><td>2026-12-08 (mardi)</td></tr><tr><td>Auteur(s)</td><td>AshR-Works (1 commit(s))</td></tr><tr><td>Assistant</td><td>—</td></tr><tr><td>Sprint(s)</td><td>—</td></tr><tr><td>Version</td><td>dernière étiquette <code>rh-5c-validated</code> · design 0.4.1 · application 0.1.0</td></tr><tr><td>Branche Git</td><td><code>—</code></td></tr><tr><td>Activité</td><td>08:54 – 08:54 (Africa/Douala)</td></tr></tbody></table></div>
+<h2 id="indicateurs-du-jour">Indicateurs du jour</h2>
+<div class="table-wrap"><table><thead><tr><th>Indicateur</th><th>Valeur</th></tr></thead><tbody><tr><td>Commits</td><td>1 (dont 0 fusion(s))</td></tr><tr><td>Fichiers touchés</td><td>12 (2 nouveaux, 10 modifiés, 0 supprimés)</td></tr><tr><td>Lignes</td><td>+101 / −16</td></tr><tr><td>Étiquettes posées</td><td>0</td></tr></tbody></table></div>
+<h2 id="realisations">Réalisations</h2>
+<p><em>Aucune étiquette, fusion ou écran concerné automatiquement détecté.</em></p>
+<p><strong>Compléments</strong> (fonctionnalités, écrans, composants, modules : ce que les fichiers ne disent pas)</p>
+<ul><li><strong>D85</strong> : préprod de l'identité, de l'Administration et de la RH (CAD-PP-1 = B) ; une instance PostgreSQL par plateforme (CAD-PP-2 = C) ; e-mails par Microsoft Graph, ce qui remplace le relais Google de D62 et de l'ADR-0010 (CAD-PP-3 = B) ; critère de fin du cadrage validé (CAD-PP-4 = C) ; données fictives (CAD-PP-5 = A).</li><li><strong>D86</strong> : IW-1, IW-2, IW-4, IW-5 et IW-7 selon les recommandations ; IW-3 modifiée (3 h d'inactivité hors Finance, 1 h pour la Finance, avertissement partout) ; IW-6 avec validation à deux.</li><li><strong>ADR-0022</strong> : service des comptes séparé, seule extraction décidée.</li><li>Mises à jour : ADR-0010, ADR-0021, cadrage de la préprod, arbitrage des interfaces web.</li></ul>
+<h2 id="travaux-ux-ui">Travaux UX/UI</h2>
+<p><strong>Écrans, composants et documents de design touchés</strong> (2)</p>
+<ul><li><code>docs/cadrages/ARBITRAGE-INTERFACES-WEB.md</code> (M)</li><li><code>docs/cadrages/CADRAGE-PREPROD-IDENTITE-ET-RH.md</code> (M)</li></ul>
+<p><strong>Compléments</strong> (écrans modifiés, composants ajoutés, retours utilisateurs traités)</p>
+<p><em>À compléter.</em></p>
+<h2 id="developpement-backend">Développement Backend</h2>
+<p><em>Aucune évolution du backend.</em></p>
+<p><strong>Compléments</strong> (routes, services, modules, migrations, Prisma, sécurité)</p>
+<p><em>À compléter.</em></p>
+<h2 id="developpement-frontend">Développement Frontend</h2>
+<p><em>Aucune évolution du frontend.</em></p>
+<p><strong>Compléments</strong> (pages, composants, corrections, responsive, accessibilité)</p>
+<p><em>À compléter.</em></p>
+<h2 id="correctifs">Correctifs</h2>
+<p><em>Aucun correctif identifié par les messages de commit.</em></p>
+<p><strong>Compléments</strong> (pour chaque correction : problème, cause, solution)</p>
+<p><em>À compléter.</em></p>
+<h2 id="decisions-techniques">Décisions techniques</h2>
+<ul><li><code>D62</code> E-mails de la V1 : envoi par Google Workspace, relais SMTP par adresse IP (2026-11-10)</li><li><code>D85</code> Préproduction de l'identité commune et de la RH : CAD-PP-1 à CAD-PP-5 (2026-12-08)</li><li><code>D86</code> Interfaces web et comptes : IW-1 à IW-7 (2026-12-08)</li><li><code>0010-hebergement</code> ADR-0010 — Hébergement de la V1 : serveur virtuel et Docker Compose ; envoi d'e-mails par le relais Google</li><li><code>0022-service</code> ADR-0022 — Service des comptes séparé</li></ul>
+<p><strong>Compléments</strong> (décision, impacts, justification)</p>
+<p><em>À compléter.</em></p>
+<h2 id="commits-git">Commits Git</h2>
+<div class="table-wrap"><table><thead><tr><th>Hash</th><th>Heure</th><th>Titre</th><th>Description</th><th>Branche</th></tr></thead><tbody><tr><td><code>9acc74a</code></td><td>08:54</td><td>docs: décisions de la préprod (D85) et des interfaces web (D86)</td><td>La Direction produit a tranché CAD-PP-1 à 5 et IW-1 à IW-7 le 2026-12-08. Le registre les consigne ; l'ADR-0022 justifie l'extraction du service des comptes ; l'ADR-0010 (e-mails), l'ADR-0021, le cadrage de la préprod et</td><td>—</td></tr></tbody></table></div>
+<h2 id="fichiers-modifies">Fichiers modifiés</h2>
+<p><strong>Nouveaux fichiers</strong> (1)</p>
+<ul><li><code>docs/adr/0022-service-des-comptes-separe.md</code></li></ul>
+<p><strong>Fichiers modifiés</strong> (5)</p>
+<ul><li><code>docs/QUESTIONS-ET-DECISIONS.md</code></li><li><code>docs/adr/0010-hebergement-v1-serveur-virtuel-et-relais-google.md</code></li><li><code>docs/adr/0021-identite-commune-et-plateformes-separees.md</code></li><li><code>docs/cadrages/ARBITRAGE-INTERFACES-WEB.md</code></li><li><code>docs/cadrages/CADRAGE-PREPROD-IDENTITE-ET-RH.md</code></li></ul>
+<p><em>Non détaillés (produits dérivés) : 6 pages HTML générées.</em></p>
+<h2 id="risques-points-bloquants">Risques / Points bloquants</h2>
+<p><em>À compléter.</em></p>
+<h2 id="actions-du-lendemain">Actions du lendemain</h2>
+<p><em>À compléter.</em></p>
+<h2 id="changelog-du-jour">Changelog du jour</h2>
+<h3 id="ajouts">Ajouts</h3>
+<p><em>Aucun.</em></p>
+<h3 id="modifications">Modifications</h3>
+<ul><li>docs: décisions de la préprod (D85) et des interfaces web (D86) (<code>9acc74a</code>)</li></ul>
+<h3 id="corrections">Corrections</h3>
+<p><em>Aucun.</em></p>
+<h3 id="securite">Sécurité</h3>
+<p><em>Aucun.</em></p>
+<p><strong>Compléments</strong> (ajoutez une puce sous <code>### Ajouts</code>, <code>### Modifications</code>, <code>### Corrections</code> ou <code>### Sécurité</code> ; une ligne égale une entrée du CHANGELOG)</p>
+<p><em>Aucun complément.</em></p>
+<footer>Généré à partir de l'historique Git et du fichier Markdown. Généré le 2026-12-08 (fuseau Africa/Douala)</footer></main></body></html>

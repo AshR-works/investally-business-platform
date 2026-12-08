@@ -5,6 +5,7 @@
 | Étiquette | Date | Type | Commit | Description |
 |---|---|---|---|---|
 | `validation-jet-rh-validated` | 2026-12-07 | Session validée | `1438bde` | D83 et D84 (jet RH validé par la DGA, profil manager d'équipe) validées par la Direction produit (PR #108) |
+| `rh-5c-validated` | 2026-12-07 | Session validée | `7d6cc31` | RH-5c validé : congés de 30 jours ouvrés par an, recette du lot RH-5 |
 | `rh-5b-validated` | 2026-12-07 | Session validée | `a34c24b` | RH-5b validé : écran Présences de l'application RH avec saisie du manager d'équipe |
 | `rh-5a-validated` | 2026-12-07 | Session validée | `786021f` | RH-5a validé : rôle Manager d'équipe (absences et présences, API) |
 | `reunion-finance-validated` | 2026-12-07 | Session validée | `707fc92` | Dossier de la réunion Finance du 2026-12-07 validé par la Direction produit (PR #109) |
