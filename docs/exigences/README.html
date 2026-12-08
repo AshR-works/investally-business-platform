@@ -1,0 +1,31 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registre des exigences fonctionnelles</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../INDEX.html">Index</a> · <a href="../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../ARCHITECTURE.html">Architecture</a> · <a href="../SECURITY.html">Sécurité</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../TECH-DEBT.html">Dette</a> · <a href="../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../tests/README.html">Fiches de test</a> · <a href="../design/README.html">Design</a> · <a href="../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Registre des exigences fonctionnelles</h1>
+<p><em>Ouvert le 2026-12-08. Ce registre recueille ce que chaque plateforme doit <strong>faire</strong> (exigences fonctionnelles, réglementaires et de contrôle). Les exigences de <strong>conception</strong> (apparence, navigation) restent dans le <a href="../design/exigences/REGISTRE-EXD.html">registre EXD</a> ; les <strong>décisions</strong> dans le <a href="../QUESTIONS-ET-DECISIONS.html">registre des décisions</a>.</em></p>
+<h2>Règles</h2>
+<ol><li><strong>Un registre par plateforme</strong>, dans son propre dossier : <code>finance/</code>, puis au besoin <code>rh/</code>, <code>crm/</code>, <code>assets/</code>, <code>administration/</code>, <code>identite/</code>.</li><li><strong>Identifiant stable</strong> : préfixe de la plateforme, bloc, numéro (exemple : <code>FIN-DEP-03</code>). Un identifiant n'est jamais réutilisé ; une exigence abandonnée garde sa ligne avec le statut « Abandonnée » et le motif.</li><li><strong>Origine obligatoire</strong> : chaque exigence cite d'où elle vient (cahier des charges d'un métier, texte réglementaire, décision D…, règle de cadrage, retour de test).</li><li><strong>Priorité</strong> :</li><li><strong>V1</strong> : incontournable avant la mise en production ; sans elle, la plateforme ne peut pas être utilisée légalement, sûrement ou utilement ;</li><li><strong>V2</strong> : attendue peu après la mise en production ;</li><li><strong>Plus tard</strong> : utile, sans échéance ;</li><li><strong>SO</strong> : sans objet dans le contexte d'Investally (motif indiqué).</li><li><strong>Statut</strong> : Proposée · À confirmer (avec le valideur nommé par sa fonction) · Validée (date, décision) · Abandonnée (motif).</li><li><strong>Valideur</strong> : désigné par sa fonction, jamais par son nom ni son adresse.</li><li><strong>Confidentialité</strong> : le dépôt est public. Aucun montant réel, nom, salaire, numéro de compte ni procédure interne détaillée ; les documents sources des métiers restent hors du dépôt, seule leur synthèse y figure.</li><li><strong>Pas de valeur réglementaire codée en dur</strong> : un taux, un seuil ou une échéance est une donnée paramétrée, avec date d'effet, source et valideur.</li></ol>
+<h2>Registres</h2>
+<div class="table-wrap"><table><thead><tr><th>Plateforme</th><th>Registre</th><th>État</th></tr></thead><tbody>
+<tr><td>Finance</td><td><a href="finance/README.html">finance/</a></td><td>Premier jet (2026-12-08), issu du retour du responsable des affaires financières ; en attente du RCCI et de la décision sur le périmètre de la V1</td></tr>
+</tbody></table></div></main></body></html>

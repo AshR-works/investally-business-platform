@@ -25,6 +25,7 @@
 | [Dette technique](TECH-DEBT.md) | Dettes connues et leur échéance |
 | [Risques](RISKS.md) | Registre des risques |
 | [Cadrages](cadrages/README.md) | Cadrages de session et arbitrages |
+| [Exigences fonctionnelles](exigences/README.md) | Registre des exigences par plateforme (Finance : premier jet du 2026-12-08, priorité V1 = incontournable avant la production) |
 
 ## Architecture et sécurité
 | Document | Contenu |

@@ -1,0 +1,153 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registre des exigences de l&#x27;application Finance</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Registre des exigences de l'application Finance</h1>
+<p><em>Premier jet, 2026-12-08. Toutes les exigences sont au statut <strong>Proposée</strong> tant que le valideur ne les a pas confirmées. Règles du registre : <a href="../README.html">../README.md</a>. Contexte et arbitrage : <a href="../../cadrages/FINANCE-05-ECARTS-CAHIER-DES-CHARGES-COMPTABLE.html">note d'écart et d'orientation</a>.</em></p>
+<h2>Lecture</h2>
+<ul><li><strong>Origine</strong> : identifiant du cahier des charges du responsable des affaires financières (PAR, SAI, TIE, LET, BAN, REG, REL, ANA, BUD, TVA, EFA, EDI, CLO, IMM, § n), règle du cadrage (F-B), texte (AUDCIF, CEMAC, COSUMAF), décision (D…) ou ajout pour le contexte africain (<strong>AFR</strong>).</li><li><strong>Priorité</strong> proposée selon l'<strong>option C</strong> de la note d'orientation (recommandée, non décidée) : <strong>V1</strong> = incontournable avant la production ; <strong>V2</strong> = peu après ; <strong>Plus tard</strong> ; <strong>SO</strong> = sans objet (motif).</li><li><strong>Bloc</strong> : sert à lire les autres options. <strong>Option A</strong> (statu quo, D80) : seuls les blocs <strong>SOC</strong>, <strong>CTL</strong>, <strong>BUD</strong>, <strong>DEP</strong> et <strong>TIE</strong> sont en V1. <strong>Option B</strong> (cahier des charges intégral) : toutes les exigences marquées M dans le cahier des charges sont en V1.</li><li><strong>Valideur</strong> : RAF = responsable des affaires financières · RCCI · DG · EC = expert-comptable · DP = Direction produit.</li></ul>
+<h2>1. Socle (SOC)</h2>
+<div class="table-wrap"><table><thead><tr><th>Réf.</th><th>Exigence</th><th>Origine</th><th>Priorité</th><th>Valideur</th></tr></thead><tbody>
+<tr><td>FIN-SOC-01</td><td>Application web en français, sans installation sur le poste, sur la même identité que les autres plateformes (même compte, session propre à Finance)</td><td>§ 6.1, D82</td><td>V1</td><td>DP</td></tr>
+<tr><td>FIN-SOC-02</td><td>Authentification forte (MFA) obligatoire pour tout profil Finance</td><td>§ 6.3, ADR-0006</td><td>V1</td><td>DP</td></tr>
+<tr><td>FIN-SOC-03</td><td>Droits vérifiés côté serveur à chaque requête, par société, par fonction et par journal ; refus par défaut ; un objet hors portée est introuvable</td><td>§ 7.2, SECURITY</td><td>V1</td><td>DP, RCCI</td></tr>
+<tr><td>FIN-SOC-04</td><td>Journal d'audit inaltérable de toute action sensible (création, validation, annulation, clôture, paramétrage, export, connexion) : qui, quoi, quand, avant et après, motif</td><td>§ 4, § 6.3, C4, F-B9</td><td>V1</td><td>RCCI</td></tr>
+<tr><td>FIN-SOC-05</td><td>Rien n'est supprimé : annulation motivée et tracée ; une pièce validée ne se modifie plus</td><td>SAI-05, F-B9, AUDCIF</td><td>V1</td><td>RCCI, EC</td></tr>
+<tr><td>FIN-SOC-06</td><td>Montants en <strong>XAF sans décimale</strong> ; arrondis maîtrisés et documentés</td><td>AUDCIF, F-B1, AFR</td><td>V1</td><td>RAF</td></tr>
+<tr><td>FIN-SOC-07</td><td>Aucun taux, seuil, échéance ni parité codé en dur : table de paramètres datés (date d'effet, source, valideur), historisée</td><td>D80, CLAUDE.md, AFR</td><td>V1</td><td>RAF, EC</td></tr>
+<tr><td>FIN-SOC-08</td><td>Conservation dix ans des pièces, écritures et traces, restituables et lisibles pendant toute la durée</td><td>AUDCIF, COSUMAF, F-B10</td><td>V1</td><td>RAF, RCCI</td></tr>
+<tr><td>FIN-SOC-09</td><td>Sauvegardes quotidiennes chiffrées hors site ; restauration testée avant la production puis au moins une fois par an</td><td>§ 6.3</td><td>V1</td><td>DP</td></tr>
+<tr><td>FIN-SOC-10</td><td>Tolérance aux coupures de courant et de réseau : saisie en cours conservée en brouillon, aucune pièce à moitié enregistrée ; écrans utilisables en bas débit</td><td>AFR</td><td>V1</td><td>DP</td></tr>
+<tr><td>FIN-SOC-11</td><td>Multi-sociétés : dossiers séparés par entité juridique (Investally, Investudy si comptes séparés), bascule rapide</td><td>PAR-01, O3</td><td>V1 si O3 confirme des comptes séparés</td><td>RAF</td></tr>
+<tr><td>FIN-SOC-12</td><td>API documentée (OpenAPI) pour les échanges avec les autres plateformes (RH pour la paie globale, CRM pour les commissions)</td><td>§ 5.4</td><td>V2</td><td>DP</td></tr>
+<tr><td>FIN-SOC-13</td><td>Interface bilingue français et anglais</td><td>AFR</td><td>Plus tard</td><td>DG</td></tr>
+</tbody></table></div>
+<h2>2. Contrôle interne (CTL), en attendant les réponses du RCCI</h2>
+<p><em>Investally travaille comme si l'agrément COSUMAF était acquis (réponse à O2, 2026-12-07).</em></p>
+<div class="table-wrap"><table><thead><tr><th>Réf.</th><th>Exigence</th><th>Origine</th><th>Priorité</th><th>Valideur</th></tr></thead><tbody>
+<tr><td>FIN-CTL-01</td><td>Séparation des tâches paramétrable : matrice des actions incompatibles (demander, approuver, commander, réceptionner, enregistrer, payer, clôturer) appliquée par le serveur</td><td>C1, F-B5, F-B6, COSUMAF</td><td>V1</td><td>RCCI</td></tr>
+<tr><td>FIN-CTL-02</td><td>Contrôle compensatoire tracé quand la séparation est impossible faute d'effectif (revue périodique des paiements, avec visa)</td><td>C2</td><td>V1</td><td>RCCI</td></tr>
+<tr><td>FIN-CTL-03</td><td>Signatures des paiements : nombre de signataires selon des seuils paramétrés ; double validation au-delà</td><td>C3</td><td>V1</td><td>RCCI, DG</td></tr>
+<tr><td>FIN-CTL-04</td><td>Profil RCCI et profil d'auditeur externe en lecture seule sur tout le périmètre, avec export</td><td>C7, cadrage § 5</td><td>V1</td><td>RCCI</td></tr>
+<tr><td>FIN-CTL-05</td><td>Revue périodique des droits d'accès préparée par l'application (qui a quel rôle, depuis quand)</td><td>C8</td><td>V2</td><td>RCCI</td></tr>
+<tr><td>FIN-CTL-06</td><td>Signalement automatique des anomalies : dépassement de budget, doublon de facture, paiement sans justificatif, écart facture et commande</td><td>C10, F-B3, F-B7, F-B8</td><td>V1</td><td>RCCI</td></tr>
+<tr><td>FIN-CTL-07</td><td>Vigilance sur les tiers et les paiements (identification du fournisseur, paiements inhabituels, opérations en devises)</td><td>C9, CEMAC n°02/24, n°02/18</td><td>V1 (minimum : identification et justificatifs)</td><td>RCCI</td></tr>
+<tr><td>FIN-CTL-08</td><td>Délégation datée en cas d'absence d'un valideur, tracée</td><td>F-B11</td><td>V1</td><td>DG</td></tr>
+<tr><td>FIN-CTL-09</td><td>Aucun fonds ni titre de client ne transite par l'application : elle ne gère que les opérations propres de l'entreprise</td><td>COSUMAF</td><td>V1</td><td>RCCI</td></tr>
+</tbody></table></div>
+<h2>3. Budgets (BUD)</h2>
+<div class="table-wrap"><table><thead><tr><th>Réf.</th><th>Exigence</th><th>Origine</th><th>Priorité</th><th>Valideur</th></tr></thead><tbody>
+<tr><td>FIN-BUD-01</td><td>Budget par exercice civil, par service et par catégorie ; chaque catégorie rattachée à un compte de charges SYSCOHADA (classe 6, ou 2 pour une immobilisation)</td><td>F-B1, BUD-01, SYSCOHADA</td><td>V1</td><td>RAF</td></tr>
+<tr><td>FIN-BUD-02</td><td>Budget publié non modifiable : révision datée et motivée</td><td>F-B2</td><td>V1</td><td>RAF</td></tr>
+<tr><td>FIN-BUD-03</td><td>Suivi en temps réel : réservé, engagé, réalisé, disponible</td><td>Cadrage § 3</td><td>V1</td><td>RAF</td></tr>
+<tr><td>FIN-BUD-04</td><td>Comparaison réel, budget et exercice précédent</td><td>BUD-01</td><td>V2</td><td>RAF</td></tr>
+<tr><td>FIN-BUD-05</td><td>Budget par section analytique et par période infra-annuelle</td><td>BUD-01, ANA-01</td><td>Plus tard</td><td>RAF</td></tr>
+</tbody></table></div>
+<h2>4. Dépenses (DEP)</h2>
+<div class="table-wrap"><table><thead><tr><th>Réf.</th><th>Exigence</th><th>Origine</th><th>Priorité</th><th>Valideur</th></tr></thead><tbody>
+<tr><td>FIN-DEP-01</td><td>Circuit : demande, approbation ou refus, bon de commande, réception, facture rapprochée, bonne à payer, paiement constaté</td><td>Cadrage § 3</td><td>V1</td><td>RAF</td></tr>
+<tr><td>FIN-DEP-02</td><td>Seuils d'approbation paramétrables par niveau ; nul n'approuve sa propre demande</td><td>F-B4, F-B5</td><td>V1</td><td>DG, RAF</td></tr>
+<tr><td>FIN-DEP-03</td><td>Dépassement de budget : alerte et approbation de niveau supérieur</td><td>F-B3</td><td>V1</td><td>DG</td></tr>
+<tr><td>FIN-DEP-04</td><td>Écart facture et commande bloquant au-delà d'une tolérance paramétrée (nulle par défaut)</td><td>F-B7</td><td>V1</td><td>RAF</td></tr>
+<tr><td>FIN-DEP-05</td><td>Unicité du couple fournisseur et numéro de facture</td><td>F-B8</td><td>V1</td><td>RAF</td></tr>
+<tr><td>FIN-DEP-06</td><td>Justificatif obligatoire à chaque étape (PDF ou image, y compris pièce papier numérisée avec cachet)</td><td>SAI-07, AUDCIF, AFR</td><td>V1</td><td>RAF</td></tr>
+<tr><td>FIN-DEP-07</td><td>Petite caisse : dépenses en espèces avec plafond paramétré, pièce justificative, arrêté de caisse et réapprovisionnement</td><td>P6, AFR</td><td>V1</td><td>RAF</td></tr>
+<tr><td>FIN-DEP-08</td><td>Dépenses récurrentes et abonnements</td><td>P6, SAI-06</td><td>V2</td><td>RAF</td></tr>
+<tr><td>FIN-DEP-09</td><td>Commissions des facilitateurs : déblocage depuis le CRM selon la règle retenue</td><td>R5</td><td>V2</td><td>RAF, RCCI</td></tr>
+<tr><td>FIN-DEP-10</td><td>Lecture automatique des factures fournisseurs (OCR)</td><td>SAI-08</td><td>Plus tard</td><td>RAF</td></tr>
+</tbody></table></div>
+<h2>5. Tiers (TIE)</h2>
+<div class="table-wrap"><table><thead><tr><th>Réf.</th><th>Exigence</th><th>Origine</th><th>Priorité</th><th>Valideur</th></tr></thead><tbody>
+<tr><td>FIN-TIE-01</td><td>Fiche fournisseur : raison sociale, <strong>NIU</strong>, régime fiscal, adresse, contacts, moyens de paiement (banque, mobile money), conditions de règlement</td><td>TIE-01, AFR</td><td>V1</td><td>RAF</td></tr>
+<tr><td>FIN-TIE-02</td><td>Fiche client (pour les produits : formations Investudy, prestations)</td><td>TIE-01</td><td>V1 si option C</td><td>RAF</td></tr>
+<tr><td>FIN-TIE-03</td><td>Consultation du compte de tiers : solde, échéances, historique</td><td>TIE-03</td><td>V1 si option C</td><td>RAF</td></tr>
+<tr><td>FIN-TIE-04</td><td>Contrôle de cohérence de l'identifiant fiscal et des coordonnées de paiement ; toute modification de coordonnées bancaires tracée et validée par un tiers</td><td>TIE-02, CTL</td><td>V1</td><td>RCCI</td></tr>
+<tr><td>FIN-TIE-05</td><td>Encours client autorisé et alertes</td><td>TIE-04</td><td>Plus tard</td><td>RAF</td></tr>
+</tbody></table></div>
+<h2>6. Comptabilité générale (CPT)</h2>
+<div class="table-wrap"><table><thead><tr><th>Réf.</th><th>Exigence</th><th>Origine</th><th>Priorité</th><th>Valideur</th></tr></thead><tbody>
+<tr><td>FIN-CPT-01</td><td>Plan de comptes SYSCOHADA révisé livré par défaut, extensible par subdivisions</td><td>PAR-04, SYSCOHADA</td><td>V1 si option C</td><td>EC</td></tr>
+<tr><td>FIN-CPT-02</td><td>Exercice de douze mois (année civile), sauf cas prévus par l'AUDCIF ; un seul exercice ouvert en saisie courante, plus le précédent jusqu'à sa clôture</td><td>PAR-03, AUDCIF</td><td>V1 si option C</td><td>EC</td></tr>
+<tr><td>FIN-CPT-03</td><td>Journaux typés (achats, ventes, banque, caisse, mobile money, opérations diverses, à-nouveaux) et numérotation continue des pièces</td><td>PAR-06, AUDCIF</td><td>V1 si option C</td><td>EC</td></tr>
+<tr><td>FIN-CPT-04</td><td>Saisie en partie double, pièce équilibrée obligatoire ; brouillard puis validation irréversible ; correction par contre-passation</td><td>SAI-02, SAI-05, AUDCIF</td><td>V1 si option C</td><td>EC</td></tr>
+<tr><td>FIN-CPT-05</td><td>Génération automatique des écritures depuis le circuit de dépenses (facture, paiement), sans ressaisie</td><td>AFR, cadrage</td><td>V1 si option C</td><td>RAF</td></tr>
+<tr><td>FIN-CPT-06</td><td>Recherche multicritère d'écritures ; navigation de l'état vers l'écriture puis vers le justificatif</td><td>SAI-09, § 7.1</td><td>V1 si option C</td><td>RAF</td></tr>
+<tr><td>FIN-CPT-07</td><td>Lettrage manuel des comptes de tiers, délettrage tracé</td><td>LET-01, LET-02</td><td>V1 si option C</td><td>RAF</td></tr>
+<tr><td>FIN-CPT-08</td><td>Lettrage automatique</td><td>LET-01</td><td>V2</td><td>RAF</td></tr>
+<tr><td>FIN-CPT-09</td><td>Modèles de saisie, écritures récurrentes et extournes</td><td>PAR-08, SAI-06</td><td>V2</td><td>RAF</td></tr>
+<tr><td>FIN-CPT-10</td><td>Saisie rapide au clavier</td><td>SAI-01</td><td>V2</td><td>RAF</td></tr>
+<tr><td>FIN-CPT-11</td><td>Comptabilité analytique multi-axes</td><td>ANA-01 à ANA-03</td><td>Plus tard</td><td>RAF</td></tr>
+<tr><td>FIN-CPT-12</td><td>Système minimal de trésorerie pour une société qui y est éligible</td><td>AUDCIF, O1</td><td>Selon O1</td><td>EC</td></tr>
+</tbody></table></div>
+<h2>7. Trésorerie (TRE)</h2>
+<div class="table-wrap"><table><thead><tr><th>Réf.</th><th>Exigence</th><th>Origine</th><th>Priorité</th><th>Valideur</th></tr></thead><tbody>
+<tr><td>FIN-TRE-01</td><td>Comptes de trésorerie : banques, caisses, <strong>portefeuilles mobile money</strong> ; chacun avec son journal</td><td>AFR</td><td>V1 si option C</td><td>RAF</td></tr>
+<tr><td>FIN-TRE-02</td><td>Import des relevés bancaires et des relevés d'opérateur mobile money par fichier à format paramétrable (CSV, Excel) ; saisie manuelle en secours</td><td>BAN-01, AFR</td><td>V2</td><td>RAF</td></tr>
+<tr><td>FIN-TRE-03</td><td>Rapprochement bancaire manuel et état de rapprochement à date</td><td>BAN-02, BAN-03</td><td>V1 si option C</td><td>RAF, RCCI</td></tr>
+<tr><td>FIN-TRE-04</td><td>Rapprochement automatique avec règles d'affectation (frais bancaires, frais mobile money)</td><td>BAN-02</td><td>V2</td><td>RAF</td></tr>
+<tr><td>FIN-TRE-05</td><td>Échéancier fournisseurs et clients, balance âgée</td><td>REG-01</td><td>V2</td><td>RAF</td></tr>
+<tr><td>FIN-TRE-06</td><td>Fichiers de virement aux formats des banques locales</td><td>REG-02, AFR</td><td>Plus tard</td><td>RAF</td></tr>
+<tr><td>FIN-TRE-07</td><td>Opérations en devises : cours paramétré et daté (parité fixe euro et XAF paramétrée), justificatifs de change conservés</td><td>PAR-09, CEMAC n°02/18</td><td>V1 si opérations en devises</td><td>RAF</td></tr>
+<tr><td>FIN-TRE-08</td><td>Trésorerie prévisionnelle</td><td>§ 2 (lot 2)</td><td>Plus tard</td><td>RAF</td></tr>
+<tr><td>FIN-TRE-09</td><td>Relances clients</td><td>REL-01</td><td>Plus tard</td><td>RAF</td></tr>
+<tr><td>FIN-TRE-10</td><td>Prélèvements, lettres de change et formats SEPA</td><td>REG-03, REG-04</td><td>SO (formats européens)</td><td>—</td></tr>
+</tbody></table></div>
+<h2>8. Fiscalité (FIS)</h2>
+<div class="table-wrap"><table><thead><tr><th>Réf.</th><th>Exigence</th><th>Origine</th><th>Priorité</th><th>Valideur</th></tr></thead><tbody>
+<tr><td>FIN-FIS-01</td><td>Codes taxes paramétrés et datés (TVA collectée et déductible, retenues à la source) ; calcul automatique à la saisie</td><td>PAR-07, SAI-03</td><td>V1 si option C</td><td>EC</td></tr>
+<tr><td>FIN-FIS-02</td><td>États préparatoires des déclarations fiscales camerounaises périodiques (TVA, acomptes, retenues), avec détail des bases</td><td>TVA-01, TVA-03, AFR</td><td>V2 (liste et calendrier à fournir par l'EC)</td><td>EC</td></tr>
+<tr><td>FIN-FIS-03</td><td>Préparation de la déclaration statistique et fiscale annuelle à partir des états SYSCOHADA</td><td>EDI-05, AFR</td><td>V2</td><td>EC</td></tr>
+<tr><td>FIN-FIS-04</td><td>Télédéclaration par le portail de l'administration fiscale</td><td>TVA-04</td><td>Plus tard (à vérifier)</td><td>EC</td></tr>
+<tr><td>FIN-FIS-05</td><td>Facturation électronique selon le dispositif camerounais, s'il s'applique</td><td>EFA-01 à EFA-05</td><td>À vérifier</td><td>EC</td></tr>
+<tr><td>FIN-FIS-06</td><td>Dispositif français (FEC, Factur-X, CA3, CA12, DES, indemnité de 40 €)</td><td>TVA, EFA, REL-02, § 4</td><td>SO (droit français)</td><td>—</td></tr>
+</tbody></table></div>
+<h2>9. Éditions et clôtures (EDI, CLO)</h2>
+<div class="table-wrap"><table><thead><tr><th>Réf.</th><th>Exigence</th><th>Origine</th><th>Priorité</th><th>Valideur</th></tr></thead><tbody>
+<tr><td>FIN-EDI-01</td><td>Journaux, grand livre, balance générale et auxiliaire</td><td>EDI-01, AUDCIF</td><td>V1 si option C</td><td>EC</td></tr>
+<tr><td>FIN-EDI-02</td><td>Export de toute liste et de tout état en PDF, Excel et CSV</td><td>EDI-03</td><td>V1</td><td>RAF</td></tr>
+<tr><td>FIN-EDI-03</td><td>Export comptable pour l'expert-comptable, au format qu'il indique</td><td>R3, SAI-10</td><td>V1</td><td>RAF, EC</td></tr>
+<tr><td>FIN-EDI-04</td><td>États financiers aux modèles SYSCOHADA (bilan, compte de résultat, tableau des flux, notes)</td><td>EDI-02, AUDCIF</td><td>V2</td><td>EC</td></tr>
+<tr><td>FIN-EDI-05</td><td>Tableaux de bord de la direction (budget consommé, dépenses en attente, trésorerie)</td><td>EDI-04, O4</td><td>V2</td><td>DG</td></tr>
+<tr><td>FIN-CLO-01</td><td>Clôture de période interdisant toute saisie sur la période (au moins trimestrielle)</td><td>CLO-01, AUDCIF</td><td>V1 si option C</td><td>EC</td></tr>
+<tr><td>FIN-CLO-02</td><td>Clôture annuelle avec contrôles préalables (brouillards, équilibre, comptes d'attente) et génération des à-nouveaux</td><td>CLO-02</td><td>V2</td><td>EC</td></tr>
+<tr><td>FIN-CLO-03</td><td>Clôture définitive irréversible</td><td>CLO-03, AUDCIF</td><td>V2</td><td>EC</td></tr>
+<tr><td>FIN-CLO-04</td><td>Écritures de régularisation assistées</td><td>CLO-04</td><td>Plus tard</td><td>EC</td></tr>
+</tbody></table></div>
+<h2>10. Immobilisations (IMM)</h2>
+<div class="table-wrap"><table><thead><tr><th>Réf.</th><th>Exigence</th><th>Origine</th><th>Priorité</th><th>Valideur</th></tr></thead><tbody>
+<tr><td>FIN-IMM-01</td><td>Fiches d'immobilisations, plans d'amortissement, cessions, tableaux aux modèles SYSCOHADA</td><td>IMM-01 à IMM-03</td><td>Plus tard (lien avec la plateforme Assets)</td><td>EC</td></tr>
+</tbody></table></div>
+<h2>11. Reprise et mise en service (REP)</h2>
+<div class="table-wrap"><table><thead><tr><th>Réf.</th><th>Exigence</th><th>Origine</th><th>Priorité</th><th>Valideur</th></tr></thead><tbody>
+<tr><td>FIN-REP-01</td><td>Reprise de l'exercice en cours : budgets, engagements ouverts, factures en attente, et, si option C, soldes d'ouverture et tiers non lettrés</td><td>R4, § 5</td><td>V1</td><td>RAF</td></tr>
+<tr><td>FIN-REP-02</td><td>Outil de reprise rejouable, contrôles de balance au franc près, procès-verbal signé</td><td>§ 5.2, § 5.3</td><td>V1 si option C</td><td>RAF, EC</td></tr>
+<tr><td>FIN-REP-03</td><td>Fonctionnement en parallèle avec l'outil actuel pendant au moins une clôture de période</td><td>§ 5.4</td><td>V1 si option C</td><td>RAF</td></tr>
+<tr><td>FIN-REP-04</td><td>Bascule en début d'exercice, de préférence</td><td>§ 8.1</td><td>À décider</td><td>RAF, DG</td></tr>
+<tr><td>FIN-REP-05</td><td>Reprise depuis Sage 100</td><td>§ 5</td><td>SO sauf fait nouveau (l'entreprise n'utilise pas Sage, ADR-0019)</td><td>RAF</td></tr>
+</tbody></table></div>
+<h2>12. Recette et critères de mise en production</h2>
+<div class="table-wrap"><table><thead><tr><th>Réf.</th><th>Exigence</th><th>Origine</th><th>Priorité</th><th>Valideur</th></tr></thead><tbody>
+<tr><td>FIN-REC-01</td><td>Toutes les exigences V1 validées en recette par le RAF, avec fiche de test</td><td>§ 8.3, S1</td><td>V1</td><td>RAF</td></tr>
+<tr><td>FIN-REC-02</td><td>Contrôle interne vérifié par le RCCI (séparation des tâches, piste d'audit, profils en lecture seule), avec tests de mutation sur les contrôles critiques</td><td>C1 à C10, CHARTE-DE-TESTS</td><td>V1</td><td>RCCI</td></tr>
+<tr><td>FIN-REC-03</td><td>Aucune anomalie bloquante ou majeure ouverte</td><td>§ 8.3</td><td>V1</td><td>RAF</td></tr>
+<tr><td>FIN-REC-04</td><td>Critère « opérationnelle » de D81 prononcé par le RAF et le RCCI</td><td>D81, S2</td><td>V1</td><td>RAF, RCCI</td></tr>
+</tbody></table></div></main></body></html>
