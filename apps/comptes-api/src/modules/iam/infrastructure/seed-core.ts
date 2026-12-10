@@ -15,7 +15,7 @@ export interface SeedReport {
 /**
  * Synchronise la base sur le catalogue et la matrice du code (idempotent) :
  * crée ou met à jour permissions, rôles système et leurs droits ; supprime ce qui n'existe plus dans le code.
- * Ne crée AUCUN utilisateur : le premier SuperAdmin est amorcé en S3 (aucun mot de passe par défaut).
+ * Ne crée AUCUN utilisateur : le premier administrateur des comptes est créé par `admin:create` (aucun mot de passe par défaut).
  */
 export async function seedCore(prisma: PrismaService, ids: IdGenerator): Promise<SeedReport> {
   return prisma.run(async () => {

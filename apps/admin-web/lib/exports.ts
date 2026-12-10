@@ -1,7 +1,7 @@
 import { api } from '@investally/ui/lib/api';
 
 /**
- * Exports d'administration pour les audits (Lot C, D66) : utilisateurs, droits et sessions en CSV. Réservés au Super administrateur ; le second facteur récent est
+ * Exports d'administration pour les audits (Lot C, D66) : utilisateurs, droits et sessions en CSV. Réservés aux administrateurs des comptes ; le second facteur récent est
  * redemandé par le client d'API quand le serveur l'exige ; chaque export est tracé dans l'audit par le serveur. Le fichier ne contient aucun secret.
  */
 export type ExportKind = 'users' | 'rights' | 'sessions';

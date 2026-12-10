@@ -13,7 +13,7 @@ describe('sessionPolicyFor', () => {
   it('applique 7 jours aux rôles standards et 12 h aux rôles privilégiés', () => {
     expect(sessionPolicyFor([RoleCode.AccountManager], Plateforme.Rh)).toBe(STANDARD_POLICY);
     expect(STANDARD_POLICY.absoluteMs).toBe(7 * 24 * HOUR);
-    for (const role of [RoleCode.SuperAdmin, RoleCode.Direction, RoleCode.Finance]) {
+    for (const role of [RoleCode.SuperAdmin, RoleCode.AccountsAdmin, RoleCode.Direction, RoleCode.Finance]) {
       expect(sessionPolicyFor([role], Plateforme.Rh)).toBe(PRIVILEGED_POLICY);
     }
     expect(PRIVILEGED_POLICY.absoluteMs).toBe(12 * HOUR);

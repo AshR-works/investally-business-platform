@@ -8,7 +8,9 @@ import {
   INVITATION_REPOSITORY, InvitationRepository, PASSWORD_HISTORY_REPOSITORY, PasswordHistoryRepository, USER_REPOSITORY,
   UserRepository,
 } from '../../domain/auth-repositories';
-import { widestScope } from '@investally/acces';
+import { cumulInterdit, porteUnRoleDAdministration, widestScope } from '@investally/acces';
+import { AdminRequestKind } from '../../domain/admin-request';
+import { AdminRequestGate, PendingRequestResult, ViaRequest } from './admin-request-gate';
 import { Email } from '../../domain/email';
 import { INVITATION_TTL_MS, InvitationPurpose, evaluateInvitation } from '../../domain/invitation';
 import { checkPasswordPolicy } from '../../domain/password-policy';
@@ -54,6 +56,9 @@ export interface InviteUserCommand {
   access: AccessContext;
 }
 
+/** Invitation, éventuellement rejouée par l'approbation d'une demande. */
+export type InviteUserRequest = InviteUserCommand & ViaRequest;
+
 /**
  * Résultat d'une invitation : le compte créé et `emailSent` (faux si l'e-mail n'a pas pu partir : renvoyer le lien).
  */
@@ -63,13 +68,24 @@ export interface InvitationResult {
   emailSent: boolean;
 }
 
-/** Vérifie et dédoublonne les rôles demandés (jamais un rôle inconnu). */
+/**
+ * Vérifie et dédoublonne les rôles demandés : jamais un rôle inconnu ; jamais le Super administrateur, réservé à
+ * l'ancienne API du CRM (D93, CPT4-1) ; jamais un rôle d'administration avec un rôle métier (IW-6 : deux comptes
+ * distincts).
+ */
 export function parseRoles(input: readonly string[]): RoleCode[] {
   const unique = [...new Set(input)];
   if (unique.length === 0) throw new DomainError('VALIDATION', 'Au moins un rôle est obligatoire');
   const unknown = unique.filter((role) => !KNOWN_ROLES.has(role));
   if (unknown.length > 0) throw new DomainError('VALIDATION', `Rôle inconnu : ${unknown[0].slice(0, 50)}`);
-  return unique as RoleCode[];
+  const roles = unique as RoleCode[];
+  if (roles.includes(RoleCode.SuperAdmin)) {
+    throw new DomainError('VALIDATION', "Le rôle Super administrateur n'est plus attribuable : utilisez Administrateur des comptes");
+  }
+  if (cumulInterdit(roles)) {
+    throw new DomainError('VALIDATION', "Un rôle d'administration ne se cumule avec aucun rôle métier : créez un second compte pour l'activité métier");
+  }
+  return roles;
 }
 
 /**
@@ -89,15 +105,16 @@ export class InviteUserUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ID_GENERATOR) private readonly ids: IdGenerator,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly gate: AdminRequestGate,
   ) {}
 
   /**
    * Vérifie le droit d'attribuer des rôles, crée le compte en attente et son lien dans une transaction, puis envoie
-   * l'e-mail hors transaction.
+   * l'e-mail hors transaction. Inviter un futur administrateur attend l'accord d'un second administrateur (D93).
    */
-  async execute(command: InviteUserCommand): Promise<InvitationResult> {
+  async execute(command: InviteUserRequest): Promise<InvitationResult | PendingRequestResult> {
     // Défense en profondeur : même si la route est ouverte à un autre rôle un jour, créer un compte avec des rôles
-    // exige le droit d'attribuer des rôles (sinon une session détournée pourrait inviter un SuperAdmin).
+    // exige le droit d'attribuer des rôles (sinon une session détournée pourrait inviter un administrateur).
     if (widestScope(command.access.grants, 'iam.user.assign_role') === null) {
       throw new DomainError('FORBIDDEN', 'Inviter un utilisateur avec des rôles exige le droit d\'attribuer des rôles');
     }
@@ -106,8 +123,18 @@ export class InviteUserUseCase {
     const displayName = command.displayName.trim();
     if (displayName.length === 0 || displayName.length > 200) throw new DomainError('VALIDATION', 'Le nom doit contenir entre 1 et 200 caractères');
 
+    if (porteUnRoleDAdministration(roles) && !command.viaRequest) {
+      if (await this.users.emailExists(email.key)) throw new DomainError('CONFLICT', 'Un compte existe déjà pour cette adresse e-mail');
+      if (command.managerId && !(await this.users.findById(command.managerId))) throw new DomainError('NOT_FOUND', 'Responsable introuvable');
+      return this.gate.submit({
+        kind: AdminRequestKind.Invitation, subjectKey: email.key, targetUserId: null,
+        payload: { email: email.value, displayName, roles: [...roles].sort(), managerId: command.managerId ?? null }, actor: command.actor,
+      });
+    }
+
     const issued = this.tokens.generate();
     const created = await this.unitOfWork.run(async () => {
+      if (command.viaRequest) await command.viaRequest.settle();
       if (await this.users.emailExists(email.key)) throw new DomainError('CONFLICT', 'Un compte existe déjà pour cette adresse e-mail');
       if (command.managerId && !(await this.users.findById(command.managerId))) throw new DomainError('NOT_FOUND', 'Responsable introuvable');
 
@@ -124,7 +151,7 @@ export class InviteUserUseCase {
       await this.audit.record({
         actor: command.actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.Create,
         // Jamais le jeton : seulement l'événement et l'échéance.
-        newValue: { email: email.value, displayName, roles, managerId: command.managerId ?? null, status: UserStatus.Pending, invitationExpiresAt: expiresAt.toISOString() },
+        newValue: { email: email.value, displayName, roles, managerId: command.managerId ?? null, status: UserStatus.Pending, invitationExpiresAt: expiresAt.toISOString(), ...(command.viaRequest ? { requestId: command.viaRequest.id } : {}) },
       });
       return { user, expiresAt };
     });

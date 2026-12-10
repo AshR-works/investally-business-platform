@@ -358,3 +358,48 @@ model LoginAttempt {
   @@schema("iam")
 }
 
+
+/// Opérations soumises à la validation à deux (D93, CPT4-2).
+enum AdminRequestKind {
+  ROLE_CHANGE
+  INVITATION
+  MFA_RESET
+  PASSWORD_RESET
+  REACTIVATION
+
+  @@schema("iam")
+}
+
+enum AdminRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  EXPIRED
+
+  @@schema("iam")
+}
+
+/// Demande de validation à deux : un changement sensible touchant un administrateur attend l'accord d'un second
+/// administrateur (D93). Une seule demande en attente par opération et par sujet (index unique partiel en SQL).
+/// Sans clé étrangère vers les comptes : la demande garde la trace même d'un compte supprimé ensuite.
+model AdminRequest {
+  id           String             @id @db.Uuid
+  kind         AdminRequestKind
+  status       AdminRequestStatus @default(PENDING)
+  /// Identifiant du compte visé, ou clé de l'adresse invitée.
+  subjectKey   String             @map("subject_key") @db.VarChar(254)
+  targetUserId String?            @map("target_user_id") @db.Uuid
+  /// Opération à rejouer (rôles, ou données de l'invitation). Jamais de secret.
+  payload      Json               @db.JsonB
+  requestedBy  String             @map("requested_by") @db.Uuid
+  requestedAt  DateTime           @map("requested_at") @db.Timestamptz(6)
+  expiresAt    DateTime           @map("expires_at") @db.Timestamptz(6)
+  decidedBy    String?            @map("decided_by") @db.Uuid
+  decidedAt    DateTime?          @map("decided_at") @db.Timestamptz(6)
+
+  @@index([requestedAt])
+  @@index([kind, subjectKey, status])
+  @@map("admin_requests")
+  @@schema("iam")
+}

@@ -64,7 +64,7 @@ node scripts/plateformes-local.mjs --seed=demo
 ```
 
 - Service des comptes `http://127.0.0.1:3001` (connexion, second facteur, sessions), API RH `http://127.0.0.1:3011`, application RH `http://127.0.0.1:3002`, application Administration `http://127.0.0.1:3003` (CPT-3b), base sur le port 54340 (une base par service).
-- Administration : se connecter avec l'administrateur local (adresse et mot de passe dans `administrateur.json` du dossier de la pile). Un compte métier sans droit `iam.*` ni `audit.*` y est refusé (réponse neutre).
+- Administration : se connecter avec l'administrateur local (adresse et mot de passe dans `administrateur.json` du dossier de la pile). Seul un **administrateur des comptes** y entre (D93) ; tout autre compte, Direction comprise, est refusé (réponse neutre), et un administrateur des comptes n'entre dans aucune autre plateforme. Avec `--seed=demo`, un second administrateur, `admin2@demo.investally.test`, permet d'essayer la **validation à deux** (page « Demandes »).
 - `--seed=demo` : un compte par rôle (mots de passe dans `demo-accounts.json` du dossier de la pile) et un organigramme fictif de 13 fiches liées à ces comptes. Jamais de données réelles dans cette pile.
 - Tout vit dans `INVESTALLY_PLATEFORMES_HOME` (défaut : `investally-plateformes-local`, à côté du dépôt) ; `reset` supprime ce dossier après confirmation ; `--rebuild` recompile.
 - Le service des comptes prend le port 3001 de l'ancienne API : cette pile et `local-stack.mjs` ne tournent pas en même temps (le script refuse de démarrer si un port est pris).

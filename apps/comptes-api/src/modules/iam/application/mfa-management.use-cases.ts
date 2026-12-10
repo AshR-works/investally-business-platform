@@ -11,6 +11,9 @@ import {
   RECOVERY_CODE_GENERATOR, RECOVERY_CODE_REPOSITORY, RecoveryCodeGenerator, RecoveryCodeRepository,
 } from './mfa-ports';
 import { PASSWORD_HASHER, PasswordHasher } from './ports';
+import { porteUnRoleDAdministration } from '@investally/acces';
+import { AdminRequestKind } from '../domain/admin-request';
+import { AdminRequestGate, PendingRequestResult, ViaRequest } from './admin/admin-request-gate';
 
 /** Régénère les 10 codes de secours (les anciens deviennent invalides). Exige un MFA RÉCENT (step-up). */
 @Injectable()
@@ -69,20 +72,26 @@ export class ResetMfaUseCase {
     @Inject(AUDIT_RECORDER) private readonly audit: AuditRecorder,
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
     @Inject(CLOCK) private readonly clock: Clock,
+    private readonly gate: AdminRequestGate,
   ) {}
 
   /**
    * Réinitialise le MFA d'un autre utilisateur (jamais le sien) : supprime secret et codes, coupe toutes ses
-   * sessions, audite.
+   * sessions, audite. Pour un administrateur, attend l'accord d'un second administrateur (D93 : chemin classique de
+   * prise de contrôle d'un compte).
    */
-  async execute(command: { targetUserId: string; actor: ActorContext }): Promise<void> {
+  async execute(command: { targetUserId: string; actor: ActorContext } & ViaRequest): Promise<void | PendingRequestResult> {
     if (command.actor.userId !== null && command.actor.userId === command.targetUserId) {
       throw new DomainError('FORBIDDEN', 'Vous ne pouvez pas réinitialiser votre propre MFA');
     }
-    await this.unitOfWork.run(async () => {
+    return this.unitOfWork.run(async () => {
+      if (command.viaRequest) await command.viaRequest.settle();
       const now = this.clock.now();
       const user = await this.users.lockById(command.targetUserId);
       if (!user) throw new DomainError('NOT_FOUND', 'Utilisateur introuvable');
+      if (!command.viaRequest && porteUnRoleDAdministration(await this.users.roleCodesOf(user.id))) {
+        return this.gate.submit({ kind: AdminRequestKind.MfaReset, subjectKey: user.id, targetUserId: user.id, payload: {}, actor: command.actor });
+      }
 
       user.resetMfa();
       await this.users.save(user);
@@ -92,7 +101,7 @@ export class ResetMfaUseCase {
 
       await this.audit.record({
         actor: command.actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.MfaChange,
-        newValue: { event: 'reset_by_administrator', sessionsRevoked: revoked.length },
+        newValue: { event: 'reset_by_administrator', sessionsRevoked: revoked.length, ...(command.viaRequest ? { requestId: command.viaRequest.id } : {}) },
       });
     });
   }

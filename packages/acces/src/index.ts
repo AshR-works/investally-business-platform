@@ -4,3 +4,4 @@ export * from './roles';
 export * from './access-policy';
 export * from './access-context';
 export * from './plateformes';
+export * from './administration';

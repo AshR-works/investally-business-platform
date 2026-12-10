@@ -43,7 +43,11 @@ import { PrismaUserRepository } from './infrastructure/prisma-user.repository';
 import { Sha256RefreshTokenFactory } from './infrastructure/sha256-refresh-token-factory';
 import { AccessTokenGuard } from './presentation/access-token.guard';
 import { AdminExportsController } from './presentation/admin-exports.controller';
-import { AdminRolesController, AdminUsersController, SessionsController } from './presentation/admin.controllers';
+import { AdminRequestsController, AdminRolesController, AdminUsersController, SessionsController } from './presentation/admin.controllers';
+import { ADMIN_REQUEST_REPOSITORY } from './domain/admin-request';
+import { AdminRequestGate } from './application/admin/admin-request-gate';
+import { ApproveAdminRequestUseCase, CloseAdminRequestUseCase, ListAdminRequestsHandler } from './application/admin/admin-requests.use-cases';
+import { PrismaAdminRequestRepository } from './infrastructure/prisma-admin-request.repository';
 import { AuthController } from './presentation/auth.controller';
 import { InterneController, JetonDeServiceGuard } from './presentation/interne.controller';
 import { ComptesInternesHandler, EtatDeSessionHandler } from './application/interne/interne.queries';
@@ -53,7 +57,7 @@ import { RequireMfaGuard, RequireRecentMfaGuard } from './presentation/mfa.guard
 /** Composition root du module Identity & Access. */
 @Module({
   imports: [AuditModule, NotificationsModule],
-  controllers: [AuthController, AdminUsersController, AdminRolesController, SessionsController, AdminExportsController, InterneController],
+  controllers: [AuthController, AdminUsersController, AdminRolesController, AdminRequestsController, SessionsController, AdminExportsController, InterneController],
   providers: [
     CreateUserUseCase, LoginUseCase, RefreshSessionUseCase, LogoutUseCase, ChangePasswordUseCase,
     AuthenticateAccessTokenUseCase, SessionTokenService, AccessTokenGuard, RequireMfaGuard, RequireRecentMfaGuard,
@@ -66,6 +70,9 @@ import { RequireMfaGuard, RequireRecentMfaGuard } from './presentation/mfa.guard
     ExportAdminDataHandler,
     EtatDeSessionHandler, ComptesInternesHandler, JetonDeServiceGuard,
     { provide: INVITATION_REPOSITORY, useClass: PrismaInvitationRepository },
+    // Validation à deux (D93, CPT4-2).
+    AdminRequestGate, ListAdminRequestsHandler, ApproveAdminRequestUseCase, CloseAdminRequestUseCase,
+    { provide: ADMIN_REQUEST_REPOSITORY, useClass: PrismaAdminRequestRepository },
     { provide: INVITATION_TOKEN_FACTORY, useClass: Sha256RefreshTokenFactory },
     StartMfaEnrollmentUseCase, ConfirmMfaEnrollmentUseCase, VerifyMfaUseCase, RegenerateRecoveryCodesUseCase, ResetMfaUseCase,
     { provide: RECOVERY_CODE_REPOSITORY, useClass: PrismaRecoveryCodeRepository },

@@ -158,7 +158,7 @@ describeDb('Mot de passe oublié (HTTP + PostgreSQL)', () => {
 
   describe('déclenché par un administrateur', () => {
     it('SuperAdmin + MFA récent : lien de 48 h ; refus pour soi-même ; MFA périmé = step-up exigé ; rôle sans droit = 403', async () => {
-      const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const target = await createUserWithRoles(t, [RoleCode.Support]);
       const sa = await mfaSession(t, api, admin.email, '10.97.0.1');
 
@@ -185,7 +185,7 @@ describeDb('Mot de passe oublié (HTTP + PostgreSQL)', () => {
   });
 
   it('un lien d\'invitation ne réinitialise pas un mot de passe (usage croisé refusé)', async () => {
-    const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+    const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
     const sa = await mfaSession(t, api, admin.email, '10.98.0.1');
     const email = `croise-${Date.now()}@investally.test`;
     await api.call('POST', '/api/v1/admin/users', { token: sa.token, ip: '10.98.0.1', body: { email, displayName: 'Recrue Croisee', roles: ['SUPPORT'] } });

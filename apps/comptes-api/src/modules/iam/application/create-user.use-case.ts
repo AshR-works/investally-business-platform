@@ -8,7 +8,7 @@ import {
 } from '../domain/auth-repositories';
 import { Email } from '../domain/email';
 import { checkPasswordPolicy } from '../domain/password-policy';
-import { RoleCode } from '@investally/acces';
+import { RoleCode, cumulInterdit } from '@investally/acces';
 import { User } from '../domain/user';
 import { PASSWORD_HASHER, PasswordHasher } from './ports';
 
@@ -33,7 +33,7 @@ export interface CreatedUser {
 
 /**
  * Création d'un compte actif avec mot de passe. Use case INTERNE en S3.1 : aucune API publique
- * (l'administration des utilisateurs arrive en S3.3 ; le premier SuperAdmin est amorcé en S3.2).
+ * (l'administration des utilisateurs arrive en S3.3 ; le premier administrateur des comptes est créé par `admin:create`, D93).
  */
 @Injectable()
 export class CreateUserUseCase {
@@ -64,6 +64,10 @@ export class CreateUserUseCase {
     }
     if (command.roles.length === 0) {
       throw new DomainError('VALIDATION', 'Au moins un rôle est obligatoire');
+    }
+    // D93 (CPT4-1) : même en ligne de commande, un compte d'administration n'a aucun rôle métier.
+    if (cumulInterdit(command.roles)) {
+      throw new DomainError('VALIDATION', "Un rôle d'administration ne se cumule avec aucun rôle métier");
     }
 
     const passwordHash = await this.hasher.hash(command.password);

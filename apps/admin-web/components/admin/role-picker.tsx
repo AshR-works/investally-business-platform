@@ -62,7 +62,7 @@ export function RolePicker({ roles, selected, onChange, original, locked }: {
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
                       <strong id={`${id}-name`}>{roleLabel(role.code)}</strong>
-                      {sensitive && <Badge tone="bad">Accès complet</Badge>}
+                      {sensitive && <Badge tone="bad">Administration seule</Badge>}
                       {diff.added.includes(role.code) && <Badge tone="ok">Sera ajouté</Badge>}
                       {diff.removed.includes(role.code) && <Badge tone="warn">Sera retiré</Badge>}
                     </span>
@@ -70,7 +70,7 @@ export function RolePicker({ roles, selected, onChange, original, locked }: {
                       {role.description} · {role.permissions.length} permission{role.permissions.length > 1 ? 's' : ''}
                     </span>
                     {sensitive && checked && (
-                      <span className="mt-1 block text-sm text-bad">Toutes les actions de ce compte sont auditées et un code MFA récent sera demandé.</span>
+                      <span className="mt-1 block text-sm text-bad">Ce rôle remplace tout rôle métier. Un second administrateur doit approuver ; toutes les actions de ce compte sont auditées.</span>
                     )}
                   </span>
                 </label>

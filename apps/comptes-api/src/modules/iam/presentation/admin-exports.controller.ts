@@ -11,7 +11,7 @@ import { AdminExportQueryDto } from './dto/admin.dto';
 import { Access, PlateformeRequise, Protected } from './protected.decorator';
 
 /**
- * Exports d'administration pour les audits (`/admin/exports/{users|rights|sessions}`), en CSV. Super administrateur seulement (permission en portée Tous), second
+ * Exports d'administration pour les audits (`/admin/exports/{users|rights|sessions}`), en CSV. Administrateurs des comptes seulement (permission en portée Tous), second
  * facteur récent exigé, chaque export tracé dans l'audit avant remise, aucun secret dans le fichier. Jamais mis en cache.
  */
 @ApiTags('admin')
@@ -22,7 +22,7 @@ export class AdminExportsController {
   constructor(private readonly exporter: ExportAdminDataHandler) {}
 
   @Get(':kind')
-  @ApiOperation({ summary: 'Télécharger un export d\u2019administration (CSV)', description: 'Utilisateurs, droits ou sessions, pour les audits. Super administrateur seulement ; second facteur récent exigé ; l\u2019export est tracé dans l\u2019audit ; aucun secret dans le fichier.' })
+  @ApiOperation({ summary: 'Télécharger un export d\u2019administration (CSV)', description: 'Utilisateurs, droits ou sessions, pour les audits. Administrateurs des comptes seulement ; second facteur récent exigé ; l\u2019export est tracé dans l\u2019audit ; aucun secret dans le fichier.' })
   @ApiParam({ name: 'kind', enum: ADMIN_EXPORT_KINDS, description: 'Nature de l\u2019export' })
   @ApiProduces('text/csv')
   @ApiOkResponse({ description: 'Fichier CSV (UTF-8 avec marque d\u2019ordre des octets, séparateur « ; »), remis en téléchargement', content: { 'text/csv': { schema: { type: 'string', format: 'binary' } } } })

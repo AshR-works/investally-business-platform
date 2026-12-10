@@ -1,0 +1,40 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test de session : CPT-4a (administration séparée et validation à deux)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test de session : CPT-4a (administration séparée et validation à deux)</h1>
+<p><em>2026-12-10 · branche <code>sprint/cpt-4-administration-separee</code> · <a href="../../SPRINT-CPT-4A-RECETTE.html">recette</a> · décision <a href="../../QUESTIONS-ET-DECISIONS.html">D93</a> · fiches d'écran <a href="../interfaces/66-utilisateurs-administration.html">66</a> (scénarios 7 à 11) et <a href="../interfaces/69-demandes-administration.html">69</a>.</em></p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Scénario</th><th>Comment le jouer</th><th>Attendu</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>1</td><td>Qualité</td><td><code>pnpm run typecheck</code>, <code>pnpm arch</code>, Jest (<code>packages/acces</code>, <code>apps/comptes-api</code>, <code>apps/rh-api</code>, <code>apps/api</code>), Vitest des trois interfaces</td><td>Tout vert</td><td>✅ types (8 projets), architecture ; Jest 50, 476, 249, 1 530 ; Vitest 846, 33, 20</td></tr>
+<tr><td>2</td><td>Intégration</td><td><code>node apps/comptes-api/scripts/test-db.mjs</code> (base jetable), puis l'API RH et le CRM</td><td>Tout vert</td><td>✅ comptes 168, RH 52, CRM 550</td></tr>
+<tr><td>3</td><td>Rôle exclusif</td><td>Attribuer Administrateur des comptes avec un rôle métier ; attribuer Super administrateur</td><td>400 dans les deux cas ; rôles inchangés</td><td>✅ intégration</td></tr>
+<tr><td>4</td><td>Entrée réservée</td><td>Direction sur l'Administration ; administrateur des comptes sur la RH</td><td>401 neutre dans les deux cas ; chacun entre sur sa plateforme</td><td>✅ intégration</td></tr>
+<tr><td>5</td><td>Validation à deux</td><td>Attribuer le rôle d'administration à un compte métier</td><td>202, rien d'appliqué ; l'auteur ne peut pas approuver (403) ; un second administrateur approuve (200) et le rôle est appliqué</td><td>✅ intégration</td></tr>
+<tr><td>6</td><td>Concurrence</td><td>Deux approbations simultanées ; deux demandes simultanées</td><td>Une seule passe dans chaque cas</td><td>✅ intégration</td></tr>
+<tr><td>7</td><td>Échec à l'approbation</td><td>Adresse d'une invitation prise entre la demande et l'approbation</td><td>409 ; demande toujours en attente</td><td>✅ intégration</td></tr>
+<tr><td>8</td><td>Second facteur récent</td><td>Approbation avec un second facteur vieux de 15 minutes</td><td>403 <code>MFA_STEP_UP_REQUIRED</code> ; rien d'appliqué</td><td>✅ intégration</td></tr>
+<tr><td>9</td><td>Contrainte en base</td><td>Écrire directement une approbation par l'auteur</td><td>Refusée par PostgreSQL</td><td>✅ intégration</td></tr>
+<tr><td>10</td><td>Désactivation immédiate</td><td>Désactiver un administrateur (deux actifs)</td><td>200 tout de suite ; le dernier ne peut pas l'être</td><td>✅ intégration</td></tr>
+<tr><td>11</td><td>Écran Demandes</td><td>Audit de l'Administration (dépôt d'une demande, liste, annulation)</td><td>0 violation ; parcours joué</td><td>✅ 15 états, 0 violation (1 point à vérifier sur la fenêtre d'annulation)</td></tr>
+<tr><td>12</td><td>Approbation à l'écran</td><td>Second navigateur avec <code>admin2@</code>, fiche 69 scénario 4</td><td>Demande approuvée et appliquée</td><td>⏸ à jouer à la main</td></tr>
+<tr><td>13</td><td>Mutants</td><td><code>python scripts/mutants/cpt4a-administration-separee.py</code></td><td>16 tués sur 16</td><td>✅ 16 / 16</td></tr>
+</tbody></table></div></main></body></html>

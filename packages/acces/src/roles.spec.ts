@@ -3,6 +3,9 @@ import { ROLES, ROLE_GRANTS, RoleCode, Scope, resolveGrants, unknownPatterns } f
 
 const codesOf = (role: RoleCode) => resolveGrants(role).map((g) => g.permission);
 
+/** Rôles des comptes métier : l'Administrateur des comptes n'a, à dessein, aucun droit RH (D93, IW-6). */
+const ROLES_METIER = Object.values(RoleCode).filter((r) => r !== RoleCode.AccountsAdmin);
+
 describe('Catalogue de permissions', () => {
   it('a des codes uniques au format module.ressource.action', () => {
     const codes = PERMISSIONS.map((p) => p.code);
@@ -37,12 +40,21 @@ describe('Matrice rôles → permissions', () => {
     expect(granted.every((g) => g.scope === Scope.All)).toBe(true);
   });
 
-  it("réserve la gestion des comptes et des rôles au SuperAdmin", () => {
+  it("réserve la gestion des comptes et des rôles au SuperAdmin (ancienne API) et à l'Administrateur des comptes (D93)", () => {
     const adminOnly = ['iam.user.create', 'iam.user.update', 'iam.user.disable', 'iam.user.assign_role', 'iam.user.reset_mfa', 'iam.user.reset_password', 'iam.role.manage', 'iam.export.read'];
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin)) {
+    const administrateurs: string[] = [RoleCode.SuperAdmin, RoleCode.AccountsAdmin];
+    for (const role of Object.values(RoleCode).filter((r) => !administrateurs.includes(r))) {
       expect(codesOf(role).filter((c) => adminOnly.includes(c))).toEqual([]);
     }
-    for (const code of adminOnly) expect(codesOf(RoleCode.SuperAdmin)).toContain(code);
+    for (const code of adminOnly) {
+      expect(codesOf(RoleCode.SuperAdmin)).toContain(code);
+      expect(codesOf(RoleCode.AccountsAdmin)).toContain(code);
+    }
+  });
+
+  it("ne donne à l'Administrateur des comptes que les droits iam et audit, sans aucun accès métier (D93, IW-6)", () => {
+    const domaines = new Set(codesOf(RoleCode.AccountsAdmin).map((c) => c.split('.')[0]));
+    expect([...domaines].sort()).toEqual(['audit', 'iam']);
   });
 
   it('limite la Direction à la lecture, au téléchargement et à l’export sur le métier', () => {
@@ -73,13 +85,13 @@ describe('Matrice rôles → permissions', () => {
 
   it('RH légère (D57) : l’annuaire est lisible de tous en portée Tous ; la fiche suit la portée ; seuls la RH et le Super administrateur écrivent', () => {
     const scope = (role: RoleCode, permission: string) => resolveGrants(role).find((g) => g.permission === permission)?.scope;
-    for (const role of Object.values(RoleCode)) expect([role, scope(role, 'hr.directory.read')]).toEqual([role, Scope.All]);
+    for (const role of ROLES_METIER) expect([role, scope(role, 'hr.directory.read')]).toEqual([role, Scope.All]);
     expect(scope(RoleCode.Hr, 'hr.employee.read')).toBe(Scope.All);
     expect(scope(RoleCode.Direction, 'hr.employee.read')).toBe(Scope.All);
     expect(scope(RoleCode.SuperAdmin, 'hr.employee.read')).toBe(Scope.All);
     expect(scope(RoleCode.HeadOfSales, 'hr.employee.read')).toBe(Scope.Team);
     expect(scope(RoleCode.AccountManager, 'hr.employee.read')).toBe(Scope.Own);
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.Hr && r !== RoleCode.SuperAdmin)) {
+    for (const role of ROLES_METIER.filter((r) => r !== RoleCode.Hr && r !== RoleCode.SuperAdmin)) {
       expect(codesOf(role).filter((c) => ['hr.employee.create', 'hr.employee.update', 'hr.employee.archive'].includes(c))).toEqual([]);
     }
     // Aucune permission de salaire, de paie ou de donnée sensible n'existe dans le catalogue.
@@ -88,11 +100,11 @@ describe('Matrice rôles → permissions', () => {
 
   it('absences et congés (D64, D84) : chacun demande et lit les siennes ; seul le manager d’équipe valide celles de son équipe directe ; la RH et le Super administrateur gèrent ; la Direction lit tout', () => {
     const scope = (role: RoleCode, permission: string) => resolveGrants(role).find((g) => g.permission === permission)?.scope;
-    for (const role of Object.values(RoleCode)) {
+    for (const role of ROLES_METIER) {
       expect([role, scope(role, 'hr.leave.create') !== undefined]).toEqual([role, true]);
       expect([role, scope(role, 'hr.leave.read') !== undefined]).toEqual([role, true]);
     }
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.Hr && r !== RoleCode.SuperAdmin)) {
+    for (const role of ROLES_METIER.filter((r) => r !== RoleCode.Hr && r !== RoleCode.SuperAdmin)) {
       expect([role, scope(role, 'hr.leave.create')]).toEqual([role, Scope.Own]);
       // MGR-2 : la validation des absences d'autrui passe par le rôle « Manager d'équipe » (portée Équipe = organigramme RH), aucun autre rôle ne l'a.
       expect([role, scope(role, 'hr.leave.approve')]).toEqual([role, role === RoleCode.TeamManager ? Scope.Team : undefined]);
@@ -106,7 +118,7 @@ describe('Matrice rôles → permissions', () => {
 
   it('contrats du personnel (D67) : la RH et le Super administrateur gèrent, la Direction lit tout, chacun lit le sien, personne d’autre ne gère', () => {
     const scope = (role: RoleCode, permission: string) => resolveGrants(role).find((g) => g.permission === permission)?.scope;
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.Hr && r !== RoleCode.SuperAdmin)) {
+    for (const role of ROLES_METIER.filter((r) => r !== RoleCode.Hr && r !== RoleCode.SuperAdmin)) {
       expect([role, scope(role, 'hr.contract.manage')]).toEqual([role, undefined]);
       expect([role, scope(role, 'hr.contract.read')]).toEqual([role, role === RoleCode.Direction ? Scope.All : Scope.Own]);
     }
@@ -119,7 +131,7 @@ describe('Matrice rôles → permissions', () => {
 
   it('présences déclaratives (D69, D84) : chacun déclare pour soi et lit sa ligne ; le manager d’équipe déclare et lit pour son équipe ; la RH et le Super administrateur déclarent pour tous ; la RH et la Direction lisent tout', () => {
     const scope = (role: RoleCode, permission: string) => resolveGrants(role).find((g) => g.permission === permission)?.scope;
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.Hr && r !== RoleCode.SuperAdmin && r !== RoleCode.TeamManager)) {
+    for (const role of ROLES_METIER.filter((r) => r !== RoleCode.Hr && r !== RoleCode.SuperAdmin && r !== RoleCode.TeamManager)) {
       expect([role, 'declare', scope(role, 'hr.presence.declare')]).toEqual([role, 'declare', Scope.Own]);
       expect([role, 'read', scope(role, 'hr.presence.read')]).toEqual([role, 'read', role === RoleCode.Direction ? Scope.All : Scope.Own]);
     }
@@ -131,7 +143,7 @@ describe('Matrice rôles → permissions', () => {
 
   it('parcours d’intégration et de départ (D67) : la RH et le Super administrateur gèrent, la Direction lit tout, chacun lit les siens, personne d’autre ne gère', () => {
     const scope = (role: RoleCode, permission: string) => resolveGrants(role).find((g) => g.permission === permission)?.scope;
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.Hr && r !== RoleCode.SuperAdmin)) {
+    for (const role of ROLES_METIER.filter((r) => r !== RoleCode.Hr && r !== RoleCode.SuperAdmin)) {
       expect([role, scope(role, 'hr.journey.manage')]).toEqual([role, undefined]);
       expect([role, scope(role, 'hr.journey.read')]).toEqual([role, role === RoleCode.Direction ? Scope.All : Scope.Own]);
     }
@@ -140,8 +152,8 @@ describe('Matrice rôles → permissions', () => {
     }
   });
 
-  it("n'accorde jamais iam.session.revoke ou read en portée ALL à un rôle autre que SuperAdmin", () => {
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin)) {
+  it("n'accorde jamais iam.session.revoke ou read en portée ALL à un rôle autre que les administrateurs", () => {
+    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin && r !== RoleCode.AccountsAdmin)) {
       const wide = resolveGrants(role).filter((g) => g.permission.startsWith('iam.session.') && g.scope === Scope.All);
       expect(wide).toEqual([]);
     }

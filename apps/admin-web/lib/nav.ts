@@ -13,10 +13,11 @@ export interface AdminNavItem {
 
 /**
  * Menu de l'application Administration (CPT-3b) : comptes (invitation, statut, rôles, second facteur, mot de passe, sessions), catalogue
- * des droits, exports d'administration. Aucun écran métier ni aucune autre plateforme n'est listé ici (IW-1, D82).
+ * des droits, exports d'administration, demandes de validation à deux (D93). Aucun écran métier ni aucune autre plateforme n'est listé ici (IW-1, D82).
  */
 export const ADMIN_NAV: readonly AdminNavItem[] = [
   { id: 'users', label: 'Utilisateurs', href: '/', icon: 'users', permission: 'iam.user.read' },
+  { id: 'requests', label: 'Demandes', href: '/requests', icon: 'alert', permission: 'iam.user.read' },
   { id: 'rights', label: 'Droits', href: '/rights', icon: 'shield', permission: 'iam.role.read' },
   { id: 'exports', label: 'Exports', href: '/exports', icon: 'download', permission: 'iam.export.read' },
 ];

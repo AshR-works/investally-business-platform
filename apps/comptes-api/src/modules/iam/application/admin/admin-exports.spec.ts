@@ -10,7 +10,7 @@ import type { RoleView } from './user-view';
 const NOW = new Date('2026-11-11T09:00:00Z');
 const actor: ActorContext = { userId: 'sa', sessionId: 's-1', ipAddress: '10.0.0.1', device: 'jest' };
 const as = (role: RoleCode): AccessContext => ({ actorId: 'u', grants: resolveGrants(role), teamMemberIds: [] });
-const superAdmin = as(RoleCode.SuperAdmin);
+const superAdmin = as(RoleCode.AccountsAdmin);
 
 const user = (over: Partial<ExportedUserRow> = {}): ExportedUserRow => ({
   id: 'u1', email: 'ada@demo.test', displayName: 'Ada Lovelace', status: 'ACTIVE', roles: ['HR', 'ACCOUNT_MANAGER'], managerEmail: 'chef@demo.test', mfaEnabled: true,
@@ -189,10 +189,11 @@ describe('export des sessions', () => {
 });
 
 describe('qui peut exporter, et la trace de chaque export', () => {
-  it('seul le Super administrateur exporte : tout autre rôle est refusé, quel que soit le type d’export', async () => {
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin)) {
+  it('seuls les administrateurs exportent : tout autre rôle est refusé, quel que soit le type d’export', async () => {
+    // Le Super administrateur détient aussi le droit, mais n'entre plus dans l'Administration (D93) : seul l'Administrateur des comptes l'exerce.
+    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.AccountsAdmin && r !== RoleCode.SuperAdmin)) {
       for (const kind of ['users', 'rights', 'sessions'] as const) {
-        await rejects(build().handler.execute({ kind, access: as(role), actor }), 'FORBIDDEN', /réservés au Super administrateur/);
+        await rejects(build().handler.execute({ kind, access: as(role), actor }), 'FORBIDDEN', /réservés aux administrateurs des comptes/);
       }
     }
   });

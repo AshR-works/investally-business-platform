@@ -16,7 +16,7 @@ export interface RiskSignals {
   newNetwork: boolean;
   /** Échecs de connexion récents avant ce succès. */
   recentFailures: number;
-  /** Rôle privilégié (SuperAdmin, Direction, Finance). */
+  /** Rôle privilégié (administrateurs, Direction, Finance). */
   privilegedRole: boolean;
   /** Réutilisation d'un jeton de rafraîchissement : vol probable. */
   tokenReuse?: boolean;

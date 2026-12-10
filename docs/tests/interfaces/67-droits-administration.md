@@ -5,7 +5,7 @@
 | **Route** | `/rights` de l'application Administration (`apps/admin-web`, port 3003 en local) |
 | **Livrée par** | CPT-3b (reprise de l'écran du CRM, fiche [50](50-droits.md)) |
 | **Accès** | Session de la plateforme **Administration** avec second facteur ; droit `iam.role.read` |
-| **Rôles de test** | administrateur local (Super administrateur), direction, compte1 |
+| **Rôles de test** | administrateur local et `admin2@` (Administrateurs des comptes, D93), direction, compte1 |
 
 *Fiche d'interface de la [charte de tests](../../CHARTE-DE-TESTS.md). À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.*
 

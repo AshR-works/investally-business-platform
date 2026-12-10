@@ -65,6 +65,18 @@
       }
     },
     {
+      "label": "Demandes",
+      "url": "/requests",
+      "titre": "Demandes — Investally Administration",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 46
+      }
+    },
+    {
       "label": "Droits",
       "url": "/rights",
       "titre": "Droits — Investally Administration",
@@ -110,6 +122,42 @@
         "violations": [],
         "incomplete": 0,
         "passes": 35
+      }
+    },
+    {
+      "label": "Utilisateurs — rôles (validation à deux)",
+      "url": "/",
+      "titre": "Utilisateurs — Investally Administration",
+      "langue": "fr",
+      "focus": "input «  »",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 44
+      }
+    },
+    {
+      "label": "Demandes — une demande en attente",
+      "url": "/requests",
+      "titre": "Demandes — Investally Administration",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 46
+      }
+    },
+    {
+      "label": "Demandes — annuler sa demande",
+      "url": "/requests",
+      "titre": "Demandes — Investally Administration",
+      "langue": "fr",
+      "focus": "button « Retour »",
+      "axe": {
+        "violations": [],
+        "incomplete": 1,
+        "passes": 32
       }
     },
     {
