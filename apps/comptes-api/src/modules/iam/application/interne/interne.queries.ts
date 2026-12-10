@@ -25,6 +25,9 @@ export interface CompteInterne {
   statut: string;
 }
 
+export const LOT_MAX = 200;
+const ASSIGNABLES_MAX = 2000;
+
 const versCompteInterne = (user: User): CompteInterne => ({ id: user.id, nom: user.displayName, email: user.email.value, statut: user.status });
 
 /** Une session est active si elle n'est ni déconnectée, ni révoquée, ni expirée, et si son compte peut encore se connecter. */
@@ -55,6 +58,17 @@ export class ComptesInternesHandler {
   async rechercher(query: { recherche?: string; limite?: number }): Promise<CompteInterne[]> {
     const page = await this.users.list({ page: 1, pageSize: Math.min(Math.max(query.limite ?? 20, 1), 50), search: query.recherche });
     return page.items.map(versCompteInterne);
+  }
+
+  /** Plusieurs comptes par identifiant (200 au plus) ; les inconnus sont omis, sans erreur. */
+  async lireLot(ids: readonly string[]): Promise<CompteInterne[]> {
+    if (ids.length > LOT_MAX) throw new DomainError('VALIDATION', `Au plus ${LOT_MAX} identifiants par lecture`);
+    return (await this.users.findManyByIds([...new Set(ids)])).map(versCompteInterne);
+  }
+
+  /** Comptes auxquels une fiche peut être liée : actifs ou en attente, triés par nom, au plus 2 000. */
+  async assignables(): Promise<CompteInterne[]> {
+    return (await this.users.listAssignable(ASSIGNABLES_MAX)).map(versCompteInterne);
   }
 
   /** Un compte par identifiant ; inconnu ou supprimé : introuvable. */

@@ -161,5 +161,25 @@ describeDb('Plateformes et interface interne (PostgreSQL)', () => {
       expect((await interne(`/interne/v1/comptes/${NIL}`)).status).toBe(404);
       expect((await interne('/interne/v1/comptes?limite=500')).status).toBe(400);
     });
+
+    it('lecture par lot et comptes assignables (API RH, CPT-2) : inconnus omis, désactivés exclus, lots bornés à 200 UUID', async () => {
+      const a = await createUserWithRoles(t, [RoleCode.Hr], { name: 'Aa Lot' });
+      const b = await createUserWithRoles(t, [RoleCode.Support], { name: 'Bb Lot' });
+      const lot = (await (await interne(`/interne/v1/comptes/lot?ids=${a.id},${b.id},${NIL}`)).json()) as { id: string }[];
+      expect(lot.map((c) => c.id).sort()).toEqual([a.id, b.id].sort());
+      expect((await interne('/interne/v1/comptes/lot')).status).toBe(400);
+      expect((await interne('/interne/v1/comptes/lot?ids=pas-un-uuid')).status).toBe(400);
+      expect((await interne(`/interne/v1/comptes/lot?ids=${Array(201).fill(NIL).join(',')}`)).status).toBe(400);
+
+      await t.prisma.db.user.update({ where: { id: b.id }, data: { status: 'DISABLED' } });
+      const assignables = (await (await interne('/interne/v1/comptes/assignables')).json()) as { id: string; nom: string; statut: string }[];
+      expect(assignables.map((c) => c.id)).toContain(a.id);
+      expect(assignables.map((c) => c.id)).not.toContain(b.id);
+      expect(assignables.every((c) => ['ACTIVE', 'PENDING'].includes(c.statut))).toBe(true);
+      const noms = assignables.map((c) => c.nom);
+      expect(noms).toEqual([...noms].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)));
+      // Sans jeton de service : introuvable, comme le reste de l'interface interne.
+      expect((await fetch(`${t.baseUrl}/interne/v1/comptes/assignables`)).status).not.toBe(200);
+    });
   });
 });

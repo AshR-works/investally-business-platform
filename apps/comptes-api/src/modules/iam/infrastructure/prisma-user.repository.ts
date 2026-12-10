@@ -43,6 +43,20 @@ export class PrismaUserRepository implements UserRepository {
     return row ? toDomain(row) : null;
   }
 
+  async findManyByIds(ids: readonly string[]): Promise<User[]> {
+    if (ids.length === 0) return [];
+    return (await this.prisma.db.user.findMany({ where: { id: { in: [...ids] }, deletedAt: null } })).map(toDomain);
+  }
+
+  async listAssignable(limit: number): Promise<User[]> {
+    const rows = await this.prisma.db.user.findMany({
+      where: { deletedAt: null, status: { in: ['ACTIVE', 'PENDING'] } },
+      orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
+      take: limit,
+    });
+    return rows.map(toDomain);
+  }
+
   /**
    * Charge l'utilisateur par adresse ET verrouille sa ligne jusqu'à la fin de la transaction : les opérations
    * parallèles sur un même compte passent à la suite.

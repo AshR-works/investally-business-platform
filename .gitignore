@@ -11,6 +11,7 @@ coverage/
 .DS_Store
 apps/api/generated/
 apps/comptes-api/generated/
+apps/rh-api/generated/
 *.tsbuildinfo
 
 # Dossiers et verrou générés par la CLI de Prisma (compétences d'agents) : jamais versionnés.
@@ -23,3 +24,4 @@ apps/api/skills-lock.json
 apps/api/.postman/
 apps/api/postman/
 apps/comptes-api/.postman/
+apps/rh-api/.postman/

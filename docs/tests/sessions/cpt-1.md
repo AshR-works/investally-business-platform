@@ -17,4 +17,4 @@
 | 11 | Inactivité | Tests unitaires de la politique et du rafraîchissement | 3 h ; 1 h sur la Finance ; durée absolue inchangée | ✅ |
 | 12 | Mutants | `py -3.12 -I -X utf8 scripts/mutants/cpt1-comptes.py` | Tous tués sauf les équivalents, aucun fichier modifié ensuite | ✅ 32/33 (P4 équivalent) |
 | 13 | Postman | — | Non joué (dette D203) | ⏸ |
-| 14 | Image du service | CI, tâche `images` | Image construite | À constater sur la PR |
+| 14 | Image du service | CI, tâche `images` | Image construite | ✅ CI (PR 120) |

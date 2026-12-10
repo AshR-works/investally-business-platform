@@ -118,6 +118,14 @@ Dans `apps/comptes-api` (service des comptes), chaque session appartient à **un
 - **Révocation** par un administrateur : toutes les plateformes ou une seule (`{ "plateforme": "RH" }`), auditée (`all_sessions_revoked` ou `platform_sessions_revoked`) (IW-4). Effet sur les autres plateformes : en une minute au plus, la durée du cache de l'état de session (LC-1).
 - **Interface interne** (`/interne/v1`, hors du préfixe `/api` que relaie l'aiguilleur) : état d'une session et lecture des comptes (nom, e-mail, statut), pour les autres services. Accès par **jeton de service** dont seule l'empreinte SHA-256 est configurée (`SERVICE_TOKENS`). Une requête portant `X-Forwarded-For` ou `X-Forwarded-Host` (donc relayée par l'aiguilleur) reçoit 404. Réponses `Cache-Control: no-store`.
 
+### 3.2 API RH séparée : aucun secret d'identité (CPT-2, D88 LC-1 à LC-4)
+`apps/rh-api` ne connaît ni mot de passe, ni second facteur, ni clé privée, ni cookie :
+- **Jeton** : vérifié avec la clé **publique** du service des comptes (ES256 seul), émetteur `investally-comptes`, audience **unique** `investally:rh`, échéance (tolérance 5 s). Un jeton d'une autre plateforme, d'une autre clé, expiré ou aux droits mal formés : **401** avec `WWW-Authenticate: Bearer error="invalid_token"`. Les droits hors RH qu'il porterait sont ignorés. Second facteur exigé (`amr` contient `otp`), sinon 403 `MFA_REQUIRED`.
+- **Session** : active, du même compte, ouverte sur la RH, selon l'interface interne du service des comptes ; réponse **mémorisée 60 s** (positive ou négative) : une révocation ou une désactivation agit en une minute au plus.
+- **Panne du service des comptes** (LC-1 = C) : une session jamais vue est acceptée sur la seule signature du jeton (15 min au plus) ; une session vue inactive reste refusée ; lier un compte répond 503 plutôt que « introuvable ».
+- **Configuration** : refus de démarrer si `JWT_PRIVATE_KEY_PEM` est fournie ; en production, clé publique, origine https, adresse et jeton de service obligatoires. Le jeton de service de la RH (32 à 512 caractères) n'est connu du service des comptes que par son empreinte.
+- **Droits** : ceux du jeton ; portée « Équipe » = organigramme RH (LC-3) ; refus audités `ACCESS_DENIED` dans le journal de la RH.
+
 ## 4. Autorisation
 Voir `RBAC.md` : contrôle **à chaque requête** côté serveur (jamais seulement dans l'interface), vérification du **rôle**, de la **permission**, puis de la **portée** (propre / équipe / tout) sur l'objet concerné (prévention de l'IDOR). Refus par défaut. Les contrôles se font dans la couche Application (use case), les Guards de Presentation ne font que l'authentification et l'extraction de l'identité.
 

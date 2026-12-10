@@ -38,6 +38,10 @@ export interface UserRepository {
   countActiveSuperAdmins(): Promise<number>;
   /** Responsables successifs de l'utilisateur (son responsable, puis le responsable de celui-ci…), au plus `maxDepth`. */
   managerChainOf(userId: string, maxDepth: number): Promise<string[]>;
+  /** Comptes non supprimés parmi ces identifiants (les inconnus sont omis). Interface interne, lecture par lot. */
+  findManyByIds(ids: readonly string[]): Promise<User[]>;
+  /** Comptes actifs ou en attente d'activation, triés par nom, au plus `limit` (comptes auxquels lier une fiche, LC-4). */
+  listAssignable(limit: number): Promise<User[]>;
 }
 
 /** Lecture des droits d'un utilisateur, résolus depuis la base À CHAQUE requête (jamais dans le jeton). */
