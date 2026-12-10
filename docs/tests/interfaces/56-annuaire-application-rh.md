@@ -28,7 +28,7 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 - ☐ Rejouer la liste de la [fiche 24](24-annuaire.md).
 - ☐ Lien d'évitement « Aller au contenu » ; menu nommé « Navigation principale » ; entrée courante annoncée (`aria-current=page`).
 - ☐ Affichage étroit (moins de 900 px) : menu en tiroir (« Ouvrir le menu »), fermé par Échap.
-- ☐ Audit automatisé : aucun audit axe-core consigné pour cet écran sur 3002 (D197).
+- ✔ Audit automatisé : `scripts/a11y-audit-rh.mjs`, 0 violation le 2026-12-10 (CPT-3a).
 
 ## Tests automatisés qui couvrent cet écran
 - Application RH : `apps/hr-web/test/hr-web.test.ts` — « menu de l’application RH » (entrées autorisées, « Personnel » masqué sans portée Tous, entrée active, rien si le domaine RH n'est pas publié), « nom de la plateforme » (accueil « Annuaire »).

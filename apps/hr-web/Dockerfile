@@ -12,7 +12,8 @@ RUN pnpm install --frozen-lockfile --filter @investally/hr-web...
 COPY packages/ui packages/ui
 COPY apps/hr-web apps/hr-web
 ARG HR_API_URL=http://rh-api:3001
-ENV HR_API_URL=$HR_API_URL NEXT_OUTPUT=standalone NEXT_TELEMETRY_DISABLED=1
+ARG COMPTES_API_URL=http://comptes-api:3001
+ENV HR_API_URL=$HR_API_URL COMPTES_API_URL=$COMPTES_API_URL NEXT_OUTPUT=standalone NEXT_TELEMETRY_DISABLED=1
 RUN pnpm --filter @investally/hr-web build
 
 FROM node:22-alpine AS run

@@ -37,14 +37,6 @@ export interface DirectoryEntry {
   workPhone: string | null;
 }
 
-/** Écart entre l'organigramme RH et la hiérarchie des comptes : signalé, jamais corrigé (D58). */
-export interface HierarchyGap {
-  employeeId: string;
-  employeeName: string;
-  hrManagerName: string;
-  accountManagerName: string | null;
-}
-
 export interface LinkableUser {
   id: string;
   displayName: string;

@@ -17,8 +17,8 @@ import { PageHeading } from '@investally/ui/components/page-heading';
 import { api, ApiError } from '@investally/ui/lib/api';
 import { useAuth } from '@investally/ui/lib/auth-context';
 import { formatDate } from '@investally/ui/lib/format';
-import { type DirectoryEntry, departmentsOf, EMPLOYEE_STATE_FILTERS, type Employee, employeeActions, fullName, type HierarchyGap, isArchived } from '../../../lib/hr';
-import { can, canAll } from '@investally/ui/lib/permissions';
+import { type DirectoryEntry, departmentsOf, EMPLOYEE_STATE_FILTERS, type Employee, employeeActions, fullName, isArchived } from '../../../lib/hr';
+import { can } from '@investally/ui/lib/permissions';
 import type { Page } from '@investally/ui/lib/types';
 
 const PAGE_SIZE = 20;
@@ -26,18 +26,16 @@ const dash = <span className="text-ink-2">—</span>;
 
 /**
  * Personnel : les fiches détaillées, selon la portée de l'utilisateur (la RH et la Direction voient tout). La RH crée, modifie, enregistre une sortie
- * (archivage réversible, jamais de suppression) et réintègre. Pour ceux qui voient tout, un encadré signale les écarts entre l'organigramme RH et la
- * hiérarchie des comptes : signalés, jamais corrigés (D58).
+ * (archivage réversible, jamais de suppression) et réintègre. La portée « Équipe » suit l'organigramme RH (LC-3) : l'ancien encadré des écarts avec la
+ * hiérarchie des comptes (D58) a disparu avec l'API RH séparée (CPT-2).
  */
 export default function StaffPage() {
   const { profile } = useAuth();
   const canRead = can(profile, 'hr.employee.read');
   const canCreate = can(profile, 'hr.employee.create');
   const rights = { update: can(profile, 'hr.employee.update'), archive: can(profile, 'hr.employee.archive') };
-  const seesAll = canAll(profile, 'hr.employee.read');
   const [data, setData] = useState<Page<Employee>>({ items: [], total: 0 });
   const [departments, setDepartments] = useState<string[]>([]);
-  const [gaps, setGaps] = useState<HierarchyGap[]>([]);
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState('');
   const [state, setState] = useState('ACTIVE');
@@ -68,8 +66,7 @@ export default function StaffPage() {
   const loadSide = useCallback(() => {
     if (!canRead) return;
     api<DirectoryEntry[]>('/hr/org-chart').then((all) => setDepartments(departmentsOf(all))).catch(() => setDepartments([]));
-    if (seesAll) api<HierarchyGap[]>('/hr/employees/hierarchy-gaps').then(setGaps).catch(() => setGaps([]));
-  }, [canRead, seesAll]);
+  }, [canRead]);
   useEffect(() => {
     loadSide();
   }, [loadSide]);
@@ -119,20 +116,6 @@ export default function StaffPage() {
           </button>
         )}
       />
-      {gaps.length > 0 && (
-        <section aria-labelledby="gaps-title" className="mb-6 rounded-panel border border-line-strong bg-surface p-5">
-          <h2 id="gaps-title" className="m-0 text-[length:var(--text-md)]">Écarts avec la hiérarchie des comptes ({gaps.length})</h2>
-          <p className="m-0 mb-3 mt-1 text-ink-2">Le responsable indiqué ici n’est pas celui du compte de la personne. La hiérarchie des comptes décide de la portée « Équipe » des droits : elle n’est <strong>jamais</strong> modifiée depuis cette page.</p>
-          <ul className="m-0 list-none p-0">
-            {gaps.map((g) => (
-              <li key={g.employeeId} className="border-b border-line py-2 last:border-0">
-                <EntityLink kind="employee" id={g.employeeId} label={g.employeeName}><strong>{g.employeeName}</strong></EntityLink>
-                {' '}: responsable RH <strong>{g.hrManagerName}</strong>, responsable du compte <strong>{g.accountManagerName ?? 'aucun'}</strong>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       {loadError && <p role="alert" className="error">{loadError}</p>}
       <Card>
         <Toolbar>

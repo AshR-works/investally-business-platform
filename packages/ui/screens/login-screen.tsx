@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { AuthLayout } from '../components/auth/auth-layout';
 import { AuthNotice } from '../components/auth/auth-notice';
 import { PasswordField } from '../components/auth/password-field';
@@ -10,6 +10,8 @@ import { Icon } from '../components/icon';
 import { useAuth } from '../lib/auth-context';
 import { authErrorMessage, isRateLimited, RATE_LIMIT_WAIT_SECONDS } from '../lib/auth-errors';
 import { useCooldown } from '../lib/use-cooldown';
+import { LOGOUT_REASON_KEY } from '../lib/inactivity';
+import { usePlatform } from '../lib/platform';
 
 /** Page de connexion, réservée aux visiteurs non connectés. */
 export function LoginScreen() {
@@ -33,6 +35,17 @@ function LoginForm() {
   const [limited, setLimited] = useState(false);
   const [busy, setBusy] = useState(false);
   const cooldown = useCooldown();
+  const { idleMinutes } = usePlatform();
+  const [idleLogout, setIdleLogout] = useState(false);
+  // Déconnexion pour inactivité (IW-3) : dite une fois, puis oubliée.
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(LOGOUT_REASON_KEY) === 'inactivite') setIdleLogout(true);
+      sessionStorage.removeItem(LOGOUT_REASON_KEY);
+    } catch {
+      /* message facultatif */
+    }
+  }, []);
 
   /** Tente la connexion ; en cas d'échec affiche le message du serveur et vide le mot de passe. */
   async function submit(event: FormEvent) {
@@ -64,6 +77,11 @@ function LoginForm() {
       footer={<p className="m-0">Compte verrouillé après plusieurs échecs ? Patientez quelques minutes ou contactez un administrateur.</p>}
     >
       <form onSubmit={submit}>
+        {idleLogout && !error && (
+          <AuthNotice tone="warn" role="status" title="Session fermée">
+            Vous avez été déconnecté après {idleMinutes && idleMinutes % 60 === 0 ? `${idleMinutes / 60} h` : `${idleMinutes ?? ''} min`} sans activité. Reconnectez-vous pour continuer.
+          </AuthNotice>
+        )}
         {error && (
           <AuthNotice tone={limited ? 'warn' : 'bad'} role="alert" title={limited ? 'Trop de tentatives' : undefined}>
             {limited ? (waiting ? `Patientez avant de réessayer : encore ${cooldown.remaining} s.` : 'Vous pouvez réessayer.') : error}

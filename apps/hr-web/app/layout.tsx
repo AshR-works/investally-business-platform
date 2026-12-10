@@ -15,7 +15,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr">
       <body>
-        <PlatformProvider name="Investally RH" homeLabel="Annuaire">
+        {/* 3 h sans geste : déconnexion, avec avertissement deux minutes avant (IW-3), comme la session RH du service des comptes. */}
+        <PlatformProvider name="Investally RH" homeLabel="Annuaire" idleMinutes={180}>
           <AuthProvider>{children}</AuthProvider>
         </PlatformProvider>
       </body>

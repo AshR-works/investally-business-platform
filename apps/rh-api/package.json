@@ -11,7 +11,8 @@
     "test:integration": "RUN_DB_TESTS=1 jest --testPathPatterns integration --runInBand --forceExit --testSequencer=./test/support/sequencer.js --testTimeout=60000",
     "prisma:generate": "prisma generate",
     "prisma:migrate:dev": "prisma migrate dev",
-    "prisma:migrate:deploy": "prisma migrate deploy"
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "demo:organigramme": "node dist/src/cli/demo-organigramme.js"
   },
   "dependencies": {
     "@investally/acces": "workspace:*",

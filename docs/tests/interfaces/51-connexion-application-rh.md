@@ -11,7 +11,7 @@
 *Fiche d'interface de la [charte de tests](../../CHARTE-DE-TESTS.md). À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.*
 
 ## Préconditions
-Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh` ; application RH sur `http://127.0.0.1:3002`, CRM sur `http://127.0.0.1:3000`. Comptes fictifs du domaine `demo.investally.test` ; mots de passe dans le fichier local de la pile, jamais dans le dépôt. **En local, les deux applications partagent l'hôte `127.0.0.1` : se connecter (ou se déconnecter) sur l'une remplace la session de l'autre (D196).** Un navigateur ou une fenêtre privée par compte. Le parcours connexion et second facteur a été joué sur le port 3002 le 2026-12-03 (fiche de session [jet-rh](../sessions/jet-rh.md), cas 3), sans consignation scénario par scénario.
+**Depuis CPT-3a** : pile des plateformes `node scripts/plateformes-local.mjs --seed=demo` ; la connexion passe par le service des comptes (port 3001), qui pose un cookie propre à la RH (`inv_session_rh`). Avant CPT-3a : pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh` ; application RH sur `http://127.0.0.1:3002`, CRM sur `http://127.0.0.1:3000`. Comptes fictifs du domaine `demo.investally.test` ; mots de passe dans le fichier local de la pile, jamais dans le dépôt. **En local, les deux applications partagent l'hôte `127.0.0.1` : se connecter (ou se déconnecter) sur l'une remplace la session de l'autre (D196).** Un navigateur ou une fenêtre privée par compte. Le parcours connexion et second facteur a été joué sur le port 3002 le 2026-12-03 (fiche de session [jet-rh](../sessions/jet-rh.md), cas 3), sans consignation scénario par scénario.
 
 ## Scénarios
 | N° | Scénario | Étapes | Résultat attendu | Constaté (✔ / ✘) | Date et initiales |
@@ -22,13 +22,13 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 | 4 | **Coque RH après connexion** | Après le second facteur, regarder la barre supérieure et le menu. | « Investally RH » en haut ; libellé « Ressources humaines » sous le logo ; nom et rôles de la personne ; aucune entrée vers une autre plateforme ; « Se déconnecter » en bas du menu | ☐ | |
 | 5 | **Même compte que le CRM** | Se connecter sur 3002 avec un compte créé dans le CRM, sans autre manipulation. | Connexion acceptée : aucun compte propre à l'application RH | ☐ | |
 | 6 | **Échecs, limitation, œil, déjà connecté** | Rejouer les scénarios 2 à 7 de la [fiche 01](01-connexion.md) sur 3002. | Même comportement que dans le CRM (même message pour un mauvais mot de passe et un compte inconnu, compte à rebours, œil) | ☐ | |
-| 7 | **Session partagée en local** | Se connecter sur 3002 avec `rh@`, puis, dans le même navigateur, se connecter sur 3000 avec `compte1@` ; revenir sur 3002 et recharger. | Comportement documenté (D196) : la session de l'une remplace celle de l'autre ; ce n'est pas un défaut du jet | ☐ | |
+| 7 | **Session propre à la RH** (CPT-3a) | Avec la pile des plateformes, se connecter sur 3002 ; regarder les cookies du site. | Un cookie `inv_session_rh` ; il ne remplace plus la session du CRM (D196 résolue pour la RH). Avec l'ancienne pile : comportement D196 | ☐ | |
 | 8 | **Se déconnecter** | Menu › « Se déconnecter ». | Retour à `/login` de l'application RH | ☐ | |
 
 ## Accessibilité
 - ☐ Rejouer la liste de la [fiche 01](01-connexion.md) (clavier seul, titre unique, libellés reliés, messages annoncés, zoom 200 % et 375 px, œil avec `aria-pressed`, compte à rebours annoncé sans répétition).
 - ☐ Lien d'évitement « Aller au contenu » de la coque RH, visible au focus, après connexion.
-- ☐ Audit automatisé : `scripts/a11y-audit.mjs` ne couvre que le CRM ; aucun audit axe-core consigné pour cet écran sur 3002 (D197).
+- ☐ Audit automatisé : `scripts/a11y-audit-rh.mjs` (CPT-3a) audite cet écran sur 3002 ; résultats dans `docs/accessibilite/resultats/`.
 - ☐ Mode sombre (bouton « Passer au thème sombre » de la coque, après connexion) et affichage étroit (tiroir « Ouvrir le menu »).
 
 ## Tests automatisés qui couvrent cet écran

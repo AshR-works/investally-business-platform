@@ -1,0 +1,230 @@
+// Pile LOCALE des plateformes séparées (lot des comptes, CPT-3) : service des comptes + API RH + application RH, sans Docker.
+//
+//   node scripts/plateformes-local.mjs                  démarre la base, le service des comptes, l'API RH et l'application RH (Ctrl+C pour tout arrêter)
+//   node scripts/plateformes-local.mjs --seed=demo      + un compte de démonstration par rôle et un organigramme fictif lié à ces comptes
+//   node scripts/plateformes-local.mjs --rebuild        force la recompilation
+//   node scripts/plateformes-local.mjs reset            supprime base et secrets locaux (après confirmation)
+//
+// Ports : service des comptes 3001, API RH 3011, application RH 3002, base 54340. Le service des comptes prend le port de l'ancienne API :
+// cette pile et `scripts/local-stack.mjs` ne tournent PAS en même temps (le script le vérifie). Seed `demo` seulement : jamais de données réelles.
+// Tout vit dans INVESTALLY_PLATEFORMES_HOME (défaut : dossier voisin du dépôt, hors OneDrive). Rien n'est écrit dans le dépôt ; seul 127.0.0.1 est ouvert.
+import { spawn, spawnSync } from 'node:child_process';
+import { createHash, generateKeyPairSync, randomBytes } from 'node:crypto';
+import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { createServer } from 'node:net';
+import { dirname, join, resolve } from 'node:path';
+import { createInterface } from 'node:readline/promises';
+import { fileURLToPath } from 'node:url';
+
+const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const comptesDir = join(repo, 'apps', 'comptes-api');
+const rhDir = join(repo, 'apps', 'rh-api');
+const hrWebDir = join(repo, 'apps', 'hr-web');
+const home = resolve(process.env.INVESTALLY_PLATEFORMES_HOME ?? join(repo, '..', 'investally-plateformes-local'));
+const PG_PORT = 54340;
+const COMPTES_PORT = 3001;
+const RH_PORT = 3011;
+const HR_WEB_PORT = 3002;
+const args = process.argv.slice(2);
+const flag = (name) => args.includes(`--${name}`);
+const opt = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+const seed = opt('seed') ?? null;
+
+const say = (msg) => console.log(msg);
+function fail(msg) {
+  console.error(`\n✘ ${msg}`);
+  process.exit(1);
+}
+if (seed && seed !== 'demo') fail(`Seed inconnu : « ${seed} ». Seule valeur possible : demo (jamais de données réelles dans cette pile).`);
+const node = (cwd, script, scriptArgs, env, label) => {
+  const r = spawnSync(process.execPath, [script, ...scriptArgs], { cwd, stdio: 'inherit', env: { ...process.env, ...env } });
+  if (r.status !== 0) fail(`${label} a échoué (code ${r.status})`);
+};
+
+if (args[0] === 'reset') {
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const answer = await rl.question(`Supprimer définitivement ${home} (bases et secrets) ? Tapez OUI : `);
+  rl.close();
+  if (answer.trim() !== 'OUI') fail('Annulé.');
+  rmSync(home, { recursive: true, force: true });
+  say('✔ Pile locale des plateformes supprimée.');
+  process.exit(0);
+}
+
+// --- vérifications -----------------------------------------------------------------------------------------------
+if (Number(process.versions.node.split('.')[0]) !== 22) say(`⚠ Node ${process.versions.node} détecté ; le projet vise Node 22 (.nvmrc).`);
+for (const dir of [comptesDir, rhDir, hrWebDir]) if (!existsSync(join(dir, 'node_modules'))) fail('Dépendances absentes : lancez `pnpm install` à la racine du dépôt.');
+const portFree = (port) => new Promise((ok) => {
+  const probe = createServer().once('error', () => ok(false)).once('listening', () => probe.close(() => ok(true)));
+  probe.listen(port, '127.0.0.1');
+});
+for (const [port, label] of [[PG_PORT, 'base'], [COMPTES_PORT, 'service des comptes'], [RH_PORT, 'API RH'], [HR_WEB_PORT, 'application RH']]) {
+  if (!(await portFree(port))) fail(`Le port ${port} (${label}) est occupé : arrêtez l'autre pile locale (scripts/local-stack.mjs) ou le programme qui l'utilise.`);
+}
+mkdirSync(join(home, 'logs'), { recursive: true });
+
+// --- secrets locaux persistants -----------------------------------------------------------------------------------
+const secretsFile = join(home, 'secrets.json');
+if (!existsSync(secretsFile)) {
+  const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  writeFileSync(secretsFile, JSON.stringify({
+    dbPassword: randomBytes(18).toString('hex'),
+    jwtPrivate: privateKey.export({ type: 'pkcs8', format: 'pem' }).trim(),
+    jwtPublic: publicKey.export({ type: 'spki', format: 'pem' }).trim(),
+    mfaKey: randomBytes(32).toString('base64'),
+    rhServiceToken: randomBytes(32).toString('base64url'),
+  }), { mode: 0o600 });
+  say('✔ Secrets locaux générés (aucun secret de production).');
+}
+const secrets = JSON.parse(readFileSync(secretsFile, 'utf8'));
+const pem = (value) => value.replace(/\n/g, '\\n');
+const dbUrl = (name) => `postgresql://plateformes_local:${secrets.dbPassword}@127.0.0.1:${PG_PORT}/${name}`;
+const comptesUrl = `http://127.0.0.1:${COMPTES_PORT}`;
+const rhUrl = `http://127.0.0.1:${RH_PORT}`;
+
+// Le service des comptes : seul détenteur de la clé privée ; il connaît la RH par l'empreinte de son jeton de service.
+const comptesEnv = {
+  NODE_ENV: 'development', PORT: String(COMPTES_PORT), DATABASE_URL: dbUrl('comptes_local'), TRUST_PROXY: 'loopback',
+  APP_PUBLIC_URL: `http://127.0.0.1:${HR_WEB_PORT}`,
+  JWT_PRIVATE_KEY_PEM: pem(secrets.jwtPrivate), JWT_PUBLIC_KEY_PEM: pem(secrets.jwtPublic), MFA_ENCRYPTION_KEY: secrets.mfaKey,
+  EMAIL_PROVIDER: 'log', EMAIL_LOG_CONTENT: 'true',
+  SERVICE_TOKENS: `RH=${createHash('sha256').update(secrets.rhServiceToken).digest('hex')}`,
+};
+// L'API RH : clé PUBLIQUE seulement (elle refuse de démarrer avec la clé privée).
+const rhEnv = {
+  NODE_ENV: 'development', PORT: String(RH_PORT), DATABASE_URL: dbUrl('rh_local'), TRUST_PROXY: 'loopback',
+  JWT_PUBLIC_KEY_PEM: pem(secrets.jwtPublic), COMPTES_INTERNE_URL: comptesUrl, COMPTES_SERVICE_TOKEN: secrets.rhServiceToken,
+  ALLOWED_ORIGINS: `http://127.0.0.1:${HR_WEB_PORT},http://localhost:${HR_WEB_PORT}`,
+};
+const hrWebEnv = { COMPTES_API_URL: comptesUrl, HR_API_URL: rhUrl };
+
+// --- compilation (seulement si nécessaire) -----------------------------------------------------------------------
+const rebuild = flag('rebuild');
+const tsc = join(comptesDir, 'node_modules', 'typescript', 'bin', 'tsc');
+const prismaOf = (dir) => join(dir, 'node_modules', 'prisma', 'build', 'index.js');
+const PACKAGES = ['noyau', 'acces', 'audit'];
+const packagesMissing = PACKAGES.some((name) => !existsSync(join(repo, 'packages', name, 'dist', 'index.js')));
+if (rebuild || packagesMissing) {
+  say('\n▶ Compilation des paquets communs');
+  for (const name of PACKAGES) node(join(repo, 'packages', name), tsc, ['-p', 'tsconfig.build.json'], {}, `compilation du paquet ${name}`);
+}
+for (const [dir, label] of [[comptesDir, 'service des comptes'], [rhDir, 'API RH']]) {
+  if (rebuild || packagesMissing || !existsSync(join(dir, 'dist', 'src', 'main.js'))) {
+    say(`\n▶ Compilation : ${label}`);
+    node(dir, prismaOf(dir), ['generate'], {}, `prisma generate (${label})`);
+    node(dir, tsc, ['-p', 'tsconfig.build.json'], {}, `compilation (${label})`);
+  }
+}
+// Les adresses des API sont figées dans l'application RH à la compilation (réécritures) : on recompile si elles changent.
+const nextCli = join(hrWebDir, 'node_modules', 'next', 'dist', 'bin', 'next');
+const stamp = join(home, 'hr-web-build.json');
+const builtFor = existsSync(stamp) ? readFileSync(stamp, 'utf8') : null;
+// Dossier de construction distinct de celui de local-stack.mjs (autres adresses d'API) : les deux piles ne s'écrasent pas.
+const distDir = '.next-plateformes';
+if (rebuild || builtFor !== JSON.stringify(hrWebEnv) || !existsSync(join(hrWebDir, distDir, 'BUILD_ID'))) {
+  say('\n▶ Compilation de l\'application RH');
+  // Next.js réécrit next-env.d.ts et tsconfig.json pour un dossier de construction non standard : on les remet tels quels (fichiers suivis par Git).
+  const tracked = ['next-env.d.ts', 'tsconfig.json'].map((name) => [join(hrWebDir, name), readFileSync(join(hrWebDir, name))]);
+  const build = spawnSync(process.execPath, [nextCli, 'build'], { cwd: hrWebDir, stdio: 'inherit', env: { ...process.env, ...hrWebEnv, NEXT_DIST_DIR: distDir, NODE_ENV: 'production' } });
+  for (const [file, content] of tracked) writeFileSync(file, content);
+  if (build.status !== 0) fail(`compilation de l'application RH a échoué (code ${build.status})`);
+  writeFileSync(stamp, JSON.stringify(hrWebEnv));
+}
+
+// --- base PostgreSQL persistante (une instance, deux bases : chaque service a la sienne) ---------------------------
+const comptesRequire = createRequire(join(comptesDir, 'package.json'));
+const rhRequire = createRequire(join(rhDir, 'package.json'));
+const EmbeddedPostgres = rhRequire('embedded-postgres').default ?? rhRequire('embedded-postgres');
+const pg = comptesRequire('pg');
+const pgData = join(home, 'pgdata');
+const server = new EmbeddedPostgres({
+  databaseDir: pgData, user: 'plateformes_local', password: secrets.dbPassword, port: PG_PORT, persistent: true,
+  initdbFlags: ['--encoding=UTF8', '--locale=C'], onLog: () => {}, onError: () => {},
+});
+const children = [];
+let stopping = false;
+async function stopAll() {
+  if (stopping) return;
+  stopping = true;
+  say('\n▶ Arrêt…');
+  for (const child of children) child.kill();
+  await server.stop().catch(() => {});
+  process.exit(0);
+}
+process.on('SIGINT', stopAll);
+process.on('SIGTERM', stopAll);
+
+say('\n▶ PostgreSQL local (persistant)');
+if (!existsSync(join(pgData, 'PG_VERSION'))) await server.initialise();
+await server.start();
+const admin = new pg.Client({ connectionString: dbUrl('postgres') });
+await admin.connect();
+for (const name of ['comptes_local', 'rh_local']) {
+  if ((await admin.query('SELECT 1 FROM pg_database WHERE datname = $1', [name])).rowCount === 0) await admin.query(`CREATE DATABASE ${name}`);
+}
+await admin.end();
+
+say('\n▶ Migrations');
+node(comptesDir, prismaOf(comptesDir), ['migrate', 'deploy'], comptesEnv, 'migrations du service des comptes');
+node(comptesDir, join('dist', 'src', 'cli', 'seed-core.js'), [], comptesEnv, 'rôles du service des comptes');
+node(rhDir, prismaOf(rhDir), ['migrate', 'deploy'], rhEnv, 'migrations de l\'API RH');
+
+// --- premier administrateur ----------------------------------------------------------------------------------------
+const db = new pg.Client({ connectionString: dbUrl('comptes_local') });
+await db.connect();
+if ((await db.query('SELECT count(*)::int AS n FROM iam.users')).rows[0].n === 0) {
+  const email = opt('email') ?? 'admin@investally.test';
+  const password = process.env.BOOTSTRAP_ADMIN_PASSWORD ?? [0, 1, 2].map(() => randomBytes(6).toString('hex')).join('-');
+  node(comptesDir, join('dist', 'src', 'cli', 'create-admin.js'), ['--email', email, '--name', 'Administrateur local'], { ...comptesEnv, BOOTSTRAP_ADMIN_PASSWORD: password }, 'création de l\'administrateur');
+  const file = join(home, 'administrateur.json');
+  writeFileSync(file, JSON.stringify({ email, password }), { mode: 0o600 });
+  say(`✔ Administrateur créé : ${email} (mot de passe dans ${file}, droits restreints).`);
+}
+await db.end();
+if (seed === 'demo') {
+  node(comptesDir, join('dist', 'src', 'cli', 'create-demo-users.js'), [], { ...comptesEnv, DEMO_ACCOUNTS_FILE: join(home, 'demo-accounts.json') }, 'comptes de démonstration');
+  say(`✔ Comptes de démonstration : mots de passe dans ${join(home, 'demo-accounts.json')} (local, droits restreints).`);
+}
+
+// --- services --------------------------------------------------------------------------------------------------------
+function start(label, cwd, script, scriptArgs, env) {
+  const log = createWriteStream(join(home, 'logs', `${label}.log`), { flags: 'a' });
+  const child = spawn(process.execPath, [script, ...scriptArgs], { cwd, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+  child.stdout.pipe(log);
+  child.stderr.pipe(log);
+  child.on('exit', (code) => {
+    if (!stopping) {
+      console.error(`\n✘ ${label} s'est arrêté (code ${code}). Voir ${join(home, 'logs', `${label}.log`)}`);
+      void stopAll();
+    }
+  });
+  children.push(child);
+}
+async function waitFor(url, label) {
+  for (let i = 0; i < 90; i++) {
+    try {
+      if ((await fetch(url)).ok) return;
+    } catch {
+      /* pas encore prêt */
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  fail(`${label} ne répond pas. Voir ${join(home, 'logs')}`);
+}
+
+start('comptes-api', comptesDir, join('dist', 'src', 'main.js'), [], comptesEnv);
+await waitFor(`${comptesUrl}/health/ready`, 'Service des comptes');
+start('rh-api', rhDir, join('dist', 'src', 'main.js'), [], rhEnv);
+await waitFor(`${rhUrl}/health/ready`, 'API RH');
+if (seed === 'demo') node(rhDir, join('dist', 'src', 'cli', 'demo-organigramme.js'), [], rhEnv, 'organigramme de démonstration');
+start('hr-web', hrWebDir, nextCli, ['start', '-H', '127.0.0.1', '-p', String(HR_WEB_PORT)], { ...hrWebEnv, NEXT_DIST_DIR: distDir });
+await waitFor(`http://127.0.0.1:${HR_WEB_PORT}/login`, 'Application RH');
+
+say(`\n✔ Prêt${seed ? ` (seed ${seed})` : ''}.
+   Application RH        http://127.0.0.1:${HR_WEB_PORT}
+   Service des comptes   ${comptesUrl}/api/docs
+   API RH                ${rhUrl}/api/docs
+   Journaux              ${join(home, 'logs')} (liens d'invitation et de réinitialisation dans comptes-api.log)
+   Ctrl+C pour tout arrêter ; les données sont conservées.`);
+await new Promise(() => {});
