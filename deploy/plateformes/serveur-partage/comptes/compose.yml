@@ -1,23 +1,23 @@
 # Service des comptes (ADR-0022) : comptes, mots de passe, seconds facteurs, rôles, sessions. Seul détenteur de la clé PRIVÉE des jetons et de la clé du second facteur.
 #   docker compose -f comptes/compose.yml --env-file comptes/.env up -d --build
-# Transition : tant que le lot des comptes n'a pas extrait le module iam, l'image est celle de l'API actuelle (apps/api), limitée au domaine « iam ».
+# Image : apps/comptes-api (CPT-1), le module iam extrait de l'API (D88, LC-6).
 name: investally-comptes
 
 x-api-env: &api-env
   NODE_ENV: production
   DATABASE_URL: postgresql://comptes:${COMPTES_DB_PASSWORD:?COMPTES_DB_PASSWORD manquant}@comptes-db:5432/comptes
   PORT: "3001"
-  # Origines autorisées : l'application Administration et chaque plateforme servie par ce service.
-  ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?ALLOWED_ORIGINS manquant}
+  # Plateforme de chaque origine (D82) : elle fixe la session, le cookie et les droits du jeton. https obligatoire.
+  PLATFORM_ORIGINS: ${PLATFORM_ORIGINS:?PLATFORM_ORIGINS manquant}
+  # Empreintes SHA-256 des jetons des services qui lisent l'interface interne (état de session, comptes), jamais les jetons.
+  SERVICE_TOKENS: ${SERVICE_TOKENS:-}
   APP_PUBLIC_URL: ${APP_PUBLIC_URL:?APP_PUBLIC_URL manquant}
   TRUST_PROXY: uniquelocal
-  RELEASED_DOMAINS: iam
   JWT_PRIVATE_KEY_PEM: ${JWT_PRIVATE_KEY_PEM:?JWT_PRIVATE_KEY_PEM manquant}
   JWT_PUBLIC_KEY_PEM: ${JWT_PUBLIC_KEY_PEM:?JWT_PUBLIC_KEY_PEM manquant}
   MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?MFA_ENCRYPTION_KEY manquant}
-  DOCUMENTS_DIR: /data/documents
   # E-mails par Microsoft Graph (D85, CAD-PP-3) : fournisseur « microsoft365 » déjà présent dans l'API ; application M365 à créer (PP-Q6).
-  # L'API refuse de démarrer en production sans fournisseur réel (le mode « log » est réservé au développement).
+  # Le service refuse de démarrer en production sans fournisseur réel (le mode « log » est réservé au développement).
   EMAIL_PROVIDER: microsoft365
   M365_TENANT_ID: ${M365_TENANT_ID:?M365_TENANT_ID manquant (PP-Q6)}
   M365_CLIENT_ID: ${M365_CLIENT_ID:?M365_CLIENT_ID manquant (PP-Q6)}
@@ -26,7 +26,7 @@ x-api-env: &api-env
 
 x-api-build: &api-build
   context: ../../../..
-  dockerfile: apps/api/Dockerfile
+  dockerfile: apps/comptes-api/Dockerfile
 
 services:
   comptes-db:
@@ -52,7 +52,7 @@ services:
     image: investally-comptes-api:${COMPTES_VERSION:-local}
     restart: "no"
     environment: *api-env
-    working_dir: /repo/apps/api
+    working_dir: /repo/apps/comptes-api
     command: ["sh", "-c", "node node_modules/prisma/build/index.js migrate deploy && node dist/src/cli/seed-core.js"]
     depends_on:
       comptes-db:
@@ -69,8 +69,6 @@ services:
       timeout: 5s
       retries: 12
       start_period: 20s
-    volumes:
-      - comptes-documents:/data/documents
     depends_on:
       comptes-migrate:
         condition: service_completed_successfully
@@ -116,4 +114,3 @@ networks:
 
 volumes:
   comptes-pgdata:
-  comptes-documents:

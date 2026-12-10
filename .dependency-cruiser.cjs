@@ -1,5 +1,7 @@
 /** Contrat d'architecture (docs/ARCHITECTURE.md). Toute violation fait échouer la CI. */
-const MODULES = '^apps/api/src/modules/([^/]+)';
+// API NestJS du dépôt : l'API actuelle et le service des comptes (CPT-1) suivent les mêmes règles de couches. Groupes non capturants : $1 reste le module.
+const API = '^apps/(?:api|comptes-api)';
+const MODULES = `${API}/src/modules/([^/]+)`;
 
 module.exports = {
   forbidden: [
@@ -26,7 +28,7 @@ module.exports = {
           'node_modules/express',
           'node_modules/uuid',
           `${MODULES}/(application|infrastructure|presentation)`,
-          '^apps/api/src/platform',
+          `${API}/src/platform`,
         ],
       },
     },
@@ -77,7 +79,7 @@ module.exports = {
           'node_modules/express',
           'node_modules/pg',
           `${MODULES}/(infrastructure|presentation)`,
-          '^apps/api/src/platform',
+          `${API}/src/platform`,
         ],
       },
     },
@@ -87,15 +89,15 @@ module.exports = {
       severity: 'error',
       from: { path: `${MODULES}/presentation` },
       to: {
-        path: ['node_modules/@prisma', `${MODULES}/infrastructure`, `${MODULES}/domain`, '^apps/api/src/platform'],
+        path: ['node_modules/@prisma', `${MODULES}/infrastructure`, `${MODULES}/domain`, `${API}/src/platform`],
       },
     },
     {
       name: 'prisma-confine',
       comment: 'Seuls infrastructure/ et platform/ importent Prisma (ou son client généré).',
       severity: 'error',
-      from: { pathNot: [`${MODULES}/infrastructure`, '^apps/api/src/platform', '^apps/api/prisma'] },
-      to: { path: ['node_modules/@prisma', 'apps/api/generated/prisma'] },
+      from: { pathNot: [`${MODULES}/infrastructure`, `${API}/src/platform`, `${API}/prisma`] },
+      to: { path: ['node_modules/@prisma', 'apps/(?:api|comptes-api)/generated/prisma'] },
     },
     {
       name: 'frontiere-de-module',
@@ -104,18 +106,18 @@ module.exports = {
       severity: 'error',
       from: { path: `${MODULES}/` },
       to: {
-        path: '^apps/api/src/modules/',
+        path: `${API}/src/modules/`,
         pathNot: [
-          '^apps/api/src/modules/$1/',
-          '^apps/api/src/modules/[^/]+/index\\.ts$',
-          '^apps/api/src/modules/[^/]+/[^/]+\\.module\\.ts$',
+          `${API}/src/modules/$1/`,
+          `${API}/src/modules/[^/]+/index\\.ts$`,
+          `${API}/src/modules/[^/]+/[^/]+\\.module\\.ts$`,
         ],
       },
     },
     { name: 'pas-de-cycle', severity: 'error', from: {}, to: { circular: true } },
   ],
   options: {
-    doNotFollow: { path: 'node_modules|apps/api/generated' },
+    doNotFollow: { path: 'node_modules|apps/(api|comptes-api)/generated' },
     tsPreCompilationDeps: true,
     exclude: { path: '\\.spec\\.ts$' },
   },

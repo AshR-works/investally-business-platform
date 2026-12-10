@@ -30,6 +30,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @investally/crm-api prisma:generate
+      - run: pnpm --filter @investally/comptes-api prisma:generate
       - name: Types
         run: pnpm typecheck
       - name: Règles d'architecture (bloquant)
@@ -44,6 +45,13 @@ jobs:
         run: |
           pnpm --filter @investally/crm-api prisma:migrate:deploy
           pnpm --filter @investally/crm-api test:integration
+      - name: "Service des comptes (CPT-1) : migrations + tests d'intégration, sur sa propre base"
+        env:
+          DATABASE_URL: postgresql://investally:ci_only_password@localhost:5432/comptes_test
+        run: |
+          node -e "const { Client } = require('./apps/comptes-api/node_modules/pg'); const c = new Client({ connectionString: process.env.DATABASE_URL.replace('/comptes_test', '/investally_test') }); c.connect().then(() => c.query('CREATE DATABASE comptes_test')).then(() => c.end())"
+          pnpm --filter @investally/comptes-api prisma:migrate:deploy
+          pnpm --filter @investally/comptes-api test:integration
       - name: Audit des dépendances
         run: pnpm audit --prod --audit-level high
 
@@ -54,6 +62,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Image de l'API
         run: docker build -f apps/api/Dockerfile -t investally-api:ci .
+      - name: Image du service des comptes
+        run: docker build -f apps/comptes-api/Dockerfile -t investally-comptes-api:ci .
       - name: Image de l'interface web
         run: docker build -f apps/web/Dockerfile -t investally-web:ci .
       - name: Composition de production (réglages factices générés, rien de réel)

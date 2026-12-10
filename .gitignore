@@ -10,6 +10,7 @@ coverage/
 *.log
 .DS_Store
 apps/api/generated/
+apps/comptes-api/generated/
 *.tsbuildinfo
 
 # Dossiers et verrou générés par la CLI de Prisma (compétences d'agents) : jamais versionnés.
@@ -21,3 +22,4 @@ apps/api/skills-lock.json
 # Vault local de synchronisation Git de l'application Postman (environnements avec mots de passe et secrets TOTP en clair) : jamais versionné.
 apps/api/.postman/
 apps/api/postman/
+apps/comptes-api/.postman/
