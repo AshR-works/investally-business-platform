@@ -20,6 +20,11 @@ export class InMemoryUsers implements UserRepository {
   readonly items = new Map<string, User>();
   readonly roles = new Map<string, RoleCode[]>();
   async findById(id: string) { return this.items.get(id) ?? null; }
+  async findManyByIds(ids: readonly string[]) { return ids.flatMap((id) => (this.items.has(id) ? [this.items.get(id)!] : [])); }
+  async listAssignable(limit: number) {
+    return [...this.items.values()].filter((u) => u.status === UserStatus.Active || u.status === UserStatus.Pending)
+      .sort((a, b) => a.displayName.localeCompare(b.displayName) || a.id.localeCompare(b.id)).slice(0, limit);
+  }
   async lockByEmailKey(key: string) { return [...this.items.values()].find((u) => u.email.key === key) ?? null; }
   async lockById(id: string) { return this.items.get(id) ?? null; }
   async emailExists(key: string) { return (await this.lockByEmailKey(key)) !== null; }

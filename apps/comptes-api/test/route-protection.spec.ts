@@ -31,7 +31,7 @@ const AUTHENTICATED_ONLY_ROUTES = [
 ];
 
 /** Interface interne (D87) : jeton de SERVICE (pas de session d'utilisateur), hors du préfixe /api, jamais relayée par l'aiguilleur. */
-const INTERNAL_ROUTES = ['GET /interne/v1/sessions/:id', 'GET /interne/v1/comptes', 'GET /interne/v1/comptes/:id'];
+const INTERNAL_ROUTES = ['GET /interne/v1/sessions/:id', 'GET /interne/v1/comptes', 'GET /interne/v1/comptes/assignables', 'GET /interne/v1/comptes/lot', 'GET /interne/v1/comptes/:id'];
 
 describe('Protection de toutes les routes (E2)', () => {
   let app: INestApplication;

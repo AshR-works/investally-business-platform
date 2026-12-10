@@ -6,7 +6,9 @@ export type DomainErrorCode =
   | 'NOT_FOUND'
   | 'CONFLICT'
   | 'FORBIDDEN'
-  | 'INVARIANT_VIOLATION';
+  | 'INVARIANT_VIOLATION'
+  /** Un service dont dépend la requête ne répond pas (ex. le service des comptes vu de la RH) : 503, à réessayer. */
+  | 'UNAVAILABLE';
 
 /** Erreur métier typée. La couche Presentation la traduit en réponse HTTP. */
 export class DomainError extends Error {

@@ -11,6 +11,7 @@ const STATUS_BY_CODE: Record<DomainErrorCode, number> = {
   NOT_FOUND: 404,
   CONFLICT: 409,
   INVARIANT_VIOLATION: 422,
+  UNAVAILABLE: 503,
 };
 
 /** Traduit les erreurs en RFC 7807 (application/problem+json). */

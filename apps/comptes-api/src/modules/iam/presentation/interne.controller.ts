@@ -8,7 +8,7 @@ import type { Response } from 'express';
 import { DomainError } from '@investally/noyau';
 import { COMPTES_CONFIG, ComptesConfig } from '../application/comptes-config';
 import { ComptesInternesHandler, EtatDeSessionHandler } from '../application/interne/interne.queries';
-import { RechercheInterneDto } from './dto/interne.dto';
+import { LotInterneDto, RechercheInterneDto } from './dto/interne.dto';
 
 /** Préfixe de l'interface interne : HORS de `/api` (l'aiguilleur ne transmet que `/api/*` au service des comptes). */
 export const PREFIXE_INTERNE = 'interne/v1';
@@ -66,6 +66,18 @@ export class InterneController {
   rechercher(@Query() query: RechercheInterneDto, @Res({ passthrough: true }) res: Response) {
     noStore(res);
     return this.comptes.rechercher({ recherche: query.recherche, limite: query.limite });
+  }
+
+  @Get('comptes/assignables')
+  assignables(@Res({ passthrough: true }) res: Response) {
+    noStore(res);
+    return this.comptes.assignables();
+  }
+
+  @Get('comptes/lot')
+  lot(@Query() query: LotInterneDto, @Res({ passthrough: true }) res: Response) {
+    noStore(res);
+    return this.comptes.lireLot(query.ids);
   }
 
   @Get('comptes/:id')
