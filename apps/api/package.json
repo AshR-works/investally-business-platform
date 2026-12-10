@@ -19,6 +19,9 @@
     "prisma:migrate:deploy": "prisma migrate deploy"
   },
   "dependencies": {
+    "@investally/acces": "workspace:*",
+    "@investally/audit": "workspace:*",
+    "@investally/noyau": "workspace:*",
     "@nestjs/common": "^11.2.7",
     "@nestjs/core": "^11.2.7",
     "@nestjs/platform-express": "^11.2.7",
@@ -51,6 +54,6 @@
     "supertest": "^7.3.1",
     "ts-jest": "^29.4.15",
     "ts-node-dev": "^2.0.0",
-    "typescript": "5.9.3"
+    "typescript": "catalog:"
   }
 }

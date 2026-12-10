@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ActorContext, DomainError, UNIT_OF_WORK, UnitOfWork } from '../../../shared-kernel';
+import { ActorContext, DomainError, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import { decideFor } from '../../iam';
 import type { AccessContext } from '../../iam';

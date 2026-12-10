@@ -1,18 +1,18 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   APP_CONFIG, ActorContext, AppConfig, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork,
-} from '../../../../shared-kernel';
+} from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../../audit';
 import { EMAIL_SENDER, EmailSender } from '../../../notifications';
 import {
   INVITATION_REPOSITORY, InvitationRepository, PASSWORD_HISTORY_REPOSITORY, PasswordHistoryRepository, USER_REPOSITORY,
   UserRepository,
 } from '../../domain/auth-repositories';
-import { widestScope } from '../../domain/access-policy';
+import { widestScope } from '@investally/acces';
 import { Email } from '../../domain/email';
 import { INVITATION_TTL_MS, InvitationPurpose, evaluateInvitation } from '../../domain/invitation';
 import { checkPasswordPolicy } from '../../domain/password-policy';
-import { ROLES, RoleCode } from '../../domain/roles';
+import { ROLES, RoleCode } from '@investally/acces';
 import { User, UserStatus } from '../../domain/user';
 import { INVITATION_TOKEN_FACTORY, OpaqueTokenFactory, PASSWORD_HASHER, PasswordHasher } from '../ports';
 import type { AccessContext } from '../access-types';

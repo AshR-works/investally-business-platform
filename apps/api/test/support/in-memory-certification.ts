@@ -1,7 +1,7 @@
 import { AmbassadorSuggestion } from '../../src/modules/training/domain/ambassador-suggestion';
 import { Certification } from '../../src/modules/training/domain/certification';
 import { AmbassadorSuggestionRepository, CertificationRepository } from '../../src/modules/training/domain/certification-repositories';
-import { DomainError } from '../../src/shared-kernel';
+import { DomainError } from '@investally/noyau';
 
 /** Certifications en mémoire : au plus une par inscription ; numéros de référence simulés (suite simple). */
 export class InMemoryCertifications implements CertificationRepository {

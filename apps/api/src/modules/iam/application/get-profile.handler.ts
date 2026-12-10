@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { APP_CONFIG, AppConfig, DomainError } from '../../../shared-kernel';
+import { APP_CONFIG, AppConfig, DomainError } from '@investally/noyau';
 import { USER_REPOSITORY, UserRepository } from '../domain/auth-repositories';
 import { AuthorizationService } from './authorization.service';
 

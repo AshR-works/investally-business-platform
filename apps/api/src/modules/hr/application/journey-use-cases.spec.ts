@@ -1,6 +1,6 @@
 import { InMemoryEmployees, InMemoryUsers } from '../../../../test/support/in-memory-employees';
 import { InMemoryJourneyTemplates, InMemoryJourneys } from '../../../../test/support/in-memory-journeys';
-import { ActorContext } from '../../../shared-kernel';
+import { ActorContext } from '@investally/noyau';
 import { AuditAction, AuditRecord } from '../../audit';
 import type { AccessContext } from '../../iam';
 import { RoleCode, Scope, resolveGrants } from '../../iam';

@@ -1,5 +1,5 @@
 import { InMemoryModules, InMemoryPrograms, InMemoryRooms, InMemoryTrainers, InMemoryTrainings } from '../../../../test/support/in-memory-catalogue';
-import { ActorContext, DomainError } from '../../../shared-kernel';
+import { ActorContext, DomainError } from '@investally/noyau';
 import { AuditAction, AuditRecord } from '../../audit';
 import {
   ChangeModuleStatusUseCase, ChangeProgramStatusUseCase, ChangeRoomStatusUseCase, ChangeTrainingStatusUseCase, CreateModuleUseCase, CreateProgramUseCase, CreateRoomUseCase,

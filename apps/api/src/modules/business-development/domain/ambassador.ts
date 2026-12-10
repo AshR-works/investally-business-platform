@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError } from '../../../shared-kernel';
+import { AggregateRoot, DomainError } from '@investally/noyau';
 import { normalizeEmail, normalizePhone } from './contact-info';
 
 /** D'où vient l'ambassadeur : un client (personne d'une entreprise cliente) ou un apprenant d'Investudy devenu relais commercial. */

@@ -1,4 +1,4 @@
-import { AggregateRoot } from '../../../shared-kernel';
+import { AggregateRoot } from '@investally/noyau';
 
 /**
  * Suggestion d'ambassadeur au chargé de compte (CU-I-62, S8) : créée automatiquement quand une certification est délivrée à un

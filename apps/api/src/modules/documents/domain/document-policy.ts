@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 
 /** Taille maximale d'un fichier (10 Mo). Décision du 2026-10-22 (proposition par défaut, modifiable ici). */
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;

@@ -1,7 +1,7 @@
 import { PrismaService } from '../../../platform/prisma.service';
-import { IdGenerator } from '../../../shared-kernel';
-import { PERMISSIONS } from '../domain/permission-catalog';
-import { ROLES, resolveGrants } from '../domain/roles';
+import { IdGenerator } from '@investally/noyau';
+import { PERMISSIONS } from '@investally/acces';
+import { ROLES, resolveGrants } from '@investally/acces';
 
 /** Bilan du seed : permissions et rôles créés, droits ajoutés ou retirés. */
 export interface SeedReport {

@@ -1,0 +1,53 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Avertissement d&#x27;inactivité (application RH)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Avertissement d'inactivité (application RH)</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td>Toutes les pages connectées de l'application RH (<code>apps/hr-web</code>, port 3002 en local)</td></tr>
+<tr><td><strong>Livrée par</strong></td><td>CPT-3 (IW-3, D86) ; composant commun <code>InactivityGuard</code> de <code>packages/ui</code>, logique <code>packages/ui/lib/inactivity.ts</code></td></tr>
+<tr><td><strong>Accès</strong></td><td>Utilisateur connecté avec second facteur</td></tr>
+<tr><td><strong>Règle</strong></td><td>Déconnexion après <strong>3 heures sans geste</strong> (clavier, souris, toucher), avertissement <strong>2 minutes avant</strong> ; inactivité partagée entre les onglets de la plateforme ; tant que l'utilisateur agit, la session est entretenue auprès du service des comptes (au plus toutes les 10 minutes)</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td>rh, compte1</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale des plateformes : <code>node scripts/plateformes-local.mjs --seed=demo</code> (service des comptes 3001, API RH 3011, application RH 3002). Comptes fictifs du domaine <code>demo.investally.test</code>, mots de passe dans le fichier local de la pile. Attendre trois heures n'étant pas raisonnable, on <strong>raccourcit la durée</strong> sur le poste local : dans la console du navigateur, <code>localStorage.setItem('investally:inactivite:essai-minutes', '3')</code>, puis recharger la page (durée de 3 minutes, avertissement après 1 minute). Ce réglage n'agit que sur <code>127.0.0.1</code> et <code>localhost</code>, entre 3 et 180 minutes ; sur un vrai domaine il est ignoré. Le retirer après l'essai : <code>localStorage.removeItem('investally:inactivite:essai-minutes')</code>. <em>Modifier directement l'horodatage d'activité ne suffit pas : l'onglet garde son dernier geste en mémoire.</em></p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Avertissement</strong></td><td>Connecté en rh, régler l'essai à 3 minutes (préconditions), recharger, ne plus toucher la page pendant 1 minute.</td><td>Fenêtre « Toujours là ? » : compte à rebours (« 1 min 59 s » puis décroissant), boutons « Se déconnecter » et « Rester connecté » ; le focus est sur « Rester connecté »</td><td>☐</td><td></td></tr>
+<tr><td>2</td><td><strong>Rester connecté</strong></td><td>Activer « Rester connecté » (Entrée).</td><td>La fenêtre se ferme ; « Session prolongée » est annoncé ; la navigation continue sans reconnexion</td><td>☐</td><td></td></tr>
+<tr><td>3</td><td><strong>Échap</strong></td><td>Refaire 1, puis Échap.</td><td>Même effet que « Rester connecté »</td><td>☐</td><td></td></tr>
+<tr><td>4</td><td><strong>Échéance</strong></td><td>Refaire 1 et laisser le compte à rebours arriver à zéro.</td><td>Retour à <code>/login</code> avec l'encadré « Session fermée — Vous avez été déconnecté après 3 h sans activité » ; recharger la page : l'encadré a disparu</td><td>☐</td><td></td></tr>
+<tr><td>5</td><td><strong>Se déconnecter</strong></td><td>Refaire 1, puis « Se déconnecter ».</td><td>Retour à <code>/login</code></td><td>☐</td><td></td></tr>
+<tr><td>6</td><td><strong>Deux onglets</strong></td><td>Régler l'essai, ouvrir deux onglets connectés, ne toucher à aucun.</td><td>L'avertissement apparaît dans les deux ; « Rester connecté » dans l'un ferme la fenêtre dans l'autre</td><td>☐</td><td></td></tr>
+<tr><td>7</td><td><strong>Activité dans un autre onglet</strong></td><td>Régler l'essai, ouvrir les onglets A et B, puis cliquer régulièrement dans B pendant 2 minutes.</td><td>Aucun avertissement dans A : l'activité de B compte (partagée au plus toutes les 15 s)</td><td>☐</td><td></td></tr>
+<tr><td>8</td><td><strong>Geste fortuit</strong></td><td>Pendant l'avertissement, bouger la souris sans cliquer sur un bouton.</td><td>La fenêtre reste : seul un choix explicite prolonge</td><td>☐</td><td></td></tr>
+<tr><td>9</td><td><strong>Souris immobile</strong></td><td>Régler l'essai, laisser le curseur posé sur la page sans le bouger.</td><td>L'avertissement apparaît et l'échéance arrive : un curseur immobile ne prolonge pas la session (le navigateur émet des mouvements artificiels quand le contenu bouge dessous)</td><td>☐</td><td></td></tr>
+<tr><td>10</td><td><strong>Onglet en arrière-plan</strong></td><td>Régler l'essai, passer sur un autre onglet plus de 3 minutes, puis revenir.</td><td>Retour immédiat à <code>/login</code> avec « Session fermée » : l'échéance est réévaluée au retour (le navigateur ralentit les minuteries des onglets masqués)</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité (WCAG 2.2.1, réglage du délai)</h2>
+<ul><li>☐ Fenêtre <code>role="alertdialog"</code>, titre et texte reliés, fond inerte, Tab et Maj+Tab restent sur les deux boutons.</li><li>☐ Lecteur d'écran : annonce à l'ouverture, puis à 60, 30 et 10 secondes seulement (pas une annonce par seconde).</li><li>☐ Au moins 20 secondes pour réagir (ici 2 minutes), prolongation d'un seul geste simple.</li><li>☐ Zoom 200 % et 375 px : texte et boutons lisibles, sans défilement horizontal.</li></ul>
+<h2>Tests automatisés qui couvrent cet écran</h2>
+<ul><li><code>apps/hr-web/test/inactivity.test.ts</code> : seuils (3 h, 1 h Finance), entretien de la session (après un geste, au plus toutes les 10 min, échéance du serveur postérieure à celle de l'écran), compte à rebours, annonces, clés par plateforme, réglage d'essai limité au poste local, mouvements de souris artificiels ignorés, aucun geste compté dès que l'avertissement est décidé, réévaluation au retour sur l'onglet.</li><li><code>apps/hr-web/test/hr-web.test.ts</code> : l'application déclare 180 minutes.</li><li><code>scripts/a11y-audit-plateformes.mjs</code> : scénarios 1 à 4 joués sans geste, de bout en bout (Edge lancé sans ralentissement des minuteries).</li><li>Service des comptes : durée d'inactivité de 3 h (1 h Finance) et prolongation au rafraîchissement (<code>session-policy</code>, <code>user-session</code>).</li></ul>
+<h2>Limites connues</h2>
+<ul><li>Le CRM n'a pas d'avertissement : il est encore servi par l'ancienne API (8 h d'inactivité) jusqu'au lot CRM.</li><li>Une saisie en cours est perdue à l'échéance (pas de brouillon).</li><li>Onglet masqué : le navigateur peut ralentir les minuteries jusqu'à une par minute ; la session peut donc être fermée jusqu'à une minute après l'échéance, jamais avant, et l'écran est réévalué dès le retour sur l'onglet.</li></ul></main></body></html>

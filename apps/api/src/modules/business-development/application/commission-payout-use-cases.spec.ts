@@ -2,7 +2,7 @@ import { InMemoryApprovals } from '../../../../test/support/in-memory-approvals'
 import { InMemoryFacilitators } from '../../../../test/support/in-memory-facilitators';
 import { InMemoryOpportunities } from '../../../../test/support/in-memory-opportunities';
 import { InMemoryPayouts } from '../../../../test/support/in-memory-payouts';
-import { ActorContext, Page } from '../../../shared-kernel';
+import { ActorContext, Page } from '@investally/noyau';
 import { AuditAction, AuditRecord } from '../../audit';
 import type { AccessContext } from '../../iam';
 import { RoleCode, resolveGrants } from '../../iam';

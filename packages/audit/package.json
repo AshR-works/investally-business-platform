@@ -1,0 +1,28 @@
+{
+  "name": "@investally/audit",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Journal d'audit commun aux services (D87, D88) : domaine, ports et services d'enregistrement et de lecture. Le stockage (Prisma) reste dans chaque service.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@investally/noyau": "workspace:*"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^11.2.7"
+  },
+  "devDependencies": {
+    "@nestjs/common": "^11.2.7",
+    "@types/node": "^26.6.5",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typescript": "catalog:"
+  }
+}

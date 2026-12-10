@@ -26,7 +26,8 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 ## Accessibilité
 - ☐ Rejouer la liste de la [fiche 30](30-calendrier-d-equipe.md) (demi-journée dite par symbole **et** texte pour lecteur d'écran, tableau légendé « Absences de <mois> », boutons « Mois précédent » et « Mois suivant » nommés).
 - ☐ À 1440 px, la page elle-même ne doit pas défiler horizontalement (seul le tableau défile) : à vérifier, une barre de défilement horizontal apparaît en bas de la capture du manager.
-- ☐ Audit automatisé : aucun audit axe-core consigné pour cet écran sur 3002 (D197).
+- ✔ Audit automatisé : `scripts/a11y-audit-plateformes.mjs`, 0 violation le 2026-12-10 (CPT-3a), après correction de la zone défilante.
+- ☐ CPT-3a : la zone défilante du calendrier reçoit le focus au clavier (Tab) et s'annonce « Calendrier des absences de <mois>, défilement horizontal » ; les flèches la font défiler (règle axe `scrollable-region-focusable`, test de non-régression dans `apps/hr-web/test/hr-web.test.ts`).
 
 ## Tests automatisés qui couvrent cet écran
 - Application RH : `apps/hr-web/test/hr-web.test.ts` — « les onglets des absences pointent vers les adresses de l’application RH ».

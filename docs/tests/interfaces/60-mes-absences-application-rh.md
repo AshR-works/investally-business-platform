@@ -28,7 +28,7 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 ## Accessibilité
 - ☐ Rejouer la liste de la [fiche 28](28-mes-absences.md) (barre d'onglets « Absences et congés » avec `aria-current=page`, aucune information par la couleur seule).
 - ☐ Fenêtre « Demander une absence » : focus dans la fenêtre, Échap ferme, retour du focus au bouton.
-- ☐ Audit automatisé : aucun audit axe-core consigné pour cet écran sur 3002 (D197).
+- ✔ Audit automatisé : `scripts/a11y-audit-plateformes.mjs`, 0 violation le 2026-12-10 (CPT-3a).
 
 ## Tests automatisés qui couvrent cet écran
 - Application RH : `apps/hr-web/test/hr-web.test.ts` — « les onglets des absences pointent vers les adresses de l’application RH », entrée active « Absences et congés » sur `/leave/…`.

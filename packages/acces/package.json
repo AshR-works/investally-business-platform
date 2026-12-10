@@ -1,0 +1,23 @@
+{
+  "name": "@investally/acces",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Domaine du contrôle d'accès (D88, LC-2) : catalogue des permissions, rôles, portées, règle d'accès. Pur : ni NestJS, ni Prisma.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "jest"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.5",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "typescript": "catalog:"
+  }
+}

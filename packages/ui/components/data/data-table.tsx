@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Icon } from '../icon';
 import { columnLayout, tableWidthRem } from '../../lib/table-layout';
 import { allSelected, setMany, someSelected, toggleId, type Selection } from '../../lib/selection';
@@ -59,6 +59,21 @@ export function DataTable<T>({
   busy?: boolean;
 }) {
   const headerBox = useRef<HTMLInputElement>(null);
+  // Zone défilante atteignable au clavier SEULEMENT quand le tableau déborde (WCAG 2.1.1, règle axe scrollable-region-focusable) :
+  // pas d'arrêt de tabulation inutile sur un tableau qui tient dans la page.
+  const frame = useRef<HTMLDivElement>(null);
+  const [overflows, setOverflows] = useState(false);
+  useEffect(() => {
+    const element = frame.current;
+    if (!element) return;
+    const measure = () => setOverflows(element.scrollWidth > element.clientWidth + 1);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    if (element.firstElementChild) observer.observe(element.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
   const ids = rows.map(rowId);
   const some = selection ? someSelected(selection.selected, ids) : false;
   useEffect(() => {
@@ -75,7 +90,12 @@ export function DataTable<T>({
   // « relative » : le cadre est le repère de position des textes réservés aux lecteurs d'écran (position absolue), qui sinon sortent du cadre défilant
   // et élargissent toute la page sur téléphone.
   return (
-    <div className="relative overflow-x-auto" aria-busy={busy}>
+    <div
+      ref={frame}
+      className="relative overflow-x-auto"
+      aria-busy={busy}
+      {...(overflows ? { tabIndex: 0, role: 'region', 'aria-label': `${caption}, défilement horizontal` } : {})}
+    >
       <table style={{ minWidth }} className="w-full table-fixed border-collapse text-[length:var(--text-sm)]">
         <caption className="sr-only">{caption}</caption>
         <colgroup>

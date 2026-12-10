@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-10",
+  "base": "http://127.0.0.1:3003",
+  "navigateur": "msedge.exe",
+  "compte": "admin@…",
+  "etats": [
+    {
+      "label": "Connexion",
+      "url": "/login",
+      "titre": "Connexion — Investally Administration",
+      "langue": "fr",
+      "focus": "input «  »",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 38
+      }
+    },
+    {
+      "label": "Second facteur — présentation",
+      "url": "/mfa",
+      "titre": "Activez la vérification en deux étapes — Investally Administration",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 33
+      }
+    },
+    {
+      "label": "Second facteur — QR code",
+      "url": "/mfa",
+      "titre": "Scannez le QR code — Investally Administration",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 36
+      }
+    },
+    {
+      "label": "Second facteur — codes de secours",
+      "url": "/mfa",
+      "titre": "Conservez vos codes de secours — Investally Administration",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 34
+      }
+    },
+    {
+      "label": "Utilisateurs",
+      "url": "/",
+      "titre": "Utilisateurs — Investally Administration",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 52
+      }
+    },
+    {
+      "label": "Droits",
+      "url": "/rights",
+      "titre": "Droits — Investally Administration",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 52
+      }
+    },
+    {
+      "label": "Exports",
+      "url": "/exports",
+      "titre": "Exports — Investally Administration",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 44
+      }
+    },
+    {
+      "label": "Utilisateurs — inviter",
+      "url": "/",
+      "titre": "Utilisateurs — Investally Administration",
+      "langue": "fr",
+      "focus": "input «  »",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 37
+      }
+    },
+    {
+      "label": "Utilisateurs — couper des sessions",
+      "url": "/",
+      "titre": "Utilisateurs — Investally Administration",
+      "langue": "fr",
+      "focus": "select « Toutes les plateformesRessources humaine »",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 35
+      }
+    },
+    {
+      "label": "Avertissement d'inactivité",
+      "url": "/",
+      "titre": "Utilisateurs — Investally Administration",
+      "langue": "fr",
+      "focus": "button « Rester connecté »",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 53
+      }
+    },
+    {
+      "label": "Connexion — après déconnexion pour inactivité",
+      "url": "/login",
+      "titre": "Connexion — Investally Administration",
+      "langue": "fr",
+      "focus": "input «  »",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 38
+      }
+    }
+  ]
+}

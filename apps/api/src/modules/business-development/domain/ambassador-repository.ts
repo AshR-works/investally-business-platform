@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { Ambassador, AmbassadorOrigin, AmbassadorStatus } from './ambassador';
 
 /** Un ambassadeur avec le nom de son entreprise d'origine, s'il en a une (pour les listes). */

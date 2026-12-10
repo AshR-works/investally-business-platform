@@ -1,14 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork,
-} from '../../../shared-kernel';
+} from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import {
   PASSWORD_HISTORY_REPOSITORY, PasswordHistoryRepository, USER_REPOSITORY, UserRepository,
 } from '../domain/auth-repositories';
 import { Email } from '../domain/email';
 import { checkPasswordPolicy } from '../domain/password-policy';
-import { RoleCode } from '../domain/roles';
+import { RoleCode } from '@investally/acces';
 import { User } from '../domain/user';
 import { PASSWORD_HASHER, PasswordHasher } from './ports';
 

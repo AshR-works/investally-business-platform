@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { RoleCode } from '../modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 
 /** Compte de démonstration : adresse (domaine .test réservé, jamais joignable), nom fictif, rôle et responsable. */
 export interface DemoUser {

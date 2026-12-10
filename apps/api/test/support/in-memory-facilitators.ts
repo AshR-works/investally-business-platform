@@ -1,4 +1,4 @@
-import { Page } from '../../src/shared-kernel';
+import { Page } from '@investally/noyau';
 import { Facilitator } from '../../src/modules/business-development/domain/facilitator';
 import { FacilitatorRepository } from '../../src/modules/business-development/domain/facilitator-repository';
 

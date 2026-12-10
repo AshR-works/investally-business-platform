@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { CommissionType } from './commission';
 import { CommissionPayout, PayoutStatus, percentOf } from './commission-payout';
 

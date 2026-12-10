@@ -3,7 +3,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { actorContextFrom } from '../../../shared-kernel';
+import { actorContextFrom } from '@investally/noyau';
 import { InviteUserUseCase, ResendInvitationUseCase } from '../application/admin/invitations.use-cases';
 import { IssuePasswordResetUseCase } from '../application/admin/password-reset.use-cases';
 import { ListOwnSessionsHandler, LoginHistoryHandler, RevokeOtherSessionsUseCase, RevokeSessionUseCase, RevokeUserSessionsUseCase } from '../application/admin/session-management.use-cases';

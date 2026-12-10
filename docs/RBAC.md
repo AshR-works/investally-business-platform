@@ -265,6 +265,7 @@ Cellule : **O**, **É**, **T** = portée accordée ; vide = non accordée.
 - Rôle `TRAINING_MANAGER` (Responsable Investudy) : **ajouté**.
 - `SUPER_ADMIN` : **accès complet** (voir la règle 1 pour les garde-fous).
 - Portée Équipe : **subordonnés directs** uniquement (`managerId`, un seul niveau).
+- **API RH séparée** (`apps/rh-api`, CPT-2, LC-3) : la portée Équipe de **toutes** les permissions `hr.*` désigne les **collaborateurs directs dans l'organigramme RH** (fiches dont le responsable est la fiche de l'appelant, et qui ont un compte lié). Cela change `hr.employee.read` des rôles Responsable commercial et Responsable Investudy, qui suivait la hiérarchie des comptes ; un appelant sans fiche n'a pas d'équipe. Les droits viennent du jeton (LC-2), plus de la base des comptes.
 - **MFA obligatoire pour tous les rôles.** Interprétation : « MFA obligatoire » sans distinction vaut pour tout le monde ; un rôle peut être assoupli via `mfaRequired` si besoin.
 - Support : lecture seule. Direction : lecture du journal d'audit (ces lectures sont elles-mêmes auditées).
 - `FINANCE`, `HR`, `TAX` : conservés mais quasi vides dans le CRM (leur périmètre est l'ERP).

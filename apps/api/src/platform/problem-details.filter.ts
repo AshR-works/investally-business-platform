@@ -1,6 +1,6 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger } from '@nestjs/common';
 import { Response } from 'express';
-import { DomainError, DomainErrorCode } from '../shared-kernel';
+import { DomainError, DomainErrorCode } from '@investally/noyau';
 
 const STATUS_BY_CODE: Record<DomainErrorCode, number> = {
   VALIDATION: 400,
@@ -11,6 +11,7 @@ const STATUS_BY_CODE: Record<DomainErrorCode, number> = {
   NOT_FOUND: 404,
   CONFLICT: 409,
   INVARIANT_VIOLATION: 422,
+  UNAVAILABLE: 503,
 };
 
 /** Traduit les erreurs en RFC 7807 (application/problem+json). */

@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { createTransport } from 'nodemailer';
-import { AppConfig } from '../../../shared-kernel';
+import { AppConfig } from '@investally/noyau';
 import { EmailMessage, EmailResult, EmailSender, invalidReason } from '../application/email-sender';
 
 type Relay = NonNullable<AppConfig['email']['googleRelay']>;

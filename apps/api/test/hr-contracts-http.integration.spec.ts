@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { Contract } from '../src/modules/hr/domain/contract';
 import { PrismaContractRepository } from '../src/modules/hr/infrastructure/prisma-contract.repositories';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { Api, createUserWithRoles, mfaSession, startRbacApp } from './support/rbac-http';
 import { TestApp } from './support/test-app';
 

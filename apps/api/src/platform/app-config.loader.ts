@@ -1,6 +1,6 @@
 import { tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
-import { AppConfig, AppEnvironment } from '../shared-kernel';
+import { AppConfig, AppEnvironment } from '@investally/noyau';
 import { parseReleasedDomains } from './released-domains';
 
 /** Lit l'environnement d'exécution (`production`, `test`, sinon développement). */

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ActorContext, DomainError } from '../../../shared-kernel';
+import { ActorContext, DomainError } from '@investally/noyau';
 import { decideFor } from '../../iam';
 import type { AccessContext } from '../../iam';
 import { Commission } from '../domain/commission';

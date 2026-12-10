@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { Followup, FollowupStatus } from './followup';
 
 /** Une relance avec l'offre et l'entreprise (pour les listes). */

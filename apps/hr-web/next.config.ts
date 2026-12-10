@@ -39,10 +39,16 @@ const config: NextConfig = {
   // Image de production : sortie « standalone » (un serveur Node minimal), demandée par l'image seulement (NEXT_OUTPUT) pour que le démarrage local reste « next start ».
   // La racine du suivi des fichiers est celle du dépôt : les dépendances d'un espace de travail pnpm sont hors du dossier de l'application.
   ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' as const, outputFileTracingRoot: path.resolve(process.cwd(), '../..') } : {}),
-  // Même origine côté navigateur : pas de CORS, l'API reste sur 127.0.0.1. Même API que le CRM (l'API ne change pas pour le jet).
+  // Même origine côté navigateur : pas de CORS. Deux services derrière (CPT-3, D88) : la connexion, le second facteur et la session vont au service des
+  // comptes (`/api/v1/auth/*`, qui déduit la plateforme RH de l'origine du navigateur) ; tout le reste va à l'API RH. La première règle gagne.
+  // Ces adresses sont figées à la compilation : recompiler si un port change.
   async rewrites() {
-    const api = process.env.HR_API_URL ?? process.env.CRM_API_URL ?? 'http://127.0.0.1:3001';
-    return [{ source: '/api/:path*', destination: `${api}/api/:path*` }];
+    const comptes = process.env.COMPTES_API_URL ?? 'http://127.0.0.1:3001';
+    const rh = process.env.HR_API_URL ?? 'http://127.0.0.1:3011';
+    return [
+      { source: '/api/v1/auth/:path*', destination: `${comptes}/api/v1/auth/:path*` },
+      { source: '/api/:path*', destination: `${rh}/api/:path*` },
+    ];
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
@@ -50,9 +56,6 @@ const config: NextConfig = {
   poweredByHeader: false,
   // Paquet partagé des plateformes (packages/ui) : livré en source TypeScript, compilé par chaque application.
   transpilePackages: ['@investally/ui'],
-  // Envoi de documents : la taille maximale d'un fichier est de 10 Mo (API) ; le proxy ne doit pas tronquer un fichier
-  // pile à la limite (son défaut est exactement 10 Mo, enveloppe comprise).
-  experimental: { proxyClientMaxBodySize: 12 * 1024 * 1024 },
 };
 
 export default config;

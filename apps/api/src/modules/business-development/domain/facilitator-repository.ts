@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { Facilitator } from './facilitator';
 
 /** Port de persistance des facilitateurs. */

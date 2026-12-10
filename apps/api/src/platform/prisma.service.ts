@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Prisma, PrismaClient } from '../../generated/prisma/client';
-import { UnitOfWork } from '../shared-kernel';
+import { UnitOfWork } from '@investally/noyau';
 
 /**
  * Accès unique à Prisma. Les repositories lisent `db` : c'est le client transactionnel

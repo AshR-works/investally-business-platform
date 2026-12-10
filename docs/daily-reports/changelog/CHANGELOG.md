@@ -20,6 +20,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; le
 - docs: rapport journalier du 2026-12-08 (D87, gabarit Docker) (`63cf338`)
 - docs(deploy): suivi des tâches Docker des plateformes séparées (`8089d59`)
 - docs: plan du lot des comptes (identité commune et RH séparée) (`b2764e9`)
+- docs: décisions LC-1 à LC-6 du lot des comptes (D88) (`e14ec06`)
+- docs(cadrages): arbitrage du registre d'images des plateformes (`558897f`)
+- docs: décision D88, images publiées par la CI (ADR-0023) (`3c966d1`)
+- ci: essai des compositions des plateformes séparées (`362f027`)
+- docs(finance): analyser les écarts du cahier des charges comptable (`4a9cd11`)
+- refactor: paquets communs noyau, acces et audit (CPT-0) (`9d6bd84`)
 
 ### Sécurité
 

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ActorContext, CLOCK, Clock, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork } from '../../../shared-kernel';
+import { ActorContext, CLOCK, Clock, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import { Facilitator } from '../domain/facilitator';
 import { FACILITATOR_REPOSITORY, FacilitatorRepository } from '../domain/facilitator-repository';

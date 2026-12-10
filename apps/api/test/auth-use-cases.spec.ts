@@ -1,7 +1,7 @@
 import { AuditAction } from '../src/modules/audit';
 import { LoginOutcome } from '../src/modules/iam/domain/auth-repositories';
 import { REUSE_GRACE_MS } from '../src/modules/iam/domain/refresh-token';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { RiskLevel } from '../src/modules/iam/domain/session-risk';
 import { buildIamWorld } from './support/iam-world';
 import { actor, fakeHash } from './support/iam-fakes';

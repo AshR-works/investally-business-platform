@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../platform/prisma.service';
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { Facilitator } from '../domain/facilitator';
 import { FacilitatorRepository } from '../domain/facilitator-repository';
 

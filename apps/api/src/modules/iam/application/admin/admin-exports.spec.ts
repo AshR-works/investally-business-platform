@@ -1,6 +1,6 @@
-import { ActorContext, DomainError } from '../../../../shared-kernel';
+import { ActorContext, DomainError } from '@investally/noyau';
 import { AuditAction, AuditRecord } from '../../../audit';
-import { RoleCode, resolveGrants } from '../../domain/roles';
+import { RoleCode, resolveGrants } from '@investally/acces';
 import type { AccessContext } from '../access-types';
 import {
   AdminExportReader, DEFAULT_SESSION_DAYS, ExportAdminDataHandler, ExportedSessionRow, ExportedUserRow, MAX_SESSION_DAYS, MAX_SESSION_ROWS, MAX_USER_ROWS, sessionEnd,

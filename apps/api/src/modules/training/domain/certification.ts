@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError } from '../../../shared-kernel';
+import { AggregateRoot, DomainError } from '@investally/noyau';
 
 /**
  * Certificat ou attestation délivrés à un inscrit confirmé (S5.3c, lot c). Toujours **suggérés puis délivrés à la main** par le

@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { PresenceDeclaration } from '../src/modules/hr/domain/presence';
 import { PrismaPresenceRepository } from '../src/modules/hr/infrastructure/prisma-presence.repository';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { Api, createUserWithRoles, mfaSession, startRbacApp } from './support/rbac-http';
 import { TestApp } from './support/test-app';
 

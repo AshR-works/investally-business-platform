@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ActorContext, DomainError } from '../../../shared-kernel';
+import { ActorContext, DomainError } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
-import { AccessContext } from '../domain/access-context';
-import { widestScope, scopeCovers } from '../domain/access-policy';
-import { Scope } from '../domain/roles';
+import { AccessContext } from '@investally/acces';
+import { widestScope, scopeCovers } from '@investally/acces';
+import { Scope } from '@investally/acces';
 import type { ScopeName } from './access-types';
 import { GRANT_READER, GrantReader } from '../domain/auth-repositories';
 

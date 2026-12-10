@@ -6,7 +6,7 @@ import { AssignRolesUseCase, SetUserStatusUseCase, UpdateUserUseCase } from '../
 import { GetUserHandler, ListRolesHandler, ListUsersHandler } from '../../src/modules/iam/application/admin/user-queries';
 import { AuthorizationService } from '../../src/modules/iam/application/authorization.service';
 import { LogEmailSender } from '../../src/modules/notifications/infrastructure/log-email-sender';
-import { AppConfig } from '../../src/shared-kernel';
+import { AppConfig } from '@investally/noyau';
 import { ConfirmMfaEnrollmentUseCase, StartMfaEnrollmentUseCase } from '../../src/modules/iam/application/mfa-enrollment.use-cases';
 import { RegenerateRecoveryCodesUseCase, ResetMfaUseCase } from '../../src/modules/iam/application/mfa-management.use-cases';
 import { VerifyMfaUseCase } from '../../src/modules/iam/application/verify-mfa.use-case';
@@ -21,7 +21,7 @@ import { LoginUseCase } from '../../src/modules/iam/application/login.use-case';
 import { LogoutUseCase } from '../../src/modules/iam/application/logout.use-case';
 import { RefreshSessionUseCase } from '../../src/modules/iam/application/refresh-session.use-case';
 import { SessionTokenService } from '../../src/modules/iam/application/session-token.service';
-import { RoleCode } from '../../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import {
   FakeAccessTokens, FakeHasher, FakeRefreshFactory, InMemoryAttempts, InMemoryHistory, InMemoryRefreshTokens,
   FakeGrantReader, FakeRoleCatalog, InMemoryInvitations, InMemoryRecoveryCodes, InMemorySessions, InMemoryUsers, MutableClock,

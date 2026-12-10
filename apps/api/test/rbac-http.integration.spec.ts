@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { RoleCode, ROLES, resolveGrants } from '../src/modules/iam/domain/roles';
+import { RoleCode, ROLES, resolveGrants } from '@investally/acces';
 import { Api, createUserWithRoles, mfaSession, startRbacApp } from './support/rbac-http';
 import { TestApp, uniqueEmail } from './support/test-app';
 

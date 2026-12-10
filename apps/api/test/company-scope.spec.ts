@@ -6,8 +6,8 @@ import { CompanyName } from '../src/modules/business-development/domain/company-
 import { CompanyRepository } from '../src/modules/business-development/domain/company-repository';
 import { CompanyStatus } from '../src/modules/business-development/domain/company-status';
 import { visibilityFor } from '../src/modules/iam';
-import { RoleCode } from '../src/modules/iam/domain/roles';
-import { Page } from '../src/shared-kernel';
+import { RoleCode } from '@investally/acces';
+import { Page } from '@investally/noyau';
 import { buildIamWorld } from './support/iam-world';
 import { InMemoryFacilitators } from './support/in-memory-facilitators';
 import { InMemoryOpportunities } from './support/in-memory-opportunities';

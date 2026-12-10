@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import type { Visibility } from '../../iam';
 import { COMPANY_REPOSITORY, CompanyRepository, CompanySortField } from '../domain/company-repository';
 import { CompanyStatus } from '../domain/company-status';

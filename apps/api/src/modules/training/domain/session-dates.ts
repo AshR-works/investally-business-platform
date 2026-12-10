@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { Rhythm } from './rhythms';
 
 /** Date calendaire sans heure, « AAAA-MM-JJ » : les dates d'une session n'ont pas de fuseau (les comparer en texte suffit). */

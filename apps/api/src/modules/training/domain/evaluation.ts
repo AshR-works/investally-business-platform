@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError } from '../../../shared-kernel';
+import { AggregateRoot, DomainError } from '@investally/noyau';
 
 /**
  * Évaluation d'un inscrit confirmé (S5.3b, lot b de S5.3). Une **note sur 20**, sans commentaire libre (S4 de l'arbitrage), par inscription :

@@ -1,4 +1,4 @@
-import { DomainError } from '../../src/shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { Receipt, ReceiptStatus } from '../../src/modules/business-development/domain/receipt';
 import { ReceiptRepository } from '../../src/modules/business-development/domain/receipt-repository';
 

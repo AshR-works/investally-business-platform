@@ -1,4 +1,4 @@
-import { DomainEvent } from '../../../../shared-kernel';
+import { DomainEvent } from '@investally/noyau';
 
 /** Événement de domaine : une entreprise vient d'être enregistrée (sera publié vers d'autres contextes plus tard). */
 export class CompanyRegistered implements DomainEvent {

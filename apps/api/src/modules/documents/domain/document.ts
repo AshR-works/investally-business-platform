@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 
 /** États d'un document (la suppression est LOGIQUE : un document archivé n'est jamais effacé). */
 export enum DocumentStatus {

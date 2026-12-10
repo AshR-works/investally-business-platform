@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, Inject, Logger, Post, Req, Res, UseGua
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { CookieOptions, Request, Response } from 'express';
-import { APP_CONFIG, AppConfig, DomainError, actorContextFrom } from '../../../shared-kernel';
+import { APP_CONFIG, AppConfig, DomainError, actorContextFrom } from '@investally/noyau';
 import { AuthenticatedActor } from '../application/authenticate-access-token.use-case';
 import { GetProfileHandler } from '../application/get-profile.handler';
 import { AcceptInvitationUseCase } from '../application/admin/invitations.use-cases';

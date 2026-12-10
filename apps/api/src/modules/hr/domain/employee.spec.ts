@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { Employee } from './employee';
 
 const now = new Date('2026-11-09T10:00:00Z');

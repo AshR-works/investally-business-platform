@@ -1,4 +1,4 @@
-import { Page } from '../../src/shared-kernel';
+import { Page } from '@investally/noyau';
 import { Journey, JourneyKind, JourneyTemplate } from '../../src/modules/hr/domain/journey';
 import { JourneyListQuery, JourneyRepository, JourneyTemplateRepository } from '../../src/modules/hr/domain/journey-repositories';
 

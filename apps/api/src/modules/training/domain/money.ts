@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 
 /**
  * Montants en centimes entiers : le cumul d'un agrément ne passe jamais par des nombres à virgule. Un montant est un texte décimal à deux

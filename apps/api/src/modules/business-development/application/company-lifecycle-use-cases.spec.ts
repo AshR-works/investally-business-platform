@@ -1,6 +1,6 @@
 import { InMemoryContacts } from '../../../../test/support/in-memory-contacts';
 import { InMemoryOwnerDirectory } from '../../../../test/support/in-memory-owner-directory';
-import { ActorContext, Page } from '../../../shared-kernel';
+import { ActorContext, Page } from '@investally/noyau';
 import { AuditAction, AuditRecord } from '../../audit';
 import type { AccessContext } from '../../iam';
 import { RoleCode, resolveGrants } from '../../iam';

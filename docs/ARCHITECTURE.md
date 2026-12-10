@@ -105,7 +105,16 @@ src/modules/<contexte>/
   presentation/    controllers/ dto/ guards/
   <contexte>.module.ts   ← composition root du module
 ```
-`src/shared-kernel/` : types minimaux partagés (Result, Id, Money, DomainEvent). Pas de logique métier d'un contexte.
+**Paquets communs** (CPT-0, D88, 2026-12-08) : le code partagé par les services vit dans `packages/` et se compile dans leur dossier `dist` (`pnpm build:packages`), que les API consomment comme des dépendances :
+- `packages/noyau` (`@investally/noyau`, ancien `src/shared-kernel/`) : erreurs et événements du domaine, ports (horloge, identifiants), contexte d'acteur. Pas de logique métier d'un contexte ;
+- `packages/acces` (`@investally/acces`) : catalogue des permissions, rôles, portées, règle d'accès (LC-2), pur ;
+- `packages/audit` (`@investally/audit`) : domaine, ports et services du journal d'audit ; le stockage (Prisma) reste dans chaque service.
+
+Le module `iam` réexporte le domaine d'accès par son `index.ts` ; les autres modules continuent de passer par lui.
+
+**Service des comptes** (CPT-1, D88, 2026-12-10) : `apps/comptes-api`, avec sa base (schémas `iam` et `audit`), reprend par **copie** les modules `iam`, `audit` et `notifications` de `apps/api` (LC-6 : `apps/api` reste entière jusqu'au lot CRM ; dette TD D202). `packages/acces` rattache chaque permission à une plateforme (`plateformes.ts` : `hr` → RH ; `bd`, `training`, `docs`, `reporting` → CRM ; `iam`, `audit` → Administration ; `iam.session.*` transverse). Les règles `pnpm arch` s'appliquent aux trois API (`apps/(api|comptes-api|rh-api)`). Sécurité : `SECURITY.md` §3.1.
+
+**API RH** (CPT-2, D88, 2026-12-10) : `apps/rh-api`, avec sa base (schémas `hr` et `audit`), reprend par copie l'annuaire, l'organigramme, les absences et les présences du module `hr` (sans contrats ni parcours, D90 ; dette D206). Son module `identite` remplace `iam` : vérification du jeton par la clé publique (port `VerificateurDeJeton`), état de session par l'interface interne du service des comptes avec cache de 60 s (`EtatDesSessionsService`, port `SourceEtatDeSession`), gardes et droits du jeton ; l'équipe est fournie par le module `hr` (port `EquipeDeLOrganigramme`, LC-3). Le client HTTP de l'interface interne (`platform/comptes-internes.client.ts`) sert aussi l'annuaire des comptes (`HttpUserDirectory`, LC-4). Sécurité : `SECURITY.md` §3.2.
 
 ### Communication entre modules
 - Un module n'importe jamais le `domain/` ou `infrastructure/` d'un autre. Il consomme son **API publique** (`index.ts` : use cases exposés, événements) ou ses **événements de domaine**.
@@ -114,6 +123,8 @@ src/modules/<contexte>/
 
 ### Garde-fous automatiques (Sprint 1)
 Tests d'architecture (`dependency-cruiser` ou `eslint-plugin-boundaries`) bloquant la CI si : Domain importe `@nestjs/*`, `@prisma/client`, `class-validator` ; Application importe `@prisma/client` ; Controller importe Prisma ; un module importe les internes d'un autre.
+
+Depuis CPT-0 (D87, D88), `pnpm arch` couvre aussi `apps/web`, `apps/hr-web` et `packages/` : `noyau-pur`, `acces-pur` (ni cadre ni base), `audit-sans-stockage`, `paquet-sans-application` (un paquet n'importe jamais une application ; IW-1 pour `packages/ui`), `application-isolee` (une application n'importe jamais le code d'une autre, sauf les tests de parité d'une interface, dans `test/`). Preuve : `scripts/mutants/cpt0-architecture.py` (6 mutants).
 
 ### Violations connues
 | Violation | Location | Fix | Status |

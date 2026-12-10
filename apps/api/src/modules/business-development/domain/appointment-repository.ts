@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { Appointment, AppointmentStatus, AppointmentType } from './appointment';
 
 /** Un rendez-vous avec son entreprise, son contact et son offre (pour les listes). */

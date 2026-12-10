@@ -1,8 +1,8 @@
-import { AuditAction, AuditEntry } from '../src/modules/audit/domain/audit-entry';
-import { AuditRepository, LoginEventQuery } from '../src/modules/audit/domain/audit-repository';
+import { AuditAction, AuditEntry } from '@investally/audit';
+import { AuditRepository, LoginEventQuery } from '@investally/audit';
 import {
   DefaultAuditReader, LOGIN_HISTORY_DEFAULT_LIMIT, LOGIN_HISTORY_MAX_LIMIT, LOGIN_HISTORY_WINDOW_DAYS, toLoginEvent,
-} from '../src/modules/audit/application/audit-reader';
+} from '@investally/audit';
 import { actor } from './support/iam-fakes';
 import { buildIamWorld } from './support/iam-world';
 

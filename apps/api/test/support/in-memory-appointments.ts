@@ -1,4 +1,4 @@
-import { Page } from '../../src/shared-kernel';
+import { Page } from '@investally/noyau';
 import { Appointment, AppointmentStatus } from '../../src/modules/business-development/domain/appointment';
 import { AppointmentListItem, AppointmentListQuery, AppointmentRepository } from '../../src/modules/business-development/domain/appointment-repository';
 import { Company } from '../../src/modules/business-development/domain/company';

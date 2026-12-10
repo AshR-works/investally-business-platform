@@ -1,4 +1,4 @@
-import { RoleCode } from './roles';
+import { RoleCode } from '@investally/acces';
 import { PRIVILEGED_POLICY, STANDARD_POLICY, sessionPolicyFor } from './session-policy';
 import { RiskLevel, assessRisk } from './session-risk';
 import { deviceFingerprint, networkRangeOf } from './network';

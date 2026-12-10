@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { EMAIL_SENDER } from '../src/modules/notifications';
 import { LogEmailSender } from '../src/modules/notifications/infrastructure/log-email-sender';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { Api, createUserWithRoles, mfaSession, startRbacApp } from './support/rbac-http';
 import { TEST_PASSWORD, TestApp } from './support/test-app';
 

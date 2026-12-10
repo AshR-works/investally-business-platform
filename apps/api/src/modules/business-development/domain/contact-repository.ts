@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { Contact, ContactRole } from './contact';
 
 /** Un contact et le nom de son entreprise (pour les listes). */

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../platform/prisma.service';
 import { RoleView, RoleCatalogReader } from '../application/admin/user-view';
 import { GrantReader } from '../domain/auth-repositories';
-import { ResolvedGrant, Scope } from '../domain/roles';
+import { ResolvedGrant, Scope } from '@investally/acces';
 
 /** Droits d'un utilisateur lus en base à chaque requête (union des permissions de tous ses rôles). */
 @Injectable()

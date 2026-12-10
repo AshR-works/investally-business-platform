@@ -1,6 +1,4 @@
-export * from './permission-catalog';
-export * from './roles';
-export * from './access-policy';
+export * from '@investally/acces';
 export * from './email';
 export * from './password-policy';
 export * from './user';
@@ -10,6 +8,5 @@ export * from './session-risk';
 export * from './refresh-token';
 export * from './network';
 export * from './auth-repositories';
-export * from './access-context';
 export * from './invitation';
 export * from './hierarchy';

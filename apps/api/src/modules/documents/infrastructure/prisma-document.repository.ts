@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../platform/prisma.service';
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 import { Document, DocumentStatus, DocumentVersion, ScanStatus } from '../domain/document';
 import { DocumentRepository } from '../domain/ports';
 

@@ -1,4 +1,4 @@
-import { Page } from '../../../shared-kernel';
+import { Page } from '@investally/noyau';
 import { Opportunity, OpportunityStage, OpportunityStatus } from './opportunity';
 
 /** Une opportunité avec le nom de son entreprise (pour les listes). */

@@ -61,7 +61,7 @@ describe('nom de la plateforme', () => {
   it('l’application RH se nomme « Investally RH » (métadonnées, titre des pages, retour à l’accueil)', () => {
     const layout = read(join(app, 'app', 'layout.tsx'));
     expect(layout).toContain("title: 'Investally RH'");
-    expect(layout).toContain('<PlatformProvider name="Investally RH" homeLabel="Annuaire">');
+    expect(layout).toContain('<PlatformProvider name="Investally RH" homeLabel="Annuaire" idleMinutes={180}>');
   });
 });
 
@@ -91,5 +91,20 @@ describe('paquet partagé (packages/ui)', () => {
     expect(readdirSync(join(ui, 'screens')).sort()).toEqual([
       'forgot-password-screen.tsx', 'invitation-screen.tsx', 'login-screen.tsx', 'mfa-screen.tsx', 'reset-password-screen.tsx',
     ]);
+  });
+});
+
+describe('accessibilité (audit axe de CPT-3)', () => {
+  it('le calendrier d’équipe : la zone défilante est atteignable au clavier et nommée (scrollable-region-focusable)', () => {
+    const page = read('app/(app)/leave/calendar/page.tsx');
+    expect(page).toMatch(/className="overflow-x-auto" tabIndex=\{0\} role="region" aria-label=/);
+  });
+});
+
+describe('tableau commun : zone défilante (audit axe de CPT-3)', () => {
+  it('atteignable au clavier et nommée seulement quand le tableau déborde', () => {
+    const table = read('../../packages/ui/components/data/data-table.tsx');
+    expect(table).toMatch(/element\.scrollWidth > element\.clientWidth/);
+    expect(table).toMatch(/overflows \? \{ tabIndex: 0, role: 'region', 'aria-label': `\$\{caption\}, défilement horizontal` \} : \{\}/);
   });
 });

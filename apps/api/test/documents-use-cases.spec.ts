@@ -8,7 +8,7 @@ import { DocumentRepository, ObjectStorage } from '../src/modules/documents/doma
 import { AuditRecord } from '../src/modules/audit';
 import { decideFor, resolveGrants } from '../src/modules/iam';
 import type { AccessContext } from '../src/modules/iam';
-import { RoleCode } from '../src/modules/iam/domain/roles';
+import { RoleCode } from '@investally/acces';
 import { actor } from './support/iam-fakes';
 
 const pdf = (extra = '') => Buffer.from(`%PDF-1.7\n${extra}%%EOF`);

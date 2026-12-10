@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 
 /** État d'un élément du catalogue : on archive ou on désactive, on ne supprime jamais (les sessions passées doivent le retrouver). */
 export type CatalogueStatus = 'ACTIVE' | 'ARCHIVED';

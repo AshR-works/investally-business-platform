@@ -1,4 +1,4 @@
-import { AggregateRoot, DomainError } from '../../../shared-kernel';
+import { AggregateRoot, DomainError } from '@investally/noyau';
 import { optionalText } from './catalogue-fields';
 import { Rhythm, RHYTHMS } from './rhythms';
 import { endDateFor, IsoDate, isWorkingDay, parseIsoDate } from './session-dates';

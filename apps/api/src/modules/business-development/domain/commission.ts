@@ -1,4 +1,4 @@
-import { DomainError } from '../../../shared-kernel';
+import { DomainError } from '@investally/noyau';
 
 /** Devise par défaut d'un montant fixe : franc CFA d'Afrique centrale (décision du 2026-10-29). */
 export const DEFAULT_CURRENCY = 'XAF';
