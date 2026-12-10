@@ -45,7 +45,7 @@ jobs:
         run: |
           pnpm --filter @investally/crm-api prisma:migrate:deploy
           pnpm --filter @investally/crm-api test:integration
-      - name: Service des comptes (CPT-1) : migrations + tests d'intégration, sur sa propre base
+      - name: "Service des comptes (CPT-1) : migrations + tests d'intégration, sur sa propre base"
         env:
           DATABASE_URL: postgresql://investally:ci_only_password@localhost:5432/comptes_test
         run: |
