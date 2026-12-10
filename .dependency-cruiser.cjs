@@ -119,6 +119,6 @@ module.exports = {
   options: {
     doNotFollow: { path: 'node_modules|apps/(api|comptes-api|rh-api)/generated' },
     tsPreCompilationDeps: true,
-    exclude: { path: '\\.spec\\.ts$' },
+    exclude: { path: ['\\.spec\\.ts$', '/\\.next[^/]*/'] },
   },
 };

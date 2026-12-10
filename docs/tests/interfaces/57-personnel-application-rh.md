@@ -26,7 +26,7 @@ Depuis CPT-3 : pile des plateformes `node scripts/plateformes-local.mjs --seed=d
 
 ## Accessibilité
 - ☐ Rejouer la liste de la [fiche 26](26-personnel.md) (fenêtre de saisie, menu de ligne « Actions pour <nom> », messages annoncés).
-- ✔ Audit automatisé : `scripts/a11y-audit-rh.mjs`, 0 violation le 2026-12-10 (CPT-3a).
+- ✔ Audit automatisé : `scripts/a11y-audit-plateformes.mjs`, 0 violation le 2026-12-10 (CPT-3a).
 
 ## Tests automatisés qui couvrent cet écran
 - Application RH : `apps/hr-web/test/hr-web.test.ts` — « menu de l’application RH » (« un employé sans droit RH étendu ne voit pas « Personnel » », entrée active sur `/employees/…`).

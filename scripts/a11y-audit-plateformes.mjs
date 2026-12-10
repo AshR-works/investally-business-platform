@@ -1,11 +1,13 @@
-// Audit d'accessibilité de l'application RH (apps/hr-web) servie par la pile des plateformes (CPT-3) : axe-core, WCAG 2.0 à 2.2 A et AA
-// + bonnes pratiques, sur chaque écran et sur la fenêtre d'avertissement d'inactivité.
+// Audit d'accessibilité des applications de la pile des plateformes (CPT-3) : RH (apps/hr-web) et Administration (apps/admin-web).
+// axe-core, WCAG 2.0 à 2.2 A et AA + bonnes pratiques, sur chaque écran, sur les fenêtres d'action de l'Administration et sur la fenêtre
+// d'avertissement d'inactivité, puis parcours complet de l'échéance.
 //
 //   node scripts/plateformes-local.mjs --seed=demo        (dans un autre terminal)
-//   node scripts/a11y-audit-rh.mjs [--base http://127.0.0.1:3002] [--compte direction@demo.investally.test] [--out docs/accessibilite/resultats]
+//   node scripts/a11y-audit-plateformes.mjs [--application rh|administration] [--base http://127.0.0.1:3002] [--compte <adresse>] [--out docs/accessibilite/resultats]
 //
-// Le compte doit être un compte de démonstration SANS second facteur enrôlé (le script l'enrôle) ; son mot de passe est lu dans le
-// fichier local de la pile (INVESTALLY_PLATEFORMES_HOME/demo-accounts.json), jamais affiché. Base jetable uniquement.
+// RH : un compte de démonstration SANS second facteur enrôlé (par défaut direction@demo.investally.test), lu dans
+// INVESTALLY_PLATEFORMES_HOME/demo-accounts.json. Administration : par défaut l'administrateur créé par la pile (administrateur.json).
+// Le script enrôle le second facteur ; aucun mot de passe n'est affiché. Base jetable uniquement.
 // Complète scripts/a11y-audit.mjs (parcours du CRM) ; même limite : ce n'est pas une écoute avec un vrai lecteur d'écran.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
@@ -18,11 +20,26 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const axeSource = readFileSync(createRequire(join(root, 'apps/web/package.json')).resolve('axe-core/axe.min.js'), 'utf8');
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > -1 ? process.argv[i + 1] : fallback; };
-const BASE = arg('base', 'http://127.0.0.1:3002');
-const EMAIL = arg('compte', 'direction@demo.investally.test');
+const APPLICATION = arg('application', 'rh');
+const APPS = {
+  rh: {
+    base: 'http://127.0.0.1:3002', compte: 'direction@demo.investally.test', protegee: '/employees',
+    ecrans: [['/', 'Annuaire'], ['/employees', 'Personnel'], ['/org-chart', 'Organigramme'], ['/leave', 'Mes absences'], ['/leave/approvals', 'Absences à valider'], ['/leave/calendar', "Calendrier d'équipe"], ['/leave/balances', 'Soldes de congé'], ['/presences', 'Présences']],
+  },
+  administration: {
+    base: 'http://127.0.0.1:3003', compte: null, protegee: '/rights',
+    ecrans: [['/', 'Utilisateurs'], ['/rights', 'Droits'], ['/exports', 'Exports']],
+  },
+};
+const APP = APPS[APPLICATION];
+if (!APP) throw new Error(`Application inconnue : ${APPLICATION} (rh ou administration).`);
+const BASE = arg('base', APP.base);
 const OUT = resolve(root, arg('out', 'docs/accessibilite/resultats'));
 const home = resolve(process.env.INVESTALLY_PLATEFORMES_HOME ?? join(root, '..', 'investally-plateformes-local'));
-const account = JSON.parse(readFileSync(join(home, 'demo-accounts.json'), 'utf8')).find((a) => a.email === EMAIL);
+// Administration sans --compte : l'administrateur créé par la pile ; sinon un compte de démonstration.
+const admin = APPLICATION === 'administration' && !arg('compte', null) ? JSON.parse(readFileSync(join(home, 'administrateur.json'), 'utf8')) : null;
+const EMAIL = admin?.email ?? arg('compte', APP.compte ?? 'direction@demo.investally.test');
+const account = admin ?? JSON.parse(readFileSync(join(home, 'demo-accounts.json'), 'utf8')).find((a) => a.email === EMAIL);
 if (!account) throw new Error(`Compte ${EMAIL} absent de ${join(home, 'demo-accounts.json')} : lancez la pile avec --seed=demo.`);
 
 // ---------------------------------------------------------------- navigateur sans fenêtre (protocole DevTools)
@@ -118,13 +135,31 @@ try {
   await js("document.querySelector('input[type=checkbox]').click()");
   await clickText('Continuer');
   await waitFor("location.pathname === '/' && document.querySelector('main h1')", 'annuaire');
-  for (const [path, label] of [['/', 'Annuaire'], ['/employees', 'Personnel'], ['/org-chart', 'Organigramme'], ['/leave', 'Mes absences'], ['/leave/approvals', 'Absences à valider'], ['/leave/calendar', "Calendrier d'équipe"], ['/leave/balances', 'Soldes de congé'], ['/presences', 'Présences']]) {
+  for (const [path, label] of APP.ecrans) {
     await go(path);
     await waitFor("document.querySelector('main h1')", label);
     await audit(label);
   }
-  const fiche = await js("document.querySelector('main a[href^=\"/employees/\"]')?.getAttribute('href') ?? null");
-  if (fiche) { await go(fiche); await waitFor("document.querySelector('main h1')", 'fiche'); await audit('Fiche employé'); }
+  if (APPLICATION === 'rh') {
+    const fiche = await js("document.querySelector('main a[href^=\"/employees/\"]')?.getAttribute('href') ?? null");
+    if (fiche) { await go(fiche); await waitFor("document.querySelector('main h1')", 'fiche'); await audit('Fiche employé'); }
+  } else {
+    // Fenêtres d'action de l'Administration, ouvertes puis refermées sans rien envoyer (aucune modification des comptes).
+    await go('/');
+    await waitFor("document.querySelector('main h1')", 'Utilisateurs');
+    await clickText('Inviter');
+    await waitFor("document.querySelector('[role=dialog]')", "fenêtre d'invitation");
+    await audit('Utilisateurs — inviter');
+    await clickText('Annuler');
+    await waitFor("!document.querySelector('[role=dialog]')", "fermeture de l'invitation");
+    const coupure = await js("(() => { const b = [...document.querySelectorAll('[role=menuitem], button')].find((x) => x.textContent.trim() === 'Couper les sessions'); if (!b) return false; b.click(); return true; })()");
+    if (coupure) {
+      await waitFor("document.querySelector('[role=dialog] select')", 'fenêtre de coupure des sessions');
+      await expectThat('choix de la plateforme, « Toutes les plateformes » par défaut', "(() => { const s = document.querySelector('[role=dialog] select'); return s.value === '' && s.options[0].text === 'Toutes les plateformes' && s.options.length === 6 && !!s.closest('label'); })()");
+      await audit('Utilisateurs — couper des sessions');
+      await clickText('Annuler');
+    } else console.log('… aucune autre personne à qui couper les sessions (seed demo absent ?) : fenêtre non auditée');
+  }
 
   // Fenêtre d'inactivité : durée d'essai de 3 minutes (le minimum), l'avertissement s'ouvre après une minute sans geste.
   await js("localStorage.setItem('investally:inactivite:essai-minutes', '3')");
@@ -157,7 +192,7 @@ try {
   await audit('Connexion — après déconnexion pour inactivité');
   await go('/login');
   await expectThat('le motif disparaît au rechargement', "!document.body.innerText.includes('Session fermée')");
-  await go('/employees');
+  await go(APP.protegee);
   await waitFor("location.pathname === '/login'", 'session bien fermée côté serveur');
   console.log('✔ la session est fermée : une page protégée renvoie à la connexion');
 } catch (error) {
@@ -167,7 +202,7 @@ try {
 
 mkdirSync(OUT, { recursive: true });
 const date = new Date().toISOString().slice(0, 10);
-const file = join(OUT, `audit-application-rh-${date}.json`);
+const file = join(OUT, `audit-application-${APPLICATION}-${date}.json`);
 writeFileSync(file, `${JSON.stringify({ date, base: BASE, navigateur: browserPath.split(/[\\/]/).pop(), compte: EMAIL.replace(/@.*/, '@…'), etats: results }, null, 2)}\n`);
 const total = results.reduce((n, r) => n + r.axe.violations.length, 0);
 console.log(`\n${total || failed ? '✘' : '✔'} ${results.length} états audités, ${total} violation(s). Résultats : ${file}`);

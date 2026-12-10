@@ -1,14 +1,17 @@
 # Application Administration (option D des interfaces web, IW) : une application web sans base ni API propres.
-# Ses appels passent par l'aiguilleur vers le service des comptes (comptes, rôles, exports d'administration, compte de secours, validation à deux : IW-6, IW-7).
+# Ses appels passent par l'aiguilleur vers le service des comptes (comptes, rôles, sessions, exports d'administration ; validation à deux et
+# compte de secours avec CPT-4 : IW-6, IW-7). Application : apps/admin-web (CPT-3b).
 #   docker compose -f administration/compose.yml up -d --build
-# CIBLE : l'application (apps/admin-web) est à créer pendant le lot des comptes.
 name: investally-administration
 
 services:
   administration-web:
     build:
       context: ../../../..
-      dockerfile: apps/admin-web/Dockerfile # à créer (lot des comptes)
+      dockerfile: apps/admin-web/Dockerfile
+      args:
+        # Secours seulement : en production, l'aiguilleur envoie déjà /api/* au service des comptes.
+        COMPTES_API_URL: http://comptes-api:3001
     image: investally-administration-web:${ADMINISTRATION_VERSION:-local}
     restart: unless-stopped
     healthcheck:

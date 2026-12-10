@@ -27,7 +27,7 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 ## Accessibilité
 - ☐ Rejouer la liste de la [fiche 02](02-second-facteur.md) (six cases annoncées comme un seul champ, confirmation de copie annoncée, clavier seul, messages annoncés).
 - ☐ Titre de l'onglet suffixé « — Investally RH ».
-- ✔ Audit automatisé : `scripts/a11y-audit-rh.mjs`, 0 violation le 2026-12-10 (CPT-3a).
+- ✔ Audit automatisé : `scripts/a11y-audit-plateformes.mjs`, 0 violation le 2026-12-10 (CPT-3a).
 
 ## Tests automatisés qui couvrent cet écran
 - Application RH : `apps/hr-web/test/hr-web.test.ts` — « écrans de connexion communs » (`/mfa` monte l'écran du paquet partagé), « nom de la plateforme ».

@@ -36,7 +36,7 @@ Pile locale des plateformes : `node scripts/plateformes-local.mjs --seed=demo` (
 ## Tests automatisés qui couvrent cet écran
 - `apps/hr-web/test/inactivity.test.ts` : seuils (3 h, 1 h Finance), entretien de la session (après un geste, au plus toutes les 10 min, échéance du serveur postérieure à celle de l'écran), compte à rebours, annonces, clés par plateforme, réglage d'essai limité au poste local, mouvements de souris artificiels ignorés, aucun geste compté dès que l'avertissement est décidé, réévaluation au retour sur l'onglet.
 - `apps/hr-web/test/hr-web.test.ts` : l'application déclare 180 minutes.
-- `scripts/a11y-audit-rh.mjs` : scénarios 1 à 4 joués sans geste, de bout en bout (Edge lancé sans ralentissement des minuteries).
+- `scripts/a11y-audit-plateformes.mjs` : scénarios 1 à 4 joués sans geste, de bout en bout (Edge lancé sans ralentissement des minuteries).
 - Service des comptes : durée d'inactivité de 3 h (1 h Finance) et prolongation au rafraîchissement (`session-policy`, `user-session`).
 
 ## Limites connues
