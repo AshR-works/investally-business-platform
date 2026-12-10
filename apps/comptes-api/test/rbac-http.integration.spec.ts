@@ -1,6 +1,6 @@
 import 'reflect-metadata';
-import { Plateforme, RoleCode, ROLES, peutEntrer, resolveGrants } from '@investally/acces';
-import { Api, createUserWithRoles, mfaSession, startRbacApp } from './support/rbac-http';
+import { Plateforme, RoleCode, ROLES, droitsPourPlateforme, resolveGrants } from '@investally/acces';
+import { Api, createUserWithRoles, grantRoleDirectly, mfaSession, startRbacApp } from './support/rbac-http';
 import { TestApp, uniqueEmail } from './support/test-app';
 
 const describeDb = process.env.DATABASE_URL && process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
@@ -25,6 +25,11 @@ const ROUTES: RouteSpec[] = [
   { method: 'POST', path: `/api/v1/admin/users/${NIL}/mfa/reset`, permission: 'iam.user.reset_mfa', stepUp: true },
   { method: 'POST', path: `/api/v1/admin/users/${NIL}/sessions/revoke`, permission: 'iam.session.revoke', stepUp: true, minScope: 'ALL' },
   { method: 'GET', path: '/api/v1/admin/roles', permission: 'iam.role.read' },
+  // Validation à deux (D93) : chaque décision revérifie en plus la permission de l'opération visée.
+  { method: 'GET', path: '/api/v1/admin/requests', permission: 'iam.user.read' },
+  { method: 'POST', path: `/api/v1/admin/requests/${NIL}/approve`, permission: 'iam.user.read', stepUp: true },
+  { method: 'POST', path: `/api/v1/admin/requests/${NIL}/reject`, permission: 'iam.user.read' },
+  { method: 'POST', path: `/api/v1/admin/requests/${NIL}/cancel`, permission: 'iam.user.read' },
   { method: 'GET', path: '/api/v1/admin/exports/users', permission: 'iam.export.read', stepUp: true, minScope: 'ALL' },
   { method: 'GET', path: '/api/v1/admin/exports/rights', permission: 'iam.export.read', stepUp: true, minScope: 'ALL' },
   { method: 'GET', path: '/api/v1/admin/exports/sessions', permission: 'iam.export.read', stepUp: true, minScope: 'ALL' },
@@ -49,9 +54,17 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
       const ip = `10.20.${index}.1`;
       const user = await createUserWithRoles(t, [role]);
       const session = await mfaSession(t, api, user.email, ip);
-      const grants = resolveGrants(role);
-      /** Autorisé = permission détenue ET, si la route l'exige, portée « Tous ». Lu depuis la matrice du code. */
-      const allowedFor = (route: RouteSpec) => grants.some((g) => g.permission === route.permission && (route.minScope !== 'ALL' || g.scope === 'ALL'));
+      // Droits portés par le jeton de la plateforme de la session (Administration pour un compte d'administration, sinon RH).
+      const droits = droitsPourPlateforme(resolveGrants(role), session.plateforme);
+      /**
+       * Autorisé = route ouverte à la plateforme de la session (les routes `/admin` à l'Administration seule), permission
+       * détenue ET, si la route l'exige, portée « Tous ». Lu depuis la matrice du code.
+       */
+      const allowedFor = (route: RouteSpec) => {
+        if (route.path.startsWith('/api/v1/admin/') && session.plateforme !== Plateforme.Administration) return false;
+        const scope = droits[route.permission];
+        return scope !== undefined && (route.minScope !== 'ALL' || scope === 'ALL');
+      };
 
       const wrong: string[] = [];
       let denied = 0;
@@ -94,7 +107,7 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
     });
 
     it('jeton « mot de passe seul » (MFA non vérifié) : MFA_REQUIRED sur TOUTES les routes protégées, même pour un SuperAdmin', async () => {
-      const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const session = await mfaSession(t, api, admin.email, '10.30.0.2');
       const failures: string[] = [];
       for (const route of ROUTES) {
@@ -105,7 +118,7 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
     });
 
     it('MFA vérifié il y a plus de 10 minutes : les actions sensibles exigent un step-up, les autres passent', async () => {
-      const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const stale = await mfaSession(t, api, admin.email, '10.30.0.3', 11 * 60_000);
       for (const route of ROUTES.filter((r) => r.stepUp)) {
         const res = await call(route, stale.token, '10.30.0.3');
@@ -136,7 +149,7 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
 
   describe('D5, D6 — effet immédiat des changements de droits', () => {
     it('désactiver un compte : son jeton d\'accès, son cookie de rafraîchissement et sa connexion sont refusés aussitôt', async () => {
-      const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const target = await createUserWithRoles(t, [RoleCode.AccountManager]);
       const adminSession = await mfaSession(t, api, admin.email, '10.50.0.1');
       const loginRes = await api.call('POST', '/api/v1/auth/login', { body: { email: target.email, password: 'phrase de passe tres longue 42' }, ip: '10.50.0.2' });
@@ -154,24 +167,30 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
     }, 120_000);
 
     it('changer un rôle : effet immédiat sur le jeton DÉJÀ émis (les droits sont relus à chaque requête)', async () => {
-      const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
-      const target = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
+      const approver = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
+      const target = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const adminSession = await mfaSession(t, api, admin.email, '10.50.1.1');
+      const approverSession = await mfaSession(t, api, approver.email, '10.50.1.3');
       const targetSession = await mfaSession(t, api, target.email, '10.50.1.2');
       const listUsers = () => api.call('GET', '/api/v1/admin/users', { token: targetSession.token, ip: '10.50.1.2' });
       expect((await listUsers()).status).toBe(200);
 
-      const changed = await api.call('PUT', `/api/v1/admin/users/${target.id}/roles`, { token: adminSession.token, ip: '10.50.1.1', body: { roles: ['SUPPORT'] } });
-      expect([changed.status, changed.body.roles]).toEqual([200, ['SUPPORT']]);
+      // Retirer un rôle d'administration attend un second administrateur (D93) : rien ne change avant l'approbation.
+      const asked = await api.call('PUT', `/api/v1/admin/users/${target.id}/roles`, { token: adminSession.token, ip: '10.50.1.1', body: { roles: ['SUPPORT'] } });
+      expect(asked.status).toBe(202);
+      expect((await listUsers()).status).toBe(200);
+      const approved = await api.call('POST', `/api/v1/admin/requests/${asked.body.request.id}/approve`, { token: approverSession.token, ip: '10.50.1.3' });
+      expect(approved.status).toBe(200);
 
-      expect((await listUsers()).status).toBe(403); // même jeton, droits retirés immédiatement
+      expect((await listUsers()).status).toBe(403); // même jeton, droits retirés dès l'approbation
       const trail = await t.prisma.db.auditLog.findMany({ where: { entityId: target.id, action: 'ROLE_CHANGE' } });
       expect(trail).toHaveLength(1);
-      expect(trail[0].newValue).toMatchObject({ added: ['SUPPORT'], removed: ['SUPER_ADMIN'] });
+      expect(trail[0].newValue).toMatchObject({ added: ['SUPPORT'], removed: ['ACCOUNTS_ADMIN'] });
     }, 120_000);
 
     it('interdit de modifier ses propres rôles et de désactiver son propre compte, même pour un SuperAdmin', async () => {
-      const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const session = await mfaSession(t, api, admin.email, '10.50.2.1');
       const own = await api.call('PUT', `/api/v1/admin/users/${admin.id}/roles`, { token: session.token, ip: '10.50.2.1', body: { roles: ['SUPER_ADMIN', 'DIRECTION'] } });
       expect([own.status, own.body.title]).toEqual([403, 'FORBIDDEN']);
@@ -184,7 +203,7 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
 
   describe('D7, D8 — fuites et pagination', () => {
     it('aucune réponse n\'expose hachage, secret, jeton ni compteur interne', async () => {
-      const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const session = await mfaSession(t, api, admin.email, '10.60.0.1');
       const responses = [
         await api.call('GET', '/api/v1/admin/users?pageSize=100', { token: session.token, ip: '10.60.0.1' }),
@@ -200,7 +219,7 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
     }, 60_000);
 
     it('pagination bornée : taille > 100, page < 1, recherche démesurée, statut invalide → 400 ; valeurs valides acceptées', async () => {
-      const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const session = await mfaSession(t, api, admin.email, '10.60.0.2');
       const list = (query: string) => api.call('GET', `/api/v1/admin/users?${query}`, { token: session.token, ip: '10.60.0.2' });
       for (const bad of ['pageSize=1000', 'pageSize=0', 'page=0', 'page=abc', `search=${'x'.repeat(101)}`, 'status=ROOT']) expect((await list(bad)).status).toBe(400);
@@ -210,7 +229,7 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
     }, 60_000);
 
     it('la recherche traite les caractères spéciaux comme du texte (aucune injection)', async () => {
-      const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const session = await mfaSession(t, api, admin.email, '10.60.0.3');
       for (const search of ["' OR 1=1; DROP TABLE iam.users; --", '%', '_', '\\', '"; --']) {
         const res = await api.call('GET', `/api/v1/admin/users?search=${encodeURIComponent(search)}`, { token: session.token, ip: '10.60.0.3' });
@@ -241,18 +260,19 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
   });
 
   describe('CPT-1 — dimension plateforme : les routes d\'administration ne s\'ouvrent qu\'à un jeton Administration', () => {
-    const rolesAdministration = ROLES.filter((r) => peutEntrer(resolveGrants(r.code), Plateforme.Administration));
-    it.each(rolesAdministration.map((r) => [r.code]))('%s : chaque route d\'administration refuse son jeton RH (403)', async (code) => {
-      const { email } = await createUserWithRoles(t, [code as RoleCode]);
-      const ip = `10.130.${rolesAdministration.findIndex((r) => r.code === code)}.1`;
+    it("chaque route d'administration refuse un jeton RH (403), même d'un compte qui détiendrait les droits d'administration (cumul hérité, D93)", async () => {
+      // Le cumul est interdit (D93) : on le force en base pour éprouver la garde de plateforme seule.
+      const { id, email } = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
+      await grantRoleDirectly(t, id, RoleCode.Hr);
+      const ip = '10.130.0.1';
       const rh = await mfaSession(t, api, email, ip, 0, Plateforme.Rh);
       for (const route of ROUTES.filter((r) => r.path.startsWith('/api/v1/admin/'))) {
         const res = await api.call(route.method, route.path, { token: rh.token, ip, body: route.body?.() });
         expect([route.method, route.path, res.status]).toEqual([route.method, route.path, 403]);
       }
-    });
-    it('au moins un rôle entre dans l\'Administration (sinon ce bloc ne prouverait rien)', () => {
-      expect(rolesAdministration.length).toBeGreaterThan(0);
+      // Le même compte, depuis l'Administration, passe.
+      const admin = await mfaSession(t, api, email, '10.130.0.2', 0, Plateforme.Administration);
+      expect((await api.call('GET', '/api/v1/admin/users', { token: admin.token, ip: '10.130.0.2' })).status).toBe(200);
     });
   });
 

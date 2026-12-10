@@ -95,7 +95,7 @@ describeDb('Exports d’administration (HTTP + PostgreSQL)', () => {
     expect(csv).not.toContain('Compte Supprimé Export');
   });
 
-  it('droits : une ligne par rôle et permission, lue en base ; le Super administrateur est le seul à porter l’export', async () => {
+  it('droits : une ligne par rôle et permission, lue en base ; seuls les administrateurs portent l’export (Super administrateur, Administrateur des comptes du catalogue commun, D212)', async () => {
     const admin = await login(RoleCode.SuperAdmin);
     const csv = text(await exportOf(admin, 'rights'));
     const rows = lines(csv);
@@ -103,7 +103,7 @@ describeDb('Exports d’administration (HTTP + PostgreSQL)', () => {
     const total = await t.prisma.db.rolePermission.count();
     expect(rows.length - 1).toBe(total);
     const holders = rows.filter((l) => l.split(';')[3] === 'iam.export.read').map((l) => l.split(';')[0]);
-    expect(holders).toEqual(['SUPER_ADMIN']);
+    expect(holders.sort()).toEqual(['ACCOUNTS_ADMIN', 'SUPER_ADMIN']);
     expect(rows.find((l) => l.startsWith('SUPER_ADMIN;') && l.includes(';iam.export.read;'))).toContain(';Exports d’administration;read;Tous');
   });
 
@@ -130,7 +130,8 @@ describeDb('Exports d’administration (HTTP + PostgreSQL)', () => {
 
   it('aucun autre rôle ne peut exporter : 403, quel que soit le rôle et le type d’export, sans trace d’export', async () => {
     const before = await t.prisma.db.auditLog.count({ where: { entityType: 'AdminExport' } });
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin)) {
+    // L'Administrateur des comptes (D93) porte les mêmes droits iam dans le catalogue commun (D212).
+    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin && r !== RoleCode.AccountsAdmin)) {
       const as = await login(role);
       for (const kind of ['users', 'rights', 'sessions']) {
         const res = await exportOf(as, kind);

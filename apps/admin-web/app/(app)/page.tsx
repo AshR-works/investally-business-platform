@@ -18,7 +18,8 @@ import { api, ApiError } from '@investally/ui/lib/api';
 import { useAuth } from '@investally/ui/lib/auth-context';
 import { can, roleLabel } from '@investally/ui/lib/permissions';
 import { revocationBody, REVOCATION_CHOICES, revocationDone } from '../../lib/plateformes';
-import { sameRoles } from '../../lib/roles';
+import { isPendingResult, PENDING_NOTICE, type PendingResult } from '../../lib/requests';
+import { needsSecondAdmin, sameRoles } from '../../lib/roles';
 import { statusStyle, USER_STATUS } from '@investally/ui/lib/status';
 import type { Page, RoleView, UserView } from '@investally/ui/lib/types';
 
@@ -95,8 +96,8 @@ export default function UsersPage() {
     setError(null);
     setNotice(null);
     try {
-      await action();
-      setNotice(success);
+      // 202 : l'opération touche un compte d'administration et attend un second administrateur (D93).
+      setNotice(isPendingResult(await action()) ? PENDING_NOTICE : success);
       setDialog(null);
       await load();
     } catch (e) {
@@ -115,7 +116,8 @@ export default function UsersPage() {
       revokeSessions: () => api(`/admin/users/${user.id}/sessions/revoke`, { method: 'POST', body: revocationBody(revokeScope) }),
       resend: () => api<{ emailSent: boolean }>(`/admin/users/${user.id}/invitations`, { method: 'POST' }),
       resetPassword: async () => {
-        const result = await api<{ emailSent: boolean }>(`/admin/users/${user.id}/password-reset`, { method: 'POST' });
+        const result = await api<{ emailSent: boolean } | PendingResult>(`/admin/users/${user.id}/password-reset`, { method: 'POST' });
+        if (isPendingResult(result)) return result;
         if (!result.emailSent) throw new ApiError(502, 'EMAIL_NOT_SENT', 'Le lien est créé, mais l’e-mail n’a pas pu partir. Réessayez dans un instant.');
       },
     };
@@ -210,7 +212,8 @@ export default function UsersPage() {
           managers={users.items.filter((u) => u.status === 'ACTIVE')}
           onClose={() => setDialog(null)}
           onSubmit={(body) => run(async () => {
-            const result = await api<{ emailSent: boolean }>('/admin/users', { method: 'POST', body });
+            const result = await api<{ emailSent: boolean } | PendingResult>('/admin/users', { method: 'POST', body });
+            if (isPendingResult(result)) return result;
             if (!result.emailSent) throw new ApiError(502, 'EMAIL_NOT_SENT', 'Compte créé, mais l’e-mail n’a pas pu partir. Utilisez « Renvoyer le lien ».');
           }, 'Invitation envoyée')}
         />
@@ -280,7 +283,7 @@ function InviteDialog({ roles, managers, onClose, onSubmit }: {
             {managers.map((m) => <option key={m.id} value={m.id}>{m.displayName}</option>)}
           </select>
         </label>
-        <p className="hint">La personne reçoit un lien valable 48 h pour choisir son mot de passe, puis configure son second facteur.</p>
+        <p className="hint">La personne reçoit un lien valable 48 h pour choisir son mot de passe, puis configure son second facteur.{needsSecondAdmin([], selected) && ' Un administrateur des comptes n’est invité qu’après l’approbation d’un second administrateur.'}</p>
         <div className="row end">
           <button type="button" className="secondary" onClick={onClose}>Annuler</button>
           <button type="submit" disabled={busy || selected.length === 0}>Envoyer l’invitation</button>
@@ -292,7 +295,7 @@ function InviteDialog({ roles, managers, onClose, onSubmit }: {
 
 /**
  * Fenêtre de modification des rôles d'un utilisateur ; le changement s'applique immédiatement, y compris aux sessions
- * ouvertes.
+ * ouvertes, sauf s'il touche un rôle d'administration : il attend alors un second administrateur (D93).
  */
 function RolesDialog({ user, roles, isSelf, onClose, onSubmit }: {
   user: UserView;
@@ -318,9 +321,13 @@ function RolesDialog({ user, roles, isSelf, onClose, onSubmit }: {
           selected={selected}
           onChange={setSelected}
           original={user.roles}
-          locked={isSelf ? 'Vous ne pouvez pas modifier vos propres rôles : demandez à un autre Super administrateur.' : undefined}
+          locked={isSelf ? 'Vous ne pouvez pas modifier vos propres rôles : demandez à un autre administrateur des comptes.' : undefined}
         />
-        <p className="hint mt-4">Le changement s’applique immédiatement, y compris aux sessions déjà ouvertes.</p>
+        <p className="hint mt-4">
+          {needsSecondAdmin(user.roles, selected)
+            ? 'Ce changement touche un rôle d’administration : il sera appliqué après l’approbation d’un second administrateur (page « Demandes »).'
+            : 'Le changement s’applique immédiatement, y compris aux sessions déjà ouvertes.'}
+        </p>
         <div className="row end">
           <button type="button" className="secondary" onClick={onClose}>Annuler</button>
           <button type="submit" disabled={busy || isSelf || selected.length === 0 || sameRoles(user.roles, selected)}>Enregistrer</button>

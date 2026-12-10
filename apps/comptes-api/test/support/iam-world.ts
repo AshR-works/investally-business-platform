@@ -3,6 +3,8 @@ import { AcceptInvitationUseCase, InviteUserUseCase, ResendInvitationUseCase } f
 import { IssuePasswordResetUseCase, RequestPasswordResetUseCase, ResetPasswordUseCase } from '../../src/modules/iam/application/admin/password-reset.use-cases';
 import { ListOwnSessionsHandler, RevokeOtherSessionsUseCase, RevokeSessionUseCase, RevokeUserSessionsUseCase } from '../../src/modules/iam/application/admin/session-management.use-cases';
 import { AssignRolesUseCase, SetUserStatusUseCase, UpdateUserUseCase } from '../../src/modules/iam/application/admin/user-management.use-cases';
+import { AdminRequestGate, PendingRequestResult, isPending } from '../../src/modules/iam/application/admin/admin-request-gate';
+import { ApproveAdminRequestUseCase, CloseAdminRequestUseCase, ListAdminRequestsHandler } from '../../src/modules/iam/application/admin/admin-requests.use-cases';
 import { GetUserHandler, ListRolesHandler, ListUsersHandler } from '../../src/modules/iam/application/admin/user-queries';
 import { AuthorizationService } from '../../src/modules/iam/application/authorization.service';
 import { LogEmailSender } from '../../src/modules/notifications/infrastructure/log-email-sender';
@@ -25,8 +27,20 @@ import { Plateforme, RoleCode } from '@investally/acces';
 import {
   FakeAccessTokens, FakeHasher, FakeRefreshFactory, InMemoryAttempts, InMemoryHistory, InMemoryRefreshTokens,
   FakeGrantReader, FakeRoleCatalog, InMemoryInvitations, InMemoryRecoveryCodes, InMemorySessions, InMemoryUsers, MutableClock,
-  SequentialIds, actor,
+  InMemoryAdminRequests, SequentialIds, actor,
 } from './iam-fakes';
+
+/** Résultat d'une opération qui a été APPLIQUÉE (échoue si elle a été mise en attente d'un second administrateur). */
+export function applied<T>(result: T | PendingRequestResult): T {
+  if (isPending(result)) throw new Error(`Opération mise en attente (demande ${result.request.id}) au lieu d'être appliquée`);
+  return result as T;
+}
+
+/** Demande mise en attente (échoue si l'opération a été appliquée directement). */
+export function pending(result: unknown): PendingRequestResult {
+  if (!isPending(result)) throw new Error('Opération appliquée au lieu d\'être mise en attente d\'un second administrateur');
+  return result;
+}
 
 /** Assemble tous les cas d'usage d'authentification sur des faux en mémoire (aucune base, aucun réseau). */
 export function buildIamWorld() {
@@ -64,7 +78,9 @@ export function buildIamWorld() {
   const confirmMfa = new ConfirmMfaEnrollmentUseCase(users, sessions, attempts, recoveryCodes, recoveryGenerator, cipher, hasher, tokens, auditRecorder, unitOfWork, clock, ids);
   const verifyMfa = new VerifyMfaUseCase(users, sessions, attempts, recoveryCodes, cipher, hasher, tokens, auditRecorder, unitOfWork, clock, ids);
   const regenerateCodes = new RegenerateRecoveryCodesUseCase(sessions, users, recoveryCodes, recoveryGenerator, hasher, auditRecorder, unitOfWork, clock, ids);
-  const resetMfa = new ResetMfaUseCase(users, sessions, refreshTokens, recoveryCodes, auditRecorder, unitOfWork, clock);
+  const adminRequests = new InMemoryAdminRequests();
+  const gate = new AdminRequestGate(adminRequests, auditRecorder, unitOfWork, clock, ids);
+  const resetMfa = new ResetMfaUseCase(users, sessions, refreshTokens, recoveryCodes, auditRecorder, unitOfWork, clock, gate);
 
   /** Code TOTP valide à l'instant courant de l'horloge de test, pour un secret en base32. */
   const codeNow = (secretBase32: string) => totp(base32Decode(secretBase32), clock.now().getTime());
@@ -73,15 +89,18 @@ export function buildIamWorld() {
   const email = new LogEmailSender();
   const config = { publicUrl: 'https://crm.test' } as AppConfig;
   const authorization = new AuthorizationService(grantReader, auditRecorder);
-  const inviteUser = new InviteUserUseCase(users, invitations, refreshFactory, email, auditRecorder, unitOfWork, clock, ids, config);
+  const inviteUser = new InviteUserUseCase(users, invitations, refreshFactory, email, auditRecorder, unitOfWork, clock, ids, config, gate);
   const resendInvitation = new ResendInvitationUseCase(users, invitations, refreshFactory, email, auditRecorder, unitOfWork, clock, ids, config);
   const acceptInvitation = new AcceptInvitationUseCase(users, invitations, history, refreshFactory, hasher, auditRecorder, unitOfWork, clock, ids);
   const requestPasswordReset = new RequestPasswordResetUseCase(users, invitations, refreshFactory, email, auditRecorder, unitOfWork, clock, ids, config);
-  const issuePasswordReset = new IssuePasswordResetUseCase(users, invitations, refreshFactory, email, auditRecorder, unitOfWork, clock, ids, config);
+  const issuePasswordReset = new IssuePasswordResetUseCase(users, invitations, refreshFactory, email, auditRecorder, unitOfWork, clock, ids, config, gate);
   const resetPassword = new ResetPasswordUseCase(users, invitations, history, sessions, refreshTokens, refreshFactory, hasher, email, auditRecorder, unitOfWork, clock, ids);
   const updateUser = new UpdateUserUseCase(users, auditRecorder, unitOfWork);
-  const setStatus = new SetUserStatusUseCase(users, sessions, refreshTokens, auditRecorder, unitOfWork, clock);
-  const assignRoles = new AssignRolesUseCase(users, auditRecorder, unitOfWork);
+  const setStatus = new SetUserStatusUseCase(users, sessions, refreshTokens, auditRecorder, unitOfWork, clock, gate);
+  const assignRoles = new AssignRolesUseCase(users, auditRecorder, unitOfWork, gate);
+  const listAdminRequests = new ListAdminRequestsHandler(adminRequests, users, clock);
+  const approveRequest = new ApproveAdminRequestUseCase(adminRequests, auditRecorder, clock, assignRoles, setStatus, inviteUser, resetMfa, issuePasswordReset);
+  const closeRequest = new CloseAdminRequestUseCase(adminRequests, auditRecorder, unitOfWork, clock);
   const listUsers = new ListUsersHandler(users);
   const getUser = new GetUserHandler(users);
   const listRoles = new ListRolesHandler(new FakeRoleCatalog());
@@ -102,5 +121,6 @@ export function buildIamWorld() {
     requestPasswordReset, issuePasswordReset, resetPassword,
     invitations, email, authorization, inviteUser, resendInvitation, acceptInvitation, updateUser, setStatus, assignRoles,
     listUsers, getUser, listRoles, listOwnSessions, revokeSession, revokeUserSessions, revokeOtherSessions, refreshFactory,
+    adminRequests, gate, listAdminRequests, approveRequest, closeRequest,
   };
 }

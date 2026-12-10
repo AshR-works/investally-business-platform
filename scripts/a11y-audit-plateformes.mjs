@@ -28,7 +28,7 @@ const APPS = {
   },
   administration: {
     base: 'http://127.0.0.1:3003', compte: null, protegee: '/rights',
-    ecrans: [['/', 'Utilisateurs'], ['/rights', 'Droits'], ['/exports', 'Exports']],
+    ecrans: [['/', 'Utilisateurs'], ['/requests', 'Demandes'], ['/rights', 'Droits'], ['/exports', 'Exports']],
   },
 };
 const APP = APPS[APPLICATION];
@@ -159,6 +159,29 @@ try {
       await audit('Utilisateurs — couper des sessions');
       await clickText('Annuler');
     } else console.log('… aucune autre personne à qui couper les sessions (seed demo absent ?) : fenêtre non auditée');
+
+    // Validation à deux (D93) : SEUL geste qui écrit, sur la pile jetable. Une demande d'attribution du rôle d'administration à un
+    // compte métier de démonstration est déposée (202, rien n'est appliqué), puis annulée par son auteur depuis la page Demandes.
+    const roles = await js("(() => { const row = [...document.querySelectorAll('tr')].find((r) => r.textContent.includes('@demo.investally.test') && !r.textContent.includes('Administrateur des comptes')); const b = row && row.querySelector('summary[aria-label^=Actions]'); if (!b) return false; b.click(); return true; })()");
+    if (roles) {
+      await waitFor("[...document.querySelectorAll('[role=menuitem], button')].some((x) => x.textContent.trim() === 'Modifier les rôles')", 'menu des actions');
+      await js("[...document.querySelectorAll('[role=menuitem], button')].find((x) => x.textContent.trim() === 'Modifier les rôles').click()");
+      await waitFor("document.querySelector('[role=dialog] input[type=checkbox]')", 'fenêtre des rôles');
+      await js("(() => { const l = [...document.querySelectorAll('[role=dialog] label')].find((x) => x.textContent.includes('Administrateur des comptes')); l.querySelector('input').click(); })()");
+      await expectThat('le rôle d’administration remplace les rôles métier et annonce la validation à deux', "(() => { const d = document.querySelector('[role=dialog]'); return [...d.querySelectorAll('input[type=checkbox]:checked')].length === 1 && d.textContent.includes('second administrateur'); })()");
+      await audit('Utilisateurs — rôles (validation à deux)');
+      await clickText('Enregistrer');
+      await waitFor("document.querySelector('[role=status].notice')?.textContent.includes('Demande enregistrée')", 'demande enregistrée');
+      await go('/requests');
+      await waitFor("[...document.querySelectorAll('button')].some((x) => x.textContent.trim() === 'Annuler')", 'demande en attente');
+      await expectThat('l’auteur peut annuler mais pas approuver', "![...document.querySelectorAll('main button')].some((x) => x.textContent.trim() === 'Approuver')");
+      await audit('Demandes — une demande en attente');
+      await js("[...document.querySelectorAll('main button')].find((x) => x.textContent.trim() === 'Annuler').click()");
+      await waitFor("document.querySelector('[role=dialog]')", "fenêtre d'annulation");
+      await audit('Demandes — annuler sa demande');
+      await clickText('Annuler la demande');
+      await waitFor("document.querySelector('[role=status].notice')?.textContent.includes('Demande annulée')", 'demande annulée');
+    } else console.log('… aucun compte de démonstration métier affiché (seed demo ?) : parcours de la validation à deux non joué');
   }
 
   // Fenêtre d'inactivité : durée d'essai de 3 minutes (le minimum), l'avertissement s'ouvre après une minute sans geste.

@@ -12,7 +12,7 @@ import { ROLE_CATALOG_READER, RoleCatalogReader } from './user-view';
 /**
  * Exports d'administration pour les audits (Lot C, décision D66) : les utilisateurs, les droits (rôles et permissions) et les sessions, en CSV.
  *
- * **Réservés au Super administrateur** (permission `iam.export.read` en portée Tous), **second facteur récent exigé**, **chaque export tracé dans l'audit avant d'être
+ * **Réservés aux administrateurs des comptes** (permission `iam.export.read` en portée Tous), **second facteur récent exigé**, **chaque export tracé dans l'audit avant d'être
  * remis** (si la trace échoue, rien n'est remis), et **aucun secret dans le fichier** : jamais de hachage de mot de passe, de secret du second facteur, de code de secours
  * ni de jeton. Le lecteur ci-dessous ne SÉLECTIONNE que des colonnes sûres : un secret ne peut pas fuiter par oubli d'un filtre.
  */
@@ -88,7 +88,7 @@ export class ExportAdminDataHandler {
   async execute(command: { kind: AdminExportKind; days?: number; access: AccessContext; actor: ActorContext }): Promise<AdminExportResult> {
     // Défense en profondeur : la route exige déjà la permission en portée Tous ; le cas d'usage ne se fie pas au seul contrôleur.
     const decision = decideFor(command.access, 'iam.export.read', undefined);
-    if (!decision.allowed || decision.scope !== Scope.All) throw new DomainError('FORBIDDEN', 'Les exports d’administration sont réservés au Super administrateur');
+    if (!decision.allowed || decision.scope !== Scope.All) throw new DomainError('FORBIDDEN', 'Les exports d’administration sont réservés aux administrateurs des comptes');
     const now = this.clock.now();
     const days = command.days ?? DEFAULT_SESSION_DAYS;
     if (command.kind === 'sessions' && (!Number.isInteger(days) || days < 1 || days > MAX_SESSION_DAYS)) {

@@ -10,6 +10,10 @@
 - Contraintes d'intégrité **dans la base** (CHECK) en plus des règles du domaine : défense en profondeur.
 - Secrets : seuls des **hachages** (mot de passe, jeton de rafraîchissement, codes de secours, OTP) ou des **valeurs chiffrées** (secret TOTP) sont stockés.
 
+### Évolutions de CPT-4a (service des comptes, D93)
+- `iam.admin_requests` : demandes de validation à deux. `id`, `kind` (`ROLE_CHANGE`, `INVITATION`, `MFA_RESET`, `PASSWORD_RESET`, `REACTIVATION`), `status` (`PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`, `EXPIRED`), `subject_key` (compte visé, ou adresse e-mail normalisée pour une invitation), `target_user_id` (sans clé étrangère), `payload` (JSON : rôles demandés, ou adresse, nom et responsable d'une invitation ; jamais de secret), `requested_by`, `requested_at`, `expires_at`, `decided_by`, `decided_at`. `CHECK` : une demande approuvée ne l'est jamais par son auteur. Index unique partiel : une seule demande `PENDING` par (`kind`, `subject_key`).
+- Rôle `ACCOUNTS_ADMIN` ajouté au catalogue commun (`@investally/acces`), semé par `seed-core`.
+
 ### Évolutions de S3.3
 - `bd.companies.owner_user_id` (UUID, **sans clé étrangère**, indexé) : propriétaire d'une entreprise, base de la portée Propre / Équipe / Tous. Les entreprises antérieures n'en ont pas (visibles de la portée Tous seulement).
 - `iam.user_invitations` : `id`, `user_id` (FK avec cascade), `token_hash` (SHA-256 hexadécimal, unique), `created_by`, `created_at`, `expires_at` (> création), `used_at`, `revoked_at`.

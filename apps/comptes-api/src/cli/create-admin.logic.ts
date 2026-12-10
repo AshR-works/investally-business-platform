@@ -1,5 +1,5 @@
 /**
- * Arguments de la commande `admin:create` : adresse e-mail et nom affiché du SuperAdmin à créer (jamais le mot de
+ * Arguments de la commande `admin:create` : adresse e-mail et nom affiché de l'administrateur des comptes à créer (D93) (jamais le mot de
  * passe).
  */
 export interface AdminArgs {

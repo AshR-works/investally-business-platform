@@ -11,7 +11,7 @@ import { DEFAULT_PERIOD, downloadExport, type ExportKind, EXPORTS, PERIODS } fro
 import { canAll } from '@investally/ui/lib/permissions';
 
 /**
- * Exports pour les audits : utilisateurs, droits et sessions en CSV. Réservé au Super administrateur. Le second facteur récent est redemandé au clic ; chaque export est
+ * Exports pour les audits : utilisateurs, droits et sessions en CSV. Réservé aux administrateurs des comptes. Le second facteur récent est redemandé au clic ; chaque export est
  * tracé dans l'audit avant d'être remis ; le fichier ne contient aucun secret (jamais de mot de passe, de secret du second facteur, de code de secours ni de jeton).
  */
 export default function ExportsPage() {
@@ -26,7 +26,7 @@ export default function ExportsPage() {
     return (
       <>
         <PageHeading>Exports</PageHeading>
-        <p>Les exports d’administration sont réservés au Super administrateur.</p>
+        <p>Les exports d’administration sont réservés aux administrateurs des comptes.</p>
       </>
     );
   }

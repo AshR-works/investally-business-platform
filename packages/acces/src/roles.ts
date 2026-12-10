@@ -24,6 +24,11 @@ export enum RoleCode {
   Tax = 'TAX',
   /** Manager d'équipe (D84, option C) : valide les absences et trace les présences de ses collaborateurs directs dans l'organigramme RH. */
   TeamManager = 'TEAM_MANAGER',
+  /**
+   * Administrateur des comptes (D93, CPT4-1) : compte d'administration SANS accès métier, attribuable seul. Remplace le
+   * Super administrateur dans le service des comptes ; le Super administrateur reste pour l'ancienne API (CRM, LC-6).
+   */
+  AccountsAdmin = 'ACCOUNTS_ADMIN',
 }
 
 /**
@@ -49,6 +54,7 @@ export const ROLES: readonly RoleDefinition[] = [
   { code: RoleCode.Finance, label: 'Finance', description: "Accès CRM limité à la préparation de facturation (l'ERP couvrira le reste).", mfaRequired: true },
   { code: RoleCode.Hr, label: 'RH', description: "Gère l'annuaire du personnel (identité professionnelle) ; la paie et les données sensibles relèvent de l'ERP.", mfaRequired: true },
   { code: RoleCode.TeamManager, label: "Manager d'équipe", description: "Accorde ou refuse les absences demandées par ses collaborateurs directs (organigramme RH) et trace leurs présences. S'ajoute au rôle métier de la personne.", mfaRequired: true },
+  { code: RoleCode.AccountsAdmin, label: 'Administrateur des comptes', description: "Administre les comptes, les rôles et les sessions dans l'application Administration, sans aucun accès métier. Rôle exclusif : il ne se cumule avec aucun autre. Tout changement des droits d'un administrateur attend l'accord d'un second administrateur.", mfaRequired: true },
   { code: RoleCode.Tax, label: 'Fiscalité', description: "Aucun accès métier CRM (l'ERP couvrira le périmètre fiscal).", mfaRequired: true },
 ];
 
@@ -173,6 +179,8 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     g('hr.presence.read', Team), g('hr.presence.declare', Team),
     g('iam.session.read', Own), g('iam.session.revoke', Own),
   ],
+  // D93 (CPT4-1) : l'administration des comptes et son journal, rien d'autre (IW-6 : compte d'administration sans accès métier).
+  [RoleCode.AccountsAdmin]: [g('iam.*', All), g('audit.*', All)],
   [RoleCode.Tax]: [g('hr.employee.read', Own), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own), g('iam.session.read', Own), g('iam.session.revoke', Own)],
 };
 

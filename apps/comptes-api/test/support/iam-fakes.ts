@@ -1,7 +1,8 @@
 import { AuditRecord } from '../../src/modules/audit';
 import { RoleCatalogReader, RoleView } from '../../src/modules/iam/application/admin/user-view';
 import { UserInvitationRecord } from '../../src/modules/iam/domain/invitation';
-import { Plateforme, ROLES, ResolvedGrant, resolveGrants } from '@investally/acces';
+import { Plateforme, ROLES, ResolvedGrant, porteUnRoleDAdministration, resolveGrants } from '@investally/acces';
+import { AdminRequest, AdminRequestKind, AdminRequestRepository, AdminRequestStatus } from '../../src/modules/iam/domain/admin-request';
 import { UserStatus } from '../../src/modules/iam/domain/user';
 import {
   GrantReader, InvitationRepository, KnownFingerprints, LoginAttemptRepository, LoginOutcome, PasswordHistoryRepository, RefreshTokenRepository,
@@ -41,9 +42,9 @@ export class InMemoryUsers implements UserRepository {
   }
   async rolesOfMany(ids: readonly string[]) { return new Map(ids.map((id) => [id, this.roles.get(id) ?? []] as [string, RoleCode[]])); }
   async replaceRoles(id: string, roles: readonly RoleCode[]) { this.roles.set(id, [...roles]); }
-  async lockSuperAdminInvariant() {}
-  async countActiveSuperAdmins() {
-    return [...this.items.values()].filter((u) => u.status === UserStatus.Active && (this.roles.get(u.id) ?? []).includes(RoleCode.SuperAdmin)).length;
+  async lockAdministratorInvariant() {}
+  async countActiveAdministrators() {
+    return [...this.items.values()].filter((u) => u.status === UserStatus.Active && porteUnRoleDAdministration(this.roles.get(u.id) ?? [])).length;
   }
   async managerChainOf(id: string, maxDepth: number) {
     const chain: string[] = [];
@@ -198,3 +199,19 @@ export const actor = (over: Partial<ActorContext> = {}): ActorContext => ({
 });
 
 export type RecordedAudit = AuditRecord;
+
+/** Demandes de validation à deux en mémoire (copie à la lecture, comme une base : pas d'état partagé par référence). */
+export class InMemoryAdminRequests implements AdminRequestRepository {
+  readonly items = new Map<string, AdminRequest>();
+  async save(request: AdminRequest) { this.items.set(request.id, AdminRequest.restore(request.toProps())); }
+  async findById(id: string) { const found = this.items.get(id); return found ? AdminRequest.restore(found.toProps()) : null; }
+  async lockById(id: string) { return this.findById(id); }
+  async findPending(kind: AdminRequestKind, subjectKey: string) {
+    const found = [...this.items.values()].find((r) => r.kind === kind && r.subjectKey === subjectKey && r.toProps().status === AdminRequestStatus.Pending);
+    return found ? AdminRequest.restore(found.toProps()) : null;
+  }
+  async listRecent(limit: number) {
+    return [...this.items.values()].sort((a, b) => b.toProps().requestedAt.getTime() - a.toProps().requestedAt.getTime()).slice(0, limit)
+      .map((r) => AdminRequest.restore(r.toProps()));
+  }
+}

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Plateforme, peutEntrer } from '@investally/acces';
+import { Plateforme, peutEntrerAvecRoles } from '@investally/acces';
 import {
   ActorContext, CLOCK, Clock, DomainError, UNIT_OF_WORK, UnitOfWork,
 } from '@investally/noyau';
@@ -100,14 +100,15 @@ export class RefreshSessionUseCase {
     }
 
     // Accès retiré à la plateforme depuis la connexion (changement de rôles) : la session de cette plateforme se ferme.
-    if (!peutEntrer(await this.grants.grantsOf(user.id), session.plateforme)) {
+    const roles = await this.users.roleCodesOf(user.id);
+    // D93 (CPT4-6) : l'Administration est en outre réservée aux comptes d'administration.
+    if (!peutEntrerAvecRoles(roles, await this.grants.grantsOf(user.id), session.plateforme)) {
       session.revoke(now, 'Accès retiré à la plateforme');
       await this.sessions.save(session);
       await this.refreshTokens.revokeBySession(session.id, now);
       return { ok: false };
     }
 
-    const roles = await this.users.roleCodesOf(user.id);
     const policy = sessionPolicyFor(roles, session.plateforme);
     session.touch(now, policy);
     await this.sessions.save(session);

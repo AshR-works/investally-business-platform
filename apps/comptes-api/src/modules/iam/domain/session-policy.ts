@@ -18,7 +18,7 @@ export interface SessionPolicy {
 }
 
 /** Rôles à durée absolue réduite (décision du 2026-10-20, SECURITY.md §2.2). */
-export const PRIVILEGED_ROLES: ReadonlySet<RoleCode> = new Set([RoleCode.SuperAdmin, RoleCode.Direction, RoleCode.Finance]);
+export const PRIVILEGED_ROLES: ReadonlySet<RoleCode> = new Set([RoleCode.SuperAdmin, RoleCode.AccountsAdmin, RoleCode.Direction, RoleCode.Finance]);
 
 /** Inactivité maximale d'une session (IW-3). */
 export const IDLE_MS = 3 * HOUR;
@@ -34,7 +34,7 @@ export function sessionPolicyFor(roles: readonly RoleCode[], plateforme: Platefo
   return plateforme === Plateforme.Finance ? { ...base, idleMs: FINANCE_IDLE_MS } : base;
 }
 
-/** Vrai si l'un des rôles est privilégié (SuperAdmin, Direction, Finance) : sa session absolue est plus courte. */
+/** Vrai si l'un des rôles est privilégié (administrateurs, Direction, Finance) : sa session absolue est plus courte. */
 export function hasPrivilegedRole(roles: readonly RoleCode[]): boolean {
   return roles.some((role) => PRIVILEGED_ROLES.has(role));
 }

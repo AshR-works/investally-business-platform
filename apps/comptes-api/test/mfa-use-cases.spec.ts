@@ -263,7 +263,7 @@ describe('Réinitialisation par un administrateur (B8, B9)', () => {
   it('supprime secret et codes, révoque TOUTES les sessions, audite ; le compte devra se réenrôler', async () => {
     const { w, id, ctx, recoveryCodes } = await enrolled();
     const second = await relogin(w, id);
-    const admin = await w.createDefaultUser([RoleCode.SuperAdmin], 'admin@investally.test');
+    const admin = await w.createDefaultUser([RoleCode.AccountsAdmin], 'admin@investally.test');
     w.audit.length = 0;
 
     await w.resetMfa.execute({ targetUserId: id, actor: actor({ userId: admin.id }) });

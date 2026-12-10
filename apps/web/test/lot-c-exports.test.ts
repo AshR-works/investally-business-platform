@@ -56,10 +56,11 @@ describe('exports d’administration : l’interface suit le serveur', () => {
     expect(exportFileName('users', now)).not.toContain(':');
   });
 
-  it('l’entrée de menu « Exports » n’est offerte qu’au Super administrateur', () => {
+  it('l’entrée de menu « Exports » n’est offerte qu’aux administrateurs (Super administrateur, Administrateur des comptes, D93)', () => {
     const idsOf = (role: RoleCode) => availableModules(profileOf(role)).map((m) => m.id);
     expect(idsOf(RoleCode.SuperAdmin)).toContain('exports');
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin)) expect([role, idsOf(role).includes('exports')]).toEqual([role, false]);
+    expect(idsOf(RoleCode.AccountsAdmin)).toContain('exports');
+    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin && r !== RoleCode.AccountsAdmin)) expect([role, idsOf(role).includes('exports')]).toEqual([role, false]);
     // Une permission en portée Propre ne suffit pas.
     const own = { permissions: [{ code: 'iam.export.read', scope: 'OWN' }] } as unknown as Profile;
     expect(availableModules(own).map((m) => m.id)).not.toContain('exports');

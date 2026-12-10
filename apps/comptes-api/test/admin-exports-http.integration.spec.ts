@@ -34,7 +34,7 @@ describeDb('Exports d’administration (HTTP + PostgreSQL)', () => {
   const exportOf = (as: As, kind: string, query = '') => api.call('GET', `/api/v1/admin/exports/${kind}${query}`, as);
 
   it('le Super administrateur télécharge les trois exports en CSV : en-têtes sûrs, jamais mis en cache, nom de fichier daté', async () => {
-    const admin = await login(RoleCode.SuperAdmin);
+    const admin = await login(RoleCode.AccountsAdmin);
     for (const [kind, fragment] of [['users', 'utilisateurs'], ['rights', 'droits'], ['sessions', 'sessions']] as const) {
       const res = await exportOf(admin, kind);
       expect(res.status).toBe(200);
@@ -49,7 +49,7 @@ describeDb('Exports d’administration (HTTP + PostgreSQL)', () => {
   });
 
   it('utilisateurs : le compte exporté y figure avec ses rôles et son second facteur ; AUCUN secret (ni hachage, ni secret TOTP, ni jeton) n’est dans le fichier', async () => {
-    const admin = await login(RoleCode.SuperAdmin);
+    const admin = await login(RoleCode.AccountsAdmin);
     const hr = await login(RoleCode.Hr, { name: 'Zoé Exportée' });
     const csv = text(await exportOf(admin, 'users'));
     const row = lines(csv).find((l) => l.includes(hr.email))!;
@@ -67,7 +67,7 @@ describeDb('Exports d’administration (HTTP + PostgreSQL)', () => {
   });
 
   it('utilisateurs : un nom qui ressemble à une formule est neutralisé (apostrophe en tête), les accents et les « ; » restent lisibles', async () => {
-    const admin = await login(RoleCode.SuperAdmin);
+    const admin = await login(RoleCode.AccountsAdmin);
     const evil = await login(RoleCode.Support, { name: '=HYPERLINK("http://mal.example","cliquez")' });
     const semi = await login(RoleCode.Support, { name: 'Dupont; Jean' });
     const csv = text(await exportOf(admin, 'users'));
@@ -77,7 +77,7 @@ describeDb('Exports d’administration (HTTP + PostgreSQL)', () => {
   });
 
   it('le lecteur borne sa lecture : au plus limite + 1 lignes, même quand la base en a davantage', async () => {
-    await login(RoleCode.SuperAdmin);
+    await login(RoleCode.AccountsAdmin);
     await login(RoleCode.Support);
     await login(RoleCode.Hr);
     const reader = t.get<AdminExportReader>(ADMIN_EXPORT_READER as never);
@@ -87,7 +87,7 @@ describeDb('Exports d’administration (HTTP + PostgreSQL)', () => {
   });
 
   it('utilisateurs : un compte supprimé logiquement ne figure pas dans l’export', async () => {
-    const admin = await login(RoleCode.SuperAdmin);
+    const admin = await login(RoleCode.AccountsAdmin);
     const gone = await login(RoleCode.Support, { name: 'Compte Supprimé Export' });
     await t.prisma.db.user.update({ where: { id: gone.userId }, data: { deletedAt: new Date() } });
     const csv = text(await exportOf(admin, 'users'));
@@ -95,20 +95,20 @@ describeDb('Exports d’administration (HTTP + PostgreSQL)', () => {
     expect(csv).not.toContain('Compte Supprimé Export');
   });
 
-  it('droits : une ligne par rôle et permission, lue en base ; le Super administrateur est le seul à porter l’export', async () => {
-    const admin = await login(RoleCode.SuperAdmin);
+  it('droits : une ligne par rôle et permission, lue en base ; seuls les administrateurs portent l’export (Super administrateur pour le CRM, Administrateur des comptes)', async () => {
+    const admin = await login(RoleCode.AccountsAdmin);
     const csv = text(await exportOf(admin, 'rights'));
     const rows = lines(csv);
     expect(rows[0]).toBe('Rôle;Rôle (libellé);Second facteur exigé;Permission;Module;Ressource;Ressource (libellé);Action;Portée');
     const total = await t.prisma.db.rolePermission.count();
     expect(rows.length - 1).toBe(total);
     const holders = rows.filter((l) => l.split(';')[3] === 'iam.export.read').map((l) => l.split(';')[0]);
-    expect(holders).toEqual(['SUPER_ADMIN']);
-    expect(rows.find((l) => l.startsWith('SUPER_ADMIN;') && l.includes(';iam.export.read;'))).toContain(';Exports d’administration;read;Tous');
+    expect(holders.sort()).toEqual(['ACCOUNTS_ADMIN', 'SUPER_ADMIN']);
+    expect(rows.find((l) => l.startsWith('ACCOUNTS_ADMIN;') && l.includes(';iam.export.read;'))).toContain(';Exports d’administration;read;Tous');
   });
 
   it('sessions : les connexions de la période, avec adresse, appareil et état ; la période se borne à 1 à 365 jours', async () => {
-    const admin = await login(RoleCode.SuperAdmin);
+    const admin = await login(RoleCode.AccountsAdmin);
     const other = await login(RoleCode.Support);
     await t.prisma.db.userSession.update({ where: { id: other.sessionId }, data: { revokedAt: new Date(), revokedReason: 'Appareil perdu' } });
     const csv = text(await exportOf(admin, 'sessions', '?days=30'));
@@ -124,13 +124,13 @@ describeDb('Exports d’administration (HTTP + PostgreSQL)', () => {
   });
 
   it('un type d’export inconnu est refusé (400), jamais exécuté', async () => {
-    const admin = await login(RoleCode.SuperAdmin);
+    const admin = await login(RoleCode.AccountsAdmin);
     for (const kind of ['inconnu', 'USERS', 'users.csv', 'passwords', 'audit']) expect((await exportOf(admin, kind)).status).toBe(400);
   });
 
   it('aucun autre rôle ne peut exporter : 403, quel que soit le rôle et le type d’export, sans trace d’export', async () => {
     const before = await t.prisma.db.auditLog.count({ where: { entityType: 'AdminExport' } });
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin)) {
+    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.AccountsAdmin)) {
       const as = await login(role);
       for (const kind of ['users', 'rights', 'sessions']) {
         const res = await exportOf(as, kind);
@@ -144,7 +144,7 @@ describeDb('Exports d’administration (HTTP + PostgreSQL)', () => {
   it('sans jeton : 401 ; second facteur non vérifié : MFA_REQUIRED ; MFA ancien : MFA_STEP_UP_REQUIRED ; rien n’est tracé dans ces cas', async () => {
     const before = await t.prisma.db.auditLog.count({ where: { entityType: 'AdminExport' } });
     expect((await api.call('GET', '/api/v1/admin/exports/users')).status).toBe(401);
-    const stale = await login(RoleCode.SuperAdmin, { mfaAgeMs: 15 * 60_000 });
+    const stale = await login(RoleCode.AccountsAdmin, { mfaAgeMs: 15 * 60_000 });
     const res = await exportOf(stale, 'users');
     expect(res.status).toBe(403);
     expect(res.body.title).toBe('MFA_STEP_UP_REQUIRED');
@@ -153,7 +153,7 @@ describeDb('Exports d’administration (HTTP + PostgreSQL)', () => {
   });
 
   it('chaque export est tracé dans l’audit (qui, session, adresse, nature, lignes, nom du fichier) sans recopier le contenu', async () => {
-    const admin = await login(RoleCode.SuperAdmin);
+    const admin = await login(RoleCode.AccountsAdmin);
     const marker = await login(RoleCode.Support, { name: 'Marqueur Audit Export' });
     const users = await exportOf(admin, 'users');
     const rights = await exportOf(admin, 'rights');

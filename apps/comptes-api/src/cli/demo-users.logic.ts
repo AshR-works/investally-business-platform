@@ -16,10 +16,13 @@ const domain = 'demo.investally.test';
 
 /**
  * Un compte par rôle, plus deux autres chargés de compte (trois en tout, pour le jeu de démonstration) : ils permettent de vérifier qu'un commercial ne voit pas les
- * entreprises d'un autre (portée « propres objets »). Le SuperAdmin est le compte créé au démarrage (admin:create).
+ * entreprises d'un autre (portée « propres objets »). Le premier administrateur des comptes est créé au démarrage
+ * (admin:create) ; le second, ici, permet d'essayer la validation à deux (D93). Le Super administrateur n'est plus
+ * attribuable dans le service des comptes.
  * Ordre : les responsables avant leurs équipes.
  */
 export const DEMO_USERS: readonly DemoUser[] = [
+  { email: `admin2@${domain}`, name: 'Alice Seconde Administratrice', role: RoleCode.AccountsAdmin },
   { email: `direction@${domain}`, name: 'Diane Direction', role: RoleCode.Direction },
   // Responsable de l'équipe commerciale dans l'organigramme RH ET manager d'équipe (D84) : il valide les absences et trace les présences de ses collaborateurs directs.
   { email: `commercial@${domain}`, name: 'Hugo Responsable Commercial', role: RoleCode.HeadOfSales, extraRoles: [RoleCode.TeamManager] },

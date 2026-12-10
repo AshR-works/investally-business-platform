@@ -237,7 +237,7 @@ describeDb('MFA (PostgreSQL)', () => {
     it('supprime secret et codes en base, révoque toutes les sessions, audite ; auto-réinitialisation interdite', async () => {
       const victim = await enrolled();
       const second = await session(victim.email, victim.id, 'Navigateur B');
-      const admin = await newUser([RoleCode.SuperAdmin]);
+      const admin = await newUser([RoleCode.AccountsAdmin]);
 
       await expect(reset.execute({ targetUserId: admin.id, actor: actorFor(admin.id) })).rejects.toMatchObject({ code: 'FORBIDDEN' });
       await reset.execute({ targetUserId: victim.id, actor: actorFor(admin.id) });
@@ -254,17 +254,17 @@ describeDb('MFA (PostgreSQL)', () => {
     }, 60_000);
   });
 
-  describe('premier SuperAdmin (C6)', () => {
-    it('crée un compte SUPER_ADMIN : rôle attribué, hachage argon2id, mot de passe nulle part en clair, audit', async () => {
+  describe('premier administrateur (C6, D93)', () => {
+    it('crée un administrateur des comptes : rôle attribué, hachage argon2id, mot de passe nulle part en clair, audit', async () => {
       const email = uniqueEmail('superadmin');
       const password = 'cheval agrafeuse nuage lointain 73'; // ne contient ni l'e-mail ni un mot du nom affiché
       const created = await createUser.execute({
-        email, displayName: 'Administrateur Principal', password, roles: [RoleCode.SuperAdmin],
+        email, displayName: 'Administrateur Principal', password, roles: [RoleCode.AccountsAdmin],
         actor: { userId: null, sessionId: null, ipAddress: 'cli', device: 'cli:admin:create' },
       });
 
       const roles = await t.prisma.db.userRole.findMany({ where: { userId: created.id }, include: { role: true } });
-      expect(roles.map((r) => r.role.code)).toEqual(['SUPER_ADMIN']);
+      expect(roles.map((r) => r.role.code)).toEqual(['ACCOUNTS_ADMIN']);
       expect(roles[0].role.mfaRequired).toBe(true);
       const row = await t.prisma.db.user.findUniqueOrThrow({ where: { id: created.id } });
       expect(row.passwordHash).toMatch(/^\$argon2id\$/);
@@ -276,7 +276,7 @@ describeDb('MFA (PostgreSQL)', () => {
 
     it('refuse un mot de passe faible pour le SuperAdmin comme pour les autres', async () => {
       await expect(
-        createUser.execute({ email: uniqueEmail('faible'), displayName: 'Admin', password: 'password1234', roles: [RoleCode.SuperAdmin], actor: SYSTEM_ACTOR }),
+        createUser.execute({ email: uniqueEmail('faible'), displayName: 'Admin', password: 'password1234', roles: [RoleCode.AccountsAdmin], actor: SYSTEM_ACTOR }),
       ).rejects.toMatchObject({ code: 'VALIDATION' });
     });
   });

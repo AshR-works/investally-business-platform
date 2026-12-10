@@ -1,3 +1,4 @@
+import { applied } from './support/iam-world';
 import 'reflect-metadata';
 import { AssignRolesUseCase, SetUserStatusUseCase } from '../src/modules/iam/application/admin/user-management.use-cases';
 import { AcceptInvitationUseCase, InviteUserUseCase } from '../src/modules/iam/application/admin/invitations.use-cases';
@@ -29,7 +30,7 @@ describeDb('Administration des comptes (PostgreSQL)', () => {
 
   describe('D4 — parcours d\'invitation complet sur HTTP', () => {
     it('invitation → e-mail → activation → connexion → enrôlement MFA : aucun mot de passe n\'existe avant que l\'utilisateur le choisisse', async () => {
-      const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const adminSession = await mfaSession(t, api, admin.email, '10.80.0.1');
       const email = uniqueEmail('recrue');
 
@@ -89,7 +90,7 @@ describeDb('Administration des comptes (PostgreSQL)', () => {
     }, 120_000);
 
     it('renvoi : l\'ancien lien est révoqué, le nouveau fonctionne', async () => {
-      const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const session = await mfaSession(t, api, admin.email, '10.80.1.1');
       const email = uniqueEmail('renvoi');
       const invited = await api.call('POST', '/api/v1/admin/users', { token: session.token, ip: '10.80.1.1', body: { email, displayName: 'Renvoi Test', roles: ['SUPPORT'] } });
@@ -105,7 +106,7 @@ describeDb('Administration des comptes (PostgreSQL)', () => {
     }, 120_000);
 
     it('refuse un doublon (409), un rôle inconnu (400), un corps invalide (400) et un responsable inconnu (404)', async () => {
-      const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const session = await mfaSession(t, api, admin.email, '10.80.2.1');
       const post = (body: unknown) => api.call('POST', '/api/v1/admin/users', { token: session.token, ip: '10.80.2.1', body });
       const ok = { email: uniqueEmail('x'), displayName: 'X Y', roles: ['SUPPORT'] };
@@ -140,9 +141,9 @@ describeDb('Administration des comptes (PostgreSQL)', () => {
 
   describe('C3 — deux acceptations simultanées du même lien', () => {
     it('une seule réussit : compte activé une fois, une seule entrée d\'historique', async () => {
-      const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const email = uniqueEmail('course');
-      const invited = await t.get(InviteUserUseCase).execute({ email, displayName: 'Course Test', roles: [RoleCode.Support], actor: actorOf(admin.id), access: await t.get(AuthorizationService).contextFor(admin.id) });
+      const invited = applied(await t.get(InviteUserUseCase).execute({ email, displayName: 'Course Test', roles: [RoleCode.Support], actor: actorOf(admin.id), access: await t.get(AuthorizationService).contextFor(admin.id) }));
       const token = tokenIn(lastMailTo(email)!.text);
       const accept = t.get(AcceptInvitationUseCase);
 
@@ -160,7 +161,7 @@ describeDb('Administration des comptes (PostgreSQL)', () => {
 
   describe('C4 — la désactivation coupe tout en base', () => {
     it('toutes les sessions et tous les jetons de rafraîchissement sont révoqués', async () => {
-      const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const target = await createUserWithRoles(t, [RoleCode.AccountManager]);
       for (const ip of ['10.90.0.1', '10.90.0.2', '10.90.0.3']) await api.call('POST', '/api/v1/auth/login', { body: { email: target.email, password: TEST_PASSWORD }, ip });
       expect(await t.prisma.db.userSession.count({ where: { userId: target.id, revokedAt: null } })).toBe(3);
@@ -174,26 +175,31 @@ describeDb('Administration des comptes (PostgreSQL)', () => {
     }, 60_000);
   });
 
-  describe('C5 — le dernier SuperAdmin (course entre deux administrateurs)', () => {
-    /** Isole la base : désactive tous les autres SuperAdmin pour qu'il n'en reste que deux, A et B. */
+  describe("C5 — le dernier administrateur des comptes (course entre deux administrateurs)", () => {
+    /** Isole la base : désactive tous les autres administrateurs des comptes pour qu'il n'en reste que deux, A et B. */
     async function onlyTwoSuperAdmins() {
-      const a = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
-      const b = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const a = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
+      const b = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       await t.prisma.db.$executeRaw`
         UPDATE iam.users SET status = 'DISABLED'
         WHERE id NOT IN (${a.id}::uuid, ${b.id}::uuid)
-          AND id IN (SELECT ur.user_id FROM iam.user_roles ur JOIN iam.roles r ON r.id = ur.role_id WHERE r.code = 'SUPER_ADMIN')`;
+          AND id IN (SELECT ur.user_id FROM iam.user_roles ur JOIN iam.roles r ON r.id = ur.role_id WHERE r.code = 'ACCOUNTS_ADMIN')`;
       return { a, b };
     }
-    const activeSuperAdmins = () => t.prisma.db.user.count({ where: { status: 'ACTIVE', deletedAt: null, roles: { some: { role: { code: 'SUPER_ADMIN' } } } } });
+    const activeSuperAdmins = () => t.prisma.db.user.count({ where: { status: 'ACTIVE', deletedAt: null, roles: { some: { role: { code: 'ACCOUNTS_ADMIN' } } } } });
+    /**
+     * Demande « approuvée » de test : rejoue l'opération comme le ferait l'approbation d'un second administrateur (D93), pour
+     * éprouver l'invariant en base. Le parcours réel d'approbation est couvert par admin-requests.integration.spec.ts.
+     */
+    const approvedRequest = () => ({ viaRequest: { id: '00000000-0000-7000-8000-00000000c5c5', settle: async () => undefined } });
 
-    it('deux administrateurs qui se retirent le rôle SuperAdmin en même temps : l\'un des deux reste', async () => {
+    it("deux retraits du rôle d'administration approuvés en même temps : l'un des deux reste", async () => {
       const { a, b } = await onlyTwoSuperAdmins();
       const assign = t.get(AssignRolesUseCase);
 
       const results = await Promise.allSettled([
-        assign.execute({ userId: b.id, roles: [RoleCode.Direction], actor: actorOf(a.id) }),
-        assign.execute({ userId: a.id, roles: [RoleCode.Direction], actor: actorOf(b.id) }),
+        assign.execute({ userId: b.id, roles: [RoleCode.Direction], actor: actorOf(a.id), ...approvedRequest() }),
+        assign.execute({ userId: a.id, roles: [RoleCode.Direction], actor: actorOf(b.id), ...approvedRequest() }),
       ]);
 
       expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
@@ -213,22 +219,22 @@ describeDb('Administration des comptes (PostgreSQL)', () => {
       expect(await activeSuperAdmins()).toBe(1);
     }, 60_000);
 
-    it('via HTTP : retirer le rôle au dernier SuperAdmin donne 422, le compte reste SuperAdmin', async () => {
+    it("via HTTP, à deux administrateurs : retirer le rôle de l'autre attend une approbation que personne ne peut donner ; la désactivation reste immédiate", async () => {
       const { a, b } = await onlyTwoSuperAdmins();
-      await t.get(SetUserStatusUseCase).execute({ userId: b.id, enabled: false, actor: actorOf(a.id) });
-      const other = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
-      await t.prisma.db.user.update({ where: { id: other.id }, data: { status: 'DISABLED' } }); // actif seulement le temps de se connecter
-      await t.prisma.db.user.update({ where: { id: other.id }, data: { status: 'ACTIVE' } });
-      const session = await mfaSession(t, api, other.email, '10.90.1.1');
-      await t.prisma.db.user.update({ where: { id: other.id }, data: { status: 'ACTIVE' } });
-      expect(await activeSuperAdmins()).toBe(2); // a et other
-      const res = await api.call('PUT', `/api/v1/admin/users/${a.id}/roles`, { token: session.token, ip: '10.90.1.1', body: { roles: ['DIRECTION'] } });
-      expect(res.status).toBe(200); // deux SuperAdmin actifs : autorisé
-      const res2 = await api.call('POST', `/api/v1/admin/users/${a.id}/disable`, { token: session.token, ip: '10.90.1.1' });
-      expect([res2.status]).toContain(200); // a n'est plus SuperAdmin : sa désactivation ne touche pas à l'invariant
+      const session = await mfaSession(t, api, a.email, '10.90.1.1');
+      const asked = await api.call('PUT', `/api/v1/admin/users/${b.id}/roles`, { token: session.token, ip: '10.90.1.1', body: { roles: ['DIRECTION'] } });
+      expect(asked.status).toBe(202);
+      // L'auteur ne peut pas approuver ; la cible non plus (elle ne décide pas de ses propres droits).
+      expect((await api.call('POST', `/api/v1/admin/requests/${asked.body.request.id}/approve`, { token: session.token, ip: '10.90.1.1' })).status).toBe(403);
+      const sessionB = await mfaSession(t, api, b.email, '10.90.1.2');
+      expect((await api.call('POST', `/api/v1/admin/requests/${asked.body.request.id}/approve`, { token: sessionB.token, ip: '10.90.1.2' })).status).toBe(403);
+      expect(await activeSuperAdmins()).toBe(2);
+
+      const off = await api.call('POST', `/api/v1/admin/users/${b.id}/disable`, { token: session.token, ip: '10.90.1.1' });
+      expect(off.status).toBe(200); // désactiver est immédiat (D93, CPT4-2) : deux administrateurs actifs, l'invariant tient
       expect(await activeSuperAdmins()).toBe(1);
-      const last = await api.call('PUT', `/api/v1/admin/users/${other.id}/roles`, { token: session.token, ip: '10.90.1.1', body: { roles: ['DIRECTION'] } });
-      expect([last.status, last.body.title]).toEqual([403, 'FORBIDDEN']); // jamais soi-même
+      const own = await api.call('PUT', `/api/v1/admin/users/${a.id}/roles`, { token: session.token, ip: '10.90.1.1', body: { roles: ['DIRECTION'] } });
+      expect([own.status, own.body.title]).toEqual([403, 'FORBIDDEN']); // jamais soi-même
     }, 120_000);
   });
 });

@@ -1,0 +1,51 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Demandes de validation à deux (application Administration)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Demandes de validation à deux (application Administration)</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td><code>/requests</code> de l'application Administration (<code>apps/admin-web</code>, port 3003 en local)</td></tr>
+<tr><td><strong>Livrée par</strong></td><td>CPT-4a (D93, CPT4-2)</td></tr>
+<tr><td><strong>Accès</strong></td><td>Session de la plateforme <strong>Administration</strong> avec second facteur ; droit <code>iam.user.read</code> pour la liste ; approuver exige en plus la permission de l'opération visée et un second facteur récent</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td>administrateur local et <code>admin2@</code> (Administrateurs des comptes), compte1 (compte visé)</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de l'écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale des plateformes : <code>node scripts/plateformes-local.mjs --seed=demo</code>. Deux administrateurs des comptes : l'administrateur local (<code>administrateur.json</code>) et <code>admin2@demo.investally.test</code> (<code>demo-accounts.json</code>). Second facteur enrôlé à la première connexion de chacun. Une demande en attente déposée par l'administrateur local (fiche <a href="66-utilisateurs-administration.html">66</a>, scénario 9).</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Liste</strong></td><td>Ouvrir « Demandes » avec l'administrateur local.</td><td>Compteur annoncé (« 1 demande en attente ») ; colonnes Demande, Demandée par, Statut, Décision ; la demande décrit le compte visé et les rôles demandés ; échéance à 72 h</td><td>✔ (audit, 2026-12-10)</td><td>CPT-4a</td></tr>
+<tr><td>2</td><td><strong>L'auteur ne s'approuve pas</strong></td><td>Même compte.</td><td>Seul « Annuler » est proposé ; « Approuver » est absent (et refusé par le serveur : 403)</td><td>✔ (audit et API, 2026-12-10)</td><td>CPT-4a</td></tr>
+<tr><td>3</td><td><strong>Annuler sa demande</strong></td><td>« Annuler » › « Annuler la demande ».</td><td>« Demande annulée » ; statut « Annulée » ; rien n'est appliqué</td><td>✔ (audit, 2026-12-10)</td><td>CPT-4a</td></tr>
+<tr><td>4</td><td><strong>Approuver</strong></td><td>Déposer une nouvelle demande ; se connecter avec <code>admin2@</code> ; « Approuver » › « Approuver et appliquer » (code du second facteur redemandé s'il date de plus de 10 minutes).</td><td>« Demande approuvée : l'opération est appliquée » ; statut « Approuvée », décision au nom de <code>admin2@</code> ; les rôles du compte ont changé</td><td>☐ (API : ✔)</td><td></td></tr>
+<tr><td>5</td><td><strong>Refuser</strong></td><td><code>admin2@</code> refuse une demande.</td><td>« Demande refusée » ; rien n'est appliqué</td><td>☐ (API : ✔)</td><td></td></tr>
+<tr><td>6</td><td><strong>Personne visée</strong></td><td>Demande portant sur <code>admin2@</code> (réinitialisation de son second facteur, par l'administrateur local) ; l'ouvrir avec <code>admin2@</code>.</td><td>« Approuver » absent ; « Refuser » possible ; le serveur refuse l'approbation (403)</td><td>☐ (API : ✔)</td><td></td></tr>
+<tr><td>7</td><td><strong>Expiration</strong></td><td>Demande de plus de 72 h.</td><td>Statut « Expirée » ; aucune action ; une nouvelle demande identique est acceptée</td><td>☐ (tests : ✔)</td><td></td></tr>
+<tr><td>8</td><td><strong>Doublon</strong></td><td>Déposer deux fois la même demande.</td><td>La seconde est refusée : « Une demande identique attend déjà l'accord d'un second administrateur »</td><td>☐ (API : ✔)</td><td></td></tr>
+<tr><td>9</td><td><strong>Échec à l'approbation</strong></td><td>Invitation d'un administrateur, puis l'adresse est prise par un autre compte avant l'approbation.</td><td>Approbation refusée (409) ; la demande reste « En attente » ; rien n'est appliqué</td><td>☐ (API : ✔)</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>☐ Clavier : chaque bouton atteignable ; nom accessible complet (« Approuver : Changement de rôles : … ») ; la fenêtre de confirmation garde le focus et se ferme avec Échap.</li><li>☐ Lecteur d'écran : compteur et messages annoncés (<code>role="status"</code>, <code>role="alert"</code>).</li><li>✔ Audit automatisé : <code>node scripts/a11y-audit-plateformes.mjs --application administration</code> (page vide, une demande en attente, fenêtre d'annulation).</li></ul>
+<h2>Tests automatisés qui couvrent cet écran</h2>
+<ul><li><code>apps/admin-web/test/admin-web.test.ts</code> : menu, libellés de chaque type et statut du service des comptes, boutons selon l'auteur et la personne visée, description de la demande, réponse « en attente ».</li><li>Service des comptes : <code>test/admin-requests.spec.ts</code> (18 scénarios), <code>test/admin-requests.integration.spec.ts</code> (HTTP et PostgreSQL : 202, auteur refusé, second administrateur, approbations simultanées, demandes simultanées, annulation en cas d'échec, second facteur récent, contrainte en base, entrée réservée, cumul refusé) ; mutants <code>scripts/mutants/cpt4a-administration-separee.py</code>.</li></ul>
+<h2>Limites connues</h2>
+<ul><li>Pas d'alerte par e-mail ni de bandeau sur les actions d'administration : CPT-4b (CPT4-5).</li><li>La liste montre les 100 demandes les plus récentes, sans filtre ni pagination.</li></ul></main></body></html>
