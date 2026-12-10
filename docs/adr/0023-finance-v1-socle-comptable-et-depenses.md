@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | Accepté (2026-12-08, Direction produit, D89). **Complète et modifie l'[ADR-0019](0019-finance-solution-propre.md)** sur le contenu de la première tranche ; la solution propre est maintenue. Direction générale à informer. |
+| **Statut** | Accepté (2026-12-08, Direction produit, D93). **Complète et modifie l'[ADR-0019](0019-finance-solution-propre.md)** sur le contenu de la première tranche ; la solution propre est maintenue. Direction générale à informer. |
 | **Contexte** | L'ADR-0019 plaçait en première tranche les budgets et dépenses, sans écriture au grand livre. Le responsable des affaires financières a répondu le 2026-12-08 par un cahier des charges de logiciel de comptabilité (base française, repère Sage 100). Selon D81, Finance passe en production quand lui et le RCCI la jugent opérationnelle : une V1 sans comptabilité ne remplirait pas ce critère. Investally travaille comme si l'agrément COSUMAF était acquis (2026-12-07). Développeur seul ; identité commune et RH passent avant Finance (D81, D82). |
 | **Lié à** | [Note d'orientation et arbitrage](../cadrages/FINANCE-05-ECARTS-CAHIER-DES-CHARGES-COMPTABLE.md), [registre des exigences Finance](../exigences/finance/REGISTRE-EXIGENCES-FINANCE.md), [note au responsable des affaires financières](../cadrages/FINANCE-06-NOTE-AU-RAF-PERIMETRE-V1.md), [cadrage budgets et dépenses](../cadrages/CADRAGE-FINANCE-BUDGETS-ET-DEPENSES.md), [référentiel réglementaire](../cadrages/FINANCE-01-REFERENTIEL-REGLEMENTAIRE.md), ADR-0021 |
 

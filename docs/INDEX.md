@@ -54,7 +54,7 @@
 | [ADR-0009](adr/0009-rh-legere-dans-le-crm.md) | RH légère dans le CRM, RH sensible à l'ERP (amende ADR-0005) |
 | [ADR-0010](adr/0010-hebergement-v1-serveur-virtuel-et-relais-google.md) | Hébergement de la V1 : serveur virtuel et Docker Compose ; envoi d'e-mails par le relais Google |
 | [ADR-0019](adr/0019-finance-solution-propre.md) | Finance : solution propre (complété par ADR-0023) |
-| [ADR-0023](adr/0023-finance-v1-socle-comptable-et-depenses.md) | Finance : la V1 réunit le socle comptable OHADA et les dépenses (D89) |
+| [ADR-0023](adr/0023-finance-v1-socle-comptable-et-depenses.md) | Finance : la V1 réunit le socle comptable OHADA et les dépenses (D93) |
 
 ## Recettes par session
 | Document | Session |

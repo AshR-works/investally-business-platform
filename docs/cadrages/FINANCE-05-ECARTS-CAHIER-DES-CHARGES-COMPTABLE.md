@@ -1,6 +1,6 @@
 # Finance — 05. Note d'écart et d'orientation : le cahier des charges du responsable des affaires financières
 
-*2026-12-08 · Version 2 (la version 1 du même jour traitait le document comme un simple modèle). Objet : prendre en compte le **retour du responsable des affaires financières (RAF)**, un cahier des charges « logiciel de comptabilité, référentiel fonctionnel Sage 100 » (version 1.0, projet, 2026-12-08), l'adapter au contexte OHADA, CEMAC et camerounais, et **orienter le périmètre de la V1** de l'application Finance, c'est-à-dire ce qui est incontournable avant la production. Le document source reste **hors du dépôt**. Les réponses du **RCCI** sont attendues : les exigences de contrôle interne sont proposées en attendant. **Décision du 2026-12-08 (D89, [ADR-0023](../adr/0023-finance-v1-socle-comptable-et-depenses.md)) : option C retenue par la Direction produit** ; la Direction générale est à informer.*
+*2026-12-08 · Version 2 (la version 1 du même jour traitait le document comme un simple modèle). Objet : prendre en compte le **retour du responsable des affaires financières (RAF)**, un cahier des charges « logiciel de comptabilité, référentiel fonctionnel Sage 100 » (version 1.0, projet, 2026-12-08), l'adapter au contexte OHADA, CEMAC et camerounais, et **orienter le périmètre de la V1** de l'application Finance, c'est-à-dire ce qui est incontournable avant la production. Le document source reste **hors du dépôt**. Les réponses du **RCCI** sont attendues : les exigences de contrôle interne sont proposées en attendant. **Décision du 2026-12-08 (D93, [ADR-0023](../adr/0023-finance-v1-socle-comptable-et-depenses.md)) : option C retenue par la Direction produit** ; la Direction générale est à informer.*
 
 **Livrables liés** : [registre des exigences Finance](../exigences/finance/REGISTRE-EXIGENCES-FINANCE.md) (exigences numérotées FIN-…, priorité proposée) · [cadrage budgets et dépenses](CADRAGE-FINANCE-BUDGETS-ET-DEPENSES.md) · [référentiel réglementaire](FINANCE-01-REFERENTIEL-REGLEMENTAIRE.md).
 
@@ -58,7 +58,7 @@ Sans ces éléments, aucune version de l'application Finance ne peut servir lég
 - **Exports** vers l'expert-comptable et en PDF, Excel et CSV (FIN-EDI-02, FIN-EDI-03).
 - **Recette** par le RAF et le RCCI, avec tests de mutation sur les contrôles critiques (FIN-REC-01 à FIN-REC-04).
 
-## 6. Arbitrage : périmètre de la V1 (décidé : option C, D89)
+## 6. Arbitrage : périmètre de la V1 (décidé : option C, D93)
 **Contexte** : D80 et l'ADR-0019 placent en V1 les budgets et dépenses. Le RAF, qui prononcera la mise en production (D81), attend un logiciel de comptabilité. Développeur seul ; identité commune et RH passent avant Finance (D81, D82).
 
 | Option | Contenu de la V1 | Avantages | Inconvénients | Réversibilité |
@@ -88,7 +88,7 @@ Le risque de A est noté 2 parce que, sans comptabilité, le RAF risque de ne ja
 
 **Recommandation : C.** A et C ont le même score ; C l'emporte parce que A ne remplit pas le critère de production de D81 (le RAF). C garde l'essentiel de D80 (solution propre, budgets et dépenses en tête, circuit contrôlé), répond au besoin central du RAF et laisse les automatismes et la fiscalité détaillée en V2. Ce qui me ferait changer d'avis : un outil comptable actuel que le RAF souhaite garder durablement (A redevient pertinente), ou une échéance de production imposée très proche.
 
-**Décision** (2026-12-08) : **option C**, retenue par la Direction produit (D89). L'ADR-0019 est complété et modifié par l'[ADR-0023](../adr/0023-finance-v1-socle-comptable-et-depenses.md). Réserves : information de la Direction générale (auteur de D80), confirmation du contrôle interne par le RCCI, validation du plan de comptes, des exports et des obligations fiscales par l'expert-comptable.
+**Décision** (2026-12-08) : **option C**, retenue par la Direction produit (D93). L'ADR-0019 est complété et modifié par l'[ADR-0023](../adr/0023-finance-v1-socle-comptable-et-depenses.md). Réserves : information de la Direction générale (auteur de D80), confirmation du contrôle interne par le RCCI, validation du plan de comptes, des exports et des obligations fiscales par l'expert-comptable.
 
 ## 7. Questions à renvoyer au RAF
 1. Quel est l'outil comptable actuel ? Sage 100 est-il utilisé, contrairement à ce que retient l'ADR-0019 ?
