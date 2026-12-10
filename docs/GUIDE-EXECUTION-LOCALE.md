@@ -56,19 +56,20 @@ node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh   # A : en plus,
 
 Les données réelles de l'organisation (noms, hiérarchie) restent **hors du dépôt**, lues depuis `ORGANISATION_DATA_DIR` (par défaut, le dossier `investally-local-demo-dg` existant, qui garde son rôle de porte-données mais n'a plus besoin d'être lancé pour lui-même).
 
-### Plateformes séparées : service des comptes, API RH et application RH (CPT-3a)
+### Plateformes séparées : service des comptes, API RH, applications RH et Administration (CPT-3)
 La nouvelle architecture (D82, ADR-0021) a sa propre pile, sans l'ancienne API :
 
 ```
 node scripts/plateformes-local.mjs --seed=demo
 ```
 
-- Service des comptes `http://127.0.0.1:3001` (connexion, second facteur, sessions), API RH `http://127.0.0.1:3011`, application RH `http://127.0.0.1:3002`, base sur le port 54340 (une base par service).
+- Service des comptes `http://127.0.0.1:3001` (connexion, second facteur, sessions), API RH `http://127.0.0.1:3011`, application RH `http://127.0.0.1:3002`, application Administration `http://127.0.0.1:3003` (CPT-3b), base sur le port 54340 (une base par service).
+- Administration : se connecter avec l'administrateur local (adresse et mot de passe dans `administrateur.json` du dossier de la pile). Un compte métier sans droit `iam.*` ni `audit.*` y est refusé (réponse neutre).
 - `--seed=demo` : un compte par rôle (mots de passe dans `demo-accounts.json` du dossier de la pile) et un organigramme fictif de 13 fiches liées à ces comptes. Jamais de données réelles dans cette pile.
 - Tout vit dans `INVESTALLY_PLATEFORMES_HOME` (défaut : `investally-plateformes-local`, à côté du dépôt) ; `reset` supprime ce dossier après confirmation ; `--rebuild` recompile.
 - Le service des comptes prend le port 3001 de l'ancienne API : cette pile et `local-stack.mjs` ne tournent pas en même temps (le script refuse de démarrer si un port est pris).
 - Essayer l'avertissement d'inactivité sans attendre 3 h : dans la console du navigateur, `localStorage.setItem('investally:inactivite:essai-minutes', '3')` puis recharger (poste local seulement ; voir la fiche 65).
-- Audit d'accessibilité de l'application RH : `node scripts/a11y-audit-rh.mjs --compte <compte de démonstration sans second facteur>`.
+- Audit d'accessibilité : `node scripts/a11y-audit-plateformes.mjs --compte <compte de démonstration sans second facteur>` pour la RH, `node scripts/a11y-audit-plateformes.mjs --application administration` pour l'Administration (administrateur local, sur une pile neuve : le script enrôle le second facteur).
 
 ## Ce que fait la commande
 1. Génère les secrets locaux (une fois) dans `C:\dev\investally\investally-local\secrets.json`.

@@ -28,7 +28,7 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 ## Accessibilité
 - ☐ Rejouer la liste de la [fiche 29](29-absences-a-valider.md) (onglets avec `aria-current=page`, aucune information par la couleur seule).
 - ☐ Fenêtres « Valider la demande » et « Refuser la demande » : focus dans la fenêtre, Échap ferme, retour du focus au menu de ligne.
-- ✔ Audit automatisé : `scripts/a11y-audit-rh.mjs`, 0 violation le 2026-12-10 (CPT-3a), après correction de la zone défilante.
+- ✔ Audit automatisé : `scripts/a11y-audit-plateformes.mjs`, 0 violation le 2026-12-10 (CPT-3a), après correction de la zone défilante.
 - ☐ CPT-3a : quand le tableau déborde (écran étroit), sa zone défilante reçoit le focus au clavier et s'annonce « <légende>, défilement horizontal » ; sans débordement, aucun arrêt de tabulation en plus (tableau commun `DataTable`, test dans `apps/hr-web/test/hr-web.test.ts`).
 
 ## Tests automatisés qui couvrent cet écran

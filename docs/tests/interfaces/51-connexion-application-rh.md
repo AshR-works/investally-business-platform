@@ -28,7 +28,7 @@
 ## Accessibilité
 - ☐ Rejouer la liste de la [fiche 01](01-connexion.md) (clavier seul, titre unique, libellés reliés, messages annoncés, zoom 200 % et 375 px, œil avec `aria-pressed`, compte à rebours annoncé sans répétition).
 - ☐ Lien d'évitement « Aller au contenu » de la coque RH, visible au focus, après connexion.
-- ☐ Audit automatisé : `scripts/a11y-audit-rh.mjs` (CPT-3a) audite cet écran sur 3002 ; résultats dans `docs/accessibilite/resultats/`.
+- ☐ Audit automatisé : `scripts/a11y-audit-plateformes.mjs` (CPT-3a) audite cet écran sur 3002 ; résultats dans `docs/accessibilite/resultats/`.
 - ☐ Mode sombre (bouton « Passer au thème sombre » de la coque, après connexion) et affichage étroit (tiroir « Ouvrir le menu »).
 
 ## Tests automatisés qui couvrent cet écran

@@ -76,6 +76,10 @@ jobs:
         run: docker build -f apps/rh-api/Dockerfile -t investally-rh-api:ci .
       - name: Image de l'interface web
         run: docker build -f apps/web/Dockerfile -t investally-web:ci .
+      - name: Image de l'application RH
+        run: docker build -f apps/hr-web/Dockerfile -t investally-rh-web:ci .
+      - name: Image de l'application Administration
+        run: docker build -f apps/admin-web/Dockerfile -t investally-administration-web:ci .
       - name: Composition de production (réglages factices générés, rien de réel)
         working-directory: deploy
         run: |

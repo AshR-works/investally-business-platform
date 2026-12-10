@@ -1,11 +1,11 @@
-// Pile LOCALE des plateformes séparées (lot des comptes, CPT-3) : service des comptes + API RH + application RH, sans Docker.
+// Pile LOCALE des plateformes séparées (lot des comptes, CPT-3) : service des comptes + API RH + applications RH et Administration, sans Docker.
 //
-//   node scripts/plateformes-local.mjs                  démarre la base, le service des comptes, l'API RH et l'application RH (Ctrl+C pour tout arrêter)
+//   node scripts/plateformes-local.mjs                  démarre la base, le service des comptes, l'API RH et les applications RH et Administration (Ctrl+C pour tout arrêter)
 //   node scripts/plateformes-local.mjs --seed=demo      + un compte de démonstration par rôle et un organigramme fictif lié à ces comptes
 //   node scripts/plateformes-local.mjs --rebuild        force la recompilation
 //   node scripts/plateformes-local.mjs reset            supprime base et secrets locaux (après confirmation)
 //
-// Ports : service des comptes 3001, API RH 3011, application RH 3002, base 54340. Le service des comptes prend le port de l'ancienne API :
+// Ports : service des comptes 3001, API RH 3011, application RH 3002, application Administration 3003, base 54340. Le service des comptes prend le port de l'ancienne API :
 // cette pile et `scripts/local-stack.mjs` ne tournent PAS en même temps (le script le vérifie). Seed `demo` seulement : jamais de données réelles.
 // Tout vit dans INVESTALLY_PLATEFORMES_HOME (défaut : dossier voisin du dépôt, hors OneDrive). Rien n'est écrit dans le dépôt ; seul 127.0.0.1 est ouvert.
 import { spawn, spawnSync } from 'node:child_process';
@@ -21,11 +21,13 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const comptesDir = join(repo, 'apps', 'comptes-api');
 const rhDir = join(repo, 'apps', 'rh-api');
 const hrWebDir = join(repo, 'apps', 'hr-web');
+const adminWebDir = join(repo, 'apps', 'admin-web');
 const home = resolve(process.env.INVESTALLY_PLATEFORMES_HOME ?? join(repo, '..', 'investally-plateformes-local'));
 const PG_PORT = 54340;
 const COMPTES_PORT = 3001;
 const RH_PORT = 3011;
 const HR_WEB_PORT = 3002;
+const ADMIN_WEB_PORT = 3003;
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
 const opt = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -54,12 +56,12 @@ if (args[0] === 'reset') {
 
 // --- vérifications -----------------------------------------------------------------------------------------------
 if (Number(process.versions.node.split('.')[0]) !== 22) say(`⚠ Node ${process.versions.node} détecté ; le projet vise Node 22 (.nvmrc).`);
-for (const dir of [comptesDir, rhDir, hrWebDir]) if (!existsSync(join(dir, 'node_modules'))) fail('Dépendances absentes : lancez `pnpm install` à la racine du dépôt.');
+for (const dir of [comptesDir, rhDir, hrWebDir, adminWebDir]) if (!existsSync(join(dir, 'node_modules'))) fail('Dépendances absentes : lancez `pnpm install` à la racine du dépôt.');
 const portFree = (port) => new Promise((ok) => {
   const probe = createServer().once('error', () => ok(false)).once('listening', () => probe.close(() => ok(true)));
   probe.listen(port, '127.0.0.1');
 });
-for (const [port, label] of [[PG_PORT, 'base'], [COMPTES_PORT, 'service des comptes'], [RH_PORT, 'API RH'], [HR_WEB_PORT, 'application RH']]) {
+for (const [port, label] of [[PG_PORT, 'base'], [COMPTES_PORT, 'service des comptes'], [RH_PORT, 'API RH'], [HR_WEB_PORT, 'application RH'], [ADMIN_WEB_PORT, 'application Administration']]) {
   if (!(await portFree(port))) fail(`Le port ${port} (${label}) est occupé : arrêtez l'autre pile locale (scripts/local-stack.mjs) ou le programme qui l'utilise.`);
 }
 mkdirSync(join(home, 'logs'), { recursive: true });
@@ -98,6 +100,8 @@ const rhEnv = {
   ALLOWED_ORIGINS: `http://127.0.0.1:${HR_WEB_PORT},http://localhost:${HR_WEB_PORT}`,
 };
 const hrWebEnv = { COMPTES_API_URL: comptesUrl, HR_API_URL: rhUrl };
+// L'Administration n'a ni base ni API propres : tout passe par le service des comptes.
+const adminWebEnv = { COMPTES_API_URL: comptesUrl };
 
 // --- compilation (seulement si nécessaire) -----------------------------------------------------------------------
 const rebuild = flag('rebuild');
@@ -116,21 +120,24 @@ for (const [dir, label] of [[comptesDir, 'service des comptes'], [rhDir, 'API RH
     node(dir, tsc, ['-p', 'tsconfig.build.json'], {}, `compilation (${label})`);
   }
 }
-// Les adresses des API sont figées dans l'application RH à la compilation (réécritures) : on recompile si elles changent.
-const nextCli = join(hrWebDir, 'node_modules', 'next', 'dist', 'bin', 'next');
-const stamp = join(home, 'hr-web-build.json');
-const builtFor = existsSync(stamp) ? readFileSync(stamp, 'utf8') : null;
+// Les adresses des API sont figées dans les applications web à la compilation (réécritures) : on recompile si elles changent.
 // Dossier de construction distinct de celui de local-stack.mjs (autres adresses d'API) : les deux piles ne s'écrasent pas.
 const distDir = '.next-plateformes';
-if (rebuild || builtFor !== JSON.stringify(hrWebEnv) || !existsSync(join(hrWebDir, distDir, 'BUILD_ID'))) {
-  say('\n▶ Compilation de l\'application RH');
+const nextCliOf = (dir) => join(dir, 'node_modules', 'next', 'dist', 'bin', 'next');
+function buildWeb(dir, env, stampName, label) {
+  const stamp = join(home, stampName);
+  const builtFor = existsSync(stamp) ? readFileSync(stamp, 'utf8') : null;
+  if (!rebuild && builtFor === JSON.stringify(env) && existsSync(join(dir, distDir, 'BUILD_ID'))) return;
+  say(`\n▶ Compilation de l'application ${label}`);
   // Next.js réécrit next-env.d.ts et tsconfig.json pour un dossier de construction non standard : on les remet tels quels (fichiers suivis par Git).
-  const tracked = ['next-env.d.ts', 'tsconfig.json'].map((name) => [join(hrWebDir, name), readFileSync(join(hrWebDir, name))]);
-  const build = spawnSync(process.execPath, [nextCli, 'build'], { cwd: hrWebDir, stdio: 'inherit', env: { ...process.env, ...hrWebEnv, NEXT_DIST_DIR: distDir, NODE_ENV: 'production' } });
+  const tracked = ['next-env.d.ts', 'tsconfig.json'].map((name) => [join(dir, name), readFileSync(join(dir, name))]);
+  const build = spawnSync(process.execPath, [nextCliOf(dir), 'build'], { cwd: dir, stdio: 'inherit', env: { ...process.env, ...env, NEXT_DIST_DIR: distDir, NODE_ENV: 'production' } });
   for (const [file, content] of tracked) writeFileSync(file, content);
-  if (build.status !== 0) fail(`compilation de l'application RH a échoué (code ${build.status})`);
-  writeFileSync(stamp, JSON.stringify(hrWebEnv));
+  if (build.status !== 0) fail(`compilation de l'application ${label} a échoué (code ${build.status})`);
+  writeFileSync(stamp, JSON.stringify(env));
 }
+buildWeb(hrWebDir, hrWebEnv, 'hr-web-build.json', 'RH');
+buildWeb(adminWebDir, adminWebEnv, 'admin-web-build.json', 'Administration');
 
 // --- base PostgreSQL persistante (une instance, deux bases : chaque service a la sienne) ---------------------------
 const comptesRequire = createRequire(join(comptesDir, 'package.json'));
@@ -218,11 +225,14 @@ await waitFor(`${comptesUrl}/health/ready`, 'Service des comptes');
 start('rh-api', rhDir, join('dist', 'src', 'main.js'), [], rhEnv);
 await waitFor(`${rhUrl}/health/ready`, 'API RH');
 if (seed === 'demo') node(rhDir, join('dist', 'src', 'cli', 'demo-organigramme.js'), [], rhEnv, 'organigramme de démonstration');
-start('hr-web', hrWebDir, nextCli, ['start', '-H', '127.0.0.1', '-p', String(HR_WEB_PORT)], { ...hrWebEnv, NEXT_DIST_DIR: distDir });
+start('hr-web', hrWebDir, nextCliOf(hrWebDir), ['start', '-H', '127.0.0.1', '-p', String(HR_WEB_PORT)], { ...hrWebEnv, NEXT_DIST_DIR: distDir });
 await waitFor(`http://127.0.0.1:${HR_WEB_PORT}/login`, 'Application RH');
+start('admin-web', adminWebDir, nextCliOf(adminWebDir), ['start', '-H', '127.0.0.1', '-p', String(ADMIN_WEB_PORT)], { ...adminWebEnv, NEXT_DIST_DIR: distDir });
+await waitFor(`http://127.0.0.1:${ADMIN_WEB_PORT}/login`, 'Application Administration');
 
 say(`\n✔ Prêt${seed ? ` (seed ${seed})` : ''}.
    Application RH        http://127.0.0.1:${HR_WEB_PORT}
+   Administration        http://127.0.0.1:${ADMIN_WEB_PORT}
    Service des comptes   ${comptesUrl}/api/docs
    API RH                ${rhUrl}/api/docs
    Journaux              ${join(home, 'logs')} (liens d'invitation et de réinitialisation dans comptes-api.log)

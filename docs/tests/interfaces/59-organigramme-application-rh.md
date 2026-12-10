@@ -24,7 +24,7 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 
 ## Accessibilité
 - ☐ Rejouer la liste de la [fiche 25](25-organigramme.md) (liste nommée « Organigramme du personnel », nœuds repliables `details` natifs au clavier, compteur annoncé).
-- ✔ Audit automatisé : `scripts/a11y-audit-rh.mjs`, 0 violation le 2026-12-10 (CPT-3a).
+- ✔ Audit automatisé : `scripts/a11y-audit-plateformes.mjs`, 0 violation le 2026-12-10 (CPT-3a).
 
 ## Tests automatisés qui couvrent cet écran
 - Application RH : `apps/hr-web/test/hr-web.test.ts` — « menu de l’application RH » (entrée « Organigramme » pour tous les profils qui lisent l'annuaire).

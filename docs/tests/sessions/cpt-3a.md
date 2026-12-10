@@ -12,6 +12,6 @@
 | 6 | Avertissement | Fiche 65, scénarios 1 à 3 | Fenêtre, focus, annonce, Échap prolonge | ✅ navigateur et audit |
 | 7 | Échéance | Fiche 65, scénario 4 | Retour à la connexion, « Session fermée », session fermée côté serveur | ✅ audit |
 | 8 | Deux onglets | Fiche 65, scénarios 6 et 7 | Avertissement et prolongation partagés | ⏸ couvert par la logique (tests) ; à jouer à la main |
-| 9 | Accessibilité | `node scripts/a11y-audit-rh.mjs --compte <compte sans second facteur>` | Aucune violation | ✅ 14 états, 0 violation (après correction du calendrier et du tableau commun) |
+| 9 | Accessibilité | `node scripts/a11y-audit-plateformes.mjs --compte <compte sans second facteur>` | Aucune violation | ✅ 14 états, 0 violation (après correction du calendrier et du tableau commun) |
 | 10 | Réglage d'essai hors poste local | Test `effectiveLimitMs` | Ignoré sur un autre hôte et hors de 3 à 180 | ✅ |
-| 11 | Image de l'application RH | CI, tâche `images` | Construite | À constater sur la PR |
+| 11 | Image de l'application RH | CI, tâche `images` | Construite | *Rectifié (CPT-3b) : l'étape manquait dans la CI ; ajoutée par CPT-3b* |

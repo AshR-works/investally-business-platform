@@ -26,7 +26,7 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 ## Accessibilité
 - ☐ Rejouer la liste de la [fiche 31](31-soldes-de-conge.md) (onglets avec `aria-current=page`, champ « Rechercher un employé » nommé).
 - ☐ Fenêtre « Ajuster le solde <année> » : focus dans la fenêtre, Échap ferme, retour du focus au menu de ligne.
-- ✔ Audit automatisé : `scripts/a11y-audit-rh.mjs`, 0 violation le 2026-12-10 (CPT-3a).
+- ✔ Audit automatisé : `scripts/a11y-audit-plateformes.mjs`, 0 violation le 2026-12-10 (CPT-3a).
 
 ## Tests automatisés qui couvrent cet écran
 - Application RH : `apps/hr-web/test/hr-web.test.ts` — « les onglets des absences pointent vers les adresses de l’application RH ».
