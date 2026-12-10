@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-10",
+  "base": "http://127.0.0.1:3002",
+  "navigateur": "msedge.exe",
+  "compte": "compte2@…",
+  "etats": [
+    {
+      "label": "Connexion",
+      "url": "/login",
+      "titre": "Connexion — Investally RH",
+      "langue": "fr",
+      "focus": "input «  »",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 38
+      }
+    },
+    {
+      "label": "Second facteur — présentation",
+      "url": "/mfa",
+      "titre": "Activez la vérification en deux étapes — Investally RH",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 33
+      }
+    },
+    {
+      "label": "Second facteur — QR code",
+      "url": "/mfa",
+      "titre": "Scannez le QR code — Investally RH",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 36
+      }
+    },
+    {
+      "label": "Second facteur — codes de secours",
+      "url": "/mfa",
+      "titre": "Conservez vos codes de secours — Investally RH",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 34
+      }
+    },
+    {
+      "label": "Annuaire",
+      "url": "/",
+      "titre": "Annuaire — Investally RH",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 51
+      }
+    },
+    {
+      "label": "Personnel",
+      "url": "/employees",
+      "titre": "Personnel — Investally RH",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 52
+      }
+    },
+    {
+      "label": "Organigramme",
+      "url": "/org-chart",
+      "titre": "Organigramme — Investally RH",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 42
+      }
+    },
+    {
+      "label": "Mes absences",
+      "url": "/leave",
+      "titre": "Mes absences — Investally RH",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 49
+      }
+    },
+    {
+      "label": "Absences à valider",
+      "url": "/leave/approvals",
+      "titre": "À valider — Investally RH",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 39
+      }
+    },
+    {
+      "label": "Calendrier d'équipe",
+      "url": "/leave/calendar",
+      "titre": "Calendrier d’équipe — Investally RH",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 1,
+        "passes": 47
+      }
+    },
+    {
+      "label": "Soldes de congé",
+      "url": "/leave/balances",
+      "titre": "Soldes — Investally RH",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 39
+      }
+    },
+    {
+      "label": "Présences",
+      "url": "/presences",
+      "titre": "Présences — Investally RH",
+      "langue": "fr",
+      "focus": "aucun",
+      "axe": {
+        "violations": [],
+        "incomplete": 1,
+        "passes": 46
+      }
+    },
+    {
+      "label": "Avertissement d'inactivité",
+      "url": "/",
+      "titre": "Annuaire — Investally RH",
+      "langue": "fr",
+      "focus": "button « Rester connecté »",
+      "axe": {
+        "violations": [],
+        "incomplete": 1,
+        "passes": 52
+      }
+    },
+    {
+      "label": "Connexion — après déconnexion pour inactivité",
+      "url": "/login",
+      "titre": "Connexion — Investally RH",
+      "langue": "fr",
+      "focus": "input «  »",
+      "axe": {
+        "violations": [],
+        "incomplete": 0,
+        "passes": 38
+      }
+    }
+  ]
+}

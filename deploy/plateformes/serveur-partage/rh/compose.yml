@@ -70,8 +70,11 @@ services:
     build:
       context: ../../../..
       dockerfile: apps/hr-web/Dockerfile
+      # Réécritures /api de l'application (CPT-3) : de secours seulement, l'aiguilleur envoie déjà /api/v1/auth/* au service des comptes
+      # et le reste de /api/* à l'API RH avant d'atteindre rh-web.
       args:
         HR_API_URL: http://rh-api:3001
+        COMPTES_API_URL: http://comptes-api:3001
     image: investally-rh-web:${RH_VERSION:-local}
     restart: unless-stopped
     healthcheck:

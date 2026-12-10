@@ -1,0 +1,174 @@
+// Audit d'accessibilité de l'application RH (apps/hr-web) servie par la pile des plateformes (CPT-3) : axe-core, WCAG 2.0 à 2.2 A et AA
+// + bonnes pratiques, sur chaque écran et sur la fenêtre d'avertissement d'inactivité.
+//
+//   node scripts/plateformes-local.mjs --seed=demo        (dans un autre terminal)
+//   node scripts/a11y-audit-rh.mjs [--base http://127.0.0.1:3002] [--compte direction@demo.investally.test] [--out docs/accessibilite/resultats]
+//
+// Le compte doit être un compte de démonstration SANS second facteur enrôlé (le script l'enrôle) ; son mot de passe est lu dans le
+// fichier local de la pile (INVESTALLY_PLATEFORMES_HOME/demo-accounts.json), jamais affiché. Base jetable uniquement.
+// Complète scripts/a11y-audit.mjs (parcours du CRM) ; même limite : ce n'est pas une écoute avec un vrai lecteur d'écran.
+import { spawn, spawnSync } from 'node:child_process';
+import { createHmac } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const axeSource = readFileSync(createRequire(join(root, 'apps/web/package.json')).resolve('axe-core/axe.min.js'), 'utf8');
+const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > -1 ? process.argv[i + 1] : fallback; };
+const BASE = arg('base', 'http://127.0.0.1:3002');
+const EMAIL = arg('compte', 'direction@demo.investally.test');
+const OUT = resolve(root, arg('out', 'docs/accessibilite/resultats'));
+const home = resolve(process.env.INVESTALLY_PLATEFORMES_HOME ?? join(root, '..', 'investally-plateformes-local'));
+const account = JSON.parse(readFileSync(join(home, 'demo-accounts.json'), 'utf8')).find((a) => a.email === EMAIL);
+if (!account) throw new Error(`Compte ${EMAIL} absent de ${join(home, 'demo-accounts.json')} : lancez la pile avec --seed=demo.`);
+
+// ---------------------------------------------------------------- navigateur sans fenêtre (protocole DevTools)
+// Sans les options « background », Edge sans fenêtre ralentit les minuteries de la page après deux minutes (mesuré : 13 tics au lieu de 30
+// entre 120 et 150 s) et l'échéance d'inactivité serait constatée en retard.
+const browserPath = [process.env.BROWSER_PATH, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/chromium', '/usr/bin/google-chrome'].filter(Boolean).find((p) => existsSync(p));
+if (!browserPath) throw new Error('Aucun navigateur trouvé : définissez BROWSER_PATH.');
+const PORT = 9700 + Math.floor(Math.random() * 200);
+const proc = spawn(browserPath, ['--headless=new', '--disable-gpu', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', `--remote-debugging-port=${PORT}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'a11y-rh-'))}`, '--no-first-run', '--window-size=1280,900', 'about:blank'], { stdio: 'ignore' });
+process.on('exit', () => (process.platform === 'win32' && proc.pid ? spawnSync('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { stdio: 'ignore' }) : proc.kill()));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let wsUrl = null;
+for (let i = 0; i < 60 && !wsUrl; i++) {
+  try { wsUrl = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).find((t) => t.type === 'page')?.webSocketDebuggerUrl; } catch { /* pas encore prêt */ }
+  if (!wsUrl) await sleep(250);
+}
+if (!wsUrl) throw new Error('Navigateur injoignable');
+const socket = new WebSocket(wsUrl);
+await new Promise((r) => socket.addEventListener('open', r, { once: true }));
+let nextId = 0;
+const pending = new Map();
+socket.addEventListener('message', (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } });
+const send = (method, params = {}) => new Promise((ok, ko) => {
+  const id = ++nextId;
+  const timer = setTimeout(() => { pending.delete(id); ko(new Error(`${method} : pas de réponse après 60 s`)); }, 60_000);
+  pending.set(id, (d) => { clearTimeout(timer); return d.error ? ko(new Error(`${method} : ${d.error.message}`)) : ok(d.result); });
+  socket.send(JSON.stringify({ id, method, params }));
+});
+await send('Page.enable');
+await send('Runtime.enable');
+const js = async (expression) => {
+  const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? 'Erreur JS');
+  return r.result.value;
+};
+const go = async (path) => { await send('Page.navigate', { url: BASE + path }); await sleep(2000); };
+const waitFor = async (predicate, label, timeout = 15000) => {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) { if (await js(`Boolean(${predicate})`)) return; await sleep(250); }
+  const etat = await js("JSON.stringify({ page: location.pathname, texte: document.body.innerText.slice(0, 160) })").catch(() => 'illisible');
+  throw new Error(`Délai dépassé : ${label} (état : ${etat})`);
+};
+const setValue = (selector, value) => js(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+const clickText = (text) => js(`(() => { const b = [...document.querySelectorAll('button, a')].find((x) => x.textContent.trim().startsWith(${JSON.stringify(text)})); if (!b) throw new Error('Bouton introuvable : ' + ${JSON.stringify(text)}); b.click(); })()`);
+function totp(secret) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '';
+  for (const c of secret.replace(/\s+/g, '').toUpperCase()) bits += alphabet.indexOf(c).toString(2).padStart(5, '0');
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  const h = createHmac('sha1', Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)))).update(counter).digest();
+  return String((h.readUInt32BE(h[19] & 15) & 0x7fffffff) % 1_000_000).padStart(6, '0');
+}
+
+// ---------------------------------------------------------------- audit d'un état d'écran
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+const results = [];
+async function audit(label) {
+  await sleep(500);
+  await js(`(window.axe || (0, eval)(${JSON.stringify(axeSource)}), true)`);
+  const axe = await js(`axe.run(document, { runOnly: { type: 'tag', values: ${JSON.stringify(TAGS)} } }).then((r) => ({
+    violations: r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, exemple: v.nodes[0] && v.nodes[0].target.join(' ') })),
+    incomplete: r.incomplete.length, passes: r.passes.length }))`);
+  const page = await js('({ url: location.pathname, titre: document.title, langue: document.documentElement.lang, focus: document.activeElement && document.activeElement !== document.body ? document.activeElement.tagName.toLowerCase() + " « " + document.activeElement.textContent.trim().slice(0, 40) + " »" : "aucun" })');
+  results.push({ label, ...page, axe });
+  console.log(`${axe.violations.length ? '✘' : '✔'} ${label} — ${axe.violations.length} violation(s), ${axe.incomplete} à vérifier, ${axe.passes} règles satisfaites`);
+  for (const v of axe.violations) console.log(`    ${v.impact} ${v.id} (${v.nodes}) : ${v.help} — ${v.exemple}`);
+}
+const expectThat = async (label, expression) => {
+  if (!(await js(expression))) throw new Error(`Comportement attendu non constaté : ${label}`);
+  console.log(`✔ ${label}`);
+};
+
+// ---------------------------------------------------------------- parcours
+let failed = false;
+try {
+  await go('/login');
+  await audit('Connexion');
+  await setValue('input[type=email]', EMAIL);
+  await setValue('input[type=password]', account.password);
+  await clickText('Se connecter');
+  await waitFor("location.pathname === '/mfa'", 'second facteur');
+  await audit('Second facteur — présentation');
+  await clickText('Commencer');
+  await waitFor("document.body.innerText.includes('Clé manuelle')", 'clé manuelle');
+  await audit('Second facteur — QR code');
+  const secret = await js("document.body.innerText.match(/Clé manuelle : ([A-Z2-7 ]+)/)[1]");
+  const code = totp(secret);
+  for (let i = 0; i < 6; i++) await setValue(`input[aria-label="Chiffre ${i + 1} sur 6"]`, code[i]);
+  await clickText('Confirmer');
+  await waitFor("document.body.innerText.includes('codes de secours')", 'codes de secours');
+  await audit('Second facteur — codes de secours');
+  await js("document.querySelector('input[type=checkbox]').click()");
+  await clickText('Continuer');
+  await waitFor("location.pathname === '/' && document.querySelector('main h1')", 'annuaire');
+  for (const [path, label] of [['/', 'Annuaire'], ['/employees', 'Personnel'], ['/org-chart', 'Organigramme'], ['/leave', 'Mes absences'], ['/leave/approvals', 'Absences à valider'], ['/leave/calendar', "Calendrier d'équipe"], ['/leave/balances', 'Soldes de congé'], ['/presences', 'Présences']]) {
+    await go(path);
+    await waitFor("document.querySelector('main h1')", label);
+    await audit(label);
+  }
+  const fiche = await js("document.querySelector('main a[href^=\"/employees/\"]')?.getAttribute('href') ?? null");
+  if (fiche) { await go(fiche); await waitFor("document.querySelector('main h1')", 'fiche'); await audit('Fiche employé'); }
+
+  // Fenêtre d'inactivité : durée d'essai de 3 minutes (le minimum), l'avertissement s'ouvre après une minute sans geste.
+  await js("localStorage.setItem('investally:inactivite:essai-minutes', '3')");
+  await go('/');
+  console.log('… attente de l’avertissement (1 minute sans geste)');
+  await waitFor("document.querySelector('[role=alertdialog]')", "avertissement d'inactivité", 90_000);
+  await expectThat('fenêtre modale nommée et décrite', "(() => { const d = document.querySelector('[role=alertdialog]'); return d.getAttribute('aria-modal') === 'true' && document.getElementById(d.getAttribute('aria-labelledby'))?.textContent === 'Toujours là ?' && !!document.getElementById(d.getAttribute('aria-describedby')); })()");
+  await expectThat('focus sur « Rester connecté »', "document.activeElement?.textContent.trim() === 'Rester connecté'");
+  await expectThat("ouverture annoncée", "[...document.querySelectorAll('[role=status]')].some((e) => /déconnecté dans/.test(e.textContent))");
+  await audit("Avertissement d'inactivité");
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  await expectThat('Tab reste dans la fenêtre', "!!document.activeElement?.closest('[role=alertdialog]')");
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await sleep(500);
+  await expectThat('Échap prolonge (fenêtre fermée, « Session prolongée » annoncé)', "!document.querySelector('[role=alertdialog]') && [...document.querySelectorAll('[role=status]')].some((e) => e.textContent.includes('Session prolongée'))");
+  // Échéance : sans geste, l'avertissement revient, puis la session est fermée au bout de la durée d'essai.
+  console.log('… attente de l’échéance (3 minutes sans geste)');
+  const releve = setInterval(() => {
+    js("JSON.stringify({ page: location.pathname, avertissement: !!document.querySelector('[role=alertdialog]'), activiteIlYA: Math.round((Date.now() - Number(Object.entries(localStorage).find(([k]) => k.startsWith('investally:activite:'))?.[1] ?? 0)) / 1000) })")
+      .then((etat) => console.log(`  relevé : ${etat}`)).catch(() => {});
+  }, 20_000);
+  try {
+    await waitFor("location.pathname === '/login' && document.body.innerText.includes('Session fermée')", 'déconnexion à l’échéance', 220_000);
+  } finally {
+    clearInterval(releve);
+  }
+  await expectThat("retour à la connexion avec le motif « Session fermée »", "document.body.innerText.includes('sans activité')");
+  await audit('Connexion — après déconnexion pour inactivité');
+  await go('/login');
+  await expectThat('le motif disparaît au rechargement', "!document.body.innerText.includes('Session fermée')");
+  await go('/employees');
+  await waitFor("location.pathname === '/login'", 'session bien fermée côté serveur');
+  console.log('✔ la session est fermée : une page protégée renvoie à la connexion');
+} catch (error) {
+  failed = true;
+  console.error(`✘ ${error.message}`);
+}
+
+mkdirSync(OUT, { recursive: true });
+const date = new Date().toISOString().slice(0, 10);
+const file = join(OUT, `audit-application-rh-${date}.json`);
+writeFileSync(file, `${JSON.stringify({ date, base: BASE, navigateur: browserPath.split(/[\\/]/).pop(), compte: EMAIL.replace(/@.*/, '@…'), etats: results }, null, 2)}\n`);
+const total = results.reduce((n, r) => n + r.axe.violations.length, 0);
+console.log(`\n${total || failed ? '✘' : '✔'} ${results.length} états audités, ${total} violation(s). Résultats : ${file}`);
+process.exit(total || failed ? 1 : 0);

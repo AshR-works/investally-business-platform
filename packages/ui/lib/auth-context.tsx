@@ -4,6 +4,8 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { api, refreshAccessToken, setAccessToken, setSessionLostHandler, setStepUpHandler } from './api';
 import type { Profile } from './types';
 import { StepUpDialog } from '../components/step-up-dialog';
+import { InactivityGuard } from '../components/inactivity-guard';
+import { usePlatform } from './platform';
 
 /**
  * loading        : on vérifie s'il existe une session (cookie de rafraîchissement)
@@ -60,6 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [stepUp, setStepUp] = useState<{ resolve: (ok: boolean) => void } | null>(null);
   const started = useRef(false);
+  const platform = usePlatform();
 
   const clear = useCallback(() => {
     setAccessToken(null);
@@ -135,6 +138,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={value}>
       {children}
+      {status === 'ready' && platform.idleMinutes && (
+        <InactivityGuard platform={platform.name} limitMs={platform.idleMinutes * 60_000} onExpire={value.logout} />
+      )}
       {stepUp && (
         <StepUpDialog
           onDone={(ok) => {

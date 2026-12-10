@@ -97,7 +97,8 @@ export default function LeaveCalendarPage() {
             </label>
           )}
         </div>
-        <div className="overflow-x-auto">
+        {/* Zone défilante atteignable au clavier (WCAG 2.1.1, règle axe scrollable-region-focusable) : flèches gauche et droite une fois ciblée. */}
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`Calendrier des absences de ${monthTitle}, défilement horizontal`}>
           <table className="w-full border-collapse text-[length:var(--text-sm)]">
             <caption className="sr-only">Absences de {monthTitle}</caption>
             <thead>
