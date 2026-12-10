@@ -14,22 +14,43 @@ describe('Sessions par plateforme (CPT-1)', () => {
 
   it('la connexion ouvre une session de la plateforme demandée ; le jeton ne porte que les droits de cette plateforme', async () => {
     const w = buildIamWorld();
-    await w.createDefaultUser([RoleCode.SuperAdmin], 'admin@investally.test');
+    // La Direction entre dans la RH et dans le CRM ; l'administrateur des comptes, dans la seule Administration (D93).
+    await w.createDefaultUser([RoleCode.Direction], 'direction@investally.test');
+    await w.createDefaultUser([RoleCode.AccountsAdmin], 'admin@investally.test');
 
-    const rh = await connecte(w, 'admin@investally.test', Plateforme.Rh);
+    const rh = await connecte(w, 'direction@investally.test', Plateforme.Rh);
     expect(w.sessions.items.get(rh.sessionId)!.plateforme).toBe(Plateforme.Rh);
     const claimsRh = (await w.accessTokens.verify(rh.accessToken, w.clock.now()))!;
     expect(claimsRh.plateforme).toBe(Plateforme.Rh);
     expect(Object.keys(claimsRh.droits).every((p) => p.startsWith('hr.') || p.startsWith('iam.session.'))).toBe(true);
     expect(claimsRh.droits['hr.employee.read']).toBe(Scope.All);
 
+    const crm = await connecte(w, 'direction@investally.test', Plateforme.Crm);
+    const claimsCrm = (await w.accessTokens.verify(crm.accessToken, w.clock.now()))!;
+    expect(claimsCrm.plateforme).toBe(Plateforme.Crm);
+    expect(Object.keys(claimsCrm.droits).some((p) => p.startsWith('hr.'))).toBe(false);
+    // Deux sessions distinctes, une par plateforme.
+    expect(crm.sessionId).not.toBe(rh.sessionId);
+
     const admin = await connecte(w, 'admin@investally.test', Plateforme.Administration);
     const claimsAdmin = (await w.accessTokens.verify(admin.accessToken, w.clock.now()))!;
     expect(claimsAdmin.plateforme).toBe(Plateforme.Administration);
     expect(claimsAdmin.droits['iam.user.read']).toBe(Scope.All);
     expect(Object.keys(claimsAdmin.droits).some((p) => p.startsWith('hr.'))).toBe(false);
-    // Deux sessions distinctes, une par plateforme.
-    expect(admin.sessionId).not.toBe(rh.sessionId);
+  });
+
+  it("CPT4-6 : l'Administration est réservée aux comptes d'administration ; un administrateur n'entre dans aucune plateforme métier (D93)", async () => {
+    const w = buildIamWorld();
+    await w.createDefaultUser([RoleCode.Direction], 'direction@investally.test');
+    await w.createDefaultUser([RoleCode.AccountsAdmin], 'admin@investally.test');
+    w.audit.length = 0;
+    // La Direction détient `audit.log.read` (droit de l'Administration) mais n'est pas un compte d'administration.
+    await expect(connecte(w, 'direction@investally.test', Plateforme.Administration)).rejects.toMatchObject({ code: 'UNAUTHENTICATED', message: 'Identifiants invalides' });
+    for (const plateforme of [Plateforme.Rh, Plateforme.Crm, Plateforme.Finance, Plateforme.Assets]) {
+      await expect(connecte(w, 'admin@investally.test', plateforme)).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    }
+    expect(w.audit.filter((a) => a.action === AuditAction.LoginFailed).map((a) => (a.newValue as { reason: string }).reason)).toEqual(Array(5).fill('PLATFORM_NOT_GRANTED'));
+    expect(w.sessions.items.size).toBe(0);
   });
 
   it("refuse la connexion à une plateforme sans droit propre : réponse identique à un mauvais mot de passe, sans compter d'échec, auditée", async () => {
@@ -50,15 +71,15 @@ describe('Sessions par plateforme (CPT-1)', () => {
 
   it("un jeton de rafraîchissement ne sert que sur la plateforme de sa session (présenté ailleurs : refus, et il est consommé)", async () => {
     const w = buildIamWorld();
-    await w.createDefaultUser([RoleCode.SuperAdmin], 'admin@investally.test');
-    const rh = await connecte(w, 'admin@investally.test', Plateforme.Rh);
-    await expect(w.refresh.execute({ refreshToken: rh.refreshToken, plateforme: Plateforme.Administration, actor: actor() })).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    await w.createDefaultUser([RoleCode.Direction], 'direction@investally.test');
+    const rh = await connecte(w, 'direction@investally.test', Plateforme.Rh);
+    await expect(w.refresh.execute({ refreshToken: rh.refreshToken, plateforme: Plateforme.Crm, actor: actor() })).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
     await expect(w.refresh.execute({ refreshToken: rh.refreshToken, plateforme: Plateforme.Rh, actor: actor() })).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
   });
 
   it('le rafraîchissement relit les droits : accès retiré à la plateforme → la session de cette plateforme est révoquée', async () => {
     const w = buildIamWorld();
-    const { id } = await w.createDefaultUser([RoleCode.SuperAdmin], 'admin@investally.test');
+    const { id } = await w.createDefaultUser([RoleCode.AccountsAdmin], 'admin@investally.test');
     const admin = await connecte(w, 'admin@investally.test', Plateforme.Administration);
     w.users.roles.set(id, [RoleCode.AccountManager]);
     await expect(w.refresh.execute({ refreshToken: admin.refreshToken, plateforme: Plateforme.Administration, actor: actor() })).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
@@ -78,8 +99,8 @@ describe('Sessions par plateforme (CPT-1)', () => {
 
   it("un jeton n'est accepté que pour la session de SA plateforme", async () => {
     const w = buildIamWorld();
-    await w.createDefaultUser([RoleCode.SuperAdmin], 'admin@investally.test');
-    const rh = await connecte(w, 'admin@investally.test', Plateforme.Rh);
+    await w.createDefaultUser([RoleCode.Direction], 'direction@investally.test');
+    const rh = await connecte(w, 'direction@investally.test', Plateforme.Rh);
     expect(await w.authenticate.execute(rh.accessToken)).toMatchObject({ plateforme: Plateforme.Rh });
     // Jeton correctement signé mais dont l'audience (Administration) ne correspond pas à la session (RH).
     const detourne = await w.accessTokens.issue({ sub: rh.userId, sid: rh.sessionId, amr: ['pwd'], plateforme: Plateforme.Administration, droits: {} }, 15 * 60_000, w.clock.now());
@@ -116,10 +137,10 @@ describe('Sessions par plateforme (CPT-1)', () => {
 
   it('IW-4 : un administrateur coupe les sessions d\'une seule plateforme, ou de toutes ; chaque révocation est auditée', async () => {
     const w = buildIamWorld();
-    const boss = await w.createDefaultUser([RoleCode.SuperAdmin], 'boss@investally.test');
-    await w.createDefaultUser([RoleCode.SuperAdmin], 'cible@investally.test');
+    const boss = await w.createDefaultUser([RoleCode.AccountsAdmin], 'boss@investally.test');
+    await w.createDefaultUser([RoleCode.Direction], 'cible@investally.test');
     const rh = await connecte(w, 'cible@investally.test', Plateforme.Rh);
-    const admin = await connecte(w, 'cible@investally.test', Plateforme.Administration);
+    const admin = await connecte(w, 'cible@investally.test', Plateforme.Crm);
     const access = await w.authorization.contextFor(boss.id);
     w.audit.length = 0;
 

@@ -9,7 +9,8 @@ import { UuidV7Generator } from '../platform/uuid-v7-generator';
 import { askHidden, parseAdminArgs } from './create-admin.logic';
 
 /**
- * Crée un compte SuperAdmin (le premier, puis le second : il en faut au moins deux, sans compte partagé).
+ * Crée un administrateur des comptes (le premier, puis le second : il en faut deux pour la validation à deux, D93,
+ * sans compte partagé). Seule voie hors validation à deux : elle exige l'accès au serveur.
  *   pnpm crm-api build
  *   pnpm crm-api admin:create -- --email prenom.nom@exemple.test --name "Prénom Nom"
  * Mot de passe : saisie masquée, ou variable BOOTSTRAP_ADMIN_PASSWORD (automatisation). Aucun mot de passe par défaut,
@@ -31,10 +32,11 @@ async function main() {
       email,
       displayName: name,
       password,
-      roles: [RoleCode.SuperAdmin],
+      // D93 (CPT4-1, CPT4-3) : un administrateur des comptes, sans accès métier ; le premier et le second naissent ici, sur le serveur.
+      roles: [RoleCode.AccountsAdmin],
       actor: { userId: null, sessionId: null, ipAddress: 'cli', device: 'cli:admin:create' },
     });
-    console.log(`SuperAdmin créé : ${created.email} (identifiant ${created.id}).`);
+    console.log(`Administrateur des comptes créé : ${created.email} (identifiant ${created.id}).`);
     console.log('À la première connexion, il devra enrôler son application d\'authentification (MFA obligatoire).');
   } finally {
     await app.close();

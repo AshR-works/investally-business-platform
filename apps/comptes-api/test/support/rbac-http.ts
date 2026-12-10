@@ -1,6 +1,6 @@
 import { AccessTokenService, ACCESS_TOKEN_SERVICE } from '../../src/modules/iam/application/ports';
 import { CreateUserUseCase } from '../../src/modules/iam/application/create-user.use-case';
-import { Plateforme, ROLES, RoleCode, droitsPourPlateforme, peutEntrer, resolveGrants } from '@investally/acces';
+import { Plateforme, ROLES, RoleCode, droitsPourPlateforme, peutEntrerAvecRoles, resolveGrants } from '@investally/acces';
 import { SYSTEM_ACTOR, TEST_PASSWORD, TestApp, startTestApp, uniqueEmail } from './test-app';
 
 export interface ApiResponse {
@@ -55,10 +55,10 @@ function originePourAuth(path: string): Record<string, string> {
   return /^\/api\/v1\/auth\/(login|refresh)\b/.test(path) ? { origin: ORIGINES[Plateforme.Rh] } : {};
 }
 
-/** Plateforme la plus utile pour éprouver les droits d'un compte : l'Administration s'il peut y entrer, sinon la RH. */
+/** Plateforme la plus utile pour éprouver les droits d'un compte : l'Administration s'il peut y entrer (compte d'administration, D93), sinon la RH. */
 export function plateformeDeTest(roles: readonly RoleCode[]): Plateforme {
   const grants = roles.flatMap((role) => resolveGrants(role));
-  return peutEntrer(grants, Plateforme.Administration) ? Plateforme.Administration : Plateforme.Rh;
+  return peutEntrerAvecRoles(roles, grants, Plateforme.Administration) ? Plateforme.Administration : Plateforme.Rh;
 }
 
 export async function startRbacApp(): Promise<{ t: TestApp; api: Api }> {
@@ -93,4 +93,13 @@ export async function mfaSession(t: TestApp, api: Api, email: string, ip = '127.
   const droits = droitsPourPlateforme(roles.flatMap((role) => resolveGrants(role)), cible);
   const issued = await (t.get(ACCESS_TOKEN_SERVICE as never) as AccessTokenService).issue({ sub: userId, sid: sessionId, amr: ['pwd', 'otp'], plateforme: cible, droits }, 15 * 60_000, new Date());
   return { token: issued.token, userId, sessionId, plateforme: cible, passwordOnlyToken: login.body.accessToken as string };
+}
+
+/**
+ * Ajoute un rôle directement en base, sans passer par les règles (D93 interdit le cumul d'un rôle d'administration et
+ * d'un rôle métier) : simule une donnée héritée pour éprouver les défenses suivantes (garde de plateforme).
+ */
+export async function grantRoleDirectly(t: TestApp, userId: string, role: RoleCode): Promise<void> {
+  const { id } = await t.prisma.db.role.findUniqueOrThrow({ where: { code: role } });
+  await t.prisma.db.userRole.create({ data: { userId, roleId: id } });
 }

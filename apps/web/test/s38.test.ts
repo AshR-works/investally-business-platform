@@ -88,7 +88,7 @@ describe('familles de rôles', () => {
     const groups = groupRoles(serverRoles.filter((r) => r.code !== 'TAX'));
     expect(groups.flatMap((g) => g.roles.map((r) => r.code))).not.toContain('TAX');
     expect(groups.at(-1)?.group.id).toBe('administration');
-    expect(ROLE_GROUPS.at(-1)?.roles).toEqual(['SUPER_ADMIN']);
+    expect(ROLE_GROUPS.at(-1)?.roles).toEqual(['SUPER_ADMIN', 'ACCOUNTS_ADMIN']);
   });
 });
 

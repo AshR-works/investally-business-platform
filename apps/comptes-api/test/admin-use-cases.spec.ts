@@ -4,15 +4,15 @@ import { RoleCode, ROLES, resolveGrants } from '@investally/acces';
 import { UserStatus } from '../src/modules/iam/domain/user';
 import { AppConfig } from '@investally/noyau';
 import { actor } from './support/iam-fakes';
-import { buildIamWorld } from './support/iam-world';
+import { applied, buildIamWorld, pending } from './support/iam-world';
 
 type World = ReturnType<typeof buildIamWorld>;
 const HOUR = 3_600_000;
 const NEW_PASSWORD = 'cheval agrafeuse nuage lointain 73';
 
-/** Crée un administrateur actif (SuperAdmin) et retourne son contexte d'acteur. */
+/** Crée un administrateur des comptes actif et retourne son contexte d'acteur. */
 async function admin(w: World, email = 'admin@investally.test') {
-  const created = await w.createDefaultUser([RoleCode.SuperAdmin], email);
+  const created = await w.createDefaultUser([RoleCode.AccountsAdmin], email);
   return { id: created.id, actor: actor({ userId: created.id }), access: await w.authorization.contextFor(created.id) };
 }
 const emailTo = (w: World, address: string) => w.email.sent.filter((m) => m.to === address).at(-1);
@@ -62,9 +62,9 @@ describe('Invitation (B2)', () => {
     const boss = await admin(w);
     w.audit.length = 0;
 
-    const result = await w.inviteUser.execute({
+    const result = applied(await w.inviteUser.execute({
       email: 'Nouveau@Investally.test', displayName: 'Nouvelle Recrue', roles: [RoleCode.AccountManager], actor: boss.actor, access: boss.access,
-    });
+    }));
 
     expect(result.emailSent).toBe(true);
     expect(result.user).toMatchObject({ status: 'PENDING', roles: [RoleCode.AccountManager], mfaEnabled: false });
@@ -106,7 +106,7 @@ describe('Invitation (B2)', () => {
     const direction = await w.createDefaultUser([RoleCode.Direction], 'direction@investally.test');
     const weak = await w.authorization.contextFor(direction.id);
     await expect(
-      w.inviteUser.execute({ email: 'intrus@investally.test', displayName: 'Intrus', roles: [RoleCode.SuperAdmin], actor: actor({ userId: direction.id }), access: weak }),
+      w.inviteUser.execute({ email: 'intrus@investally.test', displayName: 'Intrus', roles: [RoleCode.AccountsAdmin], actor: actor({ userId: direction.id }), access: weak }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
     expect(w.users.items.size).toBe(2);
     expect(emailTo(w, 'intrus@investally.test')).toBeUndefined();
@@ -119,10 +119,10 @@ describe('Invitation (B2)', () => {
     const config = { publicUrl: 'https://crm.test' } as AppConfig;
     const invite = new InviteUserUseCase(
       w.users, w.invitations, w.refreshFactory, failingSender, { record: async (r) => { w.audit.push(r); } },
-      { run: (work) => work() }, w.clock, w.ids, config,
+      { run: (work) => work() }, w.clock, w.ids, config, w.gate,
     );
 
-    const result = await invite.execute({ email: 'x@investally.test', displayName: 'X Y', roles: [RoleCode.Support], actor: boss.actor, access: boss.access });
+    const result = applied(await invite.execute({ email: 'x@investally.test', displayName: 'X Y', roles: [RoleCode.Support], actor: boss.actor, access: boss.access }));
 
     expect(result.emailSent).toBe(false);
     expect(w.users.items.get(result.user.id)).toBeDefined();
@@ -134,7 +134,7 @@ describe('Invitation (B2)', () => {
 describe('Acceptation (B3) et renvoi (B4)', () => {
   async function invited(w: World) {
     const boss = await admin(w);
-    const result = await w.inviteUser.execute({ email: 'recrue@investally.test', displayName: 'Recrue Test', roles: [RoleCode.AccountManager], actor: boss.actor, access: boss.access });
+    const result = applied(await w.inviteUser.execute({ email: 'recrue@investally.test', displayName: 'Recrue Test', roles: [RoleCode.AccountManager], actor: boss.actor, access: boss.access }));
     return { boss, userId: result.user.id, token: tokenFrom(emailTo(w, 'recrue@investally.test')!.text) };
   }
 
@@ -235,7 +235,7 @@ describe('Attribution de rôles (B5, B7)', () => {
     const user = await w.createDefaultUser([RoleCode.Support], 'u@investally.test');
     w.audit.length = 0;
 
-    const view = await w.assignRoles.execute({ userId: user.id, roles: [RoleCode.AccountManager, RoleCode.Trainer], actor: boss.actor });
+    const view = applied(await w.assignRoles.execute({ userId: user.id, roles: [RoleCode.AccountManager, RoleCode.Trainer], actor: boss.actor }));
 
     expect(view.roles.sort()).toEqual([RoleCode.AccountManager, RoleCode.Trainer].sort());
     expect(w.audit[0]).toMatchObject({
@@ -245,11 +245,11 @@ describe('Attribution de rôles (B5, B7)', () => {
     });
   });
 
-  it('B5 — INTERDIT de modifier ses propres rôles, SuperAdmin compris', async () => {
+  it('B5 — INTERDIT de modifier ses propres rôles, administrateur compris', async () => {
     const w = buildIamWorld();
     const boss = await admin(w);
-    await expect(w.assignRoles.execute({ userId: boss.id, roles: [RoleCode.SuperAdmin, RoleCode.Direction], actor: boss.actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
-    expect(w.users.roles.get(boss.id)).toEqual([RoleCode.SuperAdmin]);
+    await expect(w.assignRoles.execute({ userId: boss.id, roles: [RoleCode.Support], actor: boss.actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    expect(w.users.roles.get(boss.id)).toEqual([RoleCode.AccountsAdmin]);
   });
 
   it('refuse les rôles inconnus, vides, et un utilisateur inconnu', async () => {
@@ -262,23 +262,28 @@ describe('Attribution de rôles (B5, B7)', () => {
     expect(w.users.roles.get(user.id)).toEqual([RoleCode.Support]);
   });
 
-  it('B7 — refuse de retirer le rôle SuperAdmin au DERNIER SuperAdmin actif', async () => {
+  it("B7 — refuse de retirer son rôle au DERNIER administrateur des comptes actif", async () => {
     const w = buildIamWorld();
     const lone = await admin(w);
     const other = await w.createDefaultUser([RoleCode.Direction], 'direction@investally.test');
     await expect(w.assignRoles.execute({ userId: lone.id, roles: [RoleCode.Direction], actor: actor({ userId: other.id }) })).rejects.toMatchObject({ code: 'INVARIANT_VIOLATION' });
-    expect(w.users.roles.get(lone.id)).toEqual([RoleCode.SuperAdmin]);
+    expect(w.users.roles.get(lone.id)).toEqual([RoleCode.AccountsAdmin]);
   });
 
-  it('B7 — l\'autorise quand un AUTRE SuperAdmin actif existe ; un SuperAdmin désactivé ne compte pas', async () => {
+  it("B7 — l'autorise quand un AUTRE administrateur actif existe, après l'accord d'un second ; un administrateur désactivé ne compte pas", async () => {
     const w = buildIamWorld();
     const first = await admin(w, 'a1@investally.test');
     const second = await admin(w, 'a2@investally.test');
-    await expect(w.assignRoles.execute({ userId: first.id, roles: [RoleCode.Direction], actor: second.actor })).resolves.toBeDefined();
+    const third = await admin(w, 'a3@investally.test');
+    const demand = pending(await w.assignRoles.execute({ userId: first.id, roles: [RoleCode.Direction], actor: second.actor }));
+    expect(w.users.roles.get(first.id)).toEqual([RoleCode.AccountsAdmin]);
+    await w.approveRequest.execute({ requestId: demand.request.id, access: third.access, actor: third.actor });
+    expect(w.users.roles.get(first.id)).toEqual([RoleCode.Direction]);
 
-    // second est maintenant le seul SuperAdmin actif : on ne peut plus le retirer
-    const third = await w.createDefaultUser([RoleCode.Direction], 'd@investally.test');
-    await expect(w.assignRoles.execute({ userId: second.id, roles: [RoleCode.Support], actor: actor({ userId: third.id }) })).rejects.toMatchObject({ code: 'INVARIANT_VIOLATION' });
+    // La désactivation reste immédiate : second est maintenant le seul administrateur actif, on ne peut plus le retirer.
+    applied(await w.setStatus.execute({ userId: third.id, enabled: false, actor: second.actor }));
+    const other = await w.createDefaultUser([RoleCode.Direction], 'd@investally.test');
+    await expect(w.assignRoles.execute({ userId: second.id, roles: [RoleCode.Support], actor: actor({ userId: other.id }) })).rejects.toMatchObject({ code: 'INVARIANT_VIOLATION' });
   });
 });
 
@@ -291,7 +296,7 @@ describe('Désactivation (B6)', () => {
     const b = await w.login.execute({ email: 'u@investally.test', password: w.PASSWORD, actor: actor({ device: 'autre' }) });
     w.audit.length = 0;
 
-    const view = await w.setStatus.execute({ userId: user.id, enabled: false, actor: boss.actor });
+    const view = applied(await w.setStatus.execute({ userId: user.id, enabled: false, actor: boss.actor }));
 
     expect(view.status).toBe('DISABLED');
     for (const s of [a, b]) expect(w.sessions.items.get(s.sessionId)!.revokedAt).not.toBeNull();
@@ -302,7 +307,7 @@ describe('Désactivation (B6)', () => {
     expect(w.audit[0]).toMatchObject({ action: AuditAction.Update, oldValue: { status: 'ACTIVE' }, newValue: { status: 'DISABLED', sessionsRevoked: 2 } });
   });
 
-  it('refuse de se désactiver soi-même et de désactiver le dernier SuperAdmin actif', async () => {
+  it('refuse de se désactiver soi-même et de désactiver le dernier administrateur actif', async () => {
     const w = buildIamWorld();
     const lone = await admin(w);
     await expect(w.setStatus.execute({ userId: lone.id, enabled: false, actor: lone.actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
@@ -311,13 +316,16 @@ describe('Désactivation (B6)', () => {
     expect(w.users.items.get(lone.id)!.status).toBe(UserStatus.Active);
   });
 
-  it('avec deux SuperAdmin on peut en désactiver un, puis le réactiver', async () => {
+  it("avec deux administrateurs on en désactive un aussitôt ; sa réactivation attend l'accord d'un autre administrateur (D93)", async () => {
     const w = buildIamWorld();
     const first = await admin(w, 'a1@investally.test');
     const second = await admin(w, 'a2@investally.test');
-    await w.setStatus.execute({ userId: first.id, enabled: false, actor: second.actor });
+    const third = await admin(w, 'a3@investally.test');
+    applied(await w.setStatus.execute({ userId: first.id, enabled: false, actor: second.actor }));
     expect(w.users.items.get(first.id)!.status).toBe(UserStatus.Disabled);
-    await w.setStatus.execute({ userId: first.id, enabled: true, actor: second.actor });
+    const demand = pending(await w.setStatus.execute({ userId: first.id, enabled: true, actor: second.actor }));
+    expect(w.users.items.get(first.id)!.status).toBe(UserStatus.Disabled);
+    await w.approveRequest.execute({ requestId: demand.request.id, access: third.access, actor: third.actor });
     expect(w.users.items.get(first.id)!.status).toBe(UserStatus.Active);
   });
 
@@ -326,7 +334,7 @@ describe('Désactivation (B6)', () => {
     const boss = await admin(w);
     const user = await w.createDefaultUser([RoleCode.Support], 'u@investally.test');
     await expect(w.setStatus.execute({ userId: user.id, enabled: true, actor: boss.actor })).rejects.toMatchObject({ code: 'CONFLICT' });
-    const invited = await w.inviteUser.execute({ email: 'n@investally.test', displayName: 'N N', roles: [RoleCode.Support], actor: boss.actor, access: boss.access });
+    const invited = applied(await w.inviteUser.execute({ email: 'n@investally.test', displayName: 'N N', roles: [RoleCode.Support], actor: boss.actor, access: boss.access }));
     await w.setStatus.execute({ userId: invited.user.id, enabled: false, actor: boss.actor });
     await expect(w.setStatus.execute({ userId: invited.user.id, enabled: true, actor: boss.actor })).rejects.toMatchObject({ code: 'INVARIANT_VIOLATION' });
   });
@@ -406,7 +414,7 @@ describe('Consultation des utilisateurs et des rôles', () => {
     const w = buildIamWorld();
     const boss = await admin(w);
     await expect(w.getUser.execute('inconnu')).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    expect(await w.getUser.execute(boss.id)).toMatchObject({ roles: [RoleCode.SuperAdmin], status: 'ACTIVE' });
+    expect(await w.getUser.execute(boss.id)).toMatchObject({ roles: [RoleCode.AccountsAdmin], status: 'ACTIVE' });
 
     const roles = await w.listRoles.execute();
     expect(roles.map((r) => r.code).sort()).toEqual(ROLES.map((r) => r.code).sort());

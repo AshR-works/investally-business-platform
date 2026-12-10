@@ -3,10 +3,10 @@ import { RoleCode } from '@investally/acces';
 import { assertNotProduction, DEMO_USERS, generateDemoPassword } from './demo-users.logic';
 
 describe('comptes de démonstration', () => {
-  it('couvre tous les rôles sauf SuperAdmin (créé par admin:create)', () => {
+  it("couvre tous les rôles sauf SuperAdmin (créé par admin:create) et l'Administrateur des comptes (propre au service des comptes, D93)", () => {
     const covered = new Set(DEMO_USERS.flatMap((u) => [u.role, ...(u.extraRoles ?? [])]));
     for (const role of Object.values(RoleCode)) {
-      expect(covered.has(role)).toBe(role !== RoleCode.SuperAdmin);
+      expect(covered.has(role)).toBe(role !== RoleCode.SuperAdmin && role !== RoleCode.AccountsAdmin);
     }
   });
 

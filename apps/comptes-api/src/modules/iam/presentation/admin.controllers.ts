@@ -12,6 +12,8 @@ import { AssignRolesUseCase, SetUserStatusUseCase, UpdateUserUseCase } from '../
 import { GetUserHandler, ListRolesHandler, ListUsersHandler } from '../application/admin/user-queries';
 import { AuthenticatedActor } from '../application/authenticate-access-token.use-case';
 import { ResetMfaUseCase } from '../application/mfa-management.use-cases';
+import { isPending } from '../application/admin/admin-request-gate';
+import { ApproveAdminRequestUseCase, CloseAdminRequestUseCase, ListAdminRequestsHandler } from '../application/admin/admin-requests.use-cases';
 import type { AccessContext } from '../application/access-types';
 import { CurrentActor } from './access-token.guard';
 import { AssignRolesDto, InviteUserDto, ListUsersDto, LoginHistoryQueryDto, RevokeUserSessionsDto, UpdateUserDto } from './dto/admin.dto';
@@ -20,6 +22,15 @@ import { Access, PlateformeRequise, Protected } from './protected.decorator';
 /** Les réponses d'administration ne doivent jamais être mises en cache (données personnelles). */
 function noStore(res: Response): void {
   res.setHeader('Cache-Control', 'no-store');
+}
+
+/**
+ * Opération mise en attente d'un second administrateur (D93) : 202 Accepted, rien n'est encore appliqué. Sinon, le
+ * code de la route s'applique.
+ */
+function acceptedIfPending<T>(result: T, res: Response): T {
+  if (isPending(result)) res.status(202);
+  return result;
 }
 
 /**
@@ -62,8 +73,8 @@ export class AdminUsersController {
   @Post()
   @HttpCode(201)
   @Protected('iam.user.create', { stepUp: true })
-  invite(@Body() dto: InviteUserDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
-    return this.inviteUser.execute({ ...dto, access, actor: actorContextFrom(req, actor) });
+  async invite(@Body() dto: InviteUserDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    return acceptedIfPending(await this.inviteUser.execute({ ...dto, access, actor: actorContextFrom(req, actor) }), res);
   }
 
   @Post(':id/invitations')
@@ -89,31 +100,35 @@ export class AdminUsersController {
   @Post(':id/enable')
   @HttpCode(200)
   @Protected('iam.user.disable', { stepUp: true })
-  enable(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
-    return this.setStatus.execute({ userId: id, enabled: true, actor: actorContextFrom(req, actor) });
+  async enable(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    return acceptedIfPending(await this.setStatus.execute({ userId: id, enabled: true, actor: actorContextFrom(req, actor) }), res);
   }
 
   /** Remplace les rôles. Interdit pour soi-même ; exige un MFA récent. */
   @Put(':id/roles')
   @Protected('iam.user.assign_role', { stepUp: true })
-  roles(@Param('id', ParseUUIDPipe) id: string, @Body() dto: AssignRolesDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
-    return this.assignRoles.execute({ userId: id, roles: dto.roles, actor: actorContextFrom(req, actor) });
+  async roles(@Param('id', ParseUUIDPipe) id: string, @Body() dto: AssignRolesDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    return acceptedIfPending(await this.assignRoles.execute({ userId: id, roles: dto.roles, actor: actorContextFrom(req, actor) }), res);
   }
 
-  /** Perte du téléphone : supprime le secret et les codes de secours, révoque toutes les sessions. */
+  /**
+   * Perte du téléphone : supprime le secret et les codes de secours, révoque toutes les sessions (204). Pour un
+   * administrateur : demande mise en attente d'un second administrateur (202, D93).
+   */
   @Post(':id/mfa/reset')
   @HttpCode(204)
   @Protected('iam.user.reset_mfa', { stepUp: true })
-  async resetUserMfa(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request): Promise<void> {
-    await this.resetMfa.execute({ targetUserId: id, actor: actorContextFrom(req, actor) });
+  async resetUserMfa(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const result = await this.resetMfa.execute({ targetUserId: id, actor: actorContextFrom(req, actor) });
+    return isPending(result) ? acceptedIfPending(result, res) : undefined;
   }
 
   /** Mot de passe oublié, côté administrateur : envoie un lien de réinitialisation (48 h, usage unique). Jamais pour soi-même. */
   @Post(':id/password-reset')
   @HttpCode(200)
   @Protected('iam.user.reset_password', { stepUp: true })
-  sendPasswordReset(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
-    return this.issueReset.execute({ userId: id, actor: actorContextFrom(req, actor) });
+  async sendPasswordReset(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    return acceptedIfPending(await this.issueReset.execute({ userId: id, actor: actorContextFrom(req, actor) }), res);
   }
 
   /** Agit sur n'importe quel utilisateur : exige la portée « Tous » dès la garde (la portée « propre » ne suffit pas). */
@@ -122,6 +137,52 @@ export class AdminUsersController {
   @Protected('iam.session.revoke', { stepUp: true, minScope: 'ALL' })
   revokeAll(@Param('id', ParseUUIDPipe) id: string, @Body() dto: RevokeUserSessionsDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.revokeSessions.execute({ targetUserId: id, plateforme: dto.plateforme, access, actor: actorContextFrom(req, actor) });
+  }
+}
+
+/**
+ * Demandes de validation à deux (`/admin/requests`, D93, CPT4-2) : un second administrateur approuve ou refuse ce qu'un
+ * premier a demandé ; l'auteur peut annuler la sienne. Chaque décision vérifie en plus la permission de l'opération visée.
+ */
+@ApiTags('admin')
+@PlateformeRequise(Plateforme.Administration)
+@Controller('admin/requests')
+export class AdminRequestsController {
+  constructor(
+    private readonly listRequests: ListAdminRequestsHandler,
+    private readonly approveRequest: ApproveAdminRequestUseCase,
+    private readonly closeRequest: CloseAdminRequestUseCase,
+  ) {}
+
+  @Get()
+  @Protected('iam.user.read')
+  list(@Res({ passthrough: true }) res: Response) {
+    noStore(res);
+    return this.listRequests.execute();
+  }
+
+  /** Approuve et applique : jamais sa propre demande ; second facteur récent exigé. */
+  @Post(':id/approve')
+  @HttpCode(200)
+  @Protected('iam.user.read', { stepUp: true })
+  approve(@Param('id', ParseUUIDPipe) id: string, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+    return this.approveRequest.execute({ requestId: id, access, actor: actorContextFrom(req, actor) });
+  }
+
+  /** Refuse : rien n'est appliqué. Jamais sa propre demande (l'auteur annule). */
+  @Post(':id/reject')
+  @HttpCode(200)
+  @Protected('iam.user.read')
+  reject(@Param('id', ParseUUIDPipe) id: string, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+    return this.closeRequest.execute({ requestId: id, decision: 'reject', access, actor: actorContextFrom(req, actor) });
+  }
+
+  /** Annule sa propre demande. */
+  @Post(':id/cancel')
+  @HttpCode(200)
+  @Protected('iam.user.read')
+  cancel(@Param('id', ParseUUIDPipe) id: string, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+    return this.closeRequest.execute({ requestId: id, decision: 'cancel', access, actor: actorContextFrom(req, actor) });
   }
 }
 
@@ -141,7 +202,7 @@ export class AdminRolesController {
   }
 }
 
-/** Mes sessions : je vois et je révoque les miennes (un SuperAdmin, en portée Tous, peut révoquer celles des autres). */
+/** Mes sessions : je vois et je révoque les miennes (un administrateur des comptes, en portée Tous, peut révoquer celles des autres). */
 @ApiTags('auth')
 @Controller('auth/sessions')
 export class SessionsController {

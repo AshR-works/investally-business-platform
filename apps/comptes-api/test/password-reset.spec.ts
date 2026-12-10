@@ -66,7 +66,7 @@ describe('Mot de passe oublié — demande (libre-service)', () => {
     const stored = (await w.users.findById(disabled.id))!;
     stored.disable();
     await w.users.save(stored);
-    const admin = await w.createDefaultUser([RoleCode.SuperAdmin], 'admin@investally.test');
+    const admin = await w.createDefaultUser([RoleCode.AccountsAdmin], 'admin@investally.test');
     await w.inviteUser.execute({
       email: 'attente@investally.test', displayName: 'En Attente', roles: ['SUPPORT'], actor: actor({ userId: admin.id }),
       access: await w.authorization.contextFor(admin.id),
@@ -260,7 +260,7 @@ describe('Mot de passe oublié — choix du nouveau mot de passe', () => {
 
   it('un lien d\'INVITATION ne réinitialise pas un mot de passe, et un lien de réinitialisation n\'active pas un compte', async () => {
     const w = buildIamWorld();
-    const admin = await w.createDefaultUser([RoleCode.SuperAdmin], 'admin@investally.test');
+    const admin = await w.createDefaultUser([RoleCode.AccountsAdmin], 'admin@investally.test');
     const context = await w.authorization.contextFor(admin.id);
     await w.inviteUser.execute({ email: 'recrue@investally.test', displayName: 'Recrue Test', roles: ['SUPPORT'], actor: actor({ userId: admin.id }), access: context });
     const invitationToken = tokenFrom(mails(w, 'recrue@investally.test')[0].text);
@@ -312,7 +312,7 @@ describe('Mot de passe oublié — choix du nouveau mot de passe', () => {
 describe('Mot de passe oublié — déclenché par un administrateur', () => {
   async function setup() {
     const w = buildIamWorld();
-    const admin = await w.createDefaultUser([RoleCode.SuperAdmin], 'admin@investally.test');
+    const admin = await w.createDefaultUser([RoleCode.AccountsAdmin], 'admin@investally.test');
     const { user, email } = await forgetful(w);
     return { w, admin, adminActor: actor({ userId: admin.id, ipAddress: '10.1.1.1' }), user, email };
   }

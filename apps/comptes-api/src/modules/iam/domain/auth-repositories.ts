@@ -8,7 +8,7 @@ import { UserSession } from './user-session';
 
 /**
  * Port de persistance des utilisateurs : lecture, verrous de ligne pour les opérations concurrentes, rôles, liste
- * d'administration et invariants (dernier SuperAdmin, hiérarchie).
+ * d'administration et invariants (dernier administrateur des comptes, hiérarchie).
  */
 export interface UserRepository {
   findById(id: string): Promise<User | null>;
@@ -30,12 +30,13 @@ export interface UserRepository {
   /** Remplace l'ensemble des rôles de l'utilisateur. */
   replaceRoles(userId: string, roles: readonly RoleCode[], assignedBy: string | null): Promise<void>;
   /**
-   * Verrouille (jusqu'à la fin de la transaction) la règle « il reste au moins un SuperAdmin actif ». À appeler AVANT
-   * `countActiveSuperAdmins` dans toute opération qui peut retirer un SuperAdmin : sans ce verrou, deux administrateurs
-   * agissant en même temps sur les deux derniers comptes les retireraient tous les deux (course).
+   * Verrouille (jusqu'à la fin de la transaction) la règle « il reste au moins un administrateur des comptes actif ».
+   * À appeler AVANT `countActiveAdministrators` dans toute opération qui peut en retirer un : sans ce verrou, deux
+   * administrateurs agissant en même temps sur les deux derniers comptes les retireraient tous les deux (course).
    */
-  lockSuperAdminInvariant(): Promise<void>;
-  countActiveSuperAdmins(): Promise<number>;
+  lockAdministratorInvariant(): Promise<void>;
+  /** Comptes actifs qui détiennent un rôle d'administration (D93). */
+  countActiveAdministrators(): Promise<number>;
   /** Responsables successifs de l'utilisateur (son responsable, puis le responsable de celui-ci…), au plus `maxDepth`. */
   managerChainOf(userId: string, maxDepth: number): Promise<string[]>;
   /** Comptes non supprimés parmi ces identifiants (les inconnus sont omis). Interface interne, lecture par lot. */

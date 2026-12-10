@@ -1,7 +1,7 @@
 import { AuditAction } from '../src/modules/audit';
 import { LoginOutcome } from '../src/modules/iam/domain/auth-repositories';
 import { REUSE_GRACE_MS } from '../src/modules/iam/domain/refresh-token';
-import { RoleCode } from '@investally/acces';
+import { Plateforme, RoleCode } from '@investally/acces';
 import { RiskLevel } from '../src/modules/iam/domain/session-risk';
 import { buildIamWorld } from './support/iam-world';
 import { actor, fakeHash } from './support/iam-fakes';
@@ -149,8 +149,8 @@ describe('LoginUseCase', () => {
 
   it('utilise la politique la plus courte (12 h) pour un rôle privilégié', async () => {
     const w = buildIamWorld();
-    await w.createDefaultUser([RoleCode.SuperAdmin], 'admin@investally.test');
-    const { sessionId } = await w.login.execute({ email: 'admin@investally.test', password: w.PASSWORD, actor: actor() });
+    await w.createDefaultUser([RoleCode.AccountsAdmin], 'admin@investally.test');
+    const { sessionId } = await w.login.execute({ email: 'admin@investally.test', password: w.PASSWORD, actor: actor(), plateforme: Plateforme.Administration });
     const session = w.sessions.items.get(sessionId)!;
     expect(session.absoluteExpiresAt.getTime() - session.loggedInAt.getTime()).toBe(12 * 3_600_000);
   });

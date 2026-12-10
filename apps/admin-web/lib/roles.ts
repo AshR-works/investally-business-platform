@@ -6,7 +6,19 @@ export const SCOPE_RANK: Record<ScopeCode, number> = { OWN: 1, TEAM: 2, ALL: 3 }
 export const SCOPE_LABEL: Record<ScopeCode, string> = { OWN: 'Propres', TEAM: 'Équipe', ALL: 'Tous' };
 
 /** Rôles qui donnent un accès étendu : mis en garde dans l'interface (le serveur applique ses propres garde-fous). */
-export const SENSITIVE_ROLES: readonly string[] = ['SUPER_ADMIN'];
+export const SENSITIVE_ROLES: readonly string[] = ['ACCOUNTS_ADMIN'];
+
+/**
+ * Rôles d'administration (D93, CPT4-1) : exclusifs (jamais cumulés avec un rôle métier) ; leur attribution ou leur retrait
+ * attend un second administrateur. Même liste que `ROLES_D_ADMINISTRATION` du catalogue commun (un test le vérifie).
+ */
+export const ADMIN_ROLES: readonly string[] = ['ACCOUNTS_ADMIN'];
+
+/**
+ * Rôles que l'Administration ne propose pas : le Super administrateur ne s'attribue plus (D93), il ne vit que dans le CRM
+ * actuel. Le serveur le refuse de toute façon.
+ */
+export const HIDDEN_ROLES: readonly string[] = ['SUPER_ADMIN'];
 
 /** Familles de rôles, dans l'ordre d'affichage. Un rôle absent de cette liste tombe dans « Autres rôles ». */
 export interface RoleGroup { id: string; label: string; description: string; roles: readonly string[] }
@@ -15,14 +27,15 @@ export const ROLE_GROUPS: readonly RoleGroup[] = [
   { id: 'commercial', label: 'Commercial', description: 'Entreprises, offres, relances et pipeline.', roles: ['HEAD_OF_SALES', 'ACCOUNT_MANAGER'] },
   { id: 'investudy', label: 'Investudy (formation)', description: 'Programmes, sessions, formateurs et apprenants.', roles: ['TRAINING_MANAGER', 'TRAINER'] },
   { id: 'fonctions', label: 'Support et fonctions support', description: 'Assistance et préparation de la gestion.', roles: ['SUPPORT', 'FINANCE', 'HR', 'TEAM_MANAGER', 'TAX'] },
-  { id: 'administration', label: 'Administration', description: 'Accès complet au système.', roles: ['SUPER_ADMIN'] },
+  { id: 'administration', label: 'Administration des comptes', description: 'Gestion des comptes et des droits, sans aucun accès métier. Ne se cumule avec aucun autre rôle ; un second administrateur approuve son attribution.', roles: ['ACCOUNTS_ADMIN'] },
 ];
 const OTHERS: RoleGroup = { id: 'autres', label: 'Autres rôles', description: 'Rôles hors des familles connues.', roles: [] };
 
 export interface GroupedRoles { group: RoleGroup; roles: RoleView[] }
 
 /** Range les rôles de l'API par famille ; un rôle inconnu va dans « Autres rôles », un rôle absent de l'API est ignoré. */
-export function groupRoles(roles: readonly RoleView[]): GroupedRoles[] {
+export function groupRoles(allRoles: readonly RoleView[]): GroupedRoles[] {
+  const roles = allRoles.filter((r) => !HIDDEN_ROLES.includes(r.code));
   const byCode = new Map(roles.map((r) => [r.code, r]));
   const used = new Set<string>();
   const result: GroupedRoles[] = ROLE_GROUPS.map((group) => ({
@@ -137,10 +150,19 @@ export function sameRoles(a: readonly string[], b: readonly string[]): boolean {
   return d.added.length === 0 && d.removed.length === 0;
 }
 
-/** Ajoute le code à la liste s'il n'y est pas, le retire sinon (sans modifier la liste d'origine). */
+/**
+ * Ajoute le code à la liste s'il n'y est pas, le retire sinon (sans modifier la liste d'origine). Un rôle d'administration
+ * ne se cumule pas (D93) : le choisir remplace la sélection ; choisir un rôle métier retire les rôles d'administration.
+ */
 export function toggleRole(list: readonly string[], code: string): string[] {
-  return list.includes(code) ? list.filter((c) => c !== code) : [...list, code];
+  if (list.includes(code)) return list.filter((c) => c !== code);
+  if (ADMIN_ROLES.includes(code)) return [code];
+  return [...list.filter((c) => !ADMIN_ROLES.includes(c)), code];
 }
+
+/** Vrai si le changement touche un rôle d'administration : il attendra alors un second administrateur (D93). */
+export const needsSecondAdmin = (original: readonly string[], selected: readonly string[]): boolean =>
+  [...original, ...selected].some((c) => ADMIN_ROLES.includes(c)) && !sameRoles(original, selected);
 
 /** Phrase du compteur de sélection, annoncée aux lecteurs d'écran. */
 export function selectionSummary(roleCount: number, permissionCount: number): string {

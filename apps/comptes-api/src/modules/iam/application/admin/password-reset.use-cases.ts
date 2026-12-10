@@ -16,6 +16,9 @@ import { checkPasswordPolicy } from '../../domain/password-policy';
 import { User, UserStatus } from '../../domain/user';
 import { PASSWORD_HISTORY_DEPTH } from '../change-password.use-case';
 import { INVITATION_TOKEN_FACTORY, OpaqueTokenFactory, PASSWORD_HASHER, PasswordHasher } from '../ports';
+import { porteUnRoleDAdministration } from '@investally/acces';
+import { AdminRequestKind } from '../../domain/admin-request';
+import { AdminRequestGate, PendingRequestResult, ViaRequest, isPending } from './admin-request-gate';
 
 const INVALID_LINK = 'Lien invalide ou expiré';
 
@@ -163,22 +166,27 @@ export class IssuePasswordResetUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ID_GENERATOR) private readonly ids: IdGenerator,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly gate: AdminRequestGate,
   ) {}
 
   /**
    * Interdit pour soi-même ; refuse un compte en attente ou désactivé ; révoque les liens précédents, crée un lien de
-   * 48 h, l'audite puis l'envoie.
+   * 48 h, l'audite puis l'envoie. Pour un administrateur, attend l'accord d'un second administrateur (D93).
    */
-  async execute(command: { userId: string; actor: ActorContext }): Promise<{ emailSent: boolean }> {
+  async execute(command: { userId: string; actor: ActorContext } & ViaRequest): Promise<{ emailSent: boolean } | PendingRequestResult> {
     if (command.actor.userId !== null && command.actor.userId === command.userId) {
       throw new DomainError('FORBIDDEN', 'Pour votre propre mot de passe, utilisez « Mon compte » ou « Mot de passe oublié »');
     }
     const issued = this.tokens.generate();
-    const user = await this.unitOfWork.run(async () => {
+    const outcome = await this.unitOfWork.run(async () => {
+      if (command.viaRequest) await command.viaRequest.settle();
       const found = await this.users.lockById(command.userId);
       if (!found) throw new DomainError('NOT_FOUND', 'Utilisateur introuvable');
       if (found.status === UserStatus.Pending) throw new DomainError('CONFLICT', "Ce compte n'est pas encore activé : renvoyez l'invitation");
       if (!isResettable(found)) throw new DomainError('CONFLICT', 'Ce compte est désactivé : réactivez-le avant de réinitialiser son mot de passe');
+      if (!command.viaRequest && porteUnRoleDAdministration(await this.users.roleCodesOf(found.id))) {
+        return this.gate.submit({ kind: AdminRequestKind.PasswordReset, subjectKey: found.id, targetUserId: found.id, payload: {}, actor: command.actor });
+      }
 
       const now = this.clock.now();
       await this.links.revokeAllOfUser(found.id, now);
@@ -189,10 +197,12 @@ export class IssuePasswordResetUseCase {
       });
       await this.audit.record({
         actor: command.actor, module: 'iam', entityType: 'User', entityId: found.id, action: AuditAction.PasswordReset,
-        newValue: { event: 'password_reset_issued_by_administrator', expiresAt: expiresAt.toISOString() },
+        newValue: { event: 'password_reset_issued_by_administrator', expiresAt: expiresAt.toISOString(), ...(command.viaRequest ? { requestId: command.viaRequest.id } : {}) },
       });
       return found;
     });
+    if (isPending(outcome)) return outcome;
+    const user = outcome;
 
     const message = resetEmail(user.displayName, passwordResetLink(this.config.publicUrl, issued.token), '48 heures', true);
     const result = await this.email.send({ to: user.email.value, ...message });

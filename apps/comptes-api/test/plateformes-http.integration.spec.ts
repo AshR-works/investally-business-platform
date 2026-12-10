@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { createHash, randomBytes } from 'node:crypto';
 import { Plateforme, RoleCode } from '@investally/acces';
-import { Api, ORIGINES, createUserWithRoles, mfaSession, startRbacApp } from './support/rbac-http';
+import { Api, ORIGINES, createUserWithRoles, grantRoleDirectly, mfaSession, startRbacApp } from './support/rbac-http';
 import { TEST_PASSWORD, TestApp } from './support/test-app';
 
 const describeDb = process.env.DATABASE_URL && process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
@@ -30,7 +30,8 @@ describeDb('Plateformes et interface interne (PostgreSQL)', () => {
 
   describe('connexion par plateforme', () => {
     it("l'origine désigne la plateforme : session, cookie et réponse de cette plateforme ; deux plateformes = deux sessions", async () => {
-      const { email } = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      // La Direction entre dans la RH et dans le CRM (D93 : un compte d'administration n'entre que dans l'Administration).
+      const { email } = await createUserWithRoles(t, [RoleCode.Direction]);
       const rh = await connexion(email, Plateforme.Rh, '10.120.0.1');
       expect(rh.status).toBe(200);
       expect(rh.body.plateforme).toBe('RH');
@@ -38,19 +39,19 @@ describeDb('Plateformes et interface interne (PostgreSQL)', () => {
       expect(cookieRh).toMatch(/HttpOnly/i);
       expect(cookieRh).toMatch(/SameSite=Strict/i);
       expect(cookieRh).toMatch(/Path=\/api\/v1\/auth/);
-      expect(cookieDe(rh, 'inv_session_administration')).toBeUndefined();
+      expect(cookieDe(rh, 'inv_session_crm')).toBeUndefined();
 
-      const admin = await connexion(email, Plateforme.Administration, '10.120.0.2');
-      expect(admin.status).toBe(200);
-      expect(cookieDe(admin, 'inv_session_administration')).toBeDefined();
-      expect(admin.body.sessionId).not.toBe(rh.body.sessionId);
+      const crm = await connexion(email, Plateforme.Crm, '10.120.0.2');
+      expect(crm.status).toBe(200);
+      expect(cookieDe(crm, 'inv_session_crm')).toBeDefined();
+      expect(crm.body.sessionId).not.toBe(rh.body.sessionId);
       const sessions = await t.prisma.db.userSession.findMany({ where: { userId: rh.body.userId }, orderBy: { loggedInAt: 'asc' } });
-      expect(sessions.map((s) => s.plateforme)).toEqual(['RH', 'ADMINISTRATION']);
+      expect(sessions.map((s) => s.plateforme)).toEqual(['RH', 'CRM']);
 
-      // Audience du jeton = la plateforme ; les droits d'administration n'apparaissent pas dans le jeton RH.
+      // Audience du jeton = la plateforme ; le droit d'administration de la Direction (journal d'audit) n'apparaît pas dans le jeton RH.
       const payload = JSON.parse(Buffer.from(rh.body.accessToken.split('.')[1], 'base64url').toString());
       expect(payload.aud).toBe('investally:rh');
-      expect(Object.keys(payload.droits).some((p) => p.startsWith('iam.user.'))).toBe(false);
+      expect(Object.keys(payload.droits).some((p) => p.startsWith('audit.') || p.startsWith('bd.'))).toBe(false);
     });
 
     it("un compte sans droit propre sur une plateforme n'y entre pas (401 neutre), mais entre dans la RH", async () => {
@@ -65,20 +66,22 @@ describeDb('Plateformes et interface interne (PostgreSQL)', () => {
     });
 
     it("le cookie d'une plateforme ne rafraîchit pas une autre plateforme", async () => {
-      const { email } = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const { email } = await createUserWithRoles(t, [RoleCode.Direction]);
       const rh = await connexion(email, Plateforme.Rh, '10.120.2.1');
       const paire = cookieDe(rh, 'inv_session_rh')!.split(';')[0];
-      // Même valeur présentée sous le nom du cookie Administration, depuis l'origine Administration : refusée.
-      const croise = await api.call('POST', '/api/v1/auth/refresh', { ip: '10.120.2.2', cookie: paire.replace('inv_session_rh', 'inv_session_administration'), headers: { origin: ORIGINES[Plateforme.Administration] } });
+      // Même valeur présentée sous le nom du cookie CRM, depuis l'origine CRM : refusée.
+      const croise = await api.call('POST', '/api/v1/auth/refresh', { ip: '10.120.2.2', cookie: paire.replace('inv_session_rh', 'inv_session_crm'), headers: { origin: ORIGINES[Plateforme.Crm] } });
       expect(croise.status).toBe(401);
-      // Le cookie RH depuis l'origine Administration n'est pas lu : 401 également.
-      expect((await api.call('POST', '/api/v1/auth/refresh', { ip: '10.120.2.3', cookie: paire, headers: { origin: ORIGINES[Plateforme.Administration] } })).status).toBe(401);
+      // Le cookie RH depuis l'origine CRM n'est pas lu : 401 également.
+      expect((await api.call('POST', '/api/v1/auth/refresh', { ip: '10.120.2.3', cookie: paire, headers: { origin: ORIGINES[Plateforme.Crm] } })).status).toBe(401);
     });
   });
 
   describe('droits limités à la plateforme du jeton', () => {
-    it("un jeton RH, même d'un super administrateur avec MFA, est refusé sur les routes d'administration (403) ; le jeton Administration passe", async () => {
-      const { email } = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+    it("un jeton RH, même d'un compte qui détiendrait les droits d'administration (cumul hérité), est refusé sur les routes d'administration (403) ; le jeton Administration passe", async () => {
+      // Le cumul est interdit (D93) : on le force en base pour éprouver la garde de plateforme seule.
+      const { id, email } = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
+      await grantRoleDirectly(t, id, RoleCode.Hr);
       const rh = await mfaSession(t, api, email, '10.120.3.1', 0, Plateforme.Rh);
       for (const path of ['/api/v1/admin/users', '/api/v1/admin/roles', '/api/v1/admin/exports/users']) {
         expect((await api.call('GET', path, { token: rh.token, ip: '10.120.3.1' })).status).toBe(403);
@@ -95,11 +98,11 @@ describeDb('Plateformes et interface interne (PostgreSQL)', () => {
 
   describe('révocation par plateforme (IW-4)', () => {
     it("coupe la seule plateforme demandée, puis toutes ; 400 pour une plateforme inconnue ; chaque révocation est auditée", async () => {
-      const boss = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
-      const cible = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const boss = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
+      const cible = await createUserWithRoles(t, [RoleCode.Direction]);
       const admin = await mfaSession(t, api, boss.email, '10.120.4.1', 0, Plateforme.Administration);
       const rh = await connexion(cible.email, Plateforme.Rh, '10.120.4.2');
-      const adm = await connexion(cible.email, Plateforme.Administration, '10.120.4.3');
+      const adm = await connexion(cible.email, Plateforme.Crm, '10.120.4.3');
       const revoke = (body?: unknown) => api.call('POST', `/api/v1/admin/users/${cible.id}/sessions/revoke`, { token: admin.token, ip: '10.120.4.1', body });
 
       expect((await revoke({ plateforme: 'COMPTA' })).status).toBe(400);
@@ -123,7 +126,7 @@ describeDb('Plateformes et interface interne (PostgreSQL)', () => {
 
   describe('interface interne (jeton de service)', () => {
     it('401 sans jeton, avec un jeton inconnu ou avec un jeton de session ; 404 si la requête est relayée par l\'aiguilleur', async () => {
-      const { email } = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
+      const { email } = await createUserWithRoles(t, [RoleCode.Direction]);
       const session = await mfaSession(t, api, email, '10.120.5.1', 0, Plateforme.Rh);
       expect((await interne(`/interne/v1/sessions/${NIL}`, {})).status).toBe(401);
       expect((await interne(`/interne/v1/sessions/${NIL}`, { authorization: `Bearer ${randomBytes(32).toString('base64url')}` })).status).toBe(401);

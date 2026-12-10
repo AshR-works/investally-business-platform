@@ -9,7 +9,7 @@ import {
 } from '../domain/auth-repositories';
 import { Email } from '../domain/email';
 import { deviceFingerprint, networkRangeOf } from '../domain/network';
-import { Plateforme, ROLES, peutEntrer } from '@investally/acces';
+import { Plateforme, ROLES, peutEntrerAvecRoles } from '@investally/acces';
 import { hasPrivilegedRole, sessionPolicyFor } from '../domain/session-policy';
 import { RiskLevel, assessRisk } from '../domain/session-risk';
 import { UserSession } from '../domain/user-session';
@@ -109,11 +109,12 @@ export class LoginUseCase {
 
     // Un compte n'entre que sur une plateforme où il détient un droit propre (LC-2) ; réponse neutre, identique à un mot de
     // passe faux, mais sans compter d'échec : le mot de passe était juste.
-    if (!peutEntrer(await this.grants.grantsOf(user.id), command.plateforme)) {
+    const roles = await this.users.roleCodesOf(user.id);
+    // D93 (CPT4-6) : l'Administration est en outre réservée aux comptes d'administration.
+    if (!peutEntrerAvecRoles(roles, await this.grants.grantsOf(user.id), command.plateforme)) {
       return this.fail(command, emailKey, user.id, 'PLATFORM_NOT_GRANTED', LoginOutcome.BadCredentials, now);
     }
 
-    const roles = await this.users.roleCodesOf(user.id);
     const policy = sessionPolicyFor(roles, command.plateforme);
 
     const known = await this.sessions.knownFingerprints(user.id);

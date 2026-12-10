@@ -49,6 +49,8 @@
 - Toutes les tentatives échouées et réussies sont journalisées (table `login_attempts` + audit `LOGIN`).
 
 ### 2.5 Compte SuperAdmin (accès complet)
+> **D93 (CPT-4a)** : ce compte n'existe plus que dans le CRM actuel (`apps/api`). Le service des comptes ne l'attribue plus ; l'administration des comptes passe au rôle exclusif **Administrateur des comptes** et à la validation à deux (§ 3.3).
+
 Décision produit : le SuperAdmin accède à tout le CRM (administration, métier, audit). Un compte qui voit tout est la cible n°1 ; les mesures compensatoires suivantes sont **obligatoires** :
 - MFA obligatoire et **step-up** (MFA < 10 min) pour attribuer un rôle, réinitialiser un MFA, exporter massivement ou supprimer.
 - **Interdiction de modifier ses propres rôles** (un second SuperAdmin doit le faire) ; au moins **deux** comptes SuperAdmin nominatifs pour la continuité, **aucun compte partagé**.
@@ -117,6 +119,14 @@ Dans `apps/comptes-api` (service des comptes), chaque session appartient à **un
 - **Inactivité** : 3 h, et 1 h sur la Finance (IW-3) ; durées absolues inchangées (7 jours, 12 h pour les rôles privilégiés).
 - **Révocation** par un administrateur : toutes les plateformes ou une seule (`{ "plateforme": "RH" }`), auditée (`all_sessions_revoked` ou `platform_sessions_revoked`) (IW-4). Effet sur les autres plateformes : en une minute au plus, la durée du cache de l'état de session (LC-1).
 - **Interface interne** (`/interne/v1`, hors du préfixe `/api` que relaie l'aiguilleur) : état d'une session et lecture des comptes (nom, e-mail, statut), pour les autres services. Accès par **jeton de service** dont seule l'empreinte SHA-256 est configurée (`SERVICE_TOKENS`). Une requête portant `X-Forwarded-For` ou `X-Forwarded-Host` (donc relayée par l'aiguilleur) reçoit 404. Réponses `Cache-Control: no-store`.
+
+### 3.3 Administration séparée et validation à deux (CPT-4a, D93)
+Dans le service des comptes :
+- **Rôle exclusif** : `ACCOUNTS_ADMIN` (Administrateur des comptes) porte `iam.*` et `audit.*` en portée Tous, aucun droit métier, et ne se cumule avec aucun autre rôle (invitation, attribution, création en ligne de commande : 400). `SUPER_ADMIN` n'est plus attribuable. Le premier et le second administrateur sont créés en ligne de commande (`admin:create`).
+- **Entrée réservée** : seul un compte portant un rôle d'administration entre dans l'Administration, même si d'autres rôles lui donnaient des droits `iam.*` ou `audit.*` ; un administrateur n'entre dans aucune autre plateforme. Réponse identique à un mauvais mot de passe, refus journalisé (`PLATFORM_NOT_GRANTED`).
+- **Validation à deux** : attribuer ou retirer un rôle d'administration, inviter un administrateur, réinitialiser le second facteur ou le mot de passe d'un administrateur, ou réactiver un administrateur crée une **demande** (table `iam.admin_requests`, réponse **202**) au lieu d'appliquer l'opération. Un **second** administrateur l'approuve avec un MFA récent (step-up) ; il doit détenir la permission de l'opération ; ni l'auteur (règle du domaine **et** contrainte `CHECK` en base) ni la personne visée ne peuvent approuver. L'approbation rejoue l'opération dans **la même transaction** que le passage de la demande à « approuvée » : si l'opération échoue, rien n'est appliqué et la demande reste en attente. Les e-mails partent après validation de la transaction. Une demande expire au bout de **72 h** ; une seule demande en attente par opération et par compte (index unique partiel). Dépôt, approbation, refus et annulation sont audités (`AdminRequest`), et l'opération appliquée porte l'identifiant de la demande.
+- **Désactivation immédiate** (pour couper vite un compte compromis) ; le dernier administrateur des comptes actif ne peut être ni désactivé ni privé de son rôle (verrou en base).
+- **À venir (CPT-4b)** : rôle superviseur en lecture, compte de secours, bandeau et alerte par e-mail sur les actions d'administration.
 
 ### 3.2 API RH séparée : aucun secret d'identité (CPT-2, D88 LC-1 à LC-4)
 `apps/rh-api` ne connaît ni mot de passe, ni second facteur, ni clé privée, ni cookie :

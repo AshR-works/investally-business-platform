@@ -22,6 +22,7 @@ export function canAll(profile: Profile | null, permission: string): boolean {
 /** Code de rôle de l'API → libellé affiché. Les rôles inconnus gardent leur code. */
 export const ROLE_LABELS: Record<string, string> = {
   SUPER_ADMIN: 'Super administrateur',
+  ACCOUNTS_ADMIN: 'Administrateur des comptes',
   DIRECTION: 'Direction',
   HEAD_OF_SALES: 'Responsable commercial',
   ACCOUNT_MANAGER: 'Chargé de compte',
