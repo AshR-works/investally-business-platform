@@ -3,7 +3,7 @@ import { loadAppConfig } from './app-config.loader';
 const KEYS = { JWT_PRIVATE_KEY_PEM: 'priv', JWT_PUBLIC_KEY_PEM: 'pub' };
 const MFA_KEY = Buffer.alloc(32, 7).toString('base64');
 const M365 = { EMAIL_PROVIDER: 'microsoft365', M365_TENANT_ID: 't', M365_CLIENT_ID: 'c', M365_CLIENT_SECRET: 's', M365_SENDER: 'crm@investally.test' };
-const PROD = { NODE_ENV: 'production', DOCUMENTS_DIR: '/var/lib/investally/documents', ...KEYS, ALLOWED_ORIGINS: 'https://crm.test', MFA_ENCRYPTION_KEY: MFA_KEY, APP_PUBLIC_URL: 'https://crm.test', RELEASED_DOMAINS: 'iam,hr', ...M365 };
+const PROD = { NODE_ENV: 'production', DOCUMENTS_DIR: '/var/lib/investally/documents', ...KEYS, PLATFORM_ORIGINS: 'RH=https://crm.test', MFA_ENCRYPTION_KEY: MFA_KEY, APP_PUBLIC_URL: 'https://crm.test', RELEASED_DOMAINS: 'iam,hr', ...M365 };
 
 describe('loadAppConfig', () => {
   it('autorise le développement sans clé ni configuration (paire éphémère, cookie non sécurisé)', () => {
@@ -15,16 +15,16 @@ describe('loadAppConfig', () => {
   });
 
   it('refuse de démarrer en production sans clés de signature', () => {
-    expect(() => loadAppConfig({ NODE_ENV: 'production', ALLOWED_ORIGINS: 'https://crm.test' })).toThrow(/JWT_PRIVATE_KEY_PEM/);
+    expect(() => loadAppConfig({ NODE_ENV: 'production', PLATFORM_ORIGINS: 'RH=https://crm.test' })).toThrow(/JWT_PRIVATE_KEY_PEM/);
   });
 
   it('refuse de démarrer en production sans origines autorisées', () => {
-    expect(() => loadAppConfig({ NODE_ENV: 'production', ...KEYS })).toThrow(/ALLOWED_ORIGINS/);
+    expect(() => loadAppConfig({ NODE_ENV: 'production', ...KEYS })).toThrow(/PLATFORM_ORIGINS/);
   });
 
   it('refuse un cookie non sécurisé en production', () => {
     expect(() =>
-      loadAppConfig({ NODE_ENV: 'production', ...KEYS, ALLOWED_ORIGINS: 'https://crm.test', COOKIE_SECURE: 'false' }),
+      loadAppConfig({ NODE_ENV: 'production', ...KEYS, PLATFORM_ORIGINS: 'RH=https://crm.test', COOKIE_SECURE: 'false' }),
     ).toThrow(/COOKIE_SECURE/);
   });
 
@@ -86,10 +86,10 @@ describe('loadAppConfig', () => {
   it('en production : cookie sécurisé par défaut, origines lues, retours à la ligne des PEM restaurés', () => {
     const config = loadAppConfig({
       ...PROD, JWT_PRIVATE_KEY_PEM: 'a\\nb', JWT_PUBLIC_KEY_PEM: 'c\\nd',
-      ALLOWED_ORIGINS: 'https://crm.test, https://autre.test', TRUST_PROXY: 'loopback',
+      PLATFORM_ORIGINS: 'RH=https://rh.test;ADMINISTRATION=https://admin.test,https://autre.test', TRUST_PROXY: 'loopback',
     });
     expect(config.cookieSecure).toBe(true);
-    expect(config.allowedOrigins).toEqual(['https://crm.test', 'https://autre.test']);
+    expect(config.allowedOrigins).toEqual(['https://rh.test', 'https://admin.test', 'https://autre.test']);
     expect(config.jwt.privateKeyPem).toBe('a\nb');
     expect(config.trustProxy).toBe('loopback');
   });

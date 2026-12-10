@@ -112,6 +112,8 @@ src/modules/<contexte>/
 
 Le module `iam` réexporte le domaine d'accès par son `index.ts` ; les autres modules continuent de passer par lui.
 
+**Service des comptes** (CPT-1, D88, 2026-12-10) : `apps/comptes-api`, avec sa base (schémas `iam` et `audit`), reprend par **copie** les modules `iam`, `audit` et `notifications` de `apps/api` (LC-6 : `apps/api` reste entière jusqu'au lot CRM ; dette TD D202). `packages/acces` rattache chaque permission à une plateforme (`plateformes.ts` : `hr` → RH ; `bd`, `training`, `docs`, `reporting` → CRM ; `iam`, `audit` → Administration ; `iam.session.*` transverse). Les règles `pnpm arch` s'appliquent aux deux API (`apps/(api|comptes-api)`). Sécurité : `SECURITY.md` §3.1.
+
 ### Communication entre modules
 - Un module n'importe jamais le `domain/` ou `infrastructure/` d'un autre. Il consomme son **API publique** (`index.ts` : use cases exposés, événements) ou ses **événements de domaine**.
 - Références entre agrégats **par identifiant** uniquement.

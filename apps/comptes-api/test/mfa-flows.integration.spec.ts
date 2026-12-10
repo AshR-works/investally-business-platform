@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { Plateforme } from '@investally/acces';
 import { AuditAction } from '../src/modules/audit';
 import { ConfirmMfaEnrollmentUseCase, StartMfaEnrollmentUseCase } from '../src/modules/iam/application/mfa-enrollment.use-cases';
 import { RegenerateRecoveryCodesUseCase, ResetMfaUseCase } from '../src/modules/iam/application/mfa-management.use-cases';
@@ -49,7 +50,7 @@ describeDb('MFA (PostgreSQL)', () => {
     return { id, email };
   }
   async function session(email: string, id: string, device = 'Navigateur A') {
-    const s = await login.execute({ email, password: TEST_PASSWORD, actor: actorFor(null, null, device) });
+    const s = await login.execute({ plateforme: Plateforme.Rh, email, password: TEST_PASSWORD, actor: actorFor(null, null, device) });
     return { sessionId: s.sessionId, ctx: { userId: id, sessionId: s.sessionId, actor: actorFor(id, s.sessionId, device) } };
   }
   /** Code valide pour le pas de temps COURANT + `offset` (la fenêtre accepte ±1). */

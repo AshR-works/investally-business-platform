@@ -2,7 +2,9 @@ import { Body, Controller, Get, HttpCode, Inject, Logger, Post, Req, Res, UseGua
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { CookieOptions, Request, Response } from 'express';
+import { Plateforme } from '@investally/acces';
 import { APP_CONFIG, AppConfig, DomainError, actorContextFrom } from '@investally/noyau';
+import { COMPTES_CONFIG, ComptesConfig } from '../application/comptes-config';
 import { AuthenticatedActor } from '../application/authenticate-access-token.use-case';
 import { GetProfileHandler } from '../application/get-profile.handler';
 import { AcceptInvitationUseCase } from '../application/admin/invitations.use-cases';
@@ -19,7 +21,12 @@ import { AcceptInvitationDto, RequestPasswordResetDto, ResetPasswordDto } from '
 import { ChangePasswordDto, LoginDto, MfaCodeDto } from './dto/auth.dto';
 import { RequireRecentMfaGuard } from './mfa.guards';
 
-export const REFRESH_COOKIE = 'crm_refresh';
+/**
+ * Un cookie de rafraîchissement PAR plateforme (D82) : en production chaque sous-domaine a déjà ses cookies, et le nom propre à
+ * la plateforme garde les sessions séparées même quand deux plateformes partagent un hôte (développement : même hôte, ports
+ * différents).
+ */
+export const refreshCookieName = (plateforme: Plateforme): string => `inv_session_${plateforme.toLowerCase()}`;
 const AUTH_PATH = '/api/v1/auth';
 
 /** 5 tentatives de connexion par minute et par couple IP + e-mail (SECURITY.md §2.4). */
@@ -56,22 +63,24 @@ export class AuthController {
     private readonly requestResetUseCase: RequestPasswordResetUseCase,
     private readonly resetPasswordUseCase: ResetPasswordUseCase,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(COMPTES_CONFIG) private readonly comptes: ComptesConfig,
   ) {}
 
   @Post('login')
   @HttpCode(200)
   @Throttle(LOGIN_LIMIT)
   async login(@Body() dto: LoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    this.assertAllowedOrigin(req);
+    const plateforme = this.plateformeAppelante(req);
     noStore(res);
-    const result = await this.loginUseCase.execute({ email: dto.email, password: dto.password, actor: actorContextFrom(req) });
-    this.setRefreshCookie(res, result.refreshToken, result.refreshTokenExpiresAt);
+    const result = await this.loginUseCase.execute({ email: dto.email, password: dto.password, plateforme, actor: actorContextFrom(req) });
+    this.setRefreshCookie(res, plateforme, result.refreshToken, result.refreshTokenExpiresAt);
     // Le jeton de rafraîchissement n'est JAMAIS dans le corps : uniquement dans le cookie HttpOnly.
     return {
       accessToken: result.accessToken,
       accessTokenExpiresAt: result.accessTokenExpiresAt,
       userId: result.userId,
       sessionId: result.sessionId,
+      plateforme,
       riskLevel: result.riskLevel,
       mfaRequired: result.mfaRequired,
       mfaEnrolled: result.mfaEnrolled,
@@ -82,18 +91,18 @@ export class AuthController {
   @Post('refresh')
   @HttpCode(200)
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    this.assertAllowedOrigin(req);
+    const plateforme = this.plateformeAppelante(req);
     noStore(res);
-    const cookie = (req.cookies as Record<string, unknown> | undefined)?.[REFRESH_COOKIE];
+    const cookie = (req.cookies as Record<string, unknown> | undefined)?.[refreshCookieName(plateforme)];
     if (typeof cookie !== 'string' || cookie.length === 0 || cookie.length > 512) {
       throw new DomainError('UNAUTHENTICATED', 'Session invalide ou expirée');
     }
     try {
-      const result = await this.refreshUseCase.execute({ refreshToken: cookie, actor: actorContextFrom(req) });
-      this.setRefreshCookie(res, result.refreshToken, result.refreshTokenExpiresAt);
-      return { accessToken: result.accessToken, accessTokenExpiresAt: result.accessTokenExpiresAt, userId: result.userId, sessionId: result.sessionId };
+      const result = await this.refreshUseCase.execute({ refreshToken: cookie, plateforme, actor: actorContextFrom(req) });
+      this.setRefreshCookie(res, plateforme, result.refreshToken, result.refreshTokenExpiresAt);
+      return { accessToken: result.accessToken, accessTokenExpiresAt: result.accessTokenExpiresAt, userId: result.userId, sessionId: result.sessionId, plateforme };
     } catch (error) {
-      if (error instanceof DomainError && error.code === 'UNAUTHENTICATED') this.clearRefreshCookie(res);
+      if (error instanceof DomainError && error.code === 'UNAUTHENTICATED') this.clearRefreshCookie(res, plateforme);
       throw error;
     }
   }
@@ -105,14 +114,14 @@ export class AuthController {
     this.assertAllowedOrigin(req);
     noStore(res);
     await this.logoutUseCase.execute({ sessionId: actor.sessionId, actor: actorContextFrom(req, actor) });
-    this.clearRefreshCookie(res);
+    this.clearRefreshCookie(res, actor.plateforme);
   }
 
   @Get('me')
   @UseGuards(AccessTokenGuard)
   me(@CurrentActor() actor: AuthenticatedActor, @Res({ passthrough: true }) res: Response) {
     noStore(res);
-    return { userId: actor.userId, sessionId: actor.sessionId, mfaVerified: actor.mfaVerified, hasFreshMfa: actor.hasFreshMfa };
+    return { userId: actor.userId, sessionId: actor.sessionId, plateforme: actor.plateforme, mfaVerified: actor.mfaVerified, hasFreshMfa: actor.hasFreshMfa };
   }
 
   /** Profil et droits de l'utilisateur connecté, pour construire l'interface (le serveur re-contrôle chaque requête). */
@@ -120,7 +129,7 @@ export class AuthController {
   @UseGuards(AccessTokenGuard)
   profile(@CurrentActor() actor: AuthenticatedActor, @Res({ passthrough: true }) res: Response) {
     noStore(res);
-    return this.profileHandler.execute(actor.userId);
+    return this.profileHandler.execute(actor.userId, actor.plateforme);
   }
 
   /** Démarre l'enrôlement : renvoie le secret (affiché une seule fois) et l'URI à transformer en QR code. */
@@ -232,6 +241,18 @@ export class AuthController {
   }
 
   /**
+   * Plateforme de la connexion, déduite de l'origine du navigateur (D82) : obligatoire pour se connecter et rafraîchir une
+   * session. Un client sans origine, ou d'une origine inconnue, est refusé (un client non navigateur envoie l'origine de la
+   * plateforme qu'il vise).
+   */
+  private plateformeAppelante(req: Request): Plateforme {
+    const origin = req.headers.origin;
+    const plateforme = typeof origin === 'string' ? this.comptes.plateformesParOrigine.get(origin) : undefined;
+    if (!plateforme) throw new DomainError('FORBIDDEN', 'Origine non autorisée');
+    return plateforme;
+  }
+
+  /**
    * Options du cookie de rafraîchissement : HttpOnly, SameSite=Strict, Secure en production, limité au chemin
    * d'authentification.
    */
@@ -239,14 +260,14 @@ export class AuthController {
     return { httpOnly: true, secure: this.config.cookieSecure, sameSite: 'strict', path: AUTH_PATH };
   }
 
-  /** Pose le cookie de rafraîchissement avec son échéance. */
-  private setRefreshCookie(res: Response, token: string, expiresAt: Date): void {
-    res.cookie(REFRESH_COOKIE, token, { ...this.cookieOptions(), expires: expiresAt });
+  /** Pose le cookie de rafraîchissement de la plateforme avec son échéance. */
+  private setRefreshCookie(res: Response, plateforme: Plateforme, token: string, expiresAt: Date): void {
+    res.cookie(refreshCookieName(plateforme), token, { ...this.cookieOptions(), expires: expiresAt });
   }
 
-  /** Efface le cookie de rafraîchissement (déconnexion ou jeton refusé). */
-  private clearRefreshCookie(res: Response): void {
-    res.clearCookie(REFRESH_COOKIE, this.cookieOptions());
+  /** Efface le cookie de rafraîchissement de la plateforme (déconnexion ou jeton refusé). */
+  private clearRefreshCookie(res: Response, plateforme: Plateforme): void {
+    res.clearCookie(refreshCookieName(plateforme), this.cookieOptions());
   }
 }
 

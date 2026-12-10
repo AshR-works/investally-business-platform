@@ -1,10 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { Plateforme, peutEntrer } from '@investally/acces';
 import {
   ActorContext, CLOCK, Clock, DomainError, UNIT_OF_WORK, UnitOfWork,
 } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import {
-  REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository, SESSION_REPOSITORY, SessionRepository, USER_REPOSITORY, UserRepository,
+  GRANT_READER, GrantReader, REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository, SESSION_REPOSITORY, SessionRepository, USER_REPOSITORY, UserRepository,
 } from '../domain/auth-repositories';
 import { evaluateRefresh } from '../domain/refresh-token';
 import { sessionPolicyFor } from '../domain/session-policy';
@@ -12,9 +13,10 @@ import { RiskLevel } from '../domain/session-risk';
 import { REFRESH_TOKEN_FACTORY, RefreshTokenFactory } from './ports';
 import { IssuedTokens, SessionTokenService } from './session-token.service';
 
-/** Rafraîchissement : jeton présenté (cookie) et contexte du client. */
+/** Rafraîchissement : jeton présenté (cookie de la plateforme), plateforme appelante (origine) et contexte du client. */
 export interface RefreshCommand {
   refreshToken: string;
+  plateforme: Plateforme;
   actor: ActorContext;
 }
 
@@ -37,6 +39,7 @@ export class RefreshSessionUseCase {
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly tokens: SessionTokenService,
+    @Inject(GRANT_READER) private readonly grants: GrantReader,
   ) {}
 
   /** Comme pour la connexion, l'échec est signalé APRÈS la validation de la transaction (la révocation doit persister). */
@@ -84,6 +87,9 @@ export class RefreshSessionUseCase {
 
     const session = await this.sessions.findById(record.sessionId);
     if (!session || !session.isActive(now)) return { ok: false };
+    // Un jeton de rafraîchissement ne sert que sur la plateforme de sa session : présenté ailleurs, il est simplement refusé
+    // (il a été consommé : la session devra se reconnecter, ce qui est voulu face à un jeton détourné).
+    if (session.plateforme !== command.plateforme) return { ok: false };
 
     const user = await this.users.findById(session.userId);
     if (!user || !user.canAuthenticate()) {
@@ -93,8 +99,16 @@ export class RefreshSessionUseCase {
       return { ok: false };
     }
 
+    // Accès retiré à la plateforme depuis la connexion (changement de rôles) : la session de cette plateforme se ferme.
+    if (!peutEntrer(await this.grants.grantsOf(user.id), session.plateforme)) {
+      session.revoke(now, 'Accès retiré à la plateforme');
+      await this.sessions.save(session);
+      await this.refreshTokens.revokeBySession(session.id, now);
+      return { ok: false };
+    }
+
     const roles = await this.users.roleCodesOf(user.id);
-    const policy = sessionPolicyFor(roles);
+    const policy = sessionPolicyFor(roles, session.plateforme);
     session.touch(now, policy);
     await this.sessions.save(session);
 

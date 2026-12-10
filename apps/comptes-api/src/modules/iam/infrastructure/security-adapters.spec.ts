@@ -1,5 +1,7 @@
 import { SignJWT, exportPKCS8, exportSPKI, generateKeyPair } from 'jose';
+import { Plateforme, Scope } from '@investally/acces';
 import { AppConfig } from '@investally/noyau';
+import type { AccessTokenClaims } from '../application/ports';
 import { Argon2PasswordHasher } from './argon2-password-hasher';
 import { Es256AccessTokenService } from './es256-access-token.service';
 import { Sha256RefreshTokenFactory } from './sha256-refresh-token-factory';
@@ -12,7 +14,7 @@ const baseConfig = (over: Partial<AppConfig['jwt']> = {}, env: AppConfig['env'] 
 });
 
 const b64 = (value: object | string) => Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)).toString('base64url');
-const claims = { sub: 'user-1', sid: 'session-1', amr: ['pwd'] };
+const claims: AccessTokenClaims = { sub: 'user-1', sid: 'session-1', amr: ['pwd'], plateforme: Plateforme.Rh, droits: { 'hr.leave.read': Scope.Own, 'hr.directory.read': Scope.All } };
 const now = new Date('2026-10-20T10:00:00Z');
 const FIFTEEN_MIN = 15 * 60_000;
 
@@ -73,12 +75,21 @@ describe('Es256AccessTokenService (C4)', () => {
     expect(header).toMatchObject({ alg: 'ES256', typ: 'JWT' });
     expect(header.kid).toBeTruthy();
     expect(await service.verify(token, now)).toEqual(claims);
+    // Audience = la plateforme visée, émetteur = le service des comptes, droits de la plateforme dans le jeton (D88, LC-2).
+    const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
+    expect(payload).toMatchObject({ iss: 'investally-comptes', aud: 'investally:rh', droits: claims.droits, sid: 'session-1' });
   });
 
-  it('ne met aucune permission ni donnée personnelle dans le jeton', async () => {
+  it('identifie la plateforme par l\'audience : un jeton Administration est lu comme tel, jamais comme un jeton RH', async () => {
+    const admin = { ...claims, plateforme: Plateforme.Administration, droits: { 'iam.user.read': Scope.All } };
+    const verified = await service.verify((await service.issue(admin, FIFTEEN_MIN, now)).token, now);
+    expect(verified?.plateforme).toBe(Plateforme.Administration);
+  });
+
+  it('porte les droits de la plateforme (LC-2) mais aucune donnée personnelle (ni nom, ni e-mail, ni rôle)', async () => {
     const { token } = await service.issue(claims, FIFTEEN_MIN, now);
     const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
-    expect(Object.keys(payload).sort()).toEqual(['amr', 'aud', 'exp', 'iat', 'iss', 'jti', 'sid', 'sub']);
+    expect(Object.keys(payload).sort()).toEqual(['amr', 'aud', 'droits', 'exp', 'iat', 'iss', 'jti', 'sid', 'sub']);
   });
 
   it('refuse un jeton expiré (avec 5 s de tolérance d\'horloge)', async () => {
@@ -121,17 +132,22 @@ describe('Es256AccessTokenService (C4)', () => {
     expect(await service.verify(token, now)).toBeNull();
   });
 
-  it('refuse un mauvais émetteur ou une mauvaise audience avec une signature pourtant valide', async () => {
+  it('refuse un mauvais émetteur, une audience inconnue, plusieurs audiences ou des droits mal formés, avec une signature pourtant valide', async () => {
     const { privateKey, publicKey } = await generateKeyPair('ES256', { extractable: true });
     const jwt = { privateKeyPem: await exportPKCS8(privateKey), publicKeyPem: await exportSPKI(publicKey) };
     const verifier = await Es256AccessTokenService.create(baseConfig(jwt));
-    const wrongAudience = await Es256AccessTokenService.create(baseConfig({ ...jwt, audience: 'autre-api' }));
-    const wrongIssuer = await Es256AccessTokenService.create(baseConfig({ ...jwt, issuer: 'autre-emetteur' }));
-    const sameConfig = await Es256AccessTokenService.create(baseConfig(jwt));
+    const sign = (over: { iss?: string; aud?: string | string[]; droits?: unknown }) =>
+      new SignJWT({ sid: 's', amr: ['pwd'], droits: 'droits' in over ? over.droits : {} }).setProtectedHeader({ alg: 'ES256' }).setSubject('u')
+        .setIssuer(over.iss ?? 'investally-comptes').setAudience(over.aud ?? 'investally:rh')
+        .setIssuedAt(Math.floor(now.getTime() / 1000)).setExpirationTime(Math.floor(now.getTime() / 1000) + 600).sign(privateKey);
 
-    expect(await verifier.verify((await sameConfig.issue(claims, FIFTEEN_MIN, now)).token, now)).toEqual(claims);
-    expect(await verifier.verify((await wrongAudience.issue(claims, FIFTEEN_MIN, now)).token, now)).toBeNull();
-    expect(await verifier.verify((await wrongIssuer.issue(claims, FIFTEEN_MIN, now)).token, now)).toBeNull();
+    expect(await verifier.verify(await sign({}), now)).toMatchObject({ plateforme: Plateforme.Rh });
+    expect(await verifier.verify(await sign({ iss: 'investally-crm' }), now)).toBeNull();
+    expect(await verifier.verify(await sign({ aud: 'investally-crm-api' }), now)).toBeNull();
+    expect(await verifier.verify(await sign({ aud: ['investally:rh', 'investally:administration'] }), now)).toBeNull();
+    expect(await verifier.verify(await sign({ droits: undefined }), now)).toBeNull();
+    expect(await verifier.verify(await sign({ droits: ['hr.leave.read'] }), now)).toBeNull();
+    expect(await verifier.verify(await sign({ droits: { 'hr.leave.read': 'PARTOUT' } }), now)).toBeNull();
   });
 
   it('refuse un jeton dont les claims ont un mauvais type (sid absent, amr non tableau)', async () => {
@@ -139,13 +155,13 @@ describe('Es256AccessTokenService (C4)', () => {
     const jwt = { privateKeyPem: await exportPKCS8(privateKey), publicKeyPem: await exportSPKI(publicKey) };
     const verifier = await Es256AccessTokenService.create(baseConfig(jwt));
     const sign = (extra: Record<string, unknown>) =>
-      new SignJWT(extra).setProtectedHeader({ alg: 'ES256' }).setSubject('u').setIssuer('investally-crm').setAudience('investally-crm-api')
+      new SignJWT({ droits: {}, ...extra }).setProtectedHeader({ alg: 'ES256' }).setSubject('u').setIssuer('investally-comptes').setAudience('investally:rh')
         .setIssuedAt(Math.floor(now.getTime() / 1000)).setExpirationTime(Math.floor(now.getTime() / 1000) + 600).sign(privateKey);
 
     expect(await verifier.verify(await sign({ amr: ['pwd'] }), now)).toBeNull();
     expect(await verifier.verify(await sign({ sid: 's', amr: 'pwd' }), now)).toBeNull();
     expect(await verifier.verify(await sign({ sid: 's', amr: [1] }), now)).toBeNull();
-    expect(await verifier.verify(await sign({ sid: 's', amr: ['pwd'] }), now)).toEqual({ sub: 'u', sid: 's', amr: ['pwd'] });
+    expect(await verifier.verify(await sign({ sid: 's', amr: ['pwd'] }), now)).toEqual({ sub: 'u', sid: 's', amr: ['pwd'], plateforme: Plateforme.Rh, droits: {} });
   });
 
   it('ne lève jamais d\'exception sur une entrée absurde', async () => {

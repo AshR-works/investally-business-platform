@@ -17,11 +17,11 @@ import { CryptoRecoveryCodeGenerator, CryptoTotpGenerator } from '../../src/modu
 import { AuthenticateAccessTokenUseCase } from '../../src/modules/iam/application/authenticate-access-token.use-case';
 import { ChangePasswordUseCase } from '../../src/modules/iam/application/change-password.use-case';
 import { CreateUserUseCase } from '../../src/modules/iam/application/create-user.use-case';
-import { LoginUseCase } from '../../src/modules/iam/application/login.use-case';
+import { LoginCommand, LoginUseCase } from '../../src/modules/iam/application/login.use-case';
 import { LogoutUseCase } from '../../src/modules/iam/application/logout.use-case';
-import { RefreshSessionUseCase } from '../../src/modules/iam/application/refresh-session.use-case';
+import { RefreshCommand, RefreshSessionUseCase } from '../../src/modules/iam/application/refresh-session.use-case';
 import { SessionTokenService } from '../../src/modules/iam/application/session-token.service';
-import { RoleCode } from '@investally/acces';
+import { Plateforme, RoleCode } from '@investally/acces';
 import {
   FakeAccessTokens, FakeHasher, FakeRefreshFactory, InMemoryAttempts, InMemoryHistory, InMemoryRefreshTokens,
   FakeGrantReader, FakeRoleCatalog, InMemoryInvitations, InMemoryRecoveryCodes, InMemorySessions, InMemoryUsers, MutableClock,
@@ -48,17 +48,21 @@ export function buildIamWorld() {
   const auditRecorder = { record: async (r: AuditRecord) => { audit.push(r); } };
   const unitOfWork = { run: <T>(work: () => Promise<T>) => work() };
 
-  const tokens = new SessionTokenService(accessTokens, refreshFactory, refreshTokens, ids);
+  const grantReader = new FakeGrantReader(users);
+  const tokens = new SessionTokenService(accessTokens, refreshFactory, refreshTokens, ids, grantReader);
   const createUser = new CreateUserUseCase(users, history, hasher, auditRecorder, unitOfWork, clock, ids);
-  const login = new LoginUseCase(users, sessions, attempts, hasher, auditRecorder, unitOfWork, clock, ids, tokens);
-  const refresh = new RefreshSessionUseCase(refreshTokens, sessions, users, refreshFactory, auditRecorder, unitOfWork, clock, tokens);
+  const loginUseCase = new LoginUseCase(users, sessions, attempts, hasher, auditRecorder, unitOfWork, clock, ids, tokens, grantReader);
+  const refreshUseCase = new RefreshSessionUseCase(refreshTokens, sessions, users, refreshFactory, auditRecorder, unitOfWork, clock, tokens, grantReader);
+  // Plateforme par défaut des tests hérités : la RH (tous les rôles métier y entrent). Les tests de plateforme la donnent explicitement.
+  const login = { execute: (c: Omit<LoginCommand, 'plateforme'> & { plateforme?: Plateforme }) => loginUseCase.execute({ plateforme: Plateforme.Rh, ...c }) };
+  const refresh = { execute: (c: Omit<RefreshCommand, 'plateforme'> & { plateforme?: Plateforme }) => refreshUseCase.execute({ plateforme: Plateforme.Rh, ...c }) };
   const logout = new LogoutUseCase(sessions, refreshTokens, auditRecorder, unitOfWork, clock);
   const authenticate = new AuthenticateAccessTokenUseCase(accessTokens, sessions, users, clock);
   const changePassword = new ChangePasswordUseCase(users, history, sessions, refreshTokens, hasher, auditRecorder, unitOfWork, clock, ids);
 
   const startMfa = new StartMfaEnrollmentUseCase(users, totpGenerator, cipher, auditRecorder, unitOfWork, clock);
-  const confirmMfa = new ConfirmMfaEnrollmentUseCase(users, sessions, attempts, recoveryCodes, recoveryGenerator, cipher, hasher, accessTokens, auditRecorder, unitOfWork, clock, ids);
-  const verifyMfa = new VerifyMfaUseCase(users, sessions, attempts, recoveryCodes, cipher, hasher, accessTokens, auditRecorder, unitOfWork, clock, ids);
+  const confirmMfa = new ConfirmMfaEnrollmentUseCase(users, sessions, attempts, recoveryCodes, recoveryGenerator, cipher, hasher, tokens, auditRecorder, unitOfWork, clock, ids);
+  const verifyMfa = new VerifyMfaUseCase(users, sessions, attempts, recoveryCodes, cipher, hasher, tokens, auditRecorder, unitOfWork, clock, ids);
   const regenerateCodes = new RegenerateRecoveryCodesUseCase(sessions, users, recoveryCodes, recoveryGenerator, hasher, auditRecorder, unitOfWork, clock, ids);
   const resetMfa = new ResetMfaUseCase(users, sessions, refreshTokens, recoveryCodes, auditRecorder, unitOfWork, clock);
 
@@ -68,7 +72,7 @@ export function buildIamWorld() {
   const invitations = new InMemoryInvitations();
   const email = new LogEmailSender();
   const config = { publicUrl: 'https://crm.test' } as AppConfig;
-  const authorization = new AuthorizationService(new FakeGrantReader(users), auditRecorder);
+  const authorization = new AuthorizationService(grantReader, auditRecorder);
   const inviteUser = new InviteUserUseCase(users, invitations, refreshFactory, email, auditRecorder, unitOfWork, clock, ids, config);
   const resendInvitation = new ResendInvitationUseCase(users, invitations, refreshFactory, email, auditRecorder, unitOfWork, clock, ids, config);
   const acceptInvitation = new AcceptInvitationUseCase(users, invitations, history, refreshFactory, hasher, auditRecorder, unitOfWork, clock, ids);
@@ -92,7 +96,7 @@ export function buildIamWorld() {
   }
 
   return {
-    users, history, sessions, refreshTokens, attempts, hasher, clock, ids, audit,
+    users, history, sessions, refreshTokens, attempts, hasher, clock, ids, audit, accessTokens, grantReader,
     createUser, login, refresh, logout, authenticate, changePassword, createDefaultUser, PASSWORD,
     recoveryCodes, cipher, startMfa, confirmMfa, verifyMfa, regenerateCodes, resetMfa, codeNow,
     requestPasswordReset, issuePasswordReset, resetPassword,

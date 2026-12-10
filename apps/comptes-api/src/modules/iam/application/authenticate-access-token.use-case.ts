@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { DroitsDePlateforme, Plateforme } from '@investally/acces';
 import { CLOCK, Clock } from '@investally/noyau';
 import { SESSION_REPOSITORY, SessionRepository, USER_REPOSITORY, UserRepository } from '../domain/auth-repositories';
 import { ACCESS_TOKEN_SERVICE, AccessTokenService } from './ports';
@@ -7,6 +8,10 @@ import { ACCESS_TOKEN_SERVICE, AccessTokenService } from './ports';
 export interface AuthenticatedActor {
   userId: string;
   sessionId: string;
+  /** Plateforme du jeton et de la session (identiques, sinon le jeton est refusé). */
+  plateforme: Plateforme;
+  /** Droits portés par le jeton (information : le service des comptes relit les siens en base à chaque requête). */
+  droits: DroitsDePlateforme;
   /** `true` seulement si le second facteur a été vérifié (S3.2). Les endpoints métier l'exigeront en S3.3. */
   mfaVerified: boolean;
   /** MFA vérifié depuis moins de 10 minutes : condition du step-up pour les actions sensibles. */
@@ -37,6 +42,8 @@ export class AuthenticateAccessTokenUseCase {
 
     const session = await this.sessions.findById(claims.sid);
     if (!session || session.userId !== claims.sub || !session.isActive(now)) return null;
+    // Le jeton d'une plateforme ne vaut que pour la session de cette plateforme (D82).
+    if (session.plateforme !== claims.plateforme) return null;
 
     const user = await this.users.findById(session.userId);
     if (!user || !user.canAuthenticate()) return null;
@@ -45,6 +52,8 @@ export class AuthenticateAccessTokenUseCase {
     return {
       userId: user.id,
       sessionId: session.id,
+      plateforme: session.plateforme,
+      droits: claims.droits,
       mfaVerified: session.mfaVerified && otp,
       hasFreshMfa: otp && session.hasFreshMfa(now),
     };

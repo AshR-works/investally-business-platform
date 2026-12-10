@@ -1,3 +1,4 @@
+import { Plateforme } from '@investally/acces';
 import { DomainError } from '@investally/noyau';
 import { Email } from './email';
 import { PRIVILEGED_POLICY } from './session-policy';
@@ -9,7 +10,7 @@ const t0 = new Date('2026-10-20T10:00:00Z');
 const plus = (ms: number) => new Date(t0.getTime() + ms);
 
 const newUser = () => User.create({ id: 'u1', email: Email.of('m@investally.test'), displayName: 'Marie', passwordHash: 'h', now: t0 });
-const newSession = () => UserSession.open({ id: 's1', userId: 'u1', ipAddress: '10.0.0.1', device: 'x', riskLevel: RiskLevel.Low, policy: PRIVILEGED_POLICY, now: t0 });
+const newSession = () => UserSession.open({ id: 's1', userId: 'u1', plateforme: Plateforme.Rh, ipAddress: '10.0.0.1', device: 'x', riskLevel: RiskLevel.Low, policy: PRIVILEGED_POLICY, now: t0 });
 
 describe('User — MFA (A4)', () => {
   it("l'enrôlement est d'abord en attente : secret présent, MFA inactif", () => {

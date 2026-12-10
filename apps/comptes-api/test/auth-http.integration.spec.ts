@@ -7,6 +7,7 @@ const describeDb = process.env.DATABASE_URL && process.env.RUN_DB_TESTS === '1' 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const json = async (res: Response): Promise<any> => res.json();
 const JSON_HEADERS = { 'content-type': 'application/json', 'user-agent': 'recette-http' };
+const RH_ORIGIN = 'http://127.0.0.1:3002';
 
 /** Parcours HTTP complet sur l'application réelle (cookie, jetons, en-têtes, limitation de débit). */
 describeDb('Authentification HTTP (PostgreSQL)', () => {
@@ -21,12 +22,13 @@ describeDb('Authentification HTTP (PostgreSQL)', () => {
   }
 
   const post = (path: string, body?: unknown, headers: Record<string, string> = {}) =>
-    fetch(`${t.baseUrl}${path}`, { method: 'POST', headers: { ...JSON_HEADERS, ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
+    // Un navigateur envoie toujours son origine : celle de la RH par défaut (la plateforme se déduit de l'origine, D82).
+    fetch(`${t.baseUrl}${path}`, { method: 'POST', headers: { ...JSON_HEADERS, origin: RH_ORIGIN, ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
   const get = (path: string, headers: Record<string, string> = {}) => fetch(`${t.baseUrl}${path}`, { headers: { ...JSON_HEADERS, ...headers } });
 
   /** Extrait le cookie de rafraîchissement (nom=valeur) et sa ligne Set-Cookie brute. */
   function refreshCookie(res: Response) {
-    const raw = res.headers.getSetCookie().find((c) => c.startsWith('crm_refresh='));
+    const raw = res.headers.getSetCookie().find((c) => c.startsWith('inv_session_rh='));
     return { raw, pair: raw?.split(';')[0] };
   }
   async function loginAs(email: string) {
@@ -95,7 +97,7 @@ describeDb('Authentification HTTP (PostgreSQL)', () => {
       expect(refreshCookie(res).pair).not.toBe(cookie);
 
       expect((await post('/api/v1/auth/refresh')).status).toBe(401);
-      const bogus = await post('/api/v1/auth/refresh', undefined, { cookie: 'crm_refresh=n-importe-quoi' });
+      const bogus = await post('/api/v1/auth/refresh', undefined, { cookie: 'inv_session_rh=n-importe-quoi' });
       expect(bogus.status).toBe(401);
       expect(refreshCookie(bogus).raw).toMatch(/Expires=Thu, 01 Jan 1970/i); // cookie effacé
     });
@@ -113,7 +115,10 @@ describeDb('Authentification HTTP (PostgreSQL)', () => {
       const res = await get('/api/v1/auth/me/profile', { authorization: `Bearer ${body.accessToken}` });
       expect(res.status).toBe(200);
       const profile = await json(res);
-      expect(Object.keys(profile).sort()).toEqual(['displayName', 'email', 'mfaEnrolled', 'permissions', 'releasedDomains', 'roles', 'userId']);
+      expect(Object.keys(profile).sort()).toEqual(['displayName', 'email', 'mfaEnrolled', 'permissions', 'plateforme', 'releasedDomains', 'roles', 'userId']);
+      // Le profil ne liste que les droits de la plateforme de la session (ici la RH).
+      expect(profile.plateforme).toBe('RH');
+      expect(profile.permissions.every((p: { code: string }) => p.code.startsWith('hr.') || p.code.startsWith('iam.session.'))).toBe(true);
       // Hors production, tout est publié : l'interface reçoit « null ».
       expect(profile.releasedDomains).toBeNull();
       expect(profile).toMatchObject({ userId: body.userId, mfaEnrolled: false });
@@ -143,7 +148,7 @@ describeDb('Authentification HTTP (PostgreSQL)', () => {
       const { body } = await loginAs(await newUser());
       const ok = await get('/api/v1/auth/me', { authorization: `Bearer ${body.accessToken}` });
       expect(ok.status).toBe(200);
-      expect(await json(ok)).toEqual({ userId: body.userId, sessionId: body.sessionId, mfaVerified: false, hasFreshMfa: false });
+      expect(await json(ok)).toEqual({ userId: body.userId, sessionId: body.sessionId, plateforme: 'RH', mfaVerified: false, hasFreshMfa: false });
 
       const [h, p, s] = body.accessToken.split('.');
       const forgedPayload = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(p, 'base64url').toString()), sub: 'autre' })).toString('base64url');
@@ -222,11 +227,13 @@ describeDb('Authentification HTTP (PostgreSQL)', () => {
   });
 
   describe('CSRF — contrôle de l\'origine', () => {
-    it('refuse une origine inconnue (403) et accepte une origine autorisée ou l\'absence d\'Origin (client non navigateur)', async () => {
+    it('refuse une origine inconnue ou absente sur la connexion et le rafraîchissement (403), accepte l\'origine de la plateforme', async () => {
       const { cookie } = await loginAs(await newUser());
       expect((await post('/api/v1/auth/refresh', undefined, { cookie, origin: 'https://evil.test' })).status).toBe(403);
       expect((await post('/api/v1/auth/login', { email: 'a@b.test', password: 'x' }, { origin: 'https://evil.test' })).status).toBe(403);
-      expect((await post('/api/v1/auth/refresh', undefined, { cookie, origin: 'http://127.0.0.1:3000' })).status).toBe(200);
+      // Sans origine, la plateforme ne peut pas être déduite : refus net (un client non navigateur envoie l'origine qu'il vise).
+      expect((await post('/api/v1/auth/login', { email: 'a@b.test', password: 'x' }, { origin: '' })).status).toBe(403);
+      expect((await post('/api/v1/auth/refresh', undefined, { cookie, origin: RH_ORIGIN })).status).toBe(200);
     });
   });
 

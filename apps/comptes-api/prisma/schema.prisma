@@ -62,6 +62,17 @@ model AuditLog {
 
 // ───────────────────────────── iam ─────────────────────────────
 
+/// Plateformes de l'entreprise (D82, ADR-0021) : une session par plateforme.
+enum Plateforme {
+  RH
+  FINANCE
+  CRM
+  ASSETS
+  ADMINISTRATION
+
+  @@schema("iam")
+}
+
 enum UserStatus {
   PENDING
   ACTIVE
@@ -213,6 +224,8 @@ model UserRole {
 model UserSession {
   id                String    @id @db.Uuid
   userId            String    @map("user_id") @db.Uuid
+  /// Plateforme de la session (D82) : son cookie, ses jetons et son inactivité lui sont propres.
+  plateforme        Plateforme
   ipAddress         String    @map("ip_address") @db.VarChar(64)
   device            String    @db.VarChar(300)
   browser           String?   @db.VarChar(100)
@@ -235,6 +248,7 @@ model UserSession {
   refreshTokens RefreshToken[]
 
   @@index([userId, loggedInAt])
+  @@index([userId, plateforme])
   @@index([expiresAt])
   @@map("user_sessions")
   @@schema("iam")

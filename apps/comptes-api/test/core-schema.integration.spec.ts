@@ -151,7 +151,7 @@ describeDb('Schéma Core (PostgreSQL)', () => {
       await expect(
         db().userSession.create({
           data: {
-            id: ids.next(), userId: user.id, ipAddress: '10.0.0.1', device: 'jest',
+            id: ids.next(), userId: user.id, plateforme: 'RH', ipAddress: '10.0.0.1', device: 'jest',
             expiresAt: new Date(now + 9 * 3600_000), absoluteExpiresAt: new Date(now + 3600_000),
           },
         }),
@@ -161,7 +161,7 @@ describeDb('Schéma Core (PostgreSQL)', () => {
     it('supprime sessions et jetons avec l\'utilisateur (cascade)', async () => {
       const user = await newUser();
       const session = await db().userSession.create({
-        data: { id: ids.next(), userId: user.id, ipAddress: '10.0.0.1', device: 'jest', expiresAt: new Date(Date.now() + 3600_000), absoluteExpiresAt: new Date(Date.now() + 7200_000) },
+        data: { id: ids.next(), userId: user.id, plateforme: 'RH', ipAddress: '10.0.0.1', device: 'jest', expiresAt: new Date(Date.now() + 3600_000), absoluteExpiresAt: new Date(Date.now() + 7200_000) },
       });
       await db().refreshToken.create({
         data: { id: ids.next(), sessionId: session.id, familyId: ids.next(), tokenHash: `h-${ids.next()}`.slice(0, 64), expiresAt: new Date(Date.now() + 3600_000) },
@@ -181,7 +181,7 @@ describeDb('Schéma Core (PostgreSQL)', () => {
     it('refuse un jeton de rafraîchissement dupliqué (hash unique)', async () => {
       const user = await newUser();
       const session = await db().userSession.create({
-        data: { id: ids.next(), userId: user.id, ipAddress: '10.0.0.1', device: 'jest', expiresAt: new Date(Date.now() + 3600_000), absoluteExpiresAt: new Date(Date.now() + 7200_000) },
+        data: { id: ids.next(), userId: user.id, plateforme: 'RH', ipAddress: '10.0.0.1', device: 'jest', expiresAt: new Date(Date.now() + 3600_000), absoluteExpiresAt: new Date(Date.now() + 7200_000) },
       });
       const hash = `dup-${ids.next()}`.slice(0, 64);
       const make = () => db().refreshToken.create({ data: { id: ids.next(), sessionId: session.id, familyId: ids.next(), tokenHash: hash, expiresAt: new Date(Date.now() + 3600_000) } });

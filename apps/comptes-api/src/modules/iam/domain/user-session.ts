@@ -1,3 +1,4 @@
+import { Plateforme } from '@investally/acces';
 import { RiskLevel } from './session-risk';
 import { SessionPolicy } from './session-policy';
 
@@ -8,6 +9,8 @@ export const STEP_UP_MAX_AGE_MS = 10 * 60_000;
 export interface UserSessionProps {
   id: string;
   userId: string;
+  /** Plateforme de la session (D82) : une session, un cookie et des jetons par plateforme. */
+  plateforme: Plateforme;
   ipAddress: string;
   device: string;
   riskLevel: RiskLevel;
@@ -34,6 +37,7 @@ export class UserSession {
   static open(input: {
     id: string;
     userId: string;
+    plateforme: Plateforme;
     ipAddress: string;
     device: string;
     riskLevel: RiskLevel;
@@ -45,6 +49,7 @@ export class UserSession {
     return new UserSession({
       id: input.id,
       userId: input.userId,
+      plateforme: input.plateforme,
       ipAddress: input.ipAddress,
       device: input.device,
       riskLevel: input.riskLevel,
@@ -115,6 +120,7 @@ export class UserSession {
 
   get id(): string { return this.props.id; }
   get userId(): string { return this.props.userId; }
+  get plateforme(): Plateforme { return this.props.plateforme; }
   get ipAddress(): string { return this.props.ipAddress; }
   get device(): string { return this.props.device; }
   get riskLevel(): RiskLevel { return this.props.riskLevel; }

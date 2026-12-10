@@ -1,19 +1,22 @@
 import { Controller, Get, Param, ParseEnumPipe, Query, Req, Res } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
+import { Plateforme } from '@investally/acces';
 import { actorContextFrom } from '@investally/noyau';
 import { ADMIN_EXPORT_KINDS, AdminExportKind, ExportAdminDataHandler } from '../application/admin/admin-exports';
 import type { AccessContext } from '../application/access-types';
 import type { AuthenticatedActor } from '../application/authenticate-access-token.use-case';
 import { CurrentActor } from './access-token.guard';
 import { AdminExportQueryDto } from './dto/admin.dto';
-import { Access, Protected } from './protected.decorator';
+import { Access, PlateformeRequise, Protected } from './protected.decorator';
 
 /**
  * Exports d'administration pour les audits (`/admin/exports/{users|rights|sessions}`), en CSV. Super administrateur seulement (permission en portée Tous), second
  * facteur récent exigé, chaque export tracé dans l'audit avant remise, aucun secret dans le fichier. Jamais mis en cache.
  */
 @ApiTags('admin')
+// Administration des comptes : uniquement depuis une session de la plateforme Administration (D88).
+@PlateformeRequise(Plateforme.Administration)
 @Controller('admin/exports')
 export class AdminExportsController {
   constructor(private readonly exporter: ExportAdminDataHandler) {}

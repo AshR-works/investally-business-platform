@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { Plateforme, droitsPourPlateforme } from '@investally/acces';
 import { APP_CONFIG, AppConfig, DomainError } from '@investally/noyau';
 import { USER_REPOSITORY, UserRepository } from '../domain/auth-repositories';
 import { AuthorizationService } from './authorization.service';
@@ -9,6 +10,8 @@ export interface ProfileView {
   email: string;
   displayName: string;
   roles: string[];
+  /** Plateforme de la session : les droits listés sont ceux de cette plateforme (et les droits transverses). */
+  plateforme: Plateforme;
   permissions: { code: string; scope: string }[];
   mfaEnrolled: boolean;
   /** Domaines publiés (`null` = tous) : l'interface masque les autres ; le serveur les refuse de toute façon (404). */
@@ -25,7 +28,7 @@ export class GetProfileHandler {
   ) {}
 
   /** Renvoie nom, rôles, droits et état du MFA ; informatif seulement, le serveur re-contrôle chaque requête. */
-  async execute(userId: string): Promise<ProfileView> {
+  async execute(userId: string, plateforme: Plateforme): Promise<ProfileView> {
     const user = await this.users.findById(userId);
     if (!user) throw new DomainError('UNAUTHENTICATED', 'Session invalide ou expirée');
     const [roles, context] = await Promise.all([this.users.roleCodesOf(userId), this.authorization.contextFor(userId)]);
@@ -34,7 +37,8 @@ export class GetProfileHandler {
       email: user.email.value,
       displayName: user.displayName,
       roles: [...roles],
-      permissions: context.grants.map((grant) => ({ code: grant.permission, scope: grant.scope })),
+      plateforme,
+      permissions: Object.entries(droitsPourPlateforme(context.grants, plateforme)).map(([code, scope]) => ({ code, scope })),
       mfaEnrolled: user.mfaEnabled,
       releasedDomains: this.config.releasedDomains === null ? null : [...this.config.releasedDomains],
     };

@@ -16,7 +16,8 @@ import {
   SecretCipher, TOTP_GENERATOR, TotpGenerator,
 } from './mfa-ports';
 import { sessionPolicyFor } from '../domain/session-policy';
-import { ACCESS_TOKEN_SERVICE, AccessTokenService, PASSWORD_HASHER, PasswordHasher } from './ports';
+import { PASSWORD_HASHER, PasswordHasher } from './ports';
+import { SessionTokenService } from './session-token.service';
 
 /** Nom affiché dans l'application d'authentification de l'utilisateur. */
 export const MFA_ISSUER = 'Investally CRM';
@@ -95,7 +96,7 @@ export class ConfirmMfaEnrollmentUseCase {
     @Inject(RECOVERY_CODE_GENERATOR) private readonly generator: RecoveryCodeGenerator,
     @Inject(SECRET_CIPHER) private readonly cipher: SecretCipher,
     @Inject(PASSWORD_HASHER) private readonly hasher: PasswordHasher,
-    @Inject(ACCESS_TOKEN_SERVICE) private readonly accessTokens: AccessTokenService,
+    private readonly tokens: SessionTokenService,
     @Inject(AUDIT_RECORDER) private readonly audit: AuditRecorder,
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -147,7 +148,7 @@ export class ConfirmMfaEnrollmentUseCase {
       newValue: { event: 'enrollment_confirmed', recoveryCodes: RECOVERY_CODE_COUNT },
     });
     const roles = await this.users.roleCodesOf(user.id);
-    const token = await this.accessTokens.issue({ sub: user.id, sid: session.id, amr: ['pwd', 'otp'] }, sessionPolicyFor(roles).accessTokenMs, now);
+    const token = await this.tokens.issueAccess({ session, policy: sessionPolicyFor(roles, session.plateforme), amr: ['pwd', 'otp'], now });
     return {
       ok: true,
       value: { recoveryCodes: plain.map(formatRecoveryCode), accessToken: token.token, accessTokenExpiresAt: token.expiresAt },

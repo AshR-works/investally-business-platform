@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ActorContext, CLOCK, Clock, DomainError, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_READER, AUDIT_RECORDER, AuditAction, AuditReader, AuditRecorder, LoginHistoryPage } from '../../../audit';
-import { AccessContext, decideFor } from '@investally/acces';
+import { AccessContext, Plateforme, decideFor } from '@investally/acces';
 import {
   REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository, SESSION_REPOSITORY, SessionRepository, USER_REPOSITORY, UserRepository,
 } from '../../domain/auth-repositories';
@@ -12,6 +12,8 @@ import {
  */
 export interface SessionView {
   id: string;
+  /** Plateforme de la session (D82). */
+  plateforme: Plateforme;
   ipAddress: string;
   device: string;
   riskLevel: string;
@@ -36,6 +38,7 @@ export class ListOwnSessionsHandler {
     const active = await this.sessions.listActiveOf(actor.userId, this.clock.now());
     return active.map((session) => ({
       id: session.id,
+      plateforme: session.plateforme,
       ipAddress: session.ipAddress,
       device: session.device,
       riskLevel: session.riskLevel,
@@ -80,13 +83,16 @@ export class RevokeSessionUseCase {
       await this.refreshTokens.revokeBySession(session.id, now);
       await this.audit.record({
         actor: command.actor, module: 'iam', entityType: 'UserSession', entityId: session.id, action: AuditAction.SessionRevoke,
-        newValue: { userId: session.userId, byOwner: session.userId === command.access.actorId },
+        newValue: { userId: session.userId, plateforme: session.plateforme, byOwner: session.userId === command.access.actorId },
       });
     });
   }
 }
 
-/** Coupe TOUTES les sessions d'un utilisateur (incident). Réservé à la portée « Tous » sur `iam.session.revoke`. */
+/**
+ * Coupe les sessions d'un utilisateur (incident), sur toutes les plateformes ou sur une seule (IW-4). Réservé à la portée
+ * « Tous » sur `iam.session.revoke`. Effet sur les autres plateformes : en une minute au plus (cache de l'état de session, LC-1).
+ */
 @Injectable()
 export class RevokeUserSessionsUseCase {
   constructor(
@@ -98,19 +104,22 @@ export class RevokeUserSessionsUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  /** Coupe toutes les sessions d'un utilisateur (portée Tous exigée) et révoque leurs jetons ; renvoie leur nombre. */
-  async execute(command: { targetUserId: string; access: AccessContext; actor: ActorContext }): Promise<{ revoked: number }> {
+  /** Coupe les sessions d'un utilisateur, de toutes les plateformes ou d'une seule (portée Tous exigée), et révoque leurs jetons ; renvoie leur nombre. */
+  async execute(command: { targetUserId: string; plateforme?: Plateforme; access: AccessContext; actor: ActorContext }): Promise<{ revoked: number }> {
     if (!decideFor(command.access, 'iam.session.revoke', command.targetUserId).allowed) {
       throw new DomainError('FORBIDDEN', 'Accès refusé');
     }
     return this.unitOfWork.run(async () => {
       const now = this.clock.now();
       if (!(await this.users.findById(command.targetUserId))) throw new DomainError('NOT_FOUND', 'Utilisateur introuvable');
-      const revoked = await this.sessions.revokeAllOfUserExcept(command.targetUserId, null, now, 'Toutes les sessions révoquées par un administrateur');
+      const reason = command.plateforme ? `Sessions ${command.plateforme} révoquées par un administrateur` : 'Toutes les sessions révoquées par un administrateur';
+      const revoked = await this.sessions.revokeAllOfUserExcept(command.targetUserId, null, now, reason, command.plateforme);
       for (const sessionId of revoked) await this.refreshTokens.revokeBySession(sessionId, now);
       await this.audit.record({
         actor: command.actor, module: 'iam', entityType: 'User', entityId: command.targetUserId, action: AuditAction.SessionRevoke,
-        newValue: { event: 'all_sessions_revoked', count: revoked.length },
+        newValue: command.plateforme
+          ? { event: 'platform_sessions_revoked', plateforme: command.plateforme, count: revoked.length }
+          : { event: 'all_sessions_revoked', count: revoked.length },
       });
       return { revoked: revoked.length };
     });

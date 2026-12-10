@@ -23,7 +23,8 @@ export function configureApp(app: INestApplication, config: AppConfig): void {
   app.use((req: Request, res: Response, next: NextFunction) => (req.path.startsWith('/api/docs') ? next() : secure(req, res, next)));
 
   app.use(cookieParser());
-  app.setGlobalPrefix('api/v1', { exclude: ['health/live', 'health/ready'] });
+  // L'interface interne (`/interne/v1/*`) reste hors de `/api` : l'aiguilleur ne transmet au service des comptes que `/api/*` (D87).
+  app.setGlobalPrefix('api/v1', { exclude: ['health/live', 'health/ready', 'interne/v1/{*chemin}'] });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   app.useGlobalFilters(new ProblemDetailsFilter());
   app.enableShutdownHooks();

@@ -3,6 +3,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ApiBearerAuth } from '@nestjs/swagger';
+import { Plateforme } from '@investally/acces';
 import { DomainError, actorContextFrom } from '@investally/noyau';
 import { AuthenticatedActor } from '../application/authenticate-access-token.use-case';
 import { AuthorizationService } from '../application/authorization.service';
@@ -12,6 +13,10 @@ import { RequireMfaGuard, RequireRecentMfaGuard } from './mfa.guards';
 
 export const PERMISSION_KEY = 'crm:permission';
 export const MIN_SCOPE_KEY = 'crm:min-scope';
+export const PLATEFORME_KEY = 'comptes:plateforme';
+
+/** Réserve un contrôleur (ou une route) à une plateforme, quelle que soit la permission (routes d'administration, D88). */
+export const PlateformeRequise = (plateforme: Plateforme) => SetMetadata(PLATEFORME_KEY, plateforme);
 
 /** Requête enrichie par les gardes : IP, en-têtes, identité authentifiée et droits résolus. */
 interface RequestWithIdentity {
@@ -43,6 +48,9 @@ export class PermissionGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<RequestWithIdentity>();
     if (!request.actor) throw new DomainError('UNAUTHENTICATED', 'Authentification requise');
+
+    const requise = this.reflector.getAllAndOverride<Plateforme | undefined>(PLATEFORME_KEY, [context.getHandler(), context.getClass()]);
+    await this.authorization.assertPlateforme(permission, request.actor.plateforme, actorContextFrom(request, request.actor), requise);
 
     const access = await this.authorization.contextFor(request.actor.userId);
     const minScope = this.reflector.get<ScopeName | undefined>(MIN_SCOPE_KEY, context.getHandler());

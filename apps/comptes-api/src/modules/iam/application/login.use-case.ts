@@ -4,22 +4,23 @@ import {
 } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import {
-  LOGIN_ATTEMPT_REPOSITORY, LoginAttemptRepository, LoginOutcome, SESSION_REPOSITORY, SessionRepository,
+  GRANT_READER, GrantReader, LOGIN_ATTEMPT_REPOSITORY, LoginAttemptRepository, LoginOutcome, SESSION_REPOSITORY, SessionRepository,
   USER_REPOSITORY, UserRepository,
 } from '../domain/auth-repositories';
 import { Email } from '../domain/email';
 import { deviceFingerprint, networkRangeOf } from '../domain/network';
-import { ROLES } from '@investally/acces';
+import { Plateforme, ROLES, peutEntrer } from '@investally/acces';
 import { hasPrivilegedRole, sessionPolicyFor } from '../domain/session-policy';
 import { RiskLevel, assessRisk } from '../domain/session-risk';
 import { UserSession } from '../domain/user-session';
 import { PASSWORD_HASHER, PasswordHasher } from './ports';
 import { IssuedTokens, SessionTokenService } from './session-token.service';
 
-/** Données d'une connexion : adresse, mot de passe et contexte du client (IP, appareil). */
+/** Données d'une connexion : adresse, mot de passe, plateforme visée (déduite de l'origine) et contexte du client (IP, appareil). */
 export interface LoginCommand {
   email: string;
   password: string;
+  plateforme: Plateforme;
   actor: ActorContext;
 }
 
@@ -35,7 +36,7 @@ export interface LoginSuccess extends IssuedTokens {
   mfaEnrolled: boolean;
 }
 
-type FailureReason = 'UNKNOWN_USER' | 'BAD_PASSWORD' | 'LOCKED' | 'NOT_ACTIVE';
+type FailureReason = 'UNKNOWN_USER' | 'BAD_PASSWORD' | 'LOCKED' | 'NOT_ACTIVE' | 'PLATFORM_NOT_GRANTED';
 type LoginOutcomeResult = { ok: true; value: LoginSuccess } | { ok: false };
 
 /** Fenêtre d'observation des échecs récents pour le score de risque. */
@@ -59,6 +60,7 @@ export class LoginUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ID_GENERATOR) private readonly ids: IdGenerator,
     private readonly tokens: SessionTokenService,
+    @Inject(GRANT_READER) private readonly grants: GrantReader,
   ) {}
 
   /**
@@ -105,8 +107,14 @@ export class LoginUseCase {
       return this.fail(command, emailKey, user.id, 'NOT_ACTIVE', LoginOutcome.BadCredentials, now);
     }
 
+    // Un compte n'entre que sur une plateforme où il détient un droit propre (LC-2) ; réponse neutre, identique à un mot de
+    // passe faux, mais sans compter d'échec : le mot de passe était juste.
+    if (!peutEntrer(await this.grants.grantsOf(user.id), command.plateforme)) {
+      return this.fail(command, emailKey, user.id, 'PLATFORM_NOT_GRANTED', LoginOutcome.BadCredentials, now);
+    }
+
     const roles = await this.users.roleCodesOf(user.id);
-    const policy = sessionPolicyFor(roles);
+    const policy = sessionPolicyFor(roles, command.plateforme);
 
     const known = await this.sessions.knownFingerprints(user.id);
     const network = networkRangeOf(command.actor.ipAddress);
@@ -121,7 +129,7 @@ export class LoginUseCase {
     });
 
     const session = UserSession.open({
-      id: this.ids.next(), userId: user.id, ipAddress: command.actor.ipAddress, device: command.actor.device,
+      id: this.ids.next(), userId: user.id, plateforme: command.plateforme, ipAddress: command.actor.ipAddress, device: command.actor.device,
       riskLevel, policy, now,
     });
     await this.sessions.save(session);
@@ -137,7 +145,7 @@ export class LoginUseCase {
       entityType: 'UserSession',
       entityId: session.id,
       action: AuditAction.Login,
-      newValue: { riskLevel, mfaVerified: false, network },
+      newValue: { riskLevel, mfaVerified: false, network, plateforme: command.plateforme },
     });
 
     return {
@@ -164,7 +172,7 @@ export class LoginUseCase {
       entityType: 'User',
       entityId: userId ?? 'unknown',
       action: AuditAction.LoginFailed,
-      newValue: { reason },
+      newValue: { reason, plateforme: command.plateforme },
     });
     return { ok: false };
   }

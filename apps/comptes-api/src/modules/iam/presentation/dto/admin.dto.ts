@@ -1,3 +1,4 @@
+import { Plateforme } from '@investally/acces';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
@@ -121,4 +122,11 @@ export class LoginHistoryQueryDto {
 export class AdminExportQueryDto {
   @ApiPropertyOptional({ minimum: 1, maximum: 365, default: 90, description: 'Sessions des N derniers jours (export « sessions » seulement)' }) @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(365)
   days?: number;
+}
+
+/** Révocation des sessions d'un compte : toutes les plateformes (corps vide) ou une seule (IW-4). */
+export class RevokeUserSessionsDto {
+  @IsOptional()
+  @IsEnum(Plateforme)
+  plateforme?: Plateforme;
 }

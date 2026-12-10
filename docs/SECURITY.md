@@ -107,6 +107,17 @@ Seuils : 0–1 `LOW` · 2 `MEDIUM` · 3 `HIGH` (step-up MFA exigé) · ≥ 4 ou 
 
 Contrôles : liste des sessions actives consultable et révocable par l'utilisateur ; **révocation globale** par un administrateur (« kill switch » d'incident) ; toute révocation est auditée.
 
+### 3.1 Service des comptes : une session par plateforme (CPT-1, D82, D88, IW-3, IW-4)
+Dans `apps/comptes-api` (service des comptes), chaque session appartient à **une plateforme** (`RH`, `FINANCE`, `CRM`, `ASSETS`, `ADMINISTRATION`) :
+- **Plateforme déduite de l'origine** du navigateur (`Origin`, table `PLATFORM_ORIGINS`, https obligatoire en production). Origine absente ou inconnue sur la connexion et le rafraîchissement : **403**.
+- **Entrée** : un compte n'entre que sur une plateforme où il détient au moins un droit propre (les droits transverses `iam.session.*` ne suffisent pas). Sinon, la réponse est **identique à un mauvais mot de passe** ; le compteur d'échecs n'augmente pas ; la tentative est journalisée (`PLATFORM_NOT_GRANTED`).
+- **Jeton d'accès** : émetteur `investally-comptes`, audience `investally:<plateforme>`, claim `droits` = permissions de cette plateforme et permissions transverses, avec leur portée (LC-2). Un jeton n'est accepté que pour une session de **sa** plateforme ; un jeton à plusieurs audiences ou aux droits mal formés est refusé.
+- **Cookie de rafraîchissement par plateforme** : `inv_session_<plateforme>` (HttpOnly, SameSite=Strict, chemin `/api/v1/auth`). Présenté depuis une autre plateforme, il est refusé ; à chaque rafraîchissement, les droits sont relus, et une session dont le compte a perdu l'accès à sa plateforme est révoquée.
+- **Routes d'administration** (`/admin/*`) : jeton de la plateforme Administration exigé, même pour une permission transverse ; tout refus de plateforme est audité (`ACCESS_DENIED`).
+- **Inactivité** : 3 h, et 1 h sur la Finance (IW-3) ; durées absolues inchangées (7 jours, 12 h pour les rôles privilégiés).
+- **Révocation** par un administrateur : toutes les plateformes ou une seule (`{ "plateforme": "RH" }`), auditée (`all_sessions_revoked` ou `platform_sessions_revoked`) (IW-4). Effet sur les autres plateformes : en une minute au plus, la durée du cache de l'état de session (LC-1).
+- **Interface interne** (`/interne/v1`, hors du préfixe `/api` que relaie l'aiguilleur) : état d'une session et lecture des comptes (nom, e-mail, statut), pour les autres services. Accès par **jeton de service** dont seule l'empreinte SHA-256 est configurée (`SERVICE_TOKENS`). Une requête portant `X-Forwarded-For` ou `X-Forwarded-Host` (donc relayée par l'aiguilleur) reçoit 404. Réponses `Cache-Control: no-store`.
+
 ## 4. Autorisation
 Voir `RBAC.md` : contrôle **à chaque requête** côté serveur (jamais seulement dans l'interface), vérification du **rôle**, de la **permission**, puis de la **portée** (propre / équipe / tout) sur l'objet concerné (prévention de l'IDOR). Refus par défaut. Les contrôles se font dans la couche Application (use case), les Guards de Presentation ne font que l'authentification et l'extraction de l'identité.
 

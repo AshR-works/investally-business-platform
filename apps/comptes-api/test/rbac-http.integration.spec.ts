@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { RoleCode, ROLES, resolveGrants } from '@investally/acces';
+import { Plateforme, RoleCode, ROLES, peutEntrer, resolveGrants } from '@investally/acces';
 import { Api, createUserWithRoles, mfaSession, startRbacApp } from './support/rbac-http';
 import { TestApp, uniqueEmail } from './support/test-app';
 
@@ -140,7 +140,7 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
       const target = await createUserWithRoles(t, [RoleCode.AccountManager]);
       const adminSession = await mfaSession(t, api, admin.email, '10.50.0.1');
       const loginRes = await api.call('POST', '/api/v1/auth/login', { body: { email: target.email, password: 'phrase de passe tres longue 42' }, ip: '10.50.0.2' });
-      const cookie = loginRes.headers.getSetCookie().find((c) => c.startsWith('crm_refresh='))!.split(';')[0];
+      const cookie = loginRes.headers.getSetCookie().find((c) => c.startsWith('inv_session_rh='))!.split(';')[0];
       const targetSession = await mfaSession(t, api, target.email, '10.50.0.2');
       expect((await api.call('GET', '/api/v1/auth/sessions', { token: targetSession.token, ip: '10.50.0.2' })).status).toBe(200);
 
@@ -238,6 +238,22 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
       expect((await api.call('DELETE', `/api/v1/auth/sessions/${NIL}`, { token: session.token, ip: '10.70.0.2', headers: { origin: 'http://127.0.0.1:3000' } })).status).toBe(404);
       expect((await api.call('DELETE', `/api/v1/auth/sessions/${NIL}`, { token: session.token, ip: '10.70.0.2' })).status).toBe(404);
     }, 60_000);
+  });
+
+  describe('CPT-1 — dimension plateforme : les routes d\'administration ne s\'ouvrent qu\'à un jeton Administration', () => {
+    const rolesAdministration = ROLES.filter((r) => peutEntrer(resolveGrants(r.code), Plateforme.Administration));
+    it.each(rolesAdministration.map((r) => [r.code]))('%s : chaque route d\'administration refuse son jeton RH (403)', async (code) => {
+      const { email } = await createUserWithRoles(t, [code as RoleCode]);
+      const ip = `10.130.${rolesAdministration.findIndex((r) => r.code === code)}.1`;
+      const rh = await mfaSession(t, api, email, ip, 0, Plateforme.Rh);
+      for (const route of ROUTES.filter((r) => r.path.startsWith('/api/v1/admin/'))) {
+        const res = await api.call(route.method, route.path, { token: rh.token, ip, body: route.body?.() });
+        expect([route.method, route.path, res.status]).toEqual([route.method, route.path, 403]);
+      }
+    });
+    it('au moins un rôle entre dans l\'Administration (sinon ce bloc ne prouverait rien)', () => {
+      expect(rolesAdministration.length).toBeGreaterThan(0);
+    });
   });
 
   it('les e-mails de ce fichier n\'entrent pas en collision (adresses uniques)', () => {

@@ -21,7 +21,7 @@ describeDb('MFA HTTP (PostgreSQL)', () => {
   afterAll(() => t.close());
 
   const post = (path: string, body?: unknown, headers: Record<string, string> = {}) =>
-    fetch(`${t.baseUrl}${path}`, { method: 'POST', headers: { ...HEADERS, ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
+    fetch(`${t.baseUrl}${path}`, { method: 'POST', headers: { ...HEADERS, origin: 'http://127.0.0.1:3002', ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
   const get = (path: string, headers: Record<string, string> = {}) => fetch(`${t.baseUrl}${path}`, { headers: { ...HEADERS, ...headers } });
   const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 

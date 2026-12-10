@@ -45,13 +45,15 @@ import { AccessTokenGuard } from './presentation/access-token.guard';
 import { AdminExportsController } from './presentation/admin-exports.controller';
 import { AdminRolesController, AdminUsersController, SessionsController } from './presentation/admin.controllers';
 import { AuthController } from './presentation/auth.controller';
+import { InterneController, JetonDeServiceGuard } from './presentation/interne.controller';
+import { ComptesInternesHandler, EtatDeSessionHandler } from './application/interne/interne.queries';
 import { PermissionGuard } from './presentation/protected.decorator';
 import { RequireMfaGuard, RequireRecentMfaGuard } from './presentation/mfa.guards';
 
 /** Composition root du module Identity & Access. */
 @Module({
   imports: [AuditModule, NotificationsModule],
-  controllers: [AuthController, AdminUsersController, AdminRolesController, SessionsController, AdminExportsController],
+  controllers: [AuthController, AdminUsersController, AdminRolesController, SessionsController, AdminExportsController, InterneController],
   providers: [
     CreateUserUseCase, LoginUseCase, RefreshSessionUseCase, LogoutUseCase, ChangePasswordUseCase,
     AuthenticateAccessTokenUseCase, SessionTokenService, AccessTokenGuard, RequireMfaGuard, RequireRecentMfaGuard,
@@ -62,6 +64,7 @@ import { RequireMfaGuard, RequireRecentMfaGuard } from './presentation/mfa.guard
     { provide: ROLE_CATALOG_READER, useClass: PrismaRoleCatalogReader },
     { provide: ADMIN_EXPORT_READER, useClass: PrismaAdminExportReader },
     ExportAdminDataHandler,
+    EtatDeSessionHandler, ComptesInternesHandler, JetonDeServiceGuard,
     { provide: INVITATION_REPOSITORY, useClass: PrismaInvitationRepository },
     { provide: INVITATION_TOKEN_FACTORY, useClass: Sha256RefreshTokenFactory },
     StartMfaEnrollmentUseCase, ConfirmMfaEnrollmentUseCase, VerifyMfaUseCase, RegenerateRecoveryCodesUseCase, ResetMfaUseCase,

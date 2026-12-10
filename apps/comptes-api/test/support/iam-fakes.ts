@@ -1,7 +1,7 @@
 import { AuditRecord } from '../../src/modules/audit';
 import { RoleCatalogReader, RoleView } from '../../src/modules/iam/application/admin/user-view';
 import { UserInvitationRecord } from '../../src/modules/iam/domain/invitation';
-import { ROLES, ResolvedGrant, resolveGrants } from '@investally/acces';
+import { Plateforme, ROLES, ResolvedGrant, resolveGrants } from '@investally/acces';
 import { UserStatus } from '../../src/modules/iam/domain/user';
 import {
   GrantReader, InvitationRepository, KnownFingerprints, LoginAttemptRepository, LoginOutcome, PasswordHistoryRepository, RefreshTokenRepository,
@@ -99,10 +99,10 @@ export class InMemorySessions implements SessionRepository {
   async listActiveOf(userId: string, now: Date) {
     return [...this.items.values()].filter((s) => s.userId === userId && s.isActive(now)).sort((a, b) => b.loggedInAt.getTime() - a.loggedInAt.getTime());
   }
-  async revokeAllOfUserExcept(userId: string, keep: string | null, now: Date, reason: string) {
+  async revokeAllOfUserExcept(userId: string, keep: string | null, now: Date, reason: string, plateforme?: Plateforme) {
     const revoked: string[] = [];
     for (const s of this.items.values()) {
-      if (s.userId === userId && s.id !== keep && s.isActive(now)) { s.revoke(now, reason); revoked.push(s.id); }
+      if (s.userId === userId && s.id !== keep && s.isActive(now) && (!plateforme || s.plateforme === plateforme)) { s.revoke(now, reason); revoked.push(s.id); }
     }
     return revoked;
   }
@@ -158,12 +158,13 @@ export class FakeHasher implements PasswordHasher {
 export class FakeAccessTokens implements AccessTokenService {
   async issue(claims: AccessTokenClaims, ttlMs: number, now: Date) {
     const expiresAt = new Date(now.getTime() + ttlMs);
-    return { token: `at|${claims.sub}|${claims.sid}|${claims.amr.join(',')}|${expiresAt.getTime()}`, expiresAt };
+    const droits = Buffer.from(JSON.stringify(claims.droits)).toString('base64url');
+    return { token: `at|${claims.sub}|${claims.sid}|${claims.amr.join(',')}|${expiresAt.getTime()}|${claims.plateforme}|${droits}`, expiresAt };
   }
-  async verify(token: string, now: Date) {
-    const [kind, sub, sid, amr, exp] = token.split('|');
+  async verify(token: string, now: Date): Promise<AccessTokenClaims | null> {
+    const [kind, sub, sid, amr, exp, plateforme, droits] = token.split('|');
     if (kind !== 'at' || Number(exp) <= now.getTime()) return null;
-    return { sub, sid, amr: amr.split(',') };
+    return { sub, sid, amr: amr.split(','), plateforme: plateforme as Plateforme, droits: JSON.parse(Buffer.from(droits, 'base64url').toString()) };
   }
 }
 

@@ -1,4 +1,5 @@
 import { AppConfig, AppEnvironment } from '@investally/noyau';
+import { parsePlateformesParOrigine } from './plateformes-config';
 
 /** Lit l'environnement d'exécution (`production`, `test`, sinon développement). */
 function parseEnvironment(raw: string | undefined): AppEnvironment {
@@ -29,13 +30,8 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     throw new Error('JWT_PRIVATE_KEY_PEM et JWT_PUBLIC_KEY_PEM doivent être fournies ensemble');
   }
 
-  const allowedOrigins = (env.ALLOWED_ORIGINS ?? (production ? '' : 'http://127.0.0.1:3000,http://localhost:3000'))
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
-  if (production && allowedOrigins.length === 0) {
-    throw new Error('ALLOWED_ORIGINS est obligatoire en production');
-  }
+  // Service des comptes : les origines autorisées sont exactement celles des plateformes (PLATFORM_ORIGINS) ; ALLOWED_ORIGINS ne s'applique pas.
+  const allowedOrigins = [...parsePlateformesParOrigine(env.PLATFORM_ORIGINS, production).keys()];
 
   const cookieSecure = env.COOKIE_SECURE ? env.COOKIE_SECURE !== 'false' : production;
   if (production && !cookieSecure) {

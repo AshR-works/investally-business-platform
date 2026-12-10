@@ -1,3 +1,4 @@
+import { Plateforme } from '@investally/acces';
 import { Page } from '@investally/noyau';
 import { UserInvitationRecord } from './invitation';
 import { RefreshTokenRecord } from './refresh-token';
@@ -80,8 +81,8 @@ export interface SessionRepository {
   findById(id: string): Promise<UserSession | null>;
   /** Plages réseau et appareils déjà utilisés par ce compte (sessions passées). */
   knownFingerprints(userId: string): Promise<KnownFingerprints>;
-  /** Révoque les sessions actives de l'utilisateur, sauf `keepSessionId`. Retourne les identifiants révoqués. */
-  revokeAllOfUserExcept(userId: string, keepSessionId: string | null, now: Date, reason: string): Promise<string[]>;
+  /** Révoque les sessions actives de l'utilisateur, sauf `keepSessionId` ; d'une seule plateforme si elle est donnée (IW-4). Retourne les identifiants révoqués. */
+  revokeAllOfUserExcept(userId: string, keepSessionId: string | null, now: Date, reason: string, plateforme?: Plateforme): Promise<string[]>;
   /** Sessions actuellement actives (ni déconnectées, ni révoquées, ni expirées) de l'utilisateur, récentes d'abord. */
   listActiveOf(userId: string, now: Date): Promise<UserSession[]>;
 }

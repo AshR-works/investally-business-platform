@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Plateforme } from '@investally/acces';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../platform/prisma.service';
 import { KnownFingerprints, SessionRepository } from '../domain/auth-repositories';
@@ -16,6 +17,7 @@ function toDomain(row: SessionRow): UserSession {
   return UserSession.rehydrate({
     id: row.id,
     userId: row.userId,
+    plateforme: row.plateforme as Plateforme,
     ipAddress: row.ipAddress,
     device: row.device,
     riskLevel: row.riskLevel as RiskLevel,
@@ -53,6 +55,7 @@ export class PrismaSessionRepository implements SessionRepository {
       create: {
         id: session.id,
         userId: session.userId,
+        plateforme: session.plateforme,
         ipAddress: session.ipAddress,
         device: session.device,
         loggedInAt: session.loggedInAt,
@@ -84,10 +87,10 @@ export class PrismaSessionRepository implements SessionRepository {
   }
 
   /**
-   * Révoque les sessions actives du compte, sauf celle à conserver ; renvoie les identifiants révoqués (pour couper
-   * aussi leurs jetons).
+   * Révoque les sessions actives du compte, sauf celle à conserver, sur toutes les plateformes ou une seule (IW-4) ;
+   * renvoie les identifiants révoqués (pour couper aussi leurs jetons).
    */
-  async revokeAllOfUserExcept(userId: string, keepSessionId: string | null, now: Date, reason: string): Promise<string[]> {
+  async revokeAllOfUserExcept(userId: string, keepSessionId: string | null, now: Date, reason: string, plateforme?: Plateforme): Promise<string[]> {
     const active = await this.prisma.db.userSession.findMany({
       where: {
         userId,
@@ -96,6 +99,7 @@ export class PrismaSessionRepository implements SessionRepository {
         expiresAt: { gt: now },
         absoluteExpiresAt: { gt: now },
         ...(keepSessionId ? { id: { not: keepSessionId } } : {}),
+        ...(plateforme ? { plateforme } : {}),
       },
       select: { id: true },
     });

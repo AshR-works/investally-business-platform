@@ -13,7 +13,8 @@ import { sessionPolicyFor } from '../domain/session-policy';
 import { verifyTotp } from '../domain/totp';
 import { User } from '../domain/user';
 import { RECOVERY_CODE_REPOSITORY, RecoveryCodeRepository, SECRET_CIPHER, SecretCipher } from './mfa-ports';
-import { ACCESS_TOKEN_SERVICE, AccessTokenService, PASSWORD_HASHER, PasswordHasher } from './ports';
+import { PASSWORD_HASHER, PasswordHasher } from './ports';
+import { SessionTokenService } from './session-token.service';
 
 const MFA_FAILURE = 'Code invalide';
 
@@ -57,7 +58,7 @@ export class VerifyMfaUseCase {
     @Inject(RECOVERY_CODE_REPOSITORY) private readonly recoveryCodes: RecoveryCodeRepository,
     @Inject(SECRET_CIPHER) private readonly cipher: SecretCipher,
     @Inject(PASSWORD_HASHER) private readonly hasher: PasswordHasher,
-    @Inject(ACCESS_TOKEN_SERVICE) private readonly accessTokens: AccessTokenService,
+    private readonly tokens: SessionTokenService,
     @Inject(AUDIT_RECORDER) private readonly audit: AuditRecorder,
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -111,7 +112,7 @@ export class VerifyMfaUseCase {
     await this.sessions.save(session);
 
     const roles = await this.users.roleCodesOf(user.id);
-    const token = await this.accessTokens.issue({ sub: user.id, sid: session.id, amr: ['pwd', 'otp'] }, sessionPolicyFor(roles).accessTokenMs, now);
+    const token = await this.tokens.issueAccess({ session, policy: sessionPolicyFor(roles, session.plateforme), amr: ['pwd', 'otp'], now });
 
     await this.audit.record({
       actor: { ...command.actor, userId: user.id, sessionId: session.id },

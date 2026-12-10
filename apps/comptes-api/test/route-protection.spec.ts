@@ -30,6 +30,9 @@ const AUTHENTICATED_ONLY_ROUTES = [
   'POST /auth/mfa/recovery-codes/regenerate',
 ];
 
+/** Interface interne (D87) : jeton de SERVICE (pas de session d'utilisateur), hors du préfixe /api, jamais relayée par l'aiguilleur. */
+const INTERNAL_ROUTES = ['GET /interne/v1/sessions/:id', 'GET /interne/v1/comptes', 'GET /interne/v1/comptes/:id'];
+
 describe('Protection de toutes les routes (E2)', () => {
   let app: INestApplication;
   let routes: Route[];
@@ -63,7 +66,7 @@ describe('Protection de toutes les routes (E2)', () => {
   });
 
   it('TOUTE autre route est protégée : identité, MFA vérifié, permission du catalogue', () => {
-    const exempt = new Set([...PUBLIC_ROUTES, ...AUTHENTICATED_ONLY_ROUTES]);
+    const exempt = new Set([...PUBLIC_ROUTES, ...AUTHENTICATED_ONLY_ROUTES, ...INTERNAL_ROUTES]);
     const protectedRoutes = routes.filter((r) => !exempt.has(r.key));
     expect(protectedRoutes.length).toBeGreaterThanOrEqual(17);
 
@@ -93,6 +96,16 @@ describe('Protection de toutes les routes (E2)', () => {
     for (const route of routes.filter((r) => r.permission)) {
       expect(route.guards.slice(0, 3)).toEqual(['AccessTokenGuard', 'RequireMfaGuard', 'PermissionGuard']);
     }
+  });
+
+  it("l'interface interne exige un jeton de service, et rien d'autre ne l'utilise", () => {
+    for (const key of INTERNAL_ROUTES) {
+      const route = routes.find((r) => r.key === key);
+      expect(route).toBeDefined();
+      expect(route!.guards).toContain('JetonDeServiceGuard');
+      expect(route!.permission).toBeUndefined();
+    }
+    expect(routes.filter((r) => r.guards.includes('JetonDeServiceGuard')).map((r) => r.key).sort()).toEqual([...INTERNAL_ROUTES].sort());
   });
 
   it('il n\'existe pas deux fois la même route', () => {

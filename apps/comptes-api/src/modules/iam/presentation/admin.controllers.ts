@@ -3,6 +3,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
+import { Plateforme } from '@investally/acces';
 import { actorContextFrom } from '@investally/noyau';
 import { InviteUserUseCase, ResendInvitationUseCase } from '../application/admin/invitations.use-cases';
 import { IssuePasswordResetUseCase } from '../application/admin/password-reset.use-cases';
@@ -13,8 +14,8 @@ import { AuthenticatedActor } from '../application/authenticate-access-token.use
 import { ResetMfaUseCase } from '../application/mfa-management.use-cases';
 import type { AccessContext } from '../application/access-types';
 import { CurrentActor } from './access-token.guard';
-import { AssignRolesDto, InviteUserDto, ListUsersDto, LoginHistoryQueryDto, UpdateUserDto } from './dto/admin.dto';
-import { Access, Protected } from './protected.decorator';
+import { AssignRolesDto, InviteUserDto, ListUsersDto, LoginHistoryQueryDto, RevokeUserSessionsDto, UpdateUserDto } from './dto/admin.dto';
+import { Access, PlateformeRequise, Protected } from './protected.decorator';
 
 /** Les réponses d'administration ne doivent jamais être mises en cache (données personnelles). */
 function noStore(res: Response): void {
@@ -26,6 +27,8 @@ function noStore(res: Response): void {
  * récent.
  */
 @ApiTags('admin')
+// Administration des comptes : uniquement depuis une session de la plateforme Administration (D88).
+@PlateformeRequise(Plateforme.Administration)
 @Controller('admin/users')
 export class AdminUsersController {
   constructor(
@@ -117,13 +120,15 @@ export class AdminUsersController {
   @Post(':id/sessions/revoke')
   @HttpCode(200)
   @Protected('iam.session.revoke', { stepUp: true, minScope: 'ALL' })
-  revokeAll(@Param('id', ParseUUIDPipe) id: string, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
-    return this.revokeSessions.execute({ targetUserId: id, access, actor: actorContextFrom(req, actor) });
+  revokeAll(@Param('id', ParseUUIDPipe) id: string, @Body() dto: RevokeUserSessionsDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+    return this.revokeSessions.execute({ targetUserId: id, plateforme: dto.plateforme, access, actor: actorContextFrom(req, actor) });
   }
 }
 
 /** Route de lecture du catalogue des rôles (`/admin/roles`). */
 @ApiTags('admin')
+// Administration des comptes : uniquement depuis une session de la plateforme Administration (D88).
+@PlateformeRequise(Plateforme.Administration)
 @Controller('admin/roles')
 export class AdminRolesController {
   constructor(private readonly listRoles: ListRolesHandler) {}

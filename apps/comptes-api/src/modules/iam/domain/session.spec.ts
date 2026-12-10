@@ -1,5 +1,5 @@
-import { RoleCode } from '@investally/acces';
-import { PRIVILEGED_POLICY, STANDARD_POLICY, sessionPolicyFor } from './session-policy';
+import { Plateforme, RoleCode } from '@investally/acces';
+import { FINANCE_IDLE_MS, PRIVILEGED_POLICY, STANDARD_POLICY, sessionPolicyFor } from './session-policy';
 import { RiskLevel, assessRisk } from './session-risk';
 import { deviceFingerprint, networkRangeOf } from './network';
 import { REUSE_GRACE_MS, RefreshTokenRecord, evaluateRefresh } from './refresh-token';
@@ -11,39 +11,50 @@ const HOUR = 3_600_000;
 
 describe('sessionPolicyFor', () => {
   it('applique 7 jours aux rôles standards et 12 h aux rôles privilégiés', () => {
-    expect(sessionPolicyFor([RoleCode.AccountManager])).toBe(STANDARD_POLICY);
+    expect(sessionPolicyFor([RoleCode.AccountManager], Plateforme.Rh)).toBe(STANDARD_POLICY);
     expect(STANDARD_POLICY.absoluteMs).toBe(7 * 24 * HOUR);
     for (const role of [RoleCode.SuperAdmin, RoleCode.Direction, RoleCode.Finance]) {
-      expect(sessionPolicyFor([role])).toBe(PRIVILEGED_POLICY);
+      expect(sessionPolicyFor([role], Plateforme.Rh)).toBe(PRIVILEGED_POLICY);
     }
     expect(PRIVILEGED_POLICY.absoluteMs).toBe(12 * HOUR);
   });
 
   it('retient la politique la plus stricte quand les rôles sont cumulés', () => {
-    expect(sessionPolicyFor([RoleCode.AccountManager, RoleCode.Direction])).toBe(PRIVILEGED_POLICY);
+    expect(sessionPolicyFor([RoleCode.AccountManager, RoleCode.Direction], Plateforme.Rh)).toBe(PRIVILEGED_POLICY);
   });
 
-  it('confirme les durées décidées : jeton 15 min, inactivité 8 h', () => {
+  it('confirme les durées décidées : jeton 15 min, inactivité 3 h', () => {
     expect(STANDARD_POLICY.accessTokenMs).toBe(15 * 60_000);
-    expect(STANDARD_POLICY.idleMs).toBe(8 * HOUR);
+    expect(STANDARD_POLICY.idleMs).toBe(3 * HOUR);
+    expect(PRIVILEGED_POLICY.idleMs).toBe(3 * HOUR);
+  });
+
+  it("IW-3 : 3 h d'inactivité sur toutes les plateformes, 1 h sur la Finance ; la durée absolue ne change pas", () => {
+    for (const plateforme of [Plateforme.Rh, Plateforme.Crm, Plateforme.Assets, Plateforme.Administration]) {
+      expect(sessionPolicyFor([RoleCode.AccountManager], plateforme).idleMs).toBe(3 * HOUR);
+    }
+    expect(FINANCE_IDLE_MS).toBe(HOUR);
+    expect(sessionPolicyFor([RoleCode.AccountManager], Plateforme.Finance)).toEqual({ ...STANDARD_POLICY, idleMs: HOUR });
+    expect(sessionPolicyFor([RoleCode.Finance], Plateforme.Finance)).toEqual({ ...PRIVILEGED_POLICY, idleMs: HOUR });
   });
 });
 
 describe('UserSession', () => {
   const open = (policy = STANDARD_POLICY) =>
-    UserSession.open({ id: 's1', userId: 'u1', ipAddress: '10.0.0.1', device: 'jest', riskLevel: RiskLevel.Low, policy, now: t0 });
+    UserSession.open({ id: 's1', userId: 'u1', plateforme: Plateforme.Rh, ipAddress: '10.0.0.1', device: 'jest', riskLevel: RiskLevel.Low, policy, now: t0 });
 
-  it("s'ouvre active, MFA non vérifié, expirant sur inactivité à 8 h", () => {
+  it("s'ouvre active, MFA non vérifié, expirant sur inactivité à 3 h", () => {
     const session = open();
     expect(session.isActive(t0)).toBe(true);
     expect(session.mfaVerified).toBe(false);
-    expect(session.expiresAt).toEqual(plus(8 * HOUR));
+    expect(session.plateforme).toBe(Plateforme.Rh);
+    expect(session.expiresAt).toEqual(plus(3 * HOUR));
   });
 
   it("expire sur inactivité", () => {
     const session = open();
-    expect(session.isActive(plus(8 * HOUR - 1))).toBe(true);
-    expect(session.isActive(plus(8 * HOUR))).toBe(false);
+    expect(session.isActive(plus(3 * HOUR - 1))).toBe(true);
+    expect(session.isActive(plus(3 * HOUR))).toBe(false);
   });
 
   it("pour un rôle privilégié, l'expiration absolue (12 h) plafonne l'inactivité", () => {

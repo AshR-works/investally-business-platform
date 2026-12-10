@@ -1,4 +1,5 @@
 /** Ports sortants de l'authentification, implémentés par l'Infrastructure. */
+import type { DroitsDePlateforme, Plateforme } from '@investally/acces';
 
 /**
  * Port : hachage et vérification des mots de passe (argon2id), avec une vérification factice pour égaliser le temps
@@ -15,8 +16,9 @@ export interface PasswordHasher {
 }
 
 /**
- * Revendications d'un jeton d'accès : identité, session et méthodes d'authentification (`pwd`, `otp`) ; aucune
- * permission.
+ * Revendications d'un jeton d'accès : identité, session, méthodes d'authentification (`pwd`, `otp`), plateforme visée
+ * (audience) et droits du compte sur cette plateforme (D88, LC-2). Les plateformes vérifient le jeton avec la clé
+ * publique et lisent les droits ; l'état de la session reste vérifié à part (LC-1).
  */
 export interface AccessTokenClaims {
   /** Identifiant de l'utilisateur. */
@@ -25,6 +27,10 @@ export interface AccessTokenClaims {
   sid: string;
   /** Méthodes d'authentification réussies : `pwd`, puis `otp` (MFA, S3.2). */
   amr: string[];
+  /** Plateforme visée : l'audience du jeton (`investally:rh`). Un jeton n'est valable que sur sa plateforme. */
+  plateforme: Plateforme;
+  /** Droits du compte sur la plateforme (permission → portée), au moment de l'émission. */
+  droits: DroitsDePlateforme;
 }
 
 /** Port : émission et vérification des jetons d'accès signés. */
