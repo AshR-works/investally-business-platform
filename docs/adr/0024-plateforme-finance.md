@@ -30,6 +30,8 @@
 | `tresorerie` | Comptes de banque, caisse et mobile money, paiements, rapprochement | R4 |
 | `reprise` | Import rejouable de l'exercice en cours, contrôles et procès-verbal | R5 |
 
+Schémas de l'architecture à chaque release : [plan des releases](../cadrages/finance/FINANCE-08-PLAN-DE-RELEASES.md), section 3.
+
 **Règle** : seul le module `comptabilite` écrit des écritures. Les autres modules lui envoient une **demande de comptabilisation** par son point d'entrée public (`comptabilite/index.ts`), dans la même transaction que leur propre opération. `pnpm arch` vérifie la frontière, comme pour les autres modules.
 
 ### 2. Garanties comptables portées par la base
