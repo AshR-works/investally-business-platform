@@ -1,6 +1,6 @@
 # Index des captures d'écran
 
-*Mis à jour le 2026-12-08. Les captures de l'interface réelle sont rangées **un dossier par lot** dans `docs/accessibilite/<lot>-captures/`. Les captures du système de conception (prototype) restent dans `docs/design/screens/` et `docs/design/releases/` (v0.4.1, 2026-10-21).*
+*Mis à jour le 2026-12-11. Une série est prise entre les grandes releases ([charte de tests](../CHARTE-DE-TESTS.md), § 8). Les captures de l'interface réelle sont rangées **un dossier par lot** dans `docs/accessibilite/<lot>-captures/`. Les captures du système de conception (prototype) restent dans `docs/design/screens/` et `docs/design/releases/` (v0.4.1, 2026-10-21).*
 
 ## Comment elles ont été prises (série du 2026-12-08)
 - **Pile locale jetable** : `node scripts/local-stack.mjs --seed=demo --avec-rh`, dans un dossier temporaire distinct de la pile habituelle, sur `main` à `7d6cc31` (après RH-5c). Aucune vraie base, aucune donnée réelle du personnel : le jeu `demo` est entièrement fictif (entreprises, apprenants, personnel aux noms inventés, domaines `.test`).
@@ -172,6 +172,12 @@
 | [collaborateur-presences](rh-5-captures/collaborateur-presences.png) | `/presences` | Collaborateur | [40](../tests/interfaces/40-presences-application-rh.md) |
 
 *Les captures prises le 2026-12-07 sur les branches du lot RH-5, avant leur fusion, ne sont pas versionnées : cette série les remplace, prise sur `main` après la fusion.*
+
+## Écrans changés ou livrés depuis cette série (état au 2026-12-11)
+Ces écrans attendent la prochaine série, à la prochaine grande release :
+- **Application RH** (`apps/hr-web`) : depuis CPT-1 à CPT-3a, elle passe par le service des comptes et l'API RH séparée (pile `node scripts/plateformes-local.mjs --seed=demo`, 13 fiches fictives). Les captures de `jet-rh-captures/` et `rh-5-captures/` montrent l'état d'avant : en particulier, l'encadré des écarts avec la hiérarchie des comptes a disparu (D90) et le manager voit son équipe d'après l'organigramme RH (fiche [57](../tests/interfaces/57-personnel-application-rh.md)).
+- **Avertissement d'inactivité** de l'application RH (CPT-3a, fiche [65](../tests/interfaces/65-inactivite-application-rh.md)) : aucune capture.
+- **Application Administration** (`apps/admin-web`, CPT-3b à CPT-4b, fiches [66](../tests/interfaces/66-utilisateurs-administration.md) à [70](../tests/interfaces/70-supervision-administration.md), dont la supervision de CPT-4b) : aucune capture.
 
 ## Ce qui n'a pas été capturé, et pourquoi
 | Élément | Raison |
