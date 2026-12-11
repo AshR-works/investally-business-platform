@@ -15,7 +15,7 @@
 5. La **RH** est livrée dans le CRM (RH-1 à RH-4 : annuaire, organigramme, absences et congés, contrats, parcours, présences déclaratives).
 6. La **V1** (accès et RH, `RELEASED_DOMAINS = iam,hr`) est prête à déployer depuis le 2026-11-10 (images, composition de production, sauvegardes), mais **aucun serveur** n'existe (PP-Q5).
 7. **Restructuration** : la Direction générale a validé **oralement** le 2026-12-03 une identité commune et quatre plateformes séparées (RH, Finances, CRM avec Investudy, Assets) plus une application Administration (D81, D82, ADR-0020, ADR-0021). Le **jet RH** (`apps/hr-web`, `packages/ui`) a été présenté le 2026-12-04 à la DGA, qui représente la RH : jet validé avec trois spécifications (congés de 30 jours par an, profil « Manager d'équipe » décidé en option C par D84, contrats et parcours retirés ; les présences reviennent) ; la trace écrite de la validation du DG n'est plus exigée (D83).
-8. **Finance** : solution propre décidée (D80, ADR-0019). Réunion avec le responsable des affaires financières et le RCCI le 2026-12-07 (Investally travaille comme si l'agrément COSUMAF était acquis) ; cahier des charges du responsable des affaires financières reçu le 2026-12-08. **La V1 réunit le socle comptable OHADA et les dépenses** (D94, ADR-0023, 2026-12-08) ; [registre des exigences](../exigences/finance/REGISTRE-EXIGENCES-FINANCE.md) ouvert. **Aucun code** ; réponses du RCCI attendues.
+8. **Finance** : solution propre décidée (D80, ADR-0019). Réunion avec le responsable des affaires financières et le RCCI le 2026-12-07 (Investally travaille comme si l'agrément COSUMAF était acquis) ; cahier des charges du responsable des affaires financières reçu le 2026-12-08. **La V1 réunit le socle comptable OHADA et les dépenses** (D95, ADR-0023, 2026-12-08) ; [registre des exigences](../exigences/finance/REGISTRE-EXIGENCES-FINANCE.md) ouvert. **Aucun code** ; réponses du RCCI attendues.
 9. **Qualité** : CI verte sur `main` (contrôles `verify` et `images`, dernière exécution le 2026-12-03). Relevé du 2026-12-07 lors de la préparation de la nouvelle machine : types et architecture sans erreur, **1 561 tests unitaires** et **547 tests d'intégration** verts (chiffres non relancés pour cette mise à jour).
 10. **Prochaine étape** : le lot RH du manager d'équipe (D84) et, de votre côté, CAD-PP-1 à 5 et IW-1 à IW-7, puis démarrer la préproduction (identité commune, Administration, RH). Aucune date n'est annoncée (risque de charge, § 6).
 
@@ -59,7 +59,7 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 | **D. CRM commercial** | Entreprises, contacts, offres, rendez-vous, opportunités, agréments, ambassadeurs, commissions | 🟢 terminé |
 | **E. Investudy** | Catalogue, sessions, inscriptions, suivi pédagogique, certifications | 🟢 terminé |
 | **F. RH** | Annuaire, organigramme, absences, contrats, parcours, présences | 🟢 dans le CRM ; 🟡 plateforme séparée en jet, validé par la DGA (D83) |
-| **G. Finance** | V1 : budgets, dépenses et socle comptable SYSCOHADA (D94) ; V2 : automatismes, fiscalité, états financiers | 🟠 cadrage seulement |
+| **G. Finance** | V1 : budgets, dépenses et socle comptable SYSCOHADA (D95) ; V2 : automatismes, fiscalité, états financiers | 🟠 cadrage seulement |
 | **H. Pilotage** | Tableaux de bord et indicateurs | ⏳ |
 | **I. Mise en production** | Serveur, DNS, certificats, sauvegardes éprouvées, supervision | 🔴 bloquée par des dépendances externes |
 
