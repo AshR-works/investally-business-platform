@@ -29,7 +29,7 @@ Toutes **anonymisées** : sans numéro de compte bancaire, sans salaire individu
 
 | # | Pièce | Nécessaire pour | Urgence |
 |---|---|---|---|
-| P1 | Plan de comptes SYSCOHADA révisé complet (Excel) avec, pour chaque compte, la **rubrique des états financiers** | Étape 1 | **Avant le démarrage** |
+| P1 | Plan de comptes SYSCOHADA révisé complet (Excel) avec, pour chaque compte, la **rubrique des états financiers**. Le fichier reçu le 11 décembre ne convient pas : il contredit votre cahier sur 16 des 37 comptes indispensables et n'a pas de rubriques ([contrôle](FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md)). Idéalement, l'export de l'outil actuel ou de l'expert-comptable | Étape 1 | **Avant le démarrage** |
 | P2 | Codes de TVA et de retenue camerounais, taxes additionnelles ; modèle de la déclaration de TVA mensuelle et correspondance avec les codes | Étapes 1 et 2 | **Avant le démarrage** |
 | P3 | Journaux utilisés, format de numérotation, et qui valide les brouillons, à quel moment | Étape 1 | **Avant le démarrage** |
 | P4 | **Jeu de test n° 1** : une vingtaine d'écritures d'un mois réel et la balance attendue | Étape 1 | **Avant le démarrage** |

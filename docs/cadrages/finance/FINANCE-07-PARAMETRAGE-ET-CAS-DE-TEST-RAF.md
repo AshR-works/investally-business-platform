@@ -86,7 +86,7 @@ Elles complètent la liste de la [note au RAF](FINANCE-06-NOTE-AU-RAF-PERIMETRE-
 
 | # | Pièce | Débloque |
 |---|---|---|
-| P1 | Plan de comptes SYSCOHADA révisé complet (Excel), avec la **rubrique des états financiers** de chaque compte | R1 |
+| P1 | Plan de comptes SYSCOHADA révisé complet (Excel), avec la **rubrique des états financiers** de chaque compte — *un fichier reçu le 2026-12-11 a été contrôlé et ne convient pas en l'état ([FINANCE-11](FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md))* | R1 |
 | P2 | Codes TVA et retenues camerounais, taxes additionnelles, **modèle de déclaration mensuelle** et correspondance codes → rubriques | R1, R2 |
 | P3 | Journaux utilisés, numérotation, règle des brouillons (qui valide, quand) | R1 |
 | P4 | **Jeu de test n° 1** : une vingtaine d'écritures d'un mois réel et la balance attendue | R1 |
