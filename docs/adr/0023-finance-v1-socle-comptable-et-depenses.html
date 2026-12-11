@@ -1,0 +1,40 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ADR-0023 — Finance : la V1 réunit le socle comptable OHADA et les dépenses</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../INDEX.html">Index</a> · <a href="../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../ARCHITECTURE.html">Architecture</a> · <a href="../SECURITY.html">Sécurité</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../TECH-DEBT.html">Dette</a> · <a href="../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../tests/README.html">Fiches de test</a> · <a href="../design/README.html">Design</a> · <a href="../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>ADR-0023 — Finance : la V1 réunit le socle comptable OHADA et les dépenses</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Statut</strong></td><td>Accepté (2026-12-08, Direction produit, D96). <strong>Complète et modifie l'<a href="0019-finance-solution-propre.html">ADR-0019</a></strong> sur le contenu de la première tranche ; la solution propre est maintenue. Direction générale à informer.</td></tr>
+<tr><td><strong>Contexte</strong></td><td>L'ADR-0019 plaçait en première tranche les budgets et dépenses, sans écriture au grand livre. Le responsable des affaires financières a répondu le 2026-12-08 par un cahier des charges de logiciel de comptabilité (base française, repère Sage 100). Selon D81, Finance passe en production quand lui et le RCCI la jugent opérationnelle : une V1 sans comptabilité ne remplirait pas ce critère. Investally travaille comme si l'agrément COSUMAF était acquis (2026-12-07). Développeur seul ; identité commune et RH passent avant Finance (D81, D82).</td></tr>
+<tr><td><strong>Lié à</strong></td><td><a href="../cadrages/FINANCE-05-ECARTS-CAHIER-DES-CHARGES-COMPTABLE.html">Note d'orientation et arbitrage</a>, <a href="../exigences/finance/REGISTRE-EXIGENCES-FINANCE.html">registre des exigences Finance</a>, <a href="../cadrages/FINANCE-06-NOTE-AU-RAF-PERIMETRE-V1.html">note au responsable des affaires financières</a>, <a href="../cadrages/CADRAGE-FINANCE-BUDGETS-ET-DEPENSES.html">cadrage budgets et dépenses</a>, <a href="../cadrages/FINANCE-01-REFERENTIEL-REGLEMENTAIRE.html">référentiel réglementaire</a>, ADR-0021</td></tr>
+</tbody></table></div>
+<h2>Options considérées</h2>
+<ol><li><strong>A. Statu quo</strong> : budgets et dépenses seuls ; la comptabilité reste dans l'outil actuel, alimentée par export.</li><li><strong>B. Cahier des charges intégral</strong> : tout ce que le responsable des affaires financières marque comme indispensable.</li><li><strong>C. Socle comptable OHADA et dépenses.</strong></li></ol>
+<p>Grille de la méthode d'arbitrage : A 106, B 83, C 106.</p>
+<h2>Décision</h2>
+<p><strong>Option C.</strong> La V1, c'est-à-dire tout ce qui doit exister avant la mise en production, comprend :</p>
+<ul><li>le socle : identité commune, MFA, droits par société, fonction et journal, journal d'audit inaltérable, rien n'est supprimé, XAF, paramètres datés sans valeur codée en dur, conservation dix ans, sauvegardes testées, tolérance aux coupures ;</li><li>le contrôle interne : séparation des tâches paramétrable, contrôle compensatoire, signatures des paiements, profils RCCI et auditeur en lecture seule, alertes, délégations ;</li><li>les budgets et le circuit des dépenses (F-B1 à F-B11), avec la petite caisse ;</li><li>le noyau comptable SYSCOHADA : plan de comptes, journaux, partie double, brouillard puis validation irréversible, correction par contre-passation, écritures générées depuis les factures et paiements, tiers fournisseurs et clients, trésorerie (banques, caisses, mobile money) avec rapprochement manuel, lettrage manuel, grand livre et balances, clôture de période, exports ;</li><li>la reprise de l'exercice en cours et un fonctionnement en parallèle avec l'outil actuel pendant au moins une clôture de période.</li></ul>
+<p>Viennent en V2 les automatismes (import des relevés, rapprochement et lettrage automatiques), la préparation des déclarations fiscales, les états financiers SYSCOHADA et la clôture annuelle. Le détail, exigence par exigence, est dans le registre des exigences Finance.</p>
+<h2>Conséquences</h2>
+<ul><li>(+) La V1 répond au besoin central du responsable des affaires financières et peut être déclarée opérationnelle.</li><li>(+) Une seule source de vérité : les écritures naissent du circuit contrôlé, sans ressaisie.</li><li>(−) Délai avant la production plus long qu'avec la première tranche de l'ADR-0019. Parade : livrer d'abord en recette le socle, le contrôle interne et les dépenses, puis le noyau comptable ; une seule mise en production.</li><li>(−) Le moteur comptable (partie double, irréversibilité, clôtures) exige des tests exhaustifs et des tests de mutation sur les contrôles.</li><li>(−) Le plan de comptes, les exports et les obligations fiscales doivent être validés par l'expert-comptable avant d'être construits.</li><li>Le domaine Finance doit isoler un module comptable (écritures, journaux, comptes) distinct du module des dépenses, qui lui envoie ses écritures par son point d'entrée public.</li></ul>
+<h2>À revoir si</h2>
+<p>Le responsable des affaires financières décide de garder durablement son outil comptable actuel (l'option A redevient pertinente), une échéance de production très proche est imposée, ou les réponses du RCCI changent le contrôle interne au point d'exiger un autre découpage.</p></main></body></html>

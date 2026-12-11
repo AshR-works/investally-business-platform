@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | Accepté (2026-11-26, Direction générale, rapporté et confirmé par Henri Bebey, D80). Emplacement de l'application : **non décidé**. |
+| **Statut** | Accepté (2026-11-26, Direction générale, rapporté et confirmé par Henri Bebey, D80). Emplacement de l'application : **non décidé**. **Complété et modifié le 2026-12-08 par l'[ADR-0023](0023-finance-v1-socle-comptable-et-depenses.md) (D96)** : la V1 réunit le socle comptable OHADA et les dépenses ; le grand livre n'est plus une étape distincte. |
 | **Contexte** | L'entreprise n'utilise pas Sage. La Direction générale l'a envisagé puis préfère une solution propre : modularité, personnalisation, payer moins, maîtriser les dépenses. Développeur seul. |
 | **Lié à** | ADR-0005 (à revoir : il regroupait Finance, RH et Fiscalité dans un ERP), [arbitrage construire ou acheter](../cadrages/ARBITRAGE-FINANCE-CONSTRUIRE-OU-ACHETER.md), [architecture cible](../cadrages/FINANCE-02-ARCHITECTURE-CIBLE.md) |
 
