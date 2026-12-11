@@ -22,7 +22,7 @@ hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 @media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Application Finance : vos documents reçus, ce que nous en faisons, ce qu'il nous faut encore</h1>
-<p><em>Note au responsable des affaires financières · 2026-12-11 · Direction produit · Suite de la <a href="FINANCE-06-NOTE-AU-RAF-PERIMETRE-V1.html">note du 2026-12-08</a>. Détail : <a href="FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.html">synthèse de vos documents</a>, <a href="FINANCE-08-PLAN-DE-RELEASES.html">plan de releases</a>.</em></p>
+<p><em>Note au responsable des affaires financières · 2026-12-11 · Direction produit · Version envoyée : document Word mis en page, avec un schéma d'architecture par étape et un questionnaire séparé (hors dépôt) · Suite de la <a href="FINANCE-06-NOTE-AU-RAF-PERIMETRE-V1.html">note du 2026-12-08</a>. Détail : <a href="FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.html">synthèse de vos documents</a>, <a href="FINANCE-08-PLAN-DE-RELEASES.html">plan de releases</a>.</em></p>
 <h2>1. Merci : vos documents deviennent la référence</h2>
 <p>Votre <strong>cahier de paramétrage</strong> (version 1.1) et vos <strong>douze cas de test</strong> sont repris tels quels comme référence de construction :</p>
 <ul><li>chaque règle numérotée (RG-…) devient un test automatique qui porte son code ;</li><li>chaque cas (S1-A à S10-A, CT-01 à CT-12) devient un test et une ligne de la fiche de recette ;</li><li>nous suivons votre méthode : une démonstration à la fin de chaque étape sur vos jeux de test, et aucune étape ne commence avant que vous ayez validé la précédente.</li></ul>
@@ -56,4 +56,22 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <h2>5. Questions de la note du 8 décembre, toujours ouvertes</h2>
 <ol><li>Quel est l'outil comptable actuel ? Sage 100 est-il utilisé ?</li><li>Quels moyens de paiement utilisez-vous ?</li><li>Investudy et les autres sociétés tiennent-elles des comptes séparés ? Faut-il consolider ?</li><li>Système normal ou système minimal de trésorerie pour chaque société ?</li><li>Combien d'utilisateurs, et quels volumes mensuels (factures, demandes d'achat, paiements) ?</li></ol>
 <h2>6. Pour avis : qui fera quoi dans l'application</h2>
-<p>L'application aura huit profils, cumulables (décision du 2026-12-11), que le RCCI examinera aussi : <strong>Consultation</strong> (direction), <strong>Demandeur</strong>, <strong>Approbateur</strong>, <strong>Saisie</strong>, <strong>Comptable</strong>, <strong>Responsable financier</strong>, <strong>Signataire</strong> des paiements, <strong>Contrôle</strong> (RCCI, auditeur, expert-comptable, en lecture seule). Merci de nous dire qui, dans l'entreprise, tiendrait chacun de ces profils (fonctions, pas de noms), pour vérifier que la séparation des tâches reste possible. Certaines règles ne pourront jamais être assouplies (nul n'approuve sa propre demande, nul ne signe deux fois le même paiement) ; les autres seront réglées avec vous et le RCCI selon l'effectif, chaque assouplissement étant signalé et revu périodiquement.</p></main></body></html>
+<p>L'application aura huit profils, cumulables (décision du 2026-12-11) : <strong>Consultation</strong>, <strong>Demandeur</strong>, <strong>Approbateur</strong>, <strong>Saisie</strong>, <strong>Comptable</strong>, <strong>Responsable financier</strong>, <strong>Signataire</strong> des paiements, <strong>Contrôle</strong> (lecture seule). Avec l'effectif actuel, nous proposons la répartition suivante, qui sera aussi soumise au RCCI ; vos remarques sont attendues dans le questionnaire (partie C).</p>
+<div class="table-wrap"><table><thead><tr><th>Fonction</th><th>Profils proposés</th><th>Pourquoi</th></tr></thead><tbody>
+<tr><td>RAF</td><td>Saisie, Comptable, Responsable financier, Signataire (première signature)</td><td>Seule personne qui tient la comptabilité</td></tr>
+<tr><td>Directeur général</td><td>Consultation, Approbateur, Signataire</td><td>Approuve les dépenses, signe les paiements, valide les coordonnées bancaires des fournisseurs</td></tr>
+<tr><td>Directeur général adjoint</td><td>Consultation, Approbateur et Signataire par délégation</td><td>Remplace le DG, sur délégation datée</td></tr>
+<tr><td>RCCI</td><td>Contrôle uniquement</td><td>Indépendance : ne doit jamais pouvoir écrire</td></tr>
+<tr><td>Responsables et collaborateurs autorisés</td><td>Demandeur</td><td>Expriment les besoins d'achat</td></tr>
+<tr><td>Expert-comptable, auditeur externe</td><td>Contrôle, pour une durée limitée</td><td>Revue et certification</td></tr>
+</tbody></table></div>
+<p>Les profils sont attribués par les administrateurs des comptes, avec validation à deux (D93) ; ni le RAF ni le RCCI ne s'attribuent leurs propres droits.</p>
+<p><strong>Socle, jamais assoupli</strong> : nul n'approuve sa propre demande (une demande du RAF est approuvée par le DG) ; nul ne signe deux fois le même paiement ; nul ne valide un changement de coordonnées bancaires qu'il a proposé (le RAF saisit, le DG valide) ; le profil Contrôle n'écrit jamais.</p>
+<p><strong>Paires assouplies faute d'effectif, et contrôle compensatoire</strong> :</p>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>Contrôle compensatoire</th></tr></thead><tbody>
+<tr><td>Le RAF saisit et valide la même écriture</td><td>Liste produite par l'application, revue et visée chaque mois par le RCCI</td></tr>
+<tr><td>Le RAF prépare un paiement et le comptabilise</td><td>Paiement signé par le DG ou le DGA ; rapprochement bancaire mensuel visé</td></tr>
+<tr><td>Le RAF clôture la période</td><td>Check-list de clôture visée par le RCCI ou le DG</td></tr>
+<tr><td>Le RAF modifie le paramétrage (plan de comptes, taxes)</td><td>Chaque modification tracée et reprise dans la revue mensuelle</td></tr>
+</tbody></table></div>
+<p>Chaque assouplissement est signalé dans l'application ; le RCCI est alerté si une revue est en retard. Si un assistant comptable est recruté, il reçoit le profil Saisie et la paire « saisir et valider » redevient interdite.</p></main></body></html>

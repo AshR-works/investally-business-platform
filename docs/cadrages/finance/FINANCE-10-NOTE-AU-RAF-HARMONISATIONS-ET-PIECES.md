@@ -1,6 +1,6 @@
 # Application Finance : vos documents reçus, ce que nous en faisons, ce qu'il nous faut encore
 
-*Note au responsable des affaires financières · 2026-12-11 · Direction produit · Suite de la [note du 2026-12-08](FINANCE-06-NOTE-AU-RAF-PERIMETRE-V1.md). Détail : [synthèse de vos documents](FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.md), [plan de releases](FINANCE-08-PLAN-DE-RELEASES.md).*
+*Note au responsable des affaires financières · 2026-12-11 · Direction produit · Version envoyée : document Word mis en page, avec un schéma d'architecture par étape et un questionnaire séparé (hors dépôt) · Suite de la [note du 2026-12-08](FINANCE-06-NOTE-AU-RAF-PERIMETRE-V1.md). Détail : [synthèse de vos documents](FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.md), [plan de releases](FINANCE-08-PLAN-DE-RELEASES.md).*
 
 ## 1. Merci : vos documents deviennent la référence
 Votre **cahier de paramétrage** (version 1.1) et vos **douze cas de test** sont repris tels quels comme référence de construction :
@@ -49,4 +49,27 @@ Toutes **anonymisées** : sans numéro de compte bancaire, sans salaire individu
 5. Combien d'utilisateurs, et quels volumes mensuels (factures, demandes d'achat, paiements) ?
 
 ## 6. Pour avis : qui fera quoi dans l'application
-L'application aura huit profils, cumulables (décision du 2026-12-11), que le RCCI examinera aussi : **Consultation** (direction), **Demandeur**, **Approbateur**, **Saisie**, **Comptable**, **Responsable financier**, **Signataire** des paiements, **Contrôle** (RCCI, auditeur, expert-comptable, en lecture seule). Merci de nous dire qui, dans l'entreprise, tiendrait chacun de ces profils (fonctions, pas de noms), pour vérifier que la séparation des tâches reste possible. Certaines règles ne pourront jamais être assouplies (nul n'approuve sa propre demande, nul ne signe deux fois le même paiement) ; les autres seront réglées avec vous et le RCCI selon l'effectif, chaque assouplissement étant signalé et revu périodiquement.
+L'application aura huit profils, cumulables (décision du 2026-12-11) : **Consultation**, **Demandeur**, **Approbateur**, **Saisie**, **Comptable**, **Responsable financier**, **Signataire** des paiements, **Contrôle** (lecture seule). Avec l'effectif actuel, nous proposons la répartition suivante, qui sera aussi soumise au RCCI ; vos remarques sont attendues dans le questionnaire (partie C).
+
+| Fonction | Profils proposés | Pourquoi |
+|---|---|---|
+| RAF | Saisie, Comptable, Responsable financier, Signataire (première signature) | Seule personne qui tient la comptabilité |
+| Directeur général | Consultation, Approbateur, Signataire | Approuve les dépenses, signe les paiements, valide les coordonnées bancaires des fournisseurs |
+| Directeur général adjoint | Consultation, Approbateur et Signataire par délégation | Remplace le DG, sur délégation datée |
+| RCCI | Contrôle uniquement | Indépendance : ne doit jamais pouvoir écrire |
+| Responsables et collaborateurs autorisés | Demandeur | Expriment les besoins d'achat |
+| Expert-comptable, auditeur externe | Contrôle, pour une durée limitée | Revue et certification |
+
+Les profils sont attribués par les administrateurs des comptes, avec validation à deux (D93) ; ni le RAF ni le RCCI ne s'attribuent leurs propres droits.
+
+**Socle, jamais assoupli** : nul n'approuve sa propre demande (une demande du RAF est approuvée par le DG) ; nul ne signe deux fois le même paiement ; nul ne valide un changement de coordonnées bancaires qu'il a proposé (le RAF saisit, le DG valide) ; le profil Contrôle n'écrit jamais.
+
+**Paires assouplies faute d'effectif, et contrôle compensatoire** :
+| Situation | Contrôle compensatoire |
+|---|---|
+| Le RAF saisit et valide la même écriture | Liste produite par l'application, revue et visée chaque mois par le RCCI |
+| Le RAF prépare un paiement et le comptabilise | Paiement signé par le DG ou le DGA ; rapprochement bancaire mensuel visé |
+| Le RAF clôture la période | Check-list de clôture visée par le RCCI ou le DG |
+| Le RAF modifie le paramétrage (plan de comptes, taxes) | Chaque modification tracée et reprise dans la revue mensuelle |
+
+Chaque assouplissement est signalé dans l'application ; le RCCI est alerté si une revue est en retard. Si un assistant comptable est recruté, il reçoit le profil Saisie et la paire « saisir et valider » redevient interdite.

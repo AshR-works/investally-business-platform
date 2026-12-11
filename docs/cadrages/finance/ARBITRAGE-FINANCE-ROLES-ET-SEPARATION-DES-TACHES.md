@@ -85,3 +85,29 @@ Elle répond telle quelle aux exigences du registre (paramétrable, appliquée p
 
 ## 4. Décision
 **2026-12-11, Direction produit : « FR0-2 B, FR0-3 C »** (D98), selon les recommandations. Les valeurs (personnes, seuils, paires assouplies) seront fixées avec le RCCI avant R3.
+
+## 5. Application à l'effectif actuel (proposition du 2026-12-11, à soumettre au RCCI)
+L'équipe financière compte aujourd'hui un RAF et un RCCI. La matrice de FR0-3 est réglée comme suit ; les seuils (approbation, double signature, petite caisse) restent à fixer avec le RAF et le RCCI.
+
+| Fonction | Profils proposés | Pourquoi |
+|---|---|---|
+| RAF | Saisie, Comptable, Responsable financier, Signataire (première signature) | Seule personne qui tient la comptabilité |
+| Directeur général | Consultation, Approbateur, Signataire | Approuve les dépenses, signe les paiements, valide les coordonnées bancaires des fournisseurs |
+| Directeur général adjoint | Consultation, Approbateur et Signataire par délégation | Remplace le DG, sur délégation datée |
+| RCCI | Contrôle uniquement | Indépendance : ne doit jamais pouvoir écrire |
+| Responsables et collaborateurs autorisés | Demandeur | Expriment les besoins d'achat |
+| Expert-comptable, auditeur externe | Contrôle, pour une durée limitée | Revue et certification |
+
+Les profils sont attribués par les administrateurs des comptes, avec validation à deux (D93) ; ni le RAF ni le RCCI ne s'attribuent leurs propres droits.
+
+**Socle, jamais assoupli** : nul n'approuve sa propre demande (une demande du RAF est approuvée par le DG) ; nul ne signe deux fois le même paiement ; nul ne valide un changement de coordonnées bancaires qu'il a proposé (le RAF saisit, le DG valide) ; le profil Contrôle n'écrit jamais.
+
+**Paires assouplies faute d'effectif, et contrôle compensatoire** :
+| Situation | Contrôle compensatoire |
+|---|---|
+| Le RAF saisit et valide la même écriture | Liste produite par l'application, revue et visée chaque mois par le RCCI |
+| Le RAF prépare un paiement et le comptabilise | Paiement signé par le DG ou le DGA ; rapprochement bancaire mensuel visé |
+| Le RAF clôture la période | Check-list de clôture visée par le RCCI ou le DG |
+| Le RAF modifie le paramétrage (plan de comptes, taxes) | Chaque modification tracée et reprise dans la revue mensuelle |
+
+Chaque assouplissement est signalé dans l'application ; le RCCI est alerté si une revue est en retard. Si un assistant comptable est recruté, il reçoit le profil Saisie et la paire « saisir et valider » redevient interdite.
