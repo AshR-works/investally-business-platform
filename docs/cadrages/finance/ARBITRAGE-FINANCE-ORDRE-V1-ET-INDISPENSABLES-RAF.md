@@ -1,6 +1,6 @@
 # Arbitrage — Finance : ordre de construction de la V1 (F-1) et placement des indispensables du RAF (F-2)
 
-*2026-12-11 · Méthode : [METHODE-D-ARBITRAGE](../../METHODE-D-ARBITRAGE.md). **Décision laissée à la Direction produit.** Les notes sont des jugements de l'équipe technique, à contester. Suite du [cahier de paramétrage et des cas de test du RAF](FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.md) ; préalable au [plan de releases](FINANCE-08-PLAN-DE-RELEASES.md).*
+*2026-12-11 · Méthode : [METHODE-D-ARBITRAGE](../../METHODE-D-ARBITRAGE.md). **Décidé le 2026-12-11 : F-1 B, F-2 C (D97).** Les notes sont des jugements de l'équipe technique, à contester. Suite du [cahier de paramétrage et des cas de test du RAF](FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.md) ; préalable au [plan de releases](FINANCE-08-PLAN-DE-RELEASES.md).*
 
 ## 1. Contexte
 - **Déjà décidé, sans changement** :
@@ -86,7 +86,7 @@ Les deux fonctions dont le besoin commence le premier jour (TVA mensuelle, venti
 
 Ce qui ferait changer d'avis : un RAF qui ne suit pas d'analytique aujourd'hui (X1 resterait « plus tard »), ou une bascule en cours d'exercice qui rapproche la première clôture (X3 passerait en V1).
 
-## 4. Décision attendue
-**Réponse courte** : « F-1 B, F-2 C », ou une autre combinaison.
+## 4. Décision
+**2026-12-11, Direction produit : « F-1 B, F-2 C »** (D97), selon les recommandations.
 
-Une fois la décision prise, elle est consignée au registre (D97), le registre des exigences est mis à jour (placement de FIN-CPT-11 et FIN-FIS-02, échéance de FIN-CLO-02, FIN-CLO-03, FIN-EDI-04 et FIN-FIS-03, nouvelle exigence de chaînage des écritures), et la release R0 peut démarrer.
+Suites données : décision consignée au registre (D97), registre des exigences mis à jour (placement de FIN-CPT-11 et FIN-FIS-02, échéance de FIN-CLO-02, FIN-CLO-03, FIN-EDI-04 et FIN-FIS-03, nouvelle exigence de chaînage des écritures), plan de releases confirmé ; la release R0 peut démarrer.

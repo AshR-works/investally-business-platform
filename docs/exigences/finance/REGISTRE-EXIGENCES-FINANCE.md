@@ -5,6 +5,7 @@
 ## Lecture
 - **Origine** : identifiant du cahier des charges du responsable des affaires financières (PAR, SAI, TIE, LET, BAN, REG, REL, ANA, BUD, TVA, EFA, EDI, CLO, IMM, § n), règle du cadrage (F-B), texte (AUDCIF, CEMAC, COSUMAF), décision (D…) ou ajout pour le contexte africain (**AFR**).
 - **Priorité** selon l'**option C**, retenue le 2026-12-08 (D96, [ADR-0023](../../adr/0023-finance-v1-socle-comptable-et-depenses.md)) ; les mentions « V1 si option C » valent donc **V1** : **V1** = incontournable avant la production ; **V2** = peu après ; **Plus tard** ; **SO** = sans objet (motif).
+- **D97** (2026-12-11, [arbitrage](../../cadrages/finance/ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.md)) ajuste ce placement à la suite du cahier de paramétrage et des cas de test du RAF : ventilation analytique simple (FIN-CPT-13) et état préparatoire de la TVA mensuelle (FIN-FIS-02) en **V1** ; clôture annuelle et états financiers en V2 **avant la clôture du premier exercice tenu dans l'application** ; chaînage des écritures (FIN-CPT-14) ajouté.
 - **Bloc** : regroupe les exigences par domaine. Pour mémoire, les options écartées : A (seuls les blocs SOC, CTL, BUD, DEP et TIE en V1) et B (toutes les exigences marquées M dans le cahier des charges en V1).
 - **Valideur** : RAF = responsable des affaires financières · RCCI · DG · EC = expert-comptable · DP = Direction produit.
 
@@ -87,6 +88,8 @@
 | FIN-CPT-10 | Saisie rapide au clavier | SAI-01 | V2 | RAF |
 | FIN-CPT-11 | Comptabilité analytique multi-axes | ANA-01 à ANA-03 | Plus tard | RAF |
 | FIN-CPT-12 | Système minimal de trésorerie pour une société qui y est éligible | AUDCIF, O1 | Selon O1 | EC |
+| FIN-CPT-13 | Ventilation analytique simple : un axe, des sections, répartition en pourcentage par ligne d'écriture, balance analytique (le multi-axes reste FIN-CPT-11) | CT-12, D97 | V1 | RAF |
+| FIN-CPT-14 | Écritures validées chaînées par empreinte ; contrôle d'intégrité de la chaîne disponible à tout moment | RG-SEC-02, D97 | V1 | RAF, EC |
 
 ## 7. Trésorerie (TRE)
 | Réf. | Exigence | Origine | Priorité | Valideur |
@@ -106,8 +109,8 @@
 | Réf. | Exigence | Origine | Priorité | Valideur |
 |---|---|---|---|---|
 | FIN-FIS-01 | Codes taxes paramétrés et datés (TVA collectée et déductible, retenues à la source) ; calcul automatique à la saisie | PAR-07, SAI-03 | V1 si option C | EC |
-| FIN-FIS-02 | États préparatoires des déclarations fiscales camerounaises périodiques (TVA, acomptes, retenues), avec détail des bases | TVA-01, TVA-03, AFR | V2 (liste et calendrier à fournir par l'EC) | EC |
-| FIN-FIS-03 | Préparation de la déclaration statistique et fiscale annuelle à partir des états SYSCOHADA | EDI-05, AFR | V2 | EC |
+| FIN-FIS-02 | États préparatoires des déclarations fiscales camerounaises périodiques (TVA, acomptes, retenues), avec détail des bases | TVA-01, TVA-03, AFR, RG-TVA-08 | **V1 pour l'état préparatoire de la TVA mensuelle** (D97) ; V2 pour les autres déclarations (liste et calendrier à fournir par l'EC) | EC |
+| FIN-FIS-03 | Préparation de la déclaration statistique et fiscale annuelle à partir des états SYSCOHADA | EDI-05, AFR | V2, avant la clôture du premier exercice tenu dans l'application (D97) | EC |
 | FIN-FIS-04 | Télédéclaration par le portail de l'administration fiscale | TVA-04 | Plus tard (à vérifier) | EC |
 | FIN-FIS-05 | Facturation électronique selon le dispositif camerounais, s'il s'applique | EFA-01 à EFA-05 | À vérifier | EC |
 | FIN-FIS-06 | Dispositif français (FEC, Factur-X, CA3, CA12, DES, indemnité de 40 €) | TVA, EFA, REL-02, § 4 | SO (droit français) | — |
@@ -118,11 +121,11 @@
 | FIN-EDI-01 | Journaux, grand livre, balance générale et auxiliaire | EDI-01, AUDCIF | V1 si option C | EC |
 | FIN-EDI-02 | Export de toute liste et de tout état en PDF, Excel et CSV | EDI-03 | V1 | RAF |
 | FIN-EDI-03 | Export comptable pour l'expert-comptable, au format qu'il indique | R3, SAI-10 | V1 | RAF, EC |
-| FIN-EDI-04 | États financiers aux modèles SYSCOHADA (bilan, compte de résultat, tableau des flux, notes) | EDI-02, AUDCIF | V2 | EC |
+| FIN-EDI-04 | États financiers aux modèles SYSCOHADA (bilan, compte de résultat, tableau des flux, notes) | EDI-02, AUDCIF | V2, avant la clôture du premier exercice tenu dans l'application (D97) | EC |
 | FIN-EDI-05 | Tableaux de bord de la direction (budget consommé, dépenses en attente, trésorerie) | EDI-04, O4 | V2 | DG |
 | FIN-CLO-01 | Clôture de période interdisant toute saisie sur la période (au moins trimestrielle) | CLO-01, AUDCIF | V1 si option C | EC |
-| FIN-CLO-02 | Clôture annuelle avec contrôles préalables (brouillards, équilibre, comptes d'attente) et génération des à-nouveaux | CLO-02 | V2 | EC |
-| FIN-CLO-03 | Clôture définitive irréversible | CLO-03, AUDCIF | V2 | EC |
+| FIN-CLO-02 | Clôture annuelle avec contrôles préalables (brouillards, équilibre, comptes d'attente) et génération des à-nouveaux | CLO-02 | V2, avant la clôture du premier exercice tenu dans l'application (D97) | EC |
+| FIN-CLO-03 | Clôture définitive irréversible | CLO-03, AUDCIF | V2, avant la clôture du premier exercice tenu dans l'application (D97) | EC |
 | FIN-CLO-04 | Écritures de régularisation assistées | CLO-04 | Plus tard | EC |
 
 ## 10. Immobilisations (IMM)

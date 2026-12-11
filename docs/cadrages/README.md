@@ -63,8 +63,8 @@ Les documents sont rangés dans un dossier par thème (sections ci-dessous, dans
 | — | **Réunion** Finance avec le responsable des affaires financières et le RCCI : ordre du jour, règles de gestion à valider, questions de contrôle interne, relevé de décisions | [REUNION-FINANCE-2026-12-07.md](finance/REUNION-FINANCE-2026-12-07.md) | Dossier pour la séance du 2026-12-07 |
 | — | **Arbitrage** emplacement et calendrier de la tranche budgets et dépenses | [ARBITRAGE-FINANCE-EMPLACEMENT-PREMIERE-TRANCHE.md](finance/ARBITRAGE-FINANCE-EMPLACEMENT-PREMIERE-TRANCHE.md) | Options A à C (2026-11-26) ; **dépassé** par D82 (plateforme séparée) et D96 (contenu de la V1) |
 | — | **Finance** : cahier de paramétrage et cas de test du RAF (11 décembre), confrontés à la V1 de D96 : correspondance avec le registre des exigences, quatre écarts, harmonisations | [FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.md](finance/FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.md) | À relire par le RAF (2026-12-11) |
-| — | **Finance** : plan de releases R0 à R8 (V1 en six releases, V2 en trois) | [FINANCE-08-PLAN-DE-RELEASES.md](finance/FINANCE-08-PLAN-DE-RELEASES.md) | Proposition, suppose F-1 B et F-2 C (2026-12-11) |
-| — | **Arbitrage** Finance : ordre de construction de la V1 (F-1) et placement des indispensables du RAF (F-2) | [ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.md](finance/ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.md) | **À trancher** (recommandation : F-1 B, F-2 C) |
+| — | **Finance** : plan de releases R0 à R8 (V1 en six releases, V2 en trois) | [FINANCE-08-PLAN-DE-RELEASES.md](finance/FINANCE-08-PLAN-DE-RELEASES.md) | Retenu (D97, 2026-12-11) |
+| — | **Arbitrage** Finance : ordre de construction de la V1 (F-1) et placement des indispensables du RAF (F-2) | [ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.md](finance/ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.md) | **Décidé : F-1 B, F-2 C** (D97, 2026-12-11) |
 
 ## CRM et Investudy (`crm-et-investudy/`)
 

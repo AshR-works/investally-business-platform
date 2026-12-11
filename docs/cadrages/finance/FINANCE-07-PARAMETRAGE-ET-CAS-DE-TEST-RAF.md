@@ -1,6 +1,6 @@
 # Finance — 07. Cahier de paramétrage et cas de test du RAF : confrontation avec la V1 (D96)
 
-*2026-12-11 · Synthèse de deux documents remis par le responsable des affaires financières (RAF), conservés **hors du dépôt** : ce texte les reformule, sans les citer. Le troisième document reçu, le cahier des charges du 2026-12-08, est déjà traité par la [note d'orientation](FINANCE-05-ECARTS-CAHIER-DES-CHARGES-COMPTABLE.md) et a conduit à **D96** ([ADR-0023](../../adr/0023-finance-v1-socle-comptable-et-depenses.md)). Suite : [plan de releases](FINANCE-08-PLAN-DE-RELEASES.md) et [arbitrage](ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.md). **Aucun code** avant les décisions de la Direction produit.*
+*2026-12-11 · Synthèse de deux documents remis par le responsable des affaires financières (RAF), conservés **hors du dépôt** : ce texte les reformule, sans les citer. Le troisième document reçu, le cahier des charges du 2026-12-08, est déjà traité par la [note d'orientation](FINANCE-05-ECARTS-CAHIER-DES-CHARGES-COMPTABLE.md) et a conduit à **D96** ([ADR-0023](../../adr/0023-finance-v1-socle-comptable-et-depenses.md)). Suite : [plan de releases](FINANCE-08-PLAN-DE-RELEASES.md) et [arbitrage](ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.md). **Décidé le 2026-12-11** : noyau comptable d'abord et placement ciblé des quatre écarts (D97).*
 
 ## 1. Les deux documents
 
@@ -66,7 +66,7 @@ Le RAF qualifie d'indispensables des fonctions que D96 place en V2 ou plus tard.
 | X3 | **Clôture annuelle, à-nouveaux, états financiers et DSF** (CT-10, CT-11) | V2 | Avant la clôture du premier exercice tenu dans l'application | Exercice impossible à clore et à déclarer dans l'outil |
 | X4 | **Import des relevés et règles d'imputation** (CT-06) | V2 | Aucune : la saisie manuelle reste possible | Charge de saisie, mais aucun blocage |
 
-Le [plan de releases](FINANCE-08-PLAN-DE-RELEASES.md) et l'[arbitrage F-2](ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.md) proposent un placement pour chacun.
+Le [plan de releases](FINANCE-08-PLAN-DE-RELEASES.md) et l'[arbitrage F-2](ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.md) fixent le placement de chacun : X1 (forme simple) et X2 en V1, X3 en V2 avant la première clôture d'exercice, X4 en V2 (D97).
 
 ## 5. Points à harmoniser (questions au RAF)
 
