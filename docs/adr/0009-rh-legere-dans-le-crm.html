@@ -25,7 +25,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
 <tr><td><strong>Statut</strong></td><td>Accepté (2026-11-09, décisions D55 à D58 de la Direction produit : « applique les recommandations »). <strong>Amende l'ADR-0005.</strong></td></tr>
 <tr><td><strong>Contexte</strong></td><td>L'ADR-0005 range la RH dans l'ERP, produit séparé à base séparée, non construit. Le sprint MVP demande une section Ressources humaines utilisable cette semaine ; l'ERP n'existe pas et l'hébergement n'est pas décidé.</td></tr>
-<tr><td><strong>Lié à</strong></td><td><code>docs/cadrages/CADRAGE-RH.md</code>, ADR-0005, D27 (DGA = Direction + RH), DEC-006 (performance après avis juridique), D11 et D65 (données personnelles)</td></tr>
+<tr><td><strong>Lié à</strong></td><td><code>docs/cadrages/rh/CADRAGE-RH.md</code>, ADR-0005, D27 (DGA = Direction + RH), DEC-006 (performance après avis juridique), D11 et D65 (données personnelles)</td></tr>
 </tbody></table></div>
 <h2>Options considérées</h2>
 <ol><li><strong>Statu quo</strong> : RH dans l'ERP, non construit. Conforme à l'ADR-0005, mais <strong>ne répond pas à la demande du sprint</strong>.</li><li><strong>Module RH dans le CRM, schéma <code>hr</code> isolé, sans donnée sensible (retenue)</strong> : livrable cette semaine, aucun nouveau déploiement.</li><li><strong>Application ERP séparée dès maintenant</strong> : conforme à l'ADR-0005, mais deux déploiements et un IAM à dupliquer ou à fédérer, avec un hébergement non décidé : intenable dans le délai.</li></ol>

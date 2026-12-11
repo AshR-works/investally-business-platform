@@ -5,7 +5,7 @@
 | **Session** | `rh-2` |
 | **Recettes de référence** | [`SPRINT-RH-2A-RECETTE.md`](../../SPRINT-RH-2A-RECETTE.md) (API), [`SPRINT-RH-2B-RECETTE.md`](../../SPRINT-RH-2B-RECETTE.md) (écrans), [`SPRINT-RH-2C-RECETTE.md`](../../SPRINT-RH-2C-RECETTE.md) (recette et mutants) |
 | **Étiquette** | `rh-2a-validated`, `rh-2b-validated` |
-| **Contexte** | Décision D64 (« B puis C »), [CADRAGE-RH-COMPLETE](../../cadrages/CADRAGE-RH-COMPLETE.md) · valeurs de départ « à confirmer » |
+| **Contexte** | Décision D64 (« B puis C »), [CADRAGE-RH-COMPLETE](../../cadrages/rh/CADRAGE-RH-COMPLETE.md) · valeurs de départ « à confirmer » |
 | **Écrans concernés** | [Mes absences](../interfaces/28-mes-absences.md), [Absences à valider](../interfaces/29-absences-a-valider.md), [Calendrier d'équipe](../interfaces/30-calendrier-d-equipe.md), [Soldes de congé](../interfaces/31-soldes-de-conge.md), [Paramètres des congés](../interfaces/32-parametres-des-conges.md) |
 
 *Fiche de session de la [charte de tests](../../CHARTE-DE-TESTS.md), **dérivée des recettes** du lot : en cas de doute, la recette fait foi.*

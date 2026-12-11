@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | Accepté (2026-11-16, Direction produit : « Applique les recommandations » sur l'arbitrage [ARBITRAGE-S5-3-SUIVI-PEDAGOGIQUE](../cadrages/ARBITRAGE-S5-3-SUIVI-PEDAGOGIQUE.md), option **C** en trois lots, lot **(b)** : évaluations + seuils). |
+| **Statut** | Accepté (2026-11-16, Direction produit : « Applique les recommandations » sur l'arbitrage [ARBITRAGE-S5-3-SUIVI-PEDAGOGIQUE](../cadrages/crm-et-investudy/ARBITRAGE-S5-3-SUIVI-PEDAGOGIQUE.md), option **C** en trois lots, lot **(b)** : évaluations + seuils). |
 | **Contexte** | Après la clôture et les présences (lot a, ADR-0016), ce lot ajoute la **note** d'un inscrit et **calcule** une suggestion d'éligibilité à un certificat ou une attestation (CU-I-60) — sans jamais la délivrer (lot c). |
 | **Lié à** | ADR-0016 (même méthode, mêmes principes), D72 (décision de l'arbitrage, sous-décisions S4/S5), D11/D65 (avis juridique différé, S10) |
 

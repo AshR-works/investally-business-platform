@@ -1,6 +1,6 @@
 # Registre des exigences de l'application Finance
 
-*Premier jet, 2026-12-08. Toutes les exigences sont au statut **Proposée** tant que le valideur ne les a pas confirmées. Règles du registre : [../README.md](../README.md). Contexte et arbitrage : [note d'écart et d'orientation](../../cadrages/FINANCE-05-ECARTS-CAHIER-DES-CHARGES-COMPTABLE.md).*
+*Premier jet, 2026-12-08. Toutes les exigences sont au statut **Proposée** tant que le valideur ne les a pas confirmées. Règles du registre : [../README.md](../README.md). Contexte et arbitrage : [note d'écart et d'orientation](../../cadrages/finance/FINANCE-05-ECARTS-CAHIER-DES-CHARGES-COMPTABLE.md).*
 
 ## Lecture
 - **Origine** : identifiant du cahier des charges du responsable des affaires financières (PAR, SAI, TIE, LET, BAN, REG, REL, ANA, BUD, TVA, EFA, EDI, CLO, IMM, § n), règle du cadrage (F-B), texte (AUDCIF, CEMAC, COSUMAF), décision (D…) ou ajout pour le contexte africain (**AFR**).

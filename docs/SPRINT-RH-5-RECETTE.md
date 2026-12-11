@@ -1,6 +1,6 @@
 # RH-5 — manager d'équipe : recette du lot (RH-5c et synthèse)
 
-*Branche `sprint/rh-5c-conges-recette` · 2026-12-07 · décisions D83, D84 (option C) · [plan du lot](cadrages/LOT-RH-5-MANAGER-EQUIPE.md) · tranches précédentes : [RH-5a](SPRINT-RH-5A-RECETTE.md) (`rh-5a-validated`), [RH-5b](SPRINT-RH-5B-RECETTE.md) (`rh-5b-validated`) · fiche de session [`rh-5`](tests/sessions/rh-5.md).*
+*Branche `sprint/rh-5c-conges-recette` · 2026-12-07 · décisions D83, D84 (option C) · [plan du lot](cadrages/rh/LOT-RH-5-MANAGER-EQUIPE.md) · tranches précédentes : [RH-5a](SPRINT-RH-5A-RECETTE.md) (`rh-5a-validated`), [RH-5b](SPRINT-RH-5B-RECETTE.md) (`rh-5b-validated`) · fiche de session [`rh-5`](tests/sessions/rh-5.md).*
 
 Dernière tranche de RH-5 : les **congés à 30 jours ouvrés par an** demandés par la DGA (D83), la collection Postman, la fiche de test de session et la mise à jour du guide de présentation du jet.
 
@@ -12,7 +12,7 @@ Dernière tranche de RH-5 : les **congés à 30 jours ouvrés par an** demandés
 | **Démonstration** | Le compte fictif `commercial@` porte déjà le rôle Manager d'équipe avec son équipe de trois personnes (livré en RH-5a) ; les soldes du jeu `demo` suivent le nouveau réglage sans autre changement |
 | **Postman** | Parcours **90.9** de la collection (régénérée par `scripts/api-docs/build-postman.mjs`) : règles de départ, solde de 30 jours d'un collaborateur, indicateur `canDeclareForTeam` du tableau des présences, liste « équipe » des demandes. Le comportement propre au manager (son équipe seulement, refus hors équipe) est prouvé par les tests d'intégration, qui changent de compte |
 | **Fiches** | Fiche de session [`rh-5`](tests/sessions/rh-5.md) ; fiches d'interface 28 (Mes absences) et 32 (Paramètres des congés) passées à 30 jours ; dictionnaire de la base mis à jour |
-| **Guide du jet** | [`JET-RH-PRESENTATION.md`](cadrages/JET-RH-PRESENTATION.md) : étape « Présences » ajoutée au déroulé (50 minutes), manager d'équipe nommé, périmètre à jour |
+| **Guide du jet** | [`JET-RH-PRESENTATION.md`](cadrages/rh/JET-RH-PRESENTATION.md) : étape « Présences » ajoutée au déroulé (50 minutes), manager d'équipe nommé, périmètre à jour |
 
 ## Preuves de RH-5c (dossier de travail, 2026-12-07)
 | Contrôle | Résultat |

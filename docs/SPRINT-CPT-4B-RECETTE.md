@@ -1,6 +1,6 @@
 # CPT-4b — Supervision et compte de secours : recette
 
-*Branche `sprint/cpt-4b-supervision` · 2026-12-11 · décisions [D93](QUESTIONS-ET-DECISIONS.md) ([arbitrage](cadrages/ARBITRAGE-CPT-4-ADMINISTRATION-SEPAREE.md)) et D94 (valeurs par défaut, à confirmer) · [plan du lot](cadrages/LOT-COMPTES-IDENTITE-COMMUNE.md) · [fiche de test](tests/sessions/cpt-4b.md) · fiche d'écran [70](tests/interfaces/70-supervision-administration.md).*
+*Branche `sprint/cpt-4b-supervision` · 2026-12-11 · décisions [D93](QUESTIONS-ET-DECISIONS.md) ([arbitrage](cadrages/plateformes-et-identite/ARBITRAGE-CPT-4-ADMINISTRATION-SEPAREE.md)) et D94 (valeurs par défaut, à confirmer) · [plan du lot](cadrages/plateformes-et-identite/LOT-COMPTES-IDENTITE-COMMUNE.md) · [fiche de test](tests/sessions/cpt-4b.md) · fiche d'écran [70](tests/interfaces/70-supervision-administration.md).*
 
 Seconde moitié de CPT-4 (D93 : deux PR, CPT-4a fusionné le 2026-12-10). Elle couvre CPT4-4 (superviseur en lecture seule et écrans de supervision) et CPT4-5 (compte de secours, bandeau, audit et e-mail à chaque connexion).
 

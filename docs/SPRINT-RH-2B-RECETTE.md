@@ -1,6 +1,6 @@
 # RH-2b — absences et congés (écrans et démonstration) : recette
 
-*Branche `sprint/rh-2b-ecrans` · 2026-11-11 · décision D64, cadrage [CADRAGE-RH-COMPLETE](cadrages/CADRAGE-RH-COMPLETE.md), suite de [RH-2a](SPRINT-RH-2A-RECETTE.md) · **Toutes les règles de congés restent des valeurs de départ « à confirmer »**, modifiables par la RH depuis l'écran « Paramètres RH ».*
+*Branche `sprint/rh-2b-ecrans` · 2026-11-11 · décision D64, cadrage [CADRAGE-RH-COMPLETE](cadrages/rh/CADRAGE-RH-COMPLETE.md), suite de [RH-2a](SPRINT-RH-2A-RECETTE.md) · **Toutes les règles de congés restent des valeurs de départ « à confirmer »**, modifiables par la RH depuis l'écran « Paramètres RH ».*
 
 ## Ce qui est livré
 | Écran | Pour qui | Ce qu'on y fait |

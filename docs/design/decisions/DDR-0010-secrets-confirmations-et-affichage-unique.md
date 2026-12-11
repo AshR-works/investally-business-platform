@@ -5,7 +5,7 @@
 | **Statut** | Acceptée (réalisée dans l'application) ; prototype à mettre à jour (voir Conséquences) |
 | **Date** | 2026-10-22 |
 | **Version du design** | 0.4.1 (le prototype n'est pas encore à jour : version 0.5.0 à décider) |
-| **Lié à** | EXD-12, EXD-13 ; retours de tests UX-01, UX-03, UX-04 ; `docs/cadrages/CADRAGE-RETOURS-TESTS-UX-01-A-04.md` |
+| **Lié à** | EXD-12, EXD-13 ; retours de tests UX-01, UX-03, UX-04 ; `docs/cadrages/socle-et-ux/CADRAGE-RETOURS-TESTS-UX-01-A-04.md` |
 
 ## Contexte
 Les tests fonctionnels locaux du 2026-10-22 ont relevé : mots de passe saisis à l'aveugle (UX-01), régénération des codes de secours sans confirmation (UX-03), codes de secours de « Mon compte » sans copie ni export et sans protection à la sortie (UX-04).

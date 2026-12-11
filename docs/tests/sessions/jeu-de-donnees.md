@@ -5,7 +5,7 @@
 | **Session** | `jeu-de-donnees` |
 | **Recette de référence** | [`SPRINT-JEU-DE-DONNEES-RECETTE.md`](../../SPRINT-JEU-DE-DONNEES-RECETTE.md) |
 | **Étiquette** | `jeu-de-donnees-validated` |
-| **Contexte** | Branche `sprint/jeu-de-donnees-demo` (partie de la branche S4.4a-bis : le jeu emploie l'agrément « demandé » et le payeur tiers) · 2026-11-03 · tâches T4.1 à T4.4 de `docs/cadrages/OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md`. Aucun changement d'architecture, de droits ni de modèle de données ; aucun document, contrat, attestation, facture, fichier joint ni certificat n'est généré. |
+| **Contexte** | Branche `sprint/jeu-de-donnees-demo` (partie de la branche S4.4a-bis : le jeu emploie l'agrément « demandé » et le payeur tiers) · 2026-11-03 · tâches T4.1 à T4.4 de `docs/cadrages/socle-et-ux/OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md`. Aucun changement d'architecture, de droits ni de modèle de données ; aucun document, contrat, attestation, facture, fichier joint ni certificat n'est généré. |
 | **Écrans concernés** | [Entreprises (tableau)](../interfaces/10-entreprises.md), [Fiche d'une entreprise](../interfaces/11-fiche-entreprise.md), [Contacts](../interfaces/12-contacts.md), [Offres](../interfaces/13-offres.md), [Relances](../interfaces/14-relances.md), [Agenda (rendez-vous et visites)](../interfaces/15-agenda.md), [Opportunités (pipeline)](../interfaces/16-opportunites.md), [Ambassadeurs](../interfaces/17-ambassadeurs.md) |
 
 *Fiche de session de la [charte de tests](../../CHARTE-DE-TESTS.md), **dérivée de la recette** du lot : en cas de doute, la recette fait foi. Elle sert à rejouer la recette utilisateur et à vérifier l'absence de régression.*
@@ -46,7 +46,7 @@
 - Testé sous Node 26.7, pas rejoué sous Node 22.
 - **D133 à D136** (`docs/TECH-DEBT.md`).
 - **À confirmer** : noms d'entreprises et de personnes entièrement fictifs (dépôt public) ; seed par les cas d'usage ; volumes (40 entreprises, 617 événements) ; comptes de démonstration portés à 11 (un troisième chargé de compte).
-- La branche porte aussi, par fusion, l'analyse `docs/cadrages/OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md`, jamais fusionnée dans `main` jusqu'ici.
+- La branche porte aussi, par fusion, l'analyse `docs/cadrages/socle-et-ux/OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md`, jamais fusionnée dans `main` jusqu'ici.
 
 ## Rejouer les contrôles automatisés
 ```bash

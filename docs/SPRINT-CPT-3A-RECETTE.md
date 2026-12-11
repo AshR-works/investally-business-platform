@@ -1,6 +1,6 @@
 # CPT-3a — Application RH sur les nouvelles API, avertissement d'inactivité : recette
 
-*Branche `sprint/cpt-3-applications-web` · 2026-12-10 · décisions [D86 (IW-1, IW-3), D88, D90, D91](QUESTIONS-ET-DECISIONS.md) · [plan du lot](cadrages/LOT-COMPTES-IDENTITE-COMMUNE.md) · [fiche de test](tests/sessions/cpt-3a.md).*
+*Branche `sprint/cpt-3-applications-web` · 2026-12-10 · décisions [D86 (IW-1, IW-3), D88, D90, D91](QUESTIONS-ET-DECISIONS.md) · [plan du lot](cadrages/plateformes-et-identite/LOT-COMPTES-IDENTITE-COMMUNE.md) · [fiche de test](tests/sessions/cpt-3a.md).*
 
 Première moitié de CPT-3 (D91). L'application RH quitte l'ancienne API : la connexion, le second facteur et la session passent par le **service des comptes**, tout le reste par l'**API RH**. Les applications reçoivent un **avertissement avant déconnexion** commun (IW-3), accessible (WCAG 2.2.1). L'application Administration (`apps/admin-web`) fera l'objet de CPT-3b.
 

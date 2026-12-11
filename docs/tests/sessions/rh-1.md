@@ -5,7 +5,7 @@
 | **Session** | `rh-1` |
 | **Recette de référence** | [`SPRINT-RH-1-RECETTE.md`](../../SPRINT-RH-1-RECETTE.md) |
 | **Étiquette** | — |
-| **Contexte** | Branche `sprint/n1-navigation` · 2026-11-09 · décisions D55 à D59, [ADR-0009](../../adr/0009-rh-legere-dans-le-crm.md), [CADRAGE-RH](../../cadrages/CADRAGE-RH.md) |
+| **Contexte** | Branche `sprint/n1-navigation` · 2026-11-09 · décisions D55 à D59, [ADR-0009](../../adr/0009-rh-legere-dans-le-crm.md), [CADRAGE-RH](../../cadrages/rh/CADRAGE-RH.md) |
 | **Écrans concernés** | [Annuaire](../interfaces/24-annuaire.md), [Organigramme](../interfaces/25-organigramme.md), [Personnel](../interfaces/26-personnel.md), [Fiche d'un employé](../interfaces/27-fiche-employe.md) |
 
 *Fiche de session de la [charte de tests](../../CHARTE-DE-TESTS.md), **dérivée de la recette** du lot : en cas de doute, la recette fait foi.*

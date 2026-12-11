@@ -1,6 +1,6 @@
 # RH-5b — présences dans l'application RH
 
-*Branche `sprint/rh-5b-presences` · 2026-12-07 · décisions D83, D84 (option C) · [plan du lot](cadrages/LOT-RH-5-MANAGER-EQUIPE.md) · suite de [RH-5a](SPRINT-RH-5A-RECETTE.md).*
+*Branche `sprint/rh-5b-presences` · 2026-12-07 · décisions D83, D84 (option C) · [plan du lot](cadrages/rh/LOT-RH-5-MANAGER-EQUIPE.md) · suite de [RH-5a](SPRINT-RH-5A-RECETTE.md).*
 
 Deuxième tranche de RH-5 : l'écran **Présences** revient dans l'application RH (`apps/hr-web`), comme l'a demandé la DGA (D83). Il s'appuie sur les droits livrés par RH-5a ; l'API n'est pas modifiée.
 

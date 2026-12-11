@@ -1,5 +1,5 @@
 // Pile LOCALE PERSISTANTE de l'application, sans Docker et sans Claude Code — UN SEUL environnement, chargé avec le SEED voulu
-// (arbitrage docs/cadrages/ARBITRAGE-ENVIRONNEMENTS-DE-TEST.md, décision D71) : remplace les anciens dossiers séparés par usage.
+// (arbitrage docs/cadrages/socle-et-ux/ARBITRAGE-ENVIRONNEMENTS-DE-TEST.md, décision D71) : remplace les anciens dossiers séparés par usage.
 //
 //   node scripts/local-stack.mjs                        démarre base + API + interface, sans donnée (Ctrl+C pour tout arrêter)
 //   node scripts/local-stack.mjs --seed=demo             + jeu de données de démonstration fictif (40 entreprises, un compte par rôle)
@@ -45,7 +45,7 @@ const seed = opt('seed') ?? (flag('demo') ? 'demo' : null);
 const ORGANISATION_SEEDS = ['organisation', 'organisation-complete'];
 if (seed && !['demo', ...ORGANISATION_SEEDS].includes(seed)) fail(`Seed inconnu : « ${seed} ». Valeurs possibles : demo, organisation, organisation-complete.`);
 const sansInterface = flag('sans-interface');
-// Jet RH (docs/cadrages/ARBITRAGE-JET-RH.md, décision « A et D » du 2026-12-03) :
+// Jet RH (docs/cadrages/rh/ARBITRAGE-JET-RH.md, décision « A et D » du 2026-12-03) :
 // --version-rh = option D (l'application actuelle, API limitée à la connexion et à la RH) ;
 // --avec-rh    = option A (l'application RH séparée, sur la même API, en plus de l'application actuelle).
 const versionRh = flag('version-rh');
@@ -254,7 +254,7 @@ if (seed === 'demo') {
 
 // --- seeds « organisation » et « organisation-complete » : organisation réelle d'Investally (facultatif) ----------
 // Les données réelles (noms, hiérarchie) restent hors du dépôt, dans ORGANISATION_DATA_DIR (jamais poussées) ;
-// ces deux scripts sont ceux qui servaient à la « Démo DG » (docs/cadrages/ARBITRAGE-ENVIRONNEMENTS-DE-TEST.md).
+// ces deux scripts sont ceux qui servaient à la « Démo DG » (docs/cadrages/socle-et-ux/ARBITRAGE-ENVIRONNEMENTS-DE-TEST.md).
 if (ORGANISATION_SEEDS.includes(seed)) {
   const dataDir = resolve(process.env.ORGANISATION_DATA_DIR ?? join(repo, '..', 'investally-local-demo-dg'));
   if (!existsSync(join(dataDir, 'employes-reels.json'))) fail(`Données de l'organisation introuvables : ${join(dataDir, 'employes-reels.json')} (variable ORGANISATION_DATA_DIR pour changer de dossier).`);

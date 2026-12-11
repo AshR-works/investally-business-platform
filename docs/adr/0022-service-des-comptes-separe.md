@@ -4,7 +4,7 @@
 |---|---|
 | **Statut** | Accepté (2026-12-08, D86, IW-5) par la Direction produit |
 | **Contexte** | L'architecture validée par la Direction générale ([ADR-0021](0021-identite-commune-et-plateformes-separees.md), D82) prévoit un compte unique, une connexion commune et une session par plateforme. La réponse 1 du DG exige qu'un incident dans une plateforme n'atteigne pas les autres. La Direction produit a retenu une instance PostgreSQL par plateforme (D85, CAD-PP-2). Aujourd'hui, les comptes, les seconds facteurs, les rôles et les sessions vivent dans le module `iam` de l'API unique. Le monolithe modulaire reste la règle (ADR-0001) ; extraire un service demande une justification écrite : c'est l'objet de cet ADR. |
-| **Lié à** | ADR-0001, ADR-0006, [ADR-0021](0021-identite-commune-et-plateformes-separees.md), D82, D85, D86, [arbitrage des interfaces web](../cadrages/ARBITRAGE-INTERFACES-WEB.md), [cadrage de la préprod](../cadrages/CADRAGE-PREPROD-IDENTITE-ET-RH.md) |
+| **Lié à** | ADR-0001, ADR-0006, [ADR-0021](0021-identite-commune-et-plateformes-separees.md), D82, D85, D86, [arbitrage des interfaces web](../cadrages/plateformes-et-identite/ARBITRAGE-INTERFACES-WEB.md), [cadrage de la préprod](../cadrages/plateformes-et-identite/CADRAGE-PREPROD-IDENTITE-ET-RH.md) |
 
 ## Options considérées
 1. **Statu quo** : les comptes restent dans l'API actuelle, qui sert aussi la RH ; chaque nouvelle plateforme appelle cette API pour se connecter.
@@ -27,5 +27,5 @@
 - (−) **Contrat** : le format des jetons et les droits qu'ils portent deviennent une interface entre services, à versionner et à tester.
 
 ## Avant tout code
-- Découpage du module `iam` et format des jetons écrits dans le plan du lot des comptes : [LOT-COMPTES-IDENTITE-COMMUNE](../cadrages/LOT-COMPTES-IDENTITE-COMMUNE.md) (rédigé le 2026-12-08, décisions LC-1 à LC-6 prises, D88).
+- Découpage du module `iam` et format des jetons écrits dans le plan du lot des comptes : [LOT-COMPTES-IDENTITE-COMMUNE](../cadrages/plateformes-et-identite/LOT-COMPTES-IDENTITE-COMMUNE.md) (rédigé le 2026-12-08, décisions LC-1 à LC-6 prises, D88).
 - Tests rôle × route sur les trois services (critère de fin, point 4) et mutants sur l'accès par plateforme, le compte de secours et la validation à deux (IW-6).

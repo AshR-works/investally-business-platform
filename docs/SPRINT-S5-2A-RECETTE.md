@@ -1,6 +1,6 @@
 # S5.2a — sessions de formation : recette
 
-*Branche `sprint/s5-2a-sessions` (partie de `main`, après S5.1) · 2026-11-07 · arbitrage [ARBITRAGE-SESSIONS-ET-INSCRIPTIONS-S5-2](cadrages/ARBITRAGE-SESSIONS-ET-INSCRIPTIONS-S5-2.md) (décisions D-SESS-1 à D-SESS-7 prises le 2026-11-06 : « applique les recommandations ») ; cas d'usage CU-I-20 à CU-I-24. Première des deux parties de S5.2 : **les sessions** ; les apprenants et les inscriptions sont en S5.2b.*
+*Branche `sprint/s5-2a-sessions` (partie de `main`, après S5.1) · 2026-11-07 · arbitrage [ARBITRAGE-SESSIONS-ET-INSCRIPTIONS-S5-2](cadrages/crm-et-investudy/ARBITRAGE-SESSIONS-ET-INSCRIPTIONS-S5-2.md) (décisions D-SESS-1 à D-SESS-7 prises le 2026-11-06 : « applique les recommandations ») ; cas d'usage CU-I-20 à CU-I-24. Première des deux parties de S5.2 : **les sessions** ; les apprenants et les inscriptions sont en S5.2b.*
 
 ## Ce qui est livré
 | Demande | Réponse |

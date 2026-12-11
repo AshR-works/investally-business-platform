@@ -1,6 +1,6 @@
 # RH-2a — absences et congés (API) : recette
 
-*Branche `sprint/rh-2a-conges` · 2026-11-10 · décision D64 (« B puis C »), cadrage [CADRAGE-RH-COMPLETE](cadrages/CADRAGE-RH-COMPLETE.md) · **API seulement** : les écrans (Mes absences, À valider, Calendrier d'équipe, Soldes, Paramètres RH) arrivent avec RH-2b. **Toutes les règles de congés sont des valeurs de départ « à confirmer »**, modifiables par la RH : aucune n'est dans le code.*
+*Branche `sprint/rh-2a-conges` · 2026-11-10 · décision D64 (« B puis C »), cadrage [CADRAGE-RH-COMPLETE](cadrages/rh/CADRAGE-RH-COMPLETE.md) · **API seulement** : les écrans (Mes absences, À valider, Calendrier d'équipe, Soldes, Paramètres RH) arrivent avec RH-2b. **Toutes les règles de congés sont des valeurs de départ « à confirmer »**, modifiables par la RH : aucune n'est dans le code.*
 
 ## Ce qui est livré
 | Demande | Réponse |

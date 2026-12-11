@@ -1,6 +1,6 @@
 # Méthode complète pour tester l'API à la main
 
-*2026-11-14. Ce document explique **comment** tester l'API manuellement (environnement, Postman, vérification en base) et **pourquoi** chaque choix a été fait. Il complète [`README.md`](README.md) (référence Postman) sans le remplacer, et s'inscrit dans la [charte de tests](../CHARTE-DE-TESTS.md) du projet (§3, niveau « Intégration »). Décision d'environnement : [ARBITRAGE-ENVIRONNEMENTS-DE-TEST](../cadrages/ARBITRAGE-ENVIRONNEMENTS-DE-TEST.md).*
+*2026-11-14. Ce document explique **comment** tester l'API manuellement (environnement, Postman, vérification en base) et **pourquoi** chaque choix a été fait. Il complète [`README.md`](README.md) (référence Postman) sans le remplacer, et s'inscrit dans la [charte de tests](../CHARTE-DE-TESTS.md) du projet (§3, niveau « Intégration »). Décision d'environnement : [ARBITRAGE-ENVIRONNEMENTS-DE-TEST](../cadrages/socle-et-ux/ARBITRAGE-ENVIRONNEMENTS-DE-TEST.md).*
 
 ## 1. Ce que ce document couvre, et ce qu'il ne couvre pas
 

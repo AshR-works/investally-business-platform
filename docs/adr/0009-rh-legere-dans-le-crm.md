@@ -4,7 +4,7 @@
 |---|---|
 | **Statut** | Accepté (2026-11-09, décisions D55 à D58 de la Direction produit : « applique les recommandations »). **Amende l'ADR-0005.** |
 | **Contexte** | L'ADR-0005 range la RH dans l'ERP, produit séparé à base séparée, non construit. Le sprint MVP demande une section Ressources humaines utilisable cette semaine ; l'ERP n'existe pas et l'hébergement n'est pas décidé. |
-| **Lié à** | `docs/cadrages/CADRAGE-RH.md`, ADR-0005, D27 (DGA = Direction + RH), DEC-006 (performance après avis juridique), D11 et D65 (données personnelles) |
+| **Lié à** | `docs/cadrages/rh/CADRAGE-RH.md`, ADR-0005, D27 (DGA = Direction + RH), DEC-006 (performance après avis juridique), D11 et D65 (données personnelles) |
 
 ## Options considérées
 1. **Statu quo** : RH dans l'ERP, non construit. Conforme à l'ADR-0005, mais **ne répond pas à la demande du sprint**.

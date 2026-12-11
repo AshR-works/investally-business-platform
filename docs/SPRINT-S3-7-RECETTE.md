@@ -1,6 +1,6 @@
 # S3.7 — UX de l'authentification : recette
 
-*Branche `sprint/s3-7-ux-authentification` · 2026-10-22 · issu des retours de tests locaux UX-01, UX-03 et UX-04 (cadrage : `docs/cadrages/CADRAGE-RETOURS-TESTS-UX-01-A-04.md`, décisions D23 et DDR-0010). **UX-02 (rôles et permissions) n'est pas dans ce lot** : option B+C retenue, lot distinct.*
+*Branche `sprint/s3-7-ux-authentification` · 2026-10-22 · issu des retours de tests locaux UX-01, UX-03 et UX-04 (cadrage : `docs/cadrages/socle-et-ux/CADRAGE-RETOURS-TESTS-UX-01-A-04.md`, décisions D23 et DDR-0010). **UX-02 (rôles et permissions) n'est pas dans ce lot** : option B+C retenue, lot distinct.*
 
 ## Ce qui est livré
 | Retour | Livré |

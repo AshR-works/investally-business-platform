@@ -1,6 +1,6 @@
 # CPT-0 — socle commun du lot des comptes : recette
 
-*Branche `sprint/cpt-0-socle-commun` · 2026-12-08 · décisions [D86 (IW-1, IW-2), D87, D88 (LC-5, LC-6)](QUESTIONS-ET-DECISIONS.md) · [plan du lot](cadrages/LOT-COMPTES-IDENTITE-COMMUNE.md).*
+*Branche `sprint/cpt-0-socle-commun` · 2026-12-08 · décisions [D86 (IW-1, IW-2), D87, D88 (LC-5, LC-6)](QUESTIONS-ET-DECISIONS.md) · [plan du lot](cadrages/plateformes-et-identite/LOT-COMPTES-IDENTITE-COMMUNE.md).*
 
 Premier sous-lot du lot des comptes. Il prépare le code commun dont auront besoin le service des comptes (CPT-1) et l'API RH séparée (CPT-2). **Aucun changement de comportement** : mêmes routes, mêmes droits, mêmes réponses.
 

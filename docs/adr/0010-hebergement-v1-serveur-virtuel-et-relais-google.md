@@ -4,7 +4,7 @@
 |---|---|
 | **Statut** | Accepté (2026-11-10, décisions D60 à D63 de la Direction produit). **Nombre de serveurs complété par D87 (2026-12-08)** : un serveur partagé et un serveur dédié à la Finance. **Partie e-mails remplacée par D85 (CAD-PP-3, 2026-12-08)** : envoi par Microsoft Graph et boîte d'expédition dédiée, au lieu du relais Google. **Précise D-PROD-2** du plan de mise en production : l'hébergement retenu est l'option « serveur virtuel » (le repli pour un pilote), pas le cloud géré. Les valeurs par défaut de l'équipe (fournisseur, sous-domaine, Cloudflare, sauvegardes) sont **à confirmer**. |
 | **Contexte** | La V1 doit être **déployée et fonctionnelle** : accès à la plateforme, sessions, paramètres de compte, RH-1. L'hébergement n'était pas décidé ; l'accès Microsoft 365 est en pause (détenu par la Direction générale) alors que la configuration de production refuse tout fournisseur d'e-mail autre que Microsoft 365. |
-| **Lié à** | `docs/cadrages/PLAN-DE-MISE-EN-PRODUCTION.md` (D-PROD-1 à 5), ADR-0008 (stockage des documents derrière un port), D9 (accès Microsoft 365), R9 (dépendance à une personne), R13 (SuperAdmin unique), D164 |
+| **Lié à** | `docs/cadrages/mise-en-production/PLAN-DE-MISE-EN-PRODUCTION.md` (D-PROD-1 à 5), ADR-0008 (stockage des documents derrière un port), D9 (accès Microsoft 365), R9 (dépendance à une personne), R13 (SuperAdmin unique), D164 |
 
 ## 1. Hébergement
 

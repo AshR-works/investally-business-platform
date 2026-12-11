@@ -1,6 +1,6 @@
 # RH-2c — absences et congés (recette, mutants, fiches de test) : recette
 
-*Branche `sprint/rh-2c-recette` · 2026-11-11 · décision D64, cadrage [CADRAGE-RH-COMPLETE](cadrages/CADRAGE-RH-COMPLETE.md), suite de [RH-2a](SPRINT-RH-2A-RECETTE.md) et [RH-2b](SPRINT-RH-2B-RECETTE.md) · **aucun changement de comportement** : ce lot éprouve ce qui est livré.*
+*Branche `sprint/rh-2c-recette` · 2026-11-11 · décision D64, cadrage [CADRAGE-RH-COMPLETE](cadrages/rh/CADRAGE-RH-COMPLETE.md), suite de [RH-2a](SPRINT-RH-2A-RECETTE.md) et [RH-2b](SPRINT-RH-2B-RECETTE.md) · **aucun changement de comportement** : ce lot éprouve ce qui est livré.*
 
 ## Ce qui est livré
 | Demande | Réponse |

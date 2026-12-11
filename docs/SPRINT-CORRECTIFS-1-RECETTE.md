@@ -1,6 +1,6 @@
 # Correctifs de recette n° 1 : téléphones, fenêtres, barres de défilement, tableaux : recette
 
-*Branche `fix/telephone-fenetres-tableaux` (partie de `main`, après S4.4b) · 2026-11-03 · observations de recette 1 et 2 (`docs/cadrages/OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md`) et deux demandes du Responsable produit : symbole de tri des tableaux, barres de défilement minimalistes, largeurs de colonnes fixes. Aucun changement d'architecture ni de droits.*
+*Branche `fix/telephone-fenetres-tableaux` (partie de `main`, après S4.4b) · 2026-11-03 · observations de recette 1 et 2 (`docs/cadrages/socle-et-ux/OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md`) et deux demandes du Responsable produit : symbole de tri des tableaux, barres de défilement minimalistes, largeurs de colonnes fixes. Aucun changement d'architecture ni de droits.*
 
 ## Ce qui est livré
 | Demande | Réponse |
