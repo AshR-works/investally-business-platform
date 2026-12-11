@@ -4,7 +4,7 @@
 
 ## Lecture
 - **Origine** : identifiant du cahier des charges du responsable des affaires financières (PAR, SAI, TIE, LET, BAN, REG, REL, ANA, BUD, TVA, EFA, EDI, CLO, IMM, § n), règle du cadrage (F-B), texte (AUDCIF, CEMAC, COSUMAF), décision (D…) ou ajout pour le contexte africain (**AFR**).
-- **Priorité** selon l'**option C**, retenue le 2026-12-08 (D95, [ADR-0023](../../adr/0023-finance-v1-socle-comptable-et-depenses.md)) ; les mentions « V1 si option C » valent donc **V1** : **V1** = incontournable avant la production ; **V2** = peu après ; **Plus tard** ; **SO** = sans objet (motif).
+- **Priorité** selon l'**option C**, retenue le 2026-12-08 (D96, [ADR-0023](../../adr/0023-finance-v1-socle-comptable-et-depenses.md)) ; les mentions « V1 si option C » valent donc **V1** : **V1** = incontournable avant la production ; **V2** = peu après ; **Plus tard** ; **SO** = sans objet (motif).
 - **Bloc** : regroupe les exigences par domaine. Pour mémoire, les options écartées : A (seuls les blocs SOC, CTL, BUD, DEP et TIE en V1) et B (toutes les exigences marquées M dans le cahier des charges en V1).
 - **Valideur** : RAF = responsable des affaires financières · RCCI · DG · EC = expert-comptable · DP = Direction produit.
 
