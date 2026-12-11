@@ -5,7 +5,7 @@ import {
   REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository, SESSION_REPOSITORY, SessionRepository, USER_REPOSITORY, UserRepository,
 } from '../../domain/auth-repositories';
 import { MAX_HIERARCHY_DEPTH, createsCycle } from '../../domain/hierarchy';
-import { porteUnRoleDAdministration } from '@investally/acces';
+import { porteUnRoleAdministrateur, porteUnRoleDAdministration } from '@investally/acces';
 import { AdminRequestKind } from '../../domain/admin-request';
 import { AdminRequestGate, PendingRequestResult, ViaRequest } from './admin-request-gate';
 import { UserStatus } from '../../domain/user';
@@ -108,7 +108,7 @@ export class SetUserStatusUseCase {
         }
         user.enable();
       } else {
-        if (porteUnRoleDAdministration(roles) && user.status === UserStatus.Active) await assertNotLastAdministrator(this.users);
+        if (porteUnRoleAdministrateur(roles) && user.status === UserStatus.Active) await assertNotLastAdministrator(this.users);
         user.disable();
         const revoked = await this.sessions.revokeAllOfUserExcept(user.id, null, now, 'Compte désactivé');
         for (const sessionId of revoked) await this.refreshTokens.revokeBySession(sessionId, now);
@@ -154,7 +154,7 @@ export class AssignRolesUseCase {
       if (!user) throw new DomainError('NOT_FOUND', 'Utilisateur introuvable');
 
       const before = await this.users.roleCodesOf(user.id);
-      const removesAdministrator = porteUnRoleDAdministration(before) && !porteUnRoleDAdministration(roles);
+      const removesAdministrator = porteUnRoleAdministrateur(before) && !porteUnRoleAdministrateur(roles);
       if (removesAdministrator && user.status === UserStatus.Active) await assertNotLastAdministrator(this.users);
 
       const unchanged = before.length === roles.length && before.every((role) => roles.includes(role));

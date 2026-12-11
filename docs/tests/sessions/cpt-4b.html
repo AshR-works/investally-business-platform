@@ -1,0 +1,41 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test de session : CPT-4b (supervision et compte de secours)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test de session : CPT-4b (supervision et compte de secours)</h1>
+<p><em>2026-12-11 · branche <code>sprint/cpt-4b-supervision</code> · <a href="../../SPRINT-CPT-4B-RECETTE.html">recette</a> · décisions <a href="../../QUESTIONS-ET-DECISIONS.html">D93</a> et D94 · fiche d'écran <a href="../interfaces/70-supervision-administration.html">70</a>.</em></p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Scénario</th><th>Comment le jouer</th><th>Attendu</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>1</td><td>Qualité</td><td><code>pnpm run typecheck</code>, <code>pnpm arch</code>, Jest (<code>packages/acces</code>, <code>apps/comptes-api</code>, <code>apps/rh-api</code>, <code>apps/api</code>), Vitest des trois interfaces</td><td>Tout vert</td><td>✅ types, architecture (940 modules) ; Jest 52, 488, 249, 1 530 ; Vitest 846, 33, 26</td></tr>
+<tr><td>2</td><td>Intégration</td><td><code>node apps/comptes-api/scripts/test-db.mjs</code> (base jetable), puis le CRM</td><td>Tout vert</td><td>✅ comptes 179, CRM 552</td></tr>
+<tr><td>3</td><td>Superviseur en lecture seule</td><td>Matrice rôle × route (<code>rbac-http</code>) et <code>supervision.integration.spec.ts</code></td><td>Les cinq vues et la liste des alertes répondent au superviseur ; toute route d'écriture lui est refusée (403) ; un compte métier est refusé partout</td><td>✅ intégration</td></tr>
+<tr><td>4</td><td>Plateforme exigée</td><td>Jeton d'une plateforme métier sur <code>/admin/supervision/*</code></td><td>403</td><td>✅ matrice rôle × route (mutant S1 tué)</td></tr>
+<tr><td>5</td><td>Sessions ouvertes</td><td>Session ouverte, puis fermée</td><td>La première est listée, la seconde non</td><td>✅ intégration</td></tr>
+<tr><td>6</td><td>Flux séparés</td><td>Connexions, refus, journal</td><td>Chaque vue ne lit que ses actions ; curseur de date et limite (100 au plus, 400 au-delà)</td><td>✅ intégration</td></tr>
+<tr><td>7</td><td>État des services</td><td><code>SERVICE_HEALTH_URLS</code> avec un service qui répond et un qui ne répond pas</td><td>Comptes et RH « en service », Finance « en panne » ; jamais d'erreur 500</td><td>✅ intégration</td></tr>
+<tr><td>8</td><td>Connexion du compte de secours</td><td>Mot de passe correct, puis incorrect</td><td>Une alerte, une ligne d'audit et un e-mail par compte d'administration actif à la première ; rien à la seconde ; un échec d'envoi n'empêche pas la connexion</td><td>✅ unitaires et intégration</td></tr>
+<tr><td>9</td><td>Acquittement</td><td>Superviseur, compte de secours, administrateur ; deux fois</td><td>403, 403, 204, puis 409 ; contrainte en base contre l'auto-acquittement</td><td>✅ intégration</td></tr>
+<tr><td>10</td><td>Rôle de secours</td><td>Invitation ou attribution du rôle par l'API</td><td>400 ; seul <code>admin:create --role=secours</code> le crée</td><td>✅ unitaires et intégration</td></tr>
+<tr><td>11</td><td>Dernier administrateur</td><td>Un administrateur et un superviseur actifs ; désactiver l'administrateur</td><td>Refusé : le superviseur ne compte pas ; le compte de secours, lui, compte</td><td>✅ unitaires</td></tr>
+<tr><td>12</td><td>Écrans et bandeau</td><td><code>a11y-audit-plateformes.mjs --application administration</code> (pile neuve, seed demo)</td><td>0 violation ; bandeau affiché après une vraie connexion du compte de secours, puis acquitté</td><td>✅ 22 états, 0 violation (1 point à vérifier sur chacune des deux fenêtres de confirmation)</td></tr>
+<tr><td>13</td><td>Parcours du superviseur à l'écran</td><td>Fiche 70, scénarios 1, 8 et 11, avec <code>superviseur@</code></td><td>Accueil sur la supervision, pas de bouton d'action</td><td>⏸ à jouer à la main</td></tr>
+<tr><td>14</td><td>Mutants</td><td><code>python scripts/mutants/cpt4b-supervision.py</code></td><td>15 tués sur 15</td><td>✅ 15 / 15</td></tr>
+</tbody></table></div></main></body></html>

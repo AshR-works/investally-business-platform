@@ -4,7 +4,7 @@ import { PrismaService } from '../../../platform/prisma.service';
 import { DomainError, Page } from '@investally/noyau';
 import { UserRepository } from '../domain/auth-repositories';
 import { Email } from '../domain/email';
-import { ROLES_D_ADMINISTRATION, RoleCode } from '@investally/acces';
+import { ROLES_ADMINISTRATEURS, RoleCode } from '@investally/acces';
 import { User, UserStatus } from '../domain/user';
 
 type UserRow = Prisma.UserGetPayload<object>;
@@ -188,7 +188,7 @@ export class PrismaUserRepository implements UserRepository {
   /** Nombre d'administrateurs des comptes actifs (il doit toujours en rester au moins un, D93). */
   async countActiveAdministrators(): Promise<number> {
     return this.prisma.db.user.count({
-      where: { deletedAt: null, status: 'ACTIVE', roles: { some: { role: { code: { in: [...ROLES_D_ADMINISTRATION] } } } } },
+      where: { deletedAt: null, status: 'ACTIVE', roles: { some: { role: { code: { in: [...ROLES_ADMINISTRATEURS] } } } } },
     });
   }
 

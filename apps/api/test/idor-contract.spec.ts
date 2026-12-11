@@ -43,14 +43,15 @@ describe('Contrat anti-IDOR : classement de toutes les routes (structurel)', () 
     expect(Object.keys(IDOR_ROUTES).filter((key) => !existing.has(key))).toEqual([]);
   });
 
-  // D93 : le catalogue commun porte aussi l'Administrateur des comptes (mêmes droits iam, en portée Tous), propre au service des comptes.
+  // D93 : le catalogue commun porte aussi l'Administrateur des comptes et le compte de secours (mêmes droits iam, en portée Tous),
+  // propres au service des comptes ; le superviseur n'a aucun de ces droits.
   it('les routes « admin » exigent une permission iam.user.* ou iam.export.* que SEULS les administrateurs détiennent, avec la portée Tous', () => {
     const adminRoutes = routes.filter((r) => IDOR_ROUTES[r.key] === 'admin');
     expect(adminRoutes.length).toBeGreaterThanOrEqual(8);
     for (const route of adminRoutes) {
       expect(route.permission).toMatch(/^iam\.(user|export)\./);
       const holders = Object.values(RoleCode).filter((role) => resolveGrants(role).some((g) => g.permission === route.permission));
-      expect([route.key, holders]).toEqual([route.key, [RoleCode.SuperAdmin, RoleCode.AccountsAdmin]]);
+      expect([route.key, holders]).toEqual([route.key, [RoleCode.SuperAdmin, RoleCode.AccountsAdmin, RoleCode.EmergencyAdmin]]);
       for (const admin of holders) expect(resolveGrants(admin).find((g) => g.permission === route.permission)?.scope).toBe(Scope.All);
     }
   });

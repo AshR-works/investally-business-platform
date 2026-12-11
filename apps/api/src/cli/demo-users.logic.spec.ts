@@ -2,11 +2,14 @@ import { checkPasswordPolicy } from '../modules/iam/domain/password-policy';
 import { RoleCode } from '@investally/acces';
 import { assertNotProduction, DEMO_USERS, generateDemoPassword } from './demo-users.logic';
 
+// Rôles d'administration propres au service des comptes (D93) : le CRM actuel n'en crée pas de compte de démonstration.
+const PROPRES_AU_SERVICE_DES_COMPTES: readonly RoleCode[] = [RoleCode.SuperAdmin, RoleCode.AccountsAdmin, RoleCode.Supervisor, RoleCode.EmergencyAdmin];
+
 describe('comptes de démonstration', () => {
-  it("couvre tous les rôles sauf SuperAdmin (créé par admin:create) et l'Administrateur des comptes (propre au service des comptes, D93)", () => {
+  it("couvre tous les rôles sauf SuperAdmin (créé par admin:create) et les rôles d'administration propres au service des comptes (D93)", () => {
     const covered = new Set(DEMO_USERS.flatMap((u) => [u.role, ...(u.extraRoles ?? [])]));
     for (const role of Object.values(RoleCode)) {
-      expect(covered.has(role)).toBe(role !== RoleCode.SuperAdmin && role !== RoleCode.AccountsAdmin);
+      expect(covered.has(role)).toBe(!PROPRES_AU_SERVICE_DES_COMPTES.includes(role));
     }
   });
 

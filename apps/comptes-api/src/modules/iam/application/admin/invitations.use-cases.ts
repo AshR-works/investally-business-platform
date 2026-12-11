@@ -82,6 +82,10 @@ export function parseRoles(input: readonly string[]): RoleCode[] {
   if (roles.includes(RoleCode.SuperAdmin)) {
     throw new DomainError('VALIDATION', "Le rôle Super administrateur n'est plus attribuable : utilisez Administrateur des comptes");
   }
+  // D93 (CPT4-5, IW-7) : le compte de secours naît seulement sur le serveur (commande admin:create --role=secours), jamais depuis l'écran.
+  if (roles.includes(RoleCode.EmergencyAdmin)) {
+    throw new DomainError('VALIDATION', "Le rôle Compte de secours ne s'attribue pas depuis l'Administration : il est créé sur le serveur");
+  }
   if (cumulInterdit(roles)) {
     throw new DomainError('VALIDATION', "Un rôle d'administration ne se cumule avec aucun rôle métier : créez un second compte pour l'activité métier");
   }

@@ -29,6 +29,13 @@ export enum RoleCode {
    * Super administrateur dans le service des comptes ; le Super administrateur reste pour l'ancienne API (CRM, LC-6).
    */
   AccountsAdmin = 'ACCOUNTS_ADMIN',
+  /** Superviseur (D93, CPT4-4) : lecture seule des sessions, connexions, refus, état des services et journal des comptes. */
+  Supervisor = 'SUPERVISOR',
+  /**
+   * Compte de secours (D93, CPT4-5, IW-7) : mêmes droits que l'administrateur des comptes ; chaque connexion déclenche une
+   * alerte (bandeau, audit, e-mail). Créé seulement en ligne de commande, conservé sous enveloppe scellée.
+   */
+  EmergencyAdmin = 'EMERGENCY_ADMIN',
 }
 
 /**
@@ -55,6 +62,8 @@ export const ROLES: readonly RoleDefinition[] = [
   { code: RoleCode.Hr, label: 'RH', description: "Gère l'annuaire du personnel (identité professionnelle) ; la paie et les données sensibles relèvent de l'ERP.", mfaRequired: true },
   { code: RoleCode.TeamManager, label: "Manager d'équipe", description: "Accorde ou refuse les absences demandées par ses collaborateurs directs (organigramme RH) et trace leurs présences. S'ajoute au rôle métier de la personne.", mfaRequired: true },
   { code: RoleCode.AccountsAdmin, label: 'Administrateur des comptes', description: "Administre les comptes, les rôles et les sessions dans l'application Administration, sans aucun accès métier. Rôle exclusif : il ne se cumule avec aucun autre. Tout changement des droits d'un administrateur attend l'accord d'un second administrateur.", mfaRequired: true },
+  { code: RoleCode.Supervisor, label: 'Superviseur', description: "Consulte, sans rien modifier, les sessions ouvertes, les connexions, les refus d'accès, l'état des services et le journal des comptes. Aucun accès métier. Rôle exclusif.", mfaRequired: true },
+  { code: RoleCode.EmergencyAdmin, label: 'Compte de secours', description: "Mêmes droits que l'administrateur des comptes, pour reprendre la main si plus aucun administrateur n'est disponible. Chaque connexion alerte tous les administrateurs et superviseurs. Rôle exclusif.", mfaRequired: true },
   { code: RoleCode.Tax, label: 'Fiscalité', description: "Aucun accès métier CRM (l'ERP couvrira le périmètre fiscal).", mfaRequired: true },
 ];
 
@@ -181,6 +190,11 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
   ],
   // D93 (CPT4-1) : l'administration des comptes et son journal, rien d'autre (IW-6 : compte d'administration sans accès métier).
   [RoleCode.AccountsAdmin]: [g('iam.*', All), g('audit.*', All)],
+  // D93 (CPT4-4) : lecture seule. Sessions et connexions de tous (iam.session.read en portée Tous), journal et refus
+  // (audit.log.read) ; ses propres sessions seulement pour la révocation. Ni export, ni écriture.
+  [RoleCode.Supervisor]: [g('iam.session.read', All), g('iam.session.revoke', Own), g('audit.log.read', All)],
+  // D93 (CPT4-5) : les droits de l'administrateur des comptes, rien de plus ; l'alerte à chaque connexion est dans le service des comptes.
+  [RoleCode.EmergencyAdmin]: [g('iam.*', All), g('audit.*', All)],
   [RoleCode.Tax]: [g('hr.employee.read', Own), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own), g('iam.session.read', Own), g('iam.session.revoke', Own)],
 };
 

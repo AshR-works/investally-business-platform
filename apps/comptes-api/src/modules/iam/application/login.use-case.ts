@@ -9,12 +9,13 @@ import {
 } from '../domain/auth-repositories';
 import { Email } from '../domain/email';
 import { deviceFingerprint, networkRangeOf } from '../domain/network';
-import { Plateforme, ROLES, peutEntrerAvecRoles } from '@investally/acces';
+import { Plateforme, ROLES, RoleCode, peutEntrerAvecRoles } from '@investally/acces';
 import { hasPrivilegedRole, sessionPolicyFor } from '../domain/session-policy';
 import { RiskLevel, assessRisk } from '../domain/session-risk';
 import { UserSession } from '../domain/user-session';
 import { PASSWORD_HASHER, PasswordHasher } from './ports';
 import { IssuedTokens, SessionTokenService } from './session-token.service';
+import { EmergencyAccessAlerter, RaisedAlert } from './admin/emergency-access.use-cases';
 
 /** Données d'une connexion : adresse, mot de passe, plateforme visée (déduite de l'origine) et contexte du client (IP, appareil). */
 export interface LoginCommand {
@@ -37,7 +38,7 @@ export interface LoginSuccess extends IssuedTokens {
 }
 
 type FailureReason = 'UNKNOWN_USER' | 'BAD_PASSWORD' | 'LOCKED' | 'NOT_ACTIVE' | 'PLATFORM_NOT_GRANTED';
-type LoginOutcomeResult = { ok: true; value: LoginSuccess } | { ok: false };
+type LoginOutcomeResult = { ok: true; value: LoginSuccess; alert: RaisedAlert | null } | { ok: false };
 
 /** Fenêtre d'observation des échecs récents pour le score de risque. */
 const RECENT_FAILURES_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -61,6 +62,7 @@ export class LoginUseCase {
     @Inject(ID_GENERATOR) private readonly ids: IdGenerator,
     private readonly tokens: SessionTokenService,
     @Inject(GRANT_READER) private readonly grants: GrantReader,
+    private readonly emergency: EmergencyAccessAlerter,
   ) {}
 
   /**
@@ -70,6 +72,8 @@ export class LoginUseCase {
   async execute(command: LoginCommand): Promise<LoginSuccess> {
     const result = await this.unitOfWork.run(() => this.attempt(command));
     if (!result.ok) throw new DomainError('UNAUTHENTICATED', GENERIC_FAILURE);
+    // D93 (CPT4-5) : l'e-mail d'alerte part après la validation de la transaction, jamais pendant.
+    if (result.alert) await this.emergency.notify(result.alert, command.actor);
     return result.value;
   }
 
@@ -148,9 +152,14 @@ export class LoginUseCase {
       action: AuditAction.Login,
       newValue: { riskLevel, mfaVerified: false, network, plateforme: command.plateforme },
     });
+    // D93 (CPT4-5) : une connexion du compte de secours n'est jamais silencieuse ; l'alerte naît dans la même transaction.
+    const alert = roles.includes(RoleCode.EmergencyAdmin)
+      ? await this.emergency.raise({ userId: user.id, sessionId: session.id, plateforme: command.plateforme, actor: command.actor, now })
+      : null;
 
     return {
       ok: true,
+      alert,
       value: {
         ...issued,
         userId: user.id,

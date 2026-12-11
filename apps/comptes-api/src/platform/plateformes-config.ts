@@ -48,11 +48,29 @@ export function parseJetonsDeService(raw: string | undefined): Map<string, strin
   return map;
 }
 
+/**
+ * `SERVICE_HEALTH_URLS` : `RH=http://127.0.0.1:3011/health/ready` (plusieurs services séparés par `;`). Facultatif : sans
+ * réglage, la supervision ne montre que le service des comptes. Adresses de sondes internes : aucune donnée n'y transite.
+ */
+export function parseSondesDeService(raw: string | undefined): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const part of (raw ?? '').split(';').map((p) => p.trim()).filter(Boolean)) {
+    const [service, adresse] = part.split('=', 2).map((p) => p?.trim() ?? '');
+    if (!/^[A-Z][A-Z0-9_]{1,30}$/.test(service)) throw new Error(`SERVICE_HEALTH_URLS : nom de service invalide « ${service} » (majuscules, par exemple RH)`);
+    if (service === 'COMPTES') throw new Error('SERVICE_HEALTH_URLS : le service des comptes est toujours vérifié, ne le déclarez pas');
+    if (!/^https?:\/\/[^\s]+$/.test(adresse ?? '')) throw new Error(`SERVICE_HEALTH_URLS : adresse invalide pour « ${service} » (http ou https)`);
+    if (map.has(service)) throw new Error(`SERVICE_HEALTH_URLS : le service « ${service} » est déclaré deux fois`);
+    map.set(service, adresse);
+  }
+  return map;
+}
+
 /** Lit et valide les réglages du service des comptes. */
 export function loadComptesConfig(env: NodeJS.ProcessEnv = process.env): ComptesConfig {
   const production = env.NODE_ENV === 'production';
   return {
     plateformesParOrigine: parsePlateformesParOrigine(env.PLATFORM_ORIGINS, production),
     jetonsDeService: parseJetonsDeService(env.SERVICE_TOKENS),
+    sondesDeService: parseSondesDeService(env.SERVICE_HEALTH_URLS),
   };
 }

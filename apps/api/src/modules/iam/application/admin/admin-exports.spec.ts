@@ -191,7 +191,7 @@ describe('export des sessions', () => {
 describe('qui peut exporter, et la trace de chaque export', () => {
   it('seuls les administrateurs exportent : tout autre rôle est refusé, quel que soit le type d’export', async () => {
     // L'Administrateur des comptes (D93) porte les mêmes droits iam dans le catalogue commun.
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin && r !== RoleCode.AccountsAdmin)) {
+    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin && r !== RoleCode.AccountsAdmin && r !== RoleCode.EmergencyAdmin)) {
       for (const kind of ['users', 'rights', 'sessions'] as const) {
         await rejects(build().handler.execute({ kind, access: as(role), actor }), 'FORBIDDEN', /réservés au Super administrateur/);
       }

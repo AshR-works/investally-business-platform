@@ -17,12 +17,16 @@ const domain = 'demo.investally.test';
 /**
  * Un compte par rôle, plus deux autres chargés de compte (trois en tout, pour le jeu de démonstration) : ils permettent de vérifier qu'un commercial ne voit pas les
  * entreprises d'un autre (portée « propres objets »). Le premier administrateur des comptes est créé au démarrage
- * (admin:create) ; le second, ici, permet d'essayer la validation à deux (D93). Le Super administrateur n'est plus
+ * (admin:create) ; le second, ici, permet d'essayer la validation à deux (D93), avec le superviseur et le compte de
+ * secours (CPT-4b). Le Super administrateur n'est plus
  * attribuable dans le service des comptes.
  * Ordre : les responsables avant leurs équipes.
  */
 export const DEMO_USERS: readonly DemoUser[] = [
   { email: `admin2@${domain}`, name: 'Alice Seconde Administratrice', role: RoleCode.AccountsAdmin },
+  // D93 (CPT4-4, CPT4-5) : le superviseur (lecture seule) et un compte de secours de démonstration, dont chaque connexion alerte.
+  { email: `superviseur@${domain}`, name: 'Sacha Superviseur', role: RoleCode.Supervisor },
+  { email: `secours@${domain}`, name: 'Compte de secours (démonstration)', role: RoleCode.EmergencyAdmin },
   { email: `direction@${domain}`, name: 'Diane Direction', role: RoleCode.Direction },
   // Responsable de l'équipe commerciale dans l'organigramme RH ET manager d'équipe (D84) : il valide les absences et trace les présences de ses collaborateurs directs.
   { email: `commercial@${domain}`, name: 'Hugo Responsable Commercial', role: RoleCode.HeadOfSales, extraRoles: [RoleCode.TeamManager] },

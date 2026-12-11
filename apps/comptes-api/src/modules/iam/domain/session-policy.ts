@@ -18,7 +18,7 @@ export interface SessionPolicy {
 }
 
 /** Rôles à durée absolue réduite (décision du 2026-10-20, SECURITY.md §2.2). */
-export const PRIVILEGED_ROLES: ReadonlySet<RoleCode> = new Set([RoleCode.SuperAdmin, RoleCode.AccountsAdmin, RoleCode.Direction, RoleCode.Finance]);
+export const PRIVILEGED_ROLES: ReadonlySet<RoleCode> = new Set([RoleCode.SuperAdmin, RoleCode.AccountsAdmin, RoleCode.EmergencyAdmin, RoleCode.Supervisor, RoleCode.Direction, RoleCode.Finance]);
 
 /** Inactivité maximale d'une session (IW-3). */
 export const IDLE_MS = 3 * HOUR;
