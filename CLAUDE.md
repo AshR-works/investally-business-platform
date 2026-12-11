@@ -53,7 +53,7 @@ ADR-0001 monolithe modulaire · 0002 Prisma confiné à l'infrastructure · 0003
 `apps/api/` (API) · `apps/web/` (interface CRM) · `apps/hr-web/` (application RH, jet) · `packages/ui/` (composants communs, sans écran métier) · `deploy/` (production) · `docs/` (documentation, `cadrages/`, `design/`, `accessibilite/`, `daily-reports/`, `livrables/`) · `scripts/` (audit d'accessibilité, lancement local, rapports journaliers, conversion HTML).
 
 ## Roadmap et backlog (résumé)
-Livré : module commercial (S4), Investudy (S5), RH (RH-1 à RH-4), V1 prête à déployer, jet RH. L'ordre DEC-005 (S6 reporting → Stocks → S7) est **remplacé dans les faits par D81 et D82** : préproduction de l'identité commune, de l'Administration et de la RH ([CADRAGE-PREPROD-IDENTITE-ET-RH](docs/cadrages/CADRAGE-PREPROD-IDENTITE-ET-RH.md)), puis Finance (budgets et dépenses), puis CRM et Assets. Sources : `docs/livrables/05-ETAT-D-AVANCEMENT.md`, `docs/cadrages/`, `docs/GANTT-PROJET.md` et `docs/RESTE-A-FAIRE-DEVELOPPEMENT.md` (ces deux derniers datent d'avant la restructuration).
+Livré : module commercial (S4), Investudy (S5), RH (RH-1 à RH-4), V1 prête à déployer, jet RH. L'ordre DEC-005 (S6 reporting → Stocks → S7) est **remplacé dans les faits par D81 et D82** : préproduction de l'identité commune, de l'Administration et de la RH ([CADRAGE-PREPROD-IDENTITE-ET-RH](docs/cadrages/plateformes-et-identite/CADRAGE-PREPROD-IDENTITE-ET-RH.md)), puis Finance (budgets et dépenses), puis CRM et Assets. Sources : `docs/livrables/05-ETAT-D-AVANCEMENT.md`, `docs/cadrages/`, `docs/GANTT-PROJET.md` et `docs/RESTE-A-FAIRE-DEVELOPPEMENT.md` (ces deux derniers datent d'avant la restructuration).
 
 ## Standards spécifiques
 - **Tests** : suivre `docs/CHARTE-DE-TESTS.md` (définition de « terminé » d'un lot) ; une fiche de test par écran (`docs/tests/interfaces/`) et par session (`docs/tests/sessions/`), à tenir à jour à chaque lot ; mutants versionnés dans `scripts/mutants/` (un par lot).
@@ -67,7 +67,7 @@ Livré : module commercial (S4), Investudy (S5), RH (RH-1 à RH-4), V1 prête à
 
 ## Priorités actuelles (2026-12-07)
 1. **Trancher les décisions de la préprod** (CAD-PP-1 à CAD-PP-5) et des interfaces web (IW-1 à IW-7), puis démarrer le lot des comptes (identité commune). Le jet RH est validé et la trace écrite n'est plus exigée (D83).
-2. **Lot RH du manager d'équipe** (D84, [arbitrage](docs/cadrages/ARBITRAGE-PROFIL-MANAGER-RH.md)) : onzième rôle, portée par l'organigramme, présences reprises dans `apps/hr-web`, congés à 30 jours ; lot à risque réel (mutants, Postman).
+2. **Lot RH du manager d'équipe** (D84, [arbitrage](docs/cadrages/rh/ARBITRAGE-PROFIL-MANAGER-RH.md)) : onzième rôle, portée par l'organigramme, présences reprises dans `apps/hr-web`, congés à 30 jours ; lot à risque réel (mutants, Postman).
 3. Obtenir la réponse à la **question 10** (sous-domaines et certificats, PP-Q2) et le serveur (PP-Q5) avant l'installation de la préprod.
 4. Tenir les rapports journaliers (`pnpm report:close`) : aucun rapport entre le 2026-10-23 et le 2026-12-06.
 
