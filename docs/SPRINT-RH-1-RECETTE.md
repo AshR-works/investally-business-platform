@@ -1,6 +1,6 @@
 # RH-1 — annuaire du personnel (RH légère) : recette
 
-*Fusionné dans `main` avec N1 à N6 (PR #52, étiquette `n-validated`) ; cette recette et ses fiches de test arrivent par une PR de documentation · 2026-11-09 · décisions D55 à D59 prises sur le cadrage [CADRAGE-RH](cadrages/CADRAGE-RH.md) (« Applique les recommandations »), [ADR-0009](adr/0009-rh-legere-dans-le-crm.md) qui amende l'ADR-0005. Trois lots : RH-1a (API, `a63aba3`), RH-1b (écrans et démonstration, `a95c04c` et `cf4d82a`), RH-1c (cette recette, les mutants et les fiches de test).*
+*Fusionné dans `main` avec N1 à N6 (PR #52, étiquette `n-validated`) ; cette recette et ses fiches de test arrivent par une PR de documentation · 2026-11-09 · décisions D55 à D59 prises sur le cadrage [CADRAGE-RH](cadrages/rh/CADRAGE-RH.md) (« Applique les recommandations »), [ADR-0009](adr/0009-rh-legere-dans-le-crm.md) qui amende l'ADR-0005. Trois lots : RH-1a (API, `a63aba3`), RH-1b (écrans et démonstration, `a95c04c` et `cf4d82a`), RH-1c (cette recette, les mutants et les fiches de test).*
 
 ## Ce qui est livré
 

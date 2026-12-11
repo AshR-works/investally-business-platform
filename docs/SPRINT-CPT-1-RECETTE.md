@@ -1,6 +1,6 @@
 # CPT-1 — service des comptes : recette
 
-*Branche `sprint/cpt-1-service-comptes` · 2026-12-10 · décisions [D82, D86 (IW-3, IW-4), D87, D88 (LC-1, LC-2, LC-4, LC-6), D89](QUESTIONS-ET-DECISIONS.md) · [plan du lot](cadrages/LOT-COMPTES-IDENTITE-COMMUNE.md) · [fiche de test](tests/sessions/cpt-1.md).*
+*Branche `sprint/cpt-1-service-comptes` · 2026-12-10 · décisions [D82, D86 (IW-3, IW-4), D87, D88 (LC-1, LC-2, LC-4, LC-6), D89](QUESTIONS-ET-DECISIONS.md) · [plan du lot](cadrages/plateformes-et-identite/LOT-COMPTES-IDENTITE-COMMUNE.md) · [fiche de test](tests/sessions/cpt-1.md).*
 
 Deuxième sous-lot du lot des comptes. Le service des comptes devient une application à part, avec sa base. Il ouvre **une session par plateforme** et émet des jetons qui portent les droits de la plateforme visée. Lot à risque réel : identité, droits, sessions.
 

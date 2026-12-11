@@ -1,6 +1,6 @@
 # N1 à N6 — navigation, fiches et complétude MVP : recette
 
-*Branche `sprint/n1-navigation` (partie de `sprint/s5-2b-inscriptions`, donc **elle contient S5.2b, non encore fusionné**) · 2026-11-09 · décisions D51 à D54 prises sur le cadrage [CADRAGE-NAVIGATION-ET-COMPLETUDE-MVP](cadrages/CADRAGE-NAVIGATION-ET-COMPLETUDE-MVP.md) (« Appliques les recommandations » : D-NAV-1 B, D-NAV-2 B, D-NAV-3 B, D-NAV-4 A ; les ambassadeurs intègrent un archivage réversible). Six lots, sept commits.*
+*Branche `sprint/n1-navigation` (partie de `sprint/s5-2b-inscriptions`, donc **elle contient S5.2b, non encore fusionné**) · 2026-11-09 · décisions D51 à D54 prises sur le cadrage [CADRAGE-NAVIGATION-ET-COMPLETUDE-MVP](cadrages/socle-et-ux/CADRAGE-NAVIGATION-ET-COMPLETUDE-MVP.md) (« Appliques les recommandations » : D-NAV-1 B, D-NAV-2 B, D-NAV-3 B, D-NAV-4 A ; les ambassadeurs intègrent un archivage réversible). Six lots, sept commits.*
 
 ## Ce qui est livré
 

@@ -13,7 +13,7 @@ node scripts/local-stack.mjs --seed=demo --rebuild   # ou : pnpm local --seed=de
 Prérequis : Node 22 LTS, pnpm 12, une application TOTP (téléphone ou extension navigateur).
 
 ## Un seul environnement, un seed nommé
-Décision D71 ([ARBITRAGE-ENVIRONNEMENTS-DE-TEST](cadrages/ARBITRAGE-ENVIRONNEMENTS-DE-TEST.md)) : il n'y a qu'**un seul** environnement local (ce dossier, ces ports) ; on choisit son contenu avec `--seed=<nom>` au lieu d'ouvrir un dossier différent par usage.
+Décision D71 ([ARBITRAGE-ENVIRONNEMENTS-DE-TEST](cadrages/socle-et-ux/ARBITRAGE-ENVIRONNEMENTS-DE-TEST.md)) : il n'y a qu'**un seul** environnement local (ce dossier, ces ports) ; on choisit son contenu avec `--seed=<nom>` au lieu d'ouvrir un dossier différent par usage.
 
 | Seed | Contenu | Remplace l'ancien dossier |
 |---|---|---|
@@ -36,7 +36,7 @@ node scripts/local-stack.mjs --seed=organisation --sans-interface
 `--db-only` reste inchangé (base seule, comme en production, sans compte ni donnée — remplace `investally-local-v1-prod`).
 
 ### Jet RH : version V1 et application RH séparée (`--version-rh`, `--avec-rh`)
-Deux options servent à présenter le jet RH aux Ressources humaines ([arbitrage](cadrages/ARBITRAGE-JET-RH.md), décision « A et D » du 2026-12-03 ; déroulé : [JET-RH-PRESENTATION.md](cadrages/JET-RH-PRESENTATION.md)). Elles ne modifient ni l'API ni la base.
+Deux options servent à présenter le jet RH aux Ressources humaines ([arbitrage](cadrages/rh/ARBITRAGE-JET-RH.md), décision « A et D » du 2026-12-03 ; déroulé : [JET-RH-PRESENTATION.md](cadrages/rh/JET-RH-PRESENTATION.md)). Elles ne modifient ni l'API ni la base.
 
 | Option | Effet | Option de l'arbitrage |
 |---|---|---|
@@ -136,7 +136,7 @@ node apps/api/scripts/test-db.mjs     # intégration, base jetable (TEST_DB_PORT
 
 ## Limites connues
 - Modules livrés : identité et accès, entreprises (statuts, responsable, fiche 360°), contacts, offres, décharges signées, relances, agenda (rendez-vous et visites), opportunités, agréments (demandé, reçu, honoré par la Finance, payeur tiers), ambassadeurs, commissions des facilitateurs à verser (déblocage par la Finance, versement avec justificatif), documents. Le module commercial est complet ; Investudy, le pilotage et les stocks arrivent ensuite.
-- La démonstration (`--demo`) charge un jeu complet pour tout le module commercial (voir l'étape 5). **Investudy, la finance et le reporting n'ont pas de données : ces modules n'existent pas encore** (leur jeu est spécifié dans `docs/cadrages/OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md`). Aucun document, contrat, attestation, facture ni fichier joint n'est généré.
+- La démonstration (`--demo`) charge un jeu complet pour tout le module commercial (voir l'étape 5). **Investudy, la finance et le reporting n'ont pas de données : ces modules n'existent pas encore** (leur jeu est spécifié dans `docs/cadrages/socle-et-ux/OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md`). Aucun document, contrat, attestation, facture ni fichier joint n'est généré.
 - Rappels de rendez-vous : aucun envoi (ni e-mail ni notification) ; synchronisation Outlook absente.
 - Non testé : enrôlement MFA dans un navigateur, `--dev`. Node 22 : testé le 2026-10-29 (183 tests d'intégration et 159 tests de l'interface réussis, voir « Node 22 » ci-dessous).
 - Docker : prévu en S7 (voir la stratégie).

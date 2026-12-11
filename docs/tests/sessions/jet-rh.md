@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Session** | `jet-rh` (branche `sprint/pp-rh-jet`, PR #106) |
-| **Recette de référence** | Aucune recette de lot : c'est un jet à montrer à la RH. Décision : [ARBITRAGE-JET-RH](../../cadrages/ARBITRAGE-JET-RH.md) (« A et D », 2026-12-03) ; présentation : [JET-RH-PRESENTATION](../../cadrages/JET-RH-PRESENTATION.md) |
+| **Recette de référence** | Aucune recette de lot : c'est un jet à montrer à la RH. Décision : [ARBITRAGE-JET-RH](../../cadrages/rh/ARBITRAGE-JET-RH.md) (« A et D », 2026-12-03) ; présentation : [JET-RH-PRESENTATION](../../cadrages/rh/JET-RH-PRESENTATION.md) |
 | **Étiquette** | Aucune tant que le jet n'est pas validé |
 | **Contexte** | D82 (connexion commune, une session par plateforme), D81 (RH V1 : organigramme et absences), D191 (contrats, parcours, présences non repris), dette D193 à D199 |
 | **Écrans concernés** | Application CRM (`apps/web`, port 3000) ; application RH (`apps/hr-web`, port 3002) : connexion, MFA, annuaire, personnel, fiche employé, organigramme, absences |

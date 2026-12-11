@@ -47,7 +47,7 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 | 17 | S7 Durcissement et mise en production | — | ⤳ repris par le cadrage de la préprod et l'ordre de D82 |
 | 18 | Final (stratégie .NET, dette, recommandation) | — | ⏳ |
 
-> **Commentaire** — Le plan initial (une seule application, puis S6 et S7) ne décrit plus la suite : depuis D81 et D82, la suite se lit dans [CADRAGE-PREPROD-IDENTITE-ET-RH](../cadrages/CADRAGE-PREPROD-IDENTITE-ET-RH.md). `GANTT-PROJET.md` et `RESTE-A-FAIRE-DEVELOPPEMENT.md` datent d'avant la restructuration et doivent être revus.
+> **Commentaire** — Le plan initial (une seule application, puis S6 et S7) ne décrit plus la suite : depuis D81 et D82, la suite se lit dans [CADRAGE-PREPROD-IDENTITE-ET-RH](../cadrages/plateformes-et-identite/CADRAGE-PREPROD-IDENTITE-ET-RH.md). `GANTT-PROJET.md` et `RESTE-A-FAIRE-DEVELOPPEMENT.md` datent d'avant la restructuration et doivent être revus.
 
 ## 3. Avancement par bloc
 
@@ -113,9 +113,9 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 | Décision | À prendre avant | Recommandation |
 |---|---|---|
 | **Question 10** : sous-domaines et certificats (PP-Q2) | installation de la préprod | Désigner qui et quand |
-| Confirmer MGR-2, MGR-4 à MGR-6 (valeurs par défaut de D84 ; les 30 jours **ouvrés** sont décidés depuis le 2026-12-07) | recette du lot manager | Voir l'[arbitrage](../cadrages/ARBITRAGE-PROFIL-MANAGER-RH.md) |
-| **CAD-PP-1 à CAD-PP-5** (contenu de la préprod, isolation des bases, e-mails, critère de fin, données) | lot des comptes | B, C, B, C, A ([cadrage](../cadrages/CADRAGE-PREPROD-IDENTITE-ET-RH.md)) |
-| **IW-1 à IW-7** (interfaces web, dont comptes d'administration et compte de secours) | lot des comptes | Recommandations de l'[arbitrage](../cadrages/ARBITRAGE-INTERFACES-WEB.md) |
+| Confirmer MGR-2, MGR-4 à MGR-6 (valeurs par défaut de D84 ; les 30 jours **ouvrés** sont décidés depuis le 2026-12-07) | recette du lot manager | Voir l'[arbitrage](../cadrages/rh/ARBITRAGE-PROFIL-MANAGER-RH.md) |
+| **CAD-PP-1 à CAD-PP-5** (contenu de la préprod, isolation des bases, e-mails, critère de fin, données) | lot des comptes | B, C, B, C, A ([cadrage](../cadrages/plateformes-et-identite/CADRAGE-PREPROD-IDENTITE-ET-RH.md)) |
+| **IW-1 à IW-7** (interfaces web, dont comptes d'administration et compte de secours) | lot des comptes | Recommandations de l'[arbitrage](../cadrages/plateformes-et-identite/ARBITRAGE-INTERFACES-WEB.md) |
 | Serveur (PP-Q5) | installation de la préprod | Choix et achat par la direction |
 | Consultation Finance (responsable des affaires financières, RCCI) | lot Finance | Remettre les documents à valider |
 | Validation juridique (D11), revue de `SECURITY.md` (D12) | production | En parallèle |
@@ -144,4 +144,4 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 | Rôle de chaque fonction | [03-INDEX-DES-FONCTIONS.md](03-INDEX-DES-FONCTIONS.md) |
 | Historique session par session, actions en attente | [04-SUIVI-DES-SESSIONS.md](04-SUIVI-DES-SESSIONS.md) |
 | Décisions, dette, risques | `QUESTIONS-ET-DECISIONS.md`, `TECH-DEBT.md`, `RISKS.md` |
-| Restructuration et préprod | `docs/cadrages/CADRAGE-PREPROD-IDENTITE-ET-RH.md`, `docs/adr/0020-…`, `docs/adr/0021-…` |
+| Restructuration et préprod | `docs/cadrages/plateformes-et-identite/CADRAGE-PREPROD-IDENTITE-ET-RH.md`, `docs/adr/0020-…`, `docs/adr/0021-…` |

@@ -1,6 +1,6 @@
 # S3.8 — Rôles et permissions (UX-02) : recette
 
-*Branche `sprint/s3-8-roles-ux` · 2026-10-28 · retour de tests UX-02 (cadrage : `docs/cadrages/CADRAGE-RETOURS-TESTS-UX-01-A-04.md` §2 ; décisions D23 et DDR-0011).*
+*Branche `sprint/s3-8-roles-ux` · 2026-10-28 · retour de tests UX-02 (cadrage : `docs/cadrages/socle-et-ux/CADRAGE-RETOURS-TESTS-UX-01-A-04.md` §2 ; décisions D23 et DDR-0011).*
 
 ## Ce qui est livré
 | Élément | Livré |

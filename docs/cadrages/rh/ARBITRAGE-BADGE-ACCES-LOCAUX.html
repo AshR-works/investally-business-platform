@@ -1,0 +1,65 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arbitrage : badge de traçage des entrées et sorties des locaux (BAD-1)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Arbitrage : badge de traçage des entrées et sorties des locaux (BAD-1)</h1>
+<p><strong>Date</strong> : 2026-11-05 · <strong>Demandeur</strong> : DevOps Investally (Henri Bebey) · <strong>Décision</strong> : <strong>option B</strong>, par la direction produit, le 2026-11-05 · <strong>Méthode</strong> : <a href="../../METHODE-D-ARBITRAGE.html">METHODE-D-ARBITRAGE.md</a></p>
+<blockquote><p><strong>Périmètre</strong> : ce système est <strong>physique et indépendant de la plateforme</strong> (lecteurs, badges, logiciel d'historique). Il ne modifie ni le code ni l'architecture de la plateforme ; aucun ADR n'est ouvert à ce stade. Un ADR sera ouvert si l'historique des présences est un jour relié à la plateforme (voir « Dette »).</p></blockquote>
+<h2>Contexte</h2>
+<p>Tracer qui entre et sort des locaux d'Investally, en prévision de la croissance (≈ 10 employés aujourd'hui, décision n° 17). <strong>Finalité retenue : attester la présence des employés dans les locaux</strong>, dans leur intérêt comme dans celui de l'entreprise.</p>
+<h2>Options</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>Description</th><th>Réversibilité</th></tr></thead><tbody>
+<tr><td><strong>A. Statu quo</strong></td><td>Registre papier ou accueil, pas de traçage systématique</td><td>Totale</td></tr>
+<tr><td><strong>B. Pointage par badge</strong></td><td>Badges RFID/NFC, lecteurs « entrée » et « sortie », historique ; portes non verrouillées</td><td>Bonne</td></tr>
+<tr><td><strong>C. Contrôle d'accès complet</strong></td><td>Lecteurs + serrures ou portillons, droits par zone</td><td>Moyenne</td></tr>
+<tr><td><strong>D. Badge virtuel</strong></td><td>QR code ou NFC sur téléphone, sans matériel dédié</td><td>Bonne</td></tr>
+</tbody></table></div>
+<h2>Grille pondérée (maximum 90)</h2>
+<div class="table-wrap"><table><thead><tr><th>Critère</th><th>Poids</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody>
+<tr><td>Fiabilité de la traçabilité</td><td>5</td><td>1</td><td>4</td><td>5</td><td>3</td></tr>
+<tr><td>Coût et délai</td><td>4</td><td>5</td><td>3</td><td>1</td><td>4</td></tr>
+<tr><td>Conformité données personnelles</td><td>4</td><td>5</td><td>3</td><td>3</td><td>2</td></tr>
+<tr><td>Évolutivité</td><td>3</td><td>1</td><td>4</td><td>5</td><td>3</td></tr>
+<tr><td>Charge d'exploitation</td><td>2</td><td>5</td><td>3</td><td>2</td><td>4</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>58</strong></td><td><strong>62</strong></td><td><strong>60</strong></td><td><strong>56</strong></td></tr>
+</tbody></table></div>
+<p>Écarts faibles : les notes sont des hypothèses, à réviser avec le nombre de portes et le devis.</p>
+<h2>Décision</h2>
+<p><strong>B, avec matériel compatible C</strong> (même badge, mêmes lecteurs, ajout de serrures possible plus tard). Décidée le 2026-11-05 par la direction produit, motif : <em>le badge atteste la présence de l'employé, il a donc intérêt à badger</em>.</p>
+<h2>Conséquences de la finalité « attestation de présence »</h2>
+<ul><li>L'employé doit pouvoir <strong>consulter son propre historique</strong> : c'est ce qui rend le badge utile pour lui.</li><li>L'intérêt de badger à l'entrée est acquis ; celui de badger <strong>à la sortie</strong> l'est moins. Règle proposée : une sortie non badgée est <strong>signalée et régularisée par la RH avec justification</strong>, jamais corrigée en silence.</li><li>Une même donnée sert à attester et à contrôler. Elle relève donc du même point de vigilance que D14 : <strong>validation juridique et RH</strong> avant la mise en service (voir D11).</li></ul>
+<h2>Risques et dette</h2>
+<ul><li><strong>Contournement</strong> (passage sans badger, badge prêté) : règle d'usage écrite, révocation rapide d'un badge perdu.</li><li><strong>Données personnelles</strong> : finalité, durée de conservation, droit d'accès, information écrite des salariés. Durée de conservation proposée : <strong>12 mois</strong>, à valider.</li><li><strong>Dépendance au fabricant</strong> : exiger un export des données et une API.</li><li><strong>Dette</strong> : si l'historique est relié à la plateforme (module RH, rapports), il faudra un port d'import et un ADR.</li></ul>
+<h2>Valeurs par défaut appliquées (à confirmer)</h2>
+<div class="table-wrap"><table><thead><tr><th>Réf.</th><th>Point</th><th>Valeur par défaut</th></tr></thead><tbody>
+<tr><td>BAD-2</td><td>Population</td><td><strong>Employés d'Investally seulement</strong> ; visiteurs et apprenants Investudy hors périmètre de la première version</td></tr>
+<tr><td>BAD-3</td><td>Sites et portes</td><td><strong>Renseigné le 2026-11-05</strong> : <strong>2 portes</strong>, une par étage, donnant sur l'extérieur (palier). <strong>Décidé le 2026-11-05 : 4 lecteurs</strong> (un « entrée » et un « sortie » par porte), sens certain ; variante à 2 lecteurs écartée. Reste à vérifier : ces deux portes sont-elles les seuls accès, et le palier est-il partagé avec d'autres occupants ?</td></tr>
+<tr><td>BAD-7</td><td>Caméras de surveillance</td><td><strong>Existantes, réservées aux incidents</strong> (2026-11-05). Les images ne servent pas à vérifier la présence au quotidien ; leur croisement avec l'historique des badges n'est permis qu'en cas d'incident. Durée de conservation des images et information du personnel à valider avec le juridique (même passage que BAD-6)</td></tr>
+<tr><td>BAD-4</td><td>Qui lit l'historique</td><td>L'employé lit le sien ; la RH et la Direction lisent tout, chaque lecture étant tracée</td></tr>
+<tr><td>BAD-5</td><td>Conservation</td><td>12 mois, puis suppression ou anonymisation</td></tr>
+<tr><td>BAD-6</td><td>Validation juridique et RH</td><td>Obligatoire avant mise en service</td></tr>
+</tbody></table></div>
+<h2>Récupération des données (proposé le 2026-11-05, à décider)</h2>
+<p>Chaîne : lecteurs → boîtier de contrôle → logiciel d'historique → consultation et export.</p>
+<ul><li><strong>Exigences au fournisseur</strong> : lecteurs qui <strong>mémorisent les passages en cas de coupure</strong> de réseau ou de courant ; consultation par interface web ; <strong>export CSV/Excel</strong> ; <strong>API ou export planifié</strong> documenté ; données exportables si l'on change de fournisseur.</li><li><strong>Première version</strong> : consultation dans le logiciel du fabricant et export mensuel pour la RH. Aucun lien avec la plateforme.</li><li><strong>Hébergement du logiciel</strong> : local (poste ou petit serveur à maintenir) ou chez le fabricant (données hors des locaux). À trancher avec le juridique (BAD-6).</li><li><strong>Plus tard</strong> : import de l'historique dans la plateforme par un port dédié, avec ADR.</li></ul>
+<h2>Prochaine étape</h2>
+<p>Cahier des charges (4 lecteurs, logiciel d'historique, exigences de données, critères de choix du fournisseur) après confirmation de BAD-2 (population) et des deux points restants de BAD-3.</p></main></body></html>

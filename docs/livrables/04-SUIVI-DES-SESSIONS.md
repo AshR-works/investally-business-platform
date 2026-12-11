@@ -101,8 +101,8 @@
 | `investally-bp-beta` | 2026-11-25 13:27 | Photographie de l'application avant la restructuration (pas une validation de lot) | — | — |
 | *(sans étiquette)* | 2026-11-25 au 2026-11-27 | Arbitrages de la restructuration, cadrage Finance, D80 et D81 (PR #94 à #102, documentation seule) | — | — |
 | `architecture-dg-validated` | 2026-12-03 19:23 | Architecture validée oralement par la Direction générale (D82, ADR-0021), cadrage de la préprod (PR #105) | — | — |
-| `pp-rh-jet-validated` | 2026-12-03 20:55 | Jet RH : `packages/ui`, `apps/hr-web`, options `--version-rh` et `--avec-rh` (PR #106) | [JET-RH-PRESENTATION.md](../cadrages/JET-RH-PRESENTATION.md) | [jet-rh](../tests/sessions/jet-rh.md) |
-| *(sans étiquette)* | 2026-12-04 | Jet RH présenté à la DGA, qui représente la RH : validé avec trois spécifications (consigné le 2026-12-07, D83 ; profil manager : D84) | [JET-RH-PRESENTATION.md](../cadrages/JET-RH-PRESENTATION.md) | — |
+| `pp-rh-jet-validated` | 2026-12-03 20:55 | Jet RH : `packages/ui`, `apps/hr-web`, options `--version-rh` et `--avec-rh` (PR #106) | [JET-RH-PRESENTATION.md](../cadrages/rh/JET-RH-PRESENTATION.md) | [jet-rh](../tests/sessions/jet-rh.md) |
+| *(sans étiquette)* | 2026-12-04 | Jet RH présenté à la DGA, qui représente la RH : validé avec trois spécifications (consigné le 2026-12-07, D83 ; profil manager : D84) | [JET-RH-PRESENTATION.md](../cadrages/rh/JET-RH-PRESENTATION.md) | — |
 | `remise-a-jour-suivi-validated` | 2026-12-07 | Remise à jour des documents de suivi (PR #107) | — | — |
 
 > **Écart constaté le 2026-12-07** : depuis le 2026-11-14, plusieurs lots validés ont été fusionnés par pull request **sans étiquette `…-validated`** (S5.3a à S5.3c notamment), contrairement à la règle des branches. La validation se lit dans la fusion et la recette ; poser les étiquettes manquantes après coup demande votre accord.

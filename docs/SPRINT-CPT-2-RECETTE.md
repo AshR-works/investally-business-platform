@@ -1,6 +1,6 @@
 # CPT-2 — API RH séparée : recette
 
-*Branche `sprint/cpt-2-api-rh` · 2026-12-10 · décisions [D82, D88 (LC-1, LC-2, LC-3, LC-4), D191, D90](QUESTIONS-ET-DECISIONS.md) · [plan du lot](cadrages/LOT-COMPTES-IDENTITE-COMMUNE.md) · [fiche de test](tests/sessions/cpt-2.md).*
+*Branche `sprint/cpt-2-api-rh` · 2026-12-10 · décisions [D82, D88 (LC-1, LC-2, LC-3, LC-4), D191, D90](QUESTIONS-ET-DECISIONS.md) · [plan du lot](cadrages/plateformes-et-identite/LOT-COMPTES-IDENTITE-COMMUNE.md) · [fiche de test](tests/sessions/cpt-2.md).*
 
 Troisième sous-lot du lot des comptes. La RH devient une API à part, avec sa base, qui ne détient **aucun secret d'identité** : elle vérifie les jetons émis par le service des comptes avec sa clé **publique**, demande l'état des sessions et lit les comptes par l'interface interne. Lot à risque réel : identité, droits, isolation des pannes.
 

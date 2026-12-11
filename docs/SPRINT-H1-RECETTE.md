@@ -1,6 +1,6 @@
 # H1 et H1b — Habillage, hub et composants de données : recette
 
-*Branche `sprint/h1-habillage-hub` · 2026-10-21 · décisions : CAD-H1-1 à 4 (toutes « A », voir [cadrages/CADRAGE-H1-HABILLAGE-ET-HUB.md](cadrages/CADRAGE-H1-HABILLAGE-ET-HUB.md)).*
+*Branche `sprint/h1-habillage-hub` · 2026-10-21 · décisions : CAD-H1-1 à 4 (toutes « A », voir [cadrages/socle-et-ux/CADRAGE-H1-HABILLAGE-ET-HUB.md](cadrages/socle-et-ux/CADRAGE-H1-HABILLAGE-ET-HUB.md)).*
 
 ## Ce qui est livré
 | Élément | Détail |
@@ -43,7 +43,7 @@ Après la livraison de H1, la direction produit a constaté que les structures d
 | `Badge`, `EntityCell`, `Card` | Statuts (texte + point, jamais la couleur seule), cellule à initiales, surface |
 | `RowActions` | Menu « ⋯ » d'une ligne : clavier, Échap, position fixe à gauche du bouton (jamais coupé, ne recouvre pas les autres boutons) |
 
-**Appliqués** à Entreprises (création en fenêtre, recherche, pagination), Utilisateurs (filtres par statut, menu d'actions) et sessions de Mon compte. **Données réelles uniquement** : les colonnes que l'API ne fournit pas (responsable, valeur, dernière activité) sont absentes : voir [cadrages/ECART-MOCKUP-VS-REEL.md](cadrages/ECART-MOCKUP-VS-REEL.md).
+**Appliqués** à Entreprises (création en fenêtre, recherche, pagination), Utilisateurs (filtres par statut, menu d'actions) et sessions de Mon compte. **Données réelles uniquement** : les colonnes que l'API ne fournit pas (responsable, valeur, dernière activité) sont absentes : voir [cadrages/socle-et-ux/ECART-MOCKUP-VS-REEL.md](cadrages/socle-et-ux/ECART-MOCKUP-VS-REEL.md).
 
 | Contrôle H1b | Résultat |
 |---|---|

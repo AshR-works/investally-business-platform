@@ -1,7 +1,7 @@
 """Convertit les livrables Markdown en pages HTML autonomes, lisibles et imprimables (Fichier > Imprimer > PDF).
 
     python scripts/md-to-html.py                                  (régénère toute la documentation)
-    python scripts/md-to-html.py docs/cadrages/ARBITRAGE-X.md     (ne régénère que les fichiers cités)
+    python scripts/md-to-html.py docs/cadrages/finance/ARBITRAGE-X.md     (ne régénère que les fichiers cités)
 
 Gère : titres, paragraphes, listes, tableaux, citations, blocs de code, gras, italique, code en ligne, liens.
 Aucune dépendance externe ; la sortie est un fichier HTML unique par document (styles intégrés, mode sombre et impression).
@@ -151,13 +151,23 @@ def main():
             f'<a href="{prefix}TECH-DEBT.html">Dette</a> · <a href="{prefix}CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="{prefix}tests/README.html">Fiches de test</a> · <a href="{prefix}design/README.html">Design</a> · '
             f'<a href="{prefix}livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a>'
         )
-    nav_cadrages = 'Investally Business Platform — cadrages · <a href="README.html">Index des cadrages</a> · <a href="../INDEX.html">Documentation</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a>'
+    def cadrages_nav(prefix):
+        return (
+            f'Investally Business Platform — cadrages · <a href="{prefix}README.html">Index des cadrages</a> · <a href="{prefix}../INDEX.html">Documentation</a> · '
+            f'<a href="{prefix}../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="{prefix}../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a>'
+        )
+    cadrages = os.path.join(docs_root, 'cadrages')
+    # Un sous-dossier par thème (finance, rh, plateformes-et-identite…), découverts automatiquement.
+    cadrages_folders = tuple(
+        (os.path.join(cadrages, d), cadrages_nav('../'), None)
+        for d in sorted(os.listdir(cadrages)) if os.path.isdir(os.path.join(cadrages, d))
+    )
     acc = os.path.join(docs_root, 'accessibilite')
     wanted = {os.path.abspath(arg) for arg in sys.argv[1:]}
     done = set()
     for folder, nav, only in (
         (ROOT, nav_livrables, None), (design, nav_design, None), (os.path.join(design, 'exigences'), design_nav('../'), None),
-        (os.path.join(design, 'decisions'), design_nav('../'), None), (os.path.join(docs_root, 'cadrages'), nav_cadrages, None),
+        (os.path.join(design, 'decisions'), design_nav('../'), None), (cadrages, cadrages_nav(''), None), *cadrages_folders,
         (docs_root, root_nav(''), None), (os.path.join(docs_root, 'adr'), root_nav('../'), None),
         (acc, root_nav('../'), None), (os.path.join(acc, 'resultats'), root_nav('../../'), None),
         (os.path.join(docs_root, 'api'), root_nav('../'), None), (os.path.join(docs_root, 'base-de-donnees'), root_nav('../'), None),

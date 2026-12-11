@@ -1,6 +1,6 @@
 # S5.3a — recette complète de la clôture de session et des présences aux séances : mutants, Newman, fiches de test
 
-*Branche `feat/s5-3a-recette` · 2026-11-17 · décision D72 ([ADR-0016](adr/0016-cloture-de-session-et-presences-aux-seances.md)), arbitrage [ARBITRAGE-S5-3-SUIVI-PEDAGOGIQUE](cadrages/ARBITRAGE-S5-3-SUIVI-PEDAGOGIQUE.md) (option C, lot a).*
+*Branche `feat/s5-3a-recette` · 2026-11-17 · décision D72 ([ADR-0016](adr/0016-cloture-de-session-et-presences-aux-seances.md)), arbitrage [ARBITRAGE-S5-3-SUIVI-PEDAGOGIQUE](cadrages/crm-et-investudy/ARBITRAGE-S5-3-SUIVI-PEDAGOGIQUE.md) (option C, lot a).*
 
 Dernière tranche du lot (a) (après l'API et l'écran). Elle n'ajoute pas de fonction : elle **éprouve** le travail des deux premières.
 

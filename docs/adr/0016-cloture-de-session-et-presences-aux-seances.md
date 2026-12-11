@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | Accepté (2026-11-16, Direction produit : « Applique les recommandations » sur l'arbitrage [ARBITRAGE-S5-3-SUIVI-PEDAGOGIQUE](../cadrages/ARBITRAGE-S5-3-SUIVI-PEDAGOGIQUE.md), option **C** en trois lots, lot **(a)** : clôture + présences). |
+| **Statut** | Accepté (2026-11-16, Direction produit : « Applique les recommandations » sur l'arbitrage [ARBITRAGE-S5-3-SUIVI-PEDAGOGIQUE](../cadrages/crm-et-investudy/ARBITRAGE-S5-3-SUIVI-PEDAGOGIQUE.md), option **C** en trois lots, lot **(a)** : clôture + présences). |
 | **Contexte** | Dernière pièce du module Investudy avant les tableaux de bord (S6.2) : clôturer une session de formation et savoir qui était présent à chaque séance. Les formateurs sont externes, **sans compte** dans l'application (FD-11, confirmé **option B** : S1 de l'arbitrage) : ils ne saisissent jamais. |
 | **Lié à** | D64 (RH complète), ADR-0009 (pas de donnée sensible), ADR-0013/0014/0015 (même méthode, RH), D70 (schémas par contexte, sans clé étrangère entre contextes) |
 

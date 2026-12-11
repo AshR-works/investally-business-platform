@@ -5,7 +5,7 @@
 | **Statut** | Acceptée (réalisée dans l'application) ; prototype à mettre à jour |
 | **Date** | 2026-10-28 |
 | **Version du design** | 0.4.1 (le prototype n'est pas encore à jour : version 0.5.0 à décider) |
-| **Lié à** | EXD-14 ; retour de tests UX-02 ; `docs/cadrages/CADRAGE-RETOURS-TESTS-UX-01-A-04.md` §2 ; décision D23 |
+| **Lié à** | EXD-14 ; retour de tests UX-02 ; `docs/cadrages/socle-et-ux/CADRAGE-RETOURS-TESTS-UX-01-A-04.md` §2 ; décision D23 |
 
 ## Contexte
 Les fenêtres « Inviter un utilisateur » et « Modifier les rôles » présentaient dix cases à cocher avec une description : difficiles à (dé)sélectionner, sans indication des **droits** réellement accordés, ni du fait que les rôles se **cumulent** (portée la plus large retenue).

@@ -4,7 +4,7 @@
 |---|---|
 | **Statut** | Accepté (2026-10-21, décision CAD-S36-1 option B de la direction produit) |
 | **Contexte** | S3.6 livre les documents (pièces jointes). `ARCHITECTURE.md` prévoit un stockage objet compatible S3, hors base. Aucun service de stockage n'existe ; Docker n'est exécuté « pour de vrai » qu'en S7. |
-| **Lié à** | `docs/cadrages/CADRAGE-S3-6-DOCUMENTS.md`, `docs/SECURITY.md` §6.1 |
+| **Lié à** | `docs/cadrages/socle-et-ux/CADRAGE-S3-6-DOCUMENTS.md`, `docs/SECURITY.md` §6.1 |
 
 ## Options considérées
 1. **S3 (MinIO) dès S3.6** : conforme à l'architecture, mais un service de plus pour les tests et le développement.

@@ -5,7 +5,7 @@
 | **Session** | `rh-5` |
 | **Recettes de référence** | [`SPRINT-RH-5A-RECETTE.md`](../../SPRINT-RH-5A-RECETTE.md) (rôle et droits, API), [`SPRINT-RH-5B-RECETTE.md`](../../SPRINT-RH-5B-RECETTE.md) (écran des présences de l'application RH), [`SPRINT-RH-5-RECETTE.md`](../../SPRINT-RH-5-RECETTE.md) (congés à 30 jours, Postman, synthèse du lot) |
 | **Étiquette** | `rh-5a-validated`, `rh-5b-validated` (5c : à la validation) |
-| **Contexte** | Décisions D83 et D84 (option C), [arbitrage](../../cadrages/ARBITRAGE-PROFIL-MANAGER-RH.md) · MGR-2, MGR-4 à MGR-6 : valeurs par défaut à confirmer par la DGA |
+| **Contexte** | Décisions D83 et D84 (option C), [arbitrage](../../cadrages/rh/ARBITRAGE-PROFIL-MANAGER-RH.md) · MGR-2, MGR-4 à MGR-6 : valeurs par défaut à confirmer par la DGA |
 | **Écrans concernés** | Application RH : [Présences](../interfaces/40-presences-application-rh.md), [Mes absences](../interfaces/28-mes-absences.md), [Paramètres des congés](../interfaces/32-parametres-des-conges.md), onglet « À valider » des absences |
 
 *Fiche de session de la [charte de tests](../../CHARTE-DE-TESTS.md), **dérivée des recettes** du lot : en cas de doute, la recette fait foi. Elle remplace, pour le responsable sans le rôle, les lignes 3 et 7 de la [fiche rh-4](rh-4.md).*

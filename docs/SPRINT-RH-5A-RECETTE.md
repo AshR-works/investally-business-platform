@@ -1,6 +1,6 @@
 # RH-5a — manager d'équipe : rôle et droits (API)
 
-*Branche `sprint/rh-5-manager-equipe` · 2026-12-07 · décisions D83, D84 ([arbitrage](cadrages/ARBITRAGE-PROFIL-MANAGER-RH.md), option C) · [plan du lot](cadrages/LOT-RH-5-MANAGER-EQUIPE.md).*
+*Branche `sprint/rh-5-manager-equipe` · 2026-12-07 · décisions D83, D84 ([arbitrage](cadrages/rh/ARBITRAGE-PROFIL-MANAGER-RH.md), option C) · [plan du lot](cadrages/rh/LOT-RH-5-MANAGER-EQUIPE.md).*
 
 Première tranche de RH-5 : le **rôle** et les **droits** dans l'API. L'écran des présences dans l'application RH vient en RH-5b ; les congés à 30 jours, la démonstration complète, Postman et les fiches de test en RH-5c.
 

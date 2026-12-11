@@ -1,6 +1,6 @@
 # CPT-4a — Administration séparée et validation à deux : recette
 
-*Branche `sprint/cpt-4-administration-separee` · 2026-12-10 · décision [D93](QUESTIONS-ET-DECISIONS.md) ([arbitrage](cadrages/ARBITRAGE-CPT-4-ADMINISTRATION-SEPAREE.md)) · [plan du lot](cadrages/LOT-COMPTES-IDENTITE-COMMUNE.md) · [fiche de test](tests/sessions/cpt-4a.md).*
+*Branche `sprint/cpt-4-administration-separee` · 2026-12-10 · décision [D93](QUESTIONS-ET-DECISIONS.md) ([arbitrage](cadrages/plateformes-et-identite/ARBITRAGE-CPT-4-ADMINISTRATION-SEPAREE.md)) · [plan du lot](cadrages/plateformes-et-identite/LOT-COMPTES-IDENTITE-COMMUNE.md) · [fiche de test](tests/sessions/cpt-4a.md).*
 
 Première moitié de CPT-4 (D93 : deux PR). Elle couvre CPT4-1 (rôles d'administration exclusifs), CPT4-2 (validation à deux), CPT4-3 (premier et second administrateur en ligne de commande) et CPT4-6 (seuls les comptes d'administration entrent dans l'Administration). CPT-4b apportera le superviseur et ses écrans de lecture (CPT4-4), le compte de secours, ainsi que le bandeau et l'alerte par e-mail (CPT4-5).
 

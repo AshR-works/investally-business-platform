@@ -1,6 +1,6 @@
 # Jeu de données de démonstration (module commercial) : recette
 
-*Branche `sprint/jeu-de-donnees-demo` (partie de la branche S4.4a-bis : le jeu emploie l'agrément « demandé » et le payeur tiers) · 2026-11-03 · tâches T4.1 à T4.4 de `docs/cadrages/OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md`. Aucun changement d'architecture, de droits ni de modèle de données ; aucun document, contrat, attestation, facture, fichier joint ni certificat n'est généré.*
+*Branche `sprint/jeu-de-donnees-demo` (partie de la branche S4.4a-bis : le jeu emploie l'agrément « demandé » et le payeur tiers) · 2026-11-03 · tâches T4.1 à T4.4 de `docs/cadrages/socle-et-ux/OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md`. Aucun changement d'architecture, de droits ni de modèle de données ; aucun document, contrat, attestation, facture, fichier joint ni certificat n'est généré.*
 
 ## Ce qui est livré
 | Demande | Réponse |
@@ -41,7 +41,7 @@ Le jeu a été enrichi sur les points faibles signalés : **plus d'agenda à ven
 ## Dette et à confirmer
 - **D133 à D136** (`docs/TECH-DEBT.md`).
 - **À confirmer** : noms d'entreprises et de personnes entièrement fictifs (dépôt public) ; seed par les cas d'usage ; volumes (40 entreprises, 617 événements) ; comptes de démonstration portés à 11 (un troisième chargé de compte).
-- La branche porte aussi, par fusion, l'analyse `docs/cadrages/OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md`, jamais fusionnée dans `main` jusqu'ici.
+- La branche porte aussi, par fusion, l'analyse `docs/cadrages/socle-et-ux/OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md`, jamais fusionnée dans `main` jusqu'ici.
 
 ## À valider
 1. Le jeu en situation : `node scripts/local-stack.mjs --demo`, puis parcourir chaque écran avec les comptes de démonstration.

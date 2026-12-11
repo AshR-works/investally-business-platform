@@ -1,6 +1,6 @@
 # CPT-3b — Application Administration : recette
 
-*Branche `sprint/cpt-3b-administration` · 2026-12-10 · décisions [D86 (IW-1, IW-3, IW-4), D88, D91, D92](QUESTIONS-ET-DECISIONS.md) · [plan du lot](cadrages/LOT-COMPTES-IDENTITE-COMMUNE.md) · [fiche de test](tests/sessions/cpt-3b.md).*
+*Branche `sprint/cpt-3b-administration` · 2026-12-10 · décisions [D86 (IW-1, IW-3, IW-4), D88, D91, D92](QUESTIONS-ET-DECISIONS.md) · [plan du lot](cadrages/plateformes-et-identite/LOT-COMPTES-IDENTITE-COMMUNE.md) · [fiche de test](tests/sessions/cpt-3b.md).*
 
 Seconde moitié de CPT-3 (D91). L'**application Administration** (`apps/admin-web`, port 3003) devient la cinquième application web (option D des interfaces web). Elle utilise le même compte et le même écran de connexion que les autres plateformes, avec **sa propre session**. Elle administre les comptes du **service des comptes** : elle n'a ni base ni API propres. La validation à deux, le compte de secours et le rôle superviseur (IW-6, IW-7) relèvent de CPT-4.
 

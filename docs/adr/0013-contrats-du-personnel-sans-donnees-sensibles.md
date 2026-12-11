@@ -4,7 +4,7 @@
 |---|---|
 | **Statut** | Accepté (2026-11-11, décision D67 de la Direction produit : « Lançons RH-3 », puis « applique les recommandations »). |
 | **Contexte** | La RH légère (ADR-0009) a un annuaire et des absences. Il manque le suivi des contrats : quel type, depuis quand, jusqu'à quand, quelle période d'essai, et comment ils se terminent. D64 (option C) a retenu « contrats et parcours » sans salaire, sans pièces et sans donnée sensible. |
-| **Lié à** | ADR-0009, D57 (identité professionnelle seulement), D64, D11 et D65 (données personnelles), `docs/cadrages/CADRAGE-RH-COMPLETE.md` |
+| **Lié à** | ADR-0009, D57 (identité professionnelle seulement), D64, D11 et D65 (données personnelles), `docs/cadrages/rh/CADRAGE-RH-COMPLETE.md` |
 
 ## Options considérées
 1. **Statu quo** : pas de suivi des contrats dans la plateforme. Les échéances restent dans des tableurs, sans trace ni droits.

@@ -1,6 +1,6 @@
 # S5.2b — apprenants et inscriptions : recette
 
-*Branche `sprint/s5-2b-inscriptions` (partie de `main`, après S5.2a) · 2026-11-09 · arbitrages [ARBITRAGE-SESSIONS-ET-INSCRIPTIONS-S5-2](cadrages/ARBITRAGE-SESSIONS-ET-INSCRIPTIONS-S5-2.md) (D47) et [ARBITRAGE-INSCRIPTIONS-S5-2B](cadrages/ARBITRAGE-INSCRIPTIONS-S5-2B.md) (D49, décidé le 2026-11-09 : « applique les recommandations ») ; cas d'usage CU-I-30 à CU-I-45. Seconde et dernière partie de S5.2 : **les apprenants et les inscriptions**.*
+*Branche `sprint/s5-2b-inscriptions` (partie de `main`, après S5.2a) · 2026-11-09 · arbitrages [ARBITRAGE-SESSIONS-ET-INSCRIPTIONS-S5-2](cadrages/crm-et-investudy/ARBITRAGE-SESSIONS-ET-INSCRIPTIONS-S5-2.md) (D47) et [ARBITRAGE-INSCRIPTIONS-S5-2B](cadrages/crm-et-investudy/ARBITRAGE-INSCRIPTIONS-S5-2B.md) (D49, décidé le 2026-11-09 : « applique les recommandations ») ; cas d'usage CU-I-30 à CU-I-45. Seconde et dernière partie de S5.2 : **les apprenants et les inscriptions**.*
 
 ## Ce qui est livré
 | Demande | Réponse |
