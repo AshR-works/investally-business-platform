@@ -77,7 +77,7 @@
 | Réf. | Exigence | Origine | Priorité | Valideur |
 |---|---|---|---|---|
 | FIN-CPT-01 | Plan de comptes SYSCOHADA révisé livré par défaut, extensible par subdivisions | PAR-04, SYSCOHADA | V1 si option C | EC |
-| FIN-CPT-02 | Exercice de douze mois (année civile), sauf cas prévus par l'AUDCIF ; un seul exercice ouvert en saisie courante, plus le précédent jusqu'à sa clôture | PAR-03, AUDCIF | V1 si option C | EC |
+| FIN-CPT-02 | Exercice de douze mois (année civile), sauf cas prévus par l'AUDCIF ; deux exercices ouverts au plus : le précédent tant qu'il n'est pas clos, ou le suivant ouvert par anticipation (cahier de paramétrage du RAF, RG-DOS-05 ; à confirmer, H6) | PAR-03, AUDCIF | V1 si option C | EC |
 | FIN-CPT-03 | Journaux typés (achats, ventes, banque, caisse, mobile money, opérations diverses, à-nouveaux) et numérotation continue des pièces | PAR-06, AUDCIF | V1 si option C | EC |
 | FIN-CPT-04 | Saisie en partie double, pièce équilibrée obligatoire ; brouillard puis validation irréversible ; correction par contre-passation | SAI-02, SAI-05, AUDCIF | V1 si option C | EC |
 | FIN-CPT-05 | Génération automatique des écritures depuis le circuit de dépenses (facture, paiement), sans ressaisie | AFR, cadrage | V1 si option C | RAF |

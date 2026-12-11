@@ -15,7 +15,7 @@
 5. La **RH** est livrée dans le CRM (RH-1 à RH-4 : annuaire, organigramme, absences et congés, contrats, parcours, présences déclaratives).
 6. La **V1** (accès et RH, `RELEASED_DOMAINS = iam,hr`) est prête à déployer depuis le 2026-11-10 (images, composition de production, sauvegardes), mais **aucun serveur** n'existe (PP-Q5).
 7. **Restructuration** : la Direction générale a validé **oralement** le 2026-12-03 une identité commune et quatre plateformes séparées (RH, Finances, CRM avec Investudy, Assets) plus une application Administration (D81, D82, ADR-0020, ADR-0021). Le **jet RH** (`apps/hr-web`, `packages/ui`) a été présenté le 2026-12-04 à la DGA, qui représente la RH : jet validé avec trois spécifications (congés de 30 jours par an, profil « Manager d'équipe » décidé en option C par D84, contrats et parcours retirés ; les présences reviennent) ; la trace écrite de la validation du DG n'est plus exigée (D83).
-8. **Finance** : solution propre décidée (D80, ADR-0019). Réunion avec le responsable des affaires financières et le RCCI le 2026-12-07 (Investally travaille comme si l'agrément COSUMAF était acquis) ; cahier des charges du responsable des affaires financières reçu le 2026-12-08. **La V1 réunit le socle comptable OHADA et les dépenses** (D96, ADR-0023, 2026-12-08) ; [registre des exigences](../exigences/finance/REGISTRE-EXIGENCES-FINANCE.md) ouvert. **Aucun code** ; réponses du RCCI attendues.
+8. **Finance** : solution propre décidée (D80, ADR-0019). Réunion avec le responsable des affaires financières et le RCCI le 2026-12-07 (Investally travaille comme si l'agrément COSUMAF était acquis) ; cahier des charges du responsable des affaires financières reçu le 2026-12-08. **La V1 réunit le socle comptable OHADA et les dépenses** (D96, ADR-0023, 2026-12-08) ; [registre des exigences](../exigences/finance/REGISTRE-EXIGENCES-FINANCE.md) ouvert. Construction dans l'ordre du RAF, étapes R1 à R5 (D97) ; plateforme séparée `finance-api` et `finance-web`, huit rôles et socle de séparation des tâches (D98, ADR-0024). **Lot R0 (cadrage technique) en cours, aucun code** : la première étape attend les pièces P1 à P4 du RAF (le plan de comptes reçu le 2026-12-11 ne convient pas, [FINANCE-11](../cadrages/finance/FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md)) et les réponses du RCCI.
 9. **Qualité** : CI verte sur `main` (contrôles `verify` et `images`, dernière exécution le 2026-12-03). Relevé du 2026-12-07 lors de la préparation de la nouvelle machine : types et architecture sans erreur, **1 561 tests unitaires** et **547 tests d'intégration** verts (chiffres non relancés pour cette mise à jour).
 10. **Prochaine étape** : le lot RH du manager d'équipe (D84) et, de votre côté, CAD-PP-1 à 5 et IW-1 à IW-7, puis démarrer la préproduction (identité commune, Administration, RH). Aucune date n'est annoncée (risque de charge, § 6).
 
@@ -41,7 +41,7 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 | 12 | Jet RH (application RH séparée, données fictives) | RH | ✅ validé par la Direction produit (2026-12-03) et par la DGA pour la RH (2026-12-04, D83) |
 | 12 bis | Profil « Manager d'équipe », présences reprises, congés à 30 jours (D83, D84) | RH | ⏳ décidé, à construire |
 | 13 | Préproduction : identité commune, Administration, RH | Identité, RH | ⏳ (décisions CAD-PP et IW attendues) |
-| 14 | Finance : budgets et dépenses | Finance | ⏳ (cadrage fait) |
+| 14 | Finance V1 : socle comptable SYSCOHADA et dépenses (D96 à D98) | Finance | ⏳ (lot R0, cadrage technique, en cours) |
 | 15 | S6 Tableaux de bord et indicateurs | CRM | ⏳ |
 | 16 | Stocks / Assets | Assets | ⏳ |
 | 17 | S7 Durcissement et mise en production | — | ⤳ repris par le cadrage de la préprod et l'ordre de D82 |
@@ -130,7 +130,7 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 | 2 | Décisions de la préprod | CAD-PP-1 à 5, IW-1 à IW-7 | Votre arbitrage |
 | 3 | **Lot des comptes** | Identité commune : un compte, une session par plateforme | Étape 2 |
 | 4 | Application Administration et plateforme RH | Préprod sur données fictives | Lot 3, serveur, DNS |
-| 5 | Finance : budgets et dépenses | Première tranche | Consultation du responsable des affaires financières et du RCCI |
+| 5 | Finance V1 : socle comptable et dépenses | Étapes R1 à R5 (D97) | Consultation du responsable des affaires financières et du RCCI |
 | 6 | CRM et Assets sur l'identité commune | Suite de l'ordre de D82 | Lots 3 à 5 |
 
 ---
