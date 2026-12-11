@@ -1,0 +1,61 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ADR-0024 — Plateforme Finance : applications, modules et garanties comptables</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../INDEX.html">Index</a> · <a href="../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../ARCHITECTURE.html">Architecture</a> · <a href="../SECURITY.html">Sécurité</a> · <a href="../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../TECH-DEBT.html">Dette</a> · <a href="../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../tests/README.html">Fiches de test</a> · <a href="../design/README.html">Design</a> · <a href="../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>ADR-0024 — Plateforme Finance : applications, modules et garanties comptables</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Statut</strong></td><td><strong>Accepté</strong> (2026-12-11, Direction produit, D98, décision FR0-1)</td></tr>
+<tr><td><strong>Contexte</strong></td><td>La V1 de Finance réunit le socle, le contrôle interne, les budgets et dépenses, le noyau comptable SYSCOHADA et la reprise (D96, <a href="0023-finance-v1-socle-comptable-et-depenses.html">ADR-0023</a>) ; elle se construit noyau comptable d'abord (D97). Finance est une plateforme séparée : son processus, sa base et son adresse (ADR-0021), sur un serveur dédié (D87), derrière l'identité commune (ADR-0022). L'API RH séparée a montré le chemin (lot des comptes). Le RAF exige une comptabilité inaltérable : numérotation continue, écriture validée jamais modifiée, chaînage des écritures (FIN-CPT-14), piste d'audit.</td></tr>
+<tr><td><strong>Lié à</strong></td><td><a href="../cadrages/finance/LOT-FINANCE-R0-CADRAGE-TECHNIQUE.html">Plan du lot R0</a>, <a href="../cadrages/finance/FINANCE-09-MODELE-DE-DONNEES.html">modèle de données</a>, <a href="../exigences/finance/REGISTRE-EXIGENCES-FINANCE.html">registre des exigences</a>, ADR-0001, ADR-0002, ADR-0004, ADR-0008, ADR-0021, ADR-0022, ADR-0023</td></tr>
+</tbody></table></div>
+<h2>Ce qui découle des décisions déjà prises (non rediscuté)</h2>
+<ul><li><strong>Deux applications</strong> : <code>apps/finance-api</code> (NestJS 11, Prisma 7, CommonJS, Node 22) et <code>apps/finance-web</code> (Next.js 16, composants de <code>packages/ui</code>), dans le dépôt commun (D87), avec une image et un déploiement chacune.</li><li><strong>Base propre</strong> : instance PostgreSQL 17 dédiée (<code>finance-db</code>, D85), migrations Prisma propres à la Finance.</li><li><strong>Identité</strong> : jeton d'accès ES256 d'audience <code>investally:finance</code> vérifié avec la clé publique du service des comptes ; état de la session et droits demandés au service des comptes par son interface interne signée ; une panne du service des comptes est une réponse traitée, jamais une exception (comme <code>apps/rh-api</code>).</li><li><strong>Droits</strong> : catalogue commun <code>@investally/acces</code> ; permissions du domaine <code>finance</code>, rattaché à <code>Plateforme.Finance</code> ; vérification à chaque requête, par objet, refus par défaut, objet hors portée « introuvable ».</li><li><strong>Audit</strong> : journal complet dans la base Finance (ADR-0004), remontée expurgée au superviseur par la boîte d'envoi quand elle sera construite (D87).</li><li><strong>Échanges</strong> : aucun échange avec une autre plateforme en V1. Les commissions des facilitateurs (CRM) et la paie agrégée (RH) passeront par la boîte d'envoi, en V2 ou plus tard, sur la liste fermée d'événements validée par la Direction générale.</li><li><strong>Justificatifs</strong> : stockés derrière le port <code>ObjectStorage</code> (ADR-0008), dans l'espace de la Finance, jamais dans la base.</li></ul>
+<h2>Ce que cet ADR décide</h2>
+<h3>1. Découpage en modules</h3>
+<div class="table-wrap"><table><thead><tr><th>Module</th><th>Rôle</th><th>Release</th></tr></thead><tbody>
+<tr><td><code>identite</code></td><td>Authentification de la requête, droits, état de session (repris du modèle RH)</td><td>R1</td></tr>
+<tr><td><code>audit</code></td><td>Journal transactionnel de la Finance</td><td>R1</td></tr>
+<tr><td><code>parametrage</code></td><td>Dossier, exercices et périodes, plan de comptes, codes de taxe datés, journaux, pays</td><td>R1</td></tr>
+<tr><td><code>comptabilite</code></td><td>Pièces et lignes, validation, numérotation, contrepassation, chaînage, lettrage, éditions, clôture de période</td><td>R1</td></tr>
+<tr><td><code>tiers</code></td><td>Fournisseurs et clients, régimes fiscaux, conditions et modes de paiement</td><td>R2</td></tr>
+<tr><td><code>facturation</code></td><td>Factures et avoirs clients et fournisseurs, génération de leurs écritures</td><td>R2</td></tr>
+<tr><td><code>depenses</code></td><td>Budgets et révisions, demandes, approbations, commandes, réceptions, petite caisse</td><td>R3</td></tr>
+<tr><td><code>tresorerie</code></td><td>Comptes de banque, caisse et mobile money, paiements, rapprochement</td><td>R4</td></tr>
+<tr><td><code>reprise</code></td><td>Import rejouable de l'exercice en cours, contrôles et procès-verbal</td><td>R5</td></tr>
+</tbody></table></div>
+<p>Schémas de l'architecture à chaque release : <a href="../cadrages/finance/FINANCE-08-PLAN-DE-RELEASES.html">plan des releases</a>, section 3.</p>
+<p><strong>Règle</strong> : seul le module <code>comptabilite</code> écrit des écritures. Les autres modules lui envoient une <strong>demande de comptabilisation</strong> par son point d'entrée public (<code>comptabilite/index.ts</code>), dans la même transaction que leur propre opération. <code>pnpm arch</code> vérifie la frontière, comme pour les autres modules.</p>
+<h3>2. Garanties comptables portées par la base</h3>
+<p>Les règles d'intangibilité sont vérifiées <strong>deux fois</strong> : dans le domaine, et dans PostgreSQL, pour qu'aucun chemin (script, migration, erreur de code) ne puisse les contourner.</p>
+<ul><li><strong>Montants</strong> : entiers en francs CFA (<code>bigint</code>), jamais de décimales ni de flottants ; une contrainte refuse un montant négatif et une ligne portant à la fois un débit et un crédit.</li><li><strong>Pièce validée figée</strong> : un déclencheur refuse toute modification et toute suppression d'une pièce validée ou de ses lignes ; la correction passe par une contrepassation (nouvelle pièce).</li><li><strong>Équilibre</strong> : une contrainte différée vérifie, à la validation, que le total des débits égale le total des crédits.</li><li><strong>Numérotation</strong> : un compteur par journal et par exercice, verrouillé dans la transaction de validation ; numéro attribué à la validation seulement, sans trou ; unicité garantie par un index.</li><li><strong>Période close</strong> : un déclencheur refuse toute pièce datée dans une période close ou avant la date de verrouillage.</li><li><strong>Chaînage</strong> : à la validation, l'empreinte SHA-256 de la pièce (contenu canonique et empreinte de la pièce précédente du même dossier) est enregistrée ; un contrôle recalcule la chaîne à la demande.</li><li><strong>Rien n'est supprimé</strong> dans les données de gestion (tiers, comptes, budgets, demandes) : désactivation ou annulation motivée.</li></ul>
+<h3>3. Liaison avec le service des comptes</h3>
+<p>Le service des comptes est sur le serveur partagé, Finance sur son serveur dédié (D87). Proposition : <strong>interface interne sur HTTPS avec certificat, filtrée par adresse</strong>, avec le jeton de service de la Finance (D87) ; la clé publique de signature est copiée dans la configuration de la Finance. Le choix exact du réseau (tunnel ou HTTPS filtré) est confirmé à l'installation du serveur (PP-Q5).</p>
+<h2>Options considérées pour les garanties (point 2)</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Principe</th><th>Avis</th></tr></thead><tbody>
+<tr><td>A. Dans l'application seulement</td><td>Le domaine vérifie tout, la base stocke</td><td>Plus simple ; une erreur de code ou un script peut altérer une pièce validée</td></tr>
+<tr><td><strong>B. Domaine et base</strong> (retenue)</td><td>Mêmes règles dans le domaine et en contraintes ou déclencheurs PostgreSQL</td><td>Un peu plus de travail ; la base refuse elle-même toute altération, ce que le RAF et le RCCI peuvent vérifier</td></tr>
+<tr><td>C. Journal externe d'horodatage</td><td>Empreintes publiées hors de l'entreprise</td><td>Preuve plus forte ; dépendance externe non demandée : écartée pour la V1</td></tr>
+</tbody></table></div>
+<h2>Conséquences</h2>
+<ul><li>(+) Une écriture validée est inaltérable même en cas d'erreur de code ; le chaînage le prouve à l'auditeur.</li><li>(+) Les modules de gestion ne touchent jamais aux écritures : un seul endroit à éprouver par des mutants.</li><li>(+) Même modèle d'identité que la RH : pas de nouveau mécanisme de sécurité.</li><li>(−) Les migrations doivent créer et tester les déclencheurs ; les tests d'intégration doivent prouver que la base refuse une altération directe.</li><li>(−) Une liaison réseau entre deux serveurs : une panne de lien bloque les connexions à la Finance (le service des comptes reste un point commun assumé, ADR-0021).</li></ul>
+<h2>À revoir si</h2>
+<p>Une exigence de preuve externe (horodatage) apparaît ; plusieurs sociétés doivent être consolidées ; le serveur dédié à la Finance n'est pas obtenu.</p></main></body></html>

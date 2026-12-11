@@ -28,6 +28,7 @@
 Les tailles supposent un seul développeur, le rythme des lots précédents et des pièces remises à temps. Ce sont des **estimations**, revues à la fin de R0. Ordre de grandeur de la V1 : 21 à 29 semaines, hors période en parallèle. Rappel : l'identité commune et la RH passent avant Finance (D81, D82).
 
 ## 3. Détail des releases de la V1
+Chaque release de R1 à R5 est illustrée par un schéma de l'architecture cible ([ADR-0024](../../adr/0024-plateforme-finance.md)) : en bleu foncé ce qui est construit dans la release, en bleu clair ce qui existe déjà, en pointillés ce qui vient ensuite, en orange un module enrichi. Seul le module Comptabilité écrit les écritures ; les autres lui envoient des demandes de comptabilisation.
 
 ### R0 — Cadrage technique (aucun code de production)
 - Décisions F-1 et F-2 ; réponses du RAF aux harmonisations H1 à H7 ; réponses du RCCI (C1 à C10).
@@ -36,6 +37,9 @@ Les tailles supposent un seul développeur, le rythme des lots précédents et d
 - **Fin** : documents relus par le RAF et le RCCI ; plan confirmé ou corrigé.
 
 ### R1 — Noyau comptable (sections S1 à S4 du RAF)
+
+![Schéma d'architecture de la plateforme Finance à la release R1](schemas/architecture-r1.png)
+
 - **Dossier et exercices** : Cameroun, XAF, NIU, régime, système normal ; exercices contigus (RG-DOS-01 à 08, H6).
 - **Plan de comptes** importé depuis l'Excel du RAF, avec rubrique des états financiers ; désactivation au lieu de la suppression (RG-PC-01 à 08).
 - **Taxes** : table pays × codes, datée, sans taux codé en dur ; calcul ligne par ligne arrondi au franc ; tolérance de ± 1 FCFA (RG-TVA-01, 02, 06, 07).
@@ -45,6 +49,9 @@ Les tailles supposent un seul développeur, le rythme des lots précédents et d
 - **Fin** : jeu de test n° 1 au franc près ; S1-A, S2-A, S4-A, CT-07, CT-08.
 
 ### R2 — Tiers, factures et taxes (sections S5 à S8)
+
+![Schéma d'architecture de la plateforme Finance à la release R2](schemas/architecture-r2.png)
+
 - **Tiers** en compte collectif et auxiliaire, balance auxiliaire égale au collectif ; changement de coordonnées de paiement validé par une autre personne (RG-TIE-01 à 06, FIN-TIE-04).
 - **Conditions et modes de paiement**, échéancier fractionné, mobile money et ses frais, plafond des espèces (RG-PAI-01 à 05).
 - **Régimes fiscaux** : local, retenue à la source, exonéré, export, non résident, avec pièce exigée et datée (RG-FIS-01 à 04) ; TVA à l'encaissement par compte d'attente (RG-TVA-03 à 05).
@@ -54,6 +61,9 @@ Les tailles supposent un seul développeur, le rythme des lots précédents et d
 - **Fin** : S3-A à S8-A, CT-01 à CT-05 et CT-12.
 
 ### R3 — Budgets, dépenses et contrôle interne
+
+![Schéma d'architecture de la plateforme Finance à la release R3](schemas/architecture-r3.png)
+
 - **Budgets** par exercice, service et catégorie, révisions datées ; suivi réservé, engagé, réalisé, disponible (FIN-BUD).
 - **Circuit des dépenses** : demande, approbation à seuils, commande, réception, facture rapprochée, paiement avec justificatif ; la facture fournisseur est celle de R2 et génère son écriture (F-B1 à F-B11, FIN-DEP).
 - **Petite caisse** avec plafond et arrêté de caisse.
@@ -61,6 +71,9 @@ Les tailles supposent un seul développeur, le rythme des lots précédents et d
 - **Fin** : auto-approbation impossible, testée ; engagé exact après annulation et réception partielle ; doublon de facture refusé ; mutants tués.
 
 ### R4 — Trésorerie et clôture de période
+
+![Schéma d'architecture de la plateforme Finance à la release R4](schemas/architecture-r4.png)
+
 - **Comptes de trésorerie** (banques, caisses, mobile money), chacun avec son journal ; paiements ; virements internes par le compte 585 (RG-BQ-06) ; opérations en devises si besoin (FIN-TRE-07).
 - **Rapprochement manuel** et état de rapprochement à date (FIN-TRE-03, RG-BQ-04, 05).
 - **Clôture de période** interdisant toute saisie, avec date proposée dans la première période ouverte (FIN-CLO-01, CT-09).
@@ -68,6 +81,9 @@ Les tailles supposent un seul développeur, le rythme des lots précédents et d
 - **Fin** : un mois réel rapproché à la main sans écart inexpliqué ; CT-09 ; état de TVA d'un mois réel égal à la déclaration déposée.
 
 ### R5 — Mise en service
+
+![Schéma d'architecture de la plateforme Finance à la release R5](schemas/architecture-r5.png)
+
 - **Reprise** de l'exercice en cours : soldes d'ouverture, tiers non lettrés, budgets, engagements et factures en attente, rejouable, contrôlée au franc près, avec procès-verbal (FIN-REP-01, 02).
 - **Fonctionnement en parallèle** avec l'outil actuel pendant au moins une clôture de période (FIN-REP-03).
 - **Recette finale** : toutes les exigences V1 validées, aucune anomalie bloquante ou majeure ; le RAF et le RCCI prononcent l'application opérationnelle (FIN-REC-01 à 04, D81).

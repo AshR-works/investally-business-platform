@@ -1,0 +1,111 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arbitrage — Finance : rôles (FR0-2) et séparation des tâches (FR0-3)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Arbitrage — Finance : rôles (FR0-2) et séparation des tâches (FR0-3)</h1>
+<p><em>2026-12-11 · Lot R0, livrable 3. Méthode : <a href="../../METHODE-D-ARBITRAGE.html">METHODE-D-ARBITRAGE</a>. <strong>Décidé le 2026-12-11 : FR0-2 B, FR0-3 C (D98).</strong> Les notes sont des jugements de l'équipe technique, à contester. Les <strong>valeurs</strong> (qui cumule quoi, seuils, nombre de signatures) restent à confirmer par le RCCI (questions C1 à C3 de la <a href="FICHE-RCCI-REUNION-FINANCE-2026-12-07.html">fiche de séance</a>) : cet arbitrage fixe le <strong>mécanisme</strong>.</em></p>
+<h2>1. Contexte</h2>
+<ul><li><strong>Déjà décidé</strong> : droits vérifiés côté serveur à chaque requête, par objet, refus par défaut (SECURITY) ; catalogue commun de rôles et de permissions (<code>@investally/acces</code>) ; attribution des rôles par l'Administration, avec validation à deux pour les rôles sensibles (D93) ; aucun compte ne réunit tous les droits (ADR-0021) ; second facteur obligatoire.</li><li><strong>Exigences</strong> : séparation des tâches <strong>paramétrable</strong>, appliquée par le serveur (FIN-CTL-01) ; contrôle compensatoire tracé faute d'effectif (FIN-CTL-02) ; signatures des paiements selon des seuils (FIN-CTL-03) ; RCCI et auditeur en lecture seule (FIN-CTL-04) ; délégations datées (FIN-CTL-08) ; nul n'approuve sa propre demande, la réception est faite par une autre personne que le valideur (F-B5, F-B6).</li><li><strong>Existant</strong> : le rôle <code>FINANCE</code> du catalogue sert au <strong>CRM</strong> (préparation de facturation, commissions) et n'ouvre pas la plateforme Finance. Aucune permission <code>finance.*</code> n'existe.</li><li><strong>Contrainte réelle</strong> : l'équipe financière est petite (une seule personne tient la finance selon le <a href="CADRAGE-FINANCE-BUDGETS-ET-DEPENSES.html">cadrage</a> § 5). Une séparation stricte par personne sera souvent impossible.</li></ul>
+<h2>2. FR0-2 — Quels rôles sur la plateforme Finance ?</h2>
+<h3>Options</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Principe</th><th>Avantages</th><th>Inconvénients</th><th>Réversibilité</th></tr></thead><tbody>
+<tr><td><strong>A. Statu quo : un rôle « Finance »</strong></td><td>Le rôle <code>FINANCE</code> reçoit tous les droits de la plateforme</td><td>Rien à concevoir</td><td>Toute personne Finance peut tout faire : contraire au contrôle interne ; mélange CRM et Finance</td><td>🟢</td></tr>
+<tr><td><strong>B. Rôles par fonction</strong></td><td>Huit rôles propres à la plateforme, cumulables, issus des profils du RAF et du registre (tableau ci-dessous)</td><td>Lisible pour l'Administration et le RCCI ; revue des droits simple ; même mécanisme que la RH</td><td>Huit rôles à maintenir dans le catalogue</td><td>🟢</td></tr>
+<tr><td><strong>C. Droits à la carte</strong></td><td>Chaque personne reçoit une liste de permissions, sans rôle</td><td>Souplesse totale</td><td>Illisible, revue des droits difficile ; contraire au catalogue par rôles ; erreurs d'attribution probables</td><td>🟡</td></tr>
+</tbody></table></div>
+<p><strong>Rôles proposés pour l'option B</strong> (codes indicatifs ; tous avec second facteur ; entrée réservée à la plateforme Finance) :</p>
+<div class="table-wrap"><table><thead><tr><th>Rôle</th><th>Pour qui (à confirmer)</th><th>Peut</th></tr></thead><tbody>
+<tr><td><strong>Consultation</strong> (<code>FIN_VIEWER</code>)</td><td>DG, DGA</td><td>Lire les états, le suivi budgétaire et les tableaux de bord</td></tr>
+<tr><td><strong>Demandeur</strong> (<code>FIN_REQUESTER</code>)</td><td>Collaborateurs autorisés à demander un achat</td><td>Créer et suivre ses propres demandes, réceptionner ce qu'il a demandé</td></tr>
+<tr><td><strong>Approbateur</strong> (<code>FIN_APPROVER</code>)</td><td>Responsables de service, DG</td><td>Approuver ou refuser les demandes, dans ses seuils et pour son service</td></tr>
+<tr><td><strong>Saisie</strong> (<code>FIN_CLERK</code>)</td><td>Assistant comptable</td><td>Saisir des brouillons de pièces et de factures, joindre les justificatifs</td></tr>
+<tr><td><strong>Comptable</strong> (<code>FIN_ACCOUNTANT</code>)</td><td>Comptable</td><td>Valider et contrepasser des pièces, lettrer, rapprocher, préparer les paiements, produire les éditions</td></tr>
+<tr><td><strong>Responsable financier</strong> (<code>FIN_MANAGER</code>)</td><td>RAF</td><td>Tout ce que fait le comptable, plus : paramétrage, budgets, clôture de période, verrouillage, contrôle de la chaîne</td></tr>
+<tr><td><strong>Signataire</strong> (<code>FIN_SIGNATORY</code>)</td><td>RAF, DG, DGA</td><td>Signer les paiements selon les seuils</td></tr>
+<tr><td><strong>Contrôle</strong> (<code>FIN_CONTROLLER</code>)</td><td>RCCI, auditeur externe, expert-comptable</td><td>Tout lire, y compris le journal d'audit ; exporter ; ne rien écrire</td></tr>
+</tbody></table></div>
+<h3>Grille (poids de la méthode, notes de 1 à 5, maximum 160)</h3>
+<div class="table-wrap"><table><thead><tr><th>Critère</th><th>Poids</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>
+<tr><td>Valeur métier</td><td>5</td><td>2</td><td>5</td><td>3</td></tr>
+<tr><td>Risque (sécurité, juridique, délai)</td><td>5</td><td>1</td><td>4</td><td>2</td></tr>
+<tr><td>Cohérence avec l'architecture et les décisions</td><td>4</td><td>2</td><td>5</td><td>3</td></tr>
+<tr><td>Réversibilité</td><td>4</td><td>3</td><td>4</td><td>3</td></tr>
+<tr><td>Coût et délai</td><td>3</td><td>5</td><td>3</td><td>3</td></tr>
+<tr><td>Coût de maintenance</td><td>3</td><td>4</td><td>4</td><td>2</td></tr>
+<tr><td>Expérience utilisateur</td><td>4</td><td>3</td><td>4</td><td>2</td></tr>
+<tr><td>Accessibilité et sécurité</td><td>4</td><td>1</td><td>5</td><td>3</td></tr>
+<tr><td><strong>Score pondéré</strong></td><td></td><td><strong>78</strong></td><td><strong>138</strong></td><td><strong>84</strong></td></tr>
+</tbody></table></div>
+<h3>Recommandation FR0-2 : <strong>B</strong></h3>
+<p>Des rôles par fonction, cumulables, donnent au RCCI une revue des droits lisible (« qui est Comptable, qui est Signataire ») et reprennent le mécanisme déjà éprouvé pour la RH. Le rôle <code>FINANCE</code> du CRM reste inchangé jusqu'à la séparation du CRM. Ce qui ferait changer d'avis : un RCCI qui préfère moins de rôles (fusion de Saisie et Comptable, par exemple) ; la fusion reste simple.</p>
+<h2>3. FR0-3 — Comment appliquer la séparation des tâches ?</h2>
+<p>Les rôles étant cumulables (une même personne peut être Comptable et Signataire), la séparation doit se vérifier <strong>sur chaque objet</strong> : qui a fait quoi sur cette pièce, cette demande, ce paiement.</p>
+<h3>Options</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Principe</th><th>Avantages</th><th>Inconvénients</th><th>Réversibilité</th></tr></thead><tbody>
+<tr><td><strong>A. Par les rôles seulement</strong></td><td>Interdire qu'une personne cumule deux rôles incompatibles</td><td>Simple à vérifier</td><td>Impossible avec une petite équipe ; ne contrôle pas l'objet (le même comptable peut valider sa propre saisie)</td><td>🟢</td></tr>
+<tr><td><strong>B. Règles fixes par objet</strong></td><td>Le serveur applique une liste fixe : nul ne valide sa propre saisie, n'approuve sa propre demande, ne réceptionne ce qu'il a approuvé, ne paie sur des coordonnées qu'il a modifiées, ne signe deux fois le même paiement</td><td>Sûr et testable</td><td>Rigide : si l'effectif ne le permet pas, l'activité est bloquée ; contraire à « paramétrable » (FIN-CTL-01)</td><td>🟡</td></tr>
+<tr><td><strong>C. Socle fixe et matrice paramétrable</strong></td><td>Un <strong>socle non désactivable</strong> (nul n'approuve sa propre demande, nul ne signe deux fois, le Contrôle n'écrit jamais, nul ne valide un changement de coordonnées qu'il a proposé) et une <strong>matrice</strong> des autres paires incompatibles, réglée par le responsable financier avec le RCCI. Quand une paire est assouplie faute d'effectif, chaque cas est <strong>signalé</strong> et entre dans une <strong>revue périodique visée</strong> (contrôle compensatoire)</td><td>Respecte FIN-CTL-01 et FIN-CTL-02 ; s'adapte à l'effectif sans perdre la trace ; le socle protège des erreurs de réglage</td><td>Plus de travail (écran de matrice, file de revue) ; chaque changement de la matrice doit être audité</td><td>🟡</td></tr>
+</tbody></table></div>
+<h3>Grille (maximum 160)</h3>
+<div class="table-wrap"><table><thead><tr><th>Critère</th><th>Poids</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>
+<tr><td>Valeur métier</td><td>5</td><td>2</td><td>4</td><td>5</td></tr>
+<tr><td>Risque</td><td>5</td><td>2</td><td>4</td><td>4</td></tr>
+<tr><td>Cohérence avec l'architecture et les décisions</td><td>4</td><td>2</td><td>3</td><td>5</td></tr>
+<tr><td>Réversibilité</td><td>4</td><td>3</td><td>3</td><td>4</td></tr>
+<tr><td>Coût et délai</td><td>3</td><td>4</td><td>4</td><td>3</td></tr>
+<tr><td>Coût de maintenance</td><td>3</td><td>4</td><td>4</td><td>3</td></tr>
+<tr><td>Expérience utilisateur</td><td>4</td><td>2</td><td>4</td><td>4</td></tr>
+<tr><td>Accessibilité et sécurité</td><td>4</td><td>2</td><td>4</td><td>5</td></tr>
+<tr><td><strong>Score pondéré</strong></td><td></td><td><strong>80</strong></td><td><strong>120</strong></td><td><strong>135</strong></td></tr>
+</tbody></table></div>
+<h3>Risques</h3>
+<div class="table-wrap"><table><thead><tr><th>Risque</th><th>Option</th><th>Probabilité</th><th>Impact</th><th>Parade</th></tr></thead><tbody>
+<tr><td>Matrice trop assouplie</td><td>C</td><td>Moyenne</td><td>Fraude ou erreur non détectée</td><td>Socle non désactivable ; tout assouplissement signalé et revu ; changement de matrice audité et visible du RCCI</td></tr>
+<tr><td>Activité bloquée faute de deuxième personne</td><td>B</td><td>Forte</td><td>Paiements en retard</td><td>Aucune dans B</td></tr>
+<tr><td>Revue compensatoire non faite</td><td>C</td><td>Moyenne</td><td>Contrôle de façade</td><td>Alerte au RCCI quand une revue est en retard</td></tr>
+</tbody></table></div>
+<h3>Dette induite</h3>
+<ul><li><strong>B</strong> : un passage ultérieur à une matrice paramétrable, avec reprise des règles.</li><li><strong>C</strong> : l'écran de matrice et la file de revue sont à construire en R3 (dépenses et contrôle interne). En R1 et R2, la seule paire utile, « saisir et valider la même pièce », est appliquée avec sa valeur par défaut (interdite) tant que l'écran n'existe pas.</li></ul>
+<h3>Recommandation FR0-3 : <strong>C</strong></h3>
+<p>Elle répond telle quelle aux exigences du registre (paramétrable, appliquée par le serveur, contrôle compensatoire tracé) et tient compte de la petite taille de l'équipe sans renoncer à la trace. Ce qui ferait changer d'avis : un RCCI qui veut une liste fixe sans assouplissement possible (option B).</p>
+<h2>4. Décision</h2>
+<p><strong>2026-12-11, Direction produit : « FR0-2 B, FR0-3 C »</strong> (D98), selon les recommandations. Les valeurs (personnes, seuils, paires assouplies) seront fixées avec le RCCI avant R3.</p>
+<h2>5. Application à l'effectif actuel (proposition du 2026-12-11, à soumettre au RCCI)</h2>
+<p>L'équipe financière compte aujourd'hui un RAF et un RCCI. La matrice de FR0-3 est réglée comme suit ; les seuils (approbation, double signature, petite caisse) restent à fixer avec le RAF et le RCCI.</p>
+<div class="table-wrap"><table><thead><tr><th>Fonction</th><th>Profils proposés</th><th>Pourquoi</th></tr></thead><tbody>
+<tr><td>RAF</td><td>Saisie, Comptable, Responsable financier, Signataire (première signature)</td><td>Seule personne qui tient la comptabilité</td></tr>
+<tr><td>Directeur général</td><td>Consultation, Approbateur, Signataire</td><td>Approuve les dépenses, signe les paiements, valide les coordonnées bancaires des fournisseurs</td></tr>
+<tr><td>Directeur général adjoint</td><td>Consultation, Approbateur et Signataire par délégation</td><td>Remplace le DG, sur délégation datée</td></tr>
+<tr><td>RCCI</td><td>Contrôle uniquement</td><td>Indépendance : ne doit jamais pouvoir écrire</td></tr>
+<tr><td>Responsables et collaborateurs autorisés</td><td>Demandeur</td><td>Expriment les besoins d'achat</td></tr>
+<tr><td>Expert-comptable, auditeur externe</td><td>Contrôle, pour une durée limitée</td><td>Revue et certification</td></tr>
+</tbody></table></div>
+<p>Les profils sont attribués par les administrateurs des comptes, avec validation à deux (D93) ; ni le RAF ni le RCCI ne s'attribuent leurs propres droits.</p>
+<p><strong>Socle, jamais assoupli</strong> : nul n'approuve sa propre demande (une demande du RAF est approuvée par le DG) ; nul ne signe deux fois le même paiement ; nul ne valide un changement de coordonnées bancaires qu'il a proposé (le RAF saisit, le DG valide) ; le profil Contrôle n'écrit jamais.</p>
+<p><strong>Paires assouplies faute d'effectif, et contrôle compensatoire</strong> :</p>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>Contrôle compensatoire</th></tr></thead><tbody>
+<tr><td>Le RAF saisit et valide la même écriture</td><td>Liste produite par l'application, revue et visée chaque mois par le RCCI</td></tr>
+<tr><td>Le RAF prépare un paiement et le comptabilise</td><td>Paiement signé par le DG ou le DGA ; rapprochement bancaire mensuel visé</td></tr>
+<tr><td>Le RAF clôture la période</td><td>Check-list de clôture visée par le RCCI ou le DG</td></tr>
+<tr><td>Le RAF modifie le paramétrage (plan de comptes, taxes)</td><td>Chaque modification tracée et reprise dans la revue mensuelle</td></tr>
+</tbody></table></div>
+<p>Chaque assouplissement est signalé dans l'application ; le RCCI est alerté si une revue est en retard. Si un assistant comptable est recruté, il reçoit le profil Saisie et la paire « saisir et valider » redevient interdite.</p></main></body></html>

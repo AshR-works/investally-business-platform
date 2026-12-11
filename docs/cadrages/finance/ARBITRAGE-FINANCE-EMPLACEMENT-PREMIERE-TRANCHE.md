@@ -4,6 +4,8 @@
 
 > **Précision du 2026-11-27 (D81) :** la RH réorganisée sera mise en production avant Finance. Le choix de l'emplacement (A, B ou C) reste ouvert.
 
+> **Dépassé (mise à jour du 2026-12-11)** : la question est réglée par D82 (Finance devient une plateforme séparée) et par l'[ADR-0024](../../adr/0024-plateforme-finance.md) (D98 : applications `finance-api` et `finance-web`). Ce document est conservé pour l'historique.
+
 ## 1. La question
 La restructuration en plateformes n'est pas décidée et le développeur est seul. Où vit la première tranche, et quand démarre-t-elle ?
 

@@ -1,0 +1,78 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finance — 12. État des contradictions entre les documents</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Finance — 12. État des contradictions entre les documents</h1>
+<p><em>2026-12-11 · Lot R0. Relevé établi par l'équipe technique. Il confronte les documents reçus du RAF entre eux, puis à nos décisions (D80, D96 à D98), puis nos propres documents entre eux. Les documents du RAF sont conservés hors du dépôt : ils sont cités par leur titre, sans reproduction.</em></p>
+<blockquote><p><strong>Mise à jour du 2026-12-11 (D99)</strong> : seuls le <strong>cahier de paramétrage (CP)</strong> et le <strong>plan de comptes (PC)</strong> font désormais foi. Le CDC et les CT ne sont plus des références : les points qui ne venaient que d'eux sont <strong>sans objet</strong> (A4, A5, B1, B2, B3, B5) ; A1 se réduit à l'écart CP / PC (6 chiffres contre 2 à 4) et A2 à l'écart CP / PC (4439 contre 4432). A3 est traité par l'option C : plan rapproché préparé, à compléter par le RAF. Restent ouverts : A1, A2 (questions H1, H2), B6 (aucun cas de test budgétaire, le CP n'en contient pas non plus) et B7.</p></blockquote>
+<h2>1. Documents confrontés</h2>
+<div class="table-wrap"><table><thead><tr><th>Réf.</th><th>Document</th><th>Version</th><th>Rôle</th></tr></thead><tbody>
+<tr><td>CDC</td><td>Cahier des charges du logiciel comptable (repère fonctionnel Sage 100)</td><td>1.0 du 2026-12-08</td><td>Périmètre fonctionnel, rédigé sur une base française</td></tr>
+<tr><td>CT</td><td>Cas de test comptables, Cameroun, SYSCOHADA révisé</td><td>1.0 du 2026-12-08</td><td>Douze cas chiffrés (CT-01 à CT-12), base de la recette</td></tr>
+<tr><td>CP</td><td>Cahier de paramétrage SYSCOHADA révisé</td><td>1.1 du 2026-12-11 (deux copies reçues, identiques)</td><td>Spécification du paramétrage, sections S1 à S10</td></tr>
+<tr><td>PC</td><td>Plan de comptes « SYSCOHADA révisé 2017 » (tableur)</td><td>reçu le 2026-12-11</td><td>Candidat à la pièce P1, <a href="FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.html">contrôlé dans FINANCE-11</a></td></tr>
+</tbody></table></div>
+<h2>2. Synthèse</h2>
+<div class="table-wrap"><table><thead><tr><th>Famille</th><th>Nombre</th><th>Qui tranche</th><th>Bloque R1 ?</th></tr></thead><tbody>
+<tr><td>A. Documents du RAF entre eux</td><td>5</td><td>RAF (et expert-comptable pour le plan de comptes)</td><td><strong>Oui</strong> pour A1 à A3 (plan de comptes et TVA)</td></tr>
+<tr><td>B. Documents du RAF face à nos décisions</td><td>7</td><td>Direction produit, après avis du RAF</td><td>Non, sauf B1 à faire accepter avant la recette</td></tr>
+<tr><td>C. Nos propres documents entre eux</td><td>6</td><td>Équipe technique (C1 : Direction produit)</td><td>Non : mises à jour de texte</td></tr>
+</tbody></table></div>
+<p>Le CP et les CT se contredisent peu entre eux et forment la référence. Le CDC est lu comme un repère fonctionnel (<a href="FINANCE-05-ECARTS-CAHIER-DES-CHARGES-COMPTABLE.html">FINANCE-05</a>) et le PC ne peut pas servir en l'état.</p>
+<h2>3. A — Contradictions entre les documents du RAF</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Sujet</th><th>Ce que disent les documents</th><th>Question liée</th><th>Proposition</th></tr></thead><tbody>
+<tr><td>A1</td><td>Longueur des comptes</td><td>CT : 4 chiffres (6055, 4452) · CP : 6 chiffres (605500) · PC : 2 à 4 chiffres</td><td>H1</td><td>Le logiciel complète par des zéros ; le RAF confirme la longueur</td></tr>
+<tr><td>A2</td><td>Compte d'attente de la TVA exigible à l'encaissement</td><td>CP : 4439 · CT : un sous-compte du 4432 · PC : le 4432 lui-même, intitulé « TVA facturée sur encaissements », ce qui confond le compte d'attente et le compte définitif</td><td>H2</td><td>Le RAF fixe un seul compte ; la lecture du PC est à écarter : sans compte d'attente distinct, la TVA risque d'être déclarée avant l'encaissement, contrairement au CT-02</td></tr>
+<tr><td>A3</td><td>Sens des comptes clés</td><td>CP et CT concordent (131 bénéfice, 139 perte, 4432 prestations, 4454 services extérieurs, 571 caisse, 5521 mobile money, 585 virements) · PC diverge sur 16 des 38 comptes indispensables du CP</td><td>P1</td><td>Plan de comptes à refaire ou à exporter de l'outil actuel (<a href="FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.html">FINANCE-11</a>)</td></tr>
+<tr><td>A4</td><td>Exercices</td><td>CDC : durée libre jusqu'à 24 mois, plusieurs exercices ouverts · CP : deux exercices ouverts (N et N+1)</td><td>H6</td><td>Exercice de 12 mois sauf cas prévus par l'AUDCIF ; deux ouverts au plus</td></tr>
+<tr><td>A5</td><td>Outil comptable actuel et reprise</td><td>CDC : Sage 100 en place, reprise de plusieurs exercices · CP : reprise de tiers par fichier Excel, sans historique · nos documents (ADR-0019) : Sage n'est pas utilisé</td><td>Question 1 de FINANCE-05, toujours sans réponse</td><td>Le RAF dit quel outil tient la comptabilité aujourd'hui ; la reprise reste limitée à l'exercice en cours (FIN-REP-01) sauf réponse contraire</td></tr>
+</tbody></table></div>
+<h2>4. B — Documents du RAF face à nos décisions</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Sujet</th><th>Document du RAF</th><th>Notre décision</th><th>Écart</th><th>Suite proposée</th></tr></thead><tbody>
+<tr><td>B1</td><td><strong>Critère de mise en production</strong></td><td>CT : « tous les cas notés M conformes avant la mise en production » ; CDC § 8.3 : 100 % des exigences M</td><td>D97 : import des relevés (CT-06) en V2 ; clôture annuelle, états financiers et DSF (CT-10, CT-11) en V2, avant la première clôture d'exercice</td><td>À la mise en production, 9 cas sur 12 au plus seront passables</td><td><strong>Obtenir l'accord écrit du RAF</strong> sur une recette en deux temps : 9 cas à la mise en production, CT-10 et CT-11 avant la première clôture, CT-06 en V2 (la saisie manuelle des relevés restant possible)</td></tr>
+<tr><td>B2</td><td>Droits de l'expert-comptable</td><td>CDC § 7.2 : saisie autorisée, validation selon la mission</td><td>D98 : rôle Contrôle, lecture seule, pour une durée limitée</td><td>L'expert-comptable ne pourra pas passer ses écritures d'inventaire</td><td>Demander au RAF qui passe les écritures d'inventaire ; si c'est l'expert-comptable, lui ouvrir le rôle Saisie pour une durée limitée, ses pièces étant validées par le RAF (le socle fixe reste respecté)</td></tr>
+<tr><td>B3</td><td>Administrateur</td><td>CDC § 7.2 : un administrateur qui saisit, valide, paramètre et voit tout</td><td>D98 : aucun profil cumulant tout ; l'administration des comptes (identité commune) ne donne aucun droit Finance</td><td>Divergence de principe</td><td>Maintenir D98 ; l'expliquer au RAF (le CP lui-même ne prévoit pas d'administrateur)</td></tr>
+<tr><td>B4</td><td>Rôles</td><td>CP § S10 : quatre rôles cumulatifs (Consultation, Saisie, Comptable, Responsable), le Responsable faisant tout</td><td>D98 : huit rôles, socle fixe et paires assouplies avec revue du RCCI</td><td>Compatible : les quatre rôles du CP se retrouvent dans les huit ; le Responsable correspond au cumul prévu pour le RAF</td><td>Aucun changement ; la matrice adaptée reste demandée au RAF (pièce du CP)</td></tr>
+<tr><td>B5</td><td>Rôle de la Direction</td><td>CDC § 7.2 : tableaux de bord en lecture seule</td><td>D98 : DG et DGA approbateurs, signataires, valideurs des coordonnées bancaires</td><td>Le RAF ne prévoit pas la Direction dans les circuits</td><td>Maintenir D98 (choix de contrôle interne) ; le soumettre au RAF et au RCCI (note FINANCE-10, § 6)</td></tr>
+<tr><td>B6</td><td>Budgets</td><td>CDC : budgets en priorité « importante » (S) ; absents du CP et des CT</td><td>D80, D96, D97 : budgets et dépenses en V1 (étape 3)</td><td>Aucun jeu de test du RAF pour les budgets</td><td>Faire écrire par le RCCI ou la Direction deux ou trois cas de test budgétaires avant l'étape 3</td></tr>
+<tr><td>B7</td><td>Hébergement et données personnelles</td><td>CDC : hébergement en France ou dans l'UE, RGPD</td><td>PP-Q5 (serveur) ouvert ; droit camerounais des données personnelles</td><td>Non tranché</td><td>Avis juridique (D11) et décision PP-Q5</td></tr>
+</tbody></table></div>
+<h2>5. C — Incohérences dans nos propres documents</h2>
+<p>Écarts de texte : des documents antérieurs n'avaient pas été mis à jour après D82, D96, D97 et D98. <strong>C1 à C6 corrigés le 2026-12-11</strong> (C1 avec l'accord de la Direction produit ; C6 sous réserve de la réponse à H6).</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Document</th><th>Ce qu'il dit</th><th>Ce qui est décidé</th><th>Correction</th></tr></thead><tbody>
+<tr><td>C1</td><td><code>CLAUDE.md</code> (présentation, tableau des modules, priorités)</td><td>Finance = budgets et dépenses d'abord, grand livre ensuite ; « cadrage seulement (D80, ADR-0019) »</td><td>V1 = socle comptable SYSCOHADA et dépenses (D96), ordre R1 à R5 (D97), ADR-0024 (D98) ; lot R0 en cours</td><td>Mise à jour <strong>soumise à l'accord de la Direction produit</strong> (fichier de configuration)</td></tr>
+<tr><td>C2</td><td><a href="../../livrables/05-ETAT-D-AVANCEMENT.html">État d'avancement</a>, ligne 14</td><td>« Finance : budgets et dépenses, cadrage fait »</td><td>Idem C1</td><td>Renommer la ligne et indiquer le lot R0</td></tr>
+<tr><td>C3</td><td><a href="../../adr/0019-finance-solution-propre.html">ADR-0019</a>, statut</td><td>« Emplacement de l'application : non décidé »</td><td>Réglé par D82 (plateforme Finance séparée) et l'ADR-0024 (<code>finance-api</code>, <code>finance-web</code>)</td><td>Ajouter « complété par l'ADR-0024 » au statut</td></tr>
+<tr><td>C4</td><td><a href="ARBITRAGE-FINANCE-EMPLACEMENT-PREMIERE-TRANCHE.html">Arbitrage de l'emplacement</a></td><td>« Le choix de l'emplacement reste ouvert »</td><td>Idem C3</td><td>Bandeau « remplacé dans les faits par D82 et l'ADR-0024 »</td></tr>
+<tr><td>C5</td><td><a href="CADRAGE-FINANCE-BUDGETS-ET-DEPENSES.html">Cadrage budgets et dépenses</a>, en-tête</td><td>« Aucun code tant que l'emplacement n'est pas choisi »</td><td>Le code attend désormais les pièces P1 à P4 (<a href="LOT-FINANCE-R0-CADRAGE-TECHNIQUE.html">lot R0</a>)</td><td>Corriger la condition</td></tr>
+<tr><td>C6</td><td><a href="../../exigences/finance/REGISTRE-EXIGENCES-FINANCE.html">Registre des exigences</a>, FIN-CPT-02</td><td>Un exercice ouvert, plus le précédent jusqu'à sa clôture</td><td><a href="FINANCE-09-MODELE-DE-DONNEES.html">FINANCE-09</a> (RG-DOS-05) : deux au plus, y compris N+1 ouvert par anticipation, comme le demande le CP</td><td>Aligner FIN-CPT-02 sur FINANCE-09 après la réponse à H6</td></tr>
+</tbody></table></div>
+<h2>6. Contradictions déjà résolues (pour mémoire)</h2>
+<div class="table-wrap"><table><thead><tr><th>Sujet</th><th>Résolution</th></tr></thead><tbody>
+<tr><td>Base française du CDC (plan comptable général, FEC, TVA CA3, SEPA, facturation électronique française)</td><td>Hors sujet pour Investally ; le CP et les CT sont en droit OHADA et camerounais (<a href="FINANCE-05-ECARTS-CAHIER-DES-CHARGES-COMPTABLE.html">FINANCE-05</a>, FIN-FIS-06)</td></tr>
+<tr><td>Fonctions « indispensables » du RAF placées en V2 par D96 (X1 à X4)</td><td>Arbitrées par D97 : analytique simple et état de TVA en V1, clôture annuelle avant la première clôture, import bancaire en V2 (<a href="FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.html">FINANCE-07</a> § 4). Reste B1</td></tr>
+<tr><td>Ventilation analytique (CT-12)</td><td>Couverte par la forme simple retenue en V1 (un axe, deux sections dans le cas)</td></tr>
+<tr><td>Chaînage des écritures (CP, RG-SEC-02)</td><td>Repris par D97 (FIN-CPT-14) et l'ADR-0024</td></tr>
+<tr><td>Verrouillage à deux dates (CP, S10)</td><td>Repris dans le modèle de données (table <code>verrouillage</code>)</td></tr>
+</tbody></table></div>
+<h2>7. Suite proposée</h2>
+<ol><li><strong>Questionnaire au RAF</strong> : ajouter B1 (accord sur la recette en deux temps), B2 (écritures d'inventaire de l'expert-comptable) et A5 (outil actuel) aux questions H1 à H7 ; redemander la pièce P1.</li><li><strong>Correction de nos documents</strong> C2 à C6, dans le lot R0 ; C1 sur accord.</li><li><strong>Cas de test budgétaires</strong> (B6) à demander avant l'étape 3.</li></ol></main></body></html>

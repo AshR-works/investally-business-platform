@@ -1,6 +1,6 @@
 # CLAUDE.md : Investally Business Platform
 
-> Complète `C:\dev\CLAUDE.md` et **prime** en cas de conflit. Dernière révision : 2026-12-07. *(Exemple produit avec le modèle `templates/CLAUDE.project.md` ; Investally n'avait pas encore de CLAUDE.md : ses règles vivaient dans la mémoire des chats.)*
+> Complète `C:\dev\CLAUDE.md` et **prime** en cas de conflit. Dernière révision : 2026-12-11 (Finance). *(Exemple produit avec le modèle `templates/CLAUDE.project.md` ; Investally n'avait pas encore de CLAUDE.md : ses règles vivaient dans la mémoire des chats.)*
 
 ## À lire impérativement avant toute modification
 1. `docs/livrables/05-ETAT-D-AVANCEMENT.md` et `04-SUIVI-DES-SESSIONS.md` (état réel, sessions validées).
@@ -17,7 +17,7 @@ Plateforme propriétaire d'Investally : **CRM** (Business Development + centre d
 
 ## Vision
 Un seul système, sécurisé et audité, pour piloter l'activité commerciale, la formation puis les opérations de l'entreprise. Détail : `docs/VISION.md`.
-- **Hors périmètre actuel** : Finance au-delà du cadrage (budgets et dépenses d'abord, grand livre et fiscalité ensuite, D80), Assets, Stocks, Reporting, antivirus (bloquant pour la production), Microsoft 365 réel.
+- **Hors périmètre actuel** : code Finance tant que le lot R0 (cadrage technique) n'est pas clos ; Finance V2 (clôture annuelle, états financiers, DSF, import bancaire) ; Assets, Stocks, Reporting, antivirus (bloquant pour la production), Microsoft 365 réel.
 
 ## Stack
 | Couche | Choix | Contrainte |
@@ -41,19 +41,19 @@ Monolithe modulaire, Clean Architecture ; règles testées par `pnpm arch` (doma
 | `training` | Investudy : catalogue, sessions, apprenants et inscriptions, clôture et présences, évaluations et seuils, certificats et attestations | livré et complet (S5.1 à S5.3c, lot B) |
 | `hr` | annuaire, organigramme, absences et congés, contrats, parcours d'intégration et de départ, présences déclaratives | livré dans le CRM (RH-1 à RH-4) ; plateforme RH séparée en **jet** (`apps/hr-web`, organigramme et absences seulement, D81, D191), validé par la DGA pour la RH le 2026-12-04 avec trois spécifications (D83) : congés de 30 jours par an, profil « Manager d'équipe » (D84, à construire) et retour des présences, contrats et parcours retirés |
 | `notifications` | envoi des e-mails derrière un port (journal en local, relais SMTP pour la V1, D62) | livré ; aucun envoi réel éprouvé |
-| Finance | budgets et dépenses (première tranche), puis grand livre | cadrage seulement (D80, ADR-0019), aucun code |
+| Finance | V1 : socle comptable SYSCOHADA et dépenses (D96), construite en étapes R1 à R5 (D97) ; plateforme séparée `finance-api` et `finance-web`, huit rôles (D98, ADR-0024) ; références du RAF : cahier de paramétrage et plan de comptes rapproché (D99) | lot R0 (cadrage technique) en cours, **aucun code** ; R1 attend les pièces P1 à P4 du RAF |
 | Assets, Stocks, Reporting | | à venir |
 
 Version déployable : V1 = `iam` et `hr` (`RELEASED_DOMAINS`, D60, D61), composition Docker de production écrite le 2026-11-10, **aucun serveur** (PP-Q5). Étiquette `investally-bp-beta` : état de l'application au 2026-11-25, avant la restructuration.
 
 ## Décisions techniques structurantes
-ADR-0001 monolithe modulaire · 0002 Prisma confiné à l'infrastructure · 0003 domaine distinct de la persistance · 0004 stratégie d'audit · 0005 CRM séparé de l'ERP · 0006 accès et sécurité · 0007 Stocks autonome hébergé · 0008 stockage des documents derrière un port · 0009 RH légère dans le CRM · 0010 hébergement V1 et relais Google · 0011 à 0018 décisions métier (apprenant, exports, contrats, parcours, présences, Investudy) · 0019 Finance en solution propre · 0020 RH en plateforme séparée · **0021 identité commune et plateformes séparées** (validation orale). Liste complète : `docs/adr/`.
+ADR-0001 monolithe modulaire · 0002 Prisma confiné à l'infrastructure · 0003 domaine distinct de la persistance · 0004 stratégie d'audit · 0005 CRM séparé de l'ERP · 0006 accès et sécurité · 0007 Stocks autonome hébergé · 0008 stockage des documents derrière un port · 0009 RH légère dans le CRM · 0010 hébergement V1 et relais Google · 0011 à 0018 décisions métier (apprenant, exports, contrats, parcours, présences, Investudy) · 0019 Finance en solution propre · 0020 RH en plateforme séparée · **0021 identité commune et plateformes séparées** (validation orale) · 0023 Finance V1 socle comptable et dépenses · 0024 plateforme Finance. Liste complète : `docs/adr/`.
 
 ## Dossiers importants
 `apps/api/` (API) · `apps/web/` (interface CRM) · `apps/hr-web/` (application RH, jet) · `packages/ui/` (composants communs, sans écran métier) · `deploy/` (production) · `docs/` (documentation, `cadrages/`, `design/`, `accessibilite/`, `daily-reports/`, `livrables/`) · `scripts/` (audit d'accessibilité, lancement local, rapports journaliers, conversion HTML).
 
 ## Roadmap et backlog (résumé)
-Livré : module commercial (S4), Investudy (S5), RH (RH-1 à RH-4), V1 prête à déployer, jet RH. L'ordre DEC-005 (S6 reporting → Stocks → S7) est **remplacé dans les faits par D81 et D82** : préproduction de l'identité commune, de l'Administration et de la RH ([CADRAGE-PREPROD-IDENTITE-ET-RH](docs/cadrages/plateformes-et-identite/CADRAGE-PREPROD-IDENTITE-ET-RH.md)), puis Finance (budgets et dépenses), puis CRM et Assets. Sources : `docs/livrables/05-ETAT-D-AVANCEMENT.md`, `docs/cadrages/`, `docs/GANTT-PROJET.md` et `docs/RESTE-A-FAIRE-DEVELOPPEMENT.md` (ces deux derniers datent d'avant la restructuration).
+Livré : module commercial (S4), Investudy (S5), RH (RH-1 à RH-4), V1 prête à déployer, jet RH. L'ordre DEC-005 (S6 reporting → Stocks → S7) est **remplacé dans les faits par D81 et D82** : préproduction de l'identité commune, de l'Administration et de la RH ([CADRAGE-PREPROD-IDENTITE-ET-RH](docs/cadrages/plateformes-et-identite/CADRAGE-PREPROD-IDENTITE-ET-RH.md)), puis Finance (V1 : socle comptable et dépenses, étapes R1 à R5, [plan de releases](docs/cadrages/finance/FINANCE-08-PLAN-DE-RELEASES.md)), puis CRM et Assets. Sources : `docs/livrables/05-ETAT-D-AVANCEMENT.md`, `docs/cadrages/`, `docs/GANTT-PROJET.md` et `docs/RESTE-A-FAIRE-DEVELOPPEMENT.md` (ces deux derniers datent d'avant la restructuration).
 
 ## Standards spécifiques
 - **Tests** : suivre `docs/CHARTE-DE-TESTS.md` (définition de « terminé » d'un lot) ; une fiche de test par écran (`docs/tests/interfaces/`) et par session (`docs/tests/sessions/`), à tenir à jour à chaque lot ; mutants versionnés dans `scripts/mutants/` (un par lot).

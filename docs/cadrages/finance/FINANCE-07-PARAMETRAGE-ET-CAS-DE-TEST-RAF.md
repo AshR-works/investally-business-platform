@@ -1,5 +1,7 @@
 # Finance — 07. Cahier de paramétrage et cas de test du RAF : confrontation avec la V1 (D96)
 
+> **Mise à jour du 2026-12-11 (D99)** : seuls le cahier de paramétrage et le plan de comptes reçu le 2026-12-11 font foi. Les cas de test ne sont plus une référence : la recette s'appuie sur les cas de validation du cahier de paramétrage (un par section) et sur son jeu de test n° 1. Les passages ci-dessous qui s'appuient sur les cas de test sont conservés pour l'historique.
+
 *2026-12-11 · Synthèse de deux documents remis par le responsable des affaires financières (RAF), conservés **hors du dépôt** : ce texte les reformule, sans les citer. Le troisième document reçu, le cahier des charges du 2026-12-08, est déjà traité par la [note d'orientation](FINANCE-05-ECARTS-CAHIER-DES-CHARGES-COMPTABLE.md) et a conduit à **D96** ([ADR-0023](../../adr/0023-finance-v1-socle-comptable-et-depenses.md)). Suite : [plan de releases](FINANCE-08-PLAN-DE-RELEASES.md) et [arbitrage](ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.md). **Décidé le 2026-12-11** : noyau comptable d'abord et placement ciblé des quatre écarts (D97).*
 
 ## 1. Les deux documents
@@ -86,7 +88,7 @@ Elles complètent la liste de la [note au RAF](FINANCE-06-NOTE-AU-RAF-PERIMETRE-
 
 | # | Pièce | Débloque |
 |---|---|---|
-| P1 | Plan de comptes SYSCOHADA révisé complet (Excel), avec la **rubrique des états financiers** de chaque compte | R1 |
+| P1 | Plan de comptes SYSCOHADA révisé complet (Excel), avec la **rubrique des états financiers** de chaque compte — *un fichier reçu le 2026-12-11 a été contrôlé et ne convient pas en l'état ([FINANCE-11](FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md))* | R1 |
 | P2 | Codes TVA et retenues camerounais, taxes additionnelles, **modèle de déclaration mensuelle** et correspondance codes → rubriques | R1, R2 |
 | P3 | Journaux utilisés, numérotation, règle des brouillons (qui valide, quand) | R1 |
 | P4 | **Jeu de test n° 1** : une vingtaine d'écritures d'un mois réel et la balance attendue | R1 |

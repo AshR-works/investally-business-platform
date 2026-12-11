@@ -1,0 +1,61 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finance — 11. Contrôle du plan de comptes reçu (pièce P1)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Finance — 11. Contrôle du plan de comptes reçu (pièce P1)</h1>
+<p><em>2026-12-11 · Lot R0. Contrôle par l'équipe technique d'un fichier tableur intitulé « plan comptable SYSCOHADA révisé 2017 », reçu le 2026-12-11 comme candidat à la pièce P1 (<a href="FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.html">FINANCE-07</a> § pièces). Le fichier lui-même n'est pas versé au dépôt (documents bruts hors du dépôt public). Le même jour, une seconde copie du cahier de paramétrage du RAF a été reçue : elle est <strong>identique</strong> (même empreinte) à la version 1.1 déjà synthétisée dans FINANCE-07, qui reste à jour.</em></p>
+<blockquote><p><strong>Mise à jour du 2026-12-11 (D99)</strong> : la Direction produit a désigné ce plan et le cahier de paramétrage comme les deux références, et retenu l'<strong>option C</strong> : l'équipe technique a préparé un plan rapproché (224 comptes : 176 repris du fichier, 6 concordants, 17 corrigés selon le cahier, 16 ajoutés depuis le cahier, 9 déplacés, 1 écarté ; 35 à vérifier), conservé hors du dépôt avec un journal des modifications. Le RAF y remplit les rubriques et vérifie les lignes signalées ; l'expert-comptable le valide ; il devient alors la pièce P1. Le compte des comptes indispensables du cahier est <strong>38</strong> (et non 37, erreur corrigée).</p></blockquote>
+<h2>1. Verdict</h2>
+<p><strong>Le fichier ne peut pas servir de plan de comptes initial en l'état.</strong> Il est utile comme liste de libellés, mais :</p>
+<ol><li><strong>Il contredit le cahier de paramétrage du RAF</strong> sur 16 des 38 comptes que celui-ci déclare indispensables (§ 3) : même numéro avec un autre sens, ou compte absent.</li><li><strong>Sa numérotation suit en plusieurs endroits le plan comptable général français</strong> et non le SYSCOHADA révisé (§ 4).</li><li><strong>Il n'a pas de rubrique des états financiers</strong>, exigée pour chaque compte des classes 1 à 8 (RG-PC-06) : sans elle, ni bilan ni compte de résultat.</li><li><strong>Il est partiel</strong> : 210 comptes (8 à 2 chiffres, 184 à 3, 18 à 4), alors que le cahier prévoit le plan révisé complet ; la longueur de 6 chiffres retenue par le cahier se règle par complément de zéros (H1).</li></ol>
+<p>Contrôles techniques passés : aucun numéro en double, aucun libellé vide, classe cohérente avec le premier chiffre pour les 210 comptes.</p>
+<h2>2. Ce que l'application fera de ce plan</h2>
+<p>Rien tant que la pièce P1 conforme n'est pas reçue. À la release R1, l'import du plan de comptes (RG-PC-01 à 08) refusera un compte sans rubrique au moment d'éditer les états, signalera les doublons et complétera les numéros à la longueur du dossier. Un fichier comme celui-ci produirait un plan <strong>faux sans erreur visible à l'import</strong> (exemple : 131 serait une subvention, alors que la clôture y verse le résultat) : c'est pourquoi la recette de R1 compare le plan importé aux comptes du cahier.</p>
+<h2>3. Écarts avec les comptes indispensables du cahier (§ 4.3 du cahier)</h2>
+<div class="table-wrap"><table><thead><tr><th>Compte du cahier</th><th>Sens dans le cahier</th><th>Dans le fichier reçu</th><th>Écart</th></tr></thead><tbody>
+<tr><td>121</td><td>Report à nouveau créditeur</td><td>absent (report à nouveau en 107)</td><td>Numéro</td></tr>
+<tr><td>129</td><td>Report à nouveau débiteur</td><td>absent (en 108)</td><td>Numéro</td></tr>
+<tr><td>130</td><td>Résultat en instance d'affectation</td><td>absent</td><td>Manquant</td></tr>
+<tr><td>131</td><td>Résultat net : bénéfice</td><td><strong>Subventions d'équipement</strong></td><td><strong>Sens contraire</strong></td></tr>
+<tr><td>139</td><td>Résultat net : perte</td><td>absent (en 119)</td><td>Numéro</td></tr>
+<tr><td>422</td><td>Personnel, rémunérations dues</td><td>Personnel, acomptes et avances (dues en 421)</td><td>Sens</td></tr>
+<tr><td>4432</td><td>TVA facturée sur prestations de services</td><td>TVA facturée sur encaissements</td><td>Sens</td></tr>
+<tr><td>4449</td><td>État, crédit de TVA à reporter</td><td>absent (en 4442)</td><td>Numéro</td></tr>
+<tr><td>4454</td><td>TVA récupérable sur services extérieurs</td><td>absent</td><td>Manquant</td></tr>
+<tr><td>462</td><td>Associés, comptes courants</td><td>Associés, dividendes à payer (comptes courants en 465)</td><td>Inversé</td></tr>
+<tr><td>4812</td><td>Fournisseurs d'investissements corporels</td><td>481 « Créances hors activités ordinaires »</td><td>Sens</td></tr>
+<tr><td>5521</td><td>Monnaie électronique (téléphone portable)</td><td>absent (551 « Crédits de trésorerie »)</td><td><strong>Mobile money absent</strong></td></tr>
+<tr><td>571</td><td>Caisse siège</td><td>absent (caisse en 531)</td><td>Numéro</td></tr>
+<tr><td>585</td><td>Virements de fonds</td><td>absent (en 581 et 473)</td><td>Numéro</td></tr>
+<tr><td>674</td><td>Autres intérêts</td><td>Pertes de change</td><td>Sens</td></tr>
+<tr><td>891</td><td>Impôts sur les bénéfices</td><td>« Solde des charges et revenus HAO » (impôt en 871)</td><td>Sens</td></tr>
+</tbody></table></div>
+<p>Concordants (racine et sens) : 101, 244, 401, 411, 431 (libellé différent), 441, 4431, 4441, 4451, 4452, 471, 521, 601, 605, 628, 631, 632, 701, 706. Le compte 465 est utilisé par le cahier pour les dividendes (affectation du résultat) ; le fichier y place les comptes courants d'associés.</p>
+<h2>4. Autres numérotations à vérifier</h2>
+<p>Écarts relevés par l'équipe technique au regard du SYSCOHADA révisé, <strong>à confirmer par le RAF et l'expert-comptable sur le texte officiel</strong> : 512 « Banque » en plus de 521 ; 531 « Caisse » ; 541 « Régie d'avances » ; 164 « Dettes de location-financement » ; 106 « Réserves » et 1061 à 1065 ; 201 et 213 (immobilisations incorporelles) ; 447 « Taxes parafiscales » (le cahier y comptabilise les retenues à la source) ; 608, 611, 633 ; 691 « Valeurs comptables des cessions » et 791 « Produits des cessions » (cessions classées hors activités ordinaires en classe 8 dans le SYSCOHADA) ; 781 « Reprises d'amortissements » ; 871 et 881 (impôt et participation des travailleurs).</p>
+<h2>5. Suite proposée</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Action</th><th>Qui</th></tr></thead><tbody>
+<tr><td>1</td><td><del>Demander le plan de comptes issu de l'outil actuel</del> Remplacé par D99 : remettre au RAF le plan rapproché, à compléter (rubriques, lignes à vérifier, sous-comptes)</td><td>Direction produit → RAF</td></tr>
+<tr><td>2</td><td>Plan rapproché préparé le 2026-12-11 (fait)</td><td>Équipe technique</td></tr>
+<tr><td>3</td><td>Faire valider le plan retenu par l'expert-comptable avant la recette de R1 (ADR-0023)</td><td>RAF</td></tr>
+</tbody></table></div>
+<p>La pièce P1 reste <strong>non reçue</strong> ; R1 reste bloquée par P1 à P4.</p></main></body></html>
