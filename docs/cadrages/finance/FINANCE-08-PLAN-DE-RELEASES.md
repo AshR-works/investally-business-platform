@@ -1,6 +1,6 @@
 # Finance — 08. Plan de releases de la V1 et de la V2 (proposition)
 
-*2026-12-11 · Proposition de l'équipe technique. Périmètre : **D96** ([ADR-0023](../../adr/0023-finance-v1-socle-comptable-et-depenses.md), [registre des exigences](../../exigences/finance/REGISTRE-EXIGENCES-FINANCE.md)), précisé par le [cahier de paramétrage et les cas de test du RAF](FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.md). Ce plan suppose les options recommandées dans l'[arbitrage](ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.md) : **noyau comptable d'abord (F-1 = B)** et **placement ciblé des indispensables du RAF (F-2 = C)**. Si la Direction produit choisit autrement, il est refait. **Aucun code** avant ces décisions.*
+*2026-12-11 · Plan retenu (D97) ; les tailles restent des estimations. Périmètre : **D96** ([ADR-0023](../../adr/0023-finance-v1-socle-comptable-et-depenses.md), [registre des exigences](../../exigences/finance/REGISTRE-EXIGENCES-FINANCE.md)), précisé par le [cahier de paramétrage et les cas de test du RAF](FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.md). Il applique les options retenues dans l'[arbitrage](ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.md) : **noyau comptable d'abord (F-1 = B)** et **placement ciblé des indispensables du RAF (F-2 = C)**, décidées le 2026-12-11 (D97).*
 
 ## 1. Principes
 - **Une release = un ensemble que le RAF peut essayer** sur ses jeux de test. Elle se termine quand ses cas passent au franc près, que le RAF (et le RCCI pour le contrôle interne) a signé la fiche de recette et que la Direction produit a dit « Je valide ».
