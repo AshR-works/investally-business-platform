@@ -2,7 +2,7 @@
 
 **Ouvert le** : 2026-12-11 · **Branche** : `sprint/fin-r0-cadrage-technique` · **Décisions de départ** : [D80](../../QUESTIONS-ET-DECISIONS.md), [D82](../../QUESTIONS-ET-DECISIONS.md), [D87](../../QUESTIONS-ET-DECISIONS.md), [D96](../../QUESTIONS-ET-DECISIONS.md), [D97](../../QUESTIONS-ET-DECISIONS.md) ; [ADR-0021](../../adr/0021-identite-commune-et-plateformes-separees.md), [ADR-0023](../../adr/0023-finance-v1-socle-comptable-et-depenses.md) · **Plan des releases** : [FINANCE-08](FINANCE-08-PLAN-DE-RELEASES.md)
 
-**État** : documents rédigés ; **décisions FR0-1 à FR0-3 en attente** de la Direction produit ; relecture du RAF et du RCCI à obtenir.
+**État** : documents rédigés ; **FR0-1 à FR0-3 décidées le 2026-12-11** (D98 : ADR-0024 accepté, FR0-2 = B, FR0-3 = C) ; note au RAF à envoyer ; relecture du RAF et du RCCI à obtenir.
 
 ## 1. But
 Préparer la construction de la V1 de Finance **sans écrire de code de production** :
@@ -25,9 +25,9 @@ R0 s'arrête quand ces documents sont validés par la Direction produit, relus p
 ## 3. Livrables
 | # | Livrable | Document | Décision |
 |---|---|---|---|
-| 1 | Architecture de la plateforme Finance | [ADR-0024](../../adr/0024-plateforme-finance.md) (proposé) | **FR0-1** |
+| 1 | Architecture de la plateforme Finance | [ADR-0024](../../adr/0024-plateforme-finance.md) | **FR0-1** : accepté |
 | 2 | Modèle de données de la V1 | [FINANCE-09](FINANCE-09-MODELE-DE-DONNEES.md) | Validé avec FR0-1 |
-| 3 | Rôles Finance et séparation des tâches | [arbitrage](ARBITRAGE-FINANCE-ROLES-ET-SEPARATION-DES-TACHES.md) | **FR0-2** (rôles) et **FR0-3** (séparation des tâches) |
+| 3 | Rôles Finance et séparation des tâches | [arbitrage](ARBITRAGE-FINANCE-ROLES-ET-SEPARATION-DES-TACHES.md) | **FR0-2 = B** (huit rôles), **FR0-3 = C** (socle et matrice) |
 | 4 | Note au RAF : harmonisations H1 à H7 et pièces P1 à P11 | [FINANCE-10](FINANCE-10-NOTE-AU-RAF-HARMONISATIONS-ET-PIECES.md) | Envoi par la Direction produit |
 
 ## 4. Ce qui attend d'autres personnes
@@ -40,8 +40,8 @@ R0 s'arrête quand ces documents sont validés par la Direction produit, relus p
 | Hébergement | Serveur dédié à la Finance (D87) et liaison avec le serveur partagé | Préproduction de Finance, pas le développement |
 
 ## 5. Critère de fin
-1. FR0-1, FR0-2 et FR0-3 décidées et consignées au registre.
-2. ADR-0024 accepté ; modèle de données relu.
+1. ✅ FR0-1, FR0-2 et FR0-3 décidées et consignées au registre (D98).
+2. ✅ ADR-0024 accepté ; modèle de données à faire relire par le RAF.
 3. Note au RAF envoyée ; réponses H1 à H7 reçues ou datées.
 4. Pièces P1 à P4 reçues, ou date de remise connue.
 5. Plan des releases confirmé ou corrigé (tailles revues).

@@ -23,7 +23,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 @media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Lot Finance R0 : cadrage technique de la plateforme Finance</h1>
 <p><strong>Ouvert le</strong> : 2026-12-11 · <strong>Branche</strong> : <code>sprint/fin-r0-cadrage-technique</code> · <strong>Décisions de départ</strong> : <a href="../../QUESTIONS-ET-DECISIONS.html">D80</a>, <a href="../../QUESTIONS-ET-DECISIONS.html">D82</a>, <a href="../../QUESTIONS-ET-DECISIONS.html">D87</a>, <a href="../../QUESTIONS-ET-DECISIONS.html">D96</a>, <a href="../../QUESTIONS-ET-DECISIONS.html">D97</a> ; <a href="../../adr/0021-identite-commune-et-plateformes-separees.html">ADR-0021</a>, <a href="../../adr/0023-finance-v1-socle-comptable-et-depenses.html">ADR-0023</a> · <strong>Plan des releases</strong> : <a href="FINANCE-08-PLAN-DE-RELEASES.html">FINANCE-08</a></p>
-<p><strong>État</strong> : documents rédigés ; <strong>décisions FR0-1 à FR0-3 en attente</strong> de la Direction produit ; relecture du RAF et du RCCI à obtenir.</p>
+<p><strong>État</strong> : documents rédigés ; <strong>FR0-1 à FR0-3 décidées le 2026-12-11</strong> (D98 : ADR-0024 accepté, FR0-2 = B, FR0-3 = C) ; note au RAF à envoyer ; relecture du RAF et du RCCI à obtenir.</p>
 <h2>1. But</h2>
 <p>Préparer la construction de la V1 de Finance <strong>sans écrire de code de production</strong> :</p>
 <ul><li>fixer l'architecture de la plateforme : applications, modules, base, liaison avec le service des comptes ;</li><li>écrire le modèle de données du noyau comptable et des dépenses, avec ses invariants ;</li><li>définir les rôles Finance et la séparation des tâches ;</li><li>obtenir du RAF les réponses aux harmonisations et les pièces qui débloquent R1.</li></ul>
@@ -38,9 +38,9 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 </tbody></table></div>
 <h2>3. Livrables</h2>
 <div class="table-wrap"><table><thead><tr><th>#</th><th>Livrable</th><th>Document</th><th>Décision</th></tr></thead><tbody>
-<tr><td>1</td><td>Architecture de la plateforme Finance</td><td><a href="../../adr/0024-plateforme-finance.html">ADR-0024</a> (proposé)</td><td><strong>FR0-1</strong></td></tr>
+<tr><td>1</td><td>Architecture de la plateforme Finance</td><td><a href="../../adr/0024-plateforme-finance.html">ADR-0024</a></td><td><strong>FR0-1</strong> : accepté</td></tr>
 <tr><td>2</td><td>Modèle de données de la V1</td><td><a href="FINANCE-09-MODELE-DE-DONNEES.html">FINANCE-09</a></td><td>Validé avec FR0-1</td></tr>
-<tr><td>3</td><td>Rôles Finance et séparation des tâches</td><td><a href="ARBITRAGE-FINANCE-ROLES-ET-SEPARATION-DES-TACHES.html">arbitrage</a></td><td><strong>FR0-2</strong> (rôles) et <strong>FR0-3</strong> (séparation des tâches)</td></tr>
+<tr><td>3</td><td>Rôles Finance et séparation des tâches</td><td><a href="ARBITRAGE-FINANCE-ROLES-ET-SEPARATION-DES-TACHES.html">arbitrage</a></td><td><strong>FR0-2 = B</strong> (huit rôles), <strong>FR0-3 = C</strong> (socle et matrice)</td></tr>
 <tr><td>4</td><td>Note au RAF : harmonisations H1 à H7 et pièces P1 à P11</td><td><a href="FINANCE-10-NOTE-AU-RAF-HARMONISATIONS-ET-PIECES.html">FINANCE-10</a></td><td>Envoi par la Direction produit</td></tr>
 </tbody></table></div>
 <h2>4. Ce qui attend d'autres personnes</h2>
@@ -52,7 +52,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td>Hébergement</td><td>Serveur dédié à la Finance (D87) et liaison avec le serveur partagé</td><td>Préproduction de Finance, pas le développement</td></tr>
 </tbody></table></div>
 <h2>5. Critère de fin</h2>
-<ol><li>FR0-1, FR0-2 et FR0-3 décidées et consignées au registre.</li><li>ADR-0024 accepté ; modèle de données relu.</li><li>Note au RAF envoyée ; réponses H1 à H7 reçues ou datées.</li><li>Pièces P1 à P4 reçues, ou date de remise connue.</li><li>Plan des releases confirmé ou corrigé (tailles revues).</li></ol>
+<ol><li>✅ FR0-1, FR0-2 et FR0-3 décidées et consignées au registre (D98).</li><li>✅ ADR-0024 accepté ; modèle de données à faire relire par le RAF.</li><li>Note au RAF envoyée ; réponses H1 à H7 reçues ou datées.</li><li>Pièces P1 à P4 reçues, ou date de remise connue.</li><li>Plan des releases confirmé ou corrigé (tailles revues).</li></ol>
 <p>Pas de mutants ni de recette d'écran dans ce lot : il ne produit aucun code.</p>
 <h2>6. Suite</h2>
 <p><strong>R1 — noyau comptable</strong> (<a href="FINANCE-08-PLAN-DE-RELEASES.html">plan</a> § 3) : squelette de <code>finance-api</code> et <code>finance-web</code> sur le modèle de la RH, puis dossier, plan de comptes, taxes, journaux, saisie et validation, contrepassation, chaînage, éditions. Premier lot à risque réel du domaine : mutants sur la numérotation, l'équilibre, l'intangibilité et le chaînage.</p></main></body></html>

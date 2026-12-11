@@ -1,6 +1,6 @@
 # Finance — 09. Modèle de données de la V1 (proposition)
 
-*2026-12-11 · Lot R0, livrable 2. Proposition de l'équipe technique, validée avec l'[ADR-0024](../../adr/0024-plateforme-finance.md) (FR0-1). Sources : [cahier de paramétrage et cas de test du RAF](FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.md) (règles RG), [registre des exigences](../../exigences/finance/REGISTRE-EXIGENCES-FINANCE.md) (FIN-…), [cadrage des dépenses](CADRAGE-FINANCE-BUDGETS-ET-DEPENSES.md) (F-B…). Les noms sont indicatifs ; les colonnes techniques communes (identifiant UUID v7, dates de création et de mise à jour, auteur) ne sont pas répétées.*
+*2026-12-11 · Lot R0, livrable 2. Validé avec l'[ADR-0024](../../adr/0024-plateforme-finance.md) le 2026-12-11 (FR0-1, D98) ; à faire relire par le RAF. Sources : [cahier de paramétrage et cas de test du RAF](FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.md) (règles RG), [registre des exigences](../../exigences/finance/REGISTRE-EXIGENCES-FINANCE.md) (FIN-…), [cadrage des dépenses](CADRAGE-FINANCE-BUDGETS-ET-DEPENSES.md) (F-B…). Les noms sont indicatifs ; les colonnes techniques communes (identifiant UUID v7, dates de création et de mise à jour, auteur) ne sont pas répétées.*
 
 ## 1. Conventions
 - **Une base** `finance` (instance dédiée, D85), **un schéma par module** (D70) : `parametrage`, `comptabilite`, `tiers`, `facturation`, `depenses`, `tresorerie`, `reprise`, `audit`.

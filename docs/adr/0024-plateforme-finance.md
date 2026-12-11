@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | **Proposé** (2026-12-11, lot Finance R0, décision FR0-1 attendue de la Direction produit) |
+| **Statut** | **Accepté** (2026-12-11, Direction produit, D98, décision FR0-1) |
 | **Contexte** | La V1 de Finance réunit le socle, le contrôle interne, les budgets et dépenses, le noyau comptable SYSCOHADA et la reprise (D96, [ADR-0023](0023-finance-v1-socle-comptable-et-depenses.md)) ; elle se construit noyau comptable d'abord (D97). Finance est une plateforme séparée : son processus, sa base et son adresse (ADR-0021), sur un serveur dédié (D87), derrière l'identité commune (ADR-0022). L'API RH séparée a montré le chemin (lot des comptes). Le RAF exige une comptabilité inaltérable : numérotation continue, écriture validée jamais modifiée, chaînage des écritures (FIN-CPT-14), piste d'audit. |
 | **Lié à** | [Plan du lot R0](../cadrages/finance/LOT-FINANCE-R0-CADRAGE-TECHNIQUE.md), [modèle de données](../cadrages/finance/FINANCE-09-MODELE-DE-DONNEES.md), [registre des exigences](../exigences/finance/REGISTRE-EXIGENCES-FINANCE.md), ADR-0001, ADR-0002, ADR-0004, ADR-0008, ADR-0021, ADR-0022, ADR-0023 |
 

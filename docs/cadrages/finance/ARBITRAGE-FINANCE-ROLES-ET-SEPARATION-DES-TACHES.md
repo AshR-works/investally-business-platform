@@ -1,6 +1,6 @@
 # Arbitrage — Finance : rôles (FR0-2) et séparation des tâches (FR0-3)
 
-*2026-12-11 · Lot R0, livrable 3. Méthode : [METHODE-D-ARBITRAGE](../../METHODE-D-ARBITRAGE.md). **Décision laissée à la Direction produit.** Les notes sont des jugements de l'équipe technique, à contester. Les **valeurs** (qui cumule quoi, seuils, nombre de signatures) restent à confirmer par le RCCI (questions C1 à C3 de la [fiche de séance](FICHE-RCCI-REUNION-FINANCE-2026-12-07.md)) : cet arbitrage fixe le **mécanisme**.*
+*2026-12-11 · Lot R0, livrable 3. Méthode : [METHODE-D-ARBITRAGE](../../METHODE-D-ARBITRAGE.md). **Décidé le 2026-12-11 : FR0-2 B, FR0-3 C (D98).** Les notes sont des jugements de l'équipe technique, à contester. Les **valeurs** (qui cumule quoi, seuils, nombre de signatures) restent à confirmer par le RCCI (questions C1 à C3 de la [fiche de séance](FICHE-RCCI-REUNION-FINANCE-2026-12-07.md)) : cet arbitrage fixe le **mécanisme**.*
 
 ## 1. Contexte
 - **Déjà décidé** : droits vérifiés côté serveur à chaque requête, par objet, refus par défaut (SECURITY) ; catalogue commun de rôles et de permissions (`@investally/acces`) ; attribution des rôles par l'Administration, avec validation à deux pour les rôles sensibles (D93) ; aucun compte ne réunit tous les droits (ADR-0021) ; second facteur obligatoire.
@@ -83,5 +83,5 @@ Les rôles étant cumulables (une même personne peut être Comptable et Signata
 ### Recommandation FR0-3 : **C**
 Elle répond telle quelle aux exigences du registre (paramétrable, appliquée par le serveur, contrôle compensatoire tracé) et tient compte de la petite taille de l'équipe sans renoncer à la trace. Ce qui ferait changer d'avis : un RCCI qui veut une liste fixe sans assouplissement possible (option B).
 
-## 4. Décision attendue
-**Réponse courte** : « FR0-2 B, FR0-3 C », ou une autre combinaison. Les valeurs (personnes, seuils, paires assouplies) seront fixées avec le RCCI avant R3.
+## 4. Décision
+**2026-12-11, Direction produit : « FR0-2 B, FR0-3 C »** (D98), selon les recommandations. Les valeurs (personnes, seuils, paires assouplies) seront fixées avec le RCCI avant R3.
