@@ -42,7 +42,7 @@ Le CP et les CT se contredisent peu entre eux et forment la référence. Le CDC 
 | B7 | Hébergement et données personnelles | CDC : hébergement en France ou dans l'UE, RGPD | PP-Q5 (serveur) ouvert ; droit camerounais des données personnelles | Non tranché | Avis juridique (D11) et décision PP-Q5 |
 
 ## 5. C — Incohérences dans nos propres documents
-Écarts de texte : des documents antérieurs n'avaient pas été mis à jour après D82, D96, D97 et D98. **C2 à C6 corrigés le 2026-12-11** (C6 sous réserve de la réponse à H6) ; C1 attend l'accord de la Direction produit.
+Écarts de texte : des documents antérieurs n'avaient pas été mis à jour après D82, D96, D97 et D98. **C1 à C6 corrigés le 2026-12-11** (C1 avec l'accord de la Direction produit ; C6 sous réserve de la réponse à H6).
 
 | # | Document | Ce qu'il dit | Ce qui est décidé | Correction |
 |---|---|---|---|---|
