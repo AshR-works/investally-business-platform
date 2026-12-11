@@ -92,6 +92,8 @@ const comptesEnv = {
   JWT_PRIVATE_KEY_PEM: pem(secrets.jwtPrivate), JWT_PUBLIC_KEY_PEM: pem(secrets.jwtPublic), MFA_ENCRYPTION_KEY: secrets.mfaKey,
   EMAIL_PROVIDER: 'log', EMAIL_LOG_CONTENT: 'true',
   SERVICE_TOKENS: `RH=${createHash('sha256').update(secrets.rhServiceToken).digest('hex')}`,
+  // Supervision (D93) : l'écran « État des services » interroge la sonde de l'API RH.
+  SERVICE_HEALTH_URLS: `RH=${rhUrl}/health/ready`,
 };
 // L'API RH : clé PUBLIQUE seulement (elle refuse de démarrer avec la clé privée).
 const rhEnv = {

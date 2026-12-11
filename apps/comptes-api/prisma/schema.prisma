@@ -142,8 +142,8 @@ model User {
   updatedAt         DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt         DateTime?  @map("deleted_at") @db.Timestamptz(6)
 
-  manager         User?              @relation("Hierarchy", fields: [managerId], references: [id], onDelete: SetNull)
-  reports         User[]             @relation("Hierarchy")
+  manager         User?             @relation("Hierarchy", fields: [managerId], references: [id], onDelete: SetNull)
+  reports         User[]            @relation("Hierarchy")
   roles           UserRole[]
   sessions        UserSession[]
   passwordHistory PasswordHistory[]
@@ -222,27 +222,27 @@ model UserRole {
 }
 
 model UserSession {
-  id                String    @id @db.Uuid
-  userId            String    @map("user_id") @db.Uuid
+  id                String     @id @db.Uuid
+  userId            String     @map("user_id") @db.Uuid
   /// Plateforme de la session (D82) : son cookie, ses jetons et son inactivité lui sont propres.
   plateforme        Plateforme
-  ipAddress         String    @map("ip_address") @db.VarChar(64)
-  device            String    @db.VarChar(300)
-  browser           String?   @db.VarChar(100)
-  os                String?   @db.VarChar(100)
-  riskLevel         RiskLevel @default(LOW) @map("risk_level")
-  mfaVerified       Boolean   @default(false) @map("mfa_verified")
+  ipAddress         String     @map("ip_address") @db.VarChar(64)
+  device            String     @db.VarChar(300)
+  browser           String?    @db.VarChar(100)
+  os                String?    @db.VarChar(100)
+  riskLevel         RiskLevel  @default(LOW) @map("risk_level")
+  mfaVerified       Boolean    @default(false) @map("mfa_verified")
   /// Dernière vérification MFA de la session : sert au step-up.
-  mfaVerifiedAt     DateTime? @map("mfa_verified_at") @db.Timestamptz(6)
-  loggedInAt        DateTime  @default(now()) @map("logged_in_at") @db.Timestamptz(6)
-  lastSeenAt        DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  mfaVerifiedAt     DateTime?  @map("mfa_verified_at") @db.Timestamptz(6)
+  loggedInAt        DateTime   @default(now()) @map("logged_in_at") @db.Timestamptz(6)
+  lastSeenAt        DateTime   @default(now()) @map("last_seen_at") @db.Timestamptz(6)
   /// Expiration sur inactivité.
-  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(6)
+  expiresAt         DateTime   @map("expires_at") @db.Timestamptz(6)
   /// Expiration absolue, quelle que soit l'activité.
-  absoluteExpiresAt DateTime  @map("absolute_expires_at") @db.Timestamptz(6)
-  loggedOutAt       DateTime? @map("logged_out_at") @db.Timestamptz(6)
-  revokedAt         DateTime? @map("revoked_at") @db.Timestamptz(6)
-  revokedReason     String?   @map("revoked_reason") @db.VarChar(200)
+  absoluteExpiresAt DateTime   @map("absolute_expires_at") @db.Timestamptz(6)
+  loggedOutAt       DateTime?  @map("logged_out_at") @db.Timestamptz(6)
+  revokedAt         DateTime?  @map("revoked_at") @db.Timestamptz(6)
+  revokedReason     String?    @map("revoked_reason") @db.VarChar(200)
 
   user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   refreshTokens RefreshToken[]
@@ -358,7 +358,6 @@ model LoginAttempt {
   @@schema("iam")
 }
 
-
 /// Opérations soumises à la validation à deux (D93, CPT4-2).
 enum AdminRequestKind {
   ROLE_CHANGE
@@ -401,5 +400,24 @@ model AdminRequest {
   @@index([requestedAt])
   @@index([kind, subjectKey, status])
   @@map("admin_requests")
+  @@schema("iam")
+}
+
+/// Alerte de connexion du compte de secours (D93, CPT4-5) : une ligne par connexion, affichée en bandeau à tous les
+/// administrateurs et superviseurs jusqu'à ce qu'un administrateur, autre que le compte de secours, l'acquitte.
+/// Sans clé étrangère vers les comptes : l'alerte garde la trace même d'un compte supprimé ensuite.
+model EmergencyAlert {
+  id             String     @id @db.Uuid
+  userId         String     @map("user_id") @db.Uuid
+  sessionId      String     @map("session_id") @db.Uuid
+  plateforme     Plateforme
+  ipAddress      String     @map("ip_address") @db.VarChar(64)
+  device         String     @db.VarChar(300)
+  occurredAt     DateTime   @map("occurred_at") @db.Timestamptz(6)
+  acknowledgedBy String?    @map("acknowledged_by") @db.Uuid
+  acknowledgedAt DateTime?  @map("acknowledged_at") @db.Timestamptz(6)
+
+  @@index([acknowledgedAt, occurredAt])
+  @@map("emergency_alerts")
   @@schema("iam")
 }

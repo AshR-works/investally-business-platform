@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Plateforme } from '@investally/acces';
-import { loadComptesConfig, parseJetonsDeService, parsePlateformesParOrigine } from './plateformes-config';
+import { loadComptesConfig, parseJetonsDeService, parsePlateformesParOrigine, parseSondesDeService } from './plateformes-config';
 
 const empreinte = (jeton: string) => createHash('sha256').update(jeton).digest('hex');
 
@@ -50,5 +50,21 @@ describe('SERVICE_TOKENS (jetons de service)', () => {
     const config = loadComptesConfig({ NODE_ENV: 'production', PLATFORM_ORIGINS: 'RH=https://rh.test', SERVICE_TOKENS: `RH=${empreinte('x')}` });
     expect(config.plateformesParOrigine.get('https://rh.test')).toBe(Plateforme.Rh);
     expect(config.jetonsDeService.get(empreinte('x'))).toBe('RH');
+  });
+});
+
+describe('SERVICE_HEALTH_URLS (sondes de la supervision, D93)', () => {
+  it('associe chaque service à sa sonde ; vide = seul le service des comptes est vérifié', () => {
+    const map = parseSondesDeService('RH=http://127.0.0.1:3011/health/ready; FINANCE=https://finance.interne/health/ready');
+    expect([...map]).toEqual([['RH', 'http://127.0.0.1:3011/health/ready'], ['FINANCE', 'https://finance.interne/health/ready']]);
+    expect(parseSondesDeService(undefined).size).toBe(0);
+    expect(loadComptesConfig({}).sondesDeService.size).toBe(0);
+  });
+
+  it('refuse un nom invalide, le service des comptes, une adresse sans http(s) et un doublon', () => {
+    expect(() => parseSondesDeService('rh=http://a/health')).toThrow(/nom de service invalide/);
+    expect(() => parseSondesDeService('COMPTES=http://a/health')).toThrow(/toujours vérifié/);
+    expect(() => parseSondesDeService('RH=ftp://a/health')).toThrow(/adresse invalide/);
+    expect(() => parseSondesDeService('RH=http://a/health;RH=http://b/health')).toThrow(/deux fois/);
   });
 });

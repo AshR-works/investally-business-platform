@@ -1,14 +1,24 @@
+import { RoleCode } from '@investally/acces';
+
 /**
- * Arguments de la commande `admin:create` : adresse e-mail et nom affiché de l'administrateur des comptes à créer (D93) (jamais le mot de
- * passe).
+ * Arguments de la commande `admin:create` : adresse e-mail, nom affiché et rôle du compte d'administration à créer (D93)
+ * (jamais le mot de passe).
  */
 export interface AdminArgs {
   email: string;
   name: string;
+  role: RoleCode;
 }
 
+/** Valeurs de `--role` : administrateur des comptes (par défaut), superviseur ou compte de secours (D93). */
+export const ROLES_DE_LA_COMMANDE: Readonly<Record<string, RoleCode>> = {
+  administrateur: RoleCode.AccountsAdmin,
+  superviseur: RoleCode.Supervisor,
+  secours: RoleCode.EmergencyAdmin,
+};
+
 /**
- * Lit `--email` et `--name`. Le mot de passe n'est JAMAIS un argument : il apparaîtrait dans l'historique du
+ * Lit `--email`, `--name` et `--role` (facultatif). Le mot de passe n'est JAMAIS un argument : il apparaîtrait dans l'historique du
  * shell et la liste des processus. Il vient de `BOOTSTRAP_ADMIN_PASSWORD` ou d'une saisie masquée.
  */
 export function parseAdminArgs(argv: readonly string[]): AdminArgs {
@@ -29,9 +39,12 @@ export function parseAdminArgs(argv: readonly string[]): AdminArgs {
   const name = values.get('name')?.trim();
   if (!email) throw new Error('--email est obligatoire');
   if (!name) throw new Error('--name est obligatoire');
-  const unknown = [...values.keys()].filter((key) => key !== 'email' && key !== 'name');
+  const unknown = [...values.keys()].filter((key) => key !== 'email' && key !== 'name' && key !== 'role');
   if (unknown.length > 0) throw new Error(`Option inconnue : --${unknown[0]}`);
-  return { email, name };
+  const roleName = values.get('role')?.trim() ?? 'administrateur';
+  const role = ROLES_DE_LA_COMMANDE[roleName];
+  if (!role) throw new Error(`--role doit valoir ${Object.keys(ROLES_DE_LA_COMMANDE).join(', ')}`);
+  return { email, name, role };
 }
 
 /** Saisie masquée d'une ligne au terminal (rien n'est affiché ni conservé). Impossible hors terminal interactif. */

@@ -35,5 +35,5 @@ Pile locale des plateformes : `node scripts/plateformes-local.mjs --seed=demo`. 
 - Service des comptes : `test/admin-requests.spec.ts` (18 scénarios), `test/admin-requests.integration.spec.ts` (HTTP et PostgreSQL : 202, auteur refusé, second administrateur, approbations simultanées, demandes simultanées, annulation en cas d'échec, second facteur récent, contrainte en base, entrée réservée, cumul refusé) ; mutants `scripts/mutants/cpt4a-administration-separee.py`.
 
 ## Limites connues
-- Pas d'alerte par e-mail ni de bandeau sur les actions d'administration : CPT-4b (CPT4-5).
+- Le bandeau et l'e-mail d'alerte portent sur les connexions du compte de secours (CPT-4b, fiche [70](70-supervision-administration.md)), pas sur chaque action d'administration (lisible dans le journal des comptes).
 - La liste montre les 100 demandes les plus récentes, sans filtre ni pagination.

@@ -1,4 +1,5 @@
 import { RoleCode, ROLES, Scope, resolveGrants } from './roles';
+import { ROLES_D_ADMINISTRATION } from './administration';
 import {
   EMETTEUR_DES_JETONS, PLATEFORMES, Plateforme, audienceDe, droitsPourPlateforme, peutEntrer, permissionsSansPlateforme,
   plateformeDe, plateformeDeAudience,
@@ -42,9 +43,9 @@ describe('plateformes (D88, LC-2)', () => {
     expect(peutEntrer([{ permission: 'hr.leave.read', scope: Scope.Own }], Plateforme.Rh)).toBe(true);
     // Tous les rôles métier entrent dans la RH (chacun demande ses absences, plan du lot §5.1) ; seul le SuperAdmin entre dans l'Administration.
     // Tout compte métier entre dans la RH ; l'Administrateur des comptes, sans droit RH, n'y entre pas (D93).
-    for (const role of ROLES) expect([role.code, peutEntrer(resolveGrants(role.code), Plateforme.Rh)]).toEqual([role.code, role.code !== RoleCode.AccountsAdmin]);
+    for (const role of ROLES) expect([role.code, peutEntrer(resolveGrants(role.code), Plateforme.Rh)]).toEqual([role.code, !ROLES_D_ADMINISTRATION.has(role.code)]);
     // Par les seuls droits ; `peutEntrerAvecRoles` réserve en outre l'Administration aux rôles d'administration (CPT4-6).
-    expect(ROLES.filter((role) => peutEntrer(resolveGrants(role.code), Plateforme.Administration)).map((r) => r.code).sort()).toEqual([RoleCode.AccountsAdmin, RoleCode.Direction, RoleCode.SuperAdmin].sort());
+    expect(ROLES.filter((role) => peutEntrer(resolveGrants(role.code), Plateforme.Administration)).map((r) => r.code).sort()).toEqual([RoleCode.AccountsAdmin, RoleCode.Direction, RoleCode.EmergencyAdmin, RoleCode.SuperAdmin, RoleCode.Supervisor].sort());
     // Aucune permission Finance ni Assets pour l'instant : personne n'y entre.
     for (const role of ROLES) expect(peutEntrer(resolveGrants(role.code), Plateforme.Finance) || peutEntrer(resolveGrants(role.code), Plateforme.Assets)).toBe(false);
   });
