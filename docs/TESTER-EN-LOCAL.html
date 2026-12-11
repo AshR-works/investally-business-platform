@@ -1,0 +1,54 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tester en local : aide-mémoire</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Tester en local : aide-mémoire</h1>
+<p><em>Une page pour lancer et vérifier la plateforme sur son poste. Le détail est dans le <a href="GUIDE-EXECUTION-LOCALE.html">guide d'exécution locale</a> ; la définition de « terminé » d'un lot est dans la <a href="CHARTE-DE-TESTS.html">charte de tests</a>.</em></p>
+<p>Toutes les commandes se lancent depuis la racine du dépôt, avec Node 22. Sur un clone neuf, lancer une fois <code>pnpm install --frozen-lockfile</code>, puis <code>pnpm --filter @investally/crm-api prisma:generate</code>.</p>
+<h2>1. Essayer les écrans (données de démonstration)</h2>
+<div class="table-wrap"><table><thead><tr><th>Je veux…</th><th>Commande</th><th>Adresses</th></tr></thead><tbody>
+<tr><td>Les <strong>plateformes séparées</strong> : RH, Administration, service des comptes</td><td><code>node scripts/plateformes-local.mjs --seed=demo</code></td><td>RH <code>http://127.0.0.1:3002</code> · Administration <code>http://127.0.0.1:3003</code></td></tr>
+<tr><td>L'<strong>ancien CRM complet</strong> (commercial, Investudy, RH intégrée)</td><td><code>node scripts/local-stack.mjs --seed=demo</code></td><td><code>http://127.0.0.1:3000</code></td></tr>
+<tr><td>Repartir de zéro</td><td>même commande suivie de <code>reset</code> (taper OUI), puis relancer</td><td></td></tr>
+</tbody></table></div>
+<ul><li>Les deux piles utilisent le port 3001 : on lance <strong>l'une ou l'autre</strong>, pas les deux.</li><li><strong>Ctrl+C</strong> arrête tout ; les données sont gardées pour la fois suivante. Ajouter <code>--rebuild</code> après avoir changé le code.</li><li>La première fois, la pile se crée seule (2 à 3 minutes) ; rien n'est à préparer à la main.</li><li><strong>Toujours <code>--seed=demo</code></strong> pour essayer : les seeds <code>organisation</code> portent les vraies fiches du personnel.</li></ul>
+<h2>2. Se connecter</h2>
+<p>Les mots de passe sont générés par la pile, <strong>jamais écrits dans le dépôt</strong> : ils sont dans le dossier de la pile (<code>investally-plateformes-local</code>, à côté du dépôt, pour les plateformes séparées), fichiers <code>administrateur.json</code> (administrateur local) et <code>demo-accounts.json</code> (un compte par rôle). À la première connexion, chaque compte enrôle une application d'authentification (second facteur).</p>
+<div class="table-wrap"><table><thead><tr><th>Compte (<code>@demo.investally.test</code>)</th><th>Pour essayer</th></tr></thead><tbody>
+<tr><td>administrateur local, <code>admin2@</code></td><td>Administration : comptes, droits, exports, validation à deux (page « Demandes »)</td></tr>
+<tr><td><code>superviseur@</code></td><td>Supervision en lecture seule</td></tr>
+<tr><td><code>secours@</code></td><td>Compte de secours : sa connexion déclenche le bandeau rouge et l'e-mail d'alerte</td></tr>
+<tr><td><code>direction@</code>, <code>rh@</code>, <code>commercial@</code> (manager d'équipe), <code>compte1@</code>…</td><td>RH : annuaire, organigramme, absences, présences</td></tr>
+</tbody></table></div>
+<p>Les e-mails ne partent pas : ils sont écrits dans le journal du service des comptes (dossier <code>logs</code> de la pile).</p>
+<h2>3. Vérifier la qualité (sans lancer la pile)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Commande</th><th>Durée indicative</th></tr></thead><tbody>
+<tr><td>Types, architecture et tous les tests unitaires</td><td><code>pnpm run ci</code> (avec <code>run</code> : <code>pnpm ci</code> seul réinstalle les dépendances)</td><td>5 à 10 min</td></tr>
+<tr><td>Intégration du service des comptes</td><td><code>node apps/comptes-api/scripts/test-db.mjs</code></td><td>environ 10 min</td></tr>
+<tr><td>Intégration de l'API RH</td><td><code>node apps/rh-api/scripts/test-db.mjs</code></td><td>quelques minutes</td></tr>
+<tr><td>Intégration de l'ancien CRM</td><td><code>node apps/api/scripts/test-db.mjs</code></td><td>15 à 20 min</td></tr>
+<tr><td>Accessibilité d'une application (pile lancée et <strong>neuve</strong>)</td><td><code>node scripts/a11y-audit-plateformes.mjs --application administration</code> (ou <code>rh</code>)</td><td>environ 8 min</td></tr>
+<tr><td>Tests de mutation d'un lot</td><td><code>python scripts/mutants/&lt;lot&gt;.py</code></td><td>30 min et plus</td></tr>
+</tbody></table></div>
+<p>Chaque test d'intégration crée une <strong>base jetable</strong>, puis l'efface : jamais la vraie base. Si un port est déjà pris, définir <code>TEST_DB_PORT</code> (ports par défaut : CRM 54329, comptes 54330, RH 54331).</p>
+<h2>4. En cas de souci</h2>
+<ul><li>« port occupé » : une autre pile tourne encore ; l'arrêter (Ctrl+C dans sa fenêtre).</li><li>Après une modification de <code>packages/acces</code>, <code>noyau</code> ou <code>audit</code> : <code>pnpm build:packages</code>, car les services lisent la version compilée.</li><li>Un test lancé seul ne recompile pas ces paquets ; <code>pnpm run ci</code> le fait.</li></ul></main></body></html>
