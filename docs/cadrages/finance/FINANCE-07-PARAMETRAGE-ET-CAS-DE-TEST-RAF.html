@@ -1,0 +1,91 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finance — 07. Cahier de paramétrage et cas de test du RAF : confrontation avec la V1 (D96)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Finance — 07. Cahier de paramétrage et cas de test du RAF : confrontation avec la V1 (D96)</h1>
+<p><em>2026-12-11 · Synthèse de deux documents remis par le responsable des affaires financières (RAF), conservés <strong>hors du dépôt</strong> : ce texte les reformule, sans les citer. Le troisième document reçu, le cahier des charges du 2026-12-08, est déjà traité par la <a href="FINANCE-05-ECARTS-CAHIER-DES-CHARGES-COMPTABLE.html">note d'orientation</a> et a conduit à <strong>D96</strong> (<a href="../../adr/0023-finance-v1-socle-comptable-et-depenses.html">ADR-0023</a>). Suite : <a href="FINANCE-08-PLAN-DE-RELEASES.html">plan de releases</a> et <a href="ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.html">arbitrage</a>. <strong>Aucun code</strong> avant les décisions de la Direction produit.</em></p>
+<h2>1. Les deux documents</h2>
+<div class="table-wrap"><table><thead><tr><th>Document</th><th>Version</th><th>Nature</th><th>Utilité</th></tr></thead><tbody>
+<tr><td><strong>Cahier de paramétrage</strong> du logiciel comptable, SYSCOHADA révisé</td><td>1.1 du 2026-12-11, « à valider ensemble avant le lot 1 »</td><td>Spécification destinée au développeur : dix sections de paramétrage (S1 à S10), classées par dépendance et réparties en quatre lots. Chaque section donne les données, les valeurs par défaut, des règles numérotées (RG-xxx-nn) et un cas de validation chiffré</td><td><strong>Référence de construction</strong> : les règles deviennent des tests nommés d'après leur code</td></tr>
+<tr><td><strong>Cas de test</strong> comptables, Cameroun, SYSCOHADA révisé</td><td>1.0 du 2026-12-08</td><td>Douze cas chiffrés au franc près (CT-01 à CT-12), tous qualifiés d'<strong>indispensables</strong>, avec l'écriture et le résultat attendus</td><td><strong>Recette</strong> : chaque cas devient un test automatisé et une ligne de fiche de recette</td></tr>
+</tbody></table></div>
+<p>Ces deux documents <strong>confirment D96</strong> : le RAF attend un vrai logiciel de comptabilité, en droit OHADA et camerounais (le cahier de paramétrage ne cite plus aucune obligation française). Ils <strong>précisent</strong> la V1 bien au-delà du registre des exigences. Ils <strong>débordent</strong> aussi de la V1 sur quatre points (§ 4).</p>
+<h2>2. Ce que le RAF demande</h2>
+<h3>2.1 Un ordre de construction en quatre lots</h3>
+<ol><li><strong>Noyau</strong> (S1 à S4) : dossier et exercices, plan de comptes, taxes, journaux. Résultat : saisir et valider des écritures, éditer journal, grand livre et balance.</li><li><strong>Tiers et facturation</strong> (S5 à S8) : clients et fournisseurs, conditions et modes de paiement (mobile money compris), régimes fiscaux des tiers, catégories d'articles. Les factures et avoirs génèrent leurs écritures.</li><li><strong>Trésorerie</strong> (S9) : import des relevés de banque et de mobile money, règles d'imputation, lettrage, rapprochement.</li><li><strong>Sécurité et clôture</strong> (S10) : droits, verrouillage, clôture d'exercice, à-nouveaux, états financiers SYSCOHADA, données de la DSF.</li></ol>
+<p><strong>Méthode</strong> : démonstration à la fin de chaque lot sur les jeux de test du RAF ; aucun lot ne démarre avant la validation comptable du précédent ; un lot est validé quand le logiciel produit la balance attendue au franc près ; toute règle découverte en route reçoit un code RG. Cette méthode recoupe la charte de tests du projet (fiche de recette, « Je valide »).</p>
+<p>Les <strong>budgets et le circuit des dépenses</strong>, en V1 selon D96, n'apparaissent dans aucun des deux documents : ils restent portés par le <a href="CADRAGE-FINANCE-BUDGETS-ET-DEPENSES.html">cadrage</a> et attendent les réponses du RCCI.</p>
+<h3>2.2 Les règles qui structurent le logiciel</h3>
+<ul><li><strong>Montants</strong> en francs CFA, entiers ; l'écart d'arrondi est porté sur la dernière ligne.</li><li><strong>Cameroun</strong> : TVA à 19,25 % (17,5 % plus 10 % de centimes additionnels communaux, ventilables à part) ; exigibilité à la livraison pour les biens, à l'encaissement pour les services, au dédouanement pour les importations ; déclaration mensuelle.</li><li><strong>Aucune valeur fiscale codée en dur</strong> : taux, déclarations, identifiant fiscal (NIU) et retenues sont rattachés à un <strong>pays</strong> paramétrable, avec dates de validité. Cela confirme FIN-SOC-07.</li><li><strong>Écritures</strong> : pièce équilibrée d'au moins deux lignes ; brouillon modifiable sans consommer de numéro ; numéro continu sans trou, par journal et par exercice, attribué à la validation ; écriture validée ni modifiable ni supprimable, corrigée par contrepassation ; <strong>écritures validées chaînées par empreinte</strong>, avec contrôle d'intégrité disponible à tout moment.</li><li><strong>Piste d'audit</strong> sur les écritures et sur le paramétrage : qui, quoi, quand, avant et après.</li><li><strong>Plan de comptes</strong> : compte collectif mouvementé seulement avec un tiers ; compte mouvementé désactivé, jamais supprimé ; chaque compte des classes 1 à 8 rattaché à une <strong>rubrique des états financiers</strong> ; classe 9 exclue de la balance générale.</li><li><strong>Mobile money</strong> : mode de règlement à part entière, avec son journal et ses frais générés automatiquement.</li><li><strong>Retenue de TVA à la source</strong> (État, établissements publics, grandes entreprises désignées) et <strong>TVA pour compte</strong> des prestataires non résidents, avec pièce justificative obligatoire et datée.</li><li><strong>Clôture</strong> : pré-contrôles bloquants (aucun brouillon ; comptes d'attente 471 et de virements internes 585 soldés ; balance équilibrée ; collectifs égaux à leurs tiers) ; à-nouveaux détaillant les factures non lettrées ; exercice clos définitivement figé.</li></ul>
+<h2>3. Correspondance avec le registre des exigences</h2>
+<div class="table-wrap"><table><thead><tr><th>Sections et cas du RAF</th><th>Exigences du registre</th><th>Placement D96</th><th>Remarque</th></tr></thead><tbody>
+<tr><td>S1 Dossier et exercices</td><td>FIN-SOC-06, FIN-SOC-07, FIN-SOC-11, FIN-CPT-02</td><td>V1</td><td>Le RAF autorise deux exercices ouverts (N et N+1) ; le registre parle du précédent jusqu'à sa clôture : à aligner (H6)</td></tr>
+<tr><td>S2 Plan de comptes</td><td>FIN-CPT-01</td><td>V1</td><td>Ajoute la rubrique des états financiers par compte, utile dès la V1 même si les états viennent en V2</td></tr>
+<tr><td>S3 Taxes et retenues</td><td>FIN-FIS-01</td><td>V1</td><td>Précise les codes (normal, exonéré, export, retenue à la source, non résident, non récupérable)</td></tr>
+<tr><td>S4 Journaux, CT-07, CT-08</td><td>FIN-CPT-03, FIN-CPT-04, FIN-SOC-04, FIN-SOC-05</td><td>V1</td><td><strong>Chaînage par empreinte</strong> : nouveau, à ajouter au registre</td></tr>
+<tr><td>S5 Tiers</td><td>FIN-TIE-01 à 04</td><td>V1</td><td>Ajoute la balance auxiliaire égale au collectif</td></tr>
+<tr><td>S6 Conditions et modes de paiement</td><td>FIN-TIE-01, FIN-TRE-05</td><td>V1, sauf balance âgée en V2</td><td>Échéancier fractionné, frais mobile money, plafond des espèces</td></tr>
+<tr><td>S7 Régimes fiscaux des tiers</td><td>FIN-TIE-01, FIN-FIS-01</td><td>V1</td><td>Pièce d'exonération ou de retenue exigée, avec validité</td></tr>
+<tr><td>S8 Catégories d'articles</td><td>FIN-BUD-01 (catégories de budget)</td><td>V1</td><td>Rapprocher catégories d'articles et catégories de budget : une seule nomenclature</td></tr>
+<tr><td>CT-01 à CT-04 (achat, services à l'encaissement, importation, avoir)</td><td>FIN-CPT-05, FIN-FIS-01, FIN-CPT-07</td><td>V1</td><td>—</td></tr>
+<tr><td>CT-05 Règlement et lettrage partiels, relance</td><td>FIN-CPT-07, FIN-TRE-09</td><td>V1 ; relance « plus tard »</td><td>—</td></tr>
+<tr><td>S9, CT-06 Import des relevés, règles d'imputation, rapprochement</td><td>FIN-TRE-02, FIN-TRE-03, FIN-TRE-04</td><td>Manuel en V1 ; import et règles en <strong>V2</strong></td><td><strong>Écart</strong> (§ 4)</td></tr>
+<tr><td>CT-09 Saisie refusée sur une période close</td><td>FIN-CLO-01</td><td>V1</td><td>Le logiciel propose une date dans la première période ouverte</td></tr>
+<tr><td>RG-TVA-08 État préparatoire de TVA</td><td>FIN-FIS-02</td><td><strong>V2</strong></td><td><strong>Écart</strong> (§ 4)</td></tr>
+<tr><td>S10, CT-10 Clôture annuelle et à-nouveaux</td><td>FIN-CLO-02, FIN-CLO-03</td><td><strong>V2</strong></td><td><strong>Écart</strong> (§ 4)</td></tr>
+<tr><td>CT-11 États financiers et DSF</td><td>FIN-EDI-04, FIN-FIS-03</td><td><strong>V2</strong></td><td><strong>Écart</strong> (§ 4)</td></tr>
+<tr><td>CT-12 Ventilation analytique</td><td>FIN-CPT-11</td><td><strong>Plus tard</strong></td><td><strong>Écart</strong> (§ 4)</td></tr>
+</tbody></table></div>
+<h2>4. Les quatre écarts avec D96</h2>
+<p>Le RAF qualifie d'indispensables des fonctions que D96 place en V2 ou plus tard. Ce n'est pas forcément une contradiction : « indispensable » ne dit pas « avant la mise en production ». Mais chaque écart a une <strong>échéance réelle</strong>, qui ne dépend pas du découpage choisi :</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Fonction</th><th>Placement D96</th><th>Échéance réelle</th><th>Risque si elle manque</th></tr></thead><tbody>
+<tr><td>X1</td><td><strong>Ventilation analytique</strong> (CT-12)</td><td>Plus tard (multi-axes)</td><td>Dès la première facture, si la Direction veut suivre ses coûts par activité</td><td>Ventilation impossible à refaire après coup sur des écritures validées</td></tr>
+<tr><td>X2</td><td><strong>État préparatoire de la déclaration de TVA</strong> (RG-TVA-08)</td><td>V2</td><td>La première déclaration mensuelle après la mise en production (date limite à confirmer par le RAF)</td><td>Le RAF reconstitue la TVA à la main depuis la balance, chaque mois</td></tr>
+<tr><td>X3</td><td><strong>Clôture annuelle, à-nouveaux, états financiers et DSF</strong> (CT-10, CT-11)</td><td>V2</td><td>Avant la clôture du premier exercice tenu dans l'application</td><td>Exercice impossible à clore et à déclarer dans l'outil</td></tr>
+<tr><td>X4</td><td><strong>Import des relevés et règles d'imputation</strong> (CT-06)</td><td>V2</td><td>Aucune : la saisie manuelle reste possible</td><td>Charge de saisie, mais aucun blocage</td></tr>
+</tbody></table></div>
+<p>Le <a href="FINANCE-08-PLAN-DE-RELEASES.html">plan de releases</a> et l'<a href="ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.html">arbitrage F-2</a> proposent un placement pour chacun.</p>
+<h2>5. Points à harmoniser (questions au RAF)</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Point</th><th>Proposition</th></tr></thead><tbody>
+<tr><td>H1</td><td><strong>Longueur des comptes</strong> : 4 chiffres dans les cas de test, 6 dans le cahier de paramétrage</td><td>Le logiciel complète par des zéros (cas S2-A du RAF) : les cas de test restent valables</td></tr>
+<tr><td>H2</td><td><strong>Compte d'attente de la TVA exigible à l'encaissement</strong> : deux numéros différents selon le document</td><td>Le RAF fixe le compte</td></tr>
+<tr><td>H3</td><td><strong>Centimes additionnels</strong> : ventilation à part présentée comme facultative</td><td>Le RAF dit si Investally la suit à part</td></tr>
+<tr><td>H4</td><td><strong>Formats</strong> : relevés de banque et de mobile money, déclaration de TVA mensuelle, DSF</td><td>Un exemple anonymisé de chaque</td></tr>
+<tr><td>H5</td><td><strong>Exercice de démarrage</strong> : les exemples portent sur 2026 et sur 2027</td><td>Le RAF dit sur quel exercice démarrer ; une bascule en début d'exercice reste préférable (FIN-REP-04)</td></tr>
+<tr><td>H6</td><td><strong>Exercices ouverts</strong> : deux (N et N+1) selon le RAF, l'exercice courant plus le précédent jusqu'à sa clôture selon le registre</td><td>Autoriser les deux cas : N-1 non clos et N+1 ouvert par anticipation, jamais trois</td></tr>
+<tr><td>H7</td><td><strong>Catégories</strong> : catégories d'articles du RAF et catégories de budget du cadrage</td><td>Une seule nomenclature, rattachée aux comptes SYSCOHADA</td></tr>
+</tbody></table></div>
+<h2>6. Pièces que le RAF doit fournir</h2>
+<p>Elles complètent la liste de la <a href="FINANCE-06-NOTE-AU-RAF-PERIMETRE-V1.html">note au RAF</a> (§ 6). Toutes <strong>anonymisées</strong>, sans numéro de compte bancaire ni salaire individuel.</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Pièce</th><th>Débloque</th></tr></thead><tbody>
+<tr><td>P1</td><td>Plan de comptes SYSCOHADA révisé complet (Excel), avec la <strong>rubrique des états financiers</strong> de chaque compte</td><td>R1</td></tr>
+<tr><td>P2</td><td>Codes TVA et retenues camerounais, taxes additionnelles, <strong>modèle de déclaration mensuelle</strong> et correspondance codes → rubriques</td><td>R1, R2</td></tr>
+<tr><td>P3</td><td>Journaux utilisés, numérotation, règle des brouillons (qui valide, quand)</td><td>R1</td></tr>
+<tr><td>P4</td><td><strong>Jeu de test n° 1</strong> : une vingtaine d'écritures d'un mois réel et la balance attendue</td><td>R1</td></tr>
+<tr><td>P5</td><td>Codification des tiers, conditions de paiement réelles, opérateurs de mobile money et leurs frais, plafond légal des espèces</td><td>R2</td></tr>
+<tr><td>P6</td><td>Situations fiscales des tiers, mentions légales et pièces justificatives par régime</td><td>R2</td></tr>
+<tr><td>P7</td><td>Catégories et leurs comptes ; seuil d'immobilisation ; usage du compte 481</td><td>R2, R3</td></tr>
+<tr><td>P8</td><td>Deux ou trois relevés réels de banque et de mobile money, dans leurs formats</td><td>R4 (rapprochement manuel), V2 (import)</td></tr>
+<tr><td>P9</td><td>Check-list de clôture actuelle ; matrice des droits (avec le RCCI)</td><td>R3, R4</td></tr>
+<tr><td>P10</td><td>États financiers SYSCOHADA réels et balance correspondante ; format de la DSF</td><td>V2</td></tr>
+<tr><td>P11</td><td>Réponses aux harmonisations H1 à H7</td><td>R0</td></tr>
+</tbody></table></div></main></body></html>

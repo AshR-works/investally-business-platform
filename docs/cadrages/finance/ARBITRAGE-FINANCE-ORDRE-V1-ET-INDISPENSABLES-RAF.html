@@ -1,0 +1,90 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arbitrage — Finance : ordre de construction de la V1 (F-1) et placement des indispensables du RAF (F-2)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Arbitrage — Finance : ordre de construction de la V1 (F-1) et placement des indispensables du RAF (F-2)</h1>
+<p><em>2026-12-11 · Méthode : <a href="../../METHODE-D-ARBITRAGE.html">METHODE-D-ARBITRAGE</a>. <strong>Décision laissée à la Direction produit.</strong> Les notes sont des jugements de l'équipe technique, à contester. Suite du <a href="FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.html">cahier de paramétrage et des cas de test du RAF</a> ; préalable au <a href="FINANCE-08-PLAN-DE-RELEASES.html">plan de releases</a>.</em></p>
+<h2>1. Contexte</h2>
+<ul><li><strong>Déjà décidé, sans changement</strong> :</li><li>application Finance propre à l'entreprise (D80, ADR-0019) ;</li><li>plateforme séparée derrière l'identité commune (D82, ADR-0021) : la question de l'emplacement posée le 26 novembre dans l'<a href="ARBITRAGE-FINANCE-EMPLACEMENT-PREMIERE-TRANCHE.html">arbitrage de la première tranche</a> est donc <strong>dépassée</strong> ;</li><li>contenu de la V1 : socle, contrôle interne, budgets et dépenses, noyau comptable SYSCOHADA, reprise ; une seule mise en production (D96, ADR-0023).</li><li><strong>Ce qui est nouveau</strong> : le RAF a remis un cahier de paramétrage (11 décembre) et douze cas de test. Il y fixe un <strong>ordre de construction</strong> (le noyau comptable d'abord) et qualifie d'<strong>indispensables</strong> quatre fonctions que D96 place en V2 ou plus tard (écarts X1 à X4).</li><li><strong>Pourquoi maintenant</strong> : le plan de releases et le modèle de données de R0 en dépendent.</li></ul>
+<h2>2. F-1 — Dans quel ordre construire la V1 ?</h2>
+<p>L'ADR-0023 indique, comme parade au délai : « livrer d'abord en recette le socle, le contrôle interne et les dépenses, puis le noyau comptable ». Le RAF demande l'inverse.</p>
+<h3>Options</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Principe</th><th>Avantages</th><th>Inconvénients</th><th>Réversibilité</th></tr></thead><tbody>
+<tr><td><strong>A. Dépenses d'abord</strong> (parade de l'ADR-0023, statu quo)</td><td>Budgets, dépenses et contrôle interne en recette d'abord, puis le noyau comptable</td><td>Le circuit voulu par le DG est visible tôt ; le RCCI peut recetter le contrôle interne plus vite</td><td>Les factures et paiements doivent générer des écritures : sans noyau, il faut une écriture provisoire à refaire ; les catégories de budget pointent vers un plan de comptes pas encore importé ; contraire à la méthode du RAF</td><td>🟡</td></tr>
+<tr><td><strong>B. Noyau comptable d'abord</strong> (ordre du RAF)</td><td>Noyau, puis tiers et factures, puis budgets et dépenses, puis trésorerie</td><td>Chaque release s'appuie sur la précédente sans provisoire ; le RAF recette dès R1 sur son jeu de test ; les dépenses naissent branchées sur de vraies écritures</td><td>Le circuit des dépenses n'arrive en recette qu'en troisième release</td><td>🟡</td></tr>
+<tr><td><strong>C. En parallèle</strong></td><td>Noyau et dépenses menés de front</td><td>Les deux avancent</td><td>Un seul développeur : deux chantiers, deux recettes, risque de ne finir ni l'un ni l'autre</td><td>🟡</td></tr>
+</tbody></table></div>
+<h3>Grille (poids de la méthode, notes de 1 à 5, maximum 160)</h3>
+<div class="table-wrap"><table><thead><tr><th>Critère</th><th>Poids</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>
+<tr><td>Valeur métier</td><td>5</td><td>4</td><td>4</td><td>4</td></tr>
+<tr><td>Risque (sécurité, juridique, délai)</td><td>5</td><td>3</td><td>4</td><td>2</td></tr>
+<tr><td>Cohérence avec l'architecture et les décisions</td><td>4</td><td>3</td><td>4</td><td>3</td></tr>
+<tr><td>Réversibilité</td><td>4</td><td>3</td><td>4</td><td>3</td></tr>
+<tr><td>Coût et délai</td><td>3</td><td>3</td><td>4</td><td>2</td></tr>
+<tr><td>Coût de maintenance</td><td>3</td><td>3</td><td>4</td><td>3</td></tr>
+<tr><td>Expérience utilisateur</td><td>4</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>Accessibilité et sécurité</td><td>4</td><td>4</td><td>4</td><td>4</td></tr>
+<tr><td><strong>Score pondéré</strong></td><td></td><td><strong>105</strong></td><td><strong>124</strong></td><td><strong>97</strong></td></tr>
+</tbody></table></div>
+<h3>Recommandation F-1 : <strong>B</strong></h3>
+<p>Le module des dépenses envoie ses écritures au module comptable (ADR-0023) : le construire d'abord oblige à un provisoire. L'ordre du RAF évite cette reprise et lui permet de recetter dès la première release. La date de mise en production ne change pas, puisqu'il n'y en a qu'une à la fin de la V1.</p>
+<p>Ce qui ferait changer d'avis : un besoin de la Direction générale de voir le circuit des dépenses en démonstration avant le noyau.</p>
+<h2>3. F-2 — Où placer les quatre indispensables du RAF ?</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Fonction</th><th>Placement D96</th><th>Échéance réelle</th></tr></thead><tbody>
+<tr><td>X1</td><td>Ventilation analytique (CT-12)</td><td>Plus tard</td><td>Dès la première facture : une ventilation ne se refait pas sur des écritures validées</td></tr>
+<tr><td>X2</td><td>État préparatoire de la déclaration de TVA (RG-TVA-08)</td><td>V2</td><td>La première déclaration mensuelle après la mise en production</td></tr>
+<tr><td>X3</td><td>Clôture annuelle, à-nouveaux, états financiers, DSF (CT-10, CT-11)</td><td>V2</td><td>Avant la clôture du premier exercice tenu dans l'application</td></tr>
+<tr><td>X4</td><td>Import des relevés et règles d'imputation (CT-06)</td><td>V2</td><td>Aucune : la saisie manuelle reste possible</td></tr>
+</tbody></table></div>
+<h3>Options</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Principe</th><th>Avantages</th><th>Inconvénients</th><th>Réversibilité</th></tr></thead><tbody>
+<tr><td><strong>A. Statu quo D96</strong></td><td>X1 plus tard ; X2, X3 et X4 en V2</td><td>V1 la plus courte ; aucune décision à modifier</td><td>TVA mensuelle reconstituée à la main ; analytique impossible sur l'historique ; aucune échéance pour X3</td><td>🟡 (X1 irréversible)</td></tr>
+<tr><td><strong>B. Tout en V1</strong></td><td>X1 à X4 en V1</td><td>Répond à toute la demande du RAF dès la production</td><td>V1 allongée d'environ 9 à 14 semaines ; contredit D96 sur la clôture annuelle et les états</td><td>🟢</td></tr>
+<tr><td><strong>C. Placement ciblé</strong></td><td>X1 en version simple (un axe) et X2 en V1 ; X3 en V2 avec une <strong>échéance</strong> : avant la première clôture d'exercice ; X4 en V2</td><td>Couvre les deux besoins qui commencent le premier jour, pour 2 à 3 semaines de plus ; garde l'esprit de D96</td><td>Petit amendement à D96 ; X3 devient une échéance à tenir</td><td>🟢</td></tr>
+</tbody></table></div>
+<h3>Grille (maximum 160)</h3>
+<div class="table-wrap"><table><thead><tr><th>Critère</th><th>Poids</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>
+<tr><td>Valeur métier</td><td>5</td><td>3</td><td>5</td><td>4</td></tr>
+<tr><td>Risque</td><td>5</td><td>2</td><td>3</td><td>4</td></tr>
+<tr><td>Cohérence avec l'architecture et les décisions</td><td>4</td><td>5</td><td>2</td><td>4</td></tr>
+<tr><td>Réversibilité</td><td>4</td><td>3</td><td>4</td><td>4</td></tr>
+<tr><td>Coût et délai</td><td>3</td><td>5</td><td>1</td><td>4</td></tr>
+<tr><td>Coût de maintenance</td><td>3</td><td>4</td><td>3</td><td>4</td></tr>
+<tr><td>Expérience utilisateur</td><td>4</td><td>2</td><td>5</td><td>4</td></tr>
+<tr><td>Accessibilité et sécurité</td><td>4</td><td>4</td><td>4</td><td>4</td></tr>
+<tr><td><strong>Score pondéré</strong></td><td></td><td><strong>108</strong></td><td><strong>112</strong></td><td><strong>128</strong></td></tr>
+</tbody></table></div>
+<h3>Risques</h3>
+<div class="table-wrap"><table><thead><tr><th>Risque</th><th>Option</th><th>Probabilité</th><th>Impact</th><th>Parade</th></tr></thead><tbody>
+<tr><td>Déclaration de TVA fausse ou tardive</td><td>A</td><td>Moyenne</td><td>Pénalités</td><td>X2 en V1 (option C)</td></tr>
+<tr><td>Exercice impossible à clore dans l'outil</td><td>A, C</td><td>Faible si l'échéance est tenue</td><td>Retour à l'ancien outil pour la clôture</td><td>Échéance de R6 inscrite au plan ; bascule en début d'exercice</td></tr>
+<tr><td>Analytique demandée après coup</td><td>A</td><td>Moyenne</td><td>Suivi des coûts par activité impossible sur l'historique</td><td>Axe simple dès R2 (option C)</td></tr>
+<tr><td>Mise en production repoussée</td><td>B</td><td>Forte</td><td>V1 tardive</td><td>Aucune, sinon renoncer à B</td></tr>
+</tbody></table></div>
+<h3>Dette induite</h3>
+<ul><li><strong>A</strong> : la TVA mensuelle hors de l'outil ; un historique sans analytique.</li><li><strong>B</strong> : aucune fonctionnelle, mais une V1 plus longue.</li><li><strong>C</strong> : l'analytique multi-axes reste à faire, au-dessus de l'axe simple ; R6 devient une échéance.</li></ul>
+<h3>Recommandation F-2 : <strong>C</strong></h3>
+<p>Les deux fonctions dont le besoin commence le premier jour (TVA mensuelle, ventilation analytique) entrent en V1, sous une forme simple. Celles dont l'échéance est la fin du premier exercice restent en V2, avec cette échéance écrite au plan.</p>
+<p>Ce qui ferait changer d'avis : un RAF qui ne suit pas d'analytique aujourd'hui (X1 resterait « plus tard »), ou une bascule en cours d'exercice qui rapproche la première clôture (X3 passerait en V1).</p>
+<h2>4. Décision attendue</h2>
+<p><strong>Réponse courte</strong> : « F-1 B, F-2 C », ou une autre combinaison.</p>
+<p>Une fois la décision prise, elle est consignée au registre (D97), le registre des exigences est mis à jour (placement de FIN-CPT-11 et FIN-FIS-02, échéance de FIN-CLO-02, FIN-CLO-03, FIN-EDI-04 et FIN-FIS-03, nouvelle exigence de chaînage des écritures), et la release R0 peut démarrer.</p></main></body></html>
