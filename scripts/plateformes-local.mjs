@@ -192,8 +192,12 @@ if ((await db.query('SELECT count(*)::int AS n FROM iam.users')).rows[0].n === 0
 }
 await db.end();
 if (seed === 'demo') {
-  node(comptesDir, join('dist', 'src', 'cli', 'create-demo-users.js'), [], { ...comptesEnv, DEMO_ACCOUNTS_FILE: join(home, 'demo-accounts.json') }, 'comptes de démonstration');
-  say(`✔ Comptes de démonstration : mots de passe dans ${join(home, 'demo-accounts.json')} (local, droits restreints).`);
+  node(comptesDir, join('dist', 'src', 'cli', 'create-demo-users.js'), [], {
+    ...comptesEnv, DEMO_ACCOUNTS_FILE: join(home, 'demo-accounts.json'),
+    // Adresses écrites dans le champ « info » de chaque compte (applications lancées par cette pile).
+    DEMO_APPLICATION_URLS: `RH=http://127.0.0.1:${HR_WEB_PORT},ADMINISTRATION=http://127.0.0.1:${ADMIN_WEB_PORT}`,
+  }, 'comptes de démonstration');
+  say(`✔ Comptes de démonstration : mots de passe, applications, adresses et accès dans ${join(home, 'demo-accounts.json')} (local, droits restreints).`);
 }
 
 // --- services --------------------------------------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { RoleCode } from '@investally/acces';
+import { PLATEFORMES, Plateforme, RoleCode, peutEntrerAvecRoles, resolveGrants } from '@investally/acces';
 
 /** Compte de démonstration : adresse (domaine .test réservé, jamais joignable), nom fictif, rôle et responsable. */
 export interface DemoUser {
@@ -10,6 +10,11 @@ export interface DemoUser {
   extraRoles?: readonly RoleCode[];
   /** Adresse du responsable hiérarchique (sert aux portées « équipe »), à créer avant. */
   managerEmail?: string;
+  /**
+   * Ce que le compte peut faire dans chaque plateforme où il entre, en clair, pour le fichier des comptes de démonstration.
+   * Une entrée par plateforme ouverte par ses rôles, ni plus ni moins (vérifié par les tests contre le catalogue des droits).
+   */
+  acces: Partial<Record<Plateforme, string>>;
 }
 
 const domain = 'demo.investally.test';
@@ -23,22 +28,22 @@ const domain = 'demo.investally.test';
  * Ordre : les responsables avant leurs équipes.
  */
 export const DEMO_USERS: readonly DemoUser[] = [
-  { email: `admin2@${domain}`, name: 'Alice Seconde Administratrice', role: RoleCode.AccountsAdmin },
+  { email: `admin2@${domain}`, name: 'Alice Seconde Administratrice', role: RoleCode.AccountsAdmin, acces: { ADMINISTRATION: "Administrateur des comptes : comptes, rôles, droits, exports et supervision ; validation à deux pour les actions sensibles" } },
   // D93 (CPT4-4, CPT4-5) : le superviseur (lecture seule) et un compte de secours de démonstration, dont chaque connexion alerte.
-  { email: `superviseur@${domain}`, name: 'Sacha Superviseur', role: RoleCode.Supervisor },
-  { email: `secours@${domain}`, name: 'Compte de secours (démonstration)', role: RoleCode.EmergencyAdmin },
-  { email: `direction@${domain}`, name: 'Diane Direction', role: RoleCode.Direction },
+  { email: `superviseur@${domain}`, name: 'Sacha Superviseur', role: RoleCode.Supervisor, acces: { ADMINISTRATION: "Superviseur, lecture seule : sessions ouvertes, connexions, refus d'accès, journal des comptes, état des services" } },
+  { email: `secours@${domain}`, name: 'Compte de secours (démonstration)', role: RoleCode.EmergencyAdmin, acces: { ADMINISTRATION: "Compte de secours : mêmes droits que l'administrateur des comptes ; chaque connexion affiche le bandeau rouge et envoie un e-mail d'alerte aux administrateurs" } },
+  { email: `direction@${domain}`, name: 'Diane Direction', role: RoleCode.Direction, acces: { RH: 'Direction : lecture de tout le personnel (annuaire, fiches, contrats, absences, présences) ; ses propres absences et présences', CRM: 'Direction : lecture de toute l\'activité commerciale et d\'Investudy, tableaux de bord et exports' } },
   // Responsable de l'équipe commerciale dans l'organigramme RH ET manager d'équipe (D84) : il valide les absences et trace les présences de ses collaborateurs directs.
-  { email: `commercial@${domain}`, name: 'Hugo Responsable Commercial', role: RoleCode.HeadOfSales, extraRoles: [RoleCode.TeamManager] },
-  { email: `compte1@${domain}`, name: 'Camille Chargée de Compte', role: RoleCode.AccountManager, managerEmail: `commercial@${domain}` },
-  { email: `compte2@${domain}`, name: 'Karim Chargé de Compte', role: RoleCode.AccountManager, managerEmail: `commercial@${domain}` },
-  { email: `compte3@${domain}`, name: 'Estelle Chargée de Compte', role: RoleCode.AccountManager, managerEmail: `commercial@${domain}` },
-  { email: `investudy@${domain}`, name: 'Inès Responsable Investudy', role: RoleCode.TrainingManager },
-  { email: `formateur@${domain}`, name: 'Franck Formateur', role: RoleCode.Trainer, managerEmail: `investudy@${domain}` },
-  { email: `support@${domain}`, name: 'Sonia Support', role: RoleCode.Support },
-  { email: `finance@${domain}`, name: 'Félix Finance', role: RoleCode.Finance },
-  { email: `rh@${domain}`, name: 'Rita Ressources Humaines', role: RoleCode.Hr },
-  { email: `fiscalite@${domain}`, name: 'Théo Fiscalité', role: RoleCode.Tax },
+  { email: `commercial@${domain}`, name: 'Hugo Responsable Commercial', role: RoleCode.HeadOfSales, extraRoles: [RoleCode.TeamManager], acces: { RH: "Responsable commercial et manager d'équipe : fiches, présences et absences de son équipe, validation des congés de son équipe ; ses propres demandes", CRM: "Responsable commercial : gestion de l'activité commerciale de son équipe, lecture des opportunités de tous" } },
+  { email: `compte1@${domain}`, name: 'Camille Chargée de Compte', role: RoleCode.AccountManager, managerEmail: `commercial@${domain}`, acces: { RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences', CRM: 'Chargé de compte : ses propres entreprises, contacts, offres, rendez-vous et opportunités ; inscriptions Investudy' } },
+  { email: `compte2@${domain}`, name: 'Karim Chargé de Compte', role: RoleCode.AccountManager, managerEmail: `commercial@${domain}`, acces: { RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences', CRM: 'Chargé de compte : ses propres entreprises, contacts, offres, rendez-vous et opportunités ; inscriptions Investudy' } },
+  { email: `compte3@${domain}`, name: 'Estelle Chargée de Compte', role: RoleCode.AccountManager, managerEmail: `commercial@${domain}`, acces: { RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences', CRM: 'Chargé de compte : ses propres entreprises, contacts, offres, rendez-vous et opportunités ; inscriptions Investudy' } },
+  { email: `investudy@${domain}`, name: 'Inès Responsable Investudy', role: RoleCode.TrainingManager, acces: { RH: "Responsable Investudy : annuaire, fiches de son équipe ; ses propres absences et présences", CRM: 'Responsable Investudy : gestion complète des formations, sessions, apprenants, évaluations et certificats' } },
+  { email: `formateur@${domain}`, name: 'Franck Formateur', role: RoleCode.Trainer, managerEmail: `investudy@${domain}`, acces: { RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences', CRM: 'Formateur : ses propres sessions et leurs apprenants' } },
+  { email: `support@${domain}`, name: 'Sonia Support', role: RoleCode.Support, acces: { RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences', CRM: 'Support : lecture des entreprises, contacts, apprenants, inscriptions et sessions' } },
+  { email: `finance@${domain}`, name: 'Félix Finance', role: RoleCode.Finance, acces: { RH: "Employé : annuaire, sa propre fiche, ses absences et ses présences (l'application Finance n'existe pas encore)", CRM: 'Finance : agréments et commissions (honorer, libérer), lecture des entreprises et des facilitateurs' } },
+  { email: `rh@${domain}`, name: 'Rita Ressources Humaines', role: RoleCode.Hr, acces: { RH: 'Ressources humaines : gestion complète du personnel (fiches, contrats, parcours, absences, présences), validation de toutes les absences' } },
+  { email: `fiscalite@${domain}`, name: 'Théo Fiscalité', role: RoleCode.Tax, acces: { RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences' } },
 ];
 
 /** Mot de passe aléatoire propre à chaque compte (jamais un mot de passe commun ni prévisible). */
@@ -65,4 +70,69 @@ export function assertLocalDatabase(env: NodeJS.ProcessEnv = process.env): void 
   if (!['localhost', '127.0.0.1', '::1', '[::1]'].includes(host)) {
     throw new Error(`Le jeu de démonstration est réservé aux bases locales (hôte « ${host} » refusé)`);
   }
+}
+
+/** Nom affiché de chaque plateforme dans le fichier des comptes de démonstration. */
+const NOMS_DES_PLATEFORMES: Record<Plateforme, string> = {
+  [Plateforme.Rh]: 'RH',
+  [Plateforme.Finance]: 'Finance',
+  [Plateforme.Crm]: 'CRM',
+  [Plateforme.Assets]: 'Assets',
+  [Plateforme.Administration]: 'Administration',
+};
+
+/** Adresse donnée quand la plateforme n'est pas lancée par la pile qui crée les comptes. */
+export const PLATEFORME_NON_LANCEE = 'non lancée par cette pile : ce mot de passe ne sert pas ailleurs';
+
+/** Une ligne du champ « info » : où le compte entre et ce qu'il peut y faire. */
+export interface DemoAccess { application: string; adresse: string; type_acces: string }
+
+/** Une ligne du fichier des comptes de démonstration (le mot de passe n'est écrit que dans ce fichier local). */
+export interface DemoAccountEntry { info?: DemoAccess[]; email: string; role: string; password: string }
+
+/**
+ * Lit les adresses des applications lancées par la pile : `RH=http://127.0.0.1:3002,ADMINISTRATION=http://127.0.0.1:3003`.
+ * Vide : aucune adresse connue. Refuse une plateforme inconnue, un doublon ou une adresse qui n'est pas http(s).
+ */
+export function parseApplicationUrls(raw: string | undefined): ReadonlyMap<Plateforme, string> {
+  const urls = new Map<Plateforme, string>();
+  for (const pair of (raw ?? '').split(',').map((p) => p.trim()).filter(Boolean)) {
+    const at = pair.indexOf('=');
+    const name = pair.slice(0, at).trim().toUpperCase();
+    const url = pair.slice(at + 1).trim();
+    if (at < 1 || !PLATEFORMES.includes(name as Plateforme)) throw new Error(`DEMO_APPLICATION_URLS : plateforme inconnue « ${pair.slice(0, Math.max(at, 0))} »`);
+    if (!/^https?:\/\/[^\s]+$/.test(url)) throw new Error(`DEMO_APPLICATION_URLS : adresse invalide pour ${name}`);
+    if (urls.has(name as Plateforme)) throw new Error(`DEMO_APPLICATION_URLS : ${name} est donné deux fois`);
+    urls.set(name as Plateforme, url);
+  }
+  return urls;
+}
+
+/** Plateformes où les rôles du compte le laissent entrer, selon le catalogue commun (même règle qu'à la connexion). */
+export function plateformesDe(user: DemoUser): Plateforme[] {
+  const roles = [user.role, ...(user.extraRoles ?? [])];
+  const grants = roles.flatMap((role) => resolveGrants(role));
+  return PLATEFORMES.filter((plateforme) => peutEntrerAvecRoles(roles, grants, plateforme));
+}
+
+/** Le champ « info » d'un compte : une ligne par plateforme où il entre, avec l'adresse si la pile la lance. */
+export function demoAccountInfo(user: DemoUser, urls: ReadonlyMap<Plateforme, string>): DemoAccess[] {
+  return plateformesDe(user).map((plateforme) => {
+    const typeAcces = user.acces[plateforme];
+    if (!typeAcces) throw new Error(`Accès de ${user.email} à ${plateforme} non décrit dans DEMO_USERS`);
+    return { application: NOMS_DES_PLATEFORMES[plateforme], adresse: urls.get(plateforme) ?? PLATEFORME_NON_LANCEE, type_acces: typeAcces };
+  });
+}
+
+/**
+ * Recalcule le champ « info » de chaque compte de démonstration connu, placé en tête ; adresse, rôle et mot de passe
+ * restent tels quels. Une ligne qui ne correspond à aucun compte de démonstration est laissée intacte.
+ */
+export function withDemoInfo(entries: readonly DemoAccountEntry[], urls: ReadonlyMap<Plateforme, string>): DemoAccountEntry[] {
+  return entries.map((entry) => {
+    const user = DEMO_USERS.find((u) => u.email === entry.email);
+    if (!user) return entry;
+    const { info: _ancien, ...rest } = entry;
+    return { info: demoAccountInfo(user, urls), ...rest };
+  });
 }
