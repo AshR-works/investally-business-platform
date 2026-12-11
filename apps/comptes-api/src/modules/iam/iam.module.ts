@@ -48,6 +48,13 @@ import { ADMIN_REQUEST_REPOSITORY } from './domain/admin-request';
 import { AdminRequestGate } from './application/admin/admin-request-gate';
 import { ApproveAdminRequestUseCase, CloseAdminRequestUseCase, ListAdminRequestsHandler } from './application/admin/admin-requests.use-cases';
 import { PrismaAdminRequestRepository } from './infrastructure/prisma-admin-request.repository';
+import { EMERGENCY_ALERT_REPOSITORY } from './domain/emergency-alert';
+import { AcknowledgeEmergencyAlertUseCase, EmergencyAccessAlerter, ListOpenEmergencyAlertsHandler } from './application/admin/emergency-access.use-cases';
+import { CheckServicesHandler, ListActiveSessionsHandler, ListSupervisionEventsHandler, SERVICE_PROBE, SUPERVISION_READER } from './application/admin/supervision.queries';
+import { PrismaEmergencyAlertRepository } from './infrastructure/prisma-emergency-alert.repository';
+import { PrismaSupervisionReader } from './infrastructure/prisma-supervision.reader';
+import { HttpServiceProbe } from './infrastructure/http-service-probe';
+import { EmergencyAlertsController, SupervisionController } from './presentation/supervision.controller';
 import { AuthController } from './presentation/auth.controller';
 import { InterneController, JetonDeServiceGuard } from './presentation/interne.controller';
 import { ComptesInternesHandler, EtatDeSessionHandler } from './application/interne/interne.queries';
@@ -57,7 +64,7 @@ import { RequireMfaGuard, RequireRecentMfaGuard } from './presentation/mfa.guard
 /** Composition root du module Identity & Access. */
 @Module({
   imports: [AuditModule, NotificationsModule],
-  controllers: [AuthController, AdminUsersController, AdminRolesController, AdminRequestsController, SessionsController, AdminExportsController, InterneController],
+  controllers: [AuthController, AdminUsersController, AdminRolesController, AdminRequestsController, SessionsController, AdminExportsController, InterneController, SupervisionController, EmergencyAlertsController],
   providers: [
     CreateUserUseCase, LoginUseCase, RefreshSessionUseCase, LogoutUseCase, ChangePasswordUseCase,
     AuthenticateAccessTokenUseCase, SessionTokenService, AccessTokenGuard, RequireMfaGuard, RequireRecentMfaGuard,
@@ -73,6 +80,11 @@ import { RequireMfaGuard, RequireRecentMfaGuard } from './presentation/mfa.guard
     // Validation à deux (D93, CPT4-2).
     AdminRequestGate, ListAdminRequestsHandler, ApproveAdminRequestUseCase, CloseAdminRequestUseCase,
     { provide: ADMIN_REQUEST_REPOSITORY, useClass: PrismaAdminRequestRepository },
+    // Supervision et compte de secours (D93, CPT4-4, CPT4-5).
+    ListActiveSessionsHandler, ListSupervisionEventsHandler, CheckServicesHandler, EmergencyAccessAlerter, ListOpenEmergencyAlertsHandler, AcknowledgeEmergencyAlertUseCase,
+    { provide: SUPERVISION_READER, useClass: PrismaSupervisionReader },
+    { provide: SERVICE_PROBE, useClass: HttpServiceProbe },
+    { provide: EMERGENCY_ALERT_REPOSITORY, useClass: PrismaEmergencyAlertRepository },
     { provide: INVITATION_TOKEN_FACTORY, useClass: Sha256RefreshTokenFactory },
     StartMfaEnrollmentUseCase, ConfirmMfaEnrollmentUseCase, VerifyMfaUseCase, RegenerateRecoveryCodesUseCase, ResetMfaUseCase,
     { provide: RECOVERY_CODE_REPOSITORY, useClass: PrismaRecoveryCodeRepository },

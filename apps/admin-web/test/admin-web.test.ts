@@ -11,7 +11,8 @@ import { AdminRequestKind, AdminRequestStatus } from '../../comptes-api/src/modu
 import { ADMIN_EXPORT_HEADERS, ADMIN_EXPORT_KINDS, DEFAULT_SESSION_DAYS, MAX_SESSION_DAYS } from '../../comptes-api/src/modules/iam/application/admin/admin-export-spec';
 import type { Profile, RoleView } from '@investally/ui/lib/types';
 import { DEFAULT_PERIOD, EXPORTS, PERIODS, validPeriod } from '../lib/exports';
-import { activeNav, ADMIN_NAV, visibleNav } from '../lib/nav';
+import { activeNav, ADMIN_NAV, homeFor, visibleNav } from '../lib/nav';
+import { canAcknowledge, describeDenial, describeJournal, describeLogin, servicesSummary, SUPERVISION_VIEWS, type SupervisionEvent } from '../lib/supervision';
 import { PLATEFORMES, revocationBody, REVOCATION_CHOICES, revocationDone } from '../lib/plateformes';
 import { ADMIN_ROLES, groupRoles, HIDDEN_ROLES, mergeGrants, needsSecondAdmin, toggleRole } from '../lib/roles';
 import { type AdminRequestListItem, availableDecisions, describeRequest, isPendingResult, KIND_LABELS, STATUS_LABELS } from '../lib/requests';
@@ -41,7 +42,7 @@ describe('application Administration : structure', () => {
     expect(read('app/(app)/layout.tsx')).toMatch(/<Gate allow=\{\['ready'\]\}>/);
   });
 
-  it('aucun écran métier : seulement utilisateurs, demandes, droits et exports (IW-1, D93)', () => {
+  it('aucun écran métier : seulement utilisateurs, demandes, droits, exports et supervision (IW-1, D93)', () => {
     const pages: string[] = [];
     const walk = (dir: string) => {
       for (const name of readdirSync(join(root, dir))) {
@@ -53,6 +54,8 @@ describe('application Administration : structure', () => {
     walk('app');
     expect(pages.sort()).toEqual([
       'app/(app)/exports/page.tsx', 'app/(app)/page.tsx', 'app/(app)/requests/page.tsx', 'app/(app)/rights/page.tsx',
+      'app/(app)/supervision/connexions/page.tsx', 'app/(app)/supervision/journal/page.tsx', 'app/(app)/supervision/page.tsx',
+      'app/(app)/supervision/refus/page.tsx', 'app/(app)/supervision/services/page.tsx',
       'app/forgot-password/page.tsx', 'app/invitation/page.tsx', 'app/login/page.tsx', 'app/mfa/page.tsx', 'app/reset-password/page.tsx',
     ]);
   });
@@ -149,10 +152,12 @@ describe('administration séparée et validation à deux (D93)', () => {
 
   it('les rôles d’administration de l’interface sont exactement ceux du catalogue commun ; le Super administrateur n’est pas proposé', () => {
     expect([...ADMIN_ROLES].sort()).toEqual([...ROLES_D_ADMINISTRATION].sort());
-    expect(HIDDEN_ROLES).toEqual([RoleCode.SuperAdmin]);
+    expect(HIDDEN_ROLES).toEqual([RoleCode.SuperAdmin, RoleCode.EmergencyAdmin]);
     const shown = groupRoles(serverRoles).flatMap((g) => g.roles.map((r) => r.code));
     expect(shown).not.toContain('SUPER_ADMIN');
     expect(shown).toContain('ACCOUNTS_ADMIN');
+    expect(shown).toContain('SUPERVISOR');
+    expect(shown).not.toContain('EMERGENCY_ADMIN');
     expect(groupRoles(serverRoles).map((g) => g.group.id)).not.toContain('autres');
   });
 
@@ -198,5 +203,61 @@ describe('administration séparée et validation à deux (D93)', () => {
     expect(isPendingResult({ pending: true, request: request() })).toBe(true);
     expect(isPendingResult({ emailSent: true })).toBe(false);
     expect(isPendingResult(undefined)).toBe(false);
+  });
+});
+
+describe('supervision et compte de secours (D93, CPT4-4, CPT4-5)', () => {
+  const supervisor = (): Profile => ({ ...profile([]), roles: ['SUPERVISOR'], permissions: resolveGrants(RoleCode.Supervisor).map((g) => ({ code: g.permission, scope: g.scope as 'OWN' | 'ALL' })) });
+  const event = (over: Partial<SupervisionEvent>): SupervisionEvent => ({
+    id: 'e', at: '2026-12-10T08:00:00Z', action: 'LOGIN', user: null, entityType: 'User', entityId: 'u', ipAddress: '1', device: 'd', oldValue: null, newValue: null, ...over,
+  });
+
+  it('le superviseur ne voit que la supervision et y arrive en ouvrant l’application ; un administrateur garde les utilisateurs pour accueil', () => {
+    expect(visibleNav(supervisor()).map((i) => i.id)).toEqual(['supervision']);
+    expect(homeFor(supervisor())).toBe('/supervision');
+    const admin: Profile = { ...profile([]), permissions: resolveGrants(RoleCode.AccountsAdmin).map((g) => ({ code: g.permission, scope: 'ALL' as const })) };
+    expect(homeFor(admin)).toBe('/');
+    expect(visibleNav(admin).map((i) => i.id)).toContain('supervision');
+    expect(homeFor(profile([]))).toBeNull();
+    // Le droit en portée « Propre » (chacun ses sessions) n'ouvre pas la supervision.
+    expect(visibleNav({ ...profile([]), permissions: [{ code: 'audit.log.read', scope: 'OWN' }] })).toEqual([]);
+  });
+
+  it('les cinq vues exigent des droits que le superviseur détient en portée « Tous »', () => {
+    const granted = new Map(resolveGrants(RoleCode.Supervisor).map((g) => [g.permission, g.scope]));
+    for (const view of SUPERVISION_VIEWS) expect([view.id, granted.get(view.permission)]).toEqual([view.id, 'ALL']);
+  });
+
+  it('décrit connexions, refus et journal en clair', () => {
+    expect(describeLogin(event({ newValue: { plateforme: 'RH' } }))).toEqual({ result: 'Réussie', tone: 'ok', detail: 'Plateforme RH' });
+    expect(describeLogin(event({ action: 'LOGIN_FAILED', newValue: { reason: 'BAD_PASSWORD', plateforme: 'ADMINISTRATION' } })).detail).toBe('Mot de passe incorrect · plateforme Administration');
+    expect(describeLogin(event({ action: 'LOGIN_FAILED', newValue: { reason: 'MFA_INVALID' } })).detail).toBe('Second facteur incorrect');
+    expect(describeDenial(event({ action: 'ACCESS_DENIED', entityId: 'iam.user.read', newValue: { permission: 'iam.user.read', plateforme: 'RH', plateformeRequise: 'ADMINISTRATION' } })))
+      .toBe('iam.user.read : depuis RH, réservé à Administration');
+    expect(describeDenial(event({ newValue: { permission: 'iam.session.revoke', requiredScope: 'ALL', grantedScope: 'OWN' } }))).toBe('iam.session.revoke : portée « OWN », « ALL » exigée');
+    expect(describeDenial(event({ entityId: 'iam.user.read', newValue: { permission: 'iam.user.read' } }))).toBe('iam.user.read : droit absent');
+    expect(describeJournal(event({ action: 'ROLE_CHANGE', oldValue: { roles: ['SUPPORT'] }, newValue: { roles: ['SUPERVISOR'] } })))
+      .toEqual({ action: 'Changement de rôles', detail: 'Compte · Support → Superviseur' });
+    expect(describeJournal(event({ action: 'CREATE', entityType: 'EmergencyAlert', newValue: { event: 'emergency_login' } })).action).toBe('Connexion du compte de secours');
+  });
+
+  it('résume l’état des services', () => {
+    expect(servicesSummary([{ service: 'COMPTES', status: 'UP', latencyMs: 3 }, { service: 'RH', status: 'UP', latencyMs: 5 }])).toBe('Tous les services répondent.');
+    expect(servicesSummary([{ service: 'COMPTES', status: 'UP', latencyMs: 3 }, { service: 'RH', status: 'DOWN', latencyMs: null }])).toBe('1 service en panne : API RH.');
+  });
+
+  it('le bandeau propose l’acquittement à un administrateur, jamais au compte de secours pour sa propre alerte ni au superviseur', () => {
+    const alert = { id: 'a', occurredAt: '2026-12-10T08:00:00Z', plateforme: 'ADMINISTRATION', ipAddress: '1', device: 'd', user: { id: 'secours', email: 's@x.test', displayName: 'S' } };
+    expect(canAcknowledge(alert, 'admin', true)).toBe(true);
+    expect(canAcknowledge(alert, 'secours', true)).toBe(false);
+    expect(canAcknowledge(alert, 'superviseur', false)).toBe(false);
+    expect(canAcknowledge(alert, undefined, true)).toBe(false);
+  });
+
+  it('le bandeau est placé dans la coque, au-dessus du contenu, et annoncé comme une alerte', () => {
+    const shell = read('components/admin-shell.tsx');
+    expect(shell.indexOf('<EmergencyBanner />')).toBeGreaterThan(-1);
+    expect(shell.indexOf('<EmergencyBanner />')).toBeLessThan(shell.indexOf('<main'));
+    expect(read('components/emergency-banner.tsx')).toMatch(/role="alert"/);
   });
 });

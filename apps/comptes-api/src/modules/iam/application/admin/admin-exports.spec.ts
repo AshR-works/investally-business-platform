@@ -191,7 +191,7 @@ describe('export des sessions', () => {
 describe('qui peut exporter, et la trace de chaque export', () => {
   it('seuls les administrateurs exportent : tout autre rôle est refusé, quel que soit le type d’export', async () => {
     // Le Super administrateur détient aussi le droit, mais n'entre plus dans l'Administration (D93) : seul l'Administrateur des comptes l'exerce.
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.AccountsAdmin && r !== RoleCode.SuperAdmin)) {
+    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.AccountsAdmin && r !== RoleCode.EmergencyAdmin && r !== RoleCode.SuperAdmin)) {
       for (const kind of ['users', 'rights', 'sessions'] as const) {
         await rejects(build().handler.execute({ kind, access: as(role), actor }), 'FORBIDDEN', /réservés aux administrateurs des comptes/);
       }

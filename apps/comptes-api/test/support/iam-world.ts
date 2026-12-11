@@ -27,8 +27,9 @@ import { Plateforme, RoleCode } from '@investally/acces';
 import {
   FakeAccessTokens, FakeHasher, FakeRefreshFactory, InMemoryAttempts, InMemoryHistory, InMemoryRefreshTokens,
   FakeGrantReader, FakeRoleCatalog, InMemoryInvitations, InMemoryRecoveryCodes, InMemorySessions, InMemoryUsers, MutableClock,
-  InMemoryAdminRequests, SequentialIds, actor,
+  InMemoryAdminRequests, InMemoryEmergencyAlerts, RecordingEmailSender, SequentialIds, actor,
 } from './iam-fakes';
+import { AcknowledgeEmergencyAlertUseCase, EmergencyAccessAlerter, ListOpenEmergencyAlertsHandler } from '../../src/modules/iam/application/admin/emergency-access.use-cases';
 
 /** Résultat d'une opération qui a été APPLIQUÉE (échoue si elle a été mise en attente d'un second administrateur). */
 export function applied<T>(result: T | PendingRequestResult): T {
@@ -65,7 +66,12 @@ export function buildIamWorld() {
   const grantReader = new FakeGrantReader(users);
   const tokens = new SessionTokenService(accessTokens, refreshFactory, refreshTokens, ids, grantReader);
   const createUser = new CreateUserUseCase(users, history, hasher, auditRecorder, unitOfWork, clock, ids);
-  const loginUseCase = new LoginUseCase(users, sessions, attempts, hasher, auditRecorder, unitOfWork, clock, ids, tokens, grantReader);
+  const emergencyAlerts = new InMemoryEmergencyAlerts(users);
+  const alertEmails = new RecordingEmailSender();
+  const emergency = new EmergencyAccessAlerter(emergencyAlerts, auditRecorder, alertEmails, ids);
+  const listOpenAlerts = new ListOpenEmergencyAlertsHandler(emergencyAlerts);
+  const acknowledgeAlert = new AcknowledgeEmergencyAlertUseCase(emergencyAlerts, auditRecorder, unitOfWork, clock);
+  const loginUseCase = new LoginUseCase(users, sessions, attempts, hasher, auditRecorder, unitOfWork, clock, ids, tokens, grantReader, emergency);
   const refreshUseCase = new RefreshSessionUseCase(refreshTokens, sessions, users, refreshFactory, auditRecorder, unitOfWork, clock, tokens, grantReader);
   // Plateforme par défaut des tests hérités : la RH (tous les rôles métier y entrent). Les tests de plateforme la donnent explicitement.
   const login = { execute: (c: Omit<LoginCommand, 'plateforme'> & { plateforme?: Plateforme }) => loginUseCase.execute({ plateforme: Plateforme.Rh, ...c }) };
@@ -122,5 +128,6 @@ export function buildIamWorld() {
     invitations, email, authorization, inviteUser, resendInvitation, acceptInvitation, updateUser, setStatus, assignRoles,
     listUsers, getUser, listRoles, listOwnSessions, revokeSession, revokeUserSessions, revokeOtherSessions, refreshFactory,
     adminRequests, gate, listAdminRequests, approveRequest, closeRequest,
+    emergencyAlerts, alertEmails, listOpenAlerts, acknowledgeAlert,
   };
 }

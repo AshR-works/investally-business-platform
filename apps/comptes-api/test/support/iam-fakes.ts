@@ -1,9 +1,11 @@
 import { AuditRecord } from '../../src/modules/audit';
 import { RoleCatalogReader, RoleView } from '../../src/modules/iam/application/admin/user-view';
 import { UserInvitationRecord } from '../../src/modules/iam/domain/invitation';
-import { Plateforme, ROLES, ResolvedGrant, porteUnRoleDAdministration, resolveGrants } from '@investally/acces';
+import { Plateforme, ROLES, ResolvedGrant, porteUnRoleAdministrateur, porteUnRoleDAdministration, resolveGrants } from '@investally/acces';
 import { AdminRequest, AdminRequestKind, AdminRequestRepository, AdminRequestStatus } from '../../src/modules/iam/domain/admin-request';
 import { UserStatus } from '../../src/modules/iam/domain/user';
+import { EmergencyAlert, EmergencyAlertRepository } from '../../src/modules/iam/domain/emergency-alert';
+import { EmailMessage, EmailResult, EmailSender } from '../../src/modules/notifications/application/email-sender';
 import {
   GrantReader, InvitationRepository, KnownFingerprints, LoginAttemptRepository, LoginOutcome, PasswordHistoryRepository, RefreshTokenRepository,
   SessionRepository, UserRepository,
@@ -44,7 +46,7 @@ export class InMemoryUsers implements UserRepository {
   async replaceRoles(id: string, roles: readonly RoleCode[]) { this.roles.set(id, [...roles]); }
   async lockAdministratorInvariant() {}
   async countActiveAdministrators() {
-    return [...this.items.values()].filter((u) => u.status === UserStatus.Active && porteUnRoleDAdministration(this.roles.get(u.id) ?? [])).length;
+    return [...this.items.values()].filter((u) => u.status === UserStatus.Active && porteUnRoleAdministrateur(this.roles.get(u.id) ?? [])).length;
   }
   async managerChainOf(id: string, maxDepth: number) {
     const chain: string[] = [];
@@ -213,5 +215,37 @@ export class InMemoryAdminRequests implements AdminRequestRepository {
   async listRecent(limit: number) {
     return [...this.items.values()].sort((a, b) => b.toProps().requestedAt.getTime() - a.toProps().requestedAt.getTime()).slice(0, limit)
       .map((r) => AdminRequest.restore(r.toProps()));
+  }
+}
+
+/** Alertes du compte de secours en mémoire ; les destinataires sont lus dans les comptes en mémoire (D93, CPT4-5). */
+export class InMemoryEmergencyAlerts implements EmergencyAlertRepository {
+  readonly items = new Map<string, EmergencyAlert>();
+  constructor(private readonly users: InMemoryUsers) {}
+  async save(alert: EmergencyAlert) { this.items.set(alert.id, EmergencyAlert.restore(alert.toProps())); }
+  async lockById(id: string) { const found = this.items.get(id); return found ? EmergencyAlert.restore(found.toProps()) : null; }
+  async listOpen(limit: number) {
+    return [...this.items.values()].map((a) => a.toProps()).filter((a) => a.acknowledgedAt === null)
+      .sort((a, b) => b.occurredAt.getTime() - a.occurredAt.getTime()).slice(0, limit)
+      .map((a) => {
+        const user = this.users.items.get(a.userId);
+        return { id: a.id, occurredAt: a.occurredAt, plateforme: a.plateforme, ipAddress: a.ipAddress, device: a.device, user: user ? { id: user.id, email: user.email.value, displayName: user.displayName } : null };
+      });
+  }
+  async recipients(exceptUserId: string) {
+    return [...this.users.items.values()]
+      .filter((u) => u.id !== exceptUserId && u.status === UserStatus.Active && porteUnRoleDAdministration(this.users.roles.get(u.id) ?? []))
+      .map((u) => ({ userId: u.id, email: u.email.value, displayName: u.displayName }));
+  }
+}
+
+/** Envoi d'e-mails qui retient les messages (et peut échouer sur demande). */
+export class RecordingEmailSender implements EmailSender {
+  readonly sent: EmailMessage[] = [];
+  failFor = new Set<string>();
+  async send(message: EmailMessage): Promise<EmailResult> {
+    if (this.failFor.has(message.to)) return { ok: false, reason: 'UNAVAILABLE' };
+    this.sent.push(message);
+    return { ok: true };
   }
 }

@@ -50,7 +50,7 @@ M = [
  ('E1 un compte métier entre dans l’Administration (connexion)', connexion, "peutEntrerAvecRoles(roles, await this.grants.grantsOf(user.id), command.plateforme)", "peutEntrerAvecRoles([...roles, 'ACCOUNTS_ADMIN' as never], await this.grants.grantsOf(user.id), command.plateforme)"),
  ('E2 entrée dans l’Administration selon les seuls droits (catalogue commun)', administration, "  if (plateforme === Plateforme.Administration && !porteUnRoleDAdministration(roles)) return false;\n", ""),
  # --- Dernier administrateur
- ('I1 administrateurs actifs mal comptés', utilisateurs, "roles: { some: { role: { code: { in: [...ROLES_D_ADMINISTRATION] } } } } },", "roles: { some: { role: { code: { in: ['SUPER_ADMIN'] } } } } },"),
+ ('I1 administrateurs actifs mal comptés', utilisateurs, "roles: { some: { role: { code: { in: [...ROLES_ADMINISTRATEURS] } } } } },", "roles: { some: { role: { code: { in: ['SUPER_ADMIN'] } } } } },"),
 ]
 
 only = sys.argv[1:]

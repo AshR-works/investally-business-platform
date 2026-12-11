@@ -10,6 +10,10 @@
 - Contraintes d'intégrité **dans la base** (CHECK) en plus des règles du domaine : défense en profondeur.
 - Secrets : seuls des **hachages** (mot de passe, jeton de rafraîchissement, codes de secours, OTP) ou des **valeurs chiffrées** (secret TOTP) sont stockés.
 
+### Évolutions de CPT-4b (service des comptes, D93)
+- `iam.emergency_alerts` : alertes de connexion du compte de secours. `id`, `user_id` (compte de secours, sans clé étrangère), `session_id`, `plateforme`, `ip_address`, `device`, `occurred_at`, `acknowledged_by`, `acknowledged_at`. `CHECK` : jamais acquittée par le compte de secours lui-même ; acquittement complet ou absent. Index (`acknowledged_at`, `occurred_at`) pour le bandeau.
+- Rôles `SUPERVISOR` et `EMERGENCY_ADMIN` ajoutés au catalogue commun, semés par `seed-core`.
+
 ### Évolutions de CPT-4a (service des comptes, D93)
 - `iam.admin_requests` : demandes de validation à deux. `id`, `kind` (`ROLE_CHANGE`, `INVITATION`, `MFA_RESET`, `PASSWORD_RESET`, `REACTIVATION`), `status` (`PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`, `EXPIRED`), `subject_key` (compte visé, ou adresse e-mail normalisée pour une invitation), `target_user_id` (sans clé étrangère), `payload` (JSON : rôles demandés, ou adresse, nom et responsable d'une invitation ; jamais de secret), `requested_by`, `requested_at`, `expires_at`, `decided_by`, `decided_at`. `CHECK` : une demande approuvée ne l'est jamais par son auteur. Index unique partiel : une seule demande `PENDING` par (`kind`, `subject_key`).
 - Rôle `ACCOUNTS_ADMIN` ajouté au catalogue commun (`@investally/acces`), semé par `seed-core`.

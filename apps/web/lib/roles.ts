@@ -6,7 +6,7 @@ export const SCOPE_RANK: Record<ScopeCode, number> = { OWN: 1, TEAM: 2, ALL: 3 }
 export const SCOPE_LABEL: Record<ScopeCode, string> = { OWN: 'Propres', TEAM: 'Équipe', ALL: 'Tous' };
 
 /** Rôles qui donnent un accès étendu : mis en garde dans l'interface (le serveur applique ses propres garde-fous). */
-export const SENSITIVE_ROLES: readonly string[] = ['SUPER_ADMIN', 'ACCOUNTS_ADMIN'];
+export const SENSITIVE_ROLES: readonly string[] = ['SUPER_ADMIN', 'ACCOUNTS_ADMIN', 'EMERGENCY_ADMIN'];
 
 /** Familles de rôles, dans l'ordre d'affichage. Un rôle absent de cette liste tombe dans « Autres rôles ». */
 export interface RoleGroup { id: string; label: string; description: string; roles: readonly string[] }
@@ -15,7 +15,7 @@ export const ROLE_GROUPS: readonly RoleGroup[] = [
   { id: 'commercial', label: 'Commercial', description: 'Entreprises, offres, relances et pipeline.', roles: ['HEAD_OF_SALES', 'ACCOUNT_MANAGER'] },
   { id: 'investudy', label: 'Investudy (formation)', description: 'Programmes, sessions, formateurs et apprenants.', roles: ['TRAINING_MANAGER', 'TRAINER'] },
   { id: 'fonctions', label: 'Support et fonctions support', description: 'Assistance et préparation de la gestion.', roles: ['SUPPORT', 'FINANCE', 'HR', 'TEAM_MANAGER', 'TAX'] },
-  { id: 'administration', label: 'Administration', description: 'Accès complet au système.', roles: ['SUPER_ADMIN', 'ACCOUNTS_ADMIN'] },
+  { id: 'administration', label: 'Administration', description: 'Accès complet au système.', roles: ['SUPER_ADMIN', 'ACCOUNTS_ADMIN', 'SUPERVISOR', 'EMERGENCY_ADMIN'] },
 ];
 const OTHERS: RoleGroup = { id: 'autres', label: 'Autres rôles', description: 'Rôles hors des familles connues.', roles: [] };
 
