@@ -17,7 +17,7 @@ Toutes les commandes se lancent depuis la racine du dépôt, avec Node 22. Sur u
 - **Toujours `--seed=demo`** pour essayer : les seeds `organisation` portent les vraies fiches du personnel.
 
 ## 2. Se connecter
-Les mots de passe sont générés par la pile, **jamais écrits dans le dépôt** : ils sont dans le dossier de la pile (`investally-plateformes-local`, à côté du dépôt, pour les plateformes séparées), fichiers `administrateur.json` (administrateur local) et `demo-accounts.json` (un compte par rôle). À la première connexion, chaque compte enrôle une application d'authentification (second facteur).
+Les mots de passe sont générés par la pile, **jamais écrits dans le dépôt** : ils sont dans le dossier de la pile (`investally-plateformes-local`, à côté du dépôt, pour les plateformes séparées), fichiers `administrateur.json` (administrateur local) et `demo-accounts.json` (un compte par rôle). Dans ce dernier, chaque compte porte un champ `info` : les applications où il entre, leur adresse et ce qu'il peut y faire. La pile le recalcule à chaque lancement à partir du catalogue des droits, sans changer les mots de passe ; il revient donc tout seul après un `reset`. À la première connexion, chaque compte enrôle une application d'authentification (second facteur).
 
 | Compte (`@demo.investally.test`) | Pour essayer |
 |---|---|
