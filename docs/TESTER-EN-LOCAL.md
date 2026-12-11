@@ -2,7 +2,7 @@
 
 *Une page pour lancer et vérifier la plateforme sur son poste. Le détail est dans le [guide d'exécution locale](GUIDE-EXECUTION-LOCALE.md) ; la définition de « terminé » d'un lot est dans la [charte de tests](CHARTE-DE-TESTS.md).*
 
-Toutes les commandes se lancent depuis la racine du dépôt, avec Node 22. Sur un clone neuf, lancer une fois `pnpm install --frozen-lockfile`, puis `pnpm --filter @investally/crm-api prisma:generate`.
+Toutes les commandes se lancent depuis la racine du dépôt, avec Node 22. Sur un clone neuf, ou après une mise à jour qui ajoute des applications, lancer une fois `pnpm install --frozen-lockfile`, puis générer l'accès à la base de chaque API : `pnpm --filter @investally/crm-api prisma:generate`, puis `pnpm --dir apps/comptes-api run prisma:generate` et `pnpm --dir apps/rh-api run prisma:generate`. `pnpm run typecheck` doit ensuite passer sans erreur.
 
 ## 1. Essayer les écrans (données de démonstration)
 | Je veux… | Commande | Adresses |
