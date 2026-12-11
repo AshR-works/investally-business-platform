@@ -177,7 +177,7 @@
 Ces écrans attendent la prochaine série, à la prochaine grande release :
 - **Application RH** (`apps/hr-web`) : depuis CPT-1 à CPT-3a, elle passe par le service des comptes et l'API RH séparée (pile `node scripts/plateformes-local.mjs --seed=demo`, 13 fiches fictives). Les captures de `jet-rh-captures/` et `rh-5-captures/` montrent l'état d'avant : en particulier, l'encadré des écarts avec la hiérarchie des comptes a disparu (D90) et le manager voit son équipe d'après l'organigramme RH (fiche [57](../tests/interfaces/57-personnel-application-rh.md)).
 - **Avertissement d'inactivité** de l'application RH (CPT-3a, fiche [65](../tests/interfaces/65-inactivite-application-rh.md)) : aucune capture.
-- **Application Administration** (`apps/admin-web`, CPT-3b et CPT-4a, fiches [66](../tests/interfaces/66-utilisateurs-administration.md) à [69](../tests/interfaces/69-demandes-administration.md)) : aucune capture.
+- **Application Administration** (`apps/admin-web`, CPT-3b à CPT-4b, fiches [66](../tests/interfaces/66-utilisateurs-administration.md) à [70](../tests/interfaces/70-supervision-administration.md), dont la supervision de CPT-4b) : aucune capture.
 
 ## Ce qui n'a pas été capturé, et pourquoi
 | Élément | Raison |
