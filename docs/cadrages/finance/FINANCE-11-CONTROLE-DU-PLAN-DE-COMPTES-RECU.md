@@ -2,9 +2,11 @@
 
 *2026-12-11 · Lot R0. Contrôle par l'équipe technique d'un fichier tableur intitulé « plan comptable SYSCOHADA révisé 2017 », reçu le 2026-12-11 comme candidat à la pièce P1 ([FINANCE-07](FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.md) § pièces). Le fichier lui-même n'est pas versé au dépôt (documents bruts hors du dépôt public). Le même jour, une seconde copie du cahier de paramétrage du RAF a été reçue : elle est **identique** (même empreinte) à la version 1.1 déjà synthétisée dans FINANCE-07, qui reste à jour.*
 
+> **Mise à jour du 2026-12-11 (D99)** : la Direction produit a désigné ce plan et le cahier de paramétrage comme les deux références, et retenu l'**option C** : l'équipe technique a préparé un plan rapproché (224 comptes : 176 repris du fichier, 6 concordants, 17 corrigés selon le cahier, 16 ajoutés depuis le cahier, 9 déplacés, 1 écarté ; 35 à vérifier), conservé hors du dépôt avec un journal des modifications. Le RAF y remplit les rubriques et vérifie les lignes signalées ; l'expert-comptable le valide ; il devient alors la pièce P1. Le compte des comptes indispensables du cahier est **38** (et non 37, erreur corrigée).
+
 ## 1. Verdict
 **Le fichier ne peut pas servir de plan de comptes initial en l'état.** Il est utile comme liste de libellés, mais :
-1. **Il contredit le cahier de paramétrage du RAF** sur 16 des 37 comptes que celui-ci déclare indispensables (§ 3) : même numéro avec un autre sens, ou compte absent.
+1. **Il contredit le cahier de paramétrage du RAF** sur 16 des 38 comptes que celui-ci déclare indispensables (§ 3) : même numéro avec un autre sens, ou compte absent.
 2. **Sa numérotation suit en plusieurs endroits le plan comptable général français** et non le SYSCOHADA révisé (§ 4).
 3. **Il n'a pas de rubrique des états financiers**, exigée pour chaque compte des classes 1 à 8 (RG-PC-06) : sans elle, ni bilan ni compte de résultat.
 4. **Il est partiel** : 210 comptes (8 à 2 chiffres, 184 à 3, 18 à 4), alors que le cahier prévoit le plan révisé complet ; la longueur de 6 chiffres retenue par le cahier se règle par complément de zéros (H1).
@@ -42,8 +44,8 @@ Concordants (racine et sens) : 101, 244, 401, 411, 431 (libellé différent), 44
 ## 5. Suite proposée
 | # | Action | Qui |
 |---|---|---|
-| 1 | Demander le plan de comptes **issu de l'outil comptable actuel ou de l'expert-comptable**, au format du cahier (une ligne par compte, une colonne par propriété, avec la rubrique des états financiers) | Direction produit → RAF |
-| 2 | À défaut, partir des comptes indispensables du cahier (§ 4.3) et les compléter avec le RAF, compte par compte | RAF, équipe technique |
+| 1 | ~~Demander le plan de comptes issu de l'outil actuel~~ Remplacé par D99 : remettre au RAF le plan rapproché, à compléter (rubriques, lignes à vérifier, sous-comptes) | Direction produit → RAF |
+| 2 | Plan rapproché préparé le 2026-12-11 (fait) | Équipe technique |
 | 3 | Faire valider le plan retenu par l'expert-comptable avant la recette de R1 (ADR-0023) | RAF |
 
 La pièce P1 reste **non reçue** ; R1 reste bloquée par P1 à P4.

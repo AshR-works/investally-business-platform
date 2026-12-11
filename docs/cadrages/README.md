@@ -69,7 +69,7 @@ Les documents sont rangés dans un dossier par thème (sections ci-dessous, dans
 | — | **Finance** : modèle de données de la V1 (tables par module, invariants, chaînage) | [FINANCE-09-MODELE-DE-DONNEES.md](finance/FINANCE-09-MODELE-DE-DONNEES.md) | Validé (FR0-1, D98, 2026-12-11) |
 | — | **Arbitrage** Finance : rôles (FR0-2) et séparation des tâches (FR0-3) | [ARBITRAGE-FINANCE-ROLES-ET-SEPARATION-DES-TACHES.md](finance/ARBITRAGE-FINANCE-ROLES-ET-SEPARATION-DES-TACHES.md) | **Décidé : FR0-2 B, FR0-3 C** (D98, 2026-12-11) |
 | — | **Note au responsable des affaires financières** : décisions prises sur ses documents, harmonisations H1 à H7, pièces P1 à P11, profils proposés | [FINANCE-10-NOTE-AU-RAF-HARMONISATIONS-ET-PIECES.md](finance/FINANCE-10-NOTE-AU-RAF-HARMONISATIONS-ET-PIECES.md) | À envoyer par la Direction produit (2026-12-11) |
-| — | **Finance** : contrôle du plan de comptes reçu le 2026-12-11 (candidat à la pièce P1) : 16 écarts sur 37 comptes indispensables, pas de rubriques | [FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md](finance/FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md) | Constat (2026-12-11) ; P1 à redemander |
+| — | **Finance** : contrôle du plan de comptes reçu le 2026-12-11 (candidat à la pièce P1) : 16 écarts sur 38 comptes indispensables, pas de rubriques | [FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md](finance/FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md) | Constat (2026-12-11) ; P1 à redemander |
 | — | **Finance** : état des contradictions entre les documents du RAF, nos décisions et nos propres documents (5 + 7 + 6 points) | [FINANCE-12-ETAT-DES-CONTRADICTIONS.md](finance/FINANCE-12-ETAT-DES-CONTRADICTIONS.md) | Constat (2026-12-11) ; B1 et B2 à soumettre au RAF |
 
 ## CRM et Investudy (`crm-et-investudy/`)

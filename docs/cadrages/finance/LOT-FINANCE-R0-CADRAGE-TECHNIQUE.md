@@ -33,7 +33,7 @@ R0 s'arrête quand ces documents sont validés par la Direction produit, relus p
 ## 4. Ce qui attend d'autres personnes
 | Qui | Quoi | Bloque |
 |---|---|---|
-| RAF | Réponses H1 à H7 ; pièces P1 à P4 (plan de comptes avec rubriques, codes TVA et déclaration, journaux, jeu de test n° 1). Un plan de comptes reçu le 2026-12-11 ne convient pas en l'état ([contrôle](FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md)) : P1 reste à recevoir | R1 |
+| RAF | Réponses H1 à H7 ; pièces P1 à P4 (plan de comptes avec rubriques, codes TVA et déclaration, journaux, jeu de test n° 1). Un plan de comptes reçu le 2026-12-11 ne convient pas en l'état ([contrôle](FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md)) ; un plan rapproché est remis au RAF à compléter (D99) : P1 reste à recevoir | R1 |
 | RAF | Pièces P5 à P7 | R2 |
 | RCCI | Réponses C1 à C10 ([fiche de séance](FICHE-RCCI-REUNION-FINANCE-2026-12-07.md)) : actions incompatibles, contrôle compensatoire, signatures | Valeurs de FR0-3, puis R3 |
 | Expert-comptable | Validation du plan de comptes et des exports (ADR-0023) | Recette de R1 |

@@ -2,6 +2,8 @@
 
 *2026-12-11 · Lot R0. Relevé établi par l'équipe technique. Il confronte les documents reçus du RAF entre eux, puis à nos décisions (D80, D96 à D98), puis nos propres documents entre eux. Les documents du RAF sont conservés hors du dépôt : ils sont cités par leur titre, sans reproduction.*
 
+> **Mise à jour du 2026-12-11 (D99)** : seuls le **cahier de paramétrage (CP)** et le **plan de comptes (PC)** font désormais foi. Le CDC et les CT ne sont plus des références : les points qui ne venaient que d'eux sont **sans objet** (A4, A5, B1, B2, B3, B5) ; A1 se réduit à l'écart CP / PC (6 chiffres contre 2 à 4) et A2 à l'écart CP / PC (4439 contre 4432). A3 est traité par l'option C : plan rapproché préparé, à compléter par le RAF. Restent ouverts : A1, A2 (questions H1, H2), B6 (aucun cas de test budgétaire, le CP n'en contient pas non plus) et B7.
+
 ## 1. Documents confrontés
 | Réf. | Document | Version | Rôle |
 |---|---|---|---|
@@ -24,7 +26,7 @@ Le CP et les CT se contredisent peu entre eux et forment la référence. Le CDC 
 |---|---|---|---|---|
 | A1 | Longueur des comptes | CT : 4 chiffres (6055, 4452) · CP : 6 chiffres (605500) · PC : 2 à 4 chiffres | H1 | Le logiciel complète par des zéros ; le RAF confirme la longueur |
 | A2 | Compte d'attente de la TVA exigible à l'encaissement | CP : 4439 · CT : un sous-compte du 4432 · PC : le 4432 lui-même, intitulé « TVA facturée sur encaissements », ce qui confond le compte d'attente et le compte définitif | H2 | Le RAF fixe un seul compte ; la lecture du PC est à écarter : sans compte d'attente distinct, la TVA risque d'être déclarée avant l'encaissement, contrairement au CT-02 |
-| A3 | Sens des comptes clés | CP et CT concordent (131 bénéfice, 139 perte, 4432 prestations, 4454 services extérieurs, 571 caisse, 5521 mobile money, 585 virements) · PC diverge sur 16 des 37 comptes indispensables du CP | P1 | Plan de comptes à refaire ou à exporter de l'outil actuel ([FINANCE-11](FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md)) |
+| A3 | Sens des comptes clés | CP et CT concordent (131 bénéfice, 139 perte, 4432 prestations, 4454 services extérieurs, 571 caisse, 5521 mobile money, 585 virements) · PC diverge sur 16 des 38 comptes indispensables du CP | P1 | Plan de comptes à refaire ou à exporter de l'outil actuel ([FINANCE-11](FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md)) |
 | A4 | Exercices | CDC : durée libre jusqu'à 24 mois, plusieurs exercices ouverts · CP : deux exercices ouverts (N et N+1) | H6 | Exercice de 12 mois sauf cas prévus par l'AUDCIF ; deux ouverts au plus |
 | A5 | Outil comptable actuel et reprise | CDC : Sage 100 en place, reprise de plusieurs exercices · CP : reprise de tiers par fichier Excel, sans historique · nos documents (ADR-0019) : Sage n'est pas utilisé | Question 1 de FINANCE-05, toujours sans réponse | Le RAF dit quel outil tient la comptabilité aujourd'hui ; la reprise reste limitée à l'exercice en cours (FIN-REP-01) sauf réponse contraire |
 
