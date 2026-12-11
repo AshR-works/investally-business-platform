@@ -1,6 +1,6 @@
 # Charte de tests
 
-*Investally Business Platform — version 1.1, 2026-11-17 (D73 : mutants et Newman réservés aux lots à risque réel, § 7). Elle complète la stratégie technique de [`TESTING.md`](TESTING.md) et s'applique à toute l'équipe technique, session après session.*
+*Investally Business Platform — version 1.2, 2026-12-11 (série de captures de référence entre les grandes releases, § 8) ; version 1.1, 2026-11-17 (D73 : mutants et Newman réservés aux lots à risque réel, § 7). Elle complète la stratégie technique de [`TESTING.md`](TESTING.md) et s'applique à toute l'équipe technique, session après session.*
 
 ## 1. Objet
 Dire **ce que nous testons, comment, avec quelles preuves**, et à quelles conditions un lot est déclaré « terminé » et présenté à la validation. La charte est la règle ; les **fiches de test** en sont l'application :
@@ -73,6 +73,12 @@ Pour un lot à risque réel : au moins **un mutant par règle importante** (règ
 - Les captures et le résultat JSON sont conservés dans `docs/accessibilite/`.
 - **Limites connues** : le navigateur sans fenêtre est instable sur certains écrans lourds (agenda) ; l'audit possède un mode « fiche entreprise seule » (`AUDIT_COMPANY_ONLY=1`). Une capture manquante ou un parcours limité est écrit dans les réserves.
 - Pas de lecteur d'écran réel à ce jour (dette D31).
+
+**Série de captures de référence** (décision de la direction produit du 2026-12-11). En plus des captures d'audit propres à chaque lot, on prend une série de captures de l'application réelle **entre les grandes releases** : quand des lots majeurs sont **validés et opérationnels**, et non à chaque lot ni au milieu d'une suite de lots encore en cours.
+- **Inventaire d'abord** : les écrans livrés depuis la série précédente, release par release, sont présentés à la direction produit et validés avant toute capture.
+- **Environnement** : pile locale **jetable** avec le jeu `demo` (données fictives : le dépôt est public), comptes de démonstration, **rôle par rôle** quand l'écran change selon les droits ; navigateur sans fenêtre (comme l'audit) ; thème clair, 1440 px de large. Aucune capture ne montre un secret (QR code ou clé du second facteur, mot de passe, jeton).
+- **Rangement** : un dossier par lot, `docs/accessibilite/<lot>-captures/` ; l'index [`docs/accessibilite/INDEX-CAPTURES.md`](accessibilite/INDEX-CAPTURES.md) liste les captures par release, avec l'écran, le rôle et la fiche d'écran, ainsi que ce qui n'a pas été capturé et pourquoi. Chaque fiche d'interface concernée (§ 9) a une section « Captures » qui renvoie aux images. `docs/design/screens/` et `docs/design/releases/` restent réservés au prototype et au système de conception.
+- **Écrans changés depuis** : une capture dépassée par un lot ultérieur reste en place jusqu'à la série suivante ; l'index le signale.
 
 ## 9. Fiches de test : par interface et par session
 **Fiche d'interface** (`docs/tests/interfaces/NN-nom.md`) : pour chaque écran — route, droits, préconditions, **scénarios** (étapes, résultat attendu, case « constaté »), contrôles d'accessibilité, tests automatisés qui le couvrent, limites. Elle sert à la **recette utilisateur** et à la **non-régression** : on la rejoue quand l'écran change.
