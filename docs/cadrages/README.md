@@ -12,7 +12,7 @@ Les documents sont rangés dans un dossier par thème (sections ci-dessous, dans
 |---|---|---|
 | `plateformes-et-identite/` | Restructuration en plateformes, identité commune, Administration, préproduction | 11 |
 | `rh/` | Module RH, jet de l'application RH, manager d'équipe, badge | 8 |
-| `finance/` | Application Finance : cadre réglementaire, réunion et retours du RAF, périmètre de la V1, arbitrages | 22 |
+| `finance/` | Application Finance : cadre réglementaire, réunion et retours du RAF, périmètre de la V1, arbitrages | 23 |
 | `crm-et-investudy/` | Module commercial, Investudy (sessions, inscriptions, suivi pédagogique), productions des analystes | 7 |
 | `socle-et-ux/` | Premières sessions (H1, H2, S3.6, cadrage UX : ordre DEC-005, « Alternatif 1 »), recettes UX, jeu de données, environnements de test | 10 |
 | `mise-en-production/` | Plan de mise en production de la V1, accès et DNS | 2 |
@@ -70,6 +70,7 @@ Les documents sont rangés dans un dossier par thème (sections ci-dessous, dans
 | — | **Arbitrage** Finance : rôles (FR0-2) et séparation des tâches (FR0-3) | [ARBITRAGE-FINANCE-ROLES-ET-SEPARATION-DES-TACHES.md](finance/ARBITRAGE-FINANCE-ROLES-ET-SEPARATION-DES-TACHES.md) | **Décidé : FR0-2 B, FR0-3 C** (D98, 2026-12-11) |
 | — | **Note au responsable des affaires financières** : décisions prises sur ses documents, harmonisations H1 à H7, pièces P1 à P11, profils proposés | [FINANCE-10-NOTE-AU-RAF-HARMONISATIONS-ET-PIECES.md](finance/FINANCE-10-NOTE-AU-RAF-HARMONISATIONS-ET-PIECES.md) | À envoyer par la Direction produit (2026-12-11) |
 | — | **Finance** : contrôle du plan de comptes reçu le 2026-12-11 (candidat à la pièce P1) : 16 écarts sur 37 comptes indispensables, pas de rubriques | [FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md](finance/FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md) | Constat (2026-12-11) ; P1 à redemander |
+| — | **Finance** : état des contradictions entre les documents du RAF, nos décisions et nos propres documents (5 + 7 + 6 points) | [FINANCE-12-ETAT-DES-CONTRADICTIONS.md](finance/FINANCE-12-ETAT-DES-CONTRADICTIONS.md) | Constat (2026-12-11) ; B1 et B2 à soumettre au RAF |
 
 ## CRM et Investudy (`crm-et-investudy/`)
 
