@@ -1,0 +1,59 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Application Finance : vos documents reçus, ce que nous en faisons, ce qu&#x27;il nous faut encore</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Application Finance : vos documents reçus, ce que nous en faisons, ce qu'il nous faut encore</h1>
+<p><em>Note au responsable des affaires financières · 2026-12-11 · Direction produit · Suite de la <a href="FINANCE-06-NOTE-AU-RAF-PERIMETRE-V1.html">note du 2026-12-08</a>. Détail : <a href="FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.html">synthèse de vos documents</a>, <a href="FINANCE-08-PLAN-DE-RELEASES.html">plan de releases</a>.</em></p>
+<h2>1. Merci : vos documents deviennent la référence</h2>
+<p>Votre <strong>cahier de paramétrage</strong> (version 1.1) et vos <strong>douze cas de test</strong> sont repris tels quels comme référence de construction :</p>
+<ul><li>chaque règle numérotée (RG-…) devient un test automatique qui porte son code ;</li><li>chaque cas (S1-A à S10-A, CT-01 à CT-12) devient un test et une ligne de la fiche de recette ;</li><li>nous suivons votre méthode : une démonstration à la fin de chaque étape sur vos jeux de test, et aucune étape ne commence avant que vous ayez validé la précédente.</li></ul>
+<h2>2. Ce qui a été décidé à partir de vos documents (2026-12-11)</h2>
+<ul><li><strong>Ordre de construction</strong> : le vôtre. D'abord le noyau comptable (dossier, plan de comptes, taxes, journaux, saisie, grand livre, balance), puis les tiers et les factures, puis les budgets et les dépenses, puis la trésorerie et la clôture de période, enfin la reprise de l'exercice en cours et la mise en service.</li><li><strong>En V1</strong>, donc avant la mise en production, en plus de ce que décrivait la note du 8 décembre : une <strong>ventilation analytique simple</strong> (un axe, répartition en pourcentage) et l'<strong>état préparatoire de la déclaration de TVA mensuelle</strong>.</li><li><strong>En V2</strong>, à livrer <strong>avant la clôture du premier exercice tenu dans l'application</strong> : la clôture annuelle, les à-nouveaux, les états financiers SYSCOHADA et la DSF. L'import des relevés et le rapprochement automatique viennent aussi en V2 ; le rapprochement manuel est en V1.</li></ul>
+<h2>3. Sept points à trancher avec vous</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Question</th><th>Notre proposition</th><th>Votre réponse</th></tr></thead><tbody>
+<tr><td>H1</td><td>Vos cas de test utilisent des comptes à 4 chiffres, votre cahier de paramétrage des comptes à 6 chiffres.</td><td>Le logiciel complète par des zéros (6055 devient 605500), comme dans votre cas S2-A.</td><td></td></tr>
+<tr><td>H2</td><td>Quel compte d'attente pour la TVA exigible à l'encaissement ? Deux numéros différents figurent dans vos documents.</td><td>Vous fixez le compte.</td><td></td></tr>
+<tr><td>H3</td><td>Les centimes additionnels communaux sont-ils suivis à part ?</td><td>Paramétrable ; à vous de dire si Investally les ventile.</td><td></td></tr>
+<tr><td>H4</td><td>Sous quelle forme recevez-vous les relevés de banque et de mobile money, et quels sont les modèles de la déclaration de TVA mensuelle et de la DSF ?</td><td>Un exemple anonymisé de chacun.</td><td></td></tr>
+<tr><td>H5</td><td>Sur quel exercice démarrer ?</td><td>De préférence au début d'un exercice, après une période en parallèle.</td><td></td></tr>
+<tr><td>H6</td><td>Combien d'exercices ouverts en même temps ? Vous en prévoyez deux (N et N+1).</td><td>Deux au plus : le précédent tant qu'il n'est pas clos, ou le suivant ouvert par anticipation.</td><td></td></tr>
+<tr><td>H7</td><td>Catégories : vos catégories d'articles et les catégories de budget forment-elles une seule liste ?</td><td>Une seule liste, chaque catégorie rattachée à ses comptes SYSCOHADA.</td><td></td></tr>
+</tbody></table></div>
+<h2>4. Les pièces qu'il nous faut</h2>
+<p>Toutes <strong>anonymisées</strong> : sans numéro de compte bancaire, sans salaire individuel, sans nom de client ou de fournisseur réel.</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Pièce</th><th>Nécessaire pour</th><th>Urgence</th></tr></thead><tbody>
+<tr><td>P1</td><td>Plan de comptes SYSCOHADA révisé complet (Excel) avec, pour chaque compte, la <strong>rubrique des états financiers</strong></td><td>Étape 1</td><td><strong>Avant le démarrage</strong></td></tr>
+<tr><td>P2</td><td>Codes de TVA et de retenue camerounais, taxes additionnelles ; modèle de la déclaration de TVA mensuelle et correspondance avec les codes</td><td>Étapes 1 et 2</td><td><strong>Avant le démarrage</strong></td></tr>
+<tr><td>P3</td><td>Journaux utilisés, format de numérotation, et qui valide les brouillons, à quel moment</td><td>Étape 1</td><td><strong>Avant le démarrage</strong></td></tr>
+<tr><td>P4</td><td><strong>Jeu de test n° 1</strong> : une vingtaine d'écritures d'un mois réel et la balance attendue</td><td>Étape 1</td><td><strong>Avant le démarrage</strong></td></tr>
+<tr><td>P5</td><td>Codification des tiers, conditions de paiement réelles, opérateurs de mobile money et leurs frais, plafond légal des espèces</td><td>Étape 2</td><td></td></tr>
+<tr><td>P6</td><td>Situations fiscales de vos clients et fournisseurs, mentions légales et pièces exigées par régime</td><td>Étape 2</td><td></td></tr>
+<tr><td>P7</td><td>Catégories et leurs comptes, seuil d'immobilisation, usage du compte 481</td><td>Étapes 2 et 3</td><td></td></tr>
+<tr><td>P8</td><td>Deux ou trois relevés réels de banque et de mobile money</td><td>Étape 4</td><td></td></tr>
+<tr><td>P9</td><td>Votre check-list de clôture ; la matrice des droits (avec le RCCI)</td><td>Étapes 3 et 4</td><td></td></tr>
+<tr><td>P10</td><td>États financiers SYSCOHADA réels et balance correspondante ; format de la DSF</td><td>V2</td><td></td></tr>
+<tr><td>P11</td><td>Vos réponses aux points H1 à H7</td><td>Étape 1</td><td><strong>Avant le démarrage</strong></td></tr>
+</tbody></table></div>
+<h2>5. Questions de la note du 8 décembre, toujours ouvertes</h2>
+<ol><li>Quel est l'outil comptable actuel ? Sage 100 est-il utilisé ?</li><li>Quels moyens de paiement utilisez-vous ?</li><li>Investudy et les autres sociétés tiennent-elles des comptes séparés ? Faut-il consolider ?</li><li>Système normal ou système minimal de trésorerie pour chaque société ?</li><li>Combien d'utilisateurs, et quels volumes mensuels (factures, demandes d'achat, paiements) ?</li></ol>
+<h2>6. Pour avis : qui fera quoi dans l'application</h2>
+<p>Nous proposons huit profils, cumulables, que le RCCI examinera aussi : <strong>Consultation</strong> (direction), <strong>Demandeur</strong>, <strong>Approbateur</strong>, <strong>Saisie</strong>, <strong>Comptable</strong>, <strong>Responsable financier</strong>, <strong>Signataire</strong> des paiements, <strong>Contrôle</strong> (RCCI, auditeur, expert-comptable, en lecture seule). Merci de nous dire qui, dans l'entreprise, tiendrait chacun de ces profils (fonctions, pas de noms), pour vérifier que la séparation des tâches reste possible.</p></main></body></html>

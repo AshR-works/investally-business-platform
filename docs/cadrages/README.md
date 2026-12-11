@@ -12,7 +12,7 @@ Les documents sont rangés dans un dossier par thème (sections ci-dessous, dans
 |---|---|---|
 | `plateformes-et-identite/` | Restructuration en plateformes, identité commune, Administration, préproduction | 11 |
 | `rh/` | Module RH, jet de l'application RH, manager d'équipe, badge | 8 |
-| `finance/` | Application Finance : cadre réglementaire, réunion et retours du RAF, périmètre de la V1, arbitrages | 15 |
+| `finance/` | Application Finance : cadre réglementaire, réunion et retours du RAF, périmètre de la V1, arbitrages | 21 |
 | `crm-et-investudy/` | Module commercial, Investudy (sessions, inscriptions, suivi pédagogique), productions des analystes | 7 |
 | `socle-et-ux/` | Premières sessions (H1, H2, S3.6, cadrage UX : ordre DEC-005, « Alternatif 1 »), recettes UX, jeu de données, environnements de test | 10 |
 | `mise-en-production/` | Plan de mise en production de la V1, accès et DNS | 2 |
@@ -65,6 +65,10 @@ Les documents sont rangés dans un dossier par thème (sections ci-dessous, dans
 | — | **Finance** : cahier de paramétrage et cas de test du RAF (11 décembre), confrontés à la V1 de D96 : correspondance avec le registre des exigences, quatre écarts, harmonisations | [FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.md](finance/FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.md) | À relire par le RAF (2026-12-11) |
 | — | **Finance** : plan de releases R0 à R8 (V1 en six releases, V2 en trois) | [FINANCE-08-PLAN-DE-RELEASES.md](finance/FINANCE-08-PLAN-DE-RELEASES.md) | Retenu (D97, 2026-12-11) |
 | — | **Arbitrage** Finance : ordre de construction de la V1 (F-1) et placement des indispensables du RAF (F-2) | [ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.md](finance/ARBITRAGE-FINANCE-ORDRE-V1-ET-INDISPENSABLES-RAF.md) | **Décidé : F-1 B, F-2 C** (D97, 2026-12-11) |
+| — | **Plan du lot Finance R0** : cadrage technique de la plateforme Finance (architecture, modèle de données, rôles, note au RAF) | [LOT-FINANCE-R0-CADRAGE-TECHNIQUE.md](finance/LOT-FINANCE-R0-CADRAGE-TECHNIQUE.md) | Ouvert (2026-12-11) ; FR0-1 à FR0-3 à trancher |
+| — | **Finance** : modèle de données de la V1 (tables par module, invariants, chaînage) | [FINANCE-09-MODELE-DE-DONNEES.md](finance/FINANCE-09-MODELE-DE-DONNEES.md) | Proposition (2026-12-11), validée avec FR0-1 |
+| — | **Arbitrage** Finance : rôles (FR0-2) et séparation des tâches (FR0-3) | [ARBITRAGE-FINANCE-ROLES-ET-SEPARATION-DES-TACHES.md](finance/ARBITRAGE-FINANCE-ROLES-ET-SEPARATION-DES-TACHES.md) | **À trancher** (recommandation : FR0-2 B, FR0-3 C) |
+| — | **Note au responsable des affaires financières** : décisions prises sur ses documents, harmonisations H1 à H7, pièces P1 à P11, profils proposés | [FINANCE-10-NOTE-AU-RAF-HARMONISATIONS-ET-PIECES.md](finance/FINANCE-10-NOTE-AU-RAF-HARMONISATIONS-ET-PIECES.md) | À envoyer par la Direction produit (2026-12-11) |
 
 ## CRM et Investudy (`crm-et-investudy/`)
 

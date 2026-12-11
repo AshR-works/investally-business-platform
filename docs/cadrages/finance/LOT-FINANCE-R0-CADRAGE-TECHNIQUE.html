@@ -1,0 +1,58 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lot Finance R0 : cadrage technique de la plateforme Finance</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Lot Finance R0 : cadrage technique de la plateforme Finance</h1>
+<p><strong>Ouvert le</strong> : 2026-12-11 · <strong>Branche</strong> : <code>sprint/fin-r0-cadrage-technique</code> · <strong>Décisions de départ</strong> : <a href="../../QUESTIONS-ET-DECISIONS.html">D80</a>, <a href="../../QUESTIONS-ET-DECISIONS.html">D82</a>, <a href="../../QUESTIONS-ET-DECISIONS.html">D87</a>, <a href="../../QUESTIONS-ET-DECISIONS.html">D96</a>, <a href="../../QUESTIONS-ET-DECISIONS.html">D97</a> ; <a href="../../adr/0021-identite-commune-et-plateformes-separees.html">ADR-0021</a>, <a href="../../adr/0023-finance-v1-socle-comptable-et-depenses.html">ADR-0023</a> · <strong>Plan des releases</strong> : <a href="FINANCE-08-PLAN-DE-RELEASES.html">FINANCE-08</a></p>
+<p><strong>État</strong> : documents rédigés ; <strong>décisions FR0-1 à FR0-3 en attente</strong> de la Direction produit ; relecture du RAF et du RCCI à obtenir.</p>
+<h2>1. But</h2>
+<p>Préparer la construction de la V1 de Finance <strong>sans écrire de code de production</strong> :</p>
+<ul><li>fixer l'architecture de la plateforme : applications, modules, base, liaison avec le service des comptes ;</li><li>écrire le modèle de données du noyau comptable et des dépenses, avec ses invariants ;</li><li>définir les rôles Finance et la séparation des tâches ;</li><li>obtenir du RAF les réponses aux harmonisations et les pièces qui débloquent R1.</li></ul>
+<p>R0 s'arrête quand ces documents sont validés par la Direction produit, relus par le RAF (et le RCCI pour les droits), et que les pièces P1 à P4 sont reçues ou datées.</p>
+<h2>2. État de départ (lu dans le code le 2026-12-11)</h2>
+<div class="table-wrap"><table><thead><tr><th>Point</th><th>Aujourd'hui</th><th>Fichier</th></tr></thead><tbody>
+<tr><td>Code Finance</td><td><strong>Aucun</strong> : ni <code>apps/finance-api</code> ni <code>apps/finance-web</code></td><td><code>apps/</code></td></tr>
+<tr><td>Déploiement</td><td>Composition prévue sur le serveur dédié à la Finance (D87) : base <code>finance-db</code>, images <code>finance-api</code> et <code>finance-web</code> « à créer », liaison avec le service des comptes « à définir avec le lot Finance »</td><td><code>deploy/plateformes/serveur-finance/</code></td></tr>
+<tr><td>Plateforme dans le catalogue</td><td><code>Plateforme.Finance</code> existe ; le domaine de permissions <code>finance</code> lui est rattaché ; <strong>aucune permission <code>finance.*</code></strong> n'existe encore</td><td><code>packages/acces/src/plateformes.ts</code>, <code>permission-catalog.ts</code></td></tr>
+<tr><td>Rôle <code>FINANCE</code></td><td>Rôle du CRM (préparation de facturation, commissions) ; il n'ouvre pas la plateforme Finance</td><td><code>packages/acces/src/roles.ts</code></td></tr>
+<tr><td>Modèle à suivre</td><td>API RH séparée : NestJS, Prisma, base propre ; jeton ES256 vérifié avec la clé publique ; état de la session demandé au service des comptes par son interface interne, avec panne traitée comme une réponse</td><td><code>apps/rh-api/src/modules/identite/</code>, <code>platform/comptes-internes.client.ts</code></td></tr>
+</tbody></table></div>
+<h2>3. Livrables</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Livrable</th><th>Document</th><th>Décision</th></tr></thead><tbody>
+<tr><td>1</td><td>Architecture de la plateforme Finance</td><td><a href="../../adr/0024-plateforme-finance.html">ADR-0024</a> (proposé)</td><td><strong>FR0-1</strong></td></tr>
+<tr><td>2</td><td>Modèle de données de la V1</td><td><a href="FINANCE-09-MODELE-DE-DONNEES.html">FINANCE-09</a></td><td>Validé avec FR0-1</td></tr>
+<tr><td>3</td><td>Rôles Finance et séparation des tâches</td><td><a href="ARBITRAGE-FINANCE-ROLES-ET-SEPARATION-DES-TACHES.html">arbitrage</a></td><td><strong>FR0-2</strong> (rôles) et <strong>FR0-3</strong> (séparation des tâches)</td></tr>
+<tr><td>4</td><td>Note au RAF : harmonisations H1 à H7 et pièces P1 à P11</td><td><a href="FINANCE-10-NOTE-AU-RAF-HARMONISATIONS-ET-PIECES.html">FINANCE-10</a></td><td>Envoi par la Direction produit</td></tr>
+</tbody></table></div>
+<h2>4. Ce qui attend d'autres personnes</h2>
+<div class="table-wrap"><table><thead><tr><th>Qui</th><th>Quoi</th><th>Bloque</th></tr></thead><tbody>
+<tr><td>RAF</td><td>Réponses H1 à H7 ; pièces P1 à P4 (plan de comptes avec rubriques, codes TVA et déclaration, journaux, jeu de test n° 1)</td><td>R1</td></tr>
+<tr><td>RAF</td><td>Pièces P5 à P7</td><td>R2</td></tr>
+<tr><td>RCCI</td><td>Réponses C1 à C10 (<a href="FICHE-RCCI-REUNION-FINANCE-2026-12-07.html">fiche de séance</a>) : actions incompatibles, contrôle compensatoire, signatures</td><td>Valeurs de FR0-3, puis R3</td></tr>
+<tr><td>Expert-comptable</td><td>Validation du plan de comptes et des exports (ADR-0023)</td><td>Recette de R1</td></tr>
+<tr><td>Hébergement</td><td>Serveur dédié à la Finance (D87) et liaison avec le serveur partagé</td><td>Préproduction de Finance, pas le développement</td></tr>
+</tbody></table></div>
+<h2>5. Critère de fin</h2>
+<ol><li>FR0-1, FR0-2 et FR0-3 décidées et consignées au registre.</li><li>ADR-0024 accepté ; modèle de données relu.</li><li>Note au RAF envoyée ; réponses H1 à H7 reçues ou datées.</li><li>Pièces P1 à P4 reçues, ou date de remise connue.</li><li>Plan des releases confirmé ou corrigé (tailles revues).</li></ol>
+<p>Pas de mutants ni de recette d'écran dans ce lot : il ne produit aucun code.</p>
+<h2>6. Suite</h2>
+<p><strong>R1 — noyau comptable</strong> (<a href="FINANCE-08-PLAN-DE-RELEASES.html">plan</a> § 3) : squelette de <code>finance-api</code> et <code>finance-web</code> sur le modèle de la RH, puis dossier, plan de comptes, taxes, journaux, saisie et validation, contrepassation, chaînage, éditions. Premier lot à risque réel du domaine : mutants sur la numérotation, l'équilibre, l'intangibilité et le chaînage.</p></main></body></html>
