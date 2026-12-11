@@ -28,7 +28,12 @@ const APPS = {
   },
   administration: {
     base: 'http://127.0.0.1:3003', compte: null, protegee: '/rights',
-    ecrans: [['/', 'Utilisateurs'], ['/requests', 'Demandes'], ['/rights', 'Droits'], ['/exports', 'Exports']],
+    ecrans: [
+      ['/', 'Utilisateurs'], ['/requests', 'Demandes'], ['/rights', 'Droits'], ['/exports', 'Exports'],
+      // Supervision (D93, CPT-4b) : cinq vues en lecture seule.
+      ['/supervision', 'Sessions ouvertes'], ['/supervision/connexions', 'Connexions'], ['/supervision/refus', 'Refus d’accès'],
+      ['/supervision/journal', 'Journal des comptes'], ['/supervision/services', 'État des services'],
+    ],
   },
 };
 const APP = APPS[APPLICATION];
@@ -162,7 +167,7 @@ try {
 
     // Validation à deux (D93) : SEUL geste qui écrit, sur la pile jetable. Une demande d'attribution du rôle d'administration à un
     // compte métier de démonstration est déposée (202, rien n'est appliqué), puis annulée par son auteur depuis la page Demandes.
-    const roles = await js("(() => { const row = [...document.querySelectorAll('tr')].find((r) => r.textContent.includes('@demo.investally.test') && !r.textContent.includes('Administrateur des comptes')); const b = row && row.querySelector('summary[aria-label^=Actions]'); if (!b) return false; b.click(); return true; })()");
+    const roles = await js("(() => { const row = [...document.querySelectorAll('tr')].find((r) => r.textContent.includes('@demo.investally.test') && !/Administrateur des comptes|Superviseur|Compte de secours/.test(r.textContent)); const b = row && row.querySelector('summary[aria-label^=Actions]'); if (!b) return false; b.click(); return true; })()");
     if (roles) {
       await waitFor("[...document.querySelectorAll('[role=menuitem], button')].some((x) => x.textContent.trim() === 'Modifier les rôles')", 'menu des actions');
       await js("[...document.querySelectorAll('[role=menuitem], button')].find((x) => x.textContent.trim() === 'Modifier les rôles').click()");
@@ -182,6 +187,24 @@ try {
       await clickText('Annuler la demande');
       await waitFor("document.querySelector('[role=status].notice')?.textContent.includes('Demande annulée')", 'demande annulée');
     } else console.log('… aucun compte de démonstration métier affiché (seed demo ?) : parcours de la validation à deux non joué');
+
+    // Compte de secours (D93, CPT-4b) : SECOND geste qui écrit, sur la pile jetable. Une connexion du compte de secours de
+    // démonstration (mot de passe seul : l'alerte naît à l'ouverture de la session) fait apparaître le bandeau rouge, que
+    // l'administrateur acquitte.
+    const secours = JSON.parse(readFileSync(join(home, 'demo-accounts.json'), 'utf8')).find((a) => a.email === 'secours@demo.investally.test');
+    if (secours) {
+      const res = await fetch(`${BASE}/api/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: JSON.stringify({ email: secours.email, password: secours.password }) });
+      if (res.status !== 200) throw new Error(`connexion du compte de secours : ${res.status}`);
+      await go('/supervision');
+      await waitFor("document.getElementById('alerte-secours')", 'bandeau du compte de secours', 20_000);
+      await expectThat('bandeau annoncé comme une alerte, avec un titre', "document.getElementById('alerte-secours').closest('[role=alert]')?.tagName === 'SECTION' && document.getElementById('alerte-secours').tagName === 'H2'");
+      await audit('Bandeau du compte de secours');
+      await js("[...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Acquitter').click()");
+      await waitFor("document.querySelector('[role=dialog]')", "fenêtre d'acquittement");
+      await audit('Bandeau — acquitter l’alerte');
+      await clickText('Acquitter l’alerte');
+      await waitFor("document.body.innerText.includes('Alerte acquittée')", 'alerte acquittée');
+    } else console.log('… compte de secours de démonstration absent (seed demo ?) : bandeau non audité');
   }
 
   // Fenêtre d'inactivité : durée d'essai de 3 minutes (le minimum), l'avertissement s'ouvre après une minute sans geste.

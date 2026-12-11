@@ -11,6 +11,8 @@ x-api-env: &api-env
   PLATFORM_ORIGINS: ${PLATFORM_ORIGINS:?PLATFORM_ORIGINS manquant}
   # Empreintes SHA-256 des jetons des services qui lisent l'interface interne (état de session, comptes), jamais les jetons.
   SERVICE_TOKENS: ${SERVICE_TOKENS:-}
+  # Sondes des autres services pour l'écran « État des services » de la supervision (D93) ; vide = comptes seulement.
+  SERVICE_HEALTH_URLS: ${SERVICE_HEALTH_URLS:-}
   APP_PUBLIC_URL: ${APP_PUBLIC_URL:?APP_PUBLIC_URL manquant}
   TRUST_PROXY: uniquelocal
   JWT_PRIVATE_KEY_PEM: ${JWT_PRIVATE_KEY_PEM:?JWT_PRIVATE_KEY_PEM manquant}

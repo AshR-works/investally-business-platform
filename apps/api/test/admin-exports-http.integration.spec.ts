@@ -103,7 +103,7 @@ describeDb('Exports d’administration (HTTP + PostgreSQL)', () => {
     const total = await t.prisma.db.rolePermission.count();
     expect(rows.length - 1).toBe(total);
     const holders = rows.filter((l) => l.split(';')[3] === 'iam.export.read').map((l) => l.split(';')[0]);
-    expect(holders.sort()).toEqual(['ACCOUNTS_ADMIN', 'SUPER_ADMIN']);
+    expect(holders.sort()).toEqual(['ACCOUNTS_ADMIN', 'EMERGENCY_ADMIN', 'SUPER_ADMIN']);
     expect(rows.find((l) => l.startsWith('SUPER_ADMIN;') && l.includes(';iam.export.read;'))).toContain(';Exports d’administration;read;Tous');
   });
 
@@ -131,7 +131,7 @@ describeDb('Exports d’administration (HTTP + PostgreSQL)', () => {
   it('aucun autre rôle ne peut exporter : 403, quel que soit le rôle et le type d’export, sans trace d’export', async () => {
     const before = await t.prisma.db.auditLog.count({ where: { entityType: 'AdminExport' } });
     // L'Administrateur des comptes (D93) porte les mêmes droits iam dans le catalogue commun (D212).
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin && r !== RoleCode.AccountsAdmin)) {
+    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin && r !== RoleCode.AccountsAdmin && r !== RoleCode.EmergencyAdmin)) {
       const as = await login(role);
       for (const kind of ['users', 'rights', 'sessions']) {
         const res = await exportOf(as, kind);

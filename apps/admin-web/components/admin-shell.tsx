@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ReactNode, useEffect, useState } from 'react';
 import { Icon, type IconName } from '@investally/ui/components/icon';
 import { useAuth } from '@investally/ui/lib/auth-context';
 import { roleLabel } from '@investally/ui/lib/permissions';
 import { applyTheme, effectiveTheme, readTheme } from '@investally/ui/lib/theme';
-import { activeNav, visibleNav } from '../lib/nav';
+import { activeNav, homeFor, visibleNav } from '../lib/nav';
+import { EmergencyBanner } from './emergency-banner';
 
 /**
  * Coque de l'application Administration (CPT-3b, D82, D86) : menu propre à l'administration des comptes à gauche (tiroir sur téléphone),
@@ -17,12 +18,18 @@ import { activeNav, visibleNav } from '../lib/nav';
 export function AdminShell({ children }: { children: ReactNode }) {
   const { profile, logout } = useAuth();
   const pathname = usePathname();
+  const router = useRouter();
   const [drawer, setDrawer] = useState(false);
   const items = visibleNav(profile);
   const active = activeNav(items, pathname);
   const initials = (profile?.displayName ?? '?').split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase();
 
   useEffect(() => setDrawer(false), [pathname]);
+  // Un profil sans la liste des utilisateurs (le superviseur, D93) arrive sur la première page qu'il peut voir.
+  const home = homeFor(profile);
+  useEffect(() => {
+    if (pathname === '/' && home !== null && home !== '/') router.replace(home);
+  }, [pathname, home, router]);
   useEffect(() => {
     if (!drawer) return;
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setDrawer(false);
@@ -43,7 +50,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         aria-label="Barre latérale"
         className={`flex flex-col gap-1 overflow-y-auto px-4 py-4 min-[901px]:sticky min-[901px]:top-3 min-[901px]:h-[calc(100vh-24px)] max-[900px]:fixed max-[900px]:inset-y-0 max-[900px]:left-0 max-[900px]:z-40 max-[900px]:w-72 max-[900px]:bg-surface max-[900px]:shadow-[var(--shadow-3)] max-[900px]:transition-transform ${drawer ? '' : 'max-[900px]:invisible max-[900px]:-translate-x-full'}`}
       >
-        <Link href="/" aria-label="Investally Administration — Utilisateurs" className="mb-1 block rounded-control px-3 py-1">
+        <Link href={home ?? '/'} aria-label="Investally Administration — accueil" className="mb-1 block rounded-control px-3 py-1">
           <img src="/brand/logo-investally-rectangle.png" alt="" width={1000} height={299} className="logo-img h-auto w-[150px]" />
         </Link>
         <p className="m-0 mb-4 px-3 text-xs font-semibold uppercase tracking-[0.14em] text-ink-2">Administration</p>
@@ -90,6 +97,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
+        <EmergencyBanner />
         <main id="contenu" tabIndex={-1} className="mx-auto max-w-[1440px] p-8 text-[length:var(--text-base)] outline-none max-[900px]:p-4">
           {children}
         </main>

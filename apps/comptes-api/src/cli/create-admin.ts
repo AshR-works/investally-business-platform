@@ -9,15 +9,16 @@ import { UuidV7Generator } from '../platform/uuid-v7-generator';
 import { askHidden, parseAdminArgs } from './create-admin.logic';
 
 /**
- * Crée un administrateur des comptes (le premier, puis le second : il en faut deux pour la validation à deux, D93,
- * sans compte partagé). Seule voie hors validation à deux : elle exige l'accès au serveur.
+ * Crée un compte d'administration (D93) : un administrateur des comptes (le premier, puis le second : il en faut deux pour
+ * la validation à deux, sans compte partagé), un superviseur, ou le compte de secours (seulement ici). Seule voie hors
+ * validation à deux : elle exige l'accès au serveur.
  *   pnpm crm-api build
- *   pnpm crm-api admin:create -- --email prenom.nom@exemple.test --name "Prénom Nom"
+ *   pnpm crm-api admin:create -- --email prenom.nom@exemple.test --name "Prénom Nom" [--role=administrateur|superviseur|secours]
  * Mot de passe : saisie masquée, ou variable BOOTSTRAP_ADMIN_PASSWORD (automatisation). Aucun mot de passe par défaut,
  * jamais affiché ni stocké en clair. Au premier accès, le MFA est obligatoire : l'administrateur enrôle son application.
  */
 async function main() {
-  const { email, name } = parseAdminArgs(process.argv.slice(2));
+  const { email, name, role } = parseAdminArgs(process.argv.slice(2));
   const password = process.env.BOOTSTRAP_ADMIN_PASSWORD ?? (await askHidden('Mot de passe (12 caractères minimum, saisie masquée) : '));
   if (!process.env.BOOTSTRAP_ADMIN_PASSWORD) {
     const again = await askHidden('Confirmez le mot de passe : ');
@@ -32,11 +33,16 @@ async function main() {
       email,
       displayName: name,
       password,
-      // D93 (CPT4-1, CPT4-3) : un administrateur des comptes, sans accès métier ; le premier et le second naissent ici, sur le serveur.
-      roles: [RoleCode.AccountsAdmin],
+      // D93 (CPT4-1, CPT4-3) : un compte d'administration, sans accès métier ; le premier et le second administrateur naissent
+      // ici, sur le serveur ; le compte de secours aussi, et seulement ici (CPT4-5).
+      roles: [role],
       actor: { userId: null, sessionId: null, ipAddress: 'cli', device: 'cli:admin:create' },
     });
-    console.log(`Administrateur des comptes créé : ${created.email} (identifiant ${created.id}).`);
+    const libelle = role === RoleCode.EmergencyAdmin ? 'Compte de secours' : role === RoleCode.Supervisor ? 'Superviseur' : 'Administrateur des comptes';
+    console.log(`${libelle} créé : ${created.email} (identifiant ${created.id}).`);
+    if (role === RoleCode.EmergencyAdmin) {
+      console.log("Chaque connexion de ce compte alertera tous les administrateurs et superviseurs (bandeau et e-mail). Consignez son détenteur et l'emplacement de l'enveloppe hors du dépôt.");
+    }
     console.log('À la première connexion, il devra enrôler son application d\'authentification (MFA obligatoire).');
   } finally {
     await app.close();

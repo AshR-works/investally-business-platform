@@ -1,10 +1,11 @@
 import { PERMISSIONS, PERMISSION_CODES } from './permission-catalog';
+import { ROLES_D_ADMINISTRATION } from './administration';
 import { ROLES, ROLE_GRANTS, RoleCode, Scope, resolveGrants, unknownPatterns } from './roles';
 
 const codesOf = (role: RoleCode) => resolveGrants(role).map((g) => g.permission);
 
 /** Rôles des comptes métier : l'Administrateur des comptes n'a, à dessein, aucun droit RH (D93, IW-6). */
-const ROLES_METIER = Object.values(RoleCode).filter((r) => r !== RoleCode.AccountsAdmin);
+const ROLES_METIER = Object.values(RoleCode).filter((r) => !ROLES_D_ADMINISTRATION.has(r));
 
 describe('Catalogue de permissions', () => {
   it('a des codes uniques au format module.ressource.action', () => {
@@ -40,16 +41,27 @@ describe('Matrice rôles → permissions', () => {
     expect(granted.every((g) => g.scope === Scope.All)).toBe(true);
   });
 
-  it("réserve la gestion des comptes et des rôles au SuperAdmin (ancienne API) et à l'Administrateur des comptes (D93)", () => {
+  it("réserve la gestion des comptes et des rôles au SuperAdmin (ancienne API), à l'Administrateur des comptes et au compte de secours (D93)", () => {
     const adminOnly = ['iam.user.create', 'iam.user.update', 'iam.user.disable', 'iam.user.assign_role', 'iam.user.reset_mfa', 'iam.user.reset_password', 'iam.role.manage', 'iam.export.read'];
-    const administrateurs: string[] = [RoleCode.SuperAdmin, RoleCode.AccountsAdmin];
+    const administrateurs: string[] = [RoleCode.SuperAdmin, RoleCode.AccountsAdmin, RoleCode.EmergencyAdmin];
     for (const role of Object.values(RoleCode).filter((r) => !administrateurs.includes(r))) {
       expect(codesOf(role).filter((c) => adminOnly.includes(c))).toEqual([]);
     }
     for (const code of adminOnly) {
       expect(codesOf(RoleCode.SuperAdmin)).toContain(code);
       expect(codesOf(RoleCode.AccountsAdmin)).toContain(code);
+      expect(codesOf(RoleCode.EmergencyAdmin)).toContain(code);
     }
+  });
+
+  it('donne au compte de secours exactement les droits de l’Administrateur des comptes (D93, CPT4-5)', () => {
+    expect(resolveGrants(RoleCode.EmergencyAdmin)).toEqual(resolveGrants(RoleCode.AccountsAdmin));
+  });
+
+  it('limite le superviseur à la lecture des sessions de tous et du journal, sans aucune écriture ni export (D93, CPT4-4)', () => {
+    expect(resolveGrants(RoleCode.Supervisor).map((g) => `${g.permission}:${g.scope}`).sort()).toEqual(
+      ['audit.log.read:ALL', 'iam.session.read:ALL', 'iam.session.revoke:OWN'],
+    );
   });
 
   it("ne donne à l'Administrateur des comptes que les droits iam et audit, sans aucun accès métier (D93, IW-6)", () => {
@@ -152,10 +164,11 @@ describe('Matrice rôles → permissions', () => {
     }
   });
 
-  it("n'accorde jamais iam.session.revoke ou read en portée ALL à un rôle autre que les administrateurs", () => {
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin && r !== RoleCode.AccountsAdmin)) {
+  it("n'accorde jamais iam.session.revoke ou read en portée ALL à un rôle autre que les administrateurs (le superviseur lit seulement)", () => {
+    const administrateurs: string[] = [RoleCode.SuperAdmin, RoleCode.AccountsAdmin, RoleCode.EmergencyAdmin];
+    for (const role of Object.values(RoleCode).filter((r) => !administrateurs.includes(r))) {
       const wide = resolveGrants(role).filter((g) => g.permission.startsWith('iam.session.') && g.scope === Scope.All);
-      expect(wide).toEqual([]);
+      expect(wide.map((g) => g.permission)).toEqual(role === RoleCode.Supervisor ? ['iam.session.read'] : []);
     }
   });
 

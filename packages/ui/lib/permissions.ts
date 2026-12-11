@@ -23,6 +23,8 @@ export function canAll(profile: Profile | null, permission: string): boolean {
 export const ROLE_LABELS: Record<string, string> = {
   SUPER_ADMIN: 'Super administrateur',
   ACCOUNTS_ADMIN: 'Administrateur des comptes',
+  SUPERVISOR: 'Superviseur',
+  EMERGENCY_ADMIN: 'Compte de secours',
   DIRECTION: 'Direction',
   HEAD_OF_SALES: 'Responsable commercial',
   ACCOUNT_MANAGER: 'Chargé de compte',
