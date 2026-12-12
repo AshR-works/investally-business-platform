@@ -134,6 +134,13 @@ jobs:
           docker compose -f docker-compose.prod.yml exec -T api wget -qO- http://127.0.0.1:3001/health/ready
           # L'interface relaie bien vers l'API, et le drapeau de publication est actif : un domaine hors V1 répond 404, un domaine publié répond 401 (non connecté).
           docker compose -f docker-compose.prod.yml exec -T web node -e "Promise.all(['/api/v1/companies','/api/v1/hr/directory'].map((p) => fetch('http://127.0.0.1:3000' + p).then((r) => r.status))).then((s) => { console.log(s.join(' ')); process.exit(s[0] === 404 && s[1] === 401 ? 0 : 1); })"
+          # D222 : l'API est connectée avec son rôle d'exécution, jamais avec le propriétaire de la base ; ce rôle ne peut contourner aucune garantie.
+          psql_db() { docker compose -f docker-compose.prod.yml exec -T db psql -v ON_ERROR_STOP=1 -U "$1" -d investally -tAc "$2"; }
+          psql_db investally "SELECT string_agg(DISTINCT usename, ',') FROM pg_stat_activity WHERE datname = 'investally' AND client_addr IS NOT NULL" | tee /dev/stderr | grep -qx 'investally_api'
+          psql_db investally_api "SELECT rolsuper OR rolcreaterole OR rolcreatedb OR rolbypassrls FROM pg_roles WHERE rolname = current_user" | grep -qx 'f'
+          for interdit in "ALTER TABLE audit.audit_logs DISABLE TRIGGER ALL" "SET session_replication_role = replica" "TRUNCATE audit.audit_logs" "CREATE TABLE iam.intrus (id int)"; do
+            if psql_db investally_api "$interdit" 2>/dev/null; then echo "ACCEPTÉ À TORT : $interdit"; exit 1; else echo "refusé : $interdit"; fi
+          done
       - name: Sauvegarde puis vérification de restauration, sur une vraie base PostgreSQL 17
         working-directory: deploy
         run: |
