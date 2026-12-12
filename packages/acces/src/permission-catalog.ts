@@ -57,6 +57,8 @@ export const RESOURCES: readonly ResourceDefinition[] = [
   // Finance (D98, D100) : un seul droit d'entrée tant que les modules comptables n'existent pas ; les droits fins arrivent avec
   // chaque module (R1a-2 et suivants), les actions incompatibles avec les réponses du RCCI (FR0-3).
   { module: 'finance', resource: 'workspace', label: 'Plateforme Finance', actions: ['read'] },
+  // Contrôle d'intégrité de la chaîne des écritures validées (FIN-CPT-14, D221, D103) : lancer un contrôle, lire leur trace.
+  { module: 'finance', resource: 'integrity', label: 'Contrôle d\u2019intégrité des écritures', actions: ['read', 'run'] },
   // Reporting
   { module: 'reporting', resource: 'dashboard', label: 'Tableaux de bord', actions: ['account_manager', 'head_of_sales', 'training', 'direction', 'security', 'admin'] },
   { module: 'reporting', resource: 'kpi', label: 'Indicateurs', actions: ['read'] },

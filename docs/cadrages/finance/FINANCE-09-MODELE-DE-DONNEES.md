@@ -35,7 +35,7 @@
 | `ligne_analytique` | ligne, section, pourcentage, montant | Total de 100 % par ligne ; écart d'arrondi sur la dernière |
 | `lettrage` | dossier, compte, tiers, code, lettré le, par, délettré le, par, motif | Somme des lignes lettrées nulle pour un lettrage total ; délettrage tracé (FIN-CPT-07) |
 | `ligne_lettrage` | lettrage, ligne, montant lettré | Lettrage partiel permis (RG-BQ-05) |
-| `controle_chaine` | dossier, lancé le, par, résultat, première pièce en défaut | Trace de chaque contrôle d'intégrité (FIN-CPT-14) |
+| `controle_chaine` | dossier, lancé le, origine (planifié ou manuel), par, résultat, pièces contrôlées, première pièce en défaut, rang, anomalie | Trace de chaque contrôle d'intégrité (FIN-CPT-14). **Créée** (D221, D103) : résultat calculé par la base à l'insertion, en ajout seul ; une chaîne qui raccourcit d'un contrôle à l'autre est un défaut |
 
 **Chaînage** : l'empreinte d'une pièce est le SHA-256 de son contenu canonique (dossier, journal, numéro, date, lignes triées par rang, montants, comptes, tiers) suivi de l'empreinte de la pièce validée précédente du même dossier. La première pièce d'un dossier part d'une empreinte nulle.
 

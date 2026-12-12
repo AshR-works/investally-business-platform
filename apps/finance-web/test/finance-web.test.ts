@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Profile } from '@investally/ui/lib/types';
 import { droitLisible, ETAPES, FINANCE_IDLE_MINUTES } from '../lib/espace';
 import { activeNav, FINANCE_NAV, visibleNav } from '../lib/nav';
+import { PERMISSIONS } from '../../../packages/acces/src/permission-catalog';
 
 const app = join(__dirname, '..');
 const repo = join(app, '..', '..');
@@ -40,6 +41,8 @@ describe('accueil', () => {
   it('droits lisibles, et le code brut pour un droit inconnu (jamais d’erreur d’affichage)', () => {
     expect(droitLisible('finance.workspace.read')).toBe('Entrer dans la plateforme Finance');
     expect(droitLisible('finance.inconnu.read')).toBe('finance.inconnu.read');
+    // Chaque droit Finance du catalogue a son libellé (D103 : contrôle d'intégrité).
+    for (const p of PERMISSIONS.filter((x) => x.module === 'finance')) expect([p.code, droitLisible(p.code) !== p.code]).toEqual([p.code, true]);
   });
   it('annonce les cinq étapes R1 à R5, sans date', () => {
     expect(ETAPES.map((e) => e.code)).toEqual(['R1', 'R2', 'R3', 'R4', 'R5']);

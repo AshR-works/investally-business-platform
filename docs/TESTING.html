@@ -20,7 +20,7 @@ th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertic
 th{background:var(--code)}
 hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
-@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Stratégie de tests</h1>
 <blockquote><p><strong>Règles, définition de « terminé » et fiches de test</strong> : voir la <a href="CHARTE-DE-TESTS.html">charte de tests</a> et les <a href="tests/README.html">fiches par interface et par session</a>. Ce document décrit la stratégie technique et tient le journal des tests par lot.</p></blockquote>
 <h2>Pyramide</h2>
@@ -47,6 +47,10 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <h2>Journal des tests par lot</h2>
 <p>Mis à jour <strong>à chaque lot</strong>, en même temps que le code (règle posée le 2026-11-01) : chiffres relevés avant la demande de validation ; le détail se trouve dans la recette du lot (<code>SPRINT-*-RECETTE.md</code>).</p>
 <div class="table-wrap"><table><thead><tr><th>Lot</th><th>Tests unitaires API</th><th>Intégration (PostgreSQL jetable)</th><th>Interface</th><th>Mutants tués</th><th>Navigateur réel (Edge + axe)</th></tr></thead><tbody>
+<tr><td>Correction D221 — contrôle d'intégrité de la chaîne (D103)</td><td>API Finance 32, accès 56</td><td>API Finance <strong>50 / 50</strong> (<code>controle-integrite</code> 10), comptes <strong>187 / 187</strong></td><td>—</td><td><strong>15 / 15</strong></td><td>sans objet (aucun écran)</td></tr>
+<tr><td>Correction D220 — rôle d'exécution des API</td><td>—</td><td>API Finance <strong>40 / 40</strong> (<code>role-execution</code> 5)</td><td>—</td><td><strong>10 / 10</strong></td><td>sans objet (compositions essayées par la CI)</td></tr>
+<tr><td>R1a-2 — schéma comptable et garanties en base (D100 à D102)</td><td>API Finance 30 unitaires</td><td>API Finance <strong>35 / 35</strong> (base jetable neuve ; <code>comptabilite-garanties</code> 21, dont 40 validations simultanées et 8 falsifications)</td><td>— (aucun écran)</td><td><strong>44 / 44</strong> (43 au premier passage, test renforcé)</td><td>sans objet</td></tr>
+<tr><td>R1a-1 — squelette de la plateforme Finance (D100)</td><td>API Finance 30 unitaires, catalogue des rôles 55, service des comptes 493, application d'origine 1 532</td><td>API Finance <strong>14 / 14</strong> (base jetable neuve) ; service des comptes : rôle × route et exports 49 / 49 ; API RH 52 / 52</td><td>Finance 8, CRM 846, Administration 26, RH 33</td><td><strong>25 / 25</strong></td><td>non joué (fiche d'écran 71 à jouer)</td></tr>
 <tr><td>S4.2c — relances</td><td>679 / 679</td><td>268 / 268</td><td>308 / 308</td><td>15 / 15</td><td>77 contrôles, 0 échec (parcours limité)</td></tr>
 <tr><td>S4.2d — agenda</td><td>729 / 729</td><td>286 / 286 (20 suites)</td><td>357 / 357</td><td>24 / 24</td><td>91 contrôles, 0 échec (parcours limité)</td></tr>
 <tr><td>S4.3a — opportunités</td><td>780 réussis</td><td>306 / 306 (21 suites)</td><td>390 / 390</td><td>24 / 24</td><td>105 contrôles, 0 échec (parcours limité)</td></tr>

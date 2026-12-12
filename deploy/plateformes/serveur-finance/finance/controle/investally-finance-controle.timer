@@ -1,0 +1,11 @@
+[Unit]
+Description=Contrôle d'intégrité nocturne des écritures de la Finance Investally
+
+[Timer]
+# Après la sauvegarde de 02:30 ; Persistent=true rattrape un passage manqué si le serveur était éteint.
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

@@ -240,4 +240,13 @@ describe('Rôles de la plateforme Finance (D98, D100)', () => {
     const titulaires = ROLES.filter((r) => codesOf(r.code).some((code) => code.startsWith('finance.'))).map((r) => r.code);
     expect(titulaires.sort()).toEqual([...ROLES_FINANCE].sort());
   });
+
+  it("contrôle d'intégrité (D103) : lecture pour le comptable, le responsable comptable et le contrôleur ; lancement pour les deux derniers", () => {
+    const titulaires = (code: string) => ROLES.filter((r) => codesOf(r.code).includes(code)).map((r) => r.code).sort();
+    expect(titulaires('finance.integrity.read')).toEqual([RoleCode.FinAccountant, RoleCode.FinController, RoleCode.FinManager].sort());
+    expect(titulaires('finance.integrity.run')).toEqual([RoleCode.FinController, RoleCode.FinManager].sort());
+    for (const role of [RoleCode.FinController, RoleCode.FinManager, RoleCode.FinAccountant]) {
+      for (const g of resolveGrants(role).filter((x) => x.permission.startsWith('finance.integrity.'))) expect([role, g.scope]).toEqual([role, Scope.All]);
+    }
+  });
 });

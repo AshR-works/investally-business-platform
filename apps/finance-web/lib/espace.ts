@@ -27,6 +27,8 @@ export const ETAPES: readonly { code: string; titre: string; contenu: string }[]
 /** Libellé lisible d'un droit Finance ; un droit inconnu garde son code (jamais d'erreur d'affichage). */
 export const DROITS_LISIBLES: Readonly<Record<string, string>> = {
   'finance.workspace.read': 'Entrer dans la plateforme Finance',
+  'finance.integrity.read': 'Consulter les contrôles d’intégrité des écritures',
+  'finance.integrity.run': 'Lancer un contrôle d’intégrité des écritures',
   'iam.session.read': 'Voir ses propres sessions',
   'iam.session.revoke': 'Couper ses propres sessions',
 };

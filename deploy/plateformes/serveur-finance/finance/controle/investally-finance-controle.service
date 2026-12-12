@@ -1,0 +1,14 @@
+# Contrôle d'intégrité de la chaîne des écritures de la Finance (D221, D103), une fois par nuit.
+# Copier ce fichier et le .timer dans /etc/systemd/system/, adapter WorkingDirectory, puis :
+#   systemctl daemon-reload && systemctl enable --now investally-finance-controle.timer
+# Résultat : `journalctl -u investally-finance-controle` (une ligne par dossier) et la trace en base (comptabilite.controle_chaine).
+# Un défaut fait échouer le service (code 2) : `systemctl --failed` le montre ; l'alerte par écran ou e-mail viendra avec R1 (D223).
+[Unit]
+Description=Contrôle d'intégrité des écritures de la Finance Investally
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/investally-platform/deploy/plateformes/serveur-finance/finance
+ExecStart=/usr/bin/docker compose -f compose.yml --env-file .env run --rm finance-controle

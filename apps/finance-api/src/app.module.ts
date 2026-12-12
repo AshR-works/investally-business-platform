@@ -4,6 +4,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { AuditModule } from './modules/audit/audit.module';
 import { EspaceModule } from './modules/espace';
 import { IdentiteModule } from './modules/identite';
+import { IntegriteModule } from './modules/integrite';
 import { AppThrottlerGuard } from './platform/app-throttler.guard';
 import { OriginGuard } from './platform/origin.guard';
 import { PlatformModule } from './platform/platform.module';
@@ -16,6 +17,7 @@ import { PlatformModule } from './platform/platform.module';
     AuditModule,
     IdentiteModule,
     EspaceModule,
+    IntegriteModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: OriginGuard },

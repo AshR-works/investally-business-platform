@@ -75,6 +75,22 @@ services:
     cpus: ${FINANCE_API_CPUS:-1}
     networks: [interne, bord-finance]
 
+  # Contrôle d'intégrité de la chaîne des écritures (D221, D103) : lancé chaque nuit par la minuterie du serveur
+  # (controle/investally-finance-controle.timer), jamais au démarrage. Même image et même rôle d'exécution que l'API (D220) :
+  # il lit les pièces et écrit la trace, sans plus. Code de sortie 2 en cas de défaut, 3 si un dossier n'a pas pu être contrôlé.
+  finance-controle:
+    image: investally-finance-api:${FINANCE_VERSION:-local}
+    profiles: ["tools"]
+    restart: "no"
+    environment:
+      <<: *finance-api-env
+      DATABASE_URL: postgresql://finance_api:${FINANCE_API_DB_PASSWORD:?FINANCE_API_DB_PASSWORD manquant}@finance-db:5432/finance
+    command: ["node", "dist/src/cli/controle-chaine.js"]
+    depends_on:
+      finance-db:
+        condition: service_healthy
+    networks: [interne]
+
   finance-web:
     build:
       context: ../../../..
