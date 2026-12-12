@@ -5,6 +5,7 @@ name: investally-comptes
 
 x-api-env: &api-env
   NODE_ENV: production
+  # Migrations et jeu de base : propriétaire de la base. L'API remplace cette adresse par son rôle d'exécution (D220).
   DATABASE_URL: postgresql://comptes:${COMPTES_DB_PASSWORD:?COMPTES_DB_PASSWORD manquant}@comptes-db:5432/comptes
   PORT: "3001"
   # Plateforme de chaque origine (D82) : elle fixe la session, le cookie et les droits du jeton. https obligatoire.
@@ -38,10 +39,16 @@ services:
       POSTGRES_USER: comptes
       POSTGRES_PASSWORD: ${COMPTES_DB_PASSWORD:?COMPTES_DB_PASSWORD manquant}
       POSTGRES_DB: comptes
+      # Rôle d'exécution de l'API (D220), créé à la création de la base : ni propriétaire des tables, ni super-utilisateur.
+      API_DB_USER: comptes_api
+      API_DB_PASSWORD: ${COMPTES_API_DB_PASSWORD:?COMPTES_API_DB_PASSWORD manquant}
     volumes:
       - comptes-pgdata:/var/lib/postgresql/data
+      - ../../commun/postgres/10-role-api.sh:/docker-entrypoint-initdb.d/10-role-api.sh:ro
+      - ../../commun/postgres/role-api.sql:/investally/role-api.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U comptes -d comptes"]
+      # En TCP : pendant les scripts d'initialisation (rôle d'exécution, D220), le serveur provisoire n'écoute que sur sa socket locale.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U comptes -d comptes"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -64,7 +71,10 @@ services:
   comptes-api:
     image: investally-comptes-api:${COMPTES_VERSION:-local}
     restart: unless-stopped
-    environment: *api-env
+    environment:
+      <<: *api-env
+      # Rôle d'exécution (D220) : lit et écrit des lignes, ne peut ni désactiver un déclencheur ni vider une table.
+      DATABASE_URL: postgresql://comptes_api:${COMPTES_API_DB_PASSWORD:?COMPTES_API_DB_PASSWORD manquant}@comptes-db:5432/comptes
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/health/ready >/dev/null || exit 1"]
       interval: 10s

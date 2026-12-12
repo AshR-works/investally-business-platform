@@ -9,6 +9,7 @@
 3. **Tout est traçable** : action sensible = ligne d'audit (ADR-0004) dans la même transaction.
 4. **Échec sûr** : en cas de doute (token invalide, session inconnue, erreur d'autorisation), on refuse.
 5. **Pas de secret dans le code, les logs, les URL ni les journaux d'audit.**
+6. **L'API n'est pas propriétaire de sa base** (D220) : elle se connecte avec un rôle d'exécution sans attribut privilégié, qui lit et écrit des lignes sans pouvoir désactiver un déclencheur ni vider une table ; les migrations gardent le propriétaire. Gabarits par plateformes seulement ; la V1 d'un bloc reste à aligner (dette D222).
 
 ## 2. Authentification
 

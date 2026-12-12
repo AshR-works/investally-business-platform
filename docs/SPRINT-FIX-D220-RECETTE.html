@@ -1,0 +1,43 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Correction D220 — Rôle d&#x27;exécution des API : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Correction D220 — Rôle d'exécution des API : recette</h1>
+<p><em>Branche <code>fix/d220-role-execution</code> · 2026-12-12 · dette <a href="TECH-DEBT.html">D220</a> (soldée), nouvelle dette D222 · <a href="../deploy/plateformes/README.html">gabarits des plateformes</a>.</em></p>
+<p>Les garanties tenues par PostgreSQL (journal d'audit en ajout seul, garanties comptables de R1a-2) sont des déclencheurs : le propriétaire des tables ou un super-utilisateur peut les désactiver. Les gabarits de déploiement connectaient chaque API avec le propriétaire de sa base. Désormais, chaque API se connecte avec un <strong>rôle d'exécution</strong> qui lit et écrit des lignes, et rien d'autre.</p>
+<h2>Ce qui change</h2>
+<div class="table-wrap"><table><thead><tr><th>Élément</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><code>deploy/plateformes/commun/postgres/role-api.sql</code></td><td>Crée ou réaligne le rôle <code>&lt;base&gt;_api</code> : connexion seulement, ni super-utilisateur, ni création de base ou de rôle, ni réplication, ni contournement des politiques de ligne, ni héritage, membre d'aucun rôle. Droits : <code>SELECT, INSERT, UPDATE, DELETE</code> sur les tables et usage des schémas et séquences, présents <strong>et à venir</strong> (privilèges par défaut du propriétaire). Ni <code>TRUNCATE</code>, ni <code>TRIGGER</code>, ni <code>REFERENCES</code>, ni <code>CREATE</code>. Idempotent ; refuse un nom invalide, un mot de passe de moins de 20 caractères et le propriétaire lui-même</td></tr>
+<tr><td><code>deploy/plateformes/commun/postgres/10-role-api.sh</code></td><td>Lancé par l'image PostgreSQL à la création de la base ; mot de passe passé par variable psql, jamais en ligne de commande</td></tr>
+<tr><td>Compositions du service des comptes, de la RH et de la Finance</td><td>Migrations (et jeu de base du service des comptes) avec le propriétaire ; API avec <code>comptes_api</code>, <code>rh_api</code>, <code>finance_api</code> ; nouvelles variables <code>*_API_DB_PASSWORD</code> dans les <code>.env.example</code> ; sonde de santé des bases en TCP (le serveur provisoire des scripts d'initialisation n'écoute que sur sa socket)</td></tr>
+<tr><td><code>.env.example</code> de la Finance</td><td>Ajout de <code>COMPTES_INTERNE_URL</code> et <code>COMPTES_SERVICE_TOKEN</code>, oubliés en R1a-1</td></tr>
+<tr><td>CI (tâche <code>images</code>)</td><td>Syntaxe des trois compositions ; pour la Finance, vraie base PostgreSQL 17, migrations, puis contrôles avec le rôle d'exécution</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-12)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Intégration de l'API Finance (base jetable neuve)</td><td><strong>40</strong> réussis, dont <strong>5</strong> nouveaux (<code>role-execution</code>) : attributs du rôle après création puis après une seconde passe ; refus des paramètres invalides ; travail réel de l'API avec le rôle (paramétrage, pièce validée avec numéro et chaîne, audit, brouillon supprimé) ; tables créées après le script utilisables, sans <code>TRUNCATE</code> ni déclencheur ; quatorze contournements refusés (désactiver ou supprimer un déclencheur, remplacer sa fonction, <code>session_replication_role</code>, <code>TRUNCATE</code>, création de table ou de schéma, retrait d'une contrainte, élévation du rôle)</td></tr>
+<tr><td><strong>Mutants</strong></td><td><code>scripts/mutants/d220-role-execution.py</code> : <strong>10 sur 10 tués</strong>, script intact ensuite. R10 (droit de créer des rôles à la seule création) a imposé de contrôler les attributs juste après la création, avant la seconde passe</td></tr>
+<tr><td>Variables</td><td>Chaque variable obligatoire des trois compositions figure dans son <code>.env.example</code></td></tr>
+<tr><td>Compositions</td><td>Lues avec un lecteur YAML ; <strong><code>docker compose config</code> et l'essai de la base Finance ne sont joués que par la CI</strong> (Docker absent du poste, D95)</td></tr>
+</tbody></table></div>
+<h2>Limites</h2>
+<ul><li><strong>Service des comptes et RH</strong> : même script, mais leur API n'a pas été exercée avec le rôle d'exécution (aucune requête de leur code ne demande plus que lire et écrire des lignes, d'après une recherche dans le code).</li><li><strong>Base existante</strong> : le script ne se lance seul qu'à la création ; sur une base plus ancienne, le relancer une fois en propriétaire (README).</li><li><strong>V1 d'un bloc</strong> non alignée (dette D222).</li><li>La pile locale (<code>scripts/plateformes-local.mjs</code>) garde un seul utilisateur par base (développement).</li></ul></main></body></html>
