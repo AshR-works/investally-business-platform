@@ -1,4 +1,4 @@
-import { RoleCode, ROLES, Scope, resolveGrants } from './roles';
+import { RoleCode, ROLES, ROLES_FINANCE, Scope, resolveGrants } from './roles';
 import { ROLES_D_ADMINISTRATION } from './administration';
 import {
   EMETTEUR_DES_JETONS, PLATEFORMES, Plateforme, audienceDe, droitsPourPlateforme, peutEntrer, permissionsSansPlateforme,
@@ -41,13 +41,14 @@ describe('plateformes (D88, LC-2)', () => {
   it("n'ouvre une plateforme qu'à un compte qui y détient un droit propre (les droits transverses ne suffisent pas)", () => {
     expect(peutEntrer([{ permission: 'iam.session.read', scope: Scope.Own }], Plateforme.Rh)).toBe(false);
     expect(peutEntrer([{ permission: 'hr.leave.read', scope: Scope.Own }], Plateforme.Rh)).toBe(true);
-    // Tous les rôles métier entrent dans la RH (chacun demande ses absences, plan du lot §5.1) ; seul le SuperAdmin entre dans l'Administration.
-    // Tout compte métier entre dans la RH ; l'Administrateur des comptes, sans droit RH, n'y entre pas (D93).
-    for (const role of ROLES) expect([role.code, peutEntrer(resolveGrants(role.code), Plateforme.Rh)]).toEqual([role.code, !ROLES_D_ADMINISTRATION.has(role.code)]);
+    // Tout rôle métier entre dans la RH (chacun demande ses absences, plan du lot §5.1) ; ni les rôles d'administration (D93) ni les
+    // fonctions Finance (D98), qui s'ajoutent au rôle métier de la personne, n'y entrent seuls.
+    for (const role of ROLES) expect([role.code, peutEntrer(resolveGrants(role.code), Plateforme.Rh)]).toEqual([role.code, !ROLES_D_ADMINISTRATION.has(role.code) && !ROLES_FINANCE.has(role.code)]);
     // Par les seuls droits ; `peutEntrerAvecRoles` réserve en outre l'Administration aux rôles d'administration (CPT4-6).
     expect(ROLES.filter((role) => peutEntrer(resolveGrants(role.code), Plateforme.Administration)).map((r) => r.code).sort()).toEqual([RoleCode.AccountsAdmin, RoleCode.Direction, RoleCode.EmergencyAdmin, RoleCode.SuperAdmin, RoleCode.Supervisor].sort());
-    // Aucune permission Finance ni Assets pour l'instant : personne n'y entre.
-    for (const role of ROLES) expect(peutEntrer(resolveGrants(role.code), Plateforme.Finance) || peutEntrer(resolveGrants(role.code), Plateforme.Assets)).toBe(false);
+    // Finance (D100) : seuls les huit rôles Finance y entrent. Aucune permission Assets pour l'instant : personne n'y entre.
+    for (const role of ROLES) expect([role.code, peutEntrer(resolveGrants(role.code), Plateforme.Finance)]).toEqual([role.code, ROLES_FINANCE.has(role.code)]);
+    for (const role of ROLES) expect(peutEntrer(resolveGrants(role.code), Plateforme.Assets)).toBe(false);
   });
 
   it("associe une audience distincte à chaque plateforme, et refuse une audience inconnue", () => {

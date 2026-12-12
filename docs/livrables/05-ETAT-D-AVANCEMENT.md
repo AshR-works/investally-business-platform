@@ -42,7 +42,7 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 | 12 bis | Profil « Manager d'équipe », présences reprises, congés à 30 jours (D83, D84) | RH | ✅ RH-5a à RH-5c (2026-12-07) ; MGR-2, MGR-4 à MGR-6 à confirmer |
 | 12 ter | Lot des comptes : code commun, service des comptes, API RH, applications web, Administration séparée (CPT-0 à CPT-4b) | Identité, Administration, RH | ✅ validé (2026-12-08 au 2026-12-11) ; valeurs par défaut D89 à D92, D94 à confirmer |
 | 13 | Préproduction : identité commune, Administration, RH, dont l'essai d'ensemble (CPT-5) | Identité, RH | ⏳ code prêt ; attend le serveur (PP-Q5) et les sous-domaines (PP-Q2) |
-| 14 | Finance V1 : socle comptable SYSCOHADA et dépenses (D96 à D98) | Finance | ⏳ (lot R0, cadrage technique, en cours) |
+| 14 | Finance V1 : socle comptable SYSCOHADA et dépenses (D96 à D98) | Finance | 🟡 cadrage R0 fusionné ; squelette R1a-1 (D100) en revue |
 | 15 | S6 Tableaux de bord et indicateurs | CRM | ⏳ |
 | 16 | Stocks / Assets | Assets | ⏳ |
 | 17 | S7 Durcissement et mise en production | — | ⤳ repris par le cadrage de la préprod et l'ordre de D82 |
@@ -60,7 +60,7 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 | **D. CRM commercial** | Entreprises, contacts, offres, rendez-vous, opportunités, agréments, ambassadeurs, commissions | 🟢 terminé |
 | **E. Investudy** | Catalogue, sessions, inscriptions, suivi pédagogique, certifications | 🟢 terminé |
 | **F. RH** | Annuaire, organigramme, absences, contrats, parcours, présences | 🟢 plateforme séparée (`apps/rh-api`, `apps/hr-web`) livrée avec le manager d'équipe (RH-5, CPT-2, CPT-3a), non déployée ; module du CRM gelé |
-| **G. Finance** | V1 : budgets, dépenses et socle comptable SYSCOHADA (D96) ; V2 : automatismes, fiscalité, états financiers | 🟠 cadrage technique R0 fusionné (ADR-0024, D98, D99) ; aucun code |
+| **G. Finance** | V1 : budgets, dépenses et socle comptable SYSCOHADA (D96) ; V2 : automatismes, fiscalité, états financiers | 🟠 cadrage technique R0 fusionné (ADR-0024, D98, D99) ; squelette R1a-1 (D100) : connexion, accueil, audit, huit rôles, aucun écran comptable |
 | **H. Pilotage** | Tableaux de bord et indicateurs | ⏳ |
 | **I. Mise en production** | Serveur, DNS, certificats, sauvegardes éprouvées, supervision | 🔴 bloquée par des dépendances externes |
 
@@ -81,7 +81,7 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 | Déploiement par plateformes (compositions de `deploy/plateformes/`) | ❌ **non essayé** | CPT-5 reporté au serveur de préproduction (D95) |
 | Envoyer de vrais e-mails | ❌ **non testé** | relais Google décidé (D62), prérequis DNS et serveur absents |
 | Tableaux de bord et indicateurs | ⏳ | S6 |
-| Finance | ⏳ | cadrage technique (lot R0) |
+| Finance | 🟡 | squelette R1a-1 (D100) ; schéma comptable R1a-2 ensuite |
 
 ## 5. Indicateurs de santé
 

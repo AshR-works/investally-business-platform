@@ -36,6 +36,24 @@ export enum RoleCode {
    * alerte (bandeau, audit, e-mail). Créé seulement en ligne de commande, conservé sous enveloppe scellée.
    */
   EmergencyAdmin = 'EMERGENCY_ADMIN',
+  // Plateforme Finance (D98, FR0-2 = B) : huit rôles par fonction, cumulables entre eux ; ils n'ouvrent que la Finance. Le rôle
+  // `FINANCE` ci-dessus reste celui du CRM actuel jusqu'à la séparation du CRM.
+  /** Consultation : états, suivi budgétaire et tableaux de bord, en lecture. */
+  FinViewer = 'FIN_VIEWER',
+  /** Demandeur : ses propres demandes d'achat et leurs réceptions. */
+  FinRequester = 'FIN_REQUESTER',
+  /** Approbateur : approuve ou refuse les demandes, dans ses seuils et pour son service. */
+  FinApprover = 'FIN_APPROVER',
+  /** Saisie : brouillons de pièces et de factures, justificatifs. */
+  FinClerk = 'FIN_CLERK',
+  /** Comptable : validation, contrepassation, lettrage, rapprochement, préparation des paiements, éditions. */
+  FinAccountant = 'FIN_ACCOUNTANT',
+  /** Responsable financier : le comptable, plus paramétrage, budgets, clôture, verrouillage, contrôle de la chaîne. */
+  FinManager = 'FIN_MANAGER',
+  /** Signataire : signe les paiements selon les seuils. */
+  FinSignatory = 'FIN_SIGNATORY',
+  /** Contrôle : lit tout, y compris le journal d'audit, exporte ; n'écrit jamais. */
+  FinController = 'FIN_CONTROLLER',
 }
 
 /**
@@ -65,7 +83,24 @@ export const ROLES: readonly RoleDefinition[] = [
   { code: RoleCode.Supervisor, label: 'Superviseur', description: "Consulte, sans rien modifier, les sessions ouvertes, les connexions, les refus d'accès, l'état des services et le journal des comptes. Aucun accès métier. Rôle exclusif.", mfaRequired: true },
   { code: RoleCode.EmergencyAdmin, label: 'Compte de secours', description: "Mêmes droits que l'administrateur des comptes, pour reprendre la main si plus aucun administrateur n'est disponible. Chaque connexion alerte tous les administrateurs et superviseurs. Rôle exclusif.", mfaRequired: true },
   { code: RoleCode.Tax, label: 'Fiscalité', description: "Aucun accès métier CRM (l'ERP couvrira le périmètre fiscal).", mfaRequired: true },
+  { code: RoleCode.FinViewer, label: 'Finance — Consultation', description: "Lit les états, le suivi budgétaire et les tableaux de bord de la plateforme Finance, sans rien modifier.", mfaRequired: true },
+  { code: RoleCode.FinRequester, label: 'Finance — Demandeur', description: "Crée et suit ses propres demandes d'achat ; réceptionne ce qu'il a demandé.", mfaRequired: true },
+  { code: RoleCode.FinApprover, label: 'Finance — Approbateur', description: "Approuve ou refuse les demandes d'achat, dans ses seuils et pour son service ; jamais sa propre demande.", mfaRequired: true },
+  { code: RoleCode.FinClerk, label: 'Finance — Saisie', description: "Saisit des brouillons de pièces et de factures et joint les justificatifs ; ne valide pas.", mfaRequired: true },
+  { code: RoleCode.FinAccountant, label: 'Finance — Comptable', description: "Valide et contrepasse les pièces, lettre, rapproche, prépare les paiements et produit les éditions ; jamais une pièce qu'il a lui-même saisie, sauf contrôle compensatoire.", mfaRequired: true },
+  { code: RoleCode.FinManager, label: 'Finance — Responsable financier', description: "Tout ce que fait le comptable, plus le paramétrage, les budgets, la clôture des périodes, le verrouillage et le contrôle de la chaîne des pièces.", mfaRequired: true },
+  { code: RoleCode.FinSignatory, label: 'Finance — Signataire', description: "Signe les paiements selon les seuils ; ne signe jamais deux fois le même paiement.", mfaRequired: true },
+  { code: RoleCode.FinController, label: 'Finance — Contrôle', description: "Lit tout, y compris le journal d'audit de la Finance, et exporte ; n'écrit jamais (contrôle interne, auditeur, expert-comptable).", mfaRequired: true },
 ];
+
+/**
+ * Rôles de la plateforme Finance (D98) : des fonctions qui s'AJOUTENT au rôle métier d'une personne (le comptable est aussi
+ * un employé qui demande ses congés dans la RH) ; seuls, ils n'ouvrent que la Finance.
+ */
+export const ROLES_FINANCE: ReadonlySet<RoleCode> = new Set([
+  RoleCode.FinViewer, RoleCode.FinRequester, RoleCode.FinApprover, RoleCode.FinClerk,
+  RoleCode.FinAccountant, RoleCode.FinManager, RoleCode.FinSignatory, RoleCode.FinController,
+]);
 
 /** Droit accordé à un rôle : permission exacte ou motif (`bd.*`) et portée (Propre, Équipe, Tous). */
 export interface Grant {
@@ -196,6 +231,15 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
   // D93 (CPT4-5) : les droits de l'administrateur des comptes, rien de plus ; l'alerte à chaque connexion est dans le service des comptes.
   [RoleCode.EmergencyAdmin]: [g('iam.*', All), g('audit.*', All)],
   [RoleCode.Tax]: [g('hr.employee.read', Own), g('hr.directory.read', All), g('hr.leave.read', Own), g('hr.contract.read', Own), g('hr.journey.read', Own), g('hr.presence.read', Own), g('hr.presence.declare', Own), g('hr.leave.create', Own), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  // Finance (D98, D100) : pour l'instant le seul droit d'entrée ; chaque module ajoutera ses droits, rôle par rôle.
+  [RoleCode.FinViewer]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinRequester]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinApprover]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinClerk]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinAccountant]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinManager]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinSignatory]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinController]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
 };
 
 /** Droit élargi : un motif est remplacé par les permissions exactes du catalogue. */

@@ -1,11 +1,15 @@
 import { PERMISSIONS, PERMISSION_CODES } from './permission-catalog';
 import { ROLES_D_ADMINISTRATION } from './administration';
-import { ROLES, ROLE_GRANTS, RoleCode, Scope, resolveGrants, unknownPatterns } from './roles';
+import { ROLES, ROLES_FINANCE, ROLE_GRANTS, RoleCode, Scope, resolveGrants, unknownPatterns } from './roles';
+import { Plateforme, peutEntrer } from './plateformes';
 
 const codesOf = (role: RoleCode) => resolveGrants(role).map((g) => g.permission);
 
-/** Rôles des comptes métier : l'Administrateur des comptes n'a, à dessein, aucun droit RH (D93, IW-6). */
-const ROLES_METIER = Object.values(RoleCode).filter((r) => !ROLES_D_ADMINISTRATION.has(r));
+/**
+ * Rôles des comptes métier : l'Administrateur des comptes n'a, à dessein, aucun droit RH (D93, IW-6) ; les fonctions Finance
+ * (D98) s'ajoutent au rôle métier de la personne et n'ouvrent que la Finance.
+ */
+const ROLES_METIER = Object.values(RoleCode).filter((r) => !ROLES_D_ADMINISTRATION.has(r) && !ROLES_FINANCE.has(r));
 
 describe('Catalogue de permissions', () => {
   it('a des codes uniques au format module.ressource.action', () => {
@@ -35,9 +39,9 @@ describe('Matrice rôles → permissions', () => {
     expect(orphans).toEqual([]);
   });
 
-  it('donne au SuperAdmin toutes les permissions du catalogue, en portée Tous (décision produit)', () => {
+  it('donne au SuperAdmin toutes les permissions du catalogue hors Finance, en portée Tous (décision produit : accès complet au CRM)', () => {
     const granted = resolveGrants(RoleCode.SuperAdmin);
-    expect(granted.map((g) => g.permission).sort()).toEqual([...PERMISSION_CODES].sort());
+    expect(granted.map((g) => g.permission).sort()).toEqual([...PERMISSION_CODES].filter((code) => !code.startsWith('finance.')).sort());
     expect(granted.every((g) => g.scope === Scope.All)).toBe(true);
   });
 
@@ -212,5 +216,28 @@ describe('Matrice rôles → permissions', () => {
     for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.TrainingManager && r !== RoleCode.SuperAdmin)) {
       expect(codesOf(role)).not.toContain('training.session.reopen');
     }
+  });
+});
+
+describe('Rôles de la plateforme Finance (D98, D100)', () => {
+  it('compte huit rôles FIN_*, tous avec second facteur', () => {
+    expect([...ROLES_FINANCE].sort()).toEqual(Object.values(RoleCode).filter((r) => r.startsWith('FIN_')).sort());
+    expect(ROLES_FINANCE.size).toBe(8);
+    for (const role of ROLES.filter((r) => ROLES_FINANCE.has(r.code))) expect([role.code, role.mfaRequired]).toEqual([role.code, true]);
+  });
+
+  it("n'ouvre que la plateforme Finance : ni RH, ni CRM, ni Administration", () => {
+    for (const role of ROLES_FINANCE) {
+      const grants = resolveGrants(role);
+      expect([role, peutEntrer(grants, Plateforme.Finance)]).toEqual([role, true]);
+      for (const autre of [Plateforme.Rh, Plateforme.Crm, Plateforme.Administration, Plateforme.Assets]) {
+        expect([role, autre, peutEntrer(grants, autre)]).toEqual([role, autre, false]);
+      }
+    }
+  });
+
+  it('réserve le droit Finance aux huit rôles Finance (le rôle FINANCE du CRM et le Super administrateur n\'entrent pas dans la Finance)', () => {
+    const titulaires = ROLES.filter((r) => codesOf(r.code).some((code) => code.startsWith('finance.'))).map((r) => r.code);
+    expect(titulaires.sort()).toEqual([...ROLES_FINANCE].sort());
   });
 });

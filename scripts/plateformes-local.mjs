@@ -1,11 +1,14 @@
-// Pile LOCALE des plateformes séparées (lot des comptes, CPT-3) : service des comptes + API RH + applications RH et Administration, sans Docker.
+// Pile LOCALE des plateformes séparées (lot des comptes, CPT-3 ; Finance, D100) : service des comptes + API RH et API Finance + applications RH,
+// Administration et Finance, sans Docker.
 //
-//   node scripts/plateformes-local.mjs                  démarre la base, le service des comptes, l'API RH et les applications RH et Administration (Ctrl+C pour tout arrêter)
+//   node scripts/plateformes-local.mjs                  démarre la base, le service des comptes, les API RH et Finance et les applications RH, Administration
+//                                                       et Finance (Ctrl+C pour tout arrêter)
 //   node scripts/plateformes-local.mjs --seed=demo      + un compte de démonstration par rôle et un organigramme fictif lié à ces comptes
 //   node scripts/plateformes-local.mjs --rebuild        force la recompilation
 //   node scripts/plateformes-local.mjs reset            supprime base et secrets locaux (après confirmation)
 //
-// Ports : service des comptes 3001, API RH 3011, application RH 3002, application Administration 3003, base 54340. Le service des comptes prend le port de l'ancienne API :
+// Ports : service des comptes 3001, API RH 3011, API Finance 3014, application RH 3002, application Administration 3003, application Finance 3004,
+// base 54340. Le service des comptes prend le port de l'ancienne API :
 // cette pile et `scripts/local-stack.mjs` ne tournent PAS en même temps (le script le vérifie). Seed `demo` seulement : jamais de données réelles.
 // Tout vit dans INVESTALLY_PLATEFORMES_HOME (défaut : dossier voisin du dépôt, hors OneDrive). Rien n'est écrit dans le dépôt ; seul 127.0.0.1 est ouvert.
 import { spawn, spawnSync } from 'node:child_process';
@@ -22,12 +25,16 @@ const comptesDir = join(repo, 'apps', 'comptes-api');
 const rhDir = join(repo, 'apps', 'rh-api');
 const hrWebDir = join(repo, 'apps', 'hr-web');
 const adminWebDir = join(repo, 'apps', 'admin-web');
+const financeDir = join(repo, 'apps', 'finance-api');
+const financeWebDir = join(repo, 'apps', 'finance-web');
 const home = resolve(process.env.INVESTALLY_PLATEFORMES_HOME ?? join(repo, '..', 'investally-plateformes-local'));
 const PG_PORT = 54340;
 const COMPTES_PORT = 3001;
 const RH_PORT = 3011;
 const HR_WEB_PORT = 3002;
 const ADMIN_WEB_PORT = 3003;
+const FINANCE_PORT = 3014;
+const FINANCE_WEB_PORT = 3004;
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
 const opt = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -56,12 +63,12 @@ if (args[0] === 'reset') {
 
 // --- vérifications -----------------------------------------------------------------------------------------------
 if (Number(process.versions.node.split('.')[0]) !== 22) say(`⚠ Node ${process.versions.node} détecté ; le projet vise Node 22 (.nvmrc).`);
-for (const dir of [comptesDir, rhDir, hrWebDir, adminWebDir]) if (!existsSync(join(dir, 'node_modules'))) fail('Dépendances absentes : lancez `pnpm install` à la racine du dépôt.');
+for (const dir of [comptesDir, rhDir, hrWebDir, adminWebDir, financeDir, financeWebDir]) if (!existsSync(join(dir, 'node_modules'))) fail('Dépendances absentes : lancez `pnpm install` à la racine du dépôt.');
 const portFree = (port) => new Promise((ok) => {
   const probe = createServer().once('error', () => ok(false)).once('listening', () => probe.close(() => ok(true)));
   probe.listen(port, '127.0.0.1');
 });
-for (const [port, label] of [[PG_PORT, 'base'], [COMPTES_PORT, 'service des comptes'], [RH_PORT, 'API RH'], [HR_WEB_PORT, 'application RH'], [ADMIN_WEB_PORT, 'application Administration']]) {
+for (const [port, label] of [[PG_PORT, 'base'], [COMPTES_PORT, 'service des comptes'], [RH_PORT, 'API RH'], [HR_WEB_PORT, 'application RH'], [ADMIN_WEB_PORT, 'application Administration'], [FINANCE_PORT, 'API Finance'], [FINANCE_WEB_PORT, 'application Finance']]) {
   if (!(await portFree(port))) fail(`Le port ${port} (${label}) est occupé : arrêtez l'autre pile locale (scripts/local-stack.mjs) ou le programme qui l'utilise.`);
 }
 mkdirSync(join(home, 'logs'), { recursive: true });
@@ -80,10 +87,16 @@ if (!existsSync(secretsFile)) {
   say('✔ Secrets locaux générés (aucun secret de production).');
 }
 const secrets = JSON.parse(readFileSync(secretsFile, 'utf8'));
+// Pile créée avant la Finance (D100) : son jeton de service est ajouté une fois, sans toucher aux autres secrets.
+if (!secrets.financeServiceToken) {
+  secrets.financeServiceToken = randomBytes(32).toString('base64url');
+  writeFileSync(secretsFile, JSON.stringify(secrets), { mode: 0o600 });
+}
 const pem = (value) => value.replace(/\n/g, '\\n');
 const dbUrl = (name) => `postgresql://plateformes_local:${secrets.dbPassword}@127.0.0.1:${PG_PORT}/${name}`;
 const comptesUrl = `http://127.0.0.1:${COMPTES_PORT}`;
 const rhUrl = `http://127.0.0.1:${RH_PORT}`;
+const financeUrl = `http://127.0.0.1:${FINANCE_PORT}`;
 
 // Le service des comptes : seul détenteur de la clé privée ; il connaît la RH par l'empreinte de son jeton de service.
 const comptesEnv = {
@@ -91,9 +104,9 @@ const comptesEnv = {
   APP_PUBLIC_URL: `http://127.0.0.1:${HR_WEB_PORT}`,
   JWT_PRIVATE_KEY_PEM: pem(secrets.jwtPrivate), JWT_PUBLIC_KEY_PEM: pem(secrets.jwtPublic), MFA_ENCRYPTION_KEY: secrets.mfaKey,
   EMAIL_PROVIDER: 'log', EMAIL_LOG_CONTENT: 'true',
-  SERVICE_TOKENS: `RH=${createHash('sha256').update(secrets.rhServiceToken).digest('hex')}`,
-  // Supervision (D93) : l'écran « État des services » interroge la sonde de l'API RH.
-  SERVICE_HEALTH_URLS: `RH=${rhUrl}/health/ready`,
+  SERVICE_TOKENS: `RH=${createHash('sha256').update(secrets.rhServiceToken).digest('hex')};FINANCE=${createHash('sha256').update(secrets.financeServiceToken).digest('hex')}`,
+  // Supervision (D93) : l'écran « État des services » interroge les sondes des API RH et Finance.
+  SERVICE_HEALTH_URLS: `RH=${rhUrl}/health/ready;FINANCE=${financeUrl}/health/ready`,
 };
 // L'API RH : clé PUBLIQUE seulement (elle refuse de démarrer avec la clé privée).
 const rhEnv = {
@@ -102,6 +115,13 @@ const rhEnv = {
   ALLOWED_ORIGINS: `http://127.0.0.1:${HR_WEB_PORT},http://localhost:${HR_WEB_PORT}`,
 };
 const hrWebEnv = { COMPTES_API_URL: comptesUrl, HR_API_URL: rhUrl };
+// L'API Finance : même règle que la RH (clé publique seulement), sa propre base et son propre jeton de service (D100).
+const financeEnv = {
+  NODE_ENV: 'development', PORT: String(FINANCE_PORT), DATABASE_URL: dbUrl('finance_local'), TRUST_PROXY: 'loopback',
+  JWT_PUBLIC_KEY_PEM: pem(secrets.jwtPublic), COMPTES_INTERNE_URL: comptesUrl, COMPTES_SERVICE_TOKEN: secrets.financeServiceToken,
+  ALLOWED_ORIGINS: `http://127.0.0.1:${FINANCE_WEB_PORT},http://localhost:${FINANCE_WEB_PORT}`,
+};
+const financeWebEnv = { COMPTES_API_URL: comptesUrl, FINANCE_API_URL: financeUrl };
 // L'Administration n'a ni base ni API propres : tout passe par le service des comptes.
 const adminWebEnv = { COMPTES_API_URL: comptesUrl };
 
@@ -115,7 +135,7 @@ if (rebuild || packagesMissing) {
   say('\n▶ Compilation des paquets communs');
   for (const name of PACKAGES) node(join(repo, 'packages', name), tsc, ['-p', 'tsconfig.build.json'], {}, `compilation du paquet ${name}`);
 }
-for (const [dir, label] of [[comptesDir, 'service des comptes'], [rhDir, 'API RH']]) {
+for (const [dir, label] of [[comptesDir, 'service des comptes'], [rhDir, 'API RH'], [financeDir, 'API Finance']]) {
   if (rebuild || packagesMissing || !existsSync(join(dir, 'dist', 'src', 'main.js'))) {
     say(`\n▶ Compilation : ${label}`);
     node(dir, prismaOf(dir), ['generate'], {}, `prisma generate (${label})`);
@@ -140,8 +160,9 @@ function buildWeb(dir, env, stampName, label) {
 }
 buildWeb(hrWebDir, hrWebEnv, 'hr-web-build.json', 'RH');
 buildWeb(adminWebDir, adminWebEnv, 'admin-web-build.json', 'Administration');
+buildWeb(financeWebDir, financeWebEnv, 'finance-web-build.json', 'Finance');
 
-// --- base PostgreSQL persistante (une instance, deux bases : chaque service a la sienne) ---------------------------
+// --- base PostgreSQL persistante (une instance, trois bases : chaque service a la sienne) ---------------------------
 const comptesRequire = createRequire(join(comptesDir, 'package.json'));
 const rhRequire = createRequire(join(rhDir, 'package.json'));
 const EmbeddedPostgres = rhRequire('embedded-postgres').default ?? rhRequire('embedded-postgres');
@@ -169,7 +190,7 @@ if (!existsSync(join(pgData, 'PG_VERSION'))) await server.initialise();
 await server.start();
 const admin = new pg.Client({ connectionString: dbUrl('postgres') });
 await admin.connect();
-for (const name of ['comptes_local', 'rh_local']) {
+for (const name of ['comptes_local', 'rh_local', 'finance_local']) {
   if ((await admin.query('SELECT 1 FROM pg_database WHERE datname = $1', [name])).rowCount === 0) await admin.query(`CREATE DATABASE ${name}`);
 }
 await admin.end();
@@ -178,6 +199,7 @@ say('\n▶ Migrations');
 node(comptesDir, prismaOf(comptesDir), ['migrate', 'deploy'], comptesEnv, 'migrations du service des comptes');
 node(comptesDir, join('dist', 'src', 'cli', 'seed-core.js'), [], comptesEnv, 'rôles du service des comptes');
 node(rhDir, prismaOf(rhDir), ['migrate', 'deploy'], rhEnv, 'migrations de l\'API RH');
+node(financeDir, prismaOf(financeDir), ['migrate', 'deploy'], financeEnv, 'migrations de l\'API Finance');
 
 // --- premier administrateur ----------------------------------------------------------------------------------------
 const db = new pg.Client({ connectionString: dbUrl('comptes_local') });
@@ -195,7 +217,7 @@ if (seed === 'demo') {
   node(comptesDir, join('dist', 'src', 'cli', 'create-demo-users.js'), [], {
     ...comptesEnv, DEMO_ACCOUNTS_FILE: join(home, 'demo-accounts.json'),
     // Adresses écrites dans le champ « info » de chaque compte (applications lancées par cette pile).
-    DEMO_APPLICATION_URLS: `RH=http://127.0.0.1:${HR_WEB_PORT},ADMINISTRATION=http://127.0.0.1:${ADMIN_WEB_PORT}`,
+    DEMO_APPLICATION_URLS: `RH=http://127.0.0.1:${HR_WEB_PORT},ADMINISTRATION=http://127.0.0.1:${ADMIN_WEB_PORT},FINANCE=http://127.0.0.1:${FINANCE_WEB_PORT}`,
   }, 'comptes de démonstration');
   say(`✔ Comptes de démonstration : mots de passe, applications, adresses et accès dans ${join(home, 'demo-accounts.json')} (local, droits restreints).`);
 }
@@ -230,17 +252,23 @@ start('comptes-api', comptesDir, join('dist', 'src', 'main.js'), [], comptesEnv)
 await waitFor(`${comptesUrl}/health/ready`, 'Service des comptes');
 start('rh-api', rhDir, join('dist', 'src', 'main.js'), [], rhEnv);
 await waitFor(`${rhUrl}/health/ready`, 'API RH');
+start('finance-api', financeDir, join('dist', 'src', 'main.js'), [], financeEnv);
+await waitFor(`${financeUrl}/health/ready`, 'API Finance');
 if (seed === 'demo') node(rhDir, join('dist', 'src', 'cli', 'demo-organigramme.js'), [], rhEnv, 'organigramme de démonstration');
 start('hr-web', hrWebDir, nextCliOf(hrWebDir), ['start', '-H', '127.0.0.1', '-p', String(HR_WEB_PORT)], { ...hrWebEnv, NEXT_DIST_DIR: distDir });
 await waitFor(`http://127.0.0.1:${HR_WEB_PORT}/login`, 'Application RH');
 start('admin-web', adminWebDir, nextCliOf(adminWebDir), ['start', '-H', '127.0.0.1', '-p', String(ADMIN_WEB_PORT)], { ...adminWebEnv, NEXT_DIST_DIR: distDir });
 await waitFor(`http://127.0.0.1:${ADMIN_WEB_PORT}/login`, 'Application Administration');
+start('finance-web', financeWebDir, nextCliOf(financeWebDir), ['start', '-H', '127.0.0.1', '-p', String(FINANCE_WEB_PORT)], { ...financeWebEnv, NEXT_DIST_DIR: distDir });
+await waitFor(`http://127.0.0.1:${FINANCE_WEB_PORT}/login`, 'Application Finance');
 
 say(`\n✔ Prêt${seed ? ` (seed ${seed})` : ''}.
    Application RH        http://127.0.0.1:${HR_WEB_PORT}
    Administration        http://127.0.0.1:${ADMIN_WEB_PORT}
+   Application Finance   http://127.0.0.1:${FINANCE_WEB_PORT} (squelette, D100)
    Service des comptes   ${comptesUrl}/api/docs
    API RH                ${rhUrl}/api/docs
+   API Finance           ${financeUrl}/api/docs
    Journaux              ${join(home, 'logs')} (liens d'invitation et de réinitialisation dans comptes-api.log)
    Ctrl+C pour tout arrêter ; les données sont conservées.`);
 await new Promise(() => {});

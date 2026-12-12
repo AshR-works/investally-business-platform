@@ -1,0 +1,29 @@
+import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { AuditModule } from './modules/audit/audit.module';
+import { EspaceModule } from './modules/espace';
+import { IdentiteModule } from './modules/identite';
+import { AppThrottlerGuard } from './platform/app-throttler.guard';
+import { OriginGuard } from './platform/origin.guard';
+import { PlatformModule } from './platform/platform.module';
+
+@Module({
+  imports: [
+    // 100 requêtes par minute et par IP.
+    ThrottlerModule.forRoot({ throttlers: [{ name: 'default', ttl: 60_000, limit: 100 }] }),
+    PlatformModule,
+    AuditModule,
+    IdentiteModule,
+    EspaceModule,
+  ],
+  providers: [
+    { provide: APP_GUARD, useClass: OriginGuard },
+    { provide: APP_GUARD, useClass: AppThrottlerGuard },
+  ],
+})
+/**
+ * Module racine de l'API Finance (ADR-0024, D100) : plateforme technique, journal d'audit, vérification des jetons et entrée
+ * de la plateforme. Les modules comptables (paramétrage, comptabilité, tiers…) arrivent à partir de R1a-2.
+ */
+export class AppModule {}

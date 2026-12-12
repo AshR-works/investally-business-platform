@@ -1,0 +1,53 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>R1a-1 — Squelette de la plateforme Finance : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>R1a-1 — Squelette de la plateforme Finance : recette</h1>
+<p><em>Branche <code>sprint/fin-r1a-squelette</code> · 2026-12-12 · décisions <a href="QUESTIONS-ET-DECISIONS.html">D96 à D100</a> · <a href="adr/0024-plateforme-finance.html">architecture (ADR-0024)</a> · <a href="cadrages/finance/FINANCE-08-PLAN-DE-RELEASES.html">plan de releases</a> · <a href="tests/sessions/fin-r1a1.html">fiche de session</a> · <a href="tests/interfaces/71-accueil-finance.html">fiche d'écran</a>.</em></p>
+<p>Premier code de la plateforme Finance, démarré avant les pièces P1 à P4 du RAF (D100, option B). Il ne contient <strong>aucune règle comptable</strong> : il pose l'application, sa base, son journal d'audit, la vérification des jetons émis par le service des comptes et les huit rôles de D98. Lot à risque réel (identité, droits), traité comme CPT-2.</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong><code>apps/finance-api</code></strong> (<code>@investally/finance-api</code>, port 3014)</td><td>Construite sur le modèle de <code>apps/rh-api</code>, sans rien de la RH : modules <code>platform</code>, <code>audit</code>, <code>identite</code> et <code>espace</code>. Base à elle (schéma <code>audit</code> seul) : journal <strong>partitionné</strong> et protégé contre la modification et la suppression dès la première migration. Aucune clé privée, aucun second facteur, aucun e-mail</td></tr>
+<tr><td><strong>Vérification des jetons</strong></td><td>ES256 avec la clé <strong>publique</strong> : émetteur <code>investally-comptes</code>, audience <strong>unique</strong> <code>investally:finance</code>, échéance, droits bien formés ; droits d'une autre plateforme ignorés. Puis état de la session auprès du service des comptes, mémorisé 60 s (LC-1 C) : session d'une <strong>autre plateforme</strong>, d'un autre compte, révoquée ou compte désactivé : 401. Second facteur exigé (<code>amr</code> avec <code>otp</code>). Refus audités (<code>ACCESS_DENIED</code>, module <code>finance</code>)</td></tr>
+<tr><td><strong>Une route</strong></td><td><code>GET /api/v1/espace</code> (droit <code>finance.workspace.read</code>) : identifiant de la personne et ses droits Finance, sans e-mail</td></tr>
+<tr><td><strong><code>apps/finance-web</code></strong> (port 3004)</td><td>Écrans de connexion communs (<code>packages/ui</code>), accueil « Votre accès » (rôles et droits lisibles) et « Ce qui arrive » (étapes R1 à R5, sans date). Déconnexion après <strong>1 heure</strong> sans activité, comme le service des comptes (<code>FINANCE_IDLE_MS</code>). Mêmes en-têtes de sécurité que le CRM</td></tr>
+<tr><td><strong>Rôles</strong> (<code>@investally/acces</code>)</td><td>Huit rôles <code>FIN_*</code> (D98) avec second facteur obligatoire. Un seul droit métier, <code>finance.workspace.read</code> (D100) ; chacun ouvre la plateforme Finance et <strong>elle seule</strong>. Le Super administrateur n'a aucun droit <code>finance.*</code>. L'Administration et le CRM les affichent dans une famille « Plateforme Finance »</td></tr>
+<tr><td><strong>Comptes de démonstration</strong></td><td><code>finance@</code> reçoit Responsable financier et Signataire ; nouveaux comptes <code>comptable@</code>, <code>controle@</code>, <code>saisie@</code>, <code>demandeur@</code> (avec Consultation) et <code>approbateur@</code> : les huit rôles sont couverts</td></tr>
+<tr><td><strong>Outillage</strong></td><td><code>pnpm arch</code> couvre les deux applications ; CI : génération Prisma, migrations et intégration de l'API Finance sur sa propre base, deux images construites ; pile locale <code>scripts/plateformes-local.mjs</code> (API Finance, application Finance, jeton de service) ; composition <code>deploy/plateformes/serveur-finance/finance</code> passée aux vraies variables (migration, jeton de service, sonde de santé)</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-11 et 2026-12-12)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Types</td><td><code>pnpm run typecheck</code> propre (dans <code>pnpm run ci</code>)</td></tr>
+<tr><td>Architecture</td><td><code>pnpm arch</code> : aucune violation (988 modules, 4 715 dépendances)</td></tr>
+<tr><td>Catalogue des rôles (<code>packages/acces</code>)</td><td><strong>55</strong> tests réussis, dont trois nouveaux (huit rôles avec second facteur ; chacun n'ouvre que la Finance ; seuls eux détiennent <code>finance.*</code>)</td></tr>
+<tr><td>API Finance, unitaires</td><td><strong>30</strong> réussis</td></tr>
+<tr><td>API Finance, intégration (base jetable neuve, port 54332)</td><td><strong>14</strong> réussis : 200 sans e-mail ; 401 sans jeton, avec un jeton d'une autre plateforme, une autre clé, un jeton expiré ; <code>MFA_REQUIRED</code> ; 403 audité sans droit ; droits étrangers ignorés ; cache de 60 s ; compte désactivé ; session d'une autre plateforme ou d'un autre compte ; service des comptes arrêté ; toutes les routes gardées par <code>finance.*</code> ; rôle × route (seuls les huit rôles Finance entrent) ; journal en ajout seul</td></tr>
+<tr><td>Application Finance</td><td><strong>8</strong> tests réussis (menu, aucune autre plateforme, droits lisibles, étapes, inactivité égale à celle du service des comptes, en-têtes identiques au CRM, réécritures)</td></tr>
+<tr><td>Service des comptes</td><td><strong>493</strong> tests unitaires réussis ; intégration : les suites rôle × route et exports rejouées après correction (<strong>49</strong> réussis)</td></tr>
+<tr><td>API RH, application d'origine, applications web</td><td>RH : 249 unitaires ; application d'origine : 1 532 unitaires ; Administration 26, RH web 33, CRM web 846 (dont le test exhaustif des combinaisons de rôles, voir écarts)</td></tr>
+<tr><td><strong>Mutants</strong></td><td><code>scripts/mutants/r1a1-finance-squelette.py</code> : <strong>25 sur 25 tués</strong> du premier coup (jeton : 9 ; état de session : 7 ; droits et audit : 4 ; route : 1 ; catalogue des rôles : 4), aucun fichier modifié ensuite</td></tr>
+<tr><td>Installation figée</td><td><code>pnpm install --frozen-lockfile --offline</code> à jour</td></tr>
+</tbody></table></div>
+<h2>Corrections faites pendant la recette</h2>
+<ul><li><strong>Comptes Finance seuls dans les tests du service des comptes</strong> : l'aide de test connectait tout compte métier à la RH ; un compte qui n'a que des rôles Finance est (à juste titre) refusé par la RH. Il se connecte désormais à la Finance.</li><li><strong>Test exhaustif des combinaisons de rôles du CRM</strong> (<code>apps/web/test/s38.test.ts</code>) : 22 rôles donnent 4 millions de combinaisons, le test ne finissait plus. Il couvre maintenant toutes les combinaisons des 14 rôles hors Finance, puis toutes celles des 8 rôles Finance ajoutées à un rôle métier.</li><li><strong>Comptes de démonstration</strong> : les huit rôles Finance sont couverts dans le service des comptes ; l'application d'origine n'en crée pas (ils n'y ouvrent rien).</li></ul>
+<h2>Limites et écarts</h2>
+<ul><li><strong>Aucun écran comptable</strong> : c'est le périmètre de D100. R1a-2 (schéma comptable et garanties en base) suit ; l'import du plan, les codes de taxe, les journaux et la recette avec le RAF attendent les pièces P1 à P4.</li><li><strong>Un seul droit pour huit rôles</strong> (dette D218) : la séparation des tâches arrive avec les modules.</li><li><strong>Le CRM actuel connaît les rôles Finance</strong> (dette D217), comme pour les rôles d'administration (D212).</li><li><strong>Quatrième copie</strong> des styles et en-têtes (dette D219).</li><li><strong>Non joué dans un navigateur</strong> ni audité (axe) : le script d'audit des plateformes ne connaît pas encore l'application Finance ; la fiche d'écran 71 reste à jouer.</li><li><strong>Images non construites localement</strong> (Docker absent, D95) : la CI les construit. Lien entre le service des comptes (serveur partagé) et le serveur Finance non défini (D87, PP-Q5).</li><li><strong>Postman non produit</strong> (dette D203).</li></ul></main></body></html>

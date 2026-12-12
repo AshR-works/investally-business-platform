@@ -1,0 +1,61 @@
+// Schéma de l'API Finance (ADR-0024, D100, R1a-1) : pour l'instant son seul journal d'audit, identique à celui du service des
+// comptes et de la RH. Les schémas comptables (`compta`, `tiers`, `depenses`…) et leurs garanties en base arrivent avec R1a-2.
+// Les comptes vivent dans le service des comptes : `userId` est une référence SANS clé étrangère.
+//
+// Hors du champ de Prisma (SQL dans les migrations) : partitionnement mensuel et déclencheurs de l'audit.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["audit"]
+}
+
+// ───────────────────────────── audit ─────────────────────────────
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  VIEW
+  DOWNLOAD
+  EXPORT
+  LOGIN
+  LOGOUT
+  LOGIN_FAILED
+  ACCESS_DENIED
+  PASSWORD_CHANGE
+  MFA_CHANGE
+  ROLE_CHANGE
+  SESSION_REVOKE
+  PASSWORD_RESET
+
+  @@schema("audit")
+}
+
+/// Journal append-only, partitionné par mois (SQL). Jamais de UPDATE ni DELETE (déclencheur SQL).
+/// La clé primaire inclut createdAt : exigence du partitionnement PostgreSQL.
+model AuditLog {
+  id         String      @db.Uuid
+  userId     String?     @map("user_id") @db.Uuid
+  sessionId  String?     @map("session_id") @db.Uuid
+  module     String      @db.VarChar(100)
+  entityType String      @map("entity_type") @db.VarChar(100)
+  entityId   String      @map("entity_id") @db.VarChar(100)
+  action     AuditAction
+  oldValue   Json?       @map("old_value")
+  newValue   Json?       @map("new_value")
+  ipAddress  String      @map("ip_address") @db.VarChar(64)
+  device     String      @db.VarChar(300)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([id, createdAt])
+  @@index([entityType, entityId])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+  @@schema("audit")
+}

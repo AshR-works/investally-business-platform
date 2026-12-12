@@ -1,5 +1,5 @@
 import { checkPasswordPolicy } from '../modules/iam/domain/password-policy';
-import { Plateforme, RoleCode } from '@investally/acces';
+import { Plateforme, ROLES_FINANCE, RoleCode } from '@investally/acces';
 import { assertNotProduction, DEMO_USERS, demoAccountInfo, generateDemoPassword, parseApplicationUrls, PLATEFORME_NON_LANCEE, plateformesDe, withDemoInfo } from './demo-users.logic';
 
 describe('comptes de démonstration', () => {
@@ -53,7 +53,10 @@ describe('champ « info » du fichier des comptes de démonstration', () => {
 
   it("les comptes d'administration n'ont que l'Administration ; les comptes métier ne l'ont jamais", () => {
     for (const prefix of ['admin2', 'superviseur', 'secours']) expect(plateformesDe(byEmail(prefix))).toEqual([Plateforme.Administration]);
-    for (const user of DEMO_USERS.filter((u) => !['admin2', 'superviseur', 'secours'].some((p) => u.email.startsWith(`${p}@`)))) {
+    // Comptes de fonctions Finance seules (D100) : ils n'entrent que dans la Finance.
+    const financeSeule = (u: (typeof DEMO_USERS)[number]) => [u.role, ...(u.extraRoles ?? [])].every((r) => ROLES_FINANCE.has(r));
+    for (const user of DEMO_USERS.filter(financeSeule)) expect([user.email, plateformesDe(user)]).toEqual([user.email, [Plateforme.Finance]]);
+    for (const user of DEMO_USERS.filter((u) => !financeSeule(u) && !['admin2', 'superviseur', 'secours'].some((p) => u.email.startsWith(`${p}@`)))) {
       expect([user.email, plateformesDe(user).includes(Plateforme.Administration), plateformesDe(user).includes(Plateforme.Rh)]).toEqual([user.email, false, true]);
     }
   });

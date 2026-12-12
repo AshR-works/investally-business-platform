@@ -1,5 +1,5 @@
 /**
- * Catalogue des permissions du CRM. Code = `module.ressource.action` (minuscules, snake_case).
+ * Catalogue des permissions des plateformes (CRM, RH, Finance, Administration). Code = `module.ressource.action` (minuscules, snake_case).
  * Source de vérité : le seed et la documentation (docs/RBAC.md) en sont dérivés.
  * Aucune permission d'écriture ou de suppression n'existe sur le journal d'audit (append-only).
  */
@@ -54,6 +54,9 @@ export const RESOURCES: readonly ResourceDefinition[] = [
   { module: 'hr', resource: 'contract', label: 'Contrats du personnel', actions: ['read', 'manage'] },
   { module: 'hr', resource: 'journey', label: 'Parcours d’intégration et de départ', actions: ['read', 'manage'] },
   { module: 'hr', resource: 'presence', label: 'Présences déclaratives du personnel', actions: ['read', 'declare'] },
+  // Finance (D98, D100) : un seul droit d'entrée tant que les modules comptables n'existent pas ; les droits fins arrivent avec
+  // chaque module (R1a-2 et suivants), les actions incompatibles avec les réponses du RCCI (FR0-3).
+  { module: 'finance', resource: 'workspace', label: 'Plateforme Finance', actions: ['read'] },
   // Reporting
   { module: 'reporting', resource: 'dashboard', label: 'Tableaux de bord', actions: ['account_manager', 'head_of_sales', 'training', 'direction', 'security', 'admin'] },
   { module: 'reporting', resource: 'kpi', label: 'Indicateurs', actions: ['read'] },

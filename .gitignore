@@ -12,6 +12,7 @@ coverage/
 apps/api/generated/
 apps/comptes-api/generated/
 apps/rh-api/generated/
+apps/finance-api/generated/
 *.tsbuildinfo
 
 # Dossiers et verrou générés par la CLI de Prisma (compétences d'agents) : jamais versionnés.

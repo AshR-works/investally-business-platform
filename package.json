@@ -9,7 +9,7 @@
   "scripts": {
     "crm-api": "pnpm --filter @investally/crm-api",
     "crm-web": "pnpm --filter @investally/crm-web",
-    "arch": "depcruise apps/api/src apps/comptes-api/src apps/rh-api/src apps/web apps/hr-web apps/admin-web packages --config .dependency-cruiser.cjs",
+    "arch": "depcruise apps/api/src apps/comptes-api/src apps/rh-api/src apps/finance-api/src apps/web apps/hr-web apps/admin-web apps/finance-web packages --config .dependency-cruiser.cjs",
     "test": "pnpm build:packages && pnpm -r test",
     "typecheck": "pnpm build:packages && pnpm -r typecheck",
     "ci": "pnpm typecheck && pnpm arch && pnpm test",
@@ -19,7 +19,8 @@
     "test:scripts": "node --test scripts/daily-report.test.mjs",
     "build:packages": "pnpm --filter @investally/noyau --filter @investally/acces --filter @investally/audit build",
     "comptes-api": "pnpm --filter @investally/comptes-api",
-    "rh-api": "pnpm --filter @investally/rh-api"
+    "rh-api": "pnpm --filter @investally/rh-api",
+    "finance-api": "pnpm --filter @investally/finance-api"
   },
   "devDependencies": {
     "dependency-cruiser": "latest"
