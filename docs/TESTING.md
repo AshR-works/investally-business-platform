@@ -40,6 +40,7 @@ Mis à jour **à chaque lot**, en même temps que le code (règle posée le 2026
 
 | Lot | Tests unitaires API | Intégration (PostgreSQL jetable) | Interface | Mutants tués | Navigateur réel (Edge + axe) |
 |---|---|---|---|---|---|
+| Correction D220 — rôle d'exécution des API | — | API Finance **40 / 40** (`role-execution` 5) | — | **10 / 10** | sans objet (compositions essayées par la CI) |
 | R1a-2 — schéma comptable et garanties en base (D100 à D102) | API Finance 30 unitaires | API Finance **35 / 35** (base jetable neuve ; `comptabilite-garanties` 21, dont 40 validations simultanées et 8 falsifications) | — (aucun écran) | **44 / 44** (43 au premier passage, test renforcé) | sans objet |
 | R1a-1 — squelette de la plateforme Finance (D100) | API Finance 30 unitaires, catalogue des rôles 55, service des comptes 493, application d'origine 1 532 | API Finance **14 / 14** (base jetable neuve) ; service des comptes : rôle × route et exports 49 / 49 ; API RH 52 / 52 | Finance 8, CRM 846, Administration 26, RH 33 | **25 / 25** | non joué (fiche d'écran 71 à jouer) |
 | S4.2c — relances | 679 / 679 | 268 / 268 | 308 / 308 | 15 / 15 | 77 contrôles, 0 échec (parcours limité) |

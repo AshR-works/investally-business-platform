@@ -12,10 +12,16 @@ services:
       POSTGRES_USER: finance
       POSTGRES_PASSWORD: ${FINANCE_DB_PASSWORD:?FINANCE_DB_PASSWORD manquant}
       POSTGRES_DB: finance
+      # Rôle d'exécution de l'API (D220), créé à la création de la base : ni propriétaire des tables, ni super-utilisateur.
+      API_DB_USER: finance_api
+      API_DB_PASSWORD: ${FINANCE_API_DB_PASSWORD:?FINANCE_API_DB_PASSWORD manquant}
     volumes:
       - finance-pgdata:/var/lib/postgresql/data
+      - ../../commun/postgres/10-role-api.sh:/docker-entrypoint-initdb.d/10-role-api.sh:ro
+      - ../../commun/postgres/role-api.sql:/investally/role-api.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U finance -d finance"]
+      # En TCP : pendant les scripts d'initialisation (rôle d'exécution, D220), le serveur provisoire n'écoute que sur sa socket locale.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U finance -d finance"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -31,6 +37,7 @@ services:
     restart: "no"
     environment: &finance-api-env
       NODE_ENV: production
+      # Migrations : propriétaire de la base. L'API remplace cette adresse par son rôle d'exécution (D220).
       DATABASE_URL: postgresql://finance:${FINANCE_DB_PASSWORD:?FINANCE_DB_PASSWORD manquant}@finance-db:5432/finance
       PORT: "3001"
       ALLOWED_ORIGINS: https://${FINANCE_DOMAIN:?FINANCE_DOMAIN manquant}
@@ -51,7 +58,10 @@ services:
   finance-api:
     image: investally-finance-api:${FINANCE_VERSION:-local}
     restart: unless-stopped
-    environment: *finance-api-env
+    environment:
+      <<: *finance-api-env
+      # Rôle d'exécution (D220) : lit et écrit des lignes, ne peut ni désactiver un déclencheur ni vider une table.
+      DATABASE_URL: postgresql://finance_api:${FINANCE_API_DB_PASSWORD:?FINANCE_API_DB_PASSWORD manquant}@finance-db:5432/finance
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/health/ready >/dev/null || exit 1"]
       interval: 10s

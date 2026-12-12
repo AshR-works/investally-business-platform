@@ -92,6 +92,35 @@ jobs:
         run: docker build -f apps/admin-web/Dockerfile -t investally-administration-web:ci .
       - name: Image de l'application Finance
         run: docker build -f apps/finance-web/Dockerfile -t investally-finance-web:ci .
+      # Gabarits des plateformes (D87) : syntaxe des trois compositions avec des bases ; puis, pour la Finance, la vraie base, les
+      # migrations et le rôle d'exécution de l'API (D220) : il lit et écrit, mais ne peut ni désactiver un déclencheur ni vider une table.
+      - name: Gabarits des plateformes et rôle d'exécution des API (D220)
+        working-directory: deploy/plateformes
+        run: |
+          set -eu
+          for d in serveur-partage/comptes serveur-partage/rh serveur-finance/finance; do
+            sed -e "s/^\([A-Z_]*DB_PASSWORD\)=.*/\1=$(openssl rand -hex 24)/" $d/.env.example > $d/.env.ci
+            docker compose -f $d/compose.yml --env-file $d/.env.ci config --quiet
+          done
+          cd serveur-finance/finance
+          sed -i -e "s/^FINANCE_VERSION=.*/FINANCE_VERSION=ci/" .env.ci
+          docker network create investally-bord-finance
+          docker compose -f compose.yml --env-file .env.ci up -d --wait finance-db
+          docker compose -f compose.yml --env-file .env.ci run --rm finance-migrate
+          psql_api() { docker compose -f compose.yml --env-file .env.ci exec -T finance-db psql -v ON_ERROR_STOP=1 -U finance_api -d finance -tAc "$1"; }
+          psql_api "SELECT current_user, (SELECT rolsuper OR rolcreaterole OR rolcreatedb OR rolbypassrls FROM pg_roles WHERE rolname = current_user)" | tee /dev/stderr | grep -qx 'finance_api|f'
+          psql_api "SELECT count(*) FROM comptabilite.piece JOIN audit.audit_logs ON false" >/dev/null
+          for interdit in "ALTER TABLE comptabilite.piece DISABLE TRIGGER piece_garde" "ALTER TABLE audit.audit_logs DISABLE TRIGGER ALL" "SET session_replication_role = replica" "TRUNCATE comptabilite.compte" "CREATE TABLE comptabilite.intrus (id int)"; do
+            if psql_api "$interdit" 2>/dev/null; then echo "ACCEPTÉ À TORT : $interdit"; exit 1; else echo "refusé : $interdit"; fi
+          done
+      - name: Journaux de la base Finance (en cas d'échec seulement)
+        if: failure()
+        working-directory: deploy/plateformes/serveur-finance/finance
+        run: docker compose -f compose.yml --env-file .env.ci logs --no-color --tail=80 finance-db || true
+      - name: Nettoyage de la base Finance
+        if: always()
+        working-directory: deploy/plateformes/serveur-finance/finance
+        run: docker compose -f compose.yml --env-file .env.ci down -v || true
       - name: Composition de production (réglages factices générés, rien de réel)
         working-directory: deploy
         run: |
