@@ -12,6 +12,7 @@ x-api-build: &api-build
 
 x-api-env: &api-env
   NODE_ENV: production
+  # Migrations et jeu de base : propriétaire de la base. L'API remplace cette adresse par son rôle d'exécution (D220, D222).
   DATABASE_URL: postgresql://${POSTGRES_USER:-investally}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant, lancez node gen-env.mjs}@db:5432/${POSTGRES_DB:-investally}
   PORT: "3001"
   DOCUMENTS_DIR: /data/documents
@@ -37,10 +38,16 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-investally}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}
       POSTGRES_DB: ${POSTGRES_DB:-investally}
+      # Rôle d'exécution de l'API (D220, D222), créé à la création de la base : ni propriétaire des tables, ni super-utilisateur.
+      API_DB_USER: ${API_DB_USER:-investally_api}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?API_DB_PASSWORD manquant, lancez node gen-env.mjs}
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./plateformes/commun/postgres/10-role-api.sh:/docker-entrypoint-initdb.d/10-role-api.sh:ro
+      - ./plateformes/commun/postgres/role-api.sql:/investally/role-api.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-investally} -d ${POSTGRES_DB:-investally}"]
+      # En TCP : pendant les scripts d'initialisation (rôle d'exécution), le serveur provisoire n'écoute que sur sa socket locale.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-investally} -d ${POSTGRES_DB:-investally}"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -61,7 +68,10 @@ services:
     build: *api-build
     image: investally-api:prod
     restart: unless-stopped
-    environment: *api-env
+    environment:
+      <<: *api-env
+      # Rôle d'exécution (D220, D222) : lit et écrit des lignes, ne peut ni désactiver un déclencheur (journal d'audit en ajout seul) ni vider une table.
+      DATABASE_URL: postgresql://${API_DB_USER:-investally_api}:${API_DB_PASSWORD:?API_DB_PASSWORD manquant}@db:5432/${POSTGRES_DB:-investally}
     volumes:
       - documents:/data/documents
     healthcheck:
