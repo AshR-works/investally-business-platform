@@ -30,6 +30,8 @@
 | `tresorerie` | Comptes de banque, caisse et mobile money, paiements, rapprochement | R4 |
 | `reprise` | Import rejouable de l'exercice en cours, contrôles et procès-verbal | R5 |
 
+**Amendement du 2026-12-12 (D102)** : `parametrage` et `comptabilite` forment **un seul contexte** au sens de D70 (une écriture n'existe pas sans son dossier, son exercice, son journal et ses comptes) ; leurs tables vivent dans **un seul schéma PostgreSQL, `comptabilite`**, avec des clés étrangères entre elles. Les deux modules de code restent distincts. Les autres modules y font référence par identifiant, sans clé étrangère.
+
 Schémas de l'architecture à chaque release : [plan des releases](../cadrages/finance/FINANCE-08-PLAN-DE-RELEASES.md), section 3.
 
 **Règle** : seul le module `comptabilite` écrit des écritures. Les autres modules lui envoient une **demande de comptabilisation** par son point d'entrée public (`comptabilite/index.ts`), dans la même transaction que leur propre opération. `pnpm arch` vérifie la frontière, comme pour les autres modules.

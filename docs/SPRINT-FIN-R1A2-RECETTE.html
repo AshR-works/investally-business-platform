@@ -1,0 +1,53 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>R1a-2 — Schéma comptable et garanties en base : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>R1a-2 — Schéma comptable et garanties en base : recette</h1>
+<p><em>Branche <code>sprint/fin-r1a2-schema-comptable</code> · 2026-12-12 · décisions <a href="QUESTIONS-ET-DECISIONS.html">D100, D101, D102</a> · <a href="cadrages/finance/FINANCE-09-MODELE-DE-DONNEES.html">modèle de données (FINANCE-09)</a> · <a href="adr/0024-plateforme-finance.html">architecture (ADR-0024)</a> · <a href="tests/sessions/fin-r1a2.html">fiche de session</a>.</em></p>
+<p>Second sous-lot de l'étape R1a (D100). Il pose les tables du noyau comptable et <strong>toutes les garanties que la base doit tenir seule</strong>, quel que soit le code qui écrit. Aucune route, aucun écran : les cas d'usage viendront avec le paramétrage du RAF (pièces P1 à P4). Lot à risque réel (argent, intégrité des écritures).</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Migration</strong> <code>apps/finance-api/prisma/migrations/20261212000000_r1a2_schema_comptable</code></td><td>Schéma unique <code>comptabilite</code> (D102) : <code>dossier</code>, <code>exercice</code>, <code>periode</code>, <code>compte</code>, <code>journal</code>, <code>compteur_piece</code>, <code>piece</code>, <code>ligne</code>. Contraintes, déclencheurs et deux fonctions : <code>empreinte_piece</code> et <code>verifier_chaine</code></td></tr>
+<tr><td><strong>G1 Montants</strong></td><td><code>bigint</code> en francs entiers ; une ligne porte un débit <strong>ou</strong> un crédit, strictement positif</td></tr>
+<tr><td><strong>G2 Pièce validée intangible</strong></td><td>Ni modification ni suppression de la pièce ni de ses lignes (y compris une ligne déplacée vers ou depuis elle) ; <code>TRUNCATE</code> refusé ; une pièce naît en brouillon</td></tr>
+<tr><td><strong>G3 Équilibre</strong></td><td>Validation refusée sans deux lignes au moins ou si le débit diffère du crédit ; valideur obligatoire ; compte ou journal inactif refusé ; on ne contrepasse qu'une pièce validée du même dossier</td></tr>
+<tr><td><strong>G4 Numérotation sans trou</strong></td><td>Numéro attribué <strong>par la base</strong> à la validation, par journal et par exercice, sous verrou ; un brouillon supprimé ou une validation refusée ne consomment rien ; le compteur n'avance que d'un pas et ne se supprime pas</td></tr>
+<tr><td><strong>G5 Périodes</strong></td><td>Douze périodes (ou autant que de mois) créées avec l'exercice ; aucune validation dans une période close ou un exercice clos ; ni réouverture ni suppression (D101) ; un exercice ne se clôt que toutes ses périodes closes</td></tr>
+<tr><td><strong>G6 Chaînage</strong></td><td>Empreinte SHA-256 du contenu canonique de la pièce suivie de l'empreinte précédente du dossier (D101) ; <code>comptabilite.verifier_chaine(dossier)</code> désigne la première pièce falsifiée, un rang manquant ou un trou de numérotation</td></tr>
+<tr><td><strong>G7 Exercices</strong></td><td>Contigus, sans chevauchement, deux ouverts au plus, dates figées, durée libre ; une pièce se date dans son exercice</td></tr>
+<tr><td><strong>G8 Plan et journaux</strong></td><td>Numéro de compte unique, à la longueur du dossier (6 à 10), figé dès le premier mouvement ; tiers obligatoire sur un compte collectif ; compte, journal et exercice du dossier de la pièce ; journal de trésorerie avec contrepartie ; journal des à-nouveaux réservé à la clôture et à la reprise ; devise liée à la zone et figée dès la première écriture</td></tr>
+<tr><td><strong>Prisma</strong></td><td>Modèles du noyau comptable, identiques à la base migrée (<code>prisma migrate diff</code> vide)</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-12)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Types</td><td><code>tsc --noEmit</code> de l'API Finance propre</td></tr>
+<tr><td>Unitaires de l'API Finance</td><td><strong>30</strong> réussis (inchangés)</td></tr>
+<tr><td>Intégration de l'API Finance (base jetable neuve)</td><td><strong>35</strong> réussis : 14 de R1a-1 et <strong>21</strong> nouveaux (<code>comptabilite-garanties</code>)</td></tr>
+<tr><td>Concurrence</td><td>Quarante validations simultanées sur deux journaux : numéros 1 à 20 dans chacun, une seule chaîne de 1 à 40, contrôle d'intégrité intact. Le premier essai (vingt validations sur <strong>un seul</strong> journal) laissait survivre le mutant N2 (verrou du dossier retiré) : le verrou du compteur suffisait alors ; le test a été renforcé</td></tr>
+<tr><td>Empreinte</td><td>Recalculée indépendamment en Node.js (SHA-256) et égale à celle de la base, y compris quand le libellé change dans la requête de validation</td></tr>
+<tr><td>Falsifications (base modifiée en contournant les déclencheurs)</td><td>Montant, compte, ligne supprimée, date, libellé, numéro, empreinte précédente, pièce supprimée, compteur : toutes signalées par <code>verifier_chaine</code></td></tr>
+<tr><td>D70</td><td>Aucune clé étrangère d'un schéma vers un autre ; plus de schéma <code>parametrage</code></td></tr>
+<tr><td>Prisma et base</td><td><code>prisma migrate diff</code> : migration vide</td></tr>
+<tr><td><strong>Mutants</strong></td><td><code>scripts/mutants/r1a2-schema-comptable.py</code> : <strong>44 sur 44 tués</strong> (montants 1, équilibre 3, intangibilité 5, numérotation 4, périodes et exercices clos 5, chaînage et contrôle 8, exercices 5, plan, journaux et dossier 13), migration intacte ensuite. Premier passage : 43 sur 44, N2 survivant (voir « Concurrence »), tué trois fois sur trois après renforcement du test</td></tr>
+</tbody></table></div>
+<h2>Limites et écarts</h2>
+<ul><li><strong>Pas de route ni d'écran</strong> : aucun cas d'usage ne lit ni n'écrit encore ces tables (D100).</li><li><strong>Valeurs par défaut D101 à confirmer par le RAF</strong> : période et exercice clos sans réouverture, deux exercices ouverts, numérotation sans préfixe, contenu de l'empreinte.</li><li><strong>Rôle d'exécution</strong> (dette D220) : les garanties tiennent tant que l'API ne se connecte pas avec le propriétaire des tables ; les gabarits de déploiement le font encore. À corriger avant la préproduction.</li><li><strong>Contrôle d'intégrité sans trace ni planification</strong> (dette D221).</li><li>Hors lot : codes de taxe, rubriques, analytique, lettrage, tiers, verrouillage par date, préfixes de numérotation (attendent les pièces P1 à P4).</li></ul></main></body></html>

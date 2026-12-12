@@ -42,6 +42,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td><code>tresorerie</code></td><td>Comptes de banque, caisse et mobile money, paiements, rapprochement</td><td>R4</td></tr>
 <tr><td><code>reprise</code></td><td>Import rejouable de l'exercice en cours, contrôles et procès-verbal</td><td>R5</td></tr>
 </tbody></table></div>
+<p><strong>Amendement du 2026-12-12 (D102)</strong> : <code>parametrage</code> et <code>comptabilite</code> forment <strong>un seul contexte</strong> au sens de D70 (une écriture n'existe pas sans son dossier, son exercice, son journal et ses comptes) ; leurs tables vivent dans <strong>un seul schéma PostgreSQL, <code>comptabilite</code></strong>, avec des clés étrangères entre elles. Les deux modules de code restent distincts. Les autres modules y font référence par identifiant, sans clé étrangère.</p>
 <p>Schémas de l'architecture à chaque release : <a href="../cadrages/finance/FINANCE-08-PLAN-DE-RELEASES.html">plan des releases</a>, section 3.</p>
 <p><strong>Règle</strong> : seul le module <code>comptabilite</code> écrit des écritures. Les autres modules lui envoient une <strong>demande de comptabilisation</strong> par son point d'entrée public (<code>comptabilite/index.ts</code>), dans la même transaction que leur propre opération. <code>pnpm arch</code> vérifie la frontière, comme pour les autres modules.</p>
 <h3>2. Garanties comptables portées par la base</h3>

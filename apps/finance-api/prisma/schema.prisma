@@ -1,8 +1,11 @@
-// Schéma de l'API Finance (ADR-0024, D100, R1a-1) : pour l'instant son seul journal d'audit, identique à celui du service des
-// comptes et de la RH. Les schémas comptables (`compta`, `tiers`, `depenses`…) et leurs garanties en base arrivent avec R1a-2.
-// Les comptes vivent dans le service des comptes : `userId` est une référence SANS clé étrangère.
+// Schéma de l'API Finance (ADR-0024, D100) : journal d'audit (R1a-1) et noyau comptable (R1a-2, modèle FINANCE-09, un seul
+// schéma `comptabilite` pour le paramétrage et les écritures, D102).
+// Les comptes vivent dans le service des comptes : `userId` et les colonnes `*Par` sont des références SANS clé étrangère.
 //
-// Hors du champ de Prisma (SQL dans les migrations) : partitionnement mensuel et déclencheurs de l'audit.
+// Hors du champ de Prisma (SQL dans les migrations) : partitionnement et déclencheurs de l'audit ; TOUTES les garanties comptables
+// (pièce validée intangible, équilibre, numérotation sans trou, période close, chaînage, exercices contigus, plan de comptes figé),
+// la création des périodes avec l'exercice et la fonction `comptabilite.verifier_chaine`. Une pièce se valide en passant
+// `statut` à « VALIDEE » avec `validePar` : le numéro, le rang et les empreintes sont posés par la base, jamais par le code.
 
 generator client {
   provider = "prisma-client"
@@ -11,7 +14,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["audit"]
+  schemas  = ["audit", "comptabilite"]
 }
 
 // ───────────────────────────── audit ─────────────────────────────
@@ -58,4 +61,169 @@ model AuditLog {
   @@index([createdAt])
   @@map("audit_logs")
   @@schema("audit")
+}
+
+// ──────────────── comptabilite : paramétrage du noyau comptable (un seul schéma, D102) ────────────────
+
+model Dossier {
+  id                String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  raisonSociale     String     @map("raison_sociale") @db.VarChar(200)
+  pays              String     @db.Char(2)
+  zone              String     @db.VarChar(10)
+  devise            String     @db.Char(3)
+  longueurComptes   Int        @map("longueur_comptes") @db.SmallInt
+  identifiantFiscal String?    @map("identifiant_fiscal") @db.VarChar(40)
+  rccm              String?    @db.VarChar(60)
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  exercices         Exercice[]
+  comptes           Compte[]
+  journaux          Journal[]
+  pieces            Piece[]
+
+  @@map("dossier")
+  @@schema("comptabilite")
+}
+
+model Exercice {
+  id        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dossierId String          @map("dossier_id") @db.Uuid
+  debut     DateTime        @db.Date
+  fin       DateTime        @db.Date
+  statut    String          @default("OUVERT") @db.VarChar(10)
+  closLe    DateTime?       @map("clos_le") @db.Timestamptz(6)
+  closPar   String?         @map("clos_par") @db.Uuid
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  dossier   Dossier         @relation(fields: [dossierId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  periodes  Periode[]
+  compteurs CompteurPiece[]
+  pieces    Piece[]
+
+  @@unique([dossierId, debut], map: "exercice_unique")
+  @@map("exercice")
+  @@schema("comptabilite")
+}
+
+model Periode {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  exerciceId String    @map("exercice_id") @db.Uuid
+  mois       DateTime  @db.Date
+  statut     String    @default("OUVERTE") @db.VarChar(10)
+  closeLe    DateTime? @map("close_le") @db.Timestamptz(6)
+  closePar   String?   @map("close_par") @db.Uuid
+  exercice   Exercice  @relation(fields: [exerciceId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([exerciceId, mois], map: "periode_unique")
+  @@map("periode")
+  @@schema("comptabilite")
+}
+
+model Compte {
+  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dossierId            String    @map("dossier_id") @db.Uuid
+  numero               String    @db.VarChar(10)
+  libelle              String    @db.VarChar(200)
+  collectif            Boolean   @default(false)
+  lettrable            Boolean   @default(false)
+  actif                Boolean   @default(true)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  dossier              Dossier   @relation(fields: [dossierId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  lignes               Ligne[]
+  journauxContrepartie Journal[]
+
+  @@unique([dossierId, numero], map: "compte_unique")
+  @@unique([id, dossierId], map: "compte_id_dossier")
+  @@map("compte")
+  @@schema("comptabilite")
+}
+
+model Journal {
+  id                   String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dossierId            String          @map("dossier_id") @db.Uuid
+  code                 String          @db.VarChar(6)
+  libelle              String          @db.VarChar(200)
+  type                 String          @db.VarChar(15)
+  compteContrepartieId String?         @map("compte_contrepartie_id") @db.Uuid
+  actif                Boolean         @default(true)
+  createdAt            DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  dossier              Dossier         @relation(fields: [dossierId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  compteContrepartie   Compte?         @relation(fields: [compteContrepartieId, dossierId], references: [id, dossierId], onDelete: NoAction, onUpdate: NoAction, map: "journal_contrepartie_fk")
+  compteurs            CompteurPiece[]
+  pieces               Piece[]
+
+  @@unique([dossierId, code], map: "journal_unique")
+  @@map("journal")
+  @@schema("comptabilite")
+}
+
+/// Écrit seulement par la validation d'une pièce (déclencheur SQL) : n'avance que d'un pas.
+model CompteurPiece {
+  journalId     String   @map("journal_id") @db.Uuid
+  exerciceId    String   @map("exercice_id") @db.Uuid
+  dernierNumero BigInt   @map("dernier_numero")
+  journal       Journal  @relation(fields: [journalId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  exercice      Exercice @relation(fields: [exerciceId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([journalId, exerciceId])
+  @@map("compteur_piece")
+  @@schema("comptabilite")
+}
+
+// ───────────────────────────── comptabilite ─────────────────────────────
+
+/// Pièce comptable. Brouillon modifiable ; une fois validée, intangible (déclencheur SQL) : on la contrepasse.
+model Piece {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dossierId             String    @map("dossier_id") @db.Uuid
+  journalId             String    @map("journal_id") @db.Uuid
+  exerciceId            String    @map("exercice_id") @db.Uuid
+  datePiece             DateTime  @map("date_piece") @db.Date
+  libelle               String    @db.VarChar(300)
+  referenceJustificatif String?   @map("reference_justificatif") @db.VarChar(100)
+  dateJustificatif      DateTime? @map("date_justificatif") @db.Date
+  origine               String    @default("SAISIE") @db.VarChar(10)
+  objetOrigineId        String?   @map("objet_origine_id") @db.Uuid
+  pieceContrepasseeId   String?   @map("piece_contrepassee_id") @db.Uuid
+  statut                String    @default("BROUILLON") @db.VarChar(10)
+  numero                BigInt?
+  valideLe              DateTime? @map("valide_le") @db.Timestamptz(6)
+  validePar             String?   @map("valide_par") @db.Uuid
+  rangChaine            BigInt?   @map("rang_chaine")
+  empreinte             Bytes?
+  empreintePrecedente   Bytes?    @map("empreinte_precedente")
+  creePar               String    @map("cree_par") @db.Uuid
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  dossier               Dossier   @relation(fields: [dossierId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  journal               Journal   @relation(fields: [journalId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  exercice              Exercice  @relation(fields: [exerciceId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  pieceContrepassee     Piece?    @relation("Contrepassation", fields: [pieceContrepasseeId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  contrepassations      Piece[]   @relation("Contrepassation")
+  lignes                Ligne[]
+
+  @@unique([journalId, exerciceId, numero], map: "piece_numero_unique")
+  @@unique([dossierId, rangChaine], map: "piece_chaine_unique")
+  @@index([dossierId, datePiece], map: "piece_dossier_date")
+  @@map("piece")
+  @@schema("comptabilite")
+}
+
+/// Ligne d'écriture en francs entiers : débit ou crédit, jamais les deux, jamais négatif (contrainte SQL).
+model Ligne {
+  id       String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pieceId  String  @map("piece_id") @db.Uuid
+  rang     Int
+  compteId String  @map("compte_id") @db.Uuid
+  tiersId  String? @map("tiers_id") @db.Uuid
+  libelle  String? @db.VarChar(300)
+  debit    BigInt  @default(0)
+  credit   BigInt  @default(0)
+  piece    Piece   @relation(fields: [pieceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  compte   Compte  @relation(fields: [compteId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([pieceId, rang], map: "ligne_rang_unique")
+  @@index([compteId], map: "ligne_compte")
+  @@map("ligne")
+  @@schema("comptabilite")
 }
