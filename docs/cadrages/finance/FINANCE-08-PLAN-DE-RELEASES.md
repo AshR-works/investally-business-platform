@@ -87,6 +87,7 @@ Chaque release de R1 à R5 est illustrée par un schéma de l'architecture cible
 - **Reprise** de l'exercice en cours : soldes d'ouverture, tiers non lettrés, budgets, engagements et factures en attente, rejouable, contrôlée au franc près, avec procès-verbal (FIN-REP-01, 02).
 - **Fonctionnement en parallèle** avec l'outil actuel pendant au moins une clôture de période (FIN-REP-03).
 - **Recette finale** : toutes les exigences V1 validées, aucune anomalie bloquante ou majeure ; le RAF et le RCCI prononcent l'application opérationnelle (FIN-REC-01 à 04, D81).
+- **Condition technique** : un défaut d'intégrité de la chaîne des écritures prévient par e-mail ceux qui consultent les contrôles, par la boîte d'envoi entre plateformes (dette D224, [D105](../../QUESTIONS-ET-DECISIONS.md)) ; le bandeau de l'application (D104) ne suffit pas.
 - **Mise en production** de la V1.
 
 ## 4. Échéance de la V2
