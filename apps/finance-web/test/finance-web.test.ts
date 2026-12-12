@@ -1,0 +1,77 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { Profile } from '@investally/ui/lib/types';
+import { droitLisible, ETAPES, FINANCE_IDLE_MINUTES } from '../lib/espace';
+import { activeNav, FINANCE_NAV, visibleNav } from '../lib/nav';
+
+const app = join(__dirname, '..');
+const repo = join(app, '..', '..');
+const files = (dir: string): string[] =>
+  readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (name === 'node_modules' || name.startsWith('.next')) return [];
+    return statSync(path).isDirectory() ? files(path) : /\.(tsx?|css)$/.test(name) ? [path] : [];
+  });
+const read = (path: string) => readFileSync(path, 'utf8');
+const profile = (grants: [string, 'OWN' | 'TEAM' | 'ALL'][]): Profile => ({
+  userId: 'u1', email: 'a@e2e.test', displayName: 'A', roles: [], mfaEnrolled: true,
+  permissions: grants.map(([code, scope]) => ({ code, scope })),
+});
+
+describe('menu de l’application Finance (D100, R1a-1)', () => {
+  it('l’accueil seulement, derrière le droit d’entrée de la plateforme', () => {
+    expect(FINANCE_NAV.map((i) => [i.id, i.href, i.permission])).toEqual([['accueil', '/', 'finance.workspace.read']]);
+    expect(visibleNav(profile([['finance.workspace.read', 'ALL']])).map((i) => i.id)).toEqual(['accueil']);
+    expect(visibleNav(profile([['hr.directory.read', 'ALL'], ['iam.session.read', 'OWN']]))).toEqual([]);
+    expect(visibleNav(null)).toEqual([]);
+    expect(activeNav(FINANCE_NAV, '/')?.id).toBe('accueil');
+    expect(activeNav(FINANCE_NAV, '/autre')).toBeUndefined();
+  });
+
+  it('ne liste aucune autre plateforme et n’appelle aucune route d’une autre plateforme', () => {
+    const source = files(app).filter((f) => !f.includes(`${join('test', '')}`)).map(read).join('\n');
+    expect(source).not.toMatch(/(href)=["'`]\/(companies|offers|training|employees|leave|org-chart|admin)/);
+    expect(source).not.toMatch(/api(<[^>]*>)?\(['"`]\/(hr|bd|training|admin)\//);
+  });
+});
+
+describe('accueil', () => {
+  it('droits lisibles, et le code brut pour un droit inconnu (jamais d’erreur d’affichage)', () => {
+    expect(droitLisible('finance.workspace.read')).toBe('Entrer dans la plateforme Finance');
+    expect(droitLisible('finance.inconnu.read')).toBe('finance.inconnu.read');
+  });
+  it('annonce les cinq étapes R1 à R5, sans date', () => {
+    expect(ETAPES.map((e) => e.code)).toEqual(['R1', 'R2', 'R3', 'R4', 'R5']);
+    expect(ETAPES.map((e) => e.contenu).join(' ')).not.toMatch(/\b20\d\d\b/);
+  });
+});
+
+describe('nom de la plateforme et inactivité', () => {
+  it('l’application Finance se nomme « Investally Finance » et déconnecte après une heure sans geste', () => {
+    const layout = read(join(app, 'app', 'layout.tsx'));
+    expect(layout).toContain("title: 'Investally Finance'");
+    expect(layout).toContain('<PlatformProvider name="Investally Finance" homeLabel="Accueil" idleMinutes={FINANCE_IDLE_MINUTES}>');
+    expect(FINANCE_IDLE_MINUTES).toBe(60);
+  });
+  it('même durée que la session Finance du service des comptes (une heure)', () => {
+    const politique = read(join(repo, 'apps', 'comptes-api', 'src', 'modules', 'iam', 'domain', 'session-policy.ts'));
+    expect(politique).toMatch(/export const FINANCE_IDLE_MS = 1 \* HOUR;/);
+  });
+});
+
+describe('sécurité', () => {
+  it('mêmes en-têtes de sécurité que l’application CRM (seuls les ports du rechargement à chaud diffèrent)', () => {
+    const block = (path: string) => /const csp = \[[\s\S]*?const securityHeaders = \[[\s\S]*?\];/.exec(read(path))![0];
+    expect(block(join(app, 'next.config.ts')).replaceAll('3004', '3000')).toBe(block(join(app, '..', 'web', 'next.config.ts')));
+  });
+  it('connexion au service des comptes, tout le reste à l’API Finance, par la même origine (réécritures), jamais directement', () => {
+    const config = read(join(app, 'next.config.ts'));
+    const auth = config.indexOf("source: '/api/v1/auth/:path*', destination: `${comptes}/api/v1/auth/:path*`");
+    const reste = config.indexOf("source: '/api/:path*', destination: `${finance}/api/:path*`");
+    expect(auth).toBeGreaterThan(0);
+    expect(reste).toBeGreaterThan(auth);
+    expect(config).toContain("process.env.FINANCE_API_URL ?? 'http://127.0.0.1:3014'");
+    expect(files(app).map(read).join('\n')).not.toMatch(/https?:\/\/127\.0\.0\.1:30\d\d\/api/);
+  });
+});

@@ -1,6 +1,6 @@
 /** Contrat d'architecture (docs/ARCHITECTURE.md). Toute violation fait échouer la CI. */
 // API NestJS du dépôt : l'API actuelle et le service des comptes (CPT-1) suivent les mêmes règles de couches. Groupes non capturants : $1 reste le module.
-const API = '^apps/(?:api|comptes-api|rh-api)';
+const API = '^apps/(?:api|comptes-api|rh-api|finance-api)';
 const MODULES = `${API}/src/modules/([^/]+)`;
 
 module.exports = {
@@ -97,7 +97,7 @@ module.exports = {
       comment: 'Seuls infrastructure/ et platform/ importent Prisma (ou son client généré).',
       severity: 'error',
       from: { pathNot: [`${MODULES}/infrastructure`, `${API}/src/platform`, `${API}/prisma`] },
-      to: { path: ['node_modules/@prisma', 'apps/(?:api|comptes-api|rh-api)/generated/prisma'] },
+      to: { path: ['node_modules/@prisma', 'apps/(?:api|comptes-api|rh-api|finance-api)/generated/prisma'] },
     },
     {
       name: 'frontiere-de-module',
@@ -117,7 +117,7 @@ module.exports = {
     { name: 'pas-de-cycle', severity: 'error', from: {}, to: { circular: true } },
   ],
   options: {
-    doNotFollow: { path: 'node_modules|apps/(api|comptes-api|rh-api)/generated' },
+    doNotFollow: { path: 'node_modules|apps/(api|comptes-api|rh-api|finance-api)/generated' },
     tsPreCompilationDeps: true,
     exclude: { path: ['\\.spec\\.ts$', '/\\.next[^/]*/'] },
   },

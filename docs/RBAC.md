@@ -67,6 +67,7 @@ flowchart TD
 | `HR` | RH | oui | Gère l'annuaire du personnel (identité professionnelle) ; la paie et les données sensibles relèvent de l'ERP. |
 | `TEAM_MANAGER` | Manager d'équipe | oui | Accorde ou refuse les absences demandées par ses collaborateurs directs (organigramme RH) et trace leurs présences. S'ajoute au rôle métier de la personne. |
 | `TAX` | Fiscalité | oui | Aucun accès métier CRM (l'ERP couvrira le périmètre fiscal). |
+| `FIN_VIEWER`, `FIN_REQUESTER`, `FIN_APPROVER`, `FIN_CLERK`, `FIN_ACCOUNTANT`, `FIN_MANAGER`, `FIN_SIGNATORY`, `FIN_CONTROLLER` | Finance — Consultation, Demandeur, Approbateur, Saisie, Comptable, Responsable financier, Signataire, Contrôle | oui | Rôles de la **plateforme Finance** (D98, ADR-0024). Squelette R1a-1 (D100) : tous portent le seul droit d'entrée `finance.workspace.read` (Tous) et leurs propres sessions ; ils n'ouvrent ni la RH, ni le CRM, ni l'Administration, et le Super administrateur n'a aucun droit `finance.*`. Les droits fins et les incompatibilités arrivent avec chaque module (dette D218). |
 
 ## 3. Matrice d'accès par module et par rôle
 

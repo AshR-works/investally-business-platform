@@ -32,7 +32,7 @@ SERVEUR PARTAGÉ                                              SERVEUR FINANCE
 | `serveur-partage/administration/` | Application Administration | `apps/admin-web` à créer |
 | `serveur-partage/rh/` | API RH, application RH, base RH | `apps/hr-web/Dockerfile` **créé** ; `apps/rh-api` à créer |
 | `serveur-finance/aiguilleur/` | Caddy du serveur Finance | gabarit |
-| `serveur-finance/finance/` | API, application et base Finance | gabarit, aucun code Finance |
+| `serveur-finance/finance/` | API, application et base Finance | gabarit jamais essayé ; vraies images du squelette R1a-1 (D100) |
 
 Chaque dossier a un `.env.example` (valeurs fictives) à copier en `.env`, jamais versionné.
 

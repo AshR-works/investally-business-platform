@@ -24,10 +24,15 @@ const serverRoles: RoleView[] = ROLES.map((r) => ({
 const roleView = (code: string, permissions: { code: string; scope: string }[] = []): RoleView => ({ code, label: code, description: '', mfaRequired: true, permissions });
 
 describe('fusion des droits : l\'interface fait exactement comme le serveur', () => {
-  it('pour CHACUNE des 1 024 combinaisons de rôles, même portée pour chaque permission', () => {
-    const codes = serverRoles.map((r) => r.code);
-    for (let mask = 0; mask < 1 << codes.length; mask++) {
-      const chosen = codes.filter((_, i) => mask & (1 << i));
+  // Toutes les combinaisons des rôles hors Finance, puis toutes celles des rôles Finance (D100) ajoutées à un rôle métier : les rôles
+  // Finance n'accordent aucun droit commun avec les autres hors `iam.session` (testé dans @investally/acces), et 2^22 combinaisons
+  // ne tiennent pas dans le temps d'un test.
+  it('pour CHACUNE des combinaisons de rôles hors Finance, puis des rôles Finance, même portée pour chaque permission', () => {
+    const finance = serverRoles.map((r) => r.code).filter((code) => code.startsWith('FIN_'));
+    const autres = serverRoles.map((r) => r.code).filter((code) => !code.startsWith('FIN_'));
+    const combinaisons = (codes: string[]) => Array.from({ length: 1 << codes.length }, (_, mask) => codes.filter((_, i) => mask & (1 << i)));
+    expect(finance).toHaveLength(8);
+    for (const chosen of [...combinaisons(autres), ...combinaisons(finance).map((c) => ['SUPPORT', ...c])]) {
       const grants = chosen.flatMap((code) => resolveGrants(ROLES.find((r) => r.code === code)!.code));
       const client = mergeGrants(serverRoles, chosen);
       const expected = new Map<string, string>();

@@ -35,6 +35,14 @@ export const ROLE_LABELS: Record<string, string> = {
   HR: 'Ressources humaines',
   TEAM_MANAGER: "Manager d'équipe",
   TAX: 'Fiscalité',
+  FIN_VIEWER: 'Finance — Consultation',
+  FIN_REQUESTER: 'Finance — Demandeur',
+  FIN_APPROVER: 'Finance — Approbateur',
+  FIN_CLERK: 'Finance — Saisie',
+  FIN_ACCOUNTANT: 'Finance — Comptable',
+  FIN_MANAGER: 'Finance — Responsable financier',
+  FIN_SIGNATORY: 'Finance — Signataire',
+  FIN_CONTROLLER: 'Finance — Contrôle',
 };
 /** Libellé français d'un rôle (le code brut si le rôle est inconnu). */
 export const roleLabel = (code: string): string => ROLE_LABELS[code] ?? code;

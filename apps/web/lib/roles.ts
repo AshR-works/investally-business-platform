@@ -15,6 +15,7 @@ export const ROLE_GROUPS: readonly RoleGroup[] = [
   { id: 'commercial', label: 'Commercial', description: 'Entreprises, offres, relances et pipeline.', roles: ['HEAD_OF_SALES', 'ACCOUNT_MANAGER'] },
   { id: 'investudy', label: 'Investudy (formation)', description: 'Programmes, sessions, formateurs et apprenants.', roles: ['TRAINING_MANAGER', 'TRAINER'] },
   { id: 'fonctions', label: 'Support et fonctions support', description: 'Assistance et préparation de la gestion.', roles: ['SUPPORT', 'FINANCE', 'HR', 'TEAM_MANAGER', 'TAX'] },
+  { id: 'finance', label: 'Plateforme Finance', description: "Fonctions comptables et financières (D98) : elles s'ajoutent au rôle métier de la personne et n'ouvrent que la plateforme Finance.", roles: ['FIN_VIEWER', 'FIN_REQUESTER', 'FIN_APPROVER', 'FIN_CLERK', 'FIN_ACCOUNTANT', 'FIN_MANAGER', 'FIN_SIGNATORY', 'FIN_CONTROLLER'] },
   { id: 'administration', label: 'Administration', description: 'Accès complet au système.', roles: ['SUPER_ADMIN', 'ACCOUNTS_ADMIN', 'SUPERVISOR', 'EMERGENCY_ADMIN'] },
 ];
 const OTHERS: RoleGroup = { id: 'autres', label: 'Autres rôles', description: 'Rôles hors des familles connues.', roles: [] };
@@ -38,11 +39,12 @@ export function groupRoles(roles: readonly RoleView[]): GroupedRoles[] {
 }
 
 /** Modules du catalogue, dans l'ordre d'affichage, avec leur libellé. */
-export const MODULE_ORDER = ['bd', 'training', 'hr', 'docs', 'reporting', 'audit', 'iam'] as const;
+export const MODULE_ORDER = ['bd', 'training', 'hr', 'finance', 'docs', 'reporting', 'audit', 'iam'] as const;
 export const MODULE_LABELS: Record<string, string> = {
   bd: 'Business Development',
   training: 'Investudy (formation)',
   hr: 'Ressources humaines',
+  finance: 'Finance',
   docs: 'Documents',
   reporting: 'Reporting',
   audit: 'Audit',
@@ -61,6 +63,7 @@ export const RESOURCE_LABELS: Record<string, string> = {
   'training.trainer': 'Formateurs', 'training.learner': 'Apprenants', 'training.enrollment': 'Inscriptions', 'training.attendance': 'Présences',
   'training.evaluation': 'Évaluations', 'training.certification': 'Certifications et attestations',
   'hr.employee': 'Personnel', 'hr.directory': 'Annuaire du personnel', 'hr.leave': 'Absences et congés', 'hr.contract': 'Contrats du personnel', 'hr.journey': 'Parcours d’intégration et de départ', 'hr.presence': 'Présences déclaratives du personnel',
+  'finance.workspace': 'Plateforme Finance',
   'reporting.dashboard': 'Tableaux de bord', 'reporting.kpi': 'Indicateurs', 'reporting.report': 'Rapports',
 };
 

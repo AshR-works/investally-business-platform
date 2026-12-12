@@ -1,7 +1,7 @@
 # Plateforme Finance, sur son SERVEUR DÉDIÉ (D87, hébergement C ; réponse 4 du DG : Finance isolée, écritures immuables).
 #   docker compose -f finance/compose.yml --env-file finance/.env up -d --build
-# CIBLE : aucun code Finance n'existe (cadrage D80, ADR-0019). Gabarit à compléter quand le lot Finance démarre.
-# Session : 1 heure d'inactivité avec avertissement (IW-3, à soumettre au RAF et au RCCI).
+# Code : squelette R1a-1 (D100) : apps/finance-api (identité, audit, entrée) et apps/finance-web. Gabarit JAMAIS essayé (aucun serveur, PP-Q5).
+# Session : 1 heure d'inactivité avec avertissement (IW-3, à soumettre au RAF et au RCCI), appliquée par le service des comptes et l'application.
 name: investally-finance
 
 services:
@@ -23,24 +23,44 @@ services:
     cpus: ${FINANCE_DB_CPUS:-1}
     networks: [interne]
 
-  finance-api:
+  finance-migrate:
     build:
       context: ../../../..
-      dockerfile: apps/finance-api/Dockerfile # à créer (lot Finance)
+      dockerfile: apps/finance-api/Dockerfile
     image: investally-finance-api:${FINANCE_VERSION:-local}
-    restart: unless-stopped
-    environment:
+    restart: "no"
+    environment: &finance-api-env
       NODE_ENV: production
       DATABASE_URL: postgresql://finance:${FINANCE_DB_PASSWORD:?FINANCE_DB_PASSWORD manquant}@finance-db:5432/finance
       PORT: "3001"
       ALLOWED_ORIGINS: https://${FINANCE_DOMAIN:?FINANCE_DOMAIN manquant}
       TRUST_PROXY: uniquelocal
+      # Vérification des jetons délivrés par le service des comptes (clé publique seulement ; l'API refuse de démarrer avec la clé privée).
       JWT_PUBLIC_KEY_PEM: ${JWT_PUBLIC_KEY_PEM:?JWT_PUBLIC_KEY_PEM manquant (copie de celle du service des comptes)}
-      # Le service des comptes est sur l'AUTRE serveur : liaison chiffrée et authentifiée à définir avec le lot Finance.
-      COMPTES_API_URL: ${COMPTES_API_URL:?COMPTES_API_URL manquant}
+      # Interface interne du service des comptes (état des sessions), sur l'AUTRE serveur : liaison chiffrée et authentifiée (D87),
+      # à définir avec l'hébergement. Jeton de service de la Finance ; son empreinte est déclarée côté comptes (SERVICE_TOKENS « FINANCE=… »).
+      COMPTES_INTERNE_URL: ${COMPTES_INTERNE_URL:?COMPTES_INTERNE_URL manquant}
+      COMPTES_SERVICE_TOKEN: ${COMPTES_SERVICE_TOKEN:?COMPTES_SERVICE_TOKEN manquant (jeton de service de la Finance)}
+    working_dir: /repo/apps/finance-api
+    command: ["sh", "-c", "node node_modules/prisma/build/index.js migrate deploy"]
     depends_on:
       finance-db:
         condition: service_healthy
+    networks: [interne]
+
+  finance-api:
+    image: investally-finance-api:${FINANCE_VERSION:-local}
+    restart: unless-stopped
+    environment: *finance-api-env
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/health/ready >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    depends_on:
+      finance-migrate:
+        condition: service_completed_successfully
     mem_limit: ${FINANCE_API_MEM:-512m}
     cpus: ${FINANCE_API_CPUS:-1}
     networks: [interne, bord-finance]
@@ -48,7 +68,11 @@ services:
   finance-web:
     build:
       context: ../../../..
-      dockerfile: apps/finance-web/Dockerfile # à créer (lot Finance)
+      dockerfile: apps/finance-web/Dockerfile
+      # Réécritures /api de secours : l'aiguilleur envoie déjà /api/v1/auth/* au service des comptes et le reste de /api/* à l'API Finance.
+      args:
+        FINANCE_API_URL: http://finance-api:3001
+        COMPTES_API_URL: ${COMPTES_API_URL:?COMPTES_API_URL manquant (adresse du service des comptes vue du serveur Finance)}
     image: investally-finance-web:${FINANCE_VERSION:-local}
     restart: unless-stopped
     mem_limit: ${FINANCE_WEB_MEM:-384m}

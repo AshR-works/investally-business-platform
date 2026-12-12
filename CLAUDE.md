@@ -1,6 +1,6 @@
 # CLAUDE.md : Investally Business Platform
 
-> Complète `C:\dev\CLAUDE.md` et **prime** en cas de conflit. Dernière révision : 2026-12-11 (architecture par plateformes, Finance). *(Exemple produit avec le modèle `templates/CLAUDE.project.md` ; Investally n'avait pas encore de CLAUDE.md : ses règles vivaient dans la mémoire des chats.)*
+> Complète `C:\dev\CLAUDE.md` et **prime** en cas de conflit. Dernière révision : 2026-12-12 (squelette Finance, D100). *(Exemple produit avec le modèle `templates/CLAUDE.project.md` ; Investally n'avait pas encore de CLAUDE.md : ses règles vivaient dans la mémoire des chats.)*
 
 ## À lire impérativement avant toute modification
 1. `docs/livrables/05-ETAT-D-AVANCEMENT.md` et `04-SUIVI-DES-SESSIONS.md` (état réel, sessions validées).
@@ -11,13 +11,13 @@
 
 ## Présentation
 Plateforme propriétaire d'Investally : **CRM** (Business Development + centre de formation Investudy), puis **ERP** (stocks, reporting, RH, finance, fiscalité). Pays : Cameroun. Langue de travail : **français**.
-- **Restructuration en cours** (D81, D82, ADR-0020, ADR-0021, validée **oralement** par la Direction générale le 2026-12-03) : identité commune (même compte, même écran de connexion, une session par plateforme) et **quatre plateformes séparées** : RH, Finances, CRM avec Investudy, Assets, plus une application Administration. Ordre de mise en production : identité, RH, Finance, puis CRM et Assets. **État au 2026-12-11** : l'identité commune (`apps/comptes-api`), l'Administration (`apps/admin-web`) et la RH (`apps/rh-api`, `apps/hr-web`) sont séparées dans le code (lot des comptes CPT-0 à CPT-4b, validé, D88 à D94) ; Finance a son architecture (ADR-0024) mais aucun code ; le CRM et Investudy restent dans l'application d'origine (`apps/api`, `apps/web`) jusqu'au lot CRM, avec leurs propres modules `iam` et `hr` (D88, LC-6 A, dette assumée). **Rien n'est déployé** dans cette architecture : l'essai d'ensemble (CPT-5) attend le serveur de préproduction (D95).
+- **Restructuration en cours** (D81, D82, ADR-0020, ADR-0021, validée **oralement** par la Direction générale le 2026-12-03) : identité commune (même compte, même écran de connexion, une session par plateforme) et **quatre plateformes séparées** : RH, Finances, CRM avec Investudy, Assets, plus une application Administration. Ordre de mise en production : identité, RH, Finance, puis CRM et Assets. **État au 2026-12-11** : l'identité commune (`apps/comptes-api`), l'Administration (`apps/admin-web`) et la RH (`apps/rh-api`, `apps/hr-web`) sont séparées dans le code (lot des comptes CPT-0 à CPT-4b, validé, D88 à D94) ; Finance a son architecture (ADR-0024) et un squelette (R1a-1, D100 : connexion, accueil, audit, huit rôles ; aucun écran comptable) ; le CRM et Investudy restent dans l'application d'origine (`apps/api`, `apps/web`) jusqu'au lot CRM, avec leurs propres modules `iam` et `hr` (D88, LC-6 A, dette assumée). **Rien n'est déployé** dans cette architecture : l'essai d'ensemble (CPT-5) attend le serveur de préproduction (D95).
 - **Périmètre de ce chat** : Investally uniquement. KwataBall (`C:\dev\kwataball`) est un projet distinct, avec son propre chat : ne pas le lire ni le modifier ici. Les enseignements transversaux passent par les standards et Skills partagés (`C:\dev\CLAUDE.md`, `C:\dev\skills`).
 - Dépôt : `https://github.com/AshR-works/investally-business-platform` (**public** : aucun secret, aucun e-mail, aucun détail exploitable d'une faille). Responsable produit : l'utilisateur (« Je valide X » = fusion).
 
 ## Vision
 Un seul système, sécurisé et audité, pour piloter l'activité commerciale, la formation puis les opérations de l'entreprise. Détail : `docs/VISION.md`.
-- **Hors périmètre actuel** : code Finance tant que le lot R0 (cadrage technique) n'est pas clos ; Finance V2 (clôture annuelle, états financiers, DSF, import bancaire) ; Assets, Stocks, Reporting, antivirus (bloquant pour la production), Microsoft 365 réel.
+- **Hors périmètre actuel** : code comptable de la Finance (import du plan, codes de taxe, journaux) tant que les pièces P1 à P4 du RAF manquent (D100 n'a levé que le squelette et le schéma comptable) ; Finance V2 (clôture annuelle, états financiers, DSF, import bancaire) ; Assets, Stocks, Reporting, antivirus (bloquant pour la production), Microsoft 365 réel.
 
 ## Stack
 | Couche | Choix | Contrainte |
@@ -37,7 +37,7 @@ Plateformes séparées en cours (ADR-0021) sur une identité commune ; chaque ap
 | `apps/admin-web` | Administration : comptes, rôles, sessions, exports, validation à deux, supervision, compte de secours | ✅ CPT-3b, CPT-4a, CPT-4b |
 | `apps/rh-api`, `apps/hr-web` | plateforme RH : annuaire, organigramme, absences et congés (30 jours ouvrés), présences, manager d'équipe | ✅ CPT-2, CPT-3a, RH-5 |
 | `apps/api`, `apps/web` | application d'origine : CRM, Investudy, et encore `iam` et `hr` jusqu'au lot CRM | ✅ livrée ; migration au lot CRM |
-| `finance-api`, `finance-web` | plateforme Finance (ADR-0024) | ⏳ aucun code (lot R0) |
+| `apps/finance-api`, `apps/finance-web` | plateforme Finance (ADR-0024) : vérification des jetons Finance, journal d'audit propre, accueil | 🟡 squelette R1a-1 (D100) ; aucun écran comptable |
 | `packages/acces`, `packages/audit`, `packages/noyau`, `packages/ui` | code commun : catalogue des rôles et droits, audit, noyau, composants | ✅ CPT-0 |
 
 Le tableau suivant décrit les modules de l'application d'origine. Contrat anti-IDOR : `test/support/idor-registry.ts`.
@@ -52,7 +52,7 @@ Le tableau suivant décrit les modules de l'application d'origine. Contrat anti-
 | `training` | Investudy : catalogue, sessions, apprenants et inscriptions, clôture et présences, évaluations et seuils, certificats et attestations | livré et complet (S5.1 à S5.3c, lot B) |
 | `hr` | annuaire, organigramme, absences et congés, contrats, parcours d'intégration et de départ, présences déclaratives | livré dans le CRM (RH-1 à RH-4), **gelé** (D88) ; la plateforme RH séparée (`apps/rh-api`, `apps/hr-web`) le remplace : manager d'équipe, présences et congés à 30 jours ouvrés livrés (RH-5), contrats et parcours retirés (D83, D191) ; écrans RH du CRM à retirer à la mise en production de la RH (D193) |
 | `notifications` | envoi des e-mails derrière un port (journal en local, relais SMTP pour la V1, D62) | livré ; aucun envoi réel éprouvé |
-| Finance | V1 : socle comptable SYSCOHADA et dépenses (D96), construite en étapes R1 à R5 (D97) ; plateforme séparée `finance-api` et `finance-web`, huit rôles (D98, ADR-0024) ; références du RAF : cahier de paramétrage et plan de comptes rapproché (D99) | lot R0 (cadrage technique) en cours, **aucun code** ; R1 attend les pièces P1 à P4 du RAF |
+| Finance | V1 : socle comptable SYSCOHADA et dépenses (D96), construite en étapes R1 à R5 (D97) ; plateforme séparée `finance-api` et `finance-web`, huit rôles (D98, ADR-0024) ; références du RAF : cahier de paramétrage et plan de comptes rapproché (D99) | squelette R1a-1 (D100) : connexion, accueil, audit, huit rôles `FIN_*` avec le seul droit `finance.workspace.read` ; R1a-2 (schéma comptable) ensuite ; le reste de R1 attend les pièces P1 à P4 du RAF |
 | Assets, Stocks, Reporting | | à venir |
 
 Version déployable : V1 = `iam` et `hr` (`RELEASED_DOMAINS`, D60, D61), composition Docker de production écrite le 2026-11-10, **aucun serveur** (PP-Q5). Version par plateformes : compositions de `deploy/plateformes/` (serveur partagé et serveur Finance), **gabarit jamais essayé** (CPT-5 reporté au serveur de préproduction, D95). Étiquette `investally-bp-beta` : état de l'application au 2026-11-25, avant la restructuration.
