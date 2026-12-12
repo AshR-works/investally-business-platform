@@ -66,9 +66,11 @@ describe('nom de la plateforme', () => {
 });
 
 describe('sécurité', () => {
-  it('mêmes en-têtes de sécurité que l’application CRM (seuls les ports du rechargement à chaud diffèrent)', () => {
-    const block = (path: string) => /const csp = \[[\s\S]*?const securityHeaders = \[[\s\S]*?\];/.exec(read(path))![0];
-    expect(block(join(app, 'next.config.ts')).replaceAll('3002', '3000')).toBe(block(join(app, '..', 'web', 'next.config.ts')));
+  it('en-têtes de sécurité communs (`@investally/ui`, D219), avec son propre port de rechargement à chaud', () => {
+    const config = read(join(app, 'next.config.ts'));
+    expect(config).toContain("import { securityHeaders } from '@investally/ui/lib/security-headers';");
+    expect(config).toContain('securityHeaders({ isDev, devPort: 3002 })');
+    expect(config).not.toMatch(/const csp|Content-Security-Policy/);
   });
   it('l’API reste appelée par la même origine (réécriture /api), jamais directement', () => {
     expect(read(join(app, 'next.config.ts'))).toMatch(/source: '\/api\/:path\*'/);

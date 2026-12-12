@@ -60,7 +60,7 @@ describe('uniformité du champ mot de passe (UX-01)', () => {
     expect(source).toContain('aria-pressed');
   });
   it('l\'icône « œil » native d\'Edge est masquée (sinon deux icônes se superposent)', () => {
-    expect(read(join(root, 'app/globals.css'))).toContain('::-ms-reveal');
+    expect(read(join(root, '../../packages/ui/styles/ecrans-communs.css'))).toContain('::-ms-reveal');
   });
 });
 

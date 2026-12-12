@@ -8,7 +8,7 @@ import { readSource } from './support/source';
 const root = join(__dirname, '..');
 const read = (path: string) => readSource(join(root, path));
 const form = (patch: Partial<CompanyForm> = {}): CompanyForm => ({ ...EMPTY_COMPANY_FORM, name: 'Acme', ...patch });
-const css = read('app/globals.css');
+const css = read('../../packages/ui/styles/ecrans-communs.css');
 const rule = (selector: string) => css.slice(css.indexOf(selector), css.indexOf('}', css.indexOf(selector)) + 1);
 
 describe('retours de tests S4.0 — fenêtres : une croix en haut à droite, plus de bouton « Fermer » en bas', () => {

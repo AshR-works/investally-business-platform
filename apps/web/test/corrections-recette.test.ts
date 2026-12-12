@@ -6,7 +6,7 @@ import { readSource } from './support/source';
 
 const root = join(__dirname, '..');
 const read = (path: string) => readSource(join(root, path));
-const css = read('app/globals.css');
+const css = read('../../packages/ui/styles/ecrans-communs.css');
 const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`), css.indexOf('}', css.indexOf(`${selector} {`)) + 1);
 
 describe('fenêtres : cadre fixe, corps qui défile, boutons visibles (observation de recette 2)', () => {
