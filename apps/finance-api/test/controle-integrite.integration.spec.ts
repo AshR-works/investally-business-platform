@@ -149,8 +149,9 @@ describeDb('Contrôle d’intégrité de la chaîne (D221)', () => {
       },
       lister: async () => [],
       dossierExiste: async () => true,
+      etatsDesDossiers: async () => [],
     };
-    const service = new ControleIntegriteService(faux, { run: (travail) => travail() }, { record: async () => undefined });
+    const service = new ControleIntegriteService(faux, { run: (travail) => travail() }, { record: async () => undefined }, { now: () => new Date() });
     const bilan = await service.lancerPlanifie();
     expect(vu).toEqual(['d1', 'd2', 'd3']);
     expect(bilan.echecs).toEqual(['d2']);
@@ -181,6 +182,34 @@ describeDb('Contrôle d’intégrité de la chaîne (D221)', () => {
       const { token } = await session([role]);
       expect([role, (await lancer(token, dossier)).status, (await lister(token)).status]).toEqual([role, pourLancer, pourLire]);
     }
+  });
+
+  it('alertes (D223, D104) : défaut tant que le dernier contrôle l’est ; levée par un contrôle conforme ; 48 h sans contrôle ; droit de lecture', async () => {
+    const alertes = async (token: string) => api.call('GET', `${ROUTE}/alertes`, { token, ip: ip() });
+    const { token } = await session([RoleCode.FinAccountant]);
+    const { dossier, pieces } = await dossierAvecPieces(2);
+    const mienne = async () => ((await alertes(token)).body as Array<{ dossierId: string; raison: string; anomalie: string | null; rangEnDefaut: number | null }>).filter((a) => a.dossierId === dossier);
+    expect(await mienne()).toEqual([]);
+    await tracer(dossier);
+    expect(await mienne()).toEqual([]);
+    await falsifier(`UPDATE comptabilite.piece SET libelle = 'Falsifié' WHERE id = $1`, [pieces[1]]);
+    expect(await mienne()).toEqual([]);
+    await tracer(dossier);
+    expect(await mienne()).toEqual([expect.objectContaining({ raison: 'DEFAUT', anomalie: 'contenu modifié', rangEnDefaut: 2, raisonSociale: 'Essai contrôle' })]);
+    await falsifier(`UPDATE comptabilite.piece SET libelle = 'Pièce 1' WHERE id = $1`, [pieces[1]]);
+    await tracer(dossier);
+    expect(await mienne()).toEqual([]);
+    // Tâche de nuit arrêtée : plus de 48 h après le dernier contrôle, l'alerte change de nature.
+    t.horloge.avance = 49 * 3_600_000;
+    try {
+      const jeton = (await session([RoleCode.FinAccountant])).token;
+      const res = await alertes(jeton);
+      expect(res.status).toBe(200);
+      expect((res.body as Array<{ dossierId: string; raison: string }>).filter((a) => a.dossierId === dossier)).toEqual([expect.objectContaining({ raison: 'SANS_CONTROLE', anomalie: null })]);
+    } finally {
+      t.horloge.avance = 0;
+    }
+    expect((await alertes((await session([RoleCode.FinViewer])).token)).status).toBe(403);
   });
 
   it('dossier inconnu : 404 sans trace ; identifiant invalide : 400', async () => {

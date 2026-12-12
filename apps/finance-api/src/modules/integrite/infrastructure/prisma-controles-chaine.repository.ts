@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../platform/prisma.service';
 import type { ControlesChaine } from '../application/ports';
+import type { EtatDossier } from '../domain/alerte-integrite';
 import type { ControleChaine, OrigineControle, ResultatControle } from '../domain/controle-chaine';
 
 interface Ligne {
@@ -49,6 +50,18 @@ export class PrismaControlesChaine implements ControlesChaine {
 
   async dossierExiste(dossierId: string): Promise<boolean> {
     return (await this.prisma.db.dossier.count({ where: { id: dossierId } })) > 0;
+  }
+
+  async etatsDesDossiers(): Promise<EtatDossier[]> {
+    const dossiers = await this.prisma.db.dossier.findMany({ select: { id: true, raisonSociale: true, createdAt: true }, orderBy: { createdAt: 'asc' } });
+    // Dernier contrôle de chaque dossier (index `controle_chaine_dossier_date`).
+    const derniers = await this.prisma.db.$queryRaw<Ligne[]>`
+      SELECT DISTINCT ON (dossier_id) id, dossier_id AS "dossierId", lance_le AS "lanceLe", origine, lance_par AS "lancePar", resultat,
+             pieces_controlees AS "piecesControlees", piece_en_defaut AS "pieceEnDefaut", rang_en_defaut AS "rangEnDefaut", anomalie
+        FROM comptabilite.controle_chaine
+       ORDER BY dossier_id, lance_le DESC, id DESC`;
+    const parDossier = new Map(derniers.map((l) => [l.dossierId, versDomaine(l)]));
+    return dossiers.map((d) => ({ dossierId: d.id, raisonSociale: d.raisonSociale, creeLe: d.createdAt, dernier: parDossier.get(d.id) ?? null }));
   }
 
   async dossiers(): Promise<string[]> {

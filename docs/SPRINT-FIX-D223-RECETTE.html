@@ -1,0 +1,43 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Correction D223 — Alerte d&#x27;intégrité dans l&#x27;application Finance : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Correction D223 — Alerte d'intégrité dans l'application Finance : recette</h1>
+<p><em>Branche <code>fix/d223-alerte-integrite</code> · 2026-12-12 · option B (<a href="QUESTIONS-ET-DECISIONS.html">D104</a>) · dette <a href="TECH-DEBT.html">D223</a> soldée, nouvelle dette D224.</em></p>
+<p>Depuis D221, un contrôle de nuit trouvait un défaut de la chaîne des écritures, mais personne n'en était prévenu. Désormais, un <strong>bandeau rouge</strong> apparaît en haut de toutes les pages de l'application Finance pour ceux qui consultent les contrôles, tant que le dernier contrôle d'un dossier est en défaut ou qu'aucun contrôle n'a eu lieu depuis plus de 48 heures. Il ne se masque pas et ne s'acquitte pas : seul un contrôle conforme le lève.</p>
+<h2>Ce qui change</h2>
+<div class="table-wrap"><table><thead><tr><th>Élément</th><th>Contenu</th></tr></thead><tbody>
+<tr><td>Règle d'alerte (domaine <code>integrite</code>)</td><td><code>alertesIntegrite</code> : par dossier, alerte <strong>DEFAUT</strong> si le dernier contrôle est en défaut (anomalie, rang, date) ; alerte <strong>SANS_CONTROLE</strong> si le dernier contrôle, ou à défaut la création du dossier, date de plus de 48 h (un dossier neuf attend sa première nuit)</td></tr>
+<tr><td>API Finance</td><td><code>GET /api/v1/controles-chaine/alertes</code> (droit <code>finance.integrity.read</code>) : dernier contrôle de chaque dossier (requête <code>DISTINCT ON</code> sur l'index existant), règle appliquée à l'heure du serveur ; aucune écriture, aucune migration</td></tr>
+<tr><td>Application Finance</td><td>Composant <code>IntegriteBanner</code> dans la coque (toutes les pages), relu toutes les cinq minutes, affiché seulement avec le droit ; textes dans <code>lib/integrite.ts</code> : titre (un défaut prime sur un retard), une ligne par dossier sans montant ni libellé de pièce, consigne (ne plus valider et prévenir, ou prévenir l'équipe technique)</td></tr>
+<tr><td>Design</td><td>Reprise du bandeau du compte de secours de l'Administration (D93), sans bouton ; aucun nouveau jeton (<a href="design/CHANGELOG-DESIGN.html">journal du design</a>)</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-12)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Intégration de l'API Finance (base jetable neuve)</td><td><strong>51 / 51</strong>, dont le nouveau parcours des alertes : rien sur un dossier intact ; pièce falsifiée sans nouveau contrôle, rien (seul un contrôle fait foi) ; contrôle en défaut, alerte avec anomalie et rang ; pièce réparée et contrôle conforme, alerte levée ; horloge avancée de 49 h, alerte « sans contrôle » ; rôle de consultation sans le droit, 403. La route est aussi passée au crible rôle par rôle (<code>identite-http</code>)</td></tr>
+<tr><td>Unitaires</td><td>API Finance 37 (dont 5 pour la règle d'alerte : défaut quel que soit l'âge, borne des 48 h, dossier jamais contrôlé, seul le dernier contrôle compte) ; <code>finance-web</code> 12 (dont 4 pour le bandeau)</td></tr>
+<tr><td>Architecture</td><td><code>pnpm arch</code> : aucune violation</td></tr>
+<tr><td>Navigateur</td><td>Pile locale des plateformes (seed <code>demo</code>), compte <code>comptable@</code>, thème sombre : dossier de démonstration contrôlé conforme, pièce modifiée en base, nouveau contrôle en défaut, <strong>bandeau affiché</strong> (titre, consigne, « contenu modifié, rang 2 ») ; pièce réparée, contrôle conforme, <strong>bandeau disparu</strong></td></tr>
+<tr><td><strong>Mutants</strong></td><td><code>scripts/mutants/d223-alerte-integrite.py</code> : <strong>10 sur 10 tués</strong> (7 sur la règle, la requête et le droit de la route ; 3 sur le droit, le titre et la consigne du bandeau)</td></tr>
+</tbody></table></div>
+<h2>Limites</h2>
+<ul><li><strong>Aucun e-mail</strong> (dette D224) : seuls ceux qui ouvrent la Finance voient l'alerte. L'e-mail attend la boîte d'envoi entre plateformes (D87).</li><li>Les valeurs par défaut de D104 (qui voit le bandeau, délai de 48 h, pas d'acquittement) sont <strong>à confirmer</strong>.</li><li>Le cas « retard » et le compte sans le droit n'ont été vus que par les tests, pas dans le navigateur (fiche 71, scénario 12).</li><li>Les tests unitaires de <code>apps/api</code> ne se lancent pas dans ce dossier de travail (chemin en <code>.claude</code>) ; ce lot n'y touche pas.</li></ul></main></body></html>

@@ -2,6 +2,9 @@
 
 Format : une section par version, du plus récent au plus ancien. Chaque ligne renvoie à une exigence (EXD), une décision (DEC/DDR) ou une demande.
 
+## Bandeau d'intégrité de l'application Finance (2026-12-12, D223, D104), sans changement de version
+Bandeau rouge d'alerte en haut des pages de l'application Finance, **repris du bandeau du compte de secours de l'Administration** (D93) : même boîte (`role="alert"`, bordure et fond « mauvais », titre de niveau 2, une ligne par élément), sans bouton d'acquittement (seul un contrôle conforme le lève). Aucun nouveau jeton, aucun nouveau composant partagé.
+
 ## Écrans de l'application réelle par version (2026-11-09), sans changement de version du design
 Sur demande de la Direction produit : **à chaque changement majeur de l'application, un dossier d'écrans** est ajouté dans `docs/design/screens/app/AAAA-MM-JJ-<lot>-<sujet>/` (captures numérotées dans l'ordre du parcours, thème clair, et sombre si concerné, + un `README.md` : écrans, rôle utilisé, état des données, commit). Convention et index : `docs/design/screens/app/README.md`. Dossiers créés : `2026-11-05-s5.1-catalogue` (5 captures reprises de l'audit du lot), `2026-11-07-s5.2a-sessions` et `2026-11-09-s5.2b-inscriptions` (**captures à produire** : l'audit navigateur n'a pas pu tourner, dette D160). Les rendus du prototype restent à la racine de `screens/` (version 0.4.1).
 
