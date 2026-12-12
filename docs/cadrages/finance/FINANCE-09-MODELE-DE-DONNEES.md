@@ -3,14 +3,15 @@
 *2026-12-11 · Lot R0, livrable 2. Validé avec l'[ADR-0024](../../adr/0024-plateforme-finance.md) le 2026-12-11 (FR0-1, D98) ; à faire relire par le RAF. Sources : [cahier de paramétrage et cas de test du RAF](FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.md) (règles RG), [registre des exigences](../../exigences/finance/REGISTRE-EXIGENCES-FINANCE.md) (FIN-…), [cadrage des dépenses](CADRAGE-FINANCE-BUDGETS-ET-DEPENSES.md) (F-B…). Les noms sont indicatifs ; les colonnes techniques communes (identifiant UUID v7, dates de création et de mise à jour, auteur) ne sont pas répétées.*
 
 ## 1. Conventions
-- **Une base** `finance` (instance dédiée, D85), **un schéma par module** (D70) : `parametrage`, `comptabilite`, `tiers`, `facturation`, `depenses`, `tresorerie`, `reprise`, `audit`.
+- **Une base** `finance` (instance dédiée, D85), **un schéma par contexte** (D70) : `comptabilite` (paramétrage et écritures du noyau comptable, un seul contexte, D102), `tiers`, `facturation`, `depenses`, `tresorerie`, `reprise`, `audit`. Aucune clé étrangère d'un schéma vers un autre.
+- **Mis en œuvre** (R1a-2, D100, D101, D102) : dossier, exercices, périodes, plan de comptes, journaux, compteurs, pièces et lignes, avec leurs garanties en base ; le reste des sections 2 et 3 attend les pièces du RAF.
 - **Montants** : `bigint`, francs CFA entiers (RG-DOS-02, FIN-SOC-06). **Taux** : `numeric(7,4)` en pour cent (19,2500).
 - **Dossier partout** : chaque table de gestion porte `dossier_id` ; les droits et les requêtes filtrent toujours par dossier (FIN-SOC-03, FIN-SOC-11). En V1, un seul dossier est attendu ; le modèle en accepte plusieurs.
 - **Comptes utilisateurs** : identifiants UUID du service des comptes, **sans clé étrangère** (comme la RH, D161).
 - **Historisation** : un paramètre qui change (taux, régime, système comptable) reçoit une **nouvelle version datée** ; l'ancienne reste (RG-DOS-08, RG-TVA-06, FIN-SOC-07).
 - **Suppression** : interdite sur les données mouvementées ; désactivation ou annulation motivée (FIN-SOC-05).
 
-## 2. Paramétrage (`parametrage`, R1)
+## 2. Paramétrage (schéma `comptabilite`, R1 ; D102)
 | Table | Champs principaux | Invariants |
 |---|---|---|
 | `pays` | code ISO, nom, zone (CEMAC, UEMOA, autre), devise (XAF, XOF), libellé et format de l'identifiant fiscal, plafond des espèces | Devise déduite de la zone |
