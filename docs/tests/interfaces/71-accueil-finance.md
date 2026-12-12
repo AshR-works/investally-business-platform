@@ -23,6 +23,9 @@ Pile locale des plateformes : `node scripts/plateformes-local.mjs --seed=demo`. 
 | 6 | **Inactivité d'une heure** | Rester sans geste (ou régler la durée d'essai locale à 3 minutes). | Avertissement deux minutes avant, puis déconnexion | ☐ (tests : ✔) | |
 | 7 | **Étapes à venir** | Accueil. | Cinq étapes R1 à R5, sans date | ☐ | |
 | 8 | **Déconnexion** | « Se déconnecter ». | Retour à l'écran de connexion ; l'accueil n'est plus accessible sans nouvelle connexion | ☐ | |
+| 10 | **Bandeau d'intégrité : défaut** (D223, D104) | Avec `comptable@`, un dossier dont le dernier contrôle est en défaut. | Bandeau rouge en haut de toutes les pages : « Défaut d’intégrité des écritures », consigne (ne plus valider, prévenir), une ligne par dossier (raison sociale, anomalie, rang, date du contrôle) ; aucun bouton pour le masquer | ✔ (navigateur, pile locale, thème sombre) | 2026-12-12, équipe technique |
+| 11 | **Bandeau levé** | Réparer la pièce, relancer un contrôle, recharger. | Le bandeau disparaît | ✔ (navigateur, pile locale) | 2026-12-12, équipe technique |
+| 12 | **Bandeau : retard et droits** | Plus de 48 h sans contrôle ; puis `saisie@` (sans `finance.integrity.read`). | « Contrôle d’intégrité des écritures en retard », consigne de prévenir l’équipe technique ; `saisie@` ne voit aucun bandeau | ☐ (tests : ✔) | |
 | 9 | **API Finance arrêtée** | Arrêter l'API Finance, recharger l'accueil. | Message « La plateforme Finance ne répond pas » annoncé comme alerte ; pas de page blanche | ☐ | |
 
 ## Accessibilité
@@ -32,6 +35,8 @@ Pile locale des plateformes : `node scripts/plateformes-local.mjs --seed=demo`. 
 
 ## Tests automatisés qui couvrent ces écrans
 - `apps/finance-web/test/finance-web.test.ts` : menu et droit d'entrée, aucune autre plateforme, droits lisibles, étapes, nom et inactivité d'une heure (égale à celle du service des comptes), en-têtes de sécurité identiques au CRM, réécritures vers le service des comptes et l'API Finance.
+- `apps/finance-web/test/finance-web.test.ts`, bloc « bandeau d’intégrité » : droit, titre, lignes, consigne (D223).
+- `apps/finance-api/test/controle-integrite.integration.spec.ts` : route des alertes (défaut, levée, 48 h, droits).
 - `apps/finance-api/test/identite-http.integration.spec.ts` : la route `GET /api/v1/espace` (jetons, sessions, second facteur, droits, rôle × route).
 
 ## Limites connues

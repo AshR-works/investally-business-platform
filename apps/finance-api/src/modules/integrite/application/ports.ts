@@ -1,4 +1,5 @@
 import type { ControleChaine, OrigineControle } from '../domain/controle-chaine';
+import type { EtatDossier } from '../domain/alerte-integrite';
 
 export const CONTROLES_CHAINE = Symbol('CONTROLES_CHAINE');
 
@@ -9,7 +10,10 @@ export interface ControlesChaine {
   /** Contrôles les plus récents d'abord, d'un dossier ou de tous. */
   lister(filtre: { dossierId?: string; limite: number }): Promise<ControleChaine[]>;
   dossierExiste(dossierId: string): Promise<boolean>;
+  /** Chaque dossier avec son dernier contrôle (ou aucun), pour les alertes. */
+  etatsDesDossiers(): Promise<EtatDossier[]>;
   /** Tous les dossiers, pour la tâche planifiée. */
   dossiers(): Promise<string[]>;
 }
 export type { ControleChaine, OrigineControle, ResultatControle } from '../domain/controle-chaine';
+export type { AlerteIntegrite } from '../domain/alerte-integrite';

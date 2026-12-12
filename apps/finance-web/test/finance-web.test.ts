@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Profile } from '@investally/ui/lib/types';
 import { droitLisible, ETAPES, FINANCE_IDLE_MINUTES } from '../lib/espace';
 import { activeNav, FINANCE_NAV, visibleNav } from '../lib/nav';
+import { AlerteIntegrite, conduiteATenir, DROIT_ALERTES, ligneAlerte, titreAlertes } from '../lib/integrite';
 import { PERMISSIONS } from '../../../packages/acces/src/permission-catalog';
 
 const app = join(__dirname, '..');
@@ -76,5 +77,34 @@ describe('sécurité', () => {
     expect(reste).toBeGreaterThan(auth);
     expect(config).toContain("process.env.FINANCE_API_URL ?? 'http://127.0.0.1:3014'");
     expect(files(app).map(read).join('\n')).not.toMatch(/https?:\/\/127\.0\.0\.1:30\d\d\/api/);
+  });
+});
+
+describe('bandeau d’intégrité (D223, D104)', () => {
+  const alerte = (raison: 'DEFAUT' | 'SANS_CONTROLE', autres: Partial<AlerteIntegrite> = {}): AlerteIntegrite => ({
+    dossierId: 'd1', raisonSociale: 'Investally', raison, controleId: 'c1', lanceLe: '2027-03-10T02:00:00Z',
+    anomalie: raison === 'DEFAUT' ? 'contenu modifié' : null, rangEnDefaut: raison === 'DEFAUT' ? 3 : null, ...autres,
+  });
+
+  it('réservé au droit de consulter les contrôles', () => {
+    expect(DROIT_ALERTES).toBe('finance.integrity.read');
+  });
+
+  it('titre : un défaut prime sur un retard ; pluriel par dossier', () => {
+    expect(titreAlertes([alerte('SANS_CONTROLE')])).toBe('Contrôle d’intégrité des écritures en retard');
+    expect(titreAlertes([alerte('SANS_CONTROLE'), alerte('DEFAUT')])).toBe('Défaut d’intégrité des écritures');
+    expect(titreAlertes([alerte('DEFAUT'), alerte('DEFAUT', { dossierId: 'd2' })])).toBe('Défauts d’intégrité des écritures (2 dossiers)');
+  });
+
+  it('une ligne par dossier : anomalie et rang, date du dernier contrôle, ou jamais contrôlé ; aucun montant', () => {
+    expect(ligneAlerte(alerte('DEFAUT'))).toMatch(/^Investally : contenu modifié, rang 3 \(contrôle du .+\)$/);
+    expect(ligneAlerte(alerte('DEFAUT', { rangEnDefaut: null, anomalie: 'numérotation : 2 pièces pour le compteur 3' }))).toMatch(/^Investally : numérotation : 2 pièces pour le compteur 3 \(contrôle du/);
+    expect(ligneAlerte(alerte('SANS_CONTROLE'))).toMatch(/^Investally : aucun contrôle depuis le .+$/);
+    expect(ligneAlerte(alerte('SANS_CONTROLE', { controleId: null, lanceLe: null }))).toBe('Investally : jamais contrôlé');
+  });
+
+  it('conduite à tenir : ne plus valider en cas de défaut ; prévenir l’équipe technique en cas de retard', () => {
+    expect(conduiteATenir([alerte('SANS_CONTROLE'), alerte('DEFAUT')])).toMatch(/Ne validez plus de pièce/);
+    expect(conduiteATenir([alerte('SANS_CONTROLE')])).toMatch(/équipe technique/);
   });
 });

@@ -7,7 +7,7 @@ import type { RequestLike } from '@investally/noyau';
 import { CurrentActor, Protected } from '../../identite';
 import type { AuthenticatedActor } from '../../identite';
 import { ControleIntegriteService, LIMITE_MAXIMALE } from '../application/controle-integrite.service';
-import type { ControleChaine } from '../application/ports';
+import type { AlerteIntegrite, ControleChaine } from '../application/ports';
 
 class LancerControleDto {
   @IsUUID()
@@ -41,6 +41,13 @@ export class ControlesChaineController {
   @Protected('finance.integrity.run')
   lancer(@Body() dto: LancerControleDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: RequestLike): Promise<ControleChaine> {
     return this.service.lancerALaDemande(dto.dossierId, actorContextFrom(req, actor));
+  }
+
+  /** Alertes en cours, pour le bandeau de l'application Finance (D223, D104). */
+  @Get('alertes')
+  @Protected('finance.integrity.read')
+  alertes(): Promise<AlerteIntegrite[]> {
+    return this.service.alertes();
   }
 
   @Get()

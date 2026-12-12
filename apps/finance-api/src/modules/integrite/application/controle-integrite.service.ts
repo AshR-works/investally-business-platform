@@ -1,7 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ActorContext, DomainError, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
+import { ActorContext, CLOCK, Clock, DomainError, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import type { ControleChaine } from '../domain/controle-chaine';
+import { AlerteIntegrite, alertesIntegrite } from '../domain/alerte-integrite';
 import { CONTROLES_CHAINE, ControlesChaine } from './ports';
 
 /** Acteur des contrôles lancés par la tâche de nuit du serveur (aucun compte, aucune session). */
@@ -20,6 +21,7 @@ export class ControleIntegriteService {
     @Inject(CONTROLES_CHAINE) private readonly controles: ControlesChaine,
     @Inject(UNIT_OF_WORK) private readonly uow: UnitOfWork,
     @Inject(AUDIT_RECORDER) private readonly audit: AuditRecorder,
+    @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
   /** Contrôle demandé par une personne habilitée (`finance.integrity.run`). Dossier inconnu : 404. */
@@ -41,6 +43,11 @@ export class ControleIntegriteService {
       }
     }
     return { controles, echecs };
+  }
+
+  /** Alertes d'intégrité en cours (D223, D104) : dernier contrôle en défaut, ou aucun contrôle depuis 48 h. */
+  async alertes(): Promise<AlerteIntegrite[]> {
+    return alertesIntegrite(await this.controles.etatsDesDossiers(), this.clock.now());
   }
 
   lister(filtre: { dossierId?: string; limite?: number }): Promise<ControleChaine[]> {

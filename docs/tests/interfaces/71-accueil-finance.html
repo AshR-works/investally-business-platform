@@ -1,0 +1,54 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Connexion et accueil de l&#x27;application Finance</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Connexion et accueil de l'application Finance</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Routes</strong></td><td><code>/login</code>, <code>/mfa</code>, <code>/</code> (accueil) de l'application Finance (<code>apps/finance-web</code>, port 3004 en local) ; écrans de connexion communs (<code>packages/ui</code>)</td></tr>
+<tr><td><strong>Livrée par</strong></td><td>R1a-1 (D100, squelette de la plateforme Finance)</td></tr>
+<tr><td><strong>Accès</strong></td><td>Session de la plateforme <strong>Finance</strong> avec second facteur ; <code>finance.workspace.read</code> (les huit rôles <code>FIN_*</code>, D98)</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td><code>finance@</code> (rôle Finance du CRM avec Responsable financier et Signataire), <code>comptable@</code> (Comptable seul), <code>controle@</code> (Contrôle seul), <code>rh@</code> (compte métier sans rôle Finance)</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de ces écrans. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale des plateformes : <code>node scripts/plateformes-local.mjs --seed=demo</code>. Mots de passe dans <code>demo-accounts.json</code> du dossier de la pile. Second facteur enrôlé à la première connexion de chaque compte.</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Connexion d'un compte Finance</strong></td><td>Ouvrir l'application Finance, se connecter avec <code>comptable@</code>, saisir le code du second facteur.</td><td>Arrivée sur « Accueil » ; titre de l'onglet « Investally Finance » ; menu limité à « Accueil » ; « Accès confirmé par la plateforme Finance »</td><td>☐</td><td></td></tr>
+<tr><td>2</td><td><strong>Rôles et droits affichés</strong></td><td>Même page.</td><td>Personne connectée, rôle « Finance — Comptable », droits « Entrer dans la plateforme Finance », « Voir ses propres sessions », « Couper ses propres sessions » ; aucun e-mail affiché par l'API</td><td>☐</td><td></td></tr>
+<tr><td>3</td><td><strong>Rôles cumulés</strong></td><td>Se connecter avec <code>finance@</code>.</td><td>Rôles « Finance », « Finance — Responsable financier », « Finance — Signataire »</td><td>☐</td><td></td></tr>
+<tr><td>4</td><td><strong>Compte sans rôle Finance</strong></td><td>Se connecter avec <code>rh@</code>.</td><td>Connexion refusée sur cette plateforme (le service des comptes n'ouvre pas de session Finance) ; aucune page Finance affichée</td><td>☐</td><td></td></tr>
+<tr><td>5</td><td><strong>Une session par plateforme</strong></td><td>Connecté à la RH avec <code>finance@</code>, ouvrir l'application Finance.</td><td>Une nouvelle connexion est demandée (la session RH ne vaut pas pour la Finance)</td><td>☐</td><td></td></tr>
+<tr><td>6</td><td><strong>Inactivité d'une heure</strong></td><td>Rester sans geste (ou régler la durée d'essai locale à 3 minutes).</td><td>Avertissement deux minutes avant, puis déconnexion</td><td>☐ (tests : ✔)</td><td></td></tr>
+<tr><td>7</td><td><strong>Étapes à venir</strong></td><td>Accueil.</td><td>Cinq étapes R1 à R5, sans date</td><td>☐</td><td></td></tr>
+<tr><td>8</td><td><strong>Déconnexion</strong></td><td>« Se déconnecter ».</td><td>Retour à l'écran de connexion ; l'accueil n'est plus accessible sans nouvelle connexion</td><td>☐</td><td></td></tr>
+<tr><td>10</td><td><strong>Bandeau d'intégrité : défaut</strong> (D223, D104)</td><td>Avec <code>comptable@</code>, un dossier dont le dernier contrôle est en défaut.</td><td>Bandeau rouge en haut de toutes les pages : « Défaut d’intégrité des écritures », consigne (ne plus valider, prévenir), une ligne par dossier (raison sociale, anomalie, rang, date du contrôle) ; aucun bouton pour le masquer</td><td>✔ (navigateur, pile locale, thème sombre)</td><td>2026-12-12, équipe technique</td></tr>
+<tr><td>11</td><td><strong>Bandeau levé</strong></td><td>Réparer la pièce, relancer un contrôle, recharger.</td><td>Le bandeau disparaît</td><td>✔ (navigateur, pile locale)</td><td>2026-12-12, équipe technique</td></tr>
+<tr><td>12</td><td><strong>Bandeau : retard et droits</strong></td><td>Plus de 48 h sans contrôle ; puis <code>saisie@</code> (sans <code>finance.integrity.read</code>).</td><td>« Contrôle d’intégrité des écritures en retard », consigne de prévenir l’équipe technique ; <code>saisie@</code> ne voit aucun bandeau</td><td>☐ (tests : ✔)</td><td></td></tr>
+<tr><td>9</td><td><strong>API Finance arrêtée</strong></td><td>Arrêter l'API Finance, recharger l'accueil.</td><td>Message « La plateforme Finance ne répond pas » annoncé comme alerte ; pas de page blanche</td><td>☐</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>☐ Clavier : lien d'évitement « Aller au contenu », menu, bascule de thème et déconnexion atteignables ; tiroir du menu fermé par Échap sur téléphone.</li><li>☐ Lecteur d'écran : état de vérification et confirmation annoncés (<code>role="status"</code>), erreur annoncée (<code>role="alert"</code>) ; titres de niveau 1 et 2.</li><li>☐ Audit automatisé : non joué pour ce lot (le script <code>scripts/a11y-audit-plateformes.mjs</code> ne connaît pas encore l'application Finance).</li></ul>
+<h2>Tests automatisés qui couvrent ces écrans</h2>
+<ul><li><code>apps/finance-web/test/finance-web.test.ts</code> : menu et droit d'entrée, aucune autre plateforme, droits lisibles, étapes, nom et inactivité d'une heure (égale à celle du service des comptes), en-têtes de sécurité identiques au CRM, réécritures vers le service des comptes et l'API Finance.</li><li><code>apps/finance-web/test/finance-web.test.ts</code>, bloc « bandeau d’intégrité » : droit, titre, lignes, consigne (D223).</li><li><code>apps/finance-api/test/controle-integrite.integration.spec.ts</code> : route des alertes (défaut, levée, 48 h, droits).</li><li><code>apps/finance-api/test/identite-http.integration.spec.ts</code> : la route <code>GET /api/v1/espace</code> (jetons, sessions, second facteur, droits, rôle × route).</li></ul>
+<h2>Limites connues</h2>
+<ul><li>Aucun écran comptable : l'accueil est la seule page (D100).</li><li>Parcours non joués dans un navigateur réel au moment de la rédaction : voir la recette du lot.</li></ul></main></body></html>

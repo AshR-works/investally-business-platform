@@ -8,6 +8,7 @@ import { useAuth } from '@investally/ui/lib/auth-context';
 import { roleLabel } from '@investally/ui/lib/permissions';
 import { applyTheme, effectiveTheme, readTheme } from '@investally/ui/lib/theme';
 import { activeNav, visibleNav } from '../lib/nav';
+import { IntegriteBanner } from './integrite-banner';
 
 /**
  * Coque de l'application Finance (D100, R1a-1), reprise de celle de l'Administration (D86) : menu propre à la Finance à gauche (tiroir sur
@@ -90,6 +91,7 @@ export function FinanceShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
+        <IntegriteBanner />
         <main id="contenu" tabIndex={-1} className="mx-auto max-w-[1440px] p-8 text-[length:var(--text-base)] outline-none max-[900px]:p-4">
           {children}
         </main>
