@@ -20,6 +20,7 @@ deploy
 *.log
 # Les tests de l'interface importent du code de l'API (hors du contexte de l'image web) : inutiles dans l'image, et ils feraient échouer la vérification de types de la construction.
 apps/web/test
-# Idem pour les applications RH et Administration (leurs tests lisent packages/acces et le service des comptes).
+# Idem pour les applications RH, Administration et Finance (leurs tests lisent packages/acces et le service des comptes).
 apps/hr-web/test
 apps/admin-web/test
+apps/finance-web/test

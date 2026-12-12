@@ -236,10 +236,12 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
   [RoleCode.FinRequester]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
   [RoleCode.FinApprover]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
   [RoleCode.FinClerk]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
-  [RoleCode.FinAccountant]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
-  [RoleCode.FinManager]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  // D103 (valeurs par défaut à confirmer) : le comptable lit la trace des contrôles d'intégrité ; le responsable comptable et le
+  // contrôleur la lisent et lancent un contrôle.
+  [RoleCode.FinAccountant]: [g('finance.workspace.read', All), g('finance.integrity.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinManager]: [g('finance.workspace.read', All), g('finance.integrity.read', All), g('finance.integrity.run', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
   [RoleCode.FinSignatory]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
-  [RoleCode.FinController]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinController]: [g('finance.workspace.read', All), g('finance.integrity.read', All), g('finance.integrity.run', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
 };
 
 /** Droit élargi : un motif est remplacé par les permissions exactes du catalogue. */

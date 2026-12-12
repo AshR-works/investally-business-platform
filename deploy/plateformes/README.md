@@ -23,6 +23,7 @@ SERVEUR PARTAGÉ                                              SERVEUR FINANCE
 - **Secrets séparés** (ADR-0022) : la clé privée des jetons et la clé du second facteur ne vivent que dans `comptes/.env` ; les plateformes n'ont que la clé publique.
 - **Limites de ressources** par conteneur (`mem_limit`, `cpus`) : valeurs de départ à ajuster quand le serveur sera connu (PP-Q5).
 - **Deux rôles par base** (D220) : le propriétaire (`POSTGRES_USER`) sert aux migrations, au jeu de base et aux sauvegardes ; l'API se connecte avec son **rôle d'exécution** `<base>_api` (variable `*_API_DB_PASSWORD`), créé à la création de la base par `commun/postgres/10-role-api.sh` et `role-api.sql` : il lit et écrit des lignes, mais ne peut ni désactiver un déclencheur, ni vider une table, ni créer un objet. Les privilèges suivent les migrations à venir (privilèges par défaut). Sur une base créée **avant** ce script, le relancer une fois en propriétaire.
+- **Contrôle d'intégrité de la Finance** (D221, D103) : service `finance-controle` (profil `tools`), lancé chaque nuit par la minuterie `serveur-finance/finance/controle/investally-finance-controle.timer` (à installer dans systemd, comme celle des sauvegardes). Il contrôle la chaîne des écritures de chaque dossier avec le rôle d'exécution de l'API, en laisse la trace en base, et sort en erreur en cas de défaut (`systemctl --failed`, `journalctl -u investally-finance-controle`).
 - **Sauvegardes** base par base, avec les scripts de la V1 (`deploy/backup/`), service `*-backup` au profil `tools`.
 
 ## Arborescence

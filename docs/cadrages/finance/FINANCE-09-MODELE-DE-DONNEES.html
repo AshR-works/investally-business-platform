@@ -47,7 +47,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td><code>ligne_analytique</code></td><td>ligne, section, pourcentage, montant</td><td>Total de 100 % par ligne ; écart d'arrondi sur la dernière</td></tr>
 <tr><td><code>lettrage</code></td><td>dossier, compte, tiers, code, lettré le, par, délettré le, par, motif</td><td>Somme des lignes lettrées nulle pour un lettrage total ; délettrage tracé (FIN-CPT-07)</td></tr>
 <tr><td><code>ligne_lettrage</code></td><td>lettrage, ligne, montant lettré</td><td>Lettrage partiel permis (RG-BQ-05)</td></tr>
-<tr><td><code>controle_chaine</code></td><td>dossier, lancé le, par, résultat, première pièce en défaut</td><td>Trace de chaque contrôle d'intégrité (FIN-CPT-14)</td></tr>
+<tr><td><code>controle_chaine</code></td><td>dossier, lancé le, origine (planifié ou manuel), par, résultat, pièces contrôlées, première pièce en défaut, rang, anomalie</td><td>Trace de chaque contrôle d'intégrité (FIN-CPT-14). <strong>Créée</strong> (D221, D103) : résultat calculé par la base à l'insertion, en ajout seul ; une chaîne qui raccourcit d'un contrôle à l'autre est un défaut</td></tr>
 </tbody></table></div>
 <p><strong>Chaînage</strong> : l'empreinte d'une pièce est le SHA-256 de son contenu canonique (dossier, journal, numéro, date, lignes triées par rang, montants, comptes, tiers) suivi de l'empreinte de la pièce validée précédente du même dossier. La première pièce d'un dossier part d'une empreinte nulle.</p>
 <p><strong>Éditions</strong> (requêtes, pas de tables) : journal, grand livre général et auxiliaire, balance générale et auxiliaire, balance analytique, état préparatoire de TVA (R4).</p>

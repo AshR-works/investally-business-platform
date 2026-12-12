@@ -1,0 +1,44 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Correction D221 — Contrôle d&#x27;intégrité de la chaîne : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Correction D221 — Contrôle d'intégrité de la chaîne : recette</h1>
+<p><em>Branche <code>fix/d221</code> · 2026-12-12 · option B (<a href="QUESTIONS-ET-DECISIONS.html">D103</a>) · dette <a href="TECH-DEBT.html">D221</a> soldée, nouvelle dette D223.</em></p>
+<p>La fonction <code>comptabilite.verifier_chaine</code> (R1a-2) vérifiait la chaîne des écritures validées, mais rien ne la lançait ni ne gardait son résultat. Désormais, chaque dossier est contrôlé chaque nuit, et le contrôle peut aussi être lancé à la demande ; chaque contrôle laisse une trace en ajout seul et une ligne d'audit.</p>
+<h2>Ce qui change</h2>
+<div class="table-wrap"><table><thead><tr><th>Élément</th><th>Contenu</th></tr></thead><tbody>
+<tr><td>Migration <code>20261213000000_d221_controle_chaine</code></td><td>Table <code>comptabilite.controle_chaine</code>. À l'insertion, <strong>la base</strong> rejoue la chaîne, compte les pièces validées, date le contrôle et écrit le résultat : ce que l'application fournit (résultat, nombre, date) est remplacé. Une chaîne qui <strong>raccourcit</strong> d'un contrôle à l'autre est un défaut (pièces disparues en fin de chaîne, invisibles pour la chaîne seule). Trace en ajout seul (ni modification, ni suppression, ni <code>TRUNCATE</code>) ; auteur obligatoire pour un contrôle manuel, interdit pour un contrôle planifié</td></tr>
+<tr><td>Droits (<code>@investally/acces</code>)</td><td><code>finance.integrity.run</code> : <code>FIN_CONTROLLER</code>, <code>FIN_MANAGER</code> ; <code>finance.integrity.read</code> : ces deux rôles et <code>FIN_ACCOUNTANT</code> (valeurs par défaut D103, à confirmer) ; libellés dans <code>finance-web</code> et le CRM</td></tr>
+<tr><td>API Finance, module <code>integrite</code></td><td><code>POST /api/v1/controles-chaine</code> (lancer, 201 ; dossier inconnu 404) ; <code>GET /api/v1/controles-chaine?dossierId=&amp;limite=</code> (du plus récent au plus ancien, 1 à 200). Contrôle et audit dans la même transaction</td></tr>
+<tr><td>Tâche de nuit</td><td>Commande <code>dist/src/cli/controle-chaine.js</code> : un contrôle par dossier, une ligne de journal par dossier (identifiants et résultats, aucune donnée comptable), code de sortie 0 conforme, 2 défaut, 3 dossier non contrôlé. Service <code>finance-controle</code> (profil <code>tools</code>, rôle d'exécution de l'API, D220) et minuterie systemd <code>investally-finance-controle.timer</code> (03:30, après la sauvegarde)</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-12)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Intégration de l'API Finance (base jetable neuve)</td><td><strong>50 / 50</strong>, dont <strong>10</strong> nouveaux (<code>controle-integrite</code>) : dossier intact conforme ; pièce falsifiée trouvée ; trace « conforme » écrite à la main sur une chaîne rompue corrigée par la base (et la date aussi) ; chaîne raccourcie avec compteur ajusté vue comme défaut ; ajout seul et cohérence de l'auteur ; tâche de nuit (origine, audit sans compte ; un dossier en échec n'arrête pas les autres) ; lecture (ordre, filtre, bornes, 400) ; droits des huit rôles ; 404 et 400 sans trace</td></tr>
+<tr><td>Intégration du service des comptes</td><td><strong>187 / 187</strong> (jeu de base avec les deux nouveaux droits)</td></tr>
+<tr><td>Unitaires</td><td>API Finance 32 (dont la sortie de la tâche de nuit), <code>@investally/acces</code> 56 (droits D103), service des comptes 493, RH 249, <code>finance-web</code> 8, CRM web 846</td></tr>
+<tr><td>Prisma</td><td><code>prisma migrate diff</code> sur la base migrée : aucune différence</td></tr>
+<tr><td>Architecture</td><td><code>pnpm arch</code> : aucune violation</td></tr>
+<tr><td><strong>Mutants</strong></td><td><code>scripts/mutants/d221-controle-chaine.py</code> : <strong>15 sur 15 tués</strong> (10 sur la migration, 5 sur le service et la route). S5 (« un dossier en échec arrête la tâche ») a d'abord survécu : test ajouté</td></tr>
+</tbody></table></div>
+<h2>Limites</h2>
+<ul><li><strong>Aucun écran</strong> et <strong>aucune alerte</strong> (dette D223) : un défaut se voit dans la trace (API), le journal d'audit et l'échec de la minuterie.</li><li>La minuterie et le service <code>finance-controle</code> ne sont essayés que par la syntaxe de la composition (CI) : Docker est absent du poste (D95).</li><li>La commande de nuit elle-même (démarrage du contexte Nest) n'est pas lancée par un test ; son cas d'usage et son code de sortie le sont.</li><li>Les tests unitaires de <code>apps/api</code> ne se lancent pas dans ce dossier de travail (chemin en <code>.claude</code>, Jest n'y trouve aucun test) : la CI les joue.</li></ul></main></body></html>

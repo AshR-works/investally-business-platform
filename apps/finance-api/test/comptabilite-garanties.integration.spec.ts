@@ -99,7 +99,7 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
     );
     expect(croisees).toEqual([]);
     const tables = await q<{ table_name: string }>(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'comptabilite' ORDER BY table_name`);
-    expect(tables.map((t) => t.table_name)).toEqual(['compte', 'compteur_piece', 'dossier', 'exercice', 'journal', 'ligne', 'periode', 'piece']);
+    expect(tables.map((t) => t.table_name)).toEqual(['compte', 'compteur_piece', 'controle_chaine', 'dossier', 'exercice', 'journal', 'ligne', 'periode', 'piece']);
     expect(await q(`SELECT 1 FROM information_schema.schemata WHERE schema_name = 'parametrage'`)).toEqual([]);
   });
 

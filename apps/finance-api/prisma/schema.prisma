@@ -80,6 +80,7 @@ model Dossier {
   comptes           Compte[]
   journaux          Journal[]
   pieces            Piece[]
+  controles         ControleChaine[]
 
   @@map("dossier")
   @@schema("comptabilite")
@@ -225,5 +226,25 @@ model Ligne {
   @@unique([pieceId, rang], map: "ligne_rang_unique")
   @@index([compteId], map: "ligne_compte")
   @@map("ligne")
+  @@schema("comptabilite")
+}
+
+/// Trace d'un contrôle d'intégrité de la chaîne (D221, D103), en ajout seul. Le résultat est calculé par la base à l'insertion
+/// (déclencheur `controle_chaine_calcul`) : l'application ne fournit que le dossier, l'origine et l'auteur.
+model ControleChaine {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dossierId        String   @map("dossier_id") @db.Uuid
+  lanceLe          DateTime @default(now()) @map("lance_le") @db.Timestamptz(6)
+  origine          String   @db.VarChar(10)
+  lancePar         String?  @map("lance_par") @db.Uuid
+  resultat         String   @db.VarChar(10)
+  piecesControlees BigInt   @map("pieces_controlees")
+  pieceEnDefaut    String?  @map("piece_en_defaut") @db.Uuid
+  rangEnDefaut     BigInt?  @map("rang_en_defaut")
+  anomalie         String?  @db.VarChar(300)
+  dossier          Dossier  @relation(fields: [dossierId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([dossierId, lanceLe(sort: Desc)], map: "controle_chaine_dossier_date")
+  @@map("controle_chaine")
   @@schema("comptabilite")
 }
