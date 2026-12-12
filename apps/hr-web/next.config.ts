@@ -1,37 +1,11 @@
 import path from 'node:path';
 import type { NextConfig } from 'next';
+import { securityHeaders } from '@investally/ui/lib/security-headers';
 
 const isDev = process.env.NODE_ENV !== 'production';
 
-/**
- * Application web de la plateforme RH (jet RH, 2026-12-03). Mêmes en-têtes de sécurité que l'application CRM (`apps/web/next.config.ts`) :
- * toute modification de l'une doit être reportée dans l'autre tant qu'elles ne partagent pas ce fichier (dette du jet RH).
- *
- * Politique de contenu : tout vient de notre origine, rien n'est intégrable dans un cadre tiers, aucune connexion sortante.
- * `unsafe-inline` pour les scripts est le compromis de Next.js sans nonce (dette D20) ; `unsafe-eval` seulement en développement.
- */
-const csp = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
-  "font-src 'self'",
-  `connect-src 'self'${isDev ? ' ws://127.0.0.1:3002 ws://localhost:3002' : ''}`,
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join('; ');
-
-const securityHeaders = [
-  { key: 'Content-Security-Policy', value: csp },
-  { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'X-Content-Type-Options', value: 'nosniff' },
-  // Aucun Referer sortant : défense en profondeur pour le jeton d'invitation (déjà dans le fragment, jamais envoyé).
-  { key: 'Referrer-Policy', value: 'no-referrer' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
-  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-];
+/** En-têtes de sécurité communs aux plateformes (`@investally/ui`, D219) ; seul le port du rechargement à chaud est propre à l'application RH. */
+const enTetes = securityHeaders({ isDev, devPort: 3002 });
 
 const config: NextConfig = {
   // Dossier de construction : `.next` par défaut ; NEXT_DIST_DIR permet un second serveur (audit de l'interface sur une pile jetable) sans toucher à la pile locale en cours.
@@ -51,7 +25,7 @@ const config: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [{ source: '/:path*', headers: enTetes }];
   },
   poweredByHeader: false,
   // Paquet partagé des plateformes (packages/ui) : livré en source TypeScript, compilé par chaque application.

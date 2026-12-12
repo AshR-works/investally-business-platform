@@ -6,9 +6,9 @@ Paquet partagé par les applications web des plateformes (`apps/web` pour le CRM
 | Dossier | Rôle |
 |---|---|
 | `screens/` | Écrans de connexion communs (connexion, MFA, mot de passe oublié, réinitialisation, invitation), exposés comme composants que chaque application monte sur ses propres routes (`/login`, `/mfa`, …) |
-| `lib/` | Client de l'API, état d'authentification (`auth-context`), droits (`permissions`), formats, dates, utilitaires d'interface |
+| `lib/` | En-têtes de sécurité des applications (`security-headers.ts`, importé par chaque `next.config.ts`, D219), client de l'API, état d'authentification (`auth-context`), droits (`permissions`), formats, dates, utilitaires d'interface |
 | `components/` | Composants génériques : fenêtres, tableaux, barres d'outils, champs, pictogrammes, garde d'accès (`gate`) |
-| `styles/` | Jetons du design (`tokens.css`), thème Tailwind (`theme.css`), polices |
+| `styles/` | Jetons du design (`tokens.css`), thème Tailwind (`theme.css`), polices, styles communs des écrans (`ecrans-communs.css`, couche `legacy`, D219) |
 
 ## Règles
 - **Aucun écran métier** ici : le code d'une plateforme (RH, CRM, Finance…) reste dans son application.
