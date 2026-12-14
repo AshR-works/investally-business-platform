@@ -70,10 +70,10 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
   async function brouillon(
     d: Dossier,
     lignes: LigneEssai[],
-    options: { journal?: string; date?: string; libelle?: string; origine?: string; exercice?: string } = {},
+    options: { journal?: string; date?: string; libelle?: string; origine?: string; exercice?: string; contrepasse?: string } = {},
   ): Promise<string> {
     const { id } = await un<{ id: string }>(
-      `INSERT INTO comptabilite.piece (dossier_id, journal_id, exercice_id, date_piece, libelle, origine, cree_par) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+      `INSERT INTO comptabilite.piece (dossier_id, journal_id, exercice_id, date_piece, libelle, origine, cree_par, piece_contrepassee_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
       [
         d.id,
         options.journal ?? d.journaux.od,
@@ -82,6 +82,7 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
         options.libelle ?? 'Essai',
         options.origine ?? 'SAISIE',
         AUTEUR,
+        options.contrepasse ?? null,
       ],
     );
     let rang = 1;
@@ -519,11 +520,16 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
     it('contrepassation : seulement d’une pièce validée du même dossier', async () => {
       const d = await dossier();
       const brouillonCible = await brouillon(d, equilibree(d));
-      const contre = await brouillon(d, [
-        { compte: d.comptes.banque, debit: 100_000 },
-        { compte: d.comptes.achat, credit: 100_000 },
-      ]);
-      await q(`UPDATE comptabilite.piece SET piece_contrepassee_id = $2 WHERE id = $1`, [contre, brouillonCible]);
+      // Depuis R1c-2 (G10), la pièce contrepassée se fixe à la création du brouillon et ne change plus.
+      const contre = await brouillon(
+        d,
+        [
+          { compte: d.comptes.banque, debit: 100_000 },
+          { compte: d.comptes.achat, credit: 100_000 },
+        ],
+        { contrepasse: brouillonCible },
+      );
+      await expect(q(`UPDATE comptabilite.piece SET piece_contrepassee_id = NULL WHERE id = $1`, [contre])).rejects.toThrow(/contrepassée est figée/);
       await expect(valider(contre)).rejects.toThrow(/contrepasse qu'une pièce validée/);
       await valider(brouillonCible);
       await valider(contre);

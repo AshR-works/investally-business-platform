@@ -33,6 +33,10 @@ export interface PieceResume {
   totalDebit: number;
   totalCredit: number;
   lignes: number;
+  /** La pièce contrepasse une autre pièce (R1c-2). */
+  estContrepassation: boolean;
+  /** Une contrepassation de cette pièce existe (validée ou en brouillon). */
+  contrepassee: boolean;
 }
 
 export interface LigneVue {
@@ -57,10 +61,18 @@ export interface PieceDetail {
   numero: string | null;
   creePar: string;
   creeLe: string;
+  /** Comptes qui ont modifié le brouillon : ni eux ni l'auteur ne le valident (R1c-2, D111). */
+  modifieePar: string[];
+  validePar: string | null;
+  valideLe: string | null;
+  /** Pièce d'origine, si celle-ci est une contrepassation. */
+  pieceContrepassee: { id: string; numero: string | null } | null;
+  /** Contrepassation de cette pièce, validée ou en brouillon. */
+  contrepassation: { id: string; numero: string | null } | null;
   /** Jeton de concurrence : la date de dernière modification, à la microseconde. Une modification qui ne le présente pas est refusée. */
   version: string;
   lignes: LigneVue[];
-  /** Ce qui empêchera la validation (R1c-2) ; vide pour une pièce validée. */
+  /** Ce qui empêche la validation ; vide pour une pièce validée. */
   anomalies: string[];
 }
 
@@ -89,8 +101,11 @@ export interface EcrituresRepository {
   piece(dossierId: string, pieceId: string): Promise<PieceDetail | null>;
   /** Verrouille la pièce jusqu'à la fin de la transaction ; `null` si elle n'est pas dans le dossier. */
   verrouiller(dossierId: string, pieceId: string): Promise<EtatPiece | null>;
-  creer(dossierId: string, donnees: DonneesPiece, auteur: string): Promise<string>;
-  /** Remplace l'en-tête et toutes les lignes d'un brouillon verrouillé. */
-  remplacer(pieceId: string, donnees: DonneesPiece): Promise<void>;
+  /** `contrepasse` : la pièce validée que ce brouillon contrepasse. */
+  creer(dossierId: string, donnees: DonneesPiece, auteur: string, contrepasse?: string): Promise<string>;
+  /** Remplace l'en-tête et toutes les lignes d'un brouillon verrouillé ; `modifieePar` : la liste des auteurs après la modification. */
+  remplacer(pieceId: string, donnees: DonneesPiece, modifieePar: readonly string[]): Promise<void>;
+  /** Passe le brouillon verrouillé à « validée » : la base vérifie, numérote et chaîne. */
+  valider(pieceId: string, validateur: string): Promise<void>;
   supprimer(pieceId: string): Promise<void>;
 }

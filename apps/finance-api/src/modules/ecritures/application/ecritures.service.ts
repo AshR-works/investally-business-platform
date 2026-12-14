@@ -1,15 +1,25 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ActorContext, DomainError, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
-import { controlerSaisie, SaisiePiece, totaux } from '../domain/piece';
+import {
+  apresModification,
+  controlerContrepassation,
+  controlerSaisie,
+  controlerValidation,
+  lignesInversees,
+  memesLignes,
+  SaisiePiece,
+  totaux,
+} from '../domain/piece';
 import { DonneesPiece, ECRITURES, EcrituresRepository, FiltrePieces, JournalVue, PieceDetail, PieceResume } from './ports';
 
 /** Au-delà, la liste demande un filtre plus étroit (journal, mois). */
 export const PIECES_MAX = 500;
 
 /**
- * Journaux et brouillons d'écriture (R1c-1, D111) : consulter, saisir, modifier et supprimer un brouillon. La validation, le
- * numéro et la contrepassation arrivent avec R1c-2. Chaque écriture est auditée dans la même transaction.
+ * Journaux et écritures (D111) : consulter, saisir, modifier et supprimer un brouillon (R1c-1) ; valider une pièce et la
+ * contrepasser (R1c-2). Personne ne valide une pièce qu'il a saisie ou modifiée ; la base le vérifie aussi (G9), attribue le
+ * numéro et chaîne la pièce. Chaque écriture est auditée dans la même transaction.
  */
 @Injectable()
 export class EcrituresService {
@@ -87,12 +97,23 @@ export class EcrituresService {
     if (etat.version !== version) throw new DomainError('CONFLICT', 'Le brouillon a été modifié entre-temps : rechargez-le avant de recommencer.');
   }
 
+  private auteur(acteur: ActorContext): string {
+    if (!acteur.userId) throw new DomainError('FORBIDDEN', 'Auteur inconnu');
+    return acteur.userId;
+  }
+
   async modifier(dossierId: string, pieceId: string, saisie: SaisiePiece, version: string, acteur: ActorContext): Promise<PieceDetail> {
+    const auteur = this.auteur(acteur);
     return this.uow.run(async () => {
-      const avant = await this.piece(dossierId, pieceId);
       await this.brouillonVerrouille(dossierId, pieceId, version);
+      const avant = await this.piece(dossierId, pieceId);
       const donnees = await this.preparer(dossierId, saisie);
-      await this.repo.remplacer(pieceId, donnees);
+      if (avant.pieceContrepassee && (donnees.journalId !== avant.journal.id || !memesLignes(donnees.lignes, avant.lignes)))
+        throw new DomainError(
+          'VALIDATION',
+          'Une contrepassation garde le journal et les lignes de la pièce d’origine : seuls la date, le libellé et le justificatif changent.',
+        );
+      await this.repo.remplacer(pieceId, donnees, apresModification(avant, auteur));
       const t = totaux(avant.lignes);
       await this.audit.record({
         actor: acteur,
@@ -116,8 +137,8 @@ export class EcrituresService {
 
   async supprimer(dossierId: string, pieceId: string, version: string, acteur: ActorContext): Promise<void> {
     await this.uow.run(async () => {
-      const avant = await this.piece(dossierId, pieceId);
       await this.brouillonVerrouille(dossierId, pieceId, version);
+      const avant = await this.piece(dossierId, pieceId);
       await this.repo.supprimer(pieceId);
       const t = totaux(avant.lignes);
       await this.audit.record({
@@ -136,6 +157,69 @@ export class EcrituresService {
           totalCredit: t.credit,
         },
       });
+    });
+  }
+
+  /** Valide le brouillon dans la version lue par le validateur : numéro définitif, sceau, pièce désormais intangible. */
+  async valider(dossierId: string, pieceId: string, version: string, acteur: ActorContext): Promise<PieceDetail> {
+    const validateur = this.auteur(acteur);
+    return this.uow.run(async () => {
+      await this.brouillonVerrouille(dossierId, pieceId, version);
+      const avant = await this.piece(dossierId, pieceId);
+      const erreurs = controlerValidation(avant, validateur);
+      if (erreurs.length) throw new DomainError('CONFLICT', erreurs.join(' '));
+      await this.repo.valider(pieceId, validateur);
+      const apres = await this.piece(dossierId, pieceId);
+      const t = totaux(apres.lignes);
+      await this.audit.record({
+        actor: acteur,
+        module: 'finance',
+        entityType: 'Piece',
+        entityId: pieceId,
+        action: AuditAction.Update,
+        oldValue: { statut: 'BROUILLON' },
+        newValue: {
+          statut: 'VALIDEE',
+          numero: apres.numero,
+          journalId: apres.journal.id,
+          datePiece: apres.datePiece,
+          totalDebit: t.debit,
+          totalCredit: t.credit,
+          ...(apres.pieceContrepassee ? { pieceContrepasseeId: apres.pieceContrepassee.id } : {}),
+        },
+      });
+      return apres;
+    });
+  }
+
+  /**
+   * Contrepasse une pièce validée : un brouillon dans le même journal, aux lignes inversées, daté par l'utilisateur (une
+   * période ouverte). Il se valide ensuite comme toute pièce, par une autre personne que son auteur.
+   */
+  async contrepasser(dossierId: string, pieceId: string, datePiece: string, libelle: string | undefined, acteur: ActorContext): Promise<PieceDetail> {
+    const auteur = this.auteur(acteur);
+    return this.uow.run(async () => {
+      if (!(await this.repo.verrouiller(dossierId, pieceId))) throw new DomainError('NOT_FOUND', 'Pièce introuvable');
+      const origine = await this.piece(dossierId, pieceId);
+      const erreurs = controlerContrepassation(origine);
+      if (erreurs.length) throw new DomainError('CONFLICT', erreurs.join(' '));
+      const donnees = await this.preparer(dossierId, {
+        journalId: origine.journal.id,
+        datePiece,
+        libelle: libelle?.trim() || `Contrepassation de ${origine.numero} : ${origine.libelle}`.slice(0, 300),
+        referenceJustificatif: origine.numero,
+        lignes: lignesInversees(origine.lignes),
+      });
+      const id = await this.repo.creer(dossierId, donnees, auteur, origine.id);
+      await this.audit.record({
+        actor: acteur,
+        module: 'finance',
+        entityType: 'Piece',
+        entityId: id,
+        action: AuditAction.Create,
+        newValue: { dossierId, statut: 'BROUILLON', pieceContrepasseeId: origine.id, ...this.trace(donnees) },
+      });
+      return this.piece(dossierId, id);
     });
   }
 }

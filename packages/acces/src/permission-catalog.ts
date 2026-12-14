@@ -66,7 +66,7 @@ export const RESOURCES: readonly ResourceDefinition[] = [
   // Journaux et écritures (R1c-1, D111) : consulter ; saisir, modifier et supprimer un brouillon. La validation arrive avec R1c-2 ;
   // les journaux sont créés par une commande du serveur, sans droit web.
   { module: 'finance', resource: 'journal', label: 'Journaux comptables', actions: ['read'] },
-  { module: 'finance', resource: 'entry', label: 'Écritures comptables', actions: ['read', 'create'] },
+  { module: 'finance', resource: 'entry', label: 'Écritures comptables', actions: ['read', 'create', 'validate'] },
   // Reporting
   {
     module: 'reporting',

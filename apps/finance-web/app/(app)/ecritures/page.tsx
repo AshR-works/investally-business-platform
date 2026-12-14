@@ -12,11 +12,14 @@ import { ApiError } from '@investally/ui/lib/api';
 import { useAuth } from '@investally/ui/lib/auth-context';
 import { can } from '@investally/ui/lib/permissions';
 import {
+  actionsPossibles,
   anomalies,
   bilan,
+  contrepasserPiece,
   corpsDeSaisie,
   creerPiece,
   DROIT_SAISIR,
+  DROIT_VALIDER,
   type Journal,
   journauxDeSaisie,
   ligneDeContrepartie,
@@ -31,6 +34,7 @@ import {
   type Saisie,
   saisieDe,
   supprimerPiece,
+  validerPiece,
 } from '../../../lib/ecritures';
 import { dateCourte } from '../../../lib/exercices';
 import { type Compte, type Dossier, lireComptes, lireDossiers } from '../../../lib/plan-comptable';
@@ -44,8 +48,9 @@ const STATUTS = [
 ];
 
 /**
- * Écritures (R1c-1, D111) : pièces du dossier par journal, mois et état ; saisie, modification et suppression d'un brouillon par
- * l'agent de saisie et le comptable. La validation (numéro, sceau) arrive avec R1c-2 : aucun bouton de validation ici.
+ * Écritures (D111) : pièces du dossier par journal, mois et état ; saisie, modification et suppression d'un brouillon par
+ * l'agent de saisie et le comptable (R1c-1) ; validation par le comptable ou le responsable financier, jamais par un auteur de
+ * la pièce, et contrepassation d'une pièce validée (R1c-2).
  */
 export default function Ecritures() {
   const { profile } = useAuth();
@@ -60,6 +65,7 @@ export default function Ecritures() {
   const [annonce, setAnnonce] = useState<string | null>(null);
   const [edition, setEdition] = useState<{ piece: PieceDetail | null } | null>(null);
   const peutSaisir = can(profile, DROIT_SAISIR);
+  const peutValider = can(profile, DROIT_VALIDER);
 
   useEffect(() => {
     lireDossiers()
@@ -108,7 +114,17 @@ export default function Ecritures() {
   const colonnes: Column<PieceResume>[] = [
     { id: 'date', header: 'Date', cell: (p) => dateCourte(p.datePiece) },
     { id: 'journal', header: 'Journal', cell: (p) => p.journal },
-    { id: 'numero', header: 'Numéro', cell: (p) => p.numero ?? <Badge tone="neutral">Brouillon</Badge> },
+    {
+      id: 'numero',
+      header: 'Numéro',
+      cell: (p) => (
+        <span className="inline-flex flex-wrap items-center gap-1">
+          {p.numero ?? <Badge tone="neutral">Brouillon</Badge>}
+          {p.estContrepassation && <Badge tone="info">Contrepassation</Badge>}
+          {p.contrepassee && <Badge tone="warn">Contrepassée</Badge>}
+        </span>
+      ),
+    },
     { id: 'libelle', header: 'Libellé', cell: (p) => p.libelle, weight: 3 },
     { id: 'debit', header: 'Débit', cell: (p) => montant(p.totalDebit), align: 'right' },
     { id: 'credit', header: 'Crédit', cell: (p) => montant(p.totalCredit), align: 'right' },
@@ -134,7 +150,7 @@ export default function Ecritures() {
       <PageHeader
         eyebrow="Plateforme Finance"
         title="Écritures"
-        description="Pièces comptables du dossier, par journal et par mois. Les brouillons n’ont pas encore de numéro."
+        description="Pièces comptables du dossier, par journal et par mois. Une pièce reçoit son numéro à la validation, par une autre personne que son auteur."
       />
       {erreur && (
         <p role="alert" className="error">
@@ -206,14 +222,29 @@ export default function Ecritures() {
           />
         </Card>
       )}
-      <p className="hint mt-3">La validation des pièces (numéro définitif et sceau) arrive avec le lot suivant ; d’ici là, les pièces restent en brouillon.</p>
       {edition && (
         <PieceDialog
+          key={edition.piece?.id ?? 'nouvelle'}
           piece={edition.piece}
           journaux={journaux}
           comptes={comptes}
           modifiable={peutSaisir && (edition.piece === null || edition.piece.statut === 'BROUILLON')}
+          actions={edition.piece ? actionsPossibles(edition.piece, profile?.userId, { saisir: peutSaisir, valider: peutValider }) : null}
           onClose={() => setEdition(null)}
+          onValider={async () => {
+            if (!edition.piece) return;
+            const validee = await validerPiece(dossierId, edition.piece.id, edition.piece.version);
+            setEdition(null);
+            setAnnonce(`Pièce « ${validee.libelle} » validée sous le numéro ${validee.numero}.`);
+            await charger();
+          }}
+          onContrepasser={async (datePiece, libelle) => {
+            if (!edition.piece) return;
+            const brouillon = await contrepasserPiece(dossierId, edition.piece.id, datePiece, libelle);
+            setAnnonce(`Contrepassation de ${edition.piece.numero} créée en brouillon : elle se valide par une autre personne que vous.`);
+            await charger();
+            setEdition({ piece: brouillon });
+          }}
           onSave={async (corps) => {
             const enregistree = edition.piece
               ? await modifierPiece(dossierId, edition.piece.id, corps, edition.piece.version)
@@ -245,23 +276,48 @@ function PieceDialog({
   journaux,
   comptes,
   modifiable,
+  actions,
   onClose,
   onSave,
   onDelete,
+  onValider,
+  onContrepasser,
 }: {
   piece: PieceDetail | null;
   journaux: Journal[];
   comptes: Compte[];
   modifiable: boolean;
+  actions: ReturnType<typeof actionsPossibles> | null;
   onClose: () => void;
   onSave: (corps: Record<string, unknown>) => Promise<void>;
   onDelete: () => Promise<void>;
+  onValider: () => Promise<void>;
+  onContrepasser: (datePiece: string, libelle?: string) => Promise<void>;
 }) {
   const choix = journauxDeSaisie(journaux);
   const [s, setS] = useState<Saisie>(() => saisieDe(piece, choix[0]?.id ?? '', aujourdhui()));
   const [busy, setBusy] = useState(false);
   const [erreurs, setErreurs] = useState<string[]>([]);
   const [suppression, setSuppression] = useState(false);
+  const [validation, setValidation] = useState(false);
+  const [contrepassation, setContrepassation] = useState<{ datePiece: string; libelle: string } | null>(null);
+  const [initiale] = useState(() => JSON.stringify(saisieDe(piece, choix[0]?.id ?? '', aujourdhui())));
+  /** Une modification non enregistrée empêche la validation : on valide ce qui est enregistré, pas ce qui est à l'écran. */
+  const modifiee = JSON.stringify(s) !== initiale;
+  /** Une contrepassation garde le journal et les lignes de la pièce d'origine. */
+  const lignesFigees = !!piece?.pieceContrepassee;
+
+  async function executer(action: () => Promise<void>, defaut: string) {
+    setBusy(true);
+    setErreurs([]);
+    try {
+      await action();
+    } catch (error) {
+      setErreurs([message(error, defaut)]);
+      setValidation(false);
+      setBusy(false);
+    }
+  }
   const journal = journaux.find((j) => j.id === s.journalId) ?? null;
   const b = bilan(s.lignes);
   const aCorriger = useMemo(() => anomalies(s.lignes, journal?.contrepartie ?? null), [s.lignes, journal]);
@@ -292,11 +348,29 @@ function PieceDialog({
   return (
     <Modal title={titre} onClose={onClose} size="wide">
       <form onSubmit={submit}>
+        {piece && (piece.statut === 'VALIDEE' || piece.pieceContrepassee || piece.contrepassation) && (
+          <ul className="hint m-0 mb-3 list-none p-0">
+            {piece.statut === 'VALIDEE' && piece.valideLe && (
+              <li>
+                Pièce validée le {dateCourte(piece.valideLe.slice(0, 10))} sous le numéro <strong>{piece.numero}</strong> : elle ne se modifie plus ; une erreur
+                se corrige par contrepassation.
+              </li>
+            )}
+            {piece.pieceContrepassee && <li>Contrepassation de la pièce {piece.pieceContrepassee.numero} : journal et lignes figés.</li>}
+            {piece.contrepassation && (
+              <li>
+                {piece.contrepassation.numero
+                  ? `Contrepassée par la pièce ${piece.contrepassation.numero}.`
+                  : 'Une contrepassation de cette pièce attend sa validation.'}
+              </li>
+            )}
+          </ul>
+        )}
         <fieldset disabled={!modifiable || busy} className="m-0 border-0 p-0">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-3">
             <label>
               Journal
-              <select value={s.journalId} onChange={(e) => setS({ ...s, journalId: e.target.value })} required>
+              <select value={s.journalId} onChange={(e) => setS({ ...s, journalId: e.target.value })} required disabled={lignesFigees}>
                 {(modifiable ? choix : journaux).map((j) => (
                   <option key={j.id} value={j.id}>
                     {j.code} — {j.libelle}
@@ -347,7 +421,12 @@ function PieceDialog({
               {s.lignes.map((l, i) => (
                 <tr key={i}>
                   <td>
-                    <select aria-label={`Compte de la ligne ${i + 1}`} value={l.compteId} onChange={(e) => majLigne(i, 'compteId', e.target.value)}>
+                    <select
+                      aria-label={`Compte de la ligne ${i + 1}`}
+                      disabled={lignesFigees}
+                      value={l.compteId}
+                      onChange={(e) => majLigne(i, 'compteId', e.target.value)}
+                    >
                       <option value="">Choisir…</option>
                       {comptesActifs.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -367,6 +446,7 @@ function PieceDialog({
                   <td>
                     <input
                       aria-label={`Débit de la ligne ${i + 1}`}
+                      disabled={lignesFigees}
                       inputMode="numeric"
                       className="text-right"
                       value={l.debit}
@@ -376,6 +456,7 @@ function PieceDialog({
                   <td>
                     <input
                       aria-label={`Crédit de la ligne ${i + 1}`}
+                      disabled={lignesFigees}
                       inputMode="numeric"
                       className="text-right"
                       value={l.credit}
@@ -383,7 +464,7 @@ function PieceDialog({
                     />
                   </td>
                   <td>
-                    {modifiable && (
+                    {modifiable && !lignesFigees && (
                       <button
                         type="button"
                         className="secondary"
@@ -408,7 +489,7 @@ function PieceDialog({
               </tr>
             </tfoot>
           </table>
-          {modifiable && (
+          {modifiable && !lignesFigees && (
             <div className="row mt-2 gap-2">
               <button type="button" className="secondary" onClick={() => setS((x) => ({ ...x, lignes: [...x.lignes, ligneVide()] }))}>
                 Ajouter une ligne
@@ -435,6 +516,7 @@ function PieceDialog({
             ) : (
               <p className="hint m-0">Pièce équilibrée : prête pour la validation.</p>
             ))}
+          {actions?.pourquoiPasValider && <p className="hint m-0 mt-2">{actions.pourquoiPasValider}</p>}
         </div>
         {erreurs.length > 0 && (
           <div role="alert" className="error mt-3">
@@ -454,13 +536,86 @@ function PieceDialog({
           <button type="button" className="secondary" onClick={onClose}>
             {modifiable ? 'Annuler' : 'Fermer'}
           </button>
+          {actions?.contrepasser && (
+            <button type="button" className="secondary" onClick={() => setContrepassation({ datePiece: aujourdhui(), libelle: '' })} disabled={busy}>
+              Contrepasser
+            </button>
+          )}
           {modifiable && (
-            <button type="submit" disabled={busy}>
+            <button type="submit" className={actions?.valider ? 'secondary' : undefined} disabled={busy}>
               Enregistrer le brouillon
+            </button>
+          )}
+          {actions?.valider && (
+            <button
+              type="button"
+              onClick={() => setValidation(true)}
+              disabled={busy || modifiee}
+              title={modifiee ? 'Enregistrez d’abord vos modifications' : undefined}
+            >
+              Valider la pièce
             </button>
           )}
         </div>
       </form>
+      {validation && (
+        <ConfirmDialog
+          title="Valider cette pièce ?"
+          confirmLabel="Valider"
+          busy={busy}
+          onCancel={() => setValidation(false)}
+          onConfirm={() => void executer(onValider, 'La pièce n’a pas pu être validée.')}
+        >
+          Elle reçoit son numéro définitif dans le journal et ne se modifie plus : une erreur se corrigera par contrepassation. La validation est tracée à votre
+          nom.
+        </ConfirmDialog>
+      )}
+      {contrepassation && (
+        <Modal title={`Contrepasser la pièce ${piece?.numero ?? ''}`} onClose={() => setContrepassation(null)}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void executer(() => onContrepasser(contrepassation.datePiece, contrepassation.libelle.trim() || undefined), 'La contrepassation a échoué.');
+            }}
+          >
+            <p className="hint mt-0">
+              Un brouillon inverse est créé dans le même journal : mêmes comptes, débit et crédit échangés. Il se valide ensuite par une autre personne que
+              vous.
+            </p>
+            <label>
+              Date de la contrepassation
+              <input
+                type="date"
+                value={contrepassation.datePiece}
+                onChange={(e) => setContrepassation({ ...contrepassation, datePiece: e.target.value })}
+                required
+              />
+            </label>
+            <label>
+              Libellé (facultatif)
+              <input
+                value={contrepassation.libelle}
+                maxLength={300}
+                placeholder={`Contrepassation de ${piece?.numero ?? ''}`}
+                onChange={(e) => setContrepassation({ ...contrepassation, libelle: e.target.value })}
+              />
+            </label>
+            {erreurs.length > 0 && (
+              <p role="alert" className="error">
+                {erreurs.join(' ')}
+              </p>
+            )}
+            <div className="row end mt-4">
+              <button type="button" className="secondary" onClick={() => setContrepassation(null)}>
+                Annuler
+              </button>
+              <button type="submit" disabled={busy}>
+                Créer le brouillon de contrepassation
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
       {suppression && (
         <ConfirmDialog
           title="Supprimer ce brouillon ?"

@@ -38,7 +38,8 @@ export const DROITS_LISIBLES: Readonly<Record<string, string>> = {
   'finance.fiscalyear.open': 'Ouvrir l’exercice suivant',
   'finance.journal.read': 'Consulter les journaux',
   'finance.entry.read': 'Consulter les écritures',
-  'finance.entry.create': 'Saisir et modifier les brouillons d’écriture',
+  'finance.entry.create': 'Saisir, modifier et contrepasser les écritures (brouillons)',
+  'finance.entry.validate': 'Valider les pièces des autres (numéro définitif)',
   'iam.session.read': 'Voir ses propres sessions',
   'iam.session.revoke': 'Couper ses propres sessions',
 };

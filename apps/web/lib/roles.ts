@@ -138,6 +138,7 @@ export const ACTION_LABELS: Record<string, string> = {
   reset_mfa: 'Réinitialiser le MFA',
   reset_password: 'Réinitialiser le mot de passe',
   approve: 'Valider',
+  validate: 'Valider (numéro définitif)',
   manage: 'Gérer',
   declare: 'Déclarer',
   revoke: 'Révoquer',

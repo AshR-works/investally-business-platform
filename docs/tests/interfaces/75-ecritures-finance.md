@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Route** | `/ecritures` de l'application Finance (`apps/finance-web`, port 3004 en local) ; API `GET /api/v1/dossiers/:id/journaux`, `GET`, `POST`, `PUT` et `DELETE /api/v1/dossiers/:id/pieces` |
-| **Livrée par** | R1c-1 (D111) |
-| **Accès** | Session **Finance** avec second facteur ; lecture `finance.entry.read` (huit rôles), saisie `finance.entry.create` (agent de saisie, comptable) : valeurs par défaut à confirmer |
-| **Rôles de test** | `saisie@` (agent de saisie), `comptable@` (comptable), `finance@` (responsable financier, lecture), `rh@` (sans rôle Finance) |
+| **Route** | `/ecritures` de l'application Finance (`apps/finance-web`, port 3004 en local) ; API `GET /api/v1/dossiers/:id/journaux`, `GET`, `POST`, `PUT` et `DELETE /api/v1/dossiers/:id/pieces`, `POST …/pieces/:piece/validation` et `…/contrepassation` |
+| **Livrée par** | R1c-1 (saisie), R1c-2 (validation, contrepassation) ; D111 |
+| **Accès** | Session **Finance** avec second facteur ; lecture `finance.entry.read` (huit rôles), saisie et contrepassation `finance.entry.create` (agent de saisie, comptable), validation `finance.entry.validate` (comptable, responsable financier) : valeurs par défaut à confirmer |
+| **Rôles de test** | `saisie@` (agent de saisie), `comptable@` (comptable), `finance@` (responsable financier : valide, ne saisit pas), `demandeur@` (consultation), `rh@` (sans rôle Finance) |
 
 *Fiche d'interface de la [charte de tests](../../CHARTE-DE-TESTS.md). À rejouer à chaque changement de cet écran. Cocher, dater, signer ; tout écart devient un défaut.*
 
@@ -22,9 +22,14 @@ Pile neuve avec le plan déposé : `node scripts/plateformes-local.mjs --seed=de
 | 5 | **Modifier puis supprimer** | Ouvrir le brouillon du scénario 3, le compléter, enregistrer ; le rouvrir, « Supprimer le brouillon », confirmer. | Modification enregistrée ; fenêtre de confirmation (focus sur « Annuler ») ; pièce retirée de la liste | ☐ (API : ✔) | |
 | 6 | **Modification concurrente** | Ouvrir le même brouillon dans deux onglets, enregistrer dans le premier puis dans le second. | Second enregistrement refusé : « Le brouillon a été modifié entre-temps : rechargez-le » | ☐ (API : ✔ 409) | |
 | 7 | **Filtres** | Filtrer par journal, par mois, par état « Validées ». | Liste réduite ; message « Aucune pièce ne correspond » si vide | ☐ (API : ✔) | |
-| 8 | **Lecture seule** | Se connecter avec `finance@`. | Liste visible, pas de « Nouvelle pièce » ; « Voir » ouvre la pièce sans champ modifiable | ☐ (API : ✔ 403 en saisie) | |
+| 8 | **Lecture seule** | Se connecter avec `demandeur@`. | Liste visible, pas de « Nouvelle pièce » ; « Voir » ouvre la pièce sans champ modifiable ni bouton « Valider » | ☐ (API : ✔ 403 en saisie et en validation) | |
 | 9 | **Jeu d'essai** | Saisir les 20 pièces du jeu d'essai corrigé. | Aucune anomalie ; totaux de la liste 20 082 708 au débit et au crédit | ☐ (API : ✔) | 2026-12-14, équipe technique (API seule) |
 | 10 | **Sans rôle Finance** | Se connecter avec `rh@`. | Pas de session Finance | ☐ | |
+| 11 | **Valider la pièce d'un autre** | `saisie@` saisit une pièce équilibrée. Se connecter avec `comptable@`, l'ouvrir, « Valider la pièce », confirmer. | Fenêtre « Valider cette pièce ? » ; message « validée sous le numéro BQ1-AAAA-000001 » ; la liste montre le numéro ; la pièce rouverte n'a plus de champ modifiable | ☐ (API : ✔) | 2026-12-14, équipe technique (API seule) |
+| 12 | **Pas sa propre pièce** | Avec `comptable@`, saisir une pièce puis l'ouvrir. La faire modifier par un autre comptable, si l'on en a un. | Pas de bouton « Valider » ; texte « Vous avez saisi ou modifié cette pièce : une autre personne habilitée la valide » | ☐ (intégration : ✔ 409) | |
+| 13 | **Validation bloquée** | Brouillon déséquilibré ouvert par `comptable@` ; puis brouillon équilibré modifié à l'écran sans être enregistré. | Pas de bouton « Valider », texte « Corrigez les anomalies avant la validation » ; puis bouton grisé « Enregistrez d'abord vos modifications » | ☐ | |
+| 14 | **Contrepasser** | Avec `saisie@`, ouvrir une pièce validée, « Contrepasser », garder la date, créer. Valider ce brouillon avec `finance@`. | Brouillon ouvert, lignes inversées et verrouillées, référence = numéro d'origine ; validé sous le numéro suivant du journal ; la pièce d'origine affiche « Contrepassée par la pièce … » et n'offre plus « Contrepasser » ; badges « Contrepassation » et « Contrepassée » dans la liste | ☐ (API : ✔) | 2026-12-14, équipe technique (API seule) |
+| 15 | **Jeu d'essai validé** | Valider avec `comptable@` les 20 pièces du scénario 9. | Numéros sans trou dans chaque journal (BQ1 de 1 à 13, VE 1 à 2, CA 1 à 3, AC 1, OD 1) | ☐ (API : ✔, soldes conformes et chaîne CONFORME) | 2026-12-14, équipe technique (API seule) |
 
 ## Accessibilité
 - ☐ Clavier : filtres, « Nouvelle pièce », chaque champ des lignes, « Ajouter une ligne », « Retirer », boutons de la fenêtre ; Échap ferme la fenêtre.
@@ -32,6 +37,6 @@ Pile neuve avec le plan déposé : `node scripts/plateformes-local.mjs --seed=de
 - ☐ Audit automatisé : non joué (le script d'audit des plateformes ne connaît pas encore l'application Finance).
 
 ## Tests automatisés qui couvrent cet écran
-- `apps/finance-web/test/finance-web.test.ts`, bloc « écritures » : montants, totaux et contrepartie, anomalies, corps envoyé, journaux de saisie, droit de saisie, aucune validation.
-- `apps/finance-api/test/ecritures.integration.spec.ts` : routes, règles, version, audit, droits, anti-IDOR.
+- `apps/finance-web/test/finance-web.test.ts`, blocs « écritures » et « validation et contrepassation » : montants, totaux et contrepartie, anomalies, corps envoyé, journaux de saisie, droits, qui peut valider et contrepasser, confirmation.
+- `apps/finance-api/test/ecritures.integration.spec.ts` : routes, règles, version, audit, droits, anti-IDOR, validation, séparation (API et base), contrepassation (API et base).
 - `apps/finance-api/src/modules/ecritures/**/*.spec.ts` et `src/cli/journaux.logic.spec.ts`.
