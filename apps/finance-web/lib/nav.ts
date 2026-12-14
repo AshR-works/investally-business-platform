@@ -13,11 +13,12 @@ export interface FinanceNavItem {
 
 /**
  * Menu de l'application Finance (D100, R1a-1) : l'accueil, puis une entrée par module comptable, chacune derrière son propre droit
- * (dossier et exercices : R1b-2 ; plan de comptes : R1b-1, D109) ; aucune autre plateforme n'est listée ici (IW-1, D82).
+ * (dossier et exercices : R1b-2 ; écritures : R1c-1, D111 ; plan de comptes : R1b-1, D109) ; aucune autre plateforme n'est listée ici (IW-1, D82).
  */
 export const FINANCE_NAV: readonly FinanceNavItem[] = [
   { id: 'accueil', label: 'Accueil', href: '/', icon: 'grid', permission: 'finance.workspace.read' },
   { id: 'exercices', label: 'Dossier et exercices', href: '/exercices', icon: 'cal', permission: 'finance.fiscalyear.read' },
+  { id: 'ecritures', label: 'Écritures', href: '/ecritures', icon: 'edit', permission: 'finance.entry.read' },
   { id: 'plan-comptable', label: 'Plan de comptes', href: '/plan-comptable', icon: 'doc', permission: 'finance.accounts.read' },
 ];
 

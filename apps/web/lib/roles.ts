@@ -116,6 +116,8 @@ export const RESOURCE_LABELS: Record<string, string> = {
   'finance.integrity': 'Contrôle d’intégrité des écritures',
   'finance.accounts': 'Plan de comptes',
   'finance.fiscalyear': 'Exercices comptables',
+  'finance.journal': 'Journaux comptables',
+  'finance.entry': 'Écritures comptables',
   'reporting.dashboard': 'Tableaux de bord',
   'reporting.kpi': 'Indicateurs',
   'reporting.report': 'Rapports',

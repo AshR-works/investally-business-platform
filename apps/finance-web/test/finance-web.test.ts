@@ -5,6 +5,18 @@ import type { Profile } from '@investally/ui/lib/types';
 import { droitLisible, ETAPES, FINANCE_IDLE_MINUTES } from '../lib/espace';
 import { activeNav, FINANCE_NAV, visibleNav } from '../lib/nav';
 import { AlerteIntegrite, conduiteATenir, DROIT_ALERTES, ligneAlerte, titreAlertes } from '../lib/integrite';
+import {
+  anomalies as anomaliesSaisie,
+  bilan,
+  corpsDeSaisie,
+  DROIT_SAISIR,
+  journauxDeSaisie,
+  ligneDeContrepartie,
+  lireMontant,
+  montant,
+  saisieDe,
+  adressePieces,
+} from '../lib/ecritures';
 import { dateCourte, debutSuivant, DROIT_OUVRIR, type Exercice, finParDefaut, libelleMois, peutOuvrirEncore } from '../lib/exercices';
 import { adresseComptes, AVERTISSEMENT_PROVISOIRE, CLASSES, DROIT_PLAN, ouiNon } from '../lib/plan-comptable';
 import { PERMISSIONS } from '../../../packages/acces/src/permission-catalog';
@@ -28,10 +40,11 @@ const profile = (grants: [string, 'OWN' | 'TEAM' | 'ALL'][]): Profile => ({
 });
 
 describe('menu de l’application Finance (D100, R1a-1)', () => {
-  it('chaque entrée derrière son droit : accueil, dossier et exercices (R1b-2), plan de comptes (R1b-1)', () => {
+  it('chaque entrée derrière son droit : accueil, dossier et exercices (R1b-2), écritures (R1c-1), plan de comptes (R1b-1)', () => {
     expect(FINANCE_NAV.map((i) => [i.id, i.href, i.permission])).toEqual([
       ['accueil', '/', 'finance.workspace.read'],
       ['exercices', '/exercices', 'finance.fiscalyear.read'],
+      ['ecritures', '/ecritures', 'finance.entry.read'],
       ['plan-comptable', '/plan-comptable', 'finance.accounts.read'],
     ]);
     expect(visibleNav(profile([['finance.workspace.read', 'ALL']])).map((i) => i.id)).toEqual(['accueil']);
@@ -41,9 +54,10 @@ describe('menu de l’application Finance (D100, R1a-1)', () => {
           ['finance.workspace.read', 'ALL'],
           ['finance.accounts.read', 'ALL'],
           ['finance.fiscalyear.read', 'ALL'],
+          ['finance.entry.read', 'ALL'],
         ]),
       ).map((i) => i.id),
-    ).toEqual(['accueil', 'exercices', 'plan-comptable']);
+    ).toEqual(['accueil', 'exercices', 'ecritures', 'plan-comptable']);
     expect(activeNav(FINANCE_NAV, '/plan-comptable')?.id).toBe('plan-comptable');
     expect(activeNav(FINANCE_NAV, '/exercices')?.id).toBe('exercices');
     expect(
@@ -195,5 +209,87 @@ describe('dossier et exercices (R1b-2)', () => {
     expect(source).not.toMatch(/>\s*Clôturer/);
     expect(source).not.toContain('/cloture');
     expect(droitLisible('finance.fiscalyear.open')).toBe('Ouvrir l’exercice suivant');
+  });
+});
+
+describe('écritures (R1c-1)', () => {
+  const l = (compteId: string, debit = '', credit = '') => ({ compteId, libelle: '', debit, credit });
+
+  it('montants : francs entiers, espaces tolérées ; décimales, signes et lettres refusés', () => {
+    expect(lireMontant('1 250 000')).toBe(1250000);
+    expect(lireMontant('1\u202f250')).toBe(1250);
+    expect(lireMontant('')).toBe(0);
+    expect(lireMontant('12,5')).toBeNull();
+    expect(lireMontant('-3')).toBeNull();
+    expect(lireMontant('abc')).toBeNull();
+    expect(montant(1250000).replace(/\s/g, ' ')).toBe('1 250 000');
+  });
+
+  it('totaux, écart et ligne qui équilibre sur la contrepartie du journal (D111)', () => {
+    const lignes = [l('605', '250000'), l('445', '48125')];
+    expect(bilan(lignes)).toEqual({ debit: 298125, credit: 0, ecart: 298125, illisibles: [] });
+    expect(ligneDeContrepartie(lignes, '521')).toEqual({ compteId: '521', libelle: '', debit: '', credit: '298125' });
+    expect(ligneDeContrepartie([l('521', '10'), l('706', '', '10')], '521')).toBeNull();
+    expect(ligneDeContrepartie(lignes, null)).toBeNull();
+    expect(bilan([l('605', '1,5')]).illisibles).toEqual([1]);
+  });
+
+  it('anomalies avant la validation : deux lignes, équilibre, contrepartie (même règle que l’API)', () => {
+    expect(anomaliesSaisie([l('605', '5')], { id: '521', numero: '521000' })).toEqual([
+      'Au moins deux lignes sont nécessaires.',
+      expect.stringContaining('Pièce déséquilibrée'),
+      'Aucune ligne sur le compte de contrepartie du journal (521000).',
+    ]);
+    expect(anomaliesSaisie([l('605', '5'), l('521', '', '5')], { id: '521', numero: '521000' })).toEqual([]);
+  });
+
+  it('corps envoyé : lignes vides ignorées, montants convertis ; erreurs avant l’envoi', () => {
+    const s = {
+      journalId: 'j',
+      datePiece: '2026-11-03',
+      libelle: ' Achat ',
+      referenceJustificatif: '',
+      dateJustificatif: '',
+      lignes: [l('605', '250 000'), l('521', '', '250000'), l('')],
+    };
+    const r = corpsDeSaisie(s);
+    expect(r).toEqual({
+      ok: true,
+      corps: {
+        journalId: 'j',
+        datePiece: '2026-11-03',
+        libelle: 'Achat',
+        referenceJustificatif: null,
+        dateJustificatif: null,
+        lignes: [
+          { compteId: '605', libelle: null, debit: 250000, credit: 0 },
+          { compteId: '521', libelle: null, debit: 0, credit: 250000 },
+        ],
+      },
+    });
+    const mauvais = corpsDeSaisie({ ...s, libelle: '', lignes: [l('605', '5', '5'), l('', '3')] });
+    expect(mauvais.ok).toBe(false);
+    expect(!mauvais.ok && mauvais.erreurs).toEqual([
+      'Le libellé de la pièce est obligatoire.',
+      'Ligne 1 : un montant au débit ou au crédit, pas les deux, pas aucun.',
+      'Ligne 2 : choisissez un compte.',
+    ]);
+  });
+
+  it('journaux de saisie : actifs, sans les à-nouveaux ; nouvelle pièce : date du jour et deux lignes vides', () => {
+    const j = (code: string, type: string, actif = true) => ({ id: code, code, libelle: code, type, actif, contrepartie: null }) as never;
+    expect(journauxDeSaisie([j('AC', 'ACHATS'), j('AN', 'A_NOUVEAUX'), j('X', 'OD', false)]).map((x: { code: string }) => x.code)).toEqual(['AC']);
+    expect(saisieDe(null, 'j', '2026-12-14')).toMatchObject({ journalId: 'j', datePiece: '2026-12-14', lignes: [{ compteId: '' }, { compteId: '' }] });
+    expect(adressePieces('d 1', { journal: 'j', mois: '2026-11', statut: '' })).toBe('/dossiers/d%201/pieces?journal=j&mois=2026-11');
+  });
+
+  it('écran : saisie derrière son droit, aucune validation avant R1c-2, suppression confirmée', () => {
+    const source = readFileSync(join(__dirname, '../app/(app)/ecritures/page.tsx'), 'utf8');
+    expect(DROIT_SAISIR).toBe('finance.entry.create');
+    expect(source).toContain('const peutSaisir = can(profile, DROIT_SAISIR);');
+    expect(source).toContain('modifiable={peutSaisir &&');
+    expect(source).not.toMatch(/>\s*Valider/);
+    expect(source).toContain('<ConfirmDialog');
+    expect(droitLisible('finance.entry.create')).toBe('Saisir et modifier les brouillons d’écriture');
   });
 });

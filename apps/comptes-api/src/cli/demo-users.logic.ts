@@ -133,7 +133,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     acces: {
       RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences',
       FINANCE:
-        'Responsable financier et signataire : entrée dans la plateforme Finance (dossier, exercices et plan de comptes provisoire, R1b ; aucune saisie encore)',
+        'Responsable financier et signataire : entrée dans la plateforme Finance (dossier, exercices plan de comptes et écritures en lecture, R1b et R1c-1)',
       CRM: 'Finance : agréments et commissions (honorer, libérer), lecture des entreprises et des facilitateurs',
     },
   },
@@ -142,21 +142,21 @@ export const DEMO_USERS: readonly DemoUser[] = [
     email: `comptable@${domain}`,
     name: 'Corinne Comptable',
     role: RoleCode.FinAccountant,
-    acces: { FINANCE: 'Comptable : entrée dans la plateforme Finance (dossier, exercices et plan de comptes provisoire, R1b ; aucune saisie encore)' },
+    acces: { FINANCE: 'Comptable : entrée dans la plateforme Finance (dossier, exercices, plan de comptes ; saisie des brouillons d’écriture, R1c-1)' },
   },
   {
     email: `controle@${domain}`,
     name: 'Constant Contrôle',
     role: RoleCode.FinController,
     acces: {
-      FINANCE: 'Contrôle, lecture seule : entrée dans la plateforme Finance (dossier, exercices et plan de comptes provisoire, R1b ; aucune saisie encore)',
+      FINANCE: 'Contrôle, lecture seule : entrée dans la plateforme Finance (dossier, exercices plan de comptes et écritures en lecture, R1b et R1c-1)',
     },
   },
   {
     email: `saisie@${domain}`,
     name: 'Salomé Saisie',
     role: RoleCode.FinClerk,
-    acces: { FINANCE: 'Saisie : entrée dans la plateforme Finance (dossier, exercices et plan de comptes provisoire, R1b ; aucune saisie encore)' },
+    acces: { FINANCE: 'Saisie : entrée dans la plateforme Finance (dossier, exercices, plan de comptes ; saisie des brouillons d’écriture, R1c-1)' },
   },
   {
     email: `demandeur@${domain}`,
@@ -164,14 +164,14 @@ export const DEMO_USERS: readonly DemoUser[] = [
     role: RoleCode.FinRequester,
     extraRoles: [RoleCode.FinViewer],
     acces: {
-      FINANCE: 'Demandeur et consultation : entrée dans la plateforme Finance (dossier, exercices et plan de comptes provisoire, R1b ; aucune saisie encore)',
+      FINANCE: 'Demandeur et consultation : entrée dans la plateforme Finance (dossier, exercices plan de comptes et écritures en lecture, R1b et R1c-1)',
     },
   },
   {
     email: `approbateur@${domain}`,
     name: 'Agathe Approbatrice',
     role: RoleCode.FinApprover,
-    acces: { FINANCE: 'Approbateur : entrée dans la plateforme Finance (dossier, exercices et plan de comptes provisoire, R1b ; aucune saisie encore)' },
+    acces: { FINANCE: 'Approbateur : entrée dans la plateforme Finance (dossier, exercices plan de comptes et écritures en lecture, R1b et R1c-1)' },
   },
   {
     email: `rh@${domain}`,

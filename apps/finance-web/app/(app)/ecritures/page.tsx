@@ -1,0 +1,484 @@
+'use client';
+
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { Badge } from '@investally/ui/components/data/badge';
+import { Card } from '@investally/ui/components/data/card';
+import { type Column, DataTable } from '@investally/ui/components/data/data-table';
+import { PageHeader } from '@investally/ui/components/data/page-header';
+import { QuickFilters, Toolbar } from '@investally/ui/components/data/toolbar';
+import { ConfirmDialog } from '@investally/ui/components/confirm-dialog';
+import { Modal } from '@investally/ui/components/modal';
+import { ApiError } from '@investally/ui/lib/api';
+import { useAuth } from '@investally/ui/lib/auth-context';
+import { can } from '@investally/ui/lib/permissions';
+import {
+  anomalies,
+  bilan,
+  corpsDeSaisie,
+  creerPiece,
+  DROIT_SAISIR,
+  type Journal,
+  journauxDeSaisie,
+  ligneDeContrepartie,
+  ligneVide,
+  lireJournaux,
+  lirePiece,
+  lirePieces,
+  modifierPiece,
+  montant,
+  type PieceDetail,
+  type PieceResume,
+  type Saisie,
+  saisieDe,
+  supprimerPiece,
+} from '../../../lib/ecritures';
+import { dateCourte } from '../../../lib/exercices';
+import { type Compte, type Dossier, lireComptes, lireDossiers } from '../../../lib/plan-comptable';
+
+const message = (error: unknown, defaut: string): string => (error instanceof ApiError && error.status !== 500 && error.message ? error.message : defaut);
+
+const STATUTS = [
+  { value: '', label: 'Toutes' },
+  { value: 'BROUILLON', label: 'Brouillons' },
+  { value: 'VALIDEE', label: 'Validées' },
+];
+
+/**
+ * Écritures (R1c-1, D111) : pièces du dossier par journal, mois et état ; saisie, modification et suppression d'un brouillon par
+ * l'agent de saisie et le comptable. La validation (numéro, sceau) arrive avec R1c-2 : aucun bouton de validation ici.
+ */
+export default function Ecritures() {
+  const { profile } = useAuth();
+  const [dossiers, setDossiers] = useState<Dossier[] | null>(null);
+  const [dossierId, setDossierId] = useState('');
+  const [journaux, setJournaux] = useState<Journal[]>([]);
+  const [comptes, setComptes] = useState<Compte[]>([]);
+  const [pieces, setPieces] = useState<PieceResume[]>([]);
+  const [filtre, setFiltre] = useState({ journal: '', mois: '', statut: '' });
+  const [chargement, setChargement] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [annonce, setAnnonce] = useState<string | null>(null);
+  const [edition, setEdition] = useState<{ piece: PieceDetail | null } | null>(null);
+  const peutSaisir = can(profile, DROIT_SAISIR);
+
+  useEffect(() => {
+    lireDossiers()
+      .then((liste) => {
+        setDossiers(liste);
+        setDossierId(liste[0]?.id ?? '');
+      })
+      .catch((error: unknown) => setErreur(message(error, 'Les dossiers ne peuvent pas être chargés.')));
+  }, []);
+
+  useEffect(() => {
+    if (!dossierId) return;
+    Promise.all([lireJournaux(dossierId), lireComptes(dossierId, {})])
+      .then(([j, c]) => {
+        setJournaux(j);
+        setComptes(c);
+      })
+      .catch((error: unknown) => setErreur(message(error, 'Les journaux ne peuvent pas être chargés.')));
+  }, [dossierId]);
+
+  const charger = useCallback(async () => {
+    if (!dossierId) return;
+    setChargement(true);
+    try {
+      setPieces(await lirePieces(dossierId, filtre));
+      setErreur(null);
+    } catch (error) {
+      setErreur(message(error, 'Les écritures ne peuvent pas être chargées.'));
+    } finally {
+      setChargement(false);
+    }
+  }, [dossierId, filtre]);
+
+  useEffect(() => {
+    void charger();
+  }, [charger]);
+
+  async function ouvrir(id: string) {
+    try {
+      setEdition({ piece: await lirePiece(dossierId, id) });
+    } catch (error) {
+      setErreur(message(error, 'La pièce ne peut pas être ouverte.'));
+    }
+  }
+
+  const colonnes: Column<PieceResume>[] = [
+    { id: 'date', header: 'Date', cell: (p) => dateCourte(p.datePiece) },
+    { id: 'journal', header: 'Journal', cell: (p) => p.journal },
+    { id: 'numero', header: 'Numéro', cell: (p) => p.numero ?? <Badge tone="neutral">Brouillon</Badge> },
+    { id: 'libelle', header: 'Libellé', cell: (p) => p.libelle, weight: 3 },
+    { id: 'debit', header: 'Débit', cell: (p) => montant(p.totalDebit), align: 'right' },
+    { id: 'credit', header: 'Crédit', cell: (p) => montant(p.totalCredit), align: 'right' },
+    {
+      id: 'actions',
+      header: 'Actions',
+      srOnlyHeader: true,
+      cell: (p) => (
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => void ouvrir(p.id)}
+          aria-label={`${p.statut === 'BROUILLON' && peutSaisir ? 'Modifier' : 'Voir'} la pièce ${p.numero ?? p.libelle}`}
+        >
+          {p.statut === 'BROUILLON' && peutSaisir ? 'Modifier' : 'Voir'}
+        </button>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Plateforme Finance"
+        title="Écritures"
+        description="Pièces comptables du dossier, par journal et par mois. Les brouillons n’ont pas encore de numéro."
+      />
+      {erreur && (
+        <p role="alert" className="error">
+          {erreur}
+        </p>
+      )}
+      {annonce && (
+        <p role="status" className="hint">
+          {annonce}
+        </p>
+      )}
+      {dossiers && dossiers.length === 0 && <p className="hint">Aucun dossier comptable n’existe encore.</p>}
+      {dossiers && dossiers.length > 0 && journaux.length === 0 && <p className="hint">Aucun journal n’est encore paramétré pour ce dossier.</p>}
+      {dossiers && dossiers.length > 0 && (
+        <Card>
+          <Toolbar>
+            <QuickFilters label="Filtrer par état" value={filtre.statut} options={STATUTS} onChange={(statut) => setFiltre((f) => ({ ...f, statut }))} />
+            {peutSaisir && journauxDeSaisie(journaux).length > 0 && (
+              <button type="button" onClick={() => setEdition({ piece: null })}>
+                Nouvelle pièce
+              </button>
+            )}
+          </Toolbar>
+          <Toolbar>
+            <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+              {chargement ? 'Chargement…' : `${pieces.length} pièce${pieces.length > 1 ? 's' : ''}`}
+            </p>
+            {dossiers.length > 1 && (
+              <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
+                Dossier
+                <select value={dossierId} onChange={(e) => setDossierId(e.target.value)} style={{ width: 'auto', marginTop: 0 }}>
+                  {dossiers.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.raisonSociale}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
+              Journal
+              <select value={filtre.journal} onChange={(e) => setFiltre((f) => ({ ...f, journal: e.target.value }))} style={{ width: 'auto', marginTop: 0 }}>
+                <option value="">Tous</option>
+                {journaux.map((j) => (
+                  <option key={j.id} value={j.id}>
+                    {j.code} — {j.libelle}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
+              Mois
+              <input
+                type="month"
+                value={filtre.mois}
+                onChange={(e) => setFiltre((f) => ({ ...f, mois: e.target.value }))}
+                style={{ width: 'auto', marginTop: 0 }}
+              />
+            </label>
+          </Toolbar>
+          <DataTable
+            caption="Pièces comptables"
+            columns={colonnes}
+            rows={pieces}
+            rowId={(p) => p.id}
+            rowLabel={(p) => `${p.numero ?? 'brouillon'} ${p.libelle}`}
+            busy={chargement}
+            empty={filtre.journal || filtre.mois || filtre.statut ? 'Aucune pièce ne correspond à ces critères.' : 'Aucune pièce dans ce dossier.'}
+          />
+        </Card>
+      )}
+      <p className="hint mt-3">La validation des pièces (numéro définitif et sceau) arrive avec le lot suivant ; d’ici là, les pièces restent en brouillon.</p>
+      {edition && (
+        <PieceDialog
+          piece={edition.piece}
+          journaux={journaux}
+          comptes={comptes}
+          modifiable={peutSaisir && (edition.piece === null || edition.piece.statut === 'BROUILLON')}
+          onClose={() => setEdition(null)}
+          onSave={async (corps) => {
+            const enregistree = edition.piece
+              ? await modifierPiece(dossierId, edition.piece.id, corps, edition.piece.version)
+              : await creerPiece(dossierId, corps);
+            setEdition(null);
+            setAnnonce(
+              `Brouillon « ${enregistree.libelle} » enregistré${enregistree.anomalies.length ? ` ; à corriger avant la validation : ${enregistree.anomalies.join(' ')}` : ', prêt pour la validation'}.`,
+            );
+            await charger();
+          }}
+          onDelete={async () => {
+            if (!edition.piece) return;
+            await supprimerPiece(dossierId, edition.piece.id, edition.piece.version);
+            setEdition(null);
+            setAnnonce(`Brouillon « ${edition.piece.libelle} » supprimé.`);
+            await charger();
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+const aujourdhui = (): string => new Date().toISOString().slice(0, 10);
+
+/** Fenêtre de saisie d'une pièce : en-tête, lignes, totaux en direct et anomalies avant la validation. En lecture seule si validée. */
+function PieceDialog({
+  piece,
+  journaux,
+  comptes,
+  modifiable,
+  onClose,
+  onSave,
+  onDelete,
+}: {
+  piece: PieceDetail | null;
+  journaux: Journal[];
+  comptes: Compte[];
+  modifiable: boolean;
+  onClose: () => void;
+  onSave: (corps: Record<string, unknown>) => Promise<void>;
+  onDelete: () => Promise<void>;
+}) {
+  const choix = journauxDeSaisie(journaux);
+  const [s, setS] = useState<Saisie>(() => saisieDe(piece, choix[0]?.id ?? '', aujourdhui()));
+  const [busy, setBusy] = useState(false);
+  const [erreurs, setErreurs] = useState<string[]>([]);
+  const [suppression, setSuppression] = useState(false);
+  const journal = journaux.find((j) => j.id === s.journalId) ?? null;
+  const b = bilan(s.lignes);
+  const aCorriger = useMemo(() => anomalies(s.lignes, journal?.contrepartie ?? null), [s.lignes, journal]);
+  const equilibre = ligneDeContrepartie(s.lignes, journal?.contrepartie?.id ?? null);
+  const comptesActifs = comptes.filter((c) => c.actif && !c.collectif);
+  const titre = piece ? (piece.numero ? `Pièce ${piece.numero}` : `Brouillon du ${dateCourte(piece.datePiece)}`) : 'Nouvelle pièce';
+
+  const majLigne = (i: number, champ: keyof Saisie['lignes'][number], valeur: string) =>
+    setS((x) => ({ ...x, lignes: x.lignes.map((l, k) => (k === i ? { ...l, [champ]: valeur } : l)) }));
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const r = corpsDeSaisie(s);
+    if (!r.ok) {
+      setErreurs(r.erreurs);
+      return;
+    }
+    setBusy(true);
+    setErreurs([]);
+    try {
+      await onSave(r.corps);
+    } catch (error) {
+      setErreurs([message(error, 'La pièce n’a pas pu être enregistrée.')]);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal title={titre} onClose={onClose} size="wide">
+      <form onSubmit={submit}>
+        <fieldset disabled={!modifiable || busy} className="m-0 border-0 p-0">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-3">
+            <label>
+              Journal
+              <select value={s.journalId} onChange={(e) => setS({ ...s, journalId: e.target.value })} required>
+                {(modifiable ? choix : journaux).map((j) => (
+                  <option key={j.id} value={j.id}>
+                    {j.code} — {j.libelle}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Date de la pièce
+              <input type="date" value={s.datePiece} onChange={(e) => setS({ ...s, datePiece: e.target.value })} required />
+            </label>
+            <label>
+              Référence du justificatif
+              <input value={s.referenceJustificatif} maxLength={100} onChange={(e) => setS({ ...s, referenceJustificatif: e.target.value })} />
+            </label>
+            <label>
+              Date du justificatif
+              <input type="date" value={s.dateJustificatif} onChange={(e) => setS({ ...s, dateJustificatif: e.target.value })} />
+            </label>
+          </div>
+          <label>
+            Libellé de la pièce
+            <input value={s.libelle} maxLength={300} onChange={(e) => setS({ ...s, libelle: e.target.value })} required />
+          </label>
+          {journal?.contrepartie && (
+            <p className="hint">
+              Journal de trésorerie : une ligne au moins sur son compte de contrepartie {journal.contrepartie.numero} ({journal.contrepartie.libelle}).
+            </p>
+          )}
+          <table className="mt-3 w-full text-[length:var(--text-sm)]">
+            <caption className="sr-only">Lignes de la pièce</caption>
+            <thead>
+              <tr>
+                <th scope="col">Compte</th>
+                <th scope="col">Libellé de la ligne</th>
+                <th scope="col" className="text-right">
+                  Débit
+                </th>
+                <th scope="col" className="text-right">
+                  Crédit
+                </th>
+                <th scope="col">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {s.lignes.map((l, i) => (
+                <tr key={i}>
+                  <td>
+                    <select aria-label={`Compte de la ligne ${i + 1}`} value={l.compteId} onChange={(e) => majLigne(i, 'compteId', e.target.value)}>
+                      <option value="">Choisir…</option>
+                      {comptesActifs.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.numero} — {c.libelle}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td>
+                    <input
+                      aria-label={`Libellé de la ligne ${i + 1}`}
+                      value={l.libelle}
+                      maxLength={300}
+                      onChange={(e) => majLigne(i, 'libelle', e.target.value)}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      aria-label={`Débit de la ligne ${i + 1}`}
+                      inputMode="numeric"
+                      className="text-right"
+                      value={l.debit}
+                      onChange={(e) => majLigne(i, 'debit', e.target.value)}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      aria-label={`Crédit de la ligne ${i + 1}`}
+                      inputMode="numeric"
+                      className="text-right"
+                      value={l.credit}
+                      onChange={(e) => majLigne(i, 'credit', e.target.value)}
+                    />
+                  </td>
+                  <td>
+                    {modifiable && (
+                      <button
+                        type="button"
+                        className="secondary"
+                        aria-label={`Retirer la ligne ${i + 1}`}
+                        onClick={() => setS((x) => ({ ...x, lignes: x.lignes.filter((_, k) => k !== i) }))}
+                      >
+                        Retirer
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row" colSpan={2} className="text-right">
+                  Totaux
+                </th>
+                <td className="text-right font-semibold">{montant(b.debit)}</td>
+                <td className="text-right font-semibold">{montant(b.credit)}</td>
+                <td />
+              </tr>
+            </tfoot>
+          </table>
+          {modifiable && (
+            <div className="row mt-2 gap-2">
+              <button type="button" className="secondary" onClick={() => setS((x) => ({ ...x, lignes: [...x.lignes, ligneVide()] }))}>
+                Ajouter une ligne
+              </button>
+              {equilibre && journal?.contrepartie && (
+                <button type="button" className="secondary" onClick={() => setS((x) => ({ ...x, lignes: [...x.lignes, equilibre] }))}>
+                  Équilibrer sur {journal.contrepartie.numero}
+                </button>
+              )}
+            </div>
+          )}
+        </fieldset>
+        <div aria-live="polite" className="mt-3">
+          {piece?.statut !== 'VALIDEE' &&
+            (aCorriger.length ? (
+              <div className="rounded-lg border border-warn bg-warn-bg px-4 py-3 text-[length:var(--text-sm)]">
+                <p className="m-0 font-semibold">À corriger avant la validation (le brouillon peut être enregistré tel quel) :</p>
+                <ul className="m-0 mt-1 pl-5">
+                  {aCorriger.map((a) => (
+                    <li key={a}>{a}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p className="hint m-0">Pièce équilibrée : prête pour la validation.</p>
+            ))}
+        </div>
+        {erreurs.length > 0 && (
+          <div role="alert" className="error mt-3">
+            <ul className="m-0 pl-5">
+              {erreurs.map((e) => (
+                <li key={e}>{e}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div className="row end mt-4">
+          {modifiable && piece && (
+            <button type="button" className="secondary" onClick={() => setSuppression(true)} disabled={busy}>
+              Supprimer le brouillon
+            </button>
+          )}
+          <button type="button" className="secondary" onClick={onClose}>
+            {modifiable ? 'Annuler' : 'Fermer'}
+          </button>
+          {modifiable && (
+            <button type="submit" disabled={busy}>
+              Enregistrer le brouillon
+            </button>
+          )}
+        </div>
+      </form>
+      {suppression && (
+        <ConfirmDialog
+          title="Supprimer ce brouillon ?"
+          confirmLabel="Supprimer"
+          busy={busy}
+          onCancel={() => setSuppression(false)}
+          onConfirm={() => {
+            setBusy(true);
+            onDelete().catch((error: unknown) => {
+              setErreurs([message(error, 'Le brouillon n’a pas pu être supprimé.')]);
+              setSuppression(false);
+              setBusy(false);
+            });
+          }}
+        >
+          Le brouillon n’a pas de numéro : sa suppression ne laisse aucun trou dans la numérotation. Elle est tracée dans le journal d’audit.
+        </ConfirmDialog>
+      )}
+    </Modal>
+  );
+}
