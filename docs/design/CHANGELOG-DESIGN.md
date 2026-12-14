@@ -2,6 +2,9 @@
 
 Format : une section par version, du plus récent au plus ancien. Chaque ligne renvoie à une exigence (EXD), une décision (DEC/DDR) ou une demande.
 
+## « Mon compte » des plateformes séparées (2026-12-14, D107), sans changement de version
+Page « Mon compte » commune à la RH, à l'Administration et à la Finance (`/compte`), **reprise de la page du CRM** (H1b) : mêmes panneaux (profil, mot de passe, codes de secours), même tableau de sessions avec une colonne **Plateforme** en plus, même historique. Lien « Mon compte » (pictogramme « user ») en bas du menu, au-dessus de « Se déconnecter ». Les révocations passent par la fenêtre de confirmation commune (EXD-13). Aucun nouveau jeton, aucun nouveau composant.
+
 ## Bandeau d'intégrité de l'application Finance (2026-12-12, D223, D104), sans changement de version
 Bandeau rouge d'alerte en haut des pages de l'application Finance, **repris du bandeau du compte de secours de l'Administration** (D93) : même boîte (`role="alert"`, bordure et fond « mauvais », titre de niveau 2, une ligne par élément), sans bouton d'acquittement (seul un contrôle conforme le lève). Aucun nouveau jeton, aucun nouveau composant partagé.
 

@@ -1,0 +1,44 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>« Mon compte » des plateformes séparées (D107) : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>« Mon compte » des plateformes séparées (D107) : recette</h1>
+<p><em>Branche <code>feature/mon-compte-plateformes</code> · 2026-12-14 · <a href="cadrages/plateformes-et-identite/ARBITRAGE-MON-COMPTE-DES-PLATEFORMES.html">arbitrage</a> · décision <a href="QUESTIONS-ET-DECISIONS.html">D107</a> · dette <a href="TECH-DEBT.html">D197</a> (en partie soldée), nouvelle dette D226 · <a href="tests/interfaces/72-mon-compte-plateformes.html">fiche d'écran 72</a>.</em></p>
+<p>La RH, l'Administration et la Finance n'offraient ni changement de mot de passe, ni codes de secours, ni sessions. Elles ont maintenant une page « Mon compte » commune.</p>
+<h2>Ce qui change</h2>
+<div class="table-wrap"><table><thead><tr><th>Élément</th><th>Contenu</th></tr></thead><tbody>
+<tr><td>Écran commun</td><td><code>packages/ui/screens/account-screen.tsx</code> : profil, changement de mot de passe (avec l'avertissement sur la fermeture des autres sessions de toutes les plateformes), nouveaux codes de secours (confirmation, second facteur récent, affichage unique), sessions actives de <strong>toutes les plateformes</strong> avec leur étiquette (révoquer une session, déconnecter tous les autres appareils, après confirmation), historique des connexions sur 90 jours. Repris de la page du CRM (MC-2)</td></tr>
+<tr><td>Logique testable</td><td><code>packages/ui/lib/mon-compte.ts</code> (adresse <code>/compte</code>, ordre des sessions, messages) ; <code>packages/ui/lib/plateformes.ts</code> (liste et libellés des plateformes, déplacée depuis l'Administration qui la reprend)</td></tr>
+<tr><td>Montage</td><td>Page <code>/compte</code> dans <code>apps/hr-web</code>, <code>apps/admin-web</code> et <code>apps/finance-web</code> ; lien « Mon compte » en bas du menu des trois applications, au-dessus de « Se déconnecter »</td></tr>
+<tr><td>Serveur</td><td><strong>Rien</strong> : le service des comptes offrait déjà toutes les routes, et les trois applications les relayaient déjà</td></tr>
+<tr><td>Tests</td><td><code>apps/hr-web/test/mon-compte.test.ts</code> (12 tests : montage dans les trois applications, routes appelées, confirmations, avertissement, sessions non filtrées et ordonnées, libellés, messages) ; deux tests de structure mis à jour (<code>packages/ui/screens</code> et pages de l'Administration)</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-14)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Types, architecture, mise en forme, ESLint</td><td><code>pnpm run typecheck</code> sans erreur ; <code>pnpm arch</code> sans violation ; <code>prettier --check</code> et ESLint sans écart</td></tr>
+<tr><td>Tests</td><td>RH web <strong>47</strong> (dont 12 nouveaux), Administration <strong>26</strong>, Finance <strong>12</strong>, CRM web <strong>857</strong></td></tr>
+<tr><td>Compilation</td><td>Les trois applications compilent ; <code>/compte</code> figure dans leurs routes</td></tr>
+<tr><td><strong>Mutants</strong> (<code>scripts/mutants/d107-mon-compte.py</code>)</td><td><strong>11 sur 11 tués</strong> : sessions filtrées sur la plateforme courante, colonne Plateforme retirée, avertissement retiré ou tronqué, codes remplacés ou appareils déconnectés sans confirmation, session courante non placée en tête, message faux, libellé de plateforme faux, lien absent de la Finance, page vide dans l'Administration</td></tr>
+<tr><td>Navigateur</td><td><strong>Non fait</strong> à ce stade : une autre pile locale (lancée depuis le dossier principal du dépôt) occupe les ports</td></tr>
+</tbody></table></div>
+<h2>Limites</h2>
+<ul><li>Le CRM garde sa propre page « Mon compte », sur sa propre identité (D88) : deux copies jusqu'au lot CRM (dette D226).</li><li>Pas de réenrôlement du second facteur par l'utilisateur (MC-2) : un administrateur le réinitialise.</li><li>Écoute au lecteur d'écran non faite (reste de D197) ; audit axe-core de la page non joué.</li></ul></main></body></html>

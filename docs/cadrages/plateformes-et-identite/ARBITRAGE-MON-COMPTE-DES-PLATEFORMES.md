@@ -2,7 +2,7 @@
 
 *2026-12-14 · dette [D197](../../TECH-DEBT.md) · décisions [D88, D93, D193](../../QUESTIONS-ET-DECISIONS.md) · [ADR-0021](../../adr/0021-identite-commune-et-plateformes-separees.md) · méthode : [METHODE-D-ARBITRAGE](../../METHODE-D-ARBITRAGE.md)*
 
-**État** : **en attente de la décision de la Direction produit.** Rien n'est codé.
+**État** : **décidé le 2026-12-14 ([D107](../../QUESTIONS-ET-DECISIONS.md))**, toutes les sous-décisions selon la recommandation ; livré sur la branche `feature/mon-compte-plateformes`.
 
 ## 1. Contexte
 Les plateformes séparées (RH, Administration, Finance) n'ont **aucune page « Mon compte »**. Un utilisateur ne peut donc, depuis elles, ni changer son mot de passe (seul « mot de passe oublié » existe), ni remplacer ses codes de secours du second facteur, ni voir ou fermer ses sessions ouvertes. Ces fonctions n'existent que dans le CRM (`apps/web`, pages `account` et `account/sessions`).
@@ -70,4 +70,4 @@ Calcul : S = 5 + 10 + 15 + 20 + 15 = 65 ; A = 25 + 20 + 12 + 16 + 15 = 88 ; B = 
 | MC-3 Sessions | **A** — toutes mes sessions, toutes plateformes, avec leur étiquette |
 
 ## 4. Décision de la Direction produit
-*En attente.* Réponse attendue sous la forme « MC-1 = A, MC-2 = A, MC-3 = A » ou « applique les recommandations ».
+**2026-12-14, « Applique les recommandations »** : MC-1 = A, MC-2 = A, MC-3 = A ([D107](../../QUESTIONS-ET-DECISIONS.md)). Dette induite ouverte : D226.

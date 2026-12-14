@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { ReactNode, useEffect, useState } from 'react';
 import { Icon, type IconName } from '@investally/ui/components/icon';
 import { useAuth } from '@investally/ui/lib/auth-context';
+import { ACCOUNT_PATH } from '@investally/ui/lib/mon-compte';
 import { roleLabel } from '@investally/ui/lib/permissions';
 import { applyTheme, effectiveTheme, readTheme } from '@investally/ui/lib/theme';
 import { activeNav, visibleNav } from '../lib/nav';
@@ -63,6 +64,7 @@ export function HrShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="mt-3 flex flex-col gap-0.5 border-t border-line pt-3">
+          <NavLink href={ACCOUNT_PATH} icon="user" label="Mon compte" current={pathname === ACCOUNT_PATH} />
           <button
             type="button"
             onClick={() => void logout()}

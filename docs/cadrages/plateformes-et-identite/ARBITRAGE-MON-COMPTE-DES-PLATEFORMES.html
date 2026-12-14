@@ -23,7 +23,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 @media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Arbitrage — « Mon compte » dans les plateformes séparées (dette D197)</h1>
 <p><em>2026-12-14 · dette <a href="../../TECH-DEBT.html">D197</a> · décisions <a href="../../QUESTIONS-ET-DECISIONS.html">D88, D93, D193</a> · <a href="../../adr/0021-identite-commune-et-plateformes-separees.html">ADR-0021</a> · méthode : <a href="../../METHODE-D-ARBITRAGE.html">METHODE-D-ARBITRAGE</a></em></p>
-<p><strong>État</strong> : <strong>en attente de la décision de la Direction produit.</strong> Rien n'est codé.</p>
+<p><strong>État</strong> : <strong>décidé le 2026-12-14 (<a href="../../QUESTIONS-ET-DECISIONS.html">D107</a>)</strong>, toutes les sous-décisions selon la recommandation ; livré sur la branche <code>feature/mon-compte-plateformes</code>.</p>
 <h2>1. Contexte</h2>
 <p>Les plateformes séparées (RH, Administration, Finance) n'ont <strong>aucune page « Mon compte »</strong>. Un utilisateur ne peut donc, depuis elles, ni changer son mot de passe (seul « mot de passe oublié » existe), ni remplacer ses codes de secours du second facteur, ni voir ou fermer ses sessions ouvertes. Ces fonctions n'existent que dans le CRM (<code>apps/web</code>, pages <code>account</code> et <code>account/sessions</code>).</p>
 <p>Le CRM <strong>ne peut pas servir</strong> de solution de repli :</p>
@@ -64,4 +64,4 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td>MC-3 Sessions</td><td><strong>A</strong> — toutes mes sessions, toutes plateformes, avec leur étiquette</td></tr>
 </tbody></table></div>
 <h2>4. Décision de la Direction produit</h2>
-<p><em>En attente.</em> Réponse attendue sous la forme « MC-1 = A, MC-2 = A, MC-3 = A » ou « applique les recommandations ».</p></main></body></html>
+<p><strong>2026-12-14, « Applique les recommandations »</strong> : MC-1 = A, MC-2 = A, MC-3 = A (<a href="../../QUESTIONS-ET-DECISIONS.html">D107</a>). Dette induite ouverte : D226.</p></main></body></html>

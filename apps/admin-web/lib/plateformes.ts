@@ -1,14 +1,7 @@
-/**
- * Plateformes de l'entreprise, vues par l'application Administration (D82) : un même compte, une session par plateforme. Les codes sont
- * ceux du service des comptes (`Plateforme` de `packages/acces`) ; un test vérifie qu'ils restent identiques.
- */
-export const PLATEFORMES = [
-  { code: 'RH', label: 'Ressources humaines' },
-  { code: 'FINANCE', label: 'Finance' },
-  { code: 'CRM', label: 'CRM et Investudy' },
-  { code: 'ASSETS', label: 'Assets' },
-  { code: 'ADMINISTRATION', label: 'Administration' },
-] as const;
+import { PLATEFORMES } from '@investally/ui/lib/plateformes';
+
+/** Liste commune (`packages/ui/lib/plateformes.ts`), reprise ici pour les écrans et les tests de l'Administration. */
+export { PLATEFORMES };
 
 /** Choix proposés à la coupure des sessions d'un compte (IW-4) : toutes les plateformes d'un coup (valeur vide), ou une seule. */
 export const REVOCATION_CHOICES: readonly { value: string; label: string }[] = [
