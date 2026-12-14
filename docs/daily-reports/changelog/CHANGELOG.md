@@ -4,6 +4,80 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; les dates sont celles du fuseau du projet (Africa/Douala).
 
+## 2026-12-12
+
+### Ajouts
+
+- feat(finance): squelette de la plateforme Finance (R1a-1, D100) (`115abf0`)
+- feat(finance): schéma comptable et garanties en base (R1a-2, D100) (`68db7e2`)
+- feat(finance): contrôle d'intégrité de la chaîne tracé et planifié (D221) (`2b9c278`)
+
+### Modifications
+
+- docs: tenir CLAUDE.md à jour après D220 et D221 (`06d9853`)
+- docs: CLAUDE.md, la V1 d'un bloc a aussi son rôle d'exécution (D222) (`f339fe0`)
+- docs: CLAUDE.md, bandeau d'alerte d'intégrité de la Finance (D104) (`f8951db`)
+- docs(finance): e-mail d'intégrité bloquant pour la production (D105) (`c05378b`)
+- docs: CLAUDE.md, e-mail d'intégrité bloquant pour la production (D105) (`9a7aa54`)
+
+### Corrections
+
+- fix(deploy): rôle d'exécution des API distinct du propriétaire (D220) (`ab1e7a4`)
+- fix(finance-web): exclure ses tests de l'image Docker (`4841a9b`)
+- fix(deploy): rôle d'exécution pour l'API de la V1 d'un bloc (D222) (`0ffaa00`)
+- fix(finance): bandeau d'alerte d'intégrité dans la Finance (D223) (`5f3ff7d`)
+
+### Sécurité
+
+- refactor(ui): styles et en-têtes de sécurité communs (D219) (`8d1a310`)
+
+## 2026-12-11
+
+### Ajouts
+
+- feat(admin): supervision et compte de secours (CPT-4b) (`40cae06`)
+- feat(comptes): champ info des comptes de démonstration (`f67081c`)
+
+### Modifications
+
+- docs: règle des captures de référence entre les grandes releases (`87b8967`)
+- docs(finance): renuméroter la décision Finance en D95 (`de719ad`)
+- docs: l'index des captures signale la supervision de CPT-4b (`87c4cae`)
+- docs: aide-mémoire pour tester en local (`bdc0a54`)
+- docs: reporter l'essai Docker (CPT-5) au serveur de préprod (D95) (`fba5714`)
+- docs(finance): renuméroter la décision Finance en D96 (`1c7e3fa`)
+- docs: générer les trois clients Prisma dans l'aide-mémoire local (`1014a34`)
+- docs(cadrages): ranger les cadrages en dossiers par thème (`f5da129`)
+- docs(finance): paramétrage et cas de test du RAF confrontés à D96 (`6999d05`)
+- docs(finance): consigner D97, noyau comptable d'abord et placement ciblé (`342b512`)
+- docs: pointer CLAUDE.md vers les cadrages rangés par thème (`33660b4`)
+- docs(finance): cadrage technique R0 de la plateforme Finance (`129bb8e`)
+- docs(finance): consigner D98, ADR-0024 accepté et rôles Finance (`6e6d5a1`)
+- docs(finance): répartir les profils Finance pour l'effectif actuel (`b6eae7f`)
+- docs(finance): schémas d'architecture des releases R1 à R5 (`9b2dd99`)
+- docs(finance): contrôler le plan de comptes reçu pour la pièce P1 (`a7d3dba`)
+- docs(finance): dresser l'état des contradictions entre les documents (`2719d6d`)
+- docs(finance): aligner les documents antérieurs sur D82 et D96 à D98 (`092a931`)
+- docs(finance): consigner D99, plan de comptes rapproché (option C) (`f9a4196`)
+- docs: mettre à jour la partie Finance de CLAUDE.md (D96 à D99) (`235e897`)
+- docs: décrire l'architecture par plateformes réellement en place (`5c6f9f7`)
+
+## 2026-12-10
+
+### Ajouts
+
+- feat(comptes): socle du service des comptes, repris de l'API (CPT-1) (`0d7ced8`)
+- feat(comptes): session par plateforme et interface interne (CPT-1) (`a167719`)
+- feat(rh): API RH séparée, jetons vérifiés par clé publique (CPT-2) (`59fa102`)
+
+### Modifications
+
+- docs: rapport journalier du 2026-12-10 (CPT-1) (`81a0b4a`)
+
+### Corrections
+
+- fix(ci): nom d'étape du service des comptes entre guillemets (`755105e`)
+
 ## 2026-12-08
 
 ### Ajouts
