@@ -1,6 +1,5 @@
 import { Plateforme, RoleCode } from '@investally/acces';
 import { AuditAction } from '../src/modules/audit';
-import { UserStatus } from '../src/modules/iam/domain/user';
 import { EmergencyAlert } from '../src/modules/iam/domain/emergency-alert';
 import { emergencyAlertEmail } from '../src/modules/iam/application/admin/emergency-access.use-cases';
 import { parseRoles } from '../src/modules/iam/application/admin/invitations.use-cases';

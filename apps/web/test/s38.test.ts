@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // Test de cohérence interface ↔ serveur : on importe la matrice et la règle de décision RÉELLES du serveur (modules purs,

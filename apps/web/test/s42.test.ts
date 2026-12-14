@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { compact } from './support/source';
-import { buildCompanyUpdateBody, editCapabilities, EMPTY_COMPANY_FORM, formFromCompany, validateCompanyFields, type CompanyForm } from '../lib/facilitation';
+import { buildCompanyUpdateBody, editCapabilities, formFromCompany, validateCompanyFields, type CompanyForm } from '../lib/facilitation';
 import type { Company, Facilitation } from '../lib/types';
 
 const root = join(__dirname, '..');

@@ -94,7 +94,7 @@ describe("Délivrance d'un certificat ou d'une attestation (S5.3c, CU-I-60)", ()
   });
 
   it("refuse une inscription qui n'est pas celle de la session visée", async () => {
-    const { w, planned, enrolled } = await setupClosed();
+    const { w, enrolled } = await setupClosed();
     const otherSession = await w.plan.execute({
       trainingId: w.certTrading.id,
       rhythm: 'DAY',
@@ -211,7 +211,7 @@ describe('Révocation (CU-I-61)', () => {
 
 describe('Feuille de délivrances (portée du formateur)', () => {
   it("trie les lignes par nom d'apprenant", async () => {
-    const { w, planned, enrolled: aicha } = await setup();
+    const { w, planned } = await setup();
     const brice = await w.registerLearner.execute({ companyId: 'c1', lastName: 'Sarr', firstName: 'Brice', access: am, actor });
     const enrolledBrice = await w.enroll.execute({ sessionId: planned.id, learnerId: brice.id, approvalId: 'ap-places', access: am, actor });
     await w.confirm.execute({ id: enrolledBrice.id, version: 1, access: inv, actor });

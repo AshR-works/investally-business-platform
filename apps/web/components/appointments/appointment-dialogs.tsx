@@ -171,7 +171,7 @@ function DetailDialog({
       </p>
       <dl className="m-0 mb-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
         {rows
-          .filter(([, value]) => value)
+          .filter(([, value]) => Boolean(value))
           .map(([label, value]) => (
             <div key={label} className="contents">
               <dt className="text-ink-2">{label}</dt>

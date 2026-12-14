@@ -38,7 +38,6 @@ import {
   type Room,
   type Training,
 } from '../lib/catalogue';
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { availableModules } from '../lib/modules';
 import type { Profile } from '../lib/types';

@@ -105,8 +105,8 @@ describe('RevokeOtherSessionsUseCase — déconnecter mes autres appareils', () 
     const w = buildIamWorld();
     const user = await w.createDefaultUser();
     const s1 = await w.login.execute({ email: 'marie@investally.test', password: w.PASSWORD, actor: actor({ ipAddress: '10.0.0.1' }) });
-    const s2 = await w.login.execute({ email: 'marie@investally.test', password: w.PASSWORD, actor: actor({ ipAddress: '10.0.0.2' }) });
-    const s3 = await w.login.execute({ email: 'marie@investally.test', password: w.PASSWORD, actor: actor({ ipAddress: '10.0.0.3' }) });
+    await w.login.execute({ email: 'marie@investally.test', password: w.PASSWORD, actor: actor({ ipAddress: '10.0.0.2' }) });
+    await w.login.execute({ email: 'marie@investally.test', password: w.PASSWORD, actor: actor({ ipAddress: '10.0.0.3' }) });
 
     const result = await w.revokeOtherSessions.execute({
       userId: user.id,
@@ -126,7 +126,7 @@ describe('RevokeOtherSessionsUseCase — déconnecter mes autres appareils', () 
     const marie = await w.createDefaultUser();
     const paul = await w.createDefaultUser(undefined, 'paul@investally.test');
     const m1 = await w.login.execute({ email: 'marie@investally.test', password: w.PASSWORD, actor: actor() });
-    const m2 = await w.login.execute({ email: 'marie@investally.test', password: w.PASSWORD, actor: actor({ ipAddress: '10.0.0.9' }) });
+    await w.login.execute({ email: 'marie@investally.test', password: w.PASSWORD, actor: actor({ ipAddress: '10.0.0.9' }) });
     const p1 = await w.login.execute({ email: 'paul@investally.test', password: w.PASSWORD, actor: actor({ ipAddress: '10.0.0.8' }) });
     await w.revokeOtherSessions.execute({ userId: marie.id, sessionId: m1.sessionId, actor: actor({ userId: marie.id, sessionId: m1.sessionId }) });
     expect((await w.sessions.listActiveOf(paul.id, w.clock.now())).map((s) => s.id)).toEqual([p1.sessionId]);

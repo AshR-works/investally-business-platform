@@ -1,5 +1,5 @@
 import { AuditAction } from '../src/modules/audit';
-import { AcceptInvitationUseCase, InviteUserUseCase } from '../src/modules/iam/application/admin/invitations.use-cases';
+import { InviteUserUseCase } from '../src/modules/iam/application/admin/invitations.use-cases';
 import { RoleCode, ROLES, resolveGrants } from '@investally/acces';
 import { UserStatus } from '../src/modules/iam/domain/user';
 import { AppConfig } from '@investally/noyau';

@@ -1,7 +1,7 @@
 'use client';
 
 import QRCode from 'qrcode';
-import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
+import { FormEvent, ReactNode, useRef, useState } from 'react';
 import { AuthLayout } from '../components/auth/auth-layout';
 import { AuthNotice } from '../components/auth/auth-notice';
 import { OtpInput } from '../components/auth/otp-input';

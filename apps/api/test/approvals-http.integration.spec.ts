@@ -89,7 +89,7 @@ describeDb('Agréments (HTTP + PostgreSQL)', () => {
   }, 120_000);
 
   it('expirer et annuler exigent un motif ; un nouvel agrément est possible après annulation', async () => {
-    const { am, chef, fin, companyId } = await team();
+    const { am, chef, companyId } = await team();
     const op = await opportunityAt(am, companyId);
     const a = await register(am, op);
     expect((await act(chef, a.body.id, 'expire', { version: 1 })).status).toBe(400);
@@ -142,7 +142,7 @@ describeDb('Agréments (HTTP + PostgreSQL)', () => {
   }, 120_000);
 
   it('version périmée : conflit (409) sans écriture', async () => {
-    const { am, chef, fin, companyId } = await team();
+    const { am, fin, companyId } = await team();
     const a = await register(am, await opportunityAt(am, companyId));
     expect((await act(fin, a.body.id, 'honor', { version: 5 })).status).toBe(409);
     expect((await api.call('GET', `/api/v1/approvals/${a.body.id}`, am)).body).toMatchObject({ status: 'RECEIVED', version: 1 });
@@ -167,7 +167,7 @@ describeDb('Agréments (HTTP + PostgreSQL)', () => {
   }, 120_000);
 
   it('entreprise archivée : plus d’agrément ni de clôture (422)', async () => {
-    const { am, chef, fin, companyId } = await team();
+    const { am, fin, companyId } = await team();
     const op = await opportunityAt(am, companyId);
     const a = await register(am, op);
     const op2 = await opportunityAt(am, companyId);
@@ -259,7 +259,7 @@ describeDb('Agréments (HTTP + PostgreSQL)', () => {
   }, 120_000);
 
   it('audit : l’enregistrement (agrément et passage en « Cliente ») et la clôture sont tracés, ancienne et nouvelle valeur, avec la session', async () => {
-    const { am, chef, fin, companyId } = await team();
+    const { am, fin, companyId } = await team();
     const a = await register(am, await opportunityAt(am, companyId));
     await act(fin, a.body.id, 'honor', { version: 1 });
     const approvalLogs = await t.prisma.db.auditLog.findMany({ where: { entityId: a.body.id }, orderBy: { createdAt: 'asc' } });

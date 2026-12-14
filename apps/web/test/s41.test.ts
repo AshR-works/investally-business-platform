@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildCompanyBody, EMPTY_COMPANY_FORM, type CompanyForm, validateCompanyFields, validateCompanyForm } from '../lib/facilitation';

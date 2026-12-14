@@ -84,7 +84,6 @@ describeDb('Absences et congés (HTTP + PostgreSQL)', () => {
     const sick = types.find((x) => x.code === 'SICK')!.id;
     return { hr, dir, boss, member, colleague, stranger, bossEmp, memberEmp, colleagueEmp, strangerEmp, annual, sick };
   }
-  type World = Awaited<ReturnType<typeof world>>;
   const request = (as: As, body: Record<string, unknown>) => api.call('POST', '/api/v1/hr/leave/requests', { ...as, body });
 
   it('types, règles et jours fériés de départ : cinq types usuels, règles « à confirmer », aucun jour férié présumé', async () => {

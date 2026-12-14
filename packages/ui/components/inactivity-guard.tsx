@@ -52,6 +52,7 @@ export function InactivityGuard({ platform, limitMs: platformLimitMs, onExpire }
   const refreshed = refreshKey(platform);
   const memory = useRef({ activity: Date.now(), refresh: Date.now(), written: 0 });
   const [remaining, setRemaining] = useState<number | null>(null);
+  const enAvertissement = remaining !== null;
   const [announcement, setAnnouncement] = useState('');
   const announced = useRef<number | null>(null);
   // Drapeau synchrone : l'avertissement est ouvert dès que l'horloge le décide, sans attendre que React ait réarmé les écouteurs.
@@ -164,11 +165,14 @@ export function InactivityGuard({ platform, limitMs: platformLimitMs, onExpire }
       document.removeEventListener('visibilitychange', onReturn);
       window.removeEventListener('focus', onReturn);
     };
-  }, [activity, refreshed, limitMs, keepAlive, remaining === null]);
+    // Voulu : la minuterie ne se recrée qu'au passage en avertissement (une seconde) ou au retour à la normale (quinze secondes),
+    // pas à chaque seconde décomptée.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activity, refreshed, limitMs, keepAlive, enAvertissement]);
 
   useEffect(() => {
-    if (remaining !== null) stayButton.current?.focus();
-  }, [remaining !== null]);
+    if (enAvertissement) stayButton.current?.focus();
+  }, [enAvertissement]);
 
   return (
     <>

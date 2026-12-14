@@ -30,7 +30,7 @@ export class SessionTokenService {
 
   /** Émet le jeton d'accès et un nouveau jeton de rafraîchissement (dont l'empreinte est stockée) pour une session. */
   async issue(input: { session: UserSession; policy: SessionPolicy; familyId: string; amr: string[]; now: Date }): Promise<IssuedTokens> {
-    const { session, policy, familyId, now } = input;
+    const { session, familyId, now } = input;
 
     const refresh = this.refreshFactory.generate();
     // Le jeton de rafraîchissement ne survit jamais à la session.

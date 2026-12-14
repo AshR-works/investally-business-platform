@@ -78,7 +78,6 @@ describeDb('Présences déclaratives (HTTP + PostgreSQL)', () => {
     const peerEmp = await employee('Paul', peerUser.id, null);
     return { hr, dir, boss, member, peer, stranger, bossEmp, memberEmp, peerEmp, hrUser, employee };
   }
-  type World = Awaited<ReturnType<typeof world>>;
 
   const put = (as: As, day: string, mode: string, employeeId?: string) =>
     api.call('PUT', `/api/v1/hr/presences/${day}${employeeId ? `?employeeId=${employeeId}` : ''}`, { ...as, body: { mode } });

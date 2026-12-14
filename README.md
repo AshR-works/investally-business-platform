@@ -21,6 +21,8 @@ pnpm crm-api start:dev                    # http://127.0.0.1:3001/api/docs
 ```bash
 pnpm typecheck     # types
 pnpm arch          # règles de dépendances Clean Architecture (dependency-cruiser)
+pnpm format:check  # mise en forme Prettier (pnpm format pour corriger)
+pnpm lint          # ESLint : promesses, variables inutilisées, hooks React
 pnpm test          # tests unitaires + démarrage de l'application (sans base)
 pnpm crm-api test:integration   # nécessite DATABASE_URL vers une base de TEST migrée
 ```
