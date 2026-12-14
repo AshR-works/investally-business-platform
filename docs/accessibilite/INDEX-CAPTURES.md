@@ -261,6 +261,7 @@
 
 ## Écrans changés depuis
 - Les captures de `jet-rh-captures/` et `rh-5-captures/` (série du 2026-12-08) montrent l'application RH **d'avant** le service des comptes (CPT-1 à CPT-3a) : elles restent en place comme trace, la série du 2026-12-14 ci-dessus les remplace pour l'état actuel.
+- **Page « Mon compte »** des applications RH, Administration et Finance (D107, fiche [72](../tests/interfaces/72-mon-compte-plateformes.md)), et son entrée dans le menu de compte : fusionnées sur `main` après la prise de cette série (`8fa84c1`), donc absentes des captures ; à capturer dans la série suivante.
 - **Application Finance** (`apps/finance-web`, R1a-1, squelette, et le bandeau d'intégrité D223) : livrée après l'inventaire de cette série, pas encore une release validée et opérationnelle ; à capturer dans la série suivante.
 
 ## Ce qui n'a pas été capturé, et pourquoi
