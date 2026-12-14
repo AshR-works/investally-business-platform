@@ -302,7 +302,7 @@ node(comptesDir, join('dist', 'src', 'cli', 'seed-core.js'), [], comptesEnv, 'r�
 node(rhDir, prismaOf(rhDir), ['migrate', 'deploy'], rhEnv, "migrations de l'API RH");
 node(financeDir, prismaOf(financeDir), ['migrate', 'deploy'], financeEnv, "migrations de l'API Finance");
 
-// --- Finance : dossier fictif et plan de comptes provisoire (R1b-1, D109) -------------------------------------------
+// --- Finance : dossier fictif, plan de comptes provisoire (R1b-1, D109) et journaux (R1c-1, D111) ---
 // Le plan provisoire (D109, D110) n'est pas validé et reste HORS du dépôt (public) : la pile l'importe s'il est déposé dans son dossier.
 if (seed === 'demo') {
   node(financeDir, join('dist', 'src', 'cli', 'dossier-demo.js'), [], financeEnv, 'dossier Finance de démonstration');
@@ -319,6 +319,13 @@ if (seed === 'demo') {
   } else {
     say(`ℹ Aucun plan de comptes à importer : déposez-le au format CSV dans ${planFichier} (ou FINANCE_PLAN_FICHIER), hors du dépôt (D109).`);
   }
+  // Comptes ajoutés par D111 et journaux AC, VE, BQ1, CA, OD (R1c-1) : après le plan, dont BQ1 prend le compte 521000.
+  const journaux = spawnSync(process.execPath, [join('dist', 'src', 'cli', 'journaux-demo.js')], {
+    cwd: financeDir,
+    stdio: 'inherit',
+    env: { ...process.env, ...financeEnv },
+  });
+  if (journaux.status !== 0) say(`⚠ Journaux de démonstration non créés (code ${journaux.status}) : la pile démarre sans eux.`);
   // La tâche de nuit du contrôle d'intégrité (D103) ne tourne pas en local : un contrôle à chaque démarrage évite que le bandeau rouge
   // (D104, « aucun contrôle depuis 48 h ») s'allume sur le dossier de démonstration. Un défaut réel reste signalé.
   const controle = spawnSync(process.execPath, [join('dist', 'src', 'cli', 'controle-chaine.js')], {

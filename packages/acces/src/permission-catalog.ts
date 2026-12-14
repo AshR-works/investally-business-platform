@@ -63,6 +63,10 @@ export const RESOURCES: readonly ResourceDefinition[] = [
   { module: 'finance', resource: 'accounts', label: 'Plan de comptes', actions: ['read'] },
   // Exercices et périodes (R1b-2) : consulter, ouvrir l'exercice suivant. Les clôtures attendent les réponses du RAF (D108).
   { module: 'finance', resource: 'fiscalyear', label: 'Exercices comptables', actions: ['read', 'open'] },
+  // Journaux et écritures (R1c-1, D111) : consulter ; saisir, modifier et supprimer un brouillon. La validation arrive avec R1c-2 ;
+  // les journaux sont créés par une commande du serveur, sans droit web.
+  { module: 'finance', resource: 'journal', label: 'Journaux comptables', actions: ['read'] },
+  { module: 'finance', resource: 'entry', label: 'Écritures comptables', actions: ['read', 'create'] },
   // Reporting
   {
     module: 'reporting',

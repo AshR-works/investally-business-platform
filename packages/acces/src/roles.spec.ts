@@ -286,6 +286,9 @@ describe('Rôles de la plateforme Finance (D98, D100)', () => {
     // R1b-2 : les huit rôles consultent les exercices ; seul le responsable financier ouvre le suivant.
     expect(titulaires('finance.fiscalyear.read')).toEqual([...ROLES_FINANCE].sort());
     expect(titulaires('finance.fiscalyear.open')).toEqual([RoleCode.FinManager]);
+    expect(titulaires('finance.journal.read')).toEqual([...ROLES_FINANCE].sort());
+    expect(titulaires('finance.entry.read')).toEqual([...ROLES_FINANCE].sort());
+    expect(titulaires('finance.entry.create')).toEqual([RoleCode.FinAccountant, RoleCode.FinClerk].sort());
     for (const role of [RoleCode.FinController, RoleCode.FinManager, RoleCode.FinAccountant]) {
       for (const g of resolveGrants(role).filter((x) => x.permission.startsWith('finance.integrity.'))) expect([role, g.scope]).toEqual([role, Scope.All]);
     }
