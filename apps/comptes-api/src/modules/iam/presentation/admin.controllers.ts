@@ -1,13 +1,17 @@
-import {
-  Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query, Req, Res,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query, Req, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { Plateforme } from '@investally/acces';
 import { actorContextFrom } from '@investally/noyau';
 import { InviteUserUseCase, ResendInvitationUseCase } from '../application/admin/invitations.use-cases';
 import { IssuePasswordResetUseCase } from '../application/admin/password-reset.use-cases';
-import { ListOwnSessionsHandler, LoginHistoryHandler, RevokeOtherSessionsUseCase, RevokeSessionUseCase, RevokeUserSessionsUseCase } from '../application/admin/session-management.use-cases';
+import {
+  ListOwnSessionsHandler,
+  LoginHistoryHandler,
+  RevokeOtherSessionsUseCase,
+  RevokeSessionUseCase,
+  RevokeUserSessionsUseCase,
+} from '../application/admin/session-management.use-cases';
 import { AssignRolesUseCase, SetUserStatusUseCase, UpdateUserUseCase } from '../application/admin/user-management.use-cases';
 import { GetUserHandler, ListRolesHandler, ListUsersHandler } from '../application/admin/user-queries';
 import { AuthenticatedActor } from '../application/authenticate-access-token.use-case';
@@ -73,7 +77,13 @@ export class AdminUsersController {
   @Post()
   @HttpCode(201)
   @Protected('iam.user.create', { stepUp: true })
-  async invite(@Body() dto: InviteUserDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+  async invite(
+    @Body() dto: InviteUserDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     return acceptedIfPending(await this.inviteUser.execute({ ...dto, access, actor: actorContextFrom(req, actor) }), res);
   }
 
@@ -100,14 +110,25 @@ export class AdminUsersController {
   @Post(':id/enable')
   @HttpCode(200)
   @Protected('iam.user.disable', { stepUp: true })
-  async enable(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+  async enable(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     return acceptedIfPending(await this.setStatus.execute({ userId: id, enabled: true, actor: actorContextFrom(req, actor) }), res);
   }
 
   /** Remplace les rôles. Interdit pour soi-même ; exige un MFA récent. */
   @Put(':id/roles')
   @Protected('iam.user.assign_role', { stepUp: true })
-  async roles(@Param('id', ParseUUIDPipe) id: string, @Body() dto: AssignRolesDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+  async roles(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AssignRolesDto,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     return acceptedIfPending(await this.assignRoles.execute({ userId: id, roles: dto.roles, actor: actorContextFrom(req, actor) }), res);
   }
 
@@ -118,7 +139,12 @@ export class AdminUsersController {
   @Post(':id/mfa/reset')
   @HttpCode(204)
   @Protected('iam.user.reset_mfa', { stepUp: true })
-  async resetUserMfa(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+  async resetUserMfa(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const result = await this.resetMfa.execute({ targetUserId: id, actor: actorContextFrom(req, actor) });
     return isPending(result) ? acceptedIfPending(result, res) : undefined;
   }
@@ -127,7 +153,12 @@ export class AdminUsersController {
   @Post(':id/password-reset')
   @HttpCode(200)
   @Protected('iam.user.reset_password', { stepUp: true })
-  async sendPasswordReset(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+  async sendPasswordReset(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     return acceptedIfPending(await this.issueReset.execute({ userId: id, actor: actorContextFrom(req, actor) }), res);
   }
 
@@ -135,7 +166,13 @@ export class AdminUsersController {
   @Post(':id/sessions/revoke')
   @HttpCode(200)
   @Protected('iam.session.revoke', { stepUp: true, minScope: 'ALL' })
-  revokeAll(@Param('id', ParseUUIDPipe) id: string, @Body() dto: RevokeUserSessionsDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  revokeAll(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RevokeUserSessionsDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.revokeSessions.execute({ targetUserId: id, plateforme: dto.plateforme, access, actor: actorContextFrom(req, actor) });
   }
 }
@@ -239,7 +276,12 @@ export class SessionsController {
   @Delete(':id')
   @HttpCode(204)
   @Protected('iam.session.revoke')
-  async revokeOne(@Param('id', ParseUUIDPipe) id: string, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request): Promise<void> {
+  async revokeOne(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ): Promise<void> {
     await this.revoke.execute({ sessionId: id, access, actor: actorContextFrom(req, actor) });
   }
 }

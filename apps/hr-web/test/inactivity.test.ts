@@ -1,7 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { activityKey, formatRemaining, idleState, isRealGesture, KEEPALIVE_MS, needsKeepAlive, readStamp, refreshKey, shouldAnnounce, WARNING_MS } from '@investally/ui/lib/inactivity';
+import {
+  activityKey,
+  formatRemaining,
+  idleState,
+  isRealGesture,
+  KEEPALIVE_MS,
+  needsKeepAlive,
+  readStamp,
+  refreshKey,
+  shouldAnnounce,
+  WARNING_MS,
+} from '@investally/ui/lib/inactivity';
 
 const H = 3_600_000;
 const T0 = 1_800_000_000_000;

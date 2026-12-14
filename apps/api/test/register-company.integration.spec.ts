@@ -32,7 +32,7 @@ describeDb('RegisterCompany (PostgreSQL)', () => {
 
   afterAll(() => prisma.onModuleDestroy());
 
-  it('persiste l\'entreprise et écrit l\'audit dans la même transaction', async () => {
+  it("persiste l'entreprise et écrit l'audit dans la même transaction", async () => {
     const view = await useCase.execute({ ownerUserId: OWNER, name: unique, sector: 'Banque', actor });
 
     const trail = await auditRepo.listByEntity('Company', view.id);
@@ -47,19 +47,22 @@ describeDb('RegisterCompany (PostgreSQL)', () => {
     });
   });
 
-  it('annule l\'entreprise si l\'audit échoue (atomicité)', async () => {
+  it("annule l'entreprise si l'audit échoue (atomicité)", async () => {
     const failing = new RegisterCompanyUseCase(
       new PrismaCompanyRepository(prisma),
       resolver,
-      { record: async () => { throw new Error('audit indisponible'); } },
+      {
+        record: async () => {
+          throw new Error('audit indisponible');
+        },
+      },
       prisma,
       clock,
       ids,
     );
     const name = `Rollback-${Date.now()}`;
     await expect(failing.execute({ ownerUserId: OWNER, name, actor })).rejects.toThrow('audit indisponible');
-    expect(await new PrismaCompanyRepository(prisma).list({ page: 1, pageSize: 5, search: name }))
-      .toMatchObject({ total: 0 });
+    expect(await new PrismaCompanyRepository(prisma).list({ page: 1, pageSize: 5, search: name })).toMatchObject({ total: 0 });
   });
 
   it('enregistre les horodatages en UTC, quel que soit le fuseau du serveur', async () => {
@@ -75,7 +78,7 @@ describeDb('RegisterCompany (PostgreSQL)', () => {
     expect(Math.abs(row.audit_ms - before)).toBeLessThan(5_000);
   });
 
-  it('le journal d\'audit est en ajout seul (UPDATE refusé par la base)', async () => {
+  it("le journal d'audit est en ajout seul (UPDATE refusé par la base)", async () => {
     await expect(prisma.db.$executeRaw`UPDATE audit.audit_logs SET module = 'x'`).rejects.toThrow(/append-only/);
   });
 });

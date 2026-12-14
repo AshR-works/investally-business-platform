@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readSource } from './support/source';
+import { readSource, compact } from './support/source';
 
 const root = join(__dirname, '..');
 const read = (path: string) => readSource(join(root, path));
@@ -22,7 +22,7 @@ describe('lot D — finitions d’interface : fenêtre de confirmation du code (
     expect(stepUp).toMatch(/code\.length === OTP_LENGTH/);
   });
   it('« Annuler » reste (choix explicite) ; aucun bouton « Fermer » en bas', () => {
-    expect(stepUp).toContain('>Annuler</button>');
+    expect(compact(stepUp)).toContain('>Annuler</button>');
     expect(stepUp).not.toMatch(/>\s*Fermer\s*<\/button>/);
   });
   it('un échec vide le code et affiche l’erreur sans fermer la fenêtre', () => {
@@ -46,8 +46,8 @@ describe('lot D — formulaire du catalogue : le libellé est au-dessus du champ
 describe('lot D — téléchargement des documents : un pictogramme nommé, jamais un texte qui se replie', () => {
   const docs = read('components/documents/documents-panel.tsx');
   it('aucun bouton « Télécharger » en texte dans la table des documents', () => {
-    expect(docs).not.toMatch(/>Télécharger<\/button>/);
-    expect((docs.match(/<IconButton icon="download"/g) ?? []).length).toBe(2);
+    expect(compact(docs)).not.toMatch(/>Télécharger<\/button>/);
+    expect((compact(docs).match(/<IconButton icon="download"/g) ?? []).length).toBe(2);
   });
   it('le pictogramme porte un nom accessible qui cite le fichier, et une info-bulle', () => {
     expect(docs).toContain('label={`Télécharger ${d.current.fileName}`}');
@@ -69,14 +69,22 @@ describe('lot D — fenêtres de consultation : pas de « Fermer », « Modifier
   });
   it('aucune fenêtre du projet ne garde un bouton « Fermer » en bas', () => {
     for (const file of [
-      'components/opportunities/opportunity-dialogs.tsx', 'components/appointments/appointment-dialogs.tsx', 'components/offers/offer-dialogs.tsx',
-      'components/offers/receipt-dialog.tsx', 'components/training/session-dialogs.tsx', 'components/documents/documents-panel.tsx', 'components/step-up-dialog.tsx',
+      'components/opportunities/opportunity-dialogs.tsx',
+      'components/appointments/appointment-dialogs.tsx',
+      'components/offers/offer-dialogs.tsx',
+      'components/offers/receipt-dialog.tsx',
+      'components/training/session-dialogs.tsx',
+      'components/documents/documents-panel.tsx',
+      'components/step-up-dialog.tsx',
     ]) {
       expect(read(file), file).not.toMatch(/>\s*Fermer\s*<\/button>/);
     }
   });
   it('opportunité et rendez-vous : « Modifier » est un pictogramme nommé, les autres actions tiennent sur une seule ligne', () => {
-    for (const [file, label] of [['components/opportunities/opportunity-dialogs.tsx', 'Modifier l’opportunité'], ['components/appointments/appointment-dialogs.tsx', 'Modifier le rendez-vous']]) {
+    for (const [file, label] of [
+      ['components/opportunities/opportunity-dialogs.tsx', 'Modifier l’opportunité'],
+      ['components/appointments/appointment-dialogs.tsx', 'Modifier le rendez-vous'],
+    ]) {
       const source = read(file);
       expect(source, file).toContain(`<IconButton icon="edit" label="${label}"`);
       expect(source, file).toContain('className="actions-line"');

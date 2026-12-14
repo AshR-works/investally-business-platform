@@ -7,7 +7,13 @@ import { Modal } from '../modal';
 const failure = (e: unknown, fallback: string): string => (e instanceof ApiError || e instanceof Error ? e.message : fallback);
 
 /** Révoquer une délivrance (CU-I-61) : justification obligatoire ; le document reste consultable, marqué révoqué. */
-export function CertificationRevokeDialog({ sessionId, learnerName, enrollmentId, onClose, onDone }: {
+export function CertificationRevokeDialog({
+  sessionId,
+  learnerName,
+  enrollmentId,
+  onClose,
+  onDone,
+}: {
   sessionId: string;
   learnerName: string;
   enrollmentId: string;
@@ -36,8 +42,12 @@ export function CertificationRevokeDialog({ sessionId, learnerName, enrollmentId
 
   return (
     <Modal title="Révoquer la délivrance" onClose={onClose}>
-      <p className="m-0 mb-3"><strong>{learnerName}</strong></p>
-      <label className="mb-2 block font-semibold" htmlFor="certification-revoke-reason">Justification (obligatoire)</label>
+      <p className="m-0 mb-3">
+        <strong>{learnerName}</strong>
+      </p>
+      <label className="mb-2 block font-semibold" htmlFor="certification-revoke-reason">
+        Justification (obligatoire)
+      </label>
       <textarea
         id="certification-revoke-reason"
         aria-describedby={missing ? 'certification-revoke-error' : undefined}
@@ -47,11 +57,23 @@ export function CertificationRevokeDialog({ sessionId, learnerName, enrollmentId
         rows={3}
         maxLength={500}
       />
-      {missing && <p id="certification-revoke-error" role="alert" className="error">La justification est obligatoire.</p>}
-      {error && <p role="alert" className="error">{error}</p>}
+      {missing && (
+        <p id="certification-revoke-error" role="alert" className="error">
+          La justification est obligatoire.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <div className="row end mt-3">
-        <button type="button" className="secondary" onClick={onClose}>Annuler</button>
-        <button type="button" disabled={busy} onClick={() => void save()}>Révoquer</button>
+        <button type="button" className="secondary" onClick={onClose}>
+          Annuler
+        </button>
+        <button type="button" disabled={busy} onClick={() => void save()}>
+          Révoquer
+        </button>
       </div>
     </Modal>
   );

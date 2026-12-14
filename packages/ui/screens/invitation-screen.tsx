@@ -53,14 +53,23 @@ export function InvitationScreen() {
     }
   }
 
-  if (!ready) return <div className="grid min-h-screen place-items-center"><p role="status">Chargement…</p></div>;
+  if (!ready)
+    return (
+      <div className="grid min-h-screen place-items-center">
+        <p role="status">Chargement…</p>
+      </div>
+    );
 
   if (done) {
     return (
       <AuthLayout title="Compte activé">
-        <AuthNotice tone="ok" role="status">Votre mot de passe est enregistré.</AuthNotice>
+        <AuthNotice tone="ok" role="status">
+          Votre mot de passe est enregistré.
+        </AuthNotice>
         <p className="text-ink-2">Connectez-vous : vous configurerez ensuite votre application d’authentification (obligatoire).</p>
-        <Link href="/login" className="inline-block rounded-control bg-brand px-4 py-2 font-semibold text-brand-ink no-underline hover:bg-brand-hover">Aller à la connexion</Link>
+        <Link href="/login" className="inline-block rounded-control bg-brand px-4 py-2 font-semibold text-brand-ink no-underline hover:bg-brand-hover">
+          Aller à la connexion
+        </Link>
       </AuthLayout>
     );
   }
@@ -68,7 +77,9 @@ export function InvitationScreen() {
   if (!token.current) {
     return (
       <AuthLayout title="Lien invalide ou expiré" documentTitle="Invitation : lien invalide">
-        <AuthNotice tone="warn" role="status">Ce lien d’invitation est incomplet, a expiré ou a déjà été utilisé.</AuthNotice>
+        <AuthNotice tone="warn" role="status">
+          Ce lien d’invitation est incomplet, a expiré ou a déjà été utilisé.
+        </AuthNotice>
         <p className="text-ink-2">Demandez un nouveau lien à un administrateur.</p>
       </AuthLayout>
     );
@@ -77,9 +88,15 @@ export function InvitationScreen() {
   return (
     <AuthLayout title="Activer votre compte" description="Choisissez votre mot de passe. Il n’est connu que de vous.">
       <form onSubmit={submit}>
-        {error && <AuthNotice tone="bad" role="alert">{error}</AuthNotice>}
+        {error && (
+          <AuthNotice tone="bad" role="alert">
+            {error}
+          </AuthNotice>
+        )}
         <NewPasswordFields password={password} confirmation={confirmation} onPassword={setPassword} onConfirmation={setConfirmation} />
-        <button type="submit" disabled={busy || hints.length > 0 || password !== confirmation || password.length === 0} className="w-full">Activer mon compte</button>
+        <button type="submit" disabled={busy || hints.length > 0 || password !== confirmation || password.length === 0} className="w-full">
+          Activer mon compte
+        </button>
       </form>
     </AuthLayout>
   );

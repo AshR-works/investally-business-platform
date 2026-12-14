@@ -9,7 +9,13 @@ import { applyInput, backspaceOnEmpty, digitsOnly, nextFocus, OTP_LENGTH } from 
  * (espaces et tirets ignorés) et saisie automatique du code reçu (`one-time-code` sur la première case).
  * La valeur est la suite des chiffres saisis (0 à 6 caractères).
  */
-export function OtpInput({ label, value, onChange, disabled = false, autoFocus = false }: {
+export function OtpInput({
+  label,
+  value,
+  onChange,
+  disabled = false,
+  autoFocus = false,
+}: {
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -57,12 +63,16 @@ export function OtpInput({ label, value, onChange, disabled = false, autoFocus =
 
   return (
     <div role="group" aria-labelledby={labelId} className="mb-4">
-      <p id={labelId} className="mb-2 mt-0 font-semibold">{label}</p>
+      <p id={labelId} className="mb-2 mt-0 font-semibold">
+        {label}
+      </p>
       <div className="grid grid-cols-6 gap-2">
         {Array.from({ length: OTP_LENGTH }, (_, index) => (
           <input
             key={index}
-            ref={(element) => { boxes.current[index] = element; }}
+            ref={(element) => {
+              boxes.current[index] = element;
+            }}
             value={value[index] ?? ''}
             onChange={(event) => update(applyInput(value, index, event.target.value))}
             onKeyDown={(event) => onKeyDown(index, event)}

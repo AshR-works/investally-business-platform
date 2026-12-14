@@ -38,26 +38,58 @@ export function OpportunitiesPanel({ company }: { company: { id: string; name: s
     <Card className="mb-8">
       <section aria-labelledby="opportunities-title" className="p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="opportunities-title" className="m-0 text-[length:var(--text-md)]">Opportunités</h2>
-          <Link href={`/opportunities?companyId=${company.id}`} className="text-ink">Ouvrir le pipeline de l’entreprise</Link>
+          <h2 id="opportunities-title" className="m-0 text-[length:var(--text-md)]">
+            Opportunités
+          </h2>
+          <Link href={`/opportunities?companyId=${company.id}`} className="text-ink">
+            Ouvrir le pipeline de l’entreprise
+          </Link>
         </div>
-        {error && <p role="alert" className="error">{error}</p>}
-        {items === null && !error && <p role="status" className="m-0 text-ink-2">Chargement…</p>}
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
+        {items === null && !error && (
+          <p role="status" className="m-0 text-ink-2">
+            Chargement…
+          </p>
+        )}
         {items?.length === 0 && <p className="m-0 text-ink-2">Aucune opportunité pour cette entreprise.</p>}
         {items && items.length > 0 && (
           <div className="table-wrap">
             <table>
               <caption className="sr-only">Opportunités de {company.name}</caption>
-              <thead><tr><th scope="col">Intitulé</th><th scope="col">Montant</th><th scope="col">Étape</th><th scope="col">État</th><th scope="col">Dernière activité</th></tr></thead>
+              <thead>
+                <tr>
+                  <th scope="col">Intitulé</th>
+                  <th scope="col">Montant</th>
+                  <th scope="col">Étape</th>
+                  <th scope="col">État</th>
+                  <th scope="col">Dernière activité</th>
+                </tr>
+              </thead>
               <tbody>
                 {items.map((o) => {
                   const style = statusStyle(OPPORTUNITY_STATUS, o.status);
                   return (
                     <tr key={o.id}>
-                      <td><EntityLink kind="opportunity" id={o.id} label={o.title}><strong>{o.title}</strong></EntityLink></td>
+                      <td>
+                        <EntityLink kind="opportunity" id={o.id} label={o.title}>
+                          <strong>{o.title}</strong>
+                        </EntityLink>
+                      </td>
                       <td>{formatAmount(o.amount, o.currency)}</td>
                       <td>{stageLabel(o.stage)}</td>
-                      <td><Badge tone={style.tone}>{style.label}</Badge>{o.waivedAt && <> <Badge tone="warn">Dérogation</Badge></>}</td>
+                      <td>
+                        <Badge tone={style.tone}>{style.label}</Badge>
+                        {o.waivedAt && (
+                          <>
+                            {' '}
+                            <Badge tone="warn">Dérogation</Badge>
+                          </>
+                        )}
+                      </td>
                       <td>{formatDate(o.lastActivityAt)}</td>
                     </tr>
                   );

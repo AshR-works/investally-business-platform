@@ -44,14 +44,32 @@ export default function ServicesPage() {
   ];
 
   return (
-    <SupervisionFrame view="services" description="Le service des comptes (et sa base) et chaque service déclaré sur le serveur. Un service qui ne répond pas en 2 secondes est réputé en panne.">
-      {error && <p role="alert" className="error">{error}</p>}
+    <SupervisionFrame
+      view="services"
+      description="Le service des comptes (et sa base) et chaque service déclaré sur le serveur. Un service qui ne répond pas en 2 secondes est réputé en panne."
+    >
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <p role="status" className="m-0 font-semibold">{busy ? 'Vérification…' : checkedAt ? `${servicesSummary(services)} Vérifié le ${when(checkedAt)}.` : ''}</p>
-        <button type="button" className="secondary ml-auto" disabled={busy} onClick={() => void check()}>Vérifier de nouveau</button>
+        <p role="status" className="m-0 font-semibold">
+          {busy ? 'Vérification…' : checkedAt ? `${servicesSummary(services)} Vérifié le ${when(checkedAt)}.` : ''}
+        </p>
+        <button type="button" className="secondary ml-auto" disabled={busy} onClick={() => void check()}>
+          Vérifier de nouveau
+        </button>
       </div>
       <Card>
-        <DataTable caption="État des services" columns={columns} rows={services} rowId={(s) => s.service} rowLabel={(s) => serviceLabel(s.service)} empty={busy ? 'Vérification…' : 'Aucun service.'} />
+        <DataTable
+          caption="État des services"
+          columns={columns}
+          rows={services}
+          rowId={(s) => s.service}
+          rowLabel={(s) => serviceLabel(s.service)}
+          empty={busy ? 'Vérification…' : 'Aucun service.'}
+        />
       </Card>
     </SupervisionFrame>
   );

@@ -43,24 +43,43 @@ describeDb('Agréments (HTTP + PostgreSQL)', () => {
   }
   /** Une opportunité de l'entreprise, amenée directement à l'étape voulue en base (la règle du rendez-vous décideur est testée ailleurs). */
   async function opportunityAt(as: As, companyId: string, stage = 'AGREEMENT_IN_PRINCIPLE') {
-    const o = await api.call('POST', '/api/v1/opportunities', { ...as, body: { companyId, title: `Formation ${unique()}`, amount: '8000000', source: 'REFERRAL' } });
+    const o = await api.call('POST', '/api/v1/opportunities', {
+      ...as,
+      body: { companyId, title: `Formation ${unique()}`, amount: '8000000', source: 'REFERRAL' },
+    });
     expect(o.status).toBe(201);
     await t.prisma.db.opportunity.update({ where: { id: o.body.id }, data: { stage: stage as never } });
     return o.body.id as string;
   }
   const register = (as: As, opportunityId: string, extra: Record<string, unknown> = {}) =>
     api.call('POST', '/api/v1/approvals', { ...as, body: { opportunityId, amount: '12500000', receivedOn: today(), ...extra } });
-  const act = (as: As, id: string, action: 'honor' | 'expire' | 'cancel', body: Record<string, unknown>) => api.call('POST', `/api/v1/approvals/${id}/${action}`, { ...as, body });
+  const act = (as: As, id: string, action: 'honor' | 'expire' | 'cancel', body: Record<string, unknown>) =>
+    api.call('POST', `/api/v1/approvals/${id}/${action}`, { ...as, body });
 
   it('cycle : enregistrer, lire, honorer (par la Finance) ; l’entreprise devient « Cliente » ; versions et états suivent', async () => {
     const { am, chef, fin, companyId } = await team();
     const op = await opportunityAt(am, companyId);
     const a = await register(am, op, { places: 8, validUntil: '2099-12-31' });
     expect(a.status).toBe(201);
-    expect(a.body).toMatchObject({ status: 'RECEIVED', amount: '12500000.00', currency: 'XAF', places: 8, validUntil: '2099-12-31', opportunityId: op, pastValidity: false, version: 1 });
+    expect(a.body).toMatchObject({
+      status: 'RECEIVED',
+      amount: '12500000.00',
+      currency: 'XAF',
+      places: 8,
+      validUntil: '2099-12-31',
+      opportunityId: op,
+      pastValidity: false,
+      version: 1,
+    });
     expect((await api.call('GET', `/api/v1/companies/${companyId}`, am)).body.status).toBe('CLIENT');
     expect((await api.call('GET', `/api/v1/approvals/${a.body.id}`, am)).body).toMatchObject({
-      id: a.body.id, opportunityTitle: expect.stringContaining('Formation'), amount: '12500000.00', places: 8, currency: 'XAF', receivedOn: today(), validUntil: '2099-12-31',
+      id: a.body.id,
+      opportunityTitle: expect.stringContaining('Formation'),
+      amount: '12500000.00',
+      places: 8,
+      currency: 'XAF',
+      receivedOn: today(),
+      validUntil: '2099-12-31',
     });
     const honored = await act(fin, a.body.id, 'honor', { version: 1 });
     expect(honored.status).toBe(200);
@@ -196,7 +215,10 @@ describeDb('Agréments (HTTP + PostgreSQL)', () => {
 
   it('demandé puis reçu : la demande ne rend pas l’entreprise « Cliente », la réception si ; la Finance ne peut honorer qu’un agrément reçu', async () => {
     const { am, chef, fin, other, companyId } = await team();
-    const asked = await api.call('POST', '/api/v1/approvals', { ...am, body: { opportunityId: await opportunityAt(am, companyId), amount: '4000000', requested: true } });
+    const asked = await api.call('POST', '/api/v1/approvals', {
+      ...am,
+      body: { opportunityId: await opportunityAt(am, companyId), amount: '4000000', requested: true },
+    });
     expect(asked.status).toBe(201);
     expect(asked.body).toMatchObject({ status: 'REQUESTED', receivedOn: null, version: 1 });
     expect((await api.call('GET', `/api/v1/companies/${companyId}`, am)).body.status).not.toBe('CLIENT');
@@ -216,7 +238,10 @@ describeDb('Agréments (HTTP + PostgreSQL)', () => {
     const op = await opportunityAt(am, companyId);
     const second = await api.call('POST', '/api/v1/approvals', { ...am, body: { opportunityId: op, amount: '100', requested: true } });
     expect((await register(am, op)).status).toBe(409);
-    expect((await act(chef, second.body.id, 'cancel', { version: 1, reason: 'Le client renonce' })).body).toMatchObject({ status: 'CANCELLED', receivedOn: null });
+    expect((await act(chef, second.body.id, 'cancel', { version: 1, reason: 'Le client renonce' })).body).toMatchObject({
+      status: 'CANCELLED',
+      receivedOn: null,
+    });
     expect((await register(am, op)).status).toBe(201);
   }, 180_000);
 

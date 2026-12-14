@@ -10,8 +10,15 @@ const manifest = JSON.parse(readFileSync(join(repo, 'docs', 'base-de-donnees', '
   referenceData: Record<string, number>;
   tablesCount: number;
 };
-const sha256 = (name: string) => createHash('sha256').update(readFileSync(join(migrationsDir, name, 'migration.sql'))).digest('hex');
-const onDisk = () => readdirSync(migrationsDir, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(migrationsDir, d.name, 'migration.sql'))).map((d) => d.name).sort();
+const sha256 = (name: string) =>
+  createHash('sha256')
+    .update(readFileSync(join(migrationsDir, name, 'migration.sql')))
+    .digest('hex');
+const onDisk = () =>
+  readdirSync(migrationsDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join(migrationsDir, d.name, 'migration.sql')))
+    .map((d) => d.name)
+    .sort();
 
 /**
  * Base de données V1 (production) : les migrations de la V1 sont figées. Les modifier ferait diverger une base déjà installée de celle que le dépôt décrit ; ce test
@@ -42,7 +49,14 @@ describe('Base de données V1 : migrations figées', () => {
 
   it('les données de référence attendues d’une base neuve sont déclarées (rôles, droits, types, modèles)', () => {
     expect(Object.keys(manifest.referenceData).sort()).toEqual([
-      'hr.contract_types', 'hr.journey_template_tasks', 'hr.journey_templates', 'hr.leave_settings', 'hr.leave_types', 'iam.permissions', 'iam.role_permissions', 'iam.roles',
+      'hr.contract_types',
+      'hr.journey_template_tasks',
+      'hr.journey_templates',
+      'hr.leave_settings',
+      'hr.leave_types',
+      'iam.permissions',
+      'iam.role_permissions',
+      'iam.roles',
     ]);
     expect(manifest.referenceData['iam.roles']).toBe(10);
     expect(manifest.referenceData['hr.journey_templates']).toBe(2);

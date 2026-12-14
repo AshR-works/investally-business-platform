@@ -2,20 +2,50 @@ import { describe, expect, it } from 'vitest';
 // Cohérence interface ↔ serveur : le domaine RÉEL de l'agrément valide les mêmes saisies.
 import { Approval } from '../../api/src/modules/business-development/domain/approval';
 import {
-  APPROVAL_ACTION_LABEL, PAYER_TYPES, payerText, validateReceivedOn,
-  APPROVAL_STATUS, approvalActions, buildApprovalBody, coverageText, eligibleOpportunities, EMPTY_APPROVAL_FORM, validateApprovalFields, validateReason,
+  APPROVAL_ACTION_LABEL,
+  PAYER_TYPES,
+  payerText,
+  validateReceivedOn,
+  APPROVAL_STATUS,
+  approvalActions,
+  buildApprovalBody,
+  coverageText,
+  eligibleOpportunities,
+  EMPTY_APPROVAL_FORM,
+  validateApprovalFields,
+  validateReason,
   type ApprovalForm,
 } from '../lib/approvals';
 import type { Opportunity } from '../lib/types';
 
 const now = new Date('2026-11-07T10:00:00Z');
 const today = '2026-11-07';
-const form = (patch: Partial<ApprovalForm> = {}): ApprovalForm => ({ opportunityId: 'op1', amount: '12 500 000', places: '', currency: 'XAF', receivedOn: '2026-11-05', validUntil: '', requested: false, payerName: '', payerType: '', ...patch });
+const form = (patch: Partial<ApprovalForm> = {}): ApprovalForm => ({
+  opportunityId: 'op1',
+  amount: '12 500 000',
+  places: '',
+  currency: 'XAF',
+  receivedOn: '2026-11-05',
+  validUntil: '',
+  requested: false,
+  payerName: '',
+  payerType: '',
+  ...patch,
+});
 const serverAccepts = (f: ApprovalForm): boolean => {
   try {
     Approval.register({
-      id: 'x', companyId: 'c1', opportunityId: f.opportunityId || 'op1', amount: f.amount || null, places: f.places ? Number(f.places) : null,
-      currency: f.currency, receivedOn: f.receivedOn, validUntil: f.validUntil || null, payerName: f.payerName || null, payerType: f.payerType || null, now,
+      id: 'x',
+      companyId: 'c1',
+      opportunityId: f.opportunityId || 'op1',
+      amount: f.amount || null,
+      places: f.places ? Number(f.places) : null,
+      currency: f.currency,
+      receivedOn: f.receivedOn,
+      validUntil: f.validUntil || null,
+      payerName: f.payerName || null,
+      payerType: f.payerType || null,
+      now,
     });
     return true;
   } catch {
@@ -52,16 +82,40 @@ describe('agrément : saisie', () => {
     expect(validateApprovalFields(form({ validUntil: '2027-03-31' }), { today })).toEqual({});
   });
   it('construit un corps où seuls les champs renseignés partent', () => {
-    expect(buildApprovalBody(form({ places: '8', validUntil: '2027-03-31' }))).toEqual({ opportunityId: 'op1', receivedOn: '2026-11-05', amount: '12 500 000', places: 8, currency: 'XAF', validUntil: '2027-03-31' });
+    expect(buildApprovalBody(form({ places: '8', validUntil: '2027-03-31' }))).toEqual({
+      opportunityId: 'op1',
+      receivedOn: '2026-11-05',
+      amount: '12 500 000',
+      places: 8,
+      currency: 'XAF',
+      validUntil: '2027-03-31',
+    });
     expect(buildApprovalBody(form({ amount: '', places: '8', currency: '' }))).toEqual({ opportunityId: 'op1', receivedOn: '2026-11-05', places: 8 });
   });
 });
 
 describe('cohérence avec le domaine réel du serveur', () => {
   const cases: Partial<ApprovalForm>[] = [
-    {}, { amount: '', places: '12' }, { places: '12' }, { amount: '' }, { amount: '0' }, { amount: '1.234' }, { amount: '', places: '0' }, { amount: '', places: '2,5' },
-    { currency: 'EURO' }, { currency: 'fcfa' }, { receivedOn: '2026-02-31' }, { receivedOn: '2026-11-08' }, { validUntil: '2026-11-04' }, { validUntil: '2027-03-31' }, { validUntil: '2027-13-01' },
-    { payerName: 'Banque X', payerType: 'ORGANISM' }, { payerName: 'Banque X' }, { payerType: 'LANDLORD' }, { payerName: 'x'.repeat(201), payerType: 'EMPLOYER' }, { payerName: 'Banque X', payerType: 'AUTRE' },
+    {},
+    { amount: '', places: '12' },
+    { places: '12' },
+    { amount: '' },
+    { amount: '0' },
+    { amount: '1.234' },
+    { amount: '', places: '0' },
+    { amount: '', places: '2,5' },
+    { currency: 'EURO' },
+    { currency: 'fcfa' },
+    { receivedOn: '2026-02-31' },
+    { receivedOn: '2026-11-08' },
+    { validUntil: '2026-11-04' },
+    { validUntil: '2027-03-31' },
+    { validUntil: '2027-13-01' },
+    { payerName: 'Banque X', payerType: 'ORGANISM' },
+    { payerName: 'Banque X' },
+    { payerType: 'LANDLORD' },
+    { payerName: 'x'.repeat(201), payerType: 'EMPLOYER' },
+    { payerName: 'Banque X', payerType: 'AUTRE' },
   ];
   it.each(cases.map((c, i) => [i, c] as const))('saisie %i : l’interface et le serveur décident pareil', (_i, patch) => {
     const f = form(patch);
@@ -81,7 +135,13 @@ describe('agrément : lecture et actions', () => {
     expect(coverageText({ amount: '1000.00', currency: 'XAF', places: 3 })).toContain(' · 3 places');
   });
   it('les opportunités éligibles ont franchi l’accord de principe et ne sont pas perdues', () => {
-    const items = [opp({ id: 'a', stage: 'NEGOTIATION' }), opp({ id: 'b', stage: 'AGREEMENT_IN_PRINCIPLE' }), opp({ id: 'c', stage: 'ACCREDITATION' }), opp({ id: 'd', stage: 'ACCREDITATION', status: 'LOST' }), opp({ id: 'e', stage: 'ACCREDITATION', status: 'WON' })];
+    const items = [
+      opp({ id: 'a', stage: 'NEGOTIATION' }),
+      opp({ id: 'b', stage: 'AGREEMENT_IN_PRINCIPLE' }),
+      opp({ id: 'c', stage: 'ACCREDITATION' }),
+      opp({ id: 'd', stage: 'ACCREDITATION', status: 'LOST' }),
+      opp({ id: 'e', stage: 'ACCREDITATION', status: 'WON' }),
+    ];
     expect(eligibleOpportunities(items).map((o) => o.id)).toEqual(['b', 'c', 'e']);
   });
   it('seul un agrément reçu se clôt ; honorer et annuler ont chacun leur droit', () => {
@@ -102,7 +162,12 @@ describe('agrément : lecture et actions', () => {
 describe('agrément : demandé et payeur tiers (D41)', () => {
   it('un agrément demandé n’exige ni date de réception ni fichier ; le corps n’envoie pas de date', () => {
     expect(validateApprovalFields(form({ requested: true, receivedOn: '' }), { today })).toEqual({});
-    expect(buildApprovalBody(form({ requested: true, receivedOn: '' }))).toEqual({ opportunityId: 'op1', requested: true, amount: '12 500 000', currency: 'XAF' });
+    expect(buildApprovalBody(form({ requested: true, receivedOn: '' }))).toEqual({
+      opportunityId: 'op1',
+      requested: true,
+      amount: '12 500 000',
+      currency: 'XAF',
+    });
   });
   it('le payeur tiers : nom et type ensemble, ou aucun (le client paie) ; le corps les envoie ensemble', () => {
     expect(validateApprovalFields(form({ payerName: 'Banque X' }), { today }).payerName).toMatch(/nom et le type/);

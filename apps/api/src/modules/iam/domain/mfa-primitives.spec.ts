@@ -7,7 +7,13 @@ const RFC_SECRET = Buffer.from('12345678901234567890', 'ascii');
 
 describe('base32 (A1) — vecteurs RFC 4648 §10', () => {
   it.each([
-    ['', ''], ['f', 'MY'], ['fo', 'MZXQ'], ['foo', 'MZXW6'], ['foob', 'MZXW6YQ'], ['fooba', 'MZXW6YTB'], ['foobar', 'MZXW6YTBOI'],
+    ['', ''],
+    ['f', 'MY'],
+    ['fo', 'MZXQ'],
+    ['foo', 'MZXW6'],
+    ['foob', 'MZXW6YQ'],
+    ['fooba', 'MZXW6YTB'],
+    ['foobar', 'MZXW6YTBOI'],
   ])('encode %p → %p', (plain, encoded) => {
     expect(base32Encode(Buffer.from(plain))).toBe(encoded);
   });
@@ -31,8 +37,16 @@ describe('base32 (A1) — vecteurs RFC 4648 §10', () => {
 
 describe('HOTP — vecteurs RFC 4226 annexe D (6 chiffres)', () => {
   it.each([
-    [0, '755224'], [1, '287082'], [2, '359152'], [3, '969429'], [4, '338314'],
-    [5, '254676'], [6, '287922'], [7, '162583'], [8, '399871'], [9, '520489'],
+    [0, '755224'],
+    [1, '287082'],
+    [2, '359152'],
+    [3, '969429'],
+    [4, '338314'],
+    [5, '254676'],
+    [6, '287922'],
+    [7, '162583'],
+    [8, '399871'],
+    [9, '520489'],
   ])('compteur %i → %s', (counter, expected) => {
     expect(hotp(RFC_SECRET, counter)).toBe(expected);
   });
@@ -40,8 +54,12 @@ describe('HOTP — vecteurs RFC 4226 annexe D (6 chiffres)', () => {
 
 describe('TOTP (A2) — vecteurs RFC 6238 annexe B (SHA-1)', () => {
   it.each([
-    [59, '94287082'], [1111111109, '07081804'], [1111111111, '14050471'],
-    [1234567890, '89005924'], [2000000000, '69279037'], [20000000000, '65353130'],
+    [59, '94287082'],
+    [1111111109, '07081804'],
+    [1111111111, '14050471'],
+    [1234567890, '89005924'],
+    [2000000000, '69279037'],
+    [20000000000, '65353130'],
   ])('à T=%i, 8 chiffres → %s', (seconds, expected) => {
     expect(totp(RFC_SECRET, seconds * 1000, 8)).toBe(expected);
   });
@@ -68,7 +86,7 @@ describe('verifyTotp — fenêtre et anti-rejeu (A2, A3)', () => {
     expect(verify(codeAt(step))).toEqual({ ok: true, step });
   });
 
-  it('accepte une dérive d\'un pas dans les deux sens, refuse deux pas', () => {
+  it("accepte une dérive d'un pas dans les deux sens, refuse deux pas", () => {
     expect(verify(codeAt(step - 1))).toEqual({ ok: true, step: step - 1 });
     expect(verify(codeAt(step + 1))).toEqual({ ok: true, step: step + 1 });
     expect(verify(codeAt(step - 2))).toEqual({ ok: false });
@@ -100,7 +118,7 @@ describe('verifyTotp — fenêtre et anti-rejeu (A2, A3)', () => {
     expect(verify(hotp(other, step))).toEqual({ ok: false });
   });
 
-  it('ne plante pas près de l\'instant 0 (pas négatifs ignorés)', () => {
+  it("ne plante pas près de l'instant 0 (pas négatifs ignorés)", () => {
     expect(verifyTotp({ secret: RFC_SECRET, code: '000000', nowMs: 0, lastUsedStep: null })).toBeDefined();
   });
 });
@@ -111,7 +129,11 @@ describe('otpauthUri', () => {
     expect(uri.startsWith('otpauth://totp/Investally%20CRM:marie%40investally.test?')).toBe(true);
     const params = new URL(uri).searchParams;
     expect(Object.fromEntries(params)).toEqual({
-      secret: 'MZXW6YTBOI', issuer: 'Investally CRM', algorithm: 'SHA1', digits: '6', period: '30',
+      secret: 'MZXW6YTBOI',
+      issuer: 'Investally CRM',
+      algorithm: 'SHA1',
+      digits: '6',
+      period: '30',
     });
   });
 });
@@ -127,15 +149,15 @@ describe('codes de secours (A6)', () => {
   });
 
   it.each([
-    ['abcde-fghjk', 'ABCDEFGHJK'], ['ABCDE FGHJK', 'ABCDEFGHJK'], ['  abcdefghjk  ', 'ABCDEFGHJK'], ['ABCDE-FGH-JK', 'ABCDEFGHJK'],
+    ['abcde-fghjk', 'ABCDEFGHJK'],
+    ['ABCDE FGHJK', 'ABCDEFGHJK'],
+    ['  abcdefghjk  ', 'ABCDEFGHJK'],
+    ['ABCDE-FGH-JK', 'ABCDEFGHJK'],
   ])('normalise %p', (input, expected) => {
     expect(normalizeRecoveryCode(input)).toBe(expected);
   });
 
-  it.each(['', 'ABCDE', 'ABCDEFGHJKL', 'ABCDEFGHI0', 'ABCDEFGHIO', 'ABCDE-FGHJ!', null as unknown as string])(
-    'rejette la saisie impossible %p',
-    (bad) => {
-      expect(normalizeRecoveryCode(bad)).toBeNull();
-    },
-  );
+  it.each(['', 'ABCDE', 'ABCDEFGHJKL', 'ABCDEFGHI0', 'ABCDEFGHIO', 'ABCDE-FGHJ!', null as unknown as string])('rejette la saisie impossible %p', (bad) => {
+    expect(normalizeRecoveryCode(bad)).toBeNull();
+  });
 });

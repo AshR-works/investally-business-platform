@@ -39,7 +39,10 @@ const subjectOf = (raw: string | undefined): string => {
 };
 
 const amountOf = (raw: string | number | undefined): string => {
-  const text = String(raw ?? '').trim().replace(/\s/g, '').replace(',', '.');
+  const text = String(raw ?? '')
+    .trim()
+    .replace(/\s/g, '')
+    .replace(',', '.');
   if (!/^\d{1,12}(\.\d{1,2})?$/.test(text) || Number(text) <= 0) {
     throw new DomainError('VALIDATION', 'Le montant doit être un nombre positif (deux décimales au plus)');
   }
@@ -75,7 +78,14 @@ export class Offer extends AggregateRoot {
   }
 
   static create(input: {
-    id: string; reference: string; companyId: string; subject: string; amount: string | number; currency?: string; note?: string | null; now: Date;
+    id: string;
+    reference: string;
+    companyId: string;
+    subject: string;
+    amount: string | number;
+    currency?: string;
+    note?: string | null;
+    now: Date;
   }): Offer {
     if (!input.companyId) throw new DomainError('VALIDATION', 'Une offre est faite à une entreprise');
     return new Offer({
@@ -156,19 +166,45 @@ export class Offer extends AggregateRoot {
     this.props = { ...this.props, withdrawnReason: text, decidedAt: now };
   }
 
-  get id(): string { return this.props.id; }
-  get reference(): string { return this.props.reference; }
-  get companyId(): string { return this.props.companyId; }
-  get subject(): string { return this.props.subject; }
-  get amount(): string { return this.props.amount; }
-  get currency(): string { return this.props.currency; }
-  get status(): OfferStatus { return this.props.status; }
-  get note(): string | null { return this.props.note; }
-  get submittedAt(): Date | null { return this.props.submittedAt; }
-  get decidedAt(): Date | null { return this.props.decidedAt; }
-  get withdrawnReason(): string | null { return this.props.withdrawnReason; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get reference(): string {
+    return this.props.reference;
+  }
+  get companyId(): string {
+    return this.props.companyId;
+  }
+  get subject(): string {
+    return this.props.subject;
+  }
+  get amount(): string {
+    return this.props.amount;
+  }
+  get currency(): string {
+    return this.props.currency;
+  }
+  get status(): OfferStatus {
+    return this.props.status;
+  }
+  get note(): string | null {
+    return this.props.note;
+  }
+  get submittedAt(): Date | null {
+    return this.props.submittedAt;
+  }
+  get decidedAt(): Date | null {
+    return this.props.decidedAt;
+  }
+  get withdrawnReason(): string | null {
+    return this.props.withdrawnReason;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
   /** Les relances et la décharge n'ont de sens que pour une offre en cours. */
   get isOpen(): boolean {
     return this.props.status === OfferStatus.Submitted || this.props.status === OfferStatus.ReceiptReceived;

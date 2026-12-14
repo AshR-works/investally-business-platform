@@ -9,7 +9,16 @@ const declare = (over: Partial<{ employeeId: string; day: string; mode: string }
 describe('PresenceDeclaration', () => {
   it('déclare un mode pour un jour : une valeur parmi trois, rien d’autre', () => {
     const p = declare();
-    expect(p).toMatchObject({ id: 'p1', employeeId: uuid, day: '2026-11-10', mode: 'REMOTE', declaredByUserId: 'u1', version: 1, createdAt: now, updatedAt: now });
+    expect(p).toMatchObject({
+      id: 'p1',
+      employeeId: uuid,
+      day: '2026-11-10',
+      mode: 'REMOTE',
+      declaredByUserId: 'u1',
+      version: 1,
+      createdAt: now,
+      updatedAt: now,
+    });
   });
 
   it('la liste des modes du domaine est celle de l’interface de programmation', () => {
@@ -48,7 +57,13 @@ describe('PresenceDeclaration', () => {
 });
 
 describe('coversWholeDay : une absence interdit la déclaration seulement si elle couvre la journée entière', () => {
-  const period = (over: Partial<{ start: string; end: string; startHalf: boolean; endHalf: boolean }> = {}) => ({ start: '2026-11-10', end: '2026-11-12', startHalf: false, endHalf: false, ...over });
+  const period = (over: Partial<{ start: string; end: string; startHalf: boolean; endHalf: boolean }> = {}) => ({
+    start: '2026-11-10',
+    end: '2026-11-12',
+    startHalf: false,
+    endHalf: false,
+    ...over,
+  });
 
   it('un jour du milieu est couvert, un jour hors période ne l’est pas', () => {
     expect(coversWholeDay(period(), '2026-11-11')).toBe(true);

@@ -25,7 +25,7 @@ describe('decideAccess', () => {
     expect(decideAccess({ ...base, grants, permission: 'bd.company.read', resourceOwnerId: 'report-1' }).allowed).toBe(false);
   });
 
-  it("étend la portée TEAM aux subordonnés directs seulement", () => {
+  it('étend la portée TEAM aux subordonnés directs seulement', () => {
     const grants = [{ permission: 'bd.company.update', scope: Scope.Team }];
     expect(decideAccess({ ...base, grants, permission: 'bd.company.update', resourceOwnerId: 'report-1' }).allowed).toBe(true);
     expect(decideAccess({ ...base, grants, permission: 'bd.company.update', resourceOwnerId: 'me' }).allowed).toBe(true);

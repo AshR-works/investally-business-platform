@@ -72,19 +72,66 @@ export default function ApprovalsPage() {
   }
 
   const columns: Column<Approval>[] = [
-    { id: 'opportunity', weight: 3, header: 'Agrément', cell: (a) => <EntityLink kind="approval" id={a.id} label={a.opportunityTitle}><strong>{a.opportunityTitle}</strong></EntityLink> },
-    { id: 'company', weight: 3, header: 'Entreprise', cell: (a) => <EntityLink kind="company" id={a.companyId} label={a.companyName}>{a.companyName}</EntityLink> },
+    {
+      id: 'opportunity',
+      weight: 3,
+      header: 'Agrément',
+      cell: (a) => (
+        <EntityLink kind="approval" id={a.id} label={a.opportunityTitle}>
+          <strong>{a.opportunityTitle}</strong>
+        </EntityLink>
+      ),
+    },
+    {
+      id: 'company',
+      weight: 3,
+      header: 'Entreprise',
+      cell: (a) => (
+        <EntityLink kind="company" id={a.companyId} label={a.companyName}>
+          {a.companyName}
+        </EntityLink>
+      ),
+    },
     { id: 'covers', weight: 2.6, header: 'Couvre', cell: (a) => coverageText(a) },
     { id: 'payer', weight: 2.2, header: 'Payeur', cell: (a) => payerText(a) },
-    { id: 'valid', weight: 2.2, header: 'Valide jusqu’au', cell: (a) => <>{a.validUntil ? formatDate(`${a.validUntil}T00:00:00Z`) : '—'}{a.pastValidity && <> <Badge tone="warn">Validité dépassée</Badge></>}</> },
-    { id: 'status', weight: 1.8, header: 'État', cell: (a) => { const s = APPROVAL_STATUS[a.status] ?? { label: a.status, tone: 'neutral' as const }; return <Badge tone={s.tone}>{s.label}</Badge>; } },
     {
-      id: 'actions', weight: 0.8, header: 'Actions', srOnlyHeader: true, align: 'right',
+      id: 'valid',
+      weight: 2.2,
+      header: 'Valide jusqu’au',
+      cell: (a) => (
+        <>
+          {a.validUntil ? formatDate(`${a.validUntil}T00:00:00Z`) : '—'}
+          {a.pastValidity && (
+            <>
+              {' '}
+              <Badge tone="warn">Validité dépassée</Badge>
+            </>
+          )}
+        </>
+      ),
+    },
+    {
+      id: 'status',
+      weight: 1.8,
+      header: 'État',
+      cell: (a) => {
+        const s = APPROVAL_STATUS[a.status] ?? { label: a.status, tone: 'neutral' as const };
+        return <Badge tone={s.tone}>{s.label}</Badge>;
+      },
+    },
+    {
+      id: 'actions',
+      weight: 0.8,
+      header: 'Actions',
+      srOnlyHeader: true,
+      align: 'right',
       cell: (a) => (
         <RowActions label={`Actions pour l’agrément ${a.opportunityTitle}`}>
           <RowAction onClick={() => setDialog({ kind: 'document', approval: a })}>Document signé</RowAction>
           {approvalActions(a, rights).map((action) => (
-            <RowAction key={action} danger={action === 'cancel'} onClick={() => setDialog({ kind: action, approval: a })}>{APPROVAL_ACTION_LABEL[action]}</RowAction>
+            <RowAction key={action} danger={action === 'cancel'} onClick={() => setDialog({ kind: action, approval: a })}>
+              {APPROVAL_ACTION_LABEL[action]}
+            </RowAction>
           ))}
         </RowActions>
       ),
@@ -99,13 +146,27 @@ export default function ApprovalsPage() {
         description="Les promesses de paiement signées par les clients, dans votre périmètre. Un agrément s’enregistre depuis la fiche de l’entreprise, une fois l’accord de principe obtenu."
       />
       <CompanyContextBar ctx={ctx} section="Agréments" />
-      {loadError && <p role="alert" className="error">{loadError}</p>}
+      {loadError && (
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+      )}
       <Card>
         <Toolbar>
-          <QuickFilters label="Filtrer par état" value={status} options={STATUS_OPTIONS} onChange={(value) => { setPage(1); setStatus(value); }} />
+          <QuickFilters
+            label="Filtrer par état"
+            value={status}
+            options={STATUS_OPTIONS}
+            onChange={(value) => {
+              setPage(1);
+              setStatus(value);
+            }}
+          />
         </Toolbar>
         <Toolbar>
-          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">{data.total} agrément{data.total > 1 ? 's' : ''}</p>
+          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+            {data.total} agrément{data.total > 1 ? 's' : ''}
+          </p>
         </Toolbar>
         <DataTable
           caption="Agréments"
@@ -118,7 +179,14 @@ export default function ApprovalsPage() {
         />
         <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onPage={setPage} />
       </Card>
-      <ApprovalDialogs dialog={dialog} onClose={() => setDialog(null)} onDone={async () => { setDialog(null); await load(); }} />
+      <ApprovalDialogs
+        dialog={dialog}
+        onClose={() => setDialog(null)}
+        onDone={async () => {
+          setDialog(null);
+          await load();
+        }}
+      />
     </>
   );
 }

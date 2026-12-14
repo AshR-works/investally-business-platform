@@ -1,19 +1,29 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../platform/prisma.service';
-import {
-  AdminRequest, AdminRequestKind, AdminRequestPayload, AdminRequestProps, AdminRequestRepository, AdminRequestStatus,
-} from '../domain/admin-request';
+import { AdminRequest, AdminRequestKind, AdminRequestPayload, AdminRequestProps, AdminRequestRepository, AdminRequestStatus } from '../domain/admin-request';
 
 type Row = {
-  id: string; kind: string; status: string; subjectKey: string; targetUserId: string | null; payload: Prisma.JsonValue;
-  requestedBy: string; requestedAt: Date; expiresAt: Date; decidedBy: string | null; decidedAt: Date | null;
+  id: string;
+  kind: string;
+  status: string;
+  subjectKey: string;
+  targetUserId: string | null;
+  payload: Prisma.JsonValue;
+  requestedBy: string;
+  requestedAt: Date;
+  expiresAt: Date;
+  decidedBy: string | null;
+  decidedAt: Date | null;
 };
 
 /** Reconstitue une demande depuis sa ligne ; la base garantit (types énumérés) que le type et le statut sont connus. */
 function toDomain(row: Row): AdminRequest {
   return AdminRequest.restore({
-    ...row, kind: row.kind as AdminRequestKind, status: row.status as AdminRequestStatus, payload: row.payload as AdminRequestPayload,
+    ...row,
+    kind: row.kind as AdminRequestKind,
+    status: row.status as AdminRequestStatus,
+    payload: row.payload as AdminRequestPayload,
   });
 }
 

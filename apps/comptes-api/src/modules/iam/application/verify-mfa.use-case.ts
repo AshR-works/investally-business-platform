@@ -1,11 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork,
-} from '@investally/noyau';
+import { ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import {
-  LOGIN_ATTEMPT_REPOSITORY, LoginAttemptRepository, LoginOutcome, SESSION_REPOSITORY, SessionRepository,
-  USER_REPOSITORY, UserRepository,
+  LOGIN_ATTEMPT_REPOSITORY,
+  LoginAttemptRepository,
+  LoginOutcome,
+  SESSION_REPOSITORY,
+  SessionRepository,
+  USER_REPOSITORY,
+  UserRepository,
 } from '../domain/auth-repositories';
 import { base32Decode } from '../domain/base32';
 import { normalizeRecoveryCode } from '../domain/recovery-codes';
@@ -120,9 +123,10 @@ export class VerifyMfaUseCase {
       entityType: 'UserSession',
       entityId: session.id,
       action: AuditAction.MfaChange,
-      newValue: recoveryCodesRemaining === undefined
-        ? { event: 'mfa_verified', method: 'totp' }
-        : { event: 'mfa_verified', method: 'recovery_code', recoveryCodesRemaining },
+      newValue:
+        recoveryCodesRemaining === undefined
+          ? { event: 'mfa_verified', method: 'totp' }
+          : { event: 'mfa_verified', method: 'recovery_code', recoveryCodesRemaining },
     });
     return {
       ok: true,
@@ -157,12 +161,19 @@ export class VerifyMfaUseCase {
       await this.users.save(user);
     }
     await this.attempts.record({
-      id: this.ids.next(), emailKey: user.email.key, userId: user.id, ipAddress: command.actor.ipAddress,
-      outcome: LoginOutcome.MfaFailed, createdAt: now,
+      id: this.ids.next(),
+      emailKey: user.email.key,
+      userId: user.id,
+      ipAddress: command.actor.ipAddress,
+      outcome: LoginOutcome.MfaFailed,
+      createdAt: now,
     });
     await this.audit.record({
       actor: { ...command.actor, userId: user.id, sessionId: command.sessionId },
-      module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.LoginFailed,
+      module: 'iam',
+      entityType: 'User',
+      entityId: user.id,
+      action: AuditAction.LoginFailed,
       newValue: { reason: `MFA_${reason}` },
     });
     return { ok: false };

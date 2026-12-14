@@ -11,7 +11,15 @@ import { PageTabs } from '../../../../../components/hr/page-tabs';
 import { PageHeading } from '../../../../../components/page-heading';
 import { api, ApiError } from '../../../../../lib/api';
 import { useAuth } from '../../../../../lib/auth-context';
-import { CONTRACT_PAGES, DEADLINE_WINDOWS, daysLeftText, DEFAULT_DEADLINE_DAYS, type Deadline, deadlineKindLabel, deadlineTone } from '../../../../../lib/contracts';
+import {
+  CONTRACT_PAGES,
+  DEADLINE_WINDOWS,
+  daysLeftText,
+  DEFAULT_DEADLINE_DAYS,
+  type Deadline,
+  deadlineKindLabel,
+  deadlineTone,
+} from '../../../../../lib/contracts';
 import { formatDate } from '../../../../../lib/format';
 import { canAll } from '../../../../../lib/permissions';
 
@@ -39,15 +47,29 @@ export default function ContractDeadlinesPage() {
       setLoading(false);
     }
   }, [allowed, days]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-  const columns = useMemo<Column<Deadline>[]>(() => [
-    { id: 'date', weight: 1.6, header: 'Date', cell: (d) => formatDate(`${d.date}T00:00:00Z`) },
-    { id: 'left', weight: 1.8, header: 'Échéance', cell: (d) => <Badge tone={deadlineTone(d.daysLeft)}>{daysLeftText(d.daysLeft)}</Badge> },
-    { id: 'employee', weight: 3, header: 'Employé', cell: (d) => <EntityLink kind="employee" id={d.employeeId} label={d.employeeName}>{d.employeeName}</EntityLink> },
-    { id: 'kind', weight: 2.6, header: 'Nature', cell: (d) => deadlineKindLabel(d.kind) },
-    { id: 'type', weight: 2.4, header: 'Contrat', cell: (d) => d.contractTypeLabel },
-  ], []);
+  const columns = useMemo<Column<Deadline>[]>(
+    () => [
+      { id: 'date', weight: 1.6, header: 'Date', cell: (d) => formatDate(`${d.date}T00:00:00Z`) },
+      { id: 'left', weight: 1.8, header: 'Échéance', cell: (d) => <Badge tone={deadlineTone(d.daysLeft)}>{daysLeftText(d.daysLeft)}</Badge> },
+      {
+        id: 'employee',
+        weight: 3,
+        header: 'Employé',
+        cell: (d) => (
+          <EntityLink kind="employee" id={d.employeeId} label={d.employeeName}>
+            {d.employeeName}
+          </EntityLink>
+        ),
+      },
+      { id: 'kind', weight: 2.6, header: 'Nature', cell: (d) => deadlineKindLabel(d.kind) },
+      { id: 'type', weight: 2.4, header: 'Contrat', cell: (d) => d.contractTypeLabel },
+    ],
+    [],
+  );
 
   if (!allowed) {
     return (
@@ -66,16 +88,26 @@ export default function ContractDeadlinesPage() {
         description="Les contrats en cours dont la fin, ou la fin de la période d’essai, approche. Aucune notification n’est envoyée : consultez cet écran régulièrement."
       />
       <PageTabs label="Contrats" pages={CONTRACT_PAGES} current="deadlines" />
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <Card>
         <Toolbar>
           <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
             Période
             <select value={days} onChange={(e) => setDays(Number(e.target.value))} style={{ width: 'auto', marginTop: 0 }}>
-              {DEADLINE_WINDOWS.map((d) => <option key={d} value={d}>{d} prochains jours</option>)}
+              {DEADLINE_WINDOWS.map((d) => (
+                <option key={d} value={d}>
+                  {d} prochains jours
+                </option>
+              ))}
             </select>
           </label>
-          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">{loading ? 'Chargement…' : `${rows.length} échéance${rows.length > 1 ? 's' : ''}`}</p>
+          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+            {loading ? 'Chargement…' : `${rows.length} échéance${rows.length > 1 ? 's' : ''}`}
+          </p>
         </Toolbar>
         <DataTable
           caption="Contrats à échéance"

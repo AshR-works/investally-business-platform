@@ -8,20 +8,28 @@ export class InMemoryEvaluations implements EvaluationRepository {
 
   async save(evaluation: Evaluation) {
     if (this.items.includes(evaluation)) return;
-    if (this.items.some((e) => e.enrollmentId === evaluation.enrollmentId)) throw new DomainError('CONFLICT', 'Une évaluation est déjà saisie pour cette inscription : rechargez la page');
+    if (this.items.some((e) => e.enrollmentId === evaluation.enrollmentId))
+      throw new DomainError('CONFLICT', 'Une évaluation est déjà saisie pour cette inscription : rechargez la page');
     this.items.push(evaluation);
   }
-  async find(enrollmentId: string) { return this.items.find((e) => e.enrollmentId === enrollmentId) ?? null; }
-  async bySession(enrollmentIds: readonly string[]) { return this.items.filter((e) => enrollmentIds.includes(e.enrollmentId)); }
+  async find(enrollmentId: string) {
+    return this.items.find((e) => e.enrollmentId === enrollmentId) ?? null;
+  }
+  async bySession(enrollmentIds: readonly string[]) {
+    return this.items.filter((e) => enrollmentIds.includes(e.enrollmentId));
+  }
 }
 
 /** Seuils d'éligibilité en mémoire : une seule ligne, avec verrou optimiste (comme la base). */
 export class InMemoryTrainingThresholds implements TrainingThresholdsRepository {
   private row: TrainingThresholds = { ...DEFAULT_TRAINING_THRESHOLDS };
 
-  async get() { return this.row; }
+  async get() {
+    return this.row;
+  }
   async save(thresholds: TrainingThresholds) {
-    if (thresholds.version !== this.row.version) throw new DomainError('CONFLICT', "Les seuils d'éligibilité ont été modifiés par un autre utilisateur : rechargez-les");
+    if (thresholds.version !== this.row.version)
+      throw new DomainError('CONFLICT', "Les seuils d'éligibilité ont été modifiés par un autre utilisateur : rechargez-les");
     this.row = { ...thresholds, version: this.row.version + 1 };
   }
 }

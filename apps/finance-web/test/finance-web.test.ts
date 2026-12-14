@@ -17,7 +17,11 @@ const files = (dir: string): string[] =>
   });
 const read = (path: string) => readFileSync(path, 'utf8');
 const profile = (grants: [string, 'OWN' | 'TEAM' | 'ALL'][]): Profile => ({
-  userId: 'u1', email: 'a@e2e.test', displayName: 'A', roles: [], mfaEnrolled: true,
+  userId: 'u1',
+  email: 'a@e2e.test',
+  displayName: 'A',
+  roles: [],
+  mfaEnrolled: true,
   permissions: grants.map(([code, scope]) => ({ code, scope })),
 });
 
@@ -25,14 +29,24 @@ describe('menu de l’application Finance (D100, R1a-1)', () => {
   it('l’accueil seulement, derrière le droit d’entrée de la plateforme', () => {
     expect(FINANCE_NAV.map((i) => [i.id, i.href, i.permission])).toEqual([['accueil', '/', 'finance.workspace.read']]);
     expect(visibleNav(profile([['finance.workspace.read', 'ALL']])).map((i) => i.id)).toEqual(['accueil']);
-    expect(visibleNav(profile([['hr.directory.read', 'ALL'], ['iam.session.read', 'OWN']]))).toEqual([]);
+    expect(
+      visibleNav(
+        profile([
+          ['hr.directory.read', 'ALL'],
+          ['iam.session.read', 'OWN'],
+        ]),
+      ),
+    ).toEqual([]);
     expect(visibleNav(null)).toEqual([]);
     expect(activeNav(FINANCE_NAV, '/')?.id).toBe('accueil');
     expect(activeNav(FINANCE_NAV, '/autre')).toBeUndefined();
   });
 
   it('ne liste aucune autre plateforme et n’appelle aucune route d’une autre plateforme', () => {
-    const source = files(app).filter((f) => !f.includes(`${join('test', '')}`)).map(read).join('\n');
+    const source = files(app)
+      .filter((f) => !f.includes(`${join('test', '')}`))
+      .map(read)
+      .join('\n');
     expect(source).not.toMatch(/(href)=["'`]\/(companies|offers|training|employees|leave|org-chart|admin)/);
     expect(source).not.toMatch(/api(<[^>]*>)?\(['"`]\/(hr|bd|training|admin)\//);
   });
@@ -84,8 +98,14 @@ describe('sécurité', () => {
 
 describe('bandeau d’intégrité (D223, D104)', () => {
   const alerte = (raison: 'DEFAUT' | 'SANS_CONTROLE', autres: Partial<AlerteIntegrite> = {}): AlerteIntegrite => ({
-    dossierId: 'd1', raisonSociale: 'Investally', raison, controleId: 'c1', lanceLe: '2027-03-10T02:00:00Z',
-    anomalie: raison === 'DEFAUT' ? 'contenu modifié' : null, rangEnDefaut: raison === 'DEFAUT' ? 3 : null, ...autres,
+    dossierId: 'd1',
+    raisonSociale: 'Investally',
+    raison,
+    controleId: 'c1',
+    lanceLe: '2027-03-10T02:00:00Z',
+    anomalie: raison === 'DEFAUT' ? 'contenu modifié' : null,
+    rangEnDefaut: raison === 'DEFAUT' ? 3 : null,
+    ...autres,
   });
 
   it('réservé au droit de consulter les contrôles', () => {
@@ -100,7 +120,9 @@ describe('bandeau d’intégrité (D223, D104)', () => {
 
   it('une ligne par dossier : anomalie et rang, date du dernier contrôle, ou jamais contrôlé ; aucun montant', () => {
     expect(ligneAlerte(alerte('DEFAUT'))).toMatch(/^Investally : contenu modifié, rang 3 \(contrôle du .+\)$/);
-    expect(ligneAlerte(alerte('DEFAUT', { rangEnDefaut: null, anomalie: 'numérotation : 2 pièces pour le compteur 3' }))).toMatch(/^Investally : numérotation : 2 pièces pour le compteur 3 \(contrôle du/);
+    expect(ligneAlerte(alerte('DEFAUT', { rangEnDefaut: null, anomalie: 'numérotation : 2 pièces pour le compteur 3' }))).toMatch(
+      /^Investally : numérotation : 2 pièces pour le compteur 3 \(contrôle du/,
+    );
     expect(ligneAlerte(alerte('SANS_CONTROLE'))).toMatch(/^Investally : aucun contrôle depuis le .+$/);
     expect(ligneAlerte(alerte('SANS_CONTROLE', { controleId: null, lanceLe: null }))).toBe('Investally : jamais contrôlé');
   });

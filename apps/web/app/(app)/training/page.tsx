@@ -15,8 +15,26 @@ import { CatalogueDialogs, type CatalogueDialogState } from '../../../components
 import { api, ApiError } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
 import {
-  ARCHIVE_LABEL, ARCHIVE_PERMISSION, ROOM_KIND_LABEL, CATALOGUE_SECTIONS, CATALOGUE_STATUS, CATALOGUE_STATUS_OPTIONS, catalogueHref, type CatalogueSection, sectionFromQuery, type CourseModule, type Program, pricingText,
-  type Rhythm, type Room, seatsText, slotsText, type Trainer, type Training, UPDATE_PERMISSION, weeksText,
+  ARCHIVE_LABEL,
+  ARCHIVE_PERMISSION,
+  ROOM_KIND_LABEL,
+  CATALOGUE_SECTIONS,
+  CATALOGUE_STATUS,
+  CATALOGUE_STATUS_OPTIONS,
+  catalogueHref,
+  type CatalogueSection,
+  sectionFromQuery,
+  type CourseModule,
+  type Program,
+  pricingText,
+  type Rhythm,
+  type Room,
+  seatsText,
+  slotsText,
+  type Trainer,
+  type Training,
+  UPDATE_PERMISSION,
+  weeksText,
 } from '../../../lib/catalogue';
 import { can } from '../../../lib/permissions';
 import type { Page } from '../../../lib/types';
@@ -27,11 +45,26 @@ const PAGE_SIZE = 20;
 type Row = Program | Training | CourseModule | Room | Trainer;
 type Listed = Exclude<CatalogueSection, 'rhythms'>;
 
-const StatusBadge = ({ status }: { status: keyof typeof CATALOGUE_STATUS }) => <Badge tone={CATALOGUE_STATUS[status].tone}>{CATALOGUE_STATUS[status].label}</Badge>;
+const StatusBadge = ({ status }: { status: keyof typeof CATALOGUE_STATUS }) => (
+  <Badge tone={CATALOGUE_STATUS[status].tone}>{CATALOGUE_STATUS[status].label}</Badge>
+);
 const dash = <span className="text-ink-2">—</span>;
 const clip = (value: string | null) => (value ? <span className="line-clamp-2">{value}</span> : dash);
-const NOUN: Record<CatalogueSection, string> = { programs: 'programme', trainings: 'certificat', modules: 'module', rooms: 'salle', trainers: 'formateur', rhythms: 'rythme' };
-const NEW_LABEL: Record<Listed, string> = { programs: 'Nouveau programme', trainings: 'Nouveau certificat', modules: 'Nouveau module', rooms: 'Nouvelle salle', trainers: 'Nouveau formateur' };
+const NOUN: Record<CatalogueSection, string> = {
+  programs: 'programme',
+  trainings: 'certificat',
+  modules: 'module',
+  rooms: 'salle',
+  trainers: 'formateur',
+  rhythms: 'rythme',
+};
+const NEW_LABEL: Record<Listed, string> = {
+  programs: 'Nouveau programme',
+  trainings: 'Nouveau certificat',
+  modules: 'Nouveau module',
+  rooms: 'Nouvelle salle',
+  trainers: 'Nouveau formateur',
+};
 
 /**
  * Catalogue Investudy (S5.1) : programmes, certificats (avec leurs modules ordonnés et leurs tarifs), modules partagés, salles, formateurs et
@@ -81,7 +114,9 @@ export default function TrainingCatalogPage() {
   }, [load]);
   useEffect(() => {
     if (active !== 'trainings' || !can(profile, 'training.program.read')) return;
-    api<Page<Program>>('/programs?pageSize=100').then((p) => setPrograms(p.items)).catch(() => setPrograms([]));
+    api<Page<Program>>('/programs?pageSize=100')
+      .then((p) => setPrograms(p.items))
+      .catch(() => setPrograms([]));
   }, [active, profile]);
 
   if (!current || !active) {
@@ -106,7 +141,10 @@ export default function TrainingCatalogPage() {
       <RowActions label={`Actions pour ${name}`}>
         {canEdit && item.status === 'ACTIVE' && <RowAction onClick={edit}>Modifier</RowAction>}
         {canArchive && (
-          <RowAction danger={flip === 'archive'} onClick={() => setDialog({ kind: 'status', section: listed, id: item.id, name, version: item.version, action: flip })}>
+          <RowAction
+            danger={flip === 'archive'}
+            onClick={() => setDialog({ kind: 'status', section: listed, id: item.id, name, version: item.version, action: flip })}
+          >
             {ARCHIVE_LABEL[listed][flip]}
           </RowAction>
         )}
@@ -154,10 +192,33 @@ export default function TrainingCatalogPage() {
                 { ...actionsColumn, cell: (r: Room) => actionsFor(r, r.name, () => setDialog({ kind: 'room', room: r })) },
               ])
             : cols([
-                { id: 'name', weight: 3, header: 'Formateur', cell: (t: Trainer) => <strong>{t.firstName} {t.lastName}</strong> },
+                {
+                  id: 'name',
+                  weight: 3,
+                  header: 'Formateur',
+                  cell: (t: Trainer) => (
+                    <strong>
+                      {t.firstName} {t.lastName}
+                    </strong>
+                  ),
+                },
                 { id: 'kind', weight: 1.6, header: 'Type', cell: (t: Trainer) => (t.internal ? 'Interne' : 'Externe') },
                 { id: 'specialties', weight: 3, header: 'Spécialités', cell: (t: Trainer) => clip(t.specialties) },
-                { id: 'contact', weight: 3, header: 'Contact', cell: (t: Trainer) => (t.email || t.phone ? <>{t.email ? <MailLink email={t.email} /> : null}{t.email && t.phone ? <br /> : null}{t.phone}</> : dash) },
+                {
+                  id: 'contact',
+                  weight: 3,
+                  header: 'Contact',
+                  cell: (t: Trainer) =>
+                    t.email || t.phone ? (
+                      <>
+                        {t.email ? <MailLink email={t.email} /> : null}
+                        {t.email && t.phone ? <br /> : null}
+                        {t.phone}
+                      </>
+                    ) : (
+                      dash
+                    ),
+                },
                 { ...statusColumn, cell: (t: Trainer) => <StatusBadge status={t.status} /> },
                 { ...actionsColumn, cell: (t: Trainer) => actionsFor(t, `${t.firstName} ${t.lastName}`, () => setDialog({ kind: 'trainer', trainer: t })) },
               ]);
@@ -171,10 +232,15 @@ export default function TrainingCatalogPage() {
   ];
 
   const newDialog = (): CatalogueDialogState =>
-    active === 'programs' ? { kind: 'program' }
-      : active === 'trainings' ? { kind: 'training', programId: programId || undefined }
-        : active === 'modules' ? { kind: 'module' }
-          : active === 'rooms' ? { kind: 'room' } : { kind: 'trainer' };
+    active === 'programs'
+      ? { kind: 'program' }
+      : active === 'trainings'
+        ? { kind: 'training', programId: programId || undefined }
+        : active === 'modules'
+          ? { kind: 'module' }
+          : active === 'rooms'
+            ? { kind: 'room' }
+            : { kind: 'trainer' };
   const noun = NOUN[active];
   const rowName = (row: Row) => ('name' in row ? row.name : 'title' in row ? row.title : `${row.firstName} ${row.lastName}`);
 
@@ -184,26 +250,81 @@ export default function TrainingCatalogPage() {
         eyebrow="Investudy"
         title="Catalogue de formation"
         description="Programmes, certificats, modules, salles, formateurs et rythmes de session. Un élément s’archive (ou se désactive) et se réactive ; il ne se supprime jamais."
-        actions={canWrite && listed ? <button type="button" onClick={() => setDialog(newDialog())}>{NEW_LABEL[listed]}</button> : undefined}
+        actions={
+          canWrite && listed ? (
+            <button type="button" onClick={() => setDialog(newDialog())}>
+              {NEW_LABEL[listed]}
+            </button>
+          ) : undefined
+        }
       />
-      {can(profile, 'training.session.read') && <p className="m-0 mb-3"><Link href="/training/sessions">Sessions de formation →</Link></p>}
-      {loadError && <p role="alert" className="error">{loadError}</p>}
+      {can(profile, 'training.session.read') && (
+        <p className="m-0 mb-3">
+          <Link href="/training/sessions">Sessions de formation →</Link>
+        </p>
+      )}
+      {loadError && (
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+      )}
       <Card>
         <Toolbar>
-          <QuickFilters label="Rubrique du catalogue" value={current.id} options={sections.map((s) => ({ value: s.id, label: s.label }))} onChange={(v) => { router.replace(catalogueHref(v as CatalogueSection)); setPage(1); setSearch(''); setProgramId(''); setData({ items: [], total: 0 }); }} />
-          {listed && <SearchField key={current.id} label={`Rechercher un ${noun}`} onSearch={(v) => { setPage(1); setSearch(v); }} />}
+          <QuickFilters
+            label="Rubrique du catalogue"
+            value={current.id}
+            options={sections.map((s) => ({ value: s.id, label: s.label }))}
+            onChange={(v) => {
+              router.replace(catalogueHref(v as CatalogueSection));
+              setPage(1);
+              setSearch('');
+              setProgramId('');
+              setData({ items: [], total: 0 });
+            }}
+          />
+          {listed && (
+            <SearchField
+              key={current.id}
+              label={`Rechercher un ${noun}`}
+              onSearch={(v) => {
+                setPage(1);
+                setSearch(v);
+              }}
+            />
+          )}
         </Toolbar>
         {listed ? (
           <>
             <Toolbar>
-              <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">{loading ? 'Chargement…' : `${data.total} résultat${data.total > 1 ? 's' : ''}`}</p>
-              <QuickFilters label="État" value={status} options={[...CATALOGUE_STATUS_OPTIONS, { value: '', label: 'Tous' }]} onChange={(v) => { setPage(1); setStatus(v); }} />
+              <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+                {loading ? 'Chargement…' : `${data.total} résultat${data.total > 1 ? 's' : ''}`}
+              </p>
+              <QuickFilters
+                label="État"
+                value={status}
+                options={[...CATALOGUE_STATUS_OPTIONS, { value: '', label: 'Tous' }]}
+                onChange={(v) => {
+                  setPage(1);
+                  setStatus(v);
+                }}
+              />
               {listed === 'trainings' && programs.length > 0 && (
                 <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
                   Programme
-                  <select value={programId} onChange={(e) => { setPage(1); setProgramId(e.target.value); }} style={{ width: 'auto', marginTop: 0 }}>
+                  <select
+                    value={programId}
+                    onChange={(e) => {
+                      setPage(1);
+                      setProgramId(e.target.value);
+                    }}
+                    style={{ width: 'auto', marginTop: 0 }}
+                  >
                     <option value="">Tous</option>
-                    {programs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    {programs.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
                   </select>
                 </label>
               )}
@@ -222,12 +343,31 @@ export default function TrainingCatalogPage() {
           </>
         ) : (
           <>
-            <p className="m-0 px-4 py-3 text-ink-2">Valeurs de référence : une session choisit l’un de ces rythmes, qui fixe sa durée et ses horaires. Le rythme du soir n’est pas encore ouvert aux nouvelles sessions.</p>
-            <DataTable key="rhythms" caption="Rythmes de session" columns={rhythmColumns} rows={rhythms} rowId={(r) => r.code} rowLabel={(r) => `le rythme ${r.label}`} busy={loading} empty="Aucun rythme." />
+            <p className="m-0 px-4 py-3 text-ink-2">
+              Valeurs de référence : une session choisit l’un de ces rythmes, qui fixe sa durée et ses horaires. Le rythme du soir n’est pas encore ouvert aux
+              nouvelles sessions.
+            </p>
+            <DataTable
+              key="rhythms"
+              caption="Rythmes de session"
+              columns={rhythmColumns}
+              rows={rhythms}
+              rowId={(r) => r.code}
+              rowLabel={(r) => `le rythme ${r.label}`}
+              busy={loading}
+              empty="Aucun rythme."
+            />
           </>
         )}
       </Card>
-      <CatalogueDialogs dialog={dialog} onClose={() => setDialog(null)} onDone={async () => { setDialog(null); await load(); }} />
+      <CatalogueDialogs
+        dialog={dialog}
+        onClose={() => setDialog(null)}
+        onDone={async () => {
+          setDialog(null);
+          await load();
+        }}
+      />
     </>
   );
 }

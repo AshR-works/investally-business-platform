@@ -63,7 +63,10 @@ describe('cohérence avec le domaine réel du serveur', () => {
 });
 
 describe('changer de responsable (D17)', () => {
-  const people: OwnerCandidate[] = [{ id: 'a', name: 'Anne' }, { id: 'm', name: 'Marie' }];
+  const people: OwnerCandidate[] = [
+    { id: 'a', name: 'Anne' },
+    { id: 'm', name: 'Marie' },
+  ];
   it('exclut le responsable actuel de la liste', () => {
     expect(otherOwners(people, 'm')).toEqual([{ id: 'a', name: 'Anne' }]);
   });

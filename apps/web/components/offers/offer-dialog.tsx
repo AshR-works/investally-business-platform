@@ -14,7 +14,12 @@ const PREFIX = 'offer';
  * l'entreprise est imposée (création depuis une fiche) ; sans elle, on choisit parmi les entreprises de sa portée. Champs non
  * conformes en surbrillance après une première tentative d'envoi (EXD-16).
  */
-export function OfferDialog({ offer, company, onClose, onDone }: {
+export function OfferDialog({
+  offer,
+  company,
+  onClose,
+  onDone,
+}: {
   offer?: Offer;
   company?: { id: string; name: string };
   onClose: () => void;
@@ -32,7 +37,9 @@ export function OfferDialog({ offer, company, onClose, onDone }: {
   const needsCompanyChoice = !offer && !company;
   useEffect(() => {
     if (!needsCompanyChoice) return;
-    api<Page<Company>>('/companies?pageSize=100').then((page) => setCompanies(page.items.filter((c) => c.status !== 'ARCHIVED'))).catch(() => setError('La liste des entreprises est indisponible.'));
+    api<Page<Company>>('/companies?pageSize=100')
+      .then((page) => setCompanies(page.items.filter((c) => c.status !== 'ARCHIVED')))
+      .catch(() => setError('La liste des entreprises est indisponible.'));
   }, [needsCompanyChoice]);
 
   async function submit(event: FormEvent) {
@@ -62,22 +69,47 @@ export function OfferDialog({ offer, company, onClose, onDone }: {
         <fieldset>
           <legend>L’offre</legend>
           {offer ? (
-            <p className="m-0 mb-3 text-ink-2">Entreprise : <strong>{offer.companyName}</strong></p>
+            <p className="m-0 mb-3 text-ink-2">
+              Entreprise : <strong>{offer.companyName}</strong>
+            </p>
           ) : company ? (
-            <p className="m-0 mb-3 text-ink-2">Entreprise : <strong>{company.name}</strong></p>
+            <p className="m-0 mb-3 text-ink-2">
+              Entreprise : <strong>{company.name}</strong>
+            </p>
           ) : (
             <FormField prefix={PREFIX} name="companyId" label="Entreprise" error={errors.companyId}>
               <select {...props('companyId')} value={form.companyId} onChange={(e) => set('companyId', e.target.value)} required aria-required="true">
                 <option value="">— Choisir —</option>
-                {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {companies.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
               </select>
             </FormField>
           )}
           <FormField prefix={PREFIX} name="subject" label="Objet" error={errors.subject}>
-            <input {...props('subject')} value={form.subject} onChange={(e) => set('subject', e.target.value)} maxLength={200} required aria-required="true" placeholder="Ex. Formation analyse financière, 12 participants" />
+            <input
+              {...props('subject')}
+              value={form.subject}
+              onChange={(e) => set('subject', e.target.value)}
+              maxLength={200}
+              required
+              aria-required="true"
+              placeholder="Ex. Formation analyse financière, 12 participants"
+            />
           </FormField>
           <FormField prefix={PREFIX} name="amount" label="Montant" error={errors.amount}>
-            <input {...props('amount')} inputMode="decimal" value={form.amount} onChange={(e) => set('amount', e.target.value)} required aria-required="true" autoComplete="off" placeholder="Ex. 4 500 000" />
+            <input
+              {...props('amount')}
+              inputMode="decimal"
+              value={form.amount}
+              onChange={(e) => set('amount', e.target.value)}
+              required
+              aria-required="true"
+              autoComplete="off"
+              placeholder="Ex. 4 500 000"
+            />
           </FormField>
           <FormField prefix={PREFIX} name="currency" label="Devise" error={errors.currency}>
             <input {...props('currency')} value={form.currency} onChange={(e) => set('currency', e.target.value)} maxLength={10} autoComplete="off" />
@@ -90,13 +122,25 @@ export function OfferDialog({ offer, company, onClose, onDone }: {
         {problems.length > 0 && (
           <div role="alert" className="error">
             <p className="m-0 font-semibold">Corrigez les champs en surbrillance avant d’enregistrer :</p>
-            <ul className="m-0 pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+            <ul className="m-0 pl-5">
+              {problems.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
           </div>
         )}
-        {error && <p role="alert" className="error">{error}</p>}
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
         <div className="row end">
-          <button type="button" className="secondary" onClick={onClose}>Annuler</button>
-          <button type="submit" disabled={busy}>Enregistrer</button>
+          <button type="button" className="secondary" onClick={onClose}>
+            Annuler
+          </button>
+          <button type="submit" disabled={busy}>
+            Enregistrer
+          </button>
         </div>
       </form>
     </Modal>

@@ -3,7 +3,14 @@ import { ArrayMaxSize, ArrayMinSize, IsInt, IsOptional, IsString, IsUUID, Max, M
 
 /** Lecture par lot : `?ids=a,b,c` (UUID, 200 au plus). */
 export class LotInterneDto {
-  @Transform(({ value }) => (typeof value === 'string' ? value.split(',').map((v: string) => v.trim()).filter(Boolean) : value))
+  @Transform(({ value }) =>
+    typeof value === 'string'
+      ? value
+          .split(',')
+          .map((v: string) => v.trim())
+          .filter(Boolean)
+      : value,
+  )
   @ArrayMinSize(1)
   @ArrayMaxSize(200)
   @IsUUID('all', { each: true })

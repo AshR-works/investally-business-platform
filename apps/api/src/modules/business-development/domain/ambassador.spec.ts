@@ -7,10 +7,24 @@ const register = (patch: Partial<Parameters<typeof Ambassador.register>[0]> = {}
 
 describe('Ambassador — création manuelle', () => {
   it('crée un ambassadeur client : champs normalisés, responsable = créateur, version 1', () => {
-    const a = register({ lastName: '  Fotso ', firstName: 'Alain   Pierre', email: ' Alain.Fotso@Exemple.CM ', phone: '+237 699 00 11 22', note: '  Relais à Douala ' });
+    const a = register({
+      lastName: '  Fotso ',
+      firstName: 'Alain   Pierre',
+      email: ' Alain.Fotso@Exemple.CM ',
+      phone: '+237 699 00 11 22',
+      note: '  Relais à Douala ',
+    });
     expect(a).toMatchObject({
-      lastName: 'Fotso', firstName: 'Alain Pierre', origin: AmbassadorOrigin.Client, companyId: 'c1', email: 'alain.fotso@exemple.cm',
-      phone: '+237699001122', appointedOn: '2026-11-05', note: 'Relais à Douala', ownerUserId: 'u1', version: 1,
+      lastName: 'Fotso',
+      firstName: 'Alain Pierre',
+      origin: AmbassadorOrigin.Client,
+      companyId: 'c1',
+      email: 'alain.fotso@exemple.cm',
+      phone: '+237699001122',
+      appointedOn: '2026-11-05',
+      note: 'Relais à Douala',
+      ownerUserId: 'u1',
+      version: 1,
     });
   });
 
@@ -82,7 +96,16 @@ describe('Ambassador — modification', () => {
 });
 
 describe('Ambassador — archivage (N5)', () => {
-  const make = () => Ambassador.register({ id: 'a1', ownerUserId: 'u1', lastName: 'Zola', firstName: 'Ève', origin: 'LEARNER', appointedOn: '2026-11-01', now: new Date('2026-11-08T10:00:00Z') });
+  const make = () =>
+    Ambassador.register({
+      id: 'a1',
+      ownerUserId: 'u1',
+      lastName: 'Zola',
+      firstName: 'Ève',
+      origin: 'LEARNER',
+      appointedOn: '2026-11-01',
+      now: new Date('2026-11-08T10:00:00Z'),
+    });
   const later = new Date('2026-11-09T08:00:00Z');
 
   it('naît actif ; archive avec date et motif nettoyé ; réactive sans trace', () => {

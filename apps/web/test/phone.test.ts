@@ -21,10 +21,15 @@ describe('téléphone : règle unique côté interface', () => {
     }
   });
   it('les formulaires (contact, ambassadeur) reprennent la règle ; un champ vide reste permis', () => {
-    expect(validateContactFields({ ...EMPTY_CONTACT_FORM, companyId: 'c', lastName: 'A', firstName: 'B', phone: '0699123456' }).phone).toMatch(/commencer par 0/);
+    expect(validateContactFields({ ...EMPTY_CONTACT_FORM, companyId: 'c', lastName: 'A', firstName: 'B', phone: '0699123456' }).phone).toMatch(
+      /commencer par 0/,
+    );
     expect(validateContactFields({ ...EMPTY_CONTACT_FORM, companyId: 'c', lastName: 'A', firstName: 'B', phone: '+237 699 12 34 56' }).phone).toBeUndefined();
     expect(validateContactFields({ ...EMPTY_CONTACT_FORM, companyId: 'c', lastName: 'A', firstName: 'B', phone: '' }).phone).toBeUndefined();
-    expect(validateAmbassadorFields({ ...EMPTY_AMBASSADOR_FORM(), companyId: 'c', lastName: 'A', firstName: 'B', phone: '+237-699123456' }, { today: '2026-11-03' }).phone).toMatch(/que des chiffres/);
+    expect(
+      validateAmbassadorFields({ ...EMPTY_AMBASSADOR_FORM(), companyId: 'c', lastName: 'A', firstName: 'B', phone: '+237-699123456' }, { today: '2026-11-03' })
+        .phone,
+    ).toMatch(/que des chiffres/);
   });
   it('l’aide rappelle l’indicatif du pays', () => {
     expect(PHONE_HINT).toMatch(/\+237 699 12 34 56/);

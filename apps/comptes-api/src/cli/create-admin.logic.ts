@@ -26,7 +26,9 @@ export function parseAdminArgs(argv: readonly string[]): AdminArgs {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--password' || arg.startsWith('--password=')) {
-      throw new Error("N'indiquez jamais le mot de passe en argument (historique du shell, liste des processus). Utilisez BOOTSTRAP_ADMIN_PASSWORD ou la saisie masquée.");
+      throw new Error(
+        "N'indiquez jamais le mot de passe en argument (historique du shell, liste des processus). Utilisez BOOTSTRAP_ADMIN_PASSWORD ou la saisie masquée.",
+      );
     }
     if (arg.startsWith('--')) {
       const [key, inline] = arg.slice(2).split(/=(.*)/s);

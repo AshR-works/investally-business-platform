@@ -38,7 +38,12 @@ export function CertificationSheetTable({ sessionId, refreshKey }: { sessionId: 
   }, [load, refreshKey]);
 
   if (!canRead) return null;
-  if (error) return <p role="alert" className="error">{error}</p>;
+  if (error)
+    return (
+      <p role="alert" className="error">
+        {error}
+      </p>
+    );
   if (!sheet) return <p aria-live="polite">Chargement…</p>;
 
   return (
@@ -53,10 +58,18 @@ export function CertificationSheetTable({ sessionId, refreshKey }: { sessionId: 
             <caption className="sr-only">Certificats et attestations délivrés</caption>
             <thead>
               <tr>
-                <th scope="col" className="p-2 text-left">Apprenant</th>
-                <th scope="col" className="p-2 text-left">Délivrance</th>
-                <th scope="col" className="p-2 text-left">Référence</th>
-                <th scope="col" className="p-2 text-right"><span className="sr-only">Actions</span></th>
+                <th scope="col" className="p-2 text-left">
+                  Apprenant
+                </th>
+                <th scope="col" className="p-2 text-left">
+                  Délivrance
+                </th>
+                <th scope="col" className="p-2 text-left">
+                  Référence
+                </th>
+                <th scope="col" className="p-2 text-right">
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -64,13 +77,17 @@ export function CertificationSheetTable({ sessionId, refreshKey }: { sessionId: 
                 const c = row.certification;
                 return (
                   <tr key={row.enrollmentId} className="border-t border-line">
-                    <th scope="row" className="p-2 text-left font-semibold">{row.learnerName}</th>
+                    <th scope="row" className="p-2 text-left font-semibold">
+                      {row.learnerName}
+                    </th>
                     <td className="p-2">
                       {c ? (
                         <Badge tone={c.status === 'REVOKED' ? 'bad' : c.kind === 'CERTIFICATE' ? 'ok' : 'info'}>
                           {c.status === 'REVOKED' ? 'Révoqué' : CERTIFICATION_KIND_LABEL[c.kind]}
                         </Badge>
-                      ) : <span className="text-ink-2">Aucune</span>}
+                      ) : (
+                        <span className="text-ink-2">Aucune</span>
+                      )}
                       {c?.status === 'REVOKED' && c.revokeReason && <p className="m-0 mt-1 text-xs text-ink-2">Motif : {c.revokeReason}</p>}
                     </td>
                     <td className="p-2">{c?.referenceNumber ?? <span className="text-ink-2">—</span>}</td>
@@ -99,7 +116,10 @@ export function CertificationSheetTable({ sessionId, refreshKey }: { sessionId: 
           learnerName={issuing.learnerName}
           enrollmentId={issuing.enrollmentId}
           onClose={() => setIssuing(null)}
-          onDone={async () => { setIssuing(null); await load(); }}
+          onDone={async () => {
+            setIssuing(null);
+            await load();
+          }}
         />
       )}
       {revoking && (
@@ -108,7 +128,10 @@ export function CertificationSheetTable({ sessionId, refreshKey }: { sessionId: 
           learnerName={revoking.learnerName}
           enrollmentId={revoking.enrollmentId}
           onClose={() => setRevoking(null)}
-          onDone={async () => { setRevoking(null); await load(); }}
+          onDone={async () => {
+            setRevoking(null);
+            await load();
+          }}
         />
       )}
     </>

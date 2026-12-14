@@ -5,13 +5,47 @@ import { actorContextFrom } from '@investally/noyau';
 import { CurrentActor, Protected } from '../../iam';
 import type { AuthenticatedActor } from '../../iam';
 import {
-  ChangeModuleStatusUseCase, ChangeProgramStatusUseCase, ChangeRoomStatusUseCase, ChangeTrainerStatusUseCase, ChangeTrainingStatusUseCase, CreateModuleUseCase, CreateProgramUseCase, CreateRoomUseCase,
-  CreateTrainerUseCase, CreateTrainingUseCase, GetModuleHandler, GetProgramHandler, GetRoomHandler, GetTrainerHandler, GetTrainingHandler, ListModulesHandler, ListProgramsHandler, ListRhythmsHandler,
-  ListRoomsHandler, ListTrainersHandler, ListTrainingsHandler, UpdateModuleUseCase, UpdateProgramUseCase, UpdateRoomUseCase, UpdateTrainerUseCase, UpdateTrainingUseCase,
+  ChangeModuleStatusUseCase,
+  ChangeProgramStatusUseCase,
+  ChangeRoomStatusUseCase,
+  ChangeTrainerStatusUseCase,
+  ChangeTrainingStatusUseCase,
+  CreateModuleUseCase,
+  CreateProgramUseCase,
+  CreateRoomUseCase,
+  CreateTrainerUseCase,
+  CreateTrainingUseCase,
+  GetModuleHandler,
+  GetProgramHandler,
+  GetRoomHandler,
+  GetTrainerHandler,
+  GetTrainingHandler,
+  ListModulesHandler,
+  ListProgramsHandler,
+  ListRhythmsHandler,
+  ListRoomsHandler,
+  ListTrainersHandler,
+  ListTrainingsHandler,
+  UpdateModuleUseCase,
+  UpdateProgramUseCase,
+  UpdateRoomUseCase,
+  UpdateTrainerUseCase,
+  UpdateTrainingUseCase,
 } from '../application/catalogue-use-cases';
 import {
-  ChangeCatalogueStatusDto, CreateModuleDto, CreateProgramDto, CreateRoomDto, CreateTrainerDto, CreateTrainingDto, ListCatalogueDto, ListTrainingsDto, UpdateModuleDto, UpdateProgramDto,
-  UpdateRoomDto, UpdateTrainerDto, UpdateTrainingDto,
+  ChangeCatalogueStatusDto,
+  CreateModuleDto,
+  CreateProgramDto,
+  CreateRoomDto,
+  CreateTrainerDto,
+  CreateTrainingDto,
+  ListCatalogueDto,
+  ListTrainingsDto,
+  UpdateModuleDto,
+  UpdateProgramDto,
+  UpdateRoomDto,
+  UpdateTrainerDto,
+  UpdateTrainingDto,
 } from './dto/catalogue.dto';
 
 /*
@@ -30,28 +64,35 @@ export class ProgramsController {
     private readonly listAll: ListProgramsHandler,
   ) {}
 
-  @Post() @HttpCode(201) @Protected('training.program.create')
+  @Post()
+  @HttpCode(201)
+  @Protected('training.program.create')
   register(@Body() dto: CreateProgramDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.create.execute({ ...dto, actor: actorContextFrom(req, actor) });
   }
 
-  @Get() @Protected('training.program.read')
+  @Get()
+  @Protected('training.program.read')
   list(@Query() query: ListCatalogueDto) {
     return this.listAll.execute(query);
   }
 
-  @Get(':id') @Protected('training.program.read')
+  @Get(':id')
+  @Protected('training.program.read')
   get(@Param('id', ParseUUIDPipe) id: string) {
     return this.getOne.execute({ id });
   }
 
-  @Put(':id') @Protected('training.program.update')
+  @Put(':id')
+  @Protected('training.program.update')
   edit(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateProgramDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.update.execute({ ...dto, id, actor: actorContextFrom(req, actor) });
   }
 
   /** Archiver ou réactiver un programme. */
-  @Post(':id/status') @HttpCode(200) @Protected('training.program.archive')
+  @Post(':id/status')
+  @HttpCode(200)
+  @Protected('training.program.archive')
   status(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ChangeCatalogueStatusDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.changeStatus.execute({ ...dto, id, actor: actorContextFrom(req, actor) });
   }
@@ -68,28 +109,35 @@ export class TrainingsController {
     private readonly listAll: ListTrainingsHandler,
   ) {}
 
-  @Post() @HttpCode(201) @Protected('training.training.create')
+  @Post()
+  @HttpCode(201)
+  @Protected('training.training.create')
   register(@Body() dto: CreateTrainingDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.create.execute({ ...dto, actor: actorContextFrom(req, actor) });
   }
 
-  @Get() @Protected('training.training.read')
+  @Get()
+  @Protected('training.training.read')
   list(@Query() query: ListTrainingsDto) {
     return this.listAll.execute(query);
   }
 
-  @Get(':id') @Protected('training.training.read')
+  @Get(':id')
+  @Protected('training.training.read')
   get(@Param('id', ParseUUIDPipe) id: string) {
     return this.getOne.execute({ id });
   }
 
-  @Put(':id') @Protected('training.training.update')
+  @Put(':id')
+  @Protected('training.training.update')
   edit(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateTrainingDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.update.execute({ ...dto, id, actor: actorContextFrom(req, actor) });
   }
 
   /** Archiver ou réactiver (droit de modification : le catalogue n'a pas de droit de suppression, D46). */
-  @Post(':id/status') @HttpCode(200) @Protected('training.training.update')
+  @Post(':id/status')
+  @HttpCode(200)
+  @Protected('training.training.update')
   status(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ChangeCatalogueStatusDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.changeStatus.execute({ ...dto, id, actor: actorContextFrom(req, actor) });
   }
@@ -106,27 +154,34 @@ export class RoomsController {
     private readonly listAll: ListRoomsHandler,
   ) {}
 
-  @Post() @HttpCode(201) @Protected('training.room.manage')
+  @Post()
+  @HttpCode(201)
+  @Protected('training.room.manage')
   register(@Body() dto: CreateRoomDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.create.execute({ ...dto, actor: actorContextFrom(req, actor) });
   }
 
-  @Get() @Protected('training.room.read')
+  @Get()
+  @Protected('training.room.read')
   list(@Query() query: ListCatalogueDto) {
     return this.listAll.execute(query);
   }
 
-  @Get(':id') @Protected('training.room.read')
+  @Get(':id')
+  @Protected('training.room.read')
   get(@Param('id', ParseUUIDPipe) id: string) {
     return this.getOne.execute({ id });
   }
 
-  @Put(':id') @Protected('training.room.manage')
+  @Put(':id')
+  @Protected('training.room.manage')
   edit(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateRoomDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.update.execute({ ...dto, id, actor: actorContextFrom(req, actor) });
   }
 
-  @Post(':id/status') @HttpCode(200) @Protected('training.room.manage')
+  @Post(':id/status')
+  @HttpCode(200)
+  @Protected('training.room.manage')
   status(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ChangeCatalogueStatusDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.changeStatus.execute({ ...dto, id, actor: actorContextFrom(req, actor) });
   }
@@ -143,27 +198,34 @@ export class TrainersController {
     private readonly listAll: ListTrainersHandler,
   ) {}
 
-  @Post() @HttpCode(201) @Protected('training.trainer.manage')
+  @Post()
+  @HttpCode(201)
+  @Protected('training.trainer.manage')
   register(@Body() dto: CreateTrainerDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.create.execute({ ...dto, actor: actorContextFrom(req, actor) });
   }
 
-  @Get() @Protected('training.trainer.read')
+  @Get()
+  @Protected('training.trainer.read')
   list(@Query() query: ListCatalogueDto) {
     return this.listAll.execute(query);
   }
 
-  @Get(':id') @Protected('training.trainer.read')
+  @Get(':id')
+  @Protected('training.trainer.read')
   get(@Param('id', ParseUUIDPipe) id: string) {
     return this.getOne.execute({ id });
   }
 
-  @Put(':id') @Protected('training.trainer.manage')
+  @Put(':id')
+  @Protected('training.trainer.manage')
   edit(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateTrainerDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.update.execute({ ...dto, id, actor: actorContextFrom(req, actor) });
   }
 
-  @Post(':id/status') @HttpCode(200) @Protected('training.trainer.manage')
+  @Post(':id/status')
+  @HttpCode(200)
+  @Protected('training.trainer.manage')
   status(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ChangeCatalogueStatusDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.changeStatus.execute({ ...dto, id, actor: actorContextFrom(req, actor) });
   }
@@ -181,27 +243,34 @@ export class ModulesController {
     private readonly listAll: ListModulesHandler,
   ) {}
 
-  @Post() @HttpCode(201) @Protected('training.training.create')
+  @Post()
+  @HttpCode(201)
+  @Protected('training.training.create')
   register(@Body() dto: CreateModuleDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.create.execute({ ...dto, actor: actorContextFrom(req, actor) });
   }
 
-  @Get() @Protected('training.training.read')
+  @Get()
+  @Protected('training.training.read')
   list(@Query() query: ListCatalogueDto) {
     return this.listAll.execute(query);
   }
 
-  @Get(':id') @Protected('training.training.read')
+  @Get(':id')
+  @Protected('training.training.read')
   get(@Param('id', ParseUUIDPipe) id: string) {
     return this.getOne.execute({ id });
   }
 
-  @Put(':id') @Protected('training.training.update')
+  @Put(':id')
+  @Protected('training.training.update')
   edit(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateModuleDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.update.execute({ ...dto, id, actor: actorContextFrom(req, actor) });
   }
 
-  @Post(':id/status') @HttpCode(200) @Protected('training.training.update')
+  @Post(':id/status')
+  @HttpCode(200)
+  @Protected('training.training.update')
   status(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ChangeCatalogueStatusDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.changeStatus.execute({ ...dto, id, actor: actorContextFrom(req, actor) });
   }
@@ -213,7 +282,8 @@ export class ModulesController {
 export class RhythmsController {
   constructor(private readonly listAll: ListRhythmsHandler) {}
 
-  @Get() @Protected('training.program.read')
+  @Get()
+  @Protected('training.program.read')
   list() {
     return this.listAll.execute();
   }

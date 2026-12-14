@@ -1,8 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Logger } from '@nestjs/common';
-import {
-  KeyLike, SignJWT, calculateJwkThumbprint, exportJWK, generateKeyPair, importPKCS8, importSPKI, jwtVerify,
-} from 'jose';
+import { KeyLike, SignJWT, calculateJwkThumbprint, exportJWK, generateKeyPair, importPKCS8, importSPKI, jwtVerify } from 'jose';
 import { AppConfig } from '@investally/noyau';
 import { AccessTokenClaims, AccessTokenService } from '../application/ports';
 

@@ -17,7 +17,9 @@ const claimsOf = (token: string) => JSON.parse(Buffer.from(token.split('.')[1], 
 /** Parcours MFA complet sur HTTP, avec de vrais codes TOTP calculés à partir du secret renvoyé. */
 describeDb('MFA HTTP (PostgreSQL)', () => {
   let t: TestApp;
-  beforeAll(async () => { t = await startTestApp(); }, 60_000);
+  beforeAll(async () => {
+    t = await startTestApp();
+  }, 60_000);
   afterAll(() => t.close());
 
   const post = (path: string, body?: unknown, headers: Record<string, string> = {}) =>
@@ -86,7 +88,7 @@ describeDb('MFA HTTP (PostgreSQL)', () => {
       expect(await json(await get('/api/v1/auth/me', bearer(verified.accessToken)))).toMatchObject({ mfaVerified: true, hasFreshMfa: true });
     }, 60_000);
 
-    it('le secret n\'est renvoyé qu\'à l\'enrôlement : ni /me, ni la connexion, ni la vérification ne le contiennent', async () => {
+    it("le secret n'est renvoyé qu'à l'enrôlement : ni /me, ni la connexion, ni la vérification ne le contiennent", async () => {
       const user = await enrolledUser();
       const second = await loginAs(user.email);
       const verified = await json(await post('/api/v1/auth/mfa/verify', { code: codeAt(user.secret, 1) }, bearer(second.body.accessToken)));
@@ -115,7 +117,7 @@ describeDb('MFA HTTP (PostgreSQL)', () => {
       expect(Number(last!.headers.get('retry-after'))).toBeGreaterThan(0);
     }, 60_000);
 
-    it('le message d\'un mauvais code est identique quelle que soit la cause (code faux, format invalide)', async () => {
+    it("le message d'un mauvais code est identique quelle que soit la cause (code faux, format invalide)", async () => {
       const user = await enrolledUser();
       const second = await loginAs(user.email);
       const a = await post('/api/v1/auth/mfa/verify', { code: '000000' }, bearer(second.body.accessToken));
@@ -126,7 +128,7 @@ describeDb('MFA HTTP (PostgreSQL)', () => {
       expect(bodyA.detail).toBe('Code invalide');
     }, 60_000);
 
-    it('limite par SESSION : un autre utilisateur de la même IP n\'est pas bloqué', async () => {
+    it("limite par SESSION : un autre utilisateur de la même IP n'est pas bloqué", async () => {
       const burned = await enrolledUser();
       const sessionBurned = await loginAs(burned.email);
       for (let i = 0; i < 6; i++) await post('/api/v1/auth/mfa/verify', { code: '000000' }, bearer(sessionBurned.body.accessToken));
@@ -160,7 +162,7 @@ describeDb('MFA HTTP (PostgreSQL)', () => {
       expect((await post('/api/v1/auth/mfa/verify', { code }, bearer(third.body.accessToken))).status).toBe(401); // déjà consommé
     }, 60_000);
 
-    it('la régénération exige un MFA récent (guard + cas d\'usage) et invalide les anciens codes', async () => {
+    it("la régénération exige un MFA récent (guard + cas d'usage) et invalide les anciens codes", async () => {
       const user = await enrolledUser();
 
       // Session mot de passe seul : MFA_REQUIRED
@@ -191,33 +193,34 @@ describeDb('MFA HTTP (PostgreSQL)', () => {
   });
 
   describe('E4 — authentification obligatoire', () => {
-    it.each([
-      '/api/v1/auth/mfa/enroll/start',
-      '/api/v1/auth/mfa/enroll/confirm',
-      '/api/v1/auth/mfa/verify',
-      '/api/v1/auth/mfa/recovery-codes/regenerate',
-    ])('POST %s sans jeton : 401', async (path) => {
-      expect((await post(path, { code: '123456' })).status).toBe(401);
-      expect((await post(path, { code: '123456' }, { authorization: 'Bearer a.b.c' })).status).toBe(401);
-    });
+    it.each(['/api/v1/auth/mfa/enroll/start', '/api/v1/auth/mfa/enroll/confirm', '/api/v1/auth/mfa/verify', '/api/v1/auth/mfa/recovery-codes/regenerate'])(
+      'POST %s sans jeton : 401',
+      async (path) => {
+        expect((await post(path, { code: '123456' })).status).toBe(401);
+        expect((await post(path, { code: '123456' }, { authorization: 'Bearer a.b.c' })).status).toBe(401);
+      },
+    );
   });
 
-  describe('E5 — contrôle de l\'origine (CSRF)', () => {
-    it.each([
-      '/api/v1/auth/mfa/enroll/start',
-      '/api/v1/auth/mfa/enroll/confirm',
-      '/api/v1/auth/mfa/verify',
-      '/api/v1/auth/mfa/recovery-codes/regenerate',
-    ])('POST %s depuis une origine inconnue : 403', async (path) => {
-      const user = await enrolledUser();
-      const res = await post(path, { code: '123456' }, { ...bearer(user.confirmed.accessToken), origin: 'https://evil.test' });
-      expect(res.status).toBe(403);
-    }, 60_000);
+  describe("E5 — contrôle de l'origine (CSRF)", () => {
+    it.each(['/api/v1/auth/mfa/enroll/start', '/api/v1/auth/mfa/enroll/confirm', '/api/v1/auth/mfa/verify', '/api/v1/auth/mfa/recovery-codes/regenerate'])(
+      'POST %s depuis une origine inconnue : 403',
+      async (path) => {
+        const user = await enrolledUser();
+        const res = await post(path, { code: '123456' }, { ...bearer(user.confirmed.accessToken), origin: 'https://evil.test' });
+        expect(res.status).toBe(403);
+      },
+      60_000,
+    );
 
-    it('accepte l\'origine autorisée', async () => {
+    it("accepte l'origine autorisée", async () => {
       const user = await enrolledUser();
       const second = await loginAs(user.email);
-      const res = await post('/api/v1/auth/mfa/verify', { code: codeAt(user.secret, 1) }, { ...bearer(second.body.accessToken), origin: 'http://127.0.0.1:3000' });
+      const res = await post(
+        '/api/v1/auth/mfa/verify',
+        { code: codeAt(user.secret, 1) },
+        { ...bearer(second.body.accessToken), origin: 'http://127.0.0.1:3000' },
+      );
       expect(res.status).toBe(200);
     }, 60_000);
   });

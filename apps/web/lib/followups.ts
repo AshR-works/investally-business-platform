@@ -41,7 +41,10 @@ export type FollowupField = keyof FollowupForm;
 export type FollowupErrors = Partial<Record<FollowupField, string>>;
 
 export const EMPTY_FOLLOWUP_FORM = (offerId = '', now: Date = new Date()): FollowupForm => ({
-  offerId, dueOn: addDays(todayIso(now), DEFAULT_FOLLOWUP_DELAY_DAYS), channel: 'CALL', note: '',
+  offerId,
+  dueOn: addDays(todayIso(now), DEFAULT_FOLLOWUP_DELAY_DAYS),
+  channel: 'CALL',
+  note: '',
 });
 
 export function formFromFollowup(followup: Followup): FollowupForm {

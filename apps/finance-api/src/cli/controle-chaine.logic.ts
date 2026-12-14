@@ -17,6 +17,8 @@ export function lignesDuBilan(bilan: { controles: ControleChaine[]; echecs: stri
       : `DEFAUT dossier=${c.dossierId} pieces=${c.piecesControlees} controle=${c.id} rang=${c.rangEnDefaut ?? '-'} anomalie="${c.anomalie}"`,
   );
   for (const dossier of bilan.echecs) lignes.push(`ECHEC dossier=${dossier} (contrôle impossible, voir les journaux de la base)`);
-  lignes.push(`bilan : ${bilan.controles.length} contrôle(s), ${bilan.controles.filter((c) => c.resultat === 'DEFAUT').length} défaut(s), ${bilan.echecs.length} échec(s)`);
+  lignes.push(
+    `bilan : ${bilan.controles.length} contrôle(s), ${bilan.controles.filter((c) => c.resultat === 'DEFAUT').length} défaut(s), ${bilan.echecs.length} échec(s)`,
+  );
   return lignes;
 }

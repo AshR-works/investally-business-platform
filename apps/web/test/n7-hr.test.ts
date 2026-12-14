@@ -1,12 +1,25 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { compact } from './support/source';
 // Cohérence interface ↔ serveur : le domaine RÉEL de l'employé valide les mêmes saisies.
 import { Employee } from '../../api/src/modules/hr/domain/employee';
 import { entityHref } from '../lib/entity-links';
 import {
-  buildEmployeeBody, buildOrgTree, countNodes, type DirectoryEntry, departmentsOf, EMPLOYEE_STATE_FILTERS, type Employee as EmployeeView, type EmployeeForm, employeeActions,
-  EMPTY_EMPLOYEE_FORM, formFromEmployee, fullName, validateEmployeeFields, validateLeave,
+  buildEmployeeBody,
+  buildOrgTree,
+  countNodes,
+  type DirectoryEntry,
+  departmentsOf,
+  EMPLOYEE_STATE_FILTERS,
+  type Employee as EmployeeView,
+  type EmployeeForm,
+  employeeActions,
+  EMPTY_EMPLOYEE_FORM,
+  formFromEmployee,
+  fullName,
+  validateEmployeeFields,
+  validateLeave,
 } from '../lib/hr';
 import { activeModule, availableModules, byDomain, MODULES } from '../lib/modules';
 import { can, canAll } from '../lib/permissions';
@@ -16,19 +29,46 @@ const read = (path: string) => readFileSync(join(__dirname, '..', path), 'utf8')
 const profileWith = (...grants: [string, string][]) => ({ permissions: grants.map(([code, scope]) => ({ code, scope })) }) as unknown as Profile;
 const now = new Date('2026-11-09T10:00:00Z');
 const form = (patch: Partial<EmployeeForm> = {}): EmployeeForm => ({
-  matricule: 'inv-1', lastName: 'Ndzana', firstName: 'Claire', jobTitle: 'Chargée de compte', department: 'Commercial', managerEmployeeId: '', userId: '',
-  workEmail: 'claire@investally.test', workPhone: '+237 699 00 11 22', hiredOn: '2026-03-02', ...patch,
+  matricule: 'inv-1',
+  lastName: 'Ndzana',
+  firstName: 'Claire',
+  jobTitle: 'Chargée de compte',
+  department: 'Commercial',
+  managerEmployeeId: '',
+  userId: '',
+  workEmail: 'claire@investally.test',
+  workPhone: '+237 699 00 11 22',
+  hiredOn: '2026-03-02',
+  ...patch,
 });
 const serverAccepts = (f: EmployeeForm): boolean => {
   try {
-    Employee.register({ id: 'x', matricule: f.matricule, lastName: f.lastName, firstName: f.firstName, jobTitle: f.jobTitle, department: f.department, workEmail: f.workEmail, workPhone: f.workPhone, hiredOn: f.hiredOn, now });
+    Employee.register({
+      id: 'x',
+      matricule: f.matricule,
+      lastName: f.lastName,
+      firstName: f.firstName,
+      jobTitle: f.jobTitle,
+      department: f.department,
+      workEmail: f.workEmail,
+      workPhone: f.workPhone,
+      hiredOn: f.hiredOn,
+      now,
+    });
     return true;
   } catch {
     return false;
   }
 };
 const entry = (id: string, lastName: string, managerEmployeeId: string | null = null, department = 'Commercial'): DirectoryEntry => ({
-  id, firstName: 'A', lastName, jobTitle: 'Poste', department, managerEmployeeId, workEmail: null, workPhone: null,
+  id,
+  firstName: 'A',
+  lastName,
+  jobTitle: 'Poste',
+  department,
+  managerEmployeeId,
+  workEmail: null,
+  workPhone: null,
 });
 
 describe('saisie d’une fiche : mêmes règles que le serveur', () => {
@@ -59,18 +99,38 @@ describe('saisie d’une fiche : mêmes règles que le serveur', () => {
 
   it('le corps de création omet les facultatifs vides ; celui de modification les efface et retire responsable et compte avec null', () => {
     const create = buildEmployeeBody(form({ matricule: '', workEmail: '', workPhone: '', managerEmployeeId: 'm1', userId: '' }));
-    expect(create).toEqual({ lastName: 'Ndzana', firstName: 'Claire', jobTitle: 'Chargée de compte', department: 'Commercial', hiredOn: '2026-03-02', managerEmployeeId: 'm1' });
+    expect(create).toEqual({
+      lastName: 'Ndzana',
+      firstName: 'Claire',
+      jobTitle: 'Chargée de compte',
+      department: 'Commercial',
+      hiredOn: '2026-03-02',
+      managerEmployeeId: 'm1',
+    });
     const edit = buildEmployeeBody(form({ matricule: '', workEmail: '', managerEmployeeId: '', userId: '' }), { version: 3 });
     expect(edit).toMatchObject({ version: 3, matricule: '', workEmail: '', managerEmployeeId: null, userId: null });
   });
 
   it('aucune donnée sensible n’est saisissable ni envoyée : ni champ, ni clé de corps', () => {
     const keys = [...Object.keys(EMPTY_EMPLOYEE_FORM()), ...Object.keys(buildEmployeeBody(form(), { version: 1 }))].join(' ').toLowerCase();
-    for (const sensitive of ['salary', 'salaire', 'birth', 'naissance', 'address', 'adresse', 'passport', 'identity', 'health', 'sante']) expect(keys).not.toContain(sensitive);
+    for (const sensitive of ['salary', 'salaire', 'birth', 'naissance', 'address', 'adresse', 'passport', 'identity', 'health', 'sante'])
+      expect(keys).not.toContain(sensitive);
   });
 
   it('formFromEmployee reprend la fiche pour la modifier', () => {
-    const e = { id: 'e1', matricule: null, lastName: 'N', firstName: 'C', jobTitle: 'P', department: 'S', managerEmployeeId: null, userId: 'u1', workEmail: null, workPhone: null, hiredOn: '2026-03-02' } as unknown as EmployeeView;
+    const e = {
+      id: 'e1',
+      matricule: null,
+      lastName: 'N',
+      firstName: 'C',
+      jobTitle: 'P',
+      department: 'S',
+      managerEmployeeId: null,
+      userId: 'u1',
+      workEmail: null,
+      workPhone: null,
+      hiredOn: '2026-03-02',
+    } as unknown as EmployeeView;
     expect(formFromEmployee(e)).toMatchObject({ matricule: '', managerEmployeeId: '', userId: 'u1', workEmail: '', hiredOn: '2026-03-02' });
   });
 });
@@ -92,9 +152,13 @@ describe('sortie du personnel', () => {
     expect(EMPLOYEE_STATE_FILTERS.map((f) => f.value)).toEqual(['ACTIVE', 'ARCHIVED', '']);
   });
   it('jamais de suppression : ni action, ni requête DELETE', () => {
-    const all = [...employeeActions({ status: 'ACTIVE' }, { update: true, archive: true }), ...employeeActions({ status: 'ARCHIVED' }, { update: true, archive: true })];
+    const all = [
+      ...employeeActions({ status: 'ACTIVE' }, { update: true, archive: true }),
+      ...employeeActions({ status: 'ARCHIVED' }, { update: true, archive: true }),
+    ];
     expect(all.some((a) => /delete|remove|supprim/i.test(a))).toBe(false);
-    for (const f of ['app/(app)/hr/employees/page.tsx', 'components/hr/employee-dialog.tsx', 'components/hr/employee-status-dialog.tsx']) expect(read(f)).not.toMatch(/method: 'DELETE'|Supprimer/);
+    for (const f of ['app/(app)/hr/employees/page.tsx', 'components/hr/employee-dialog.tsx', 'components/hr/employee-status-dialog.tsx'])
+      expect(read(f)).not.toMatch(/method: 'DELETE'|Supprimer/);
   });
 });
 
@@ -116,7 +180,10 @@ describe('organigramme', () => {
     expect(countNodes(tree)).toBe(3);
   });
   it('liste les services distincts, triés', () => {
-    expect(departmentsOf([entry('a', 'A', null, 'Investudy'), entry('b', 'B', null, 'Commercial'), entry('c', 'C', null, 'Investudy')])).toEqual(['Commercial', 'Investudy']);
+    expect(departmentsOf([entry('a', 'A', null, 'Investudy'), entry('b', 'B', null, 'Commercial'), entry('c', 'C', null, 'Investudy')])).toEqual([
+      'Commercial',
+      'Investudy',
+    ]);
     expect(fullName({ firstName: 'Claire', lastName: 'Ndzana' })).toBe('Claire Ndzana');
   });
 });
@@ -124,9 +191,17 @@ describe('organigramme', () => {
 describe('menu Ressources humaines', () => {
   it('Annuaire et Organigramme pour tout utilisateur de l’annuaire ; Personnel seulement en portée Tous', () => {
     const everyone = profileWith(['hr.directory.read', 'ALL'], ['hr.employee.read', 'OWN']);
-    expect(availableModules(everyone).filter((m) => m.group === 'Ressources humaines').map((m) => m.id)).toEqual(['directory', 'org-chart']);
+    expect(
+      availableModules(everyone)
+        .filter((m) => m.group === 'Ressources humaines')
+        .map((m) => m.id),
+    ).toEqual(['directory', 'org-chart']);
     const hr = profileWith(['hr.directory.read', 'ALL'], ['hr.employee.read', 'ALL']);
-    expect(availableModules(hr).filter((m) => m.group === 'Ressources humaines').map((m) => m.id)).toEqual(['directory', 'org-chart', 'staff']);
+    expect(
+      availableModules(hr)
+        .filter((m) => m.group === 'Ressources humaines')
+        .map((m) => m.id),
+    ).toEqual(['directory', 'org-chart', 'staff']);
     expect(byDomain(availableModules(profileWith())).map((d) => d.domain)).toEqual([]);
     expect(canAll(hr, 'hr.employee.read')).toBe(true);
     expect(canAll(everyone, 'hr.employee.read')).toBe(false);
@@ -179,6 +254,6 @@ describe('pages', () => {
     const status = read('components/hr/employee-status-dialog.tsx');
     expect(status).toContain('/hr/employees/${employee.id}/status');
     expect(status).toContain('vous pourrez la réintégrer');
-    expect(status).toContain('Rien n’est supprimé');
+    expect(compact(status)).toContain('Rien n’est supprimé');
   });
 });

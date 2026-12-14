@@ -4,7 +4,13 @@ import { assertNotProduction, DEMO_USERS, generateDemoPassword } from './demo-us
 
 // Rôles d'administration propres au service des comptes (D93) : le CRM actuel n'en crée pas de compte de démonstration.
 // Les rôles Finance (D98, D100) n'ouvrent que la plateforme Finance, servie par le service des comptes : aucun compte de démonstration ici.
-const PROPRES_AU_SERVICE_DES_COMPTES: readonly RoleCode[] = [RoleCode.SuperAdmin, RoleCode.AccountsAdmin, RoleCode.Supervisor, RoleCode.EmergencyAdmin, ...ROLES_FINANCE];
+const PROPRES_AU_SERVICE_DES_COMPTES: readonly RoleCode[] = [
+  RoleCode.SuperAdmin,
+  RoleCode.AccountsAdmin,
+  RoleCode.Supervisor,
+  RoleCode.EmergencyAdmin,
+  ...ROLES_FINANCE,
+];
 
 describe('comptes de démonstration', () => {
   it("couvre tous les rôles sauf SuperAdmin (créé par admin:create) et les rôles d'administration et de la Finance propres au service des comptes (D93, D100)", () => {

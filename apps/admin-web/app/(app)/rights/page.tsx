@@ -29,7 +29,9 @@ export default function RightsPage() {
 
   useEffect(() => {
     if (!canRead) return;
-    api<RoleView[]>('/admin/roles').then(setRoles).catch((e) => setError(e instanceof ApiError ? e.message : 'Chargement impossible'));
+    api<RoleView[]>('/admin/roles')
+      .then(setRoles)
+      .catch((e) => setError(e instanceof ApiError ? e.message : 'Chargement impossible'));
   }, [canRead]);
 
   const rows = useMemo(() => buildRightsMatrix(roles ?? []), [roles]);
@@ -52,13 +54,25 @@ export default function RightsPage() {
         title="Droits"
         description="Qui peut faire quoi, par rôle. Lecture seule : un droit s’accorde avec une portée, et un rôle sans portée n’a pas ce droit."
       />
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       {!roles && !error && <p role="status">Chargement…</p>}
       {roles && (
         <>
           <ul className="mb-4 flex list-none flex-wrap gap-x-6 gap-y-1 p-0 text-[length:var(--text-sm)] text-ink-2" aria-label="Légende des portées">
-            {Object.keys(SCOPE_LABEL).reverse().map((s) => <li key={s}><strong className="text-ink">{SCOPE_LABEL[s]}</strong> : {SCOPE_HELP[s]}</li>)}
-            <li><strong className="text-ink">—</strong> : aucun droit</li>
+            {Object.keys(SCOPE_LABEL)
+              .reverse()
+              .map((s) => (
+                <li key={s}>
+                  <strong className="text-ink">{SCOPE_LABEL[s]}</strong> : {SCOPE_HELP[s]}
+                </li>
+              ))}
+            <li>
+              <strong className="text-ink">—</strong> : aucun droit
+            </li>
           </ul>
           <Card>
             <Toolbar>
@@ -66,10 +80,16 @@ export default function RightsPage() {
                 Domaine
                 <select value={module} onChange={(e) => setModule(e.target.value)} style={{ width: 'auto', marginTop: 0 }}>
                   <option value="">Tous</option>
-                  {modules.map((m) => <option key={m} value={m}>{MODULE_LABEL[m] ?? m}</option>)}
+                  {modules.map((m) => (
+                    <option key={m} value={m}>
+                      {MODULE_LABEL[m] ?? m}
+                    </option>
+                  ))}
                 </select>
               </label>
-              <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">{shown.length} permission{shown.length > 1 ? 's' : ''}</p>
+              <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+                {shown.length} permission{shown.length > 1 ? 's' : ''}
+              </p>
               <SearchField label="Rechercher une permission" onSearch={setSearch} />
             </Toolbar>
             {/* Onze colonnes de rôles : la matrice défile dans son cadre, qui doit donc être atteignable au clavier et nommé (WCAG 2.1.1). */}
@@ -88,18 +108,35 @@ export default function RightsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {shown.length === 0 && <tr><td colSpan={roles.length + 1} className="text-ink-2">Aucune permission ne correspond à ces critères.</td></tr>}
+                  {shown.length === 0 && (
+                    <tr>
+                      <td colSpan={roles.length + 1} className="text-ink-2">
+                        Aucune permission ne correspond à ces critères.
+                      </td>
+                    </tr>
+                  )}
                   {shown.map((row) => (
                     <tr key={row.code}>
                       <th scope="row" className="text-left font-normal">
                         <strong>{ACTION_LABEL[row.action] ?? row.action}</strong>
-                        <span className="block text-xs text-ink-2">{MODULE_LABEL[row.module] ?? row.module} · {row.resource} <code>{row.code}</code></span>
+                        <span className="block text-xs text-ink-2">
+                          {MODULE_LABEL[row.module] ?? row.module} · {row.resource} <code>{row.code}</code>
+                        </span>
                       </th>
                       {roles.map((r) => {
                         const scope = row.scopes[r.code];
                         return (
                           <td key={r.code}>
-                            {scope ? <Badge tone={SCOPE_TONE[scope] ?? 'neutral'}>{SCOPE_LABEL[scope] ?? scope}</Badge> : <><span aria-hidden="true" className="text-ink-2">—</span><span className="sr-only">Aucun droit</span></>}
+                            {scope ? (
+                              <Badge tone={SCOPE_TONE[scope] ?? 'neutral'}>{SCOPE_LABEL[scope] ?? scope}</Badge>
+                            ) : (
+                              <>
+                                <span aria-hidden="true" className="text-ink-2">
+                                  —
+                                </span>
+                                <span className="sr-only">Aucun droit</span>
+                              </>
+                            )}
                           </td>
                         );
                       })}

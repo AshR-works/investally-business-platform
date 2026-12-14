@@ -46,7 +46,13 @@ describeDb('Contacts (HTTP + PostgreSQL)', () => {
     return { chef, am, other, support, hr, companyId: company.body.id as string };
   }
   const payload = (companyId: string, extra: Record<string, unknown> = {}) => ({
-    companyId, lastName: `Fotso${unique()}`, firstName: 'Alain', role: 'FINANCE_DIRECTOR', email: `A.Fotso.${unique()}@Atlas.CM`, phone: '+237 699 00 11 22', ...extra,
+    companyId,
+    lastName: `Fotso${unique()}`,
+    firstName: 'Alain',
+    role: 'FINANCE_DIRECTOR',
+    email: `A.Fotso.${unique()}@Atlas.CM`,
+    phone: '+237 699 00 11 22',
+    ...extra,
   });
 
   it('le chargé de compte crée, lit et modifie un contact de son entreprise ; e-mail normalisé, version qui augmente', async () => {
@@ -101,7 +107,8 @@ describeDb('Contacts (HTTP + PostgreSQL)', () => {
     expect(created.status).toBe(201);
     expect(created.body.phone).toBe('+237699123456');
     const post = async (phone: string) => (await api.call('POST', '/api/v1/contacts', { ...am, body: payload(companyId, { phone }) })).status;
-    for (const bad of ['0699123456', '++237699123456', '+237-699123456', '+237(699)123456', '69912', '+237 699 12 34 56 78 90 12']) expect([bad, await post(bad)]).toEqual([bad, 400]);
+    for (const bad of ['0699123456', '++237699123456', '+237-699123456', '+237(699)123456', '69912', '+237 699 12 34 56 78 90 12'])
+      expect([bad, await post(bad)]).toEqual([bad, 400]);
     expect(await post('+225 0701234567')).toBe(201);
     const db = t.prisma.db;
     await expect(db.$executeRawUnsafe(`UPDATE bd.contacts SET phone = '0699123456' WHERE id = '${created.body.id}'::uuid`)).rejects.toThrow();
@@ -112,7 +119,8 @@ describeDb('Contacts (HTTP + PostgreSQL)', () => {
 
   it('validations HTTP : champs obligatoires, e-mail, fonction ; champs inconnus refusés (400)', async () => {
     const { am, companyId } = await team();
-    const post = async (patch: Record<string, unknown>) => (await api.call('POST', '/api/v1/contacts', { ...am, body: { ...payload(companyId), ...patch } })).status;
+    const post = async (patch: Record<string, unknown>) =>
+      (await api.call('POST', '/api/v1/contacts', { ...am, body: { ...payload(companyId), ...patch } })).status;
     expect(await post({ lastName: '' })).toBe(400);
     expect(await post({ email: 'pas-un-mail' })).toBe(400);
     expect(await post({ role: 'PATRON' })).toBe(400);
@@ -140,7 +148,7 @@ describeDb('Contacts (HTTP + PostgreSQL)', () => {
     expect((await api.call('GET', '/api/v1/contacts', hr)).status).toBe(403);
   }, 120_000);
 
-  it("la liste ne montre à chacun que les contacts des entreprises de sa portée ; filtres et pagination", async () => {
+  it('la liste ne montre à chacun que les contacts des entreprises de sa portée ; filtres et pagination', async () => {
     const { am, other, chef, support, companyId } = await team();
     const mine = payload(companyId, { lastName: `Zeta${unique()}`, role: 'DECISION_MAKER' });
     await api.call('POST', '/api/v1/contacts', { ...am, body: mine });
@@ -149,7 +157,8 @@ describeDb('Contacts (HTTP + PostgreSQL)', () => {
     const theirs = payload(otherCompany, { lastName: `Invisible${unique()}` });
     await api.call('POST', '/api/v1/contacts', { ...other, body: theirs });
 
-    const names = async (as: object, query = '') => (await api.call('GET', `/api/v1/contacts?pageSize=100${query}`, as)).body.items.map((x: { lastName: string }) => x.lastName);
+    const names = async (as: object, query = '') =>
+      (await api.call('GET', `/api/v1/contacts?pageSize=100${query}`, as)).body.items.map((x: { lastName: string }) => x.lastName);
     expect(await names(am)).not.toContain(theirs.lastName);
     expect(await names(am)).toContain(mine.lastName);
     expect(await names(chef)).toContain(mine.lastName); // l'équipe du chef
@@ -174,7 +183,7 @@ describeDb('Contacts (HTTP + PostgreSQL)', () => {
     expect((await api.call('GET', `/api/v1/contacts?companyId=${companyId}`, am)).body.total).toBe(0);
   }, 120_000);
 
-  it("audit : création et modification tracées (ancienne et nouvelle valeur), avec la session", async () => {
+  it('audit : création et modification tracées (ancienne et nouvelle valeur), avec la session', async () => {
     const { am, companyId } = await team();
     const c = (await api.call('POST', '/api/v1/contacts', { ...am, body: payload(companyId) })).body;
     await api.call('PUT', `/api/v1/contacts/${c.id}`, { ...am, body: { version: 1, role: 'DECISION_MAKER' } });

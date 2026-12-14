@@ -51,8 +51,18 @@ export class ContractType {
 
   static create(input: { id: string; code: string; label: string; fixedTerm: boolean; sortOrder?: number; now: Date }): ContractType {
     const code = (input.code ?? '').trim().toUpperCase();
-    if (!CODE.test(code)) throw new DomainError('VALIDATION', 'Le code comporte des lettres majuscules, des chiffres et _ (2 à 30 caractères, commence par une lettre)');
-    return new ContractType({ id: input.id, code, label: label(input.label), fixedTerm: input.fixedTerm === true, active: true, sortOrder: order(input.sortOrder ?? 100), version: 1, createdAt: input.now });
+    if (!CODE.test(code))
+      throw new DomainError('VALIDATION', 'Le code comporte des lettres majuscules, des chiffres et _ (2 à 30 caractères, commence par une lettre)');
+    return new ContractType({
+      id: input.id,
+      code,
+      label: label(input.label),
+      fixedTerm: input.fixedTerm === true,
+      active: true,
+      sortOrder: order(input.sortOrder ?? 100),
+      version: 1,
+      createdAt: input.now,
+    });
   }
 
   static rehydrate(props: ContractTypeProps): ContractType {
@@ -67,14 +77,30 @@ export class ContractType {
     this.props = next;
   }
 
-  get id(): string { return this.props.id; }
-  get code(): string { return this.props.code; }
-  get label(): string { return this.props.label; }
-  get fixedTerm(): boolean { return this.props.fixedTerm; }
-  get active(): boolean { return this.props.active; }
-  get sortOrder(): number { return this.props.sortOrder; }
-  get version(): number { return this.props.version; }
-  get createdAt(): Date { return this.props.createdAt; }
+  get id(): string {
+    return this.props.id;
+  }
+  get code(): string {
+    return this.props.code;
+  }
+  get label(): string {
+    return this.props.label;
+  }
+  get fixedTerm(): boolean {
+    return this.props.fixedTerm;
+  }
+  get active(): boolean {
+    return this.props.active;
+  }
+  get sortOrder(): number {
+    return this.props.sortOrder;
+  }
+  get version(): number {
+    return this.props.version;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
 }
 
 const dateOf = (raw: string | null | undefined, name: string): string => {
@@ -123,9 +149,28 @@ export class Contract extends AggregateRoot {
     super();
   }
 
-  static create(input: { id: string; employeeId: string; contractTypeId: string; fixedTerm: boolean; start: string; end?: string | null; probationEnd?: string | null; now: Date }): Contract {
+  static create(input: {
+    id: string;
+    employeeId: string;
+    contractTypeId: string;
+    fixedTerm: boolean;
+    start: string;
+    end?: string | null;
+    probationEnd?: string | null;
+    now: Date;
+  }): Contract {
     const dates = validateContractDates(input, input.fixedTerm);
-    return new Contract({ id: input.id, employeeId: input.employeeId, contractTypeId: input.contractTypeId, ...dates, status: 'ACTIVE', endedOn: null, endReason: null, version: 1, createdAt: input.now });
+    return new Contract({
+      id: input.id,
+      employeeId: input.employeeId,
+      contractTypeId: input.contractTypeId,
+      ...dates,
+      status: 'ACTIVE',
+      endedOn: null,
+      endReason: null,
+      version: 1,
+      createdAt: input.now,
+    });
   }
 
   static rehydrate(props: ContractProps): Contract {
@@ -136,7 +181,11 @@ export class Contract extends AggregateRoot {
   adjust(changes: { end?: string | null; probationEnd?: string | null }, fixedTerm: boolean): void {
     if (this.props.status !== 'ACTIVE') throw new DomainError('CONFLICT', 'Un contrat terminé ne se modifie plus');
     const next = validateContractDates(
-      { start: this.props.start, end: changes.end === undefined ? this.props.end : changes.end, probationEnd: changes.probationEnd === undefined ? this.props.probationEnd : changes.probationEnd },
+      {
+        start: this.props.start,
+        end: changes.end === undefined ? this.props.end : changes.end,
+        probationEnd: changes.probationEnd === undefined ? this.props.probationEnd : changes.probationEnd,
+      },
       fixedTerm,
     );
     this.props = { ...this.props, ...next };
@@ -148,22 +197,49 @@ export class Contract extends AggregateRoot {
     const endedOn = dateOf(input.endedOn, 'La date de fin effective');
     if (!END_REASONS.includes(input.reason as ContractEndReason)) throw new DomainError('VALIDATION', 'Choisissez un motif de fin dans la liste');
     if (endedOn < this.props.start) throw new DomainError('VALIDATION', 'La date de fin effective ne peut pas précéder le début du contrat');
-    if (this.props.end !== null && endedOn > this.props.end) throw new DomainError('VALIDATION', 'La date de fin effective ne peut pas dépasser la fin prévue du contrat : prolongez-le d’abord');
+    if (this.props.end !== null && endedOn > this.props.end)
+      throw new DomainError('VALIDATION', 'La date de fin effective ne peut pas dépasser la fin prévue du contrat : prolongez-le d’abord');
     this.props = { ...this.props, status: 'ENDED', endedOn, endReason: input.reason as ContractEndReason };
   }
 
-  get id(): string { return this.props.id; }
-  get employeeId(): string { return this.props.employeeId; }
-  get contractTypeId(): string { return this.props.contractTypeId; }
-  get start(): string { return this.props.start; }
-  get end(): string | null { return this.props.end; }
-  get probationEnd(): string | null { return this.props.probationEnd; }
-  get status(): ContractStatus { return this.props.status; }
-  get endedOn(): string | null { return this.props.endedOn; }
-  get endReason(): ContractEndReason | null { return this.props.endReason; }
-  get version(): number { return this.props.version; }
-  get createdAt(): Date { return this.props.createdAt; }
+  get id(): string {
+    return this.props.id;
+  }
+  get employeeId(): string {
+    return this.props.employeeId;
+  }
+  get contractTypeId(): string {
+    return this.props.contractTypeId;
+  }
+  get start(): string {
+    return this.props.start;
+  }
+  get end(): string | null {
+    return this.props.end;
+  }
+  get probationEnd(): string | null {
+    return this.props.probationEnd;
+  }
+  get status(): ContractStatus {
+    return this.props.status;
+  }
+  get endedOn(): string | null {
+    return this.props.endedOn;
+  }
+  get endReason(): ContractEndReason | null {
+    return this.props.endReason;
+  }
+  get version(): number {
+    return this.props.version;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
   /** Dernier jour du contrat : la fin effective, sinon la fin prévue, sinon aucune (durée indéterminée en cours). */
-  get lastDay(): string | null { return this.props.endedOn ?? this.props.end; }
-  get isActive(): boolean { return this.props.status === 'ACTIVE'; }
+  get lastDay(): string | null {
+    return this.props.endedOn ?? this.props.end;
+  }
+  get isActive(): boolean {
+    return this.props.status === 'ACTIVE';
+  }
 }

@@ -1,11 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Plateforme, peutEntrerAvecRoles } from '@investally/acces';
-import {
-  ActorContext, CLOCK, Clock, DomainError, UNIT_OF_WORK, UnitOfWork,
-} from '@investally/noyau';
+import { ActorContext, CLOCK, Clock, DomainError, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import {
-  GRANT_READER, GrantReader, REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository, SESSION_REPOSITORY, SessionRepository, USER_REPOSITORY, UserRepository,
+  GRANT_READER,
+  GrantReader,
+  REFRESH_TOKEN_REPOSITORY,
+  RefreshTokenRepository,
+  SESSION_REPOSITORY,
+  SessionRepository,
+  USER_REPOSITORY,
+  UserRepository,
 } from '../domain/auth-repositories';
 import { evaluateRefresh } from '../domain/refresh-token';
 import { sessionPolicyFor } from '../domain/session-policy';
@@ -66,7 +71,7 @@ export class RefreshSessionUseCase {
       const session = await this.sessions.findById(record.sessionId);
       await this.refreshTokens.revokeFamily(record.familyId, now);
       if (session) {
-        session.revoke(now, 'Réutilisation d\'un jeton de rafraîchissement');
+        session.revoke(now, "Réutilisation d'un jeton de rafraîchissement");
         session.markRisk(RiskLevel.Critical);
         await this.sessions.save(session);
         await this.audit.record({
@@ -114,7 +119,11 @@ export class RefreshSessionUseCase {
     await this.sessions.save(session);
 
     const issued = await this.tokens.issue({
-      session, policy, familyId: record.familyId, amr: session.mfaVerified ? ['pwd', 'otp'] : ['pwd'], now,
+      session,
+      policy,
+      familyId: record.familyId,
+      amr: session.mfaVerified ? ['pwd', 'otp'] : ['pwd'],
+      now,
     });
     return { ok: true, value: { ...issued, sessionId: session.id, userId: user.id } };
   }

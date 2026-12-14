@@ -20,7 +20,10 @@ import { todayIso } from '@investally/ui/lib/dates';
 import type { Page } from '@investally/ui/lib/types';
 
 const PAGE_SIZE = 20;
-interface Line { employee: Employee; balance: LeaveBalance | null }
+interface Line {
+  employee: Employee;
+  balance: LeaveBalance | null;
+}
 
 /**
  * Soldes (RH) : le solde de congé de chaque employé en poste pour l'année, et l'ajustement (report, correction ; motif obligatoire, ajout seul). Un employé dont le solde
@@ -63,15 +66,33 @@ export default function BalancesPage() {
   const columns = useMemo<Column<Line>[]>(() => {
     const num = (pick: (b: LeaveBalance) => number) => (l: Line) => (l.balance ? daysText(pick(l.balance)) : <span className="text-ink-2">—</span>);
     return [
-      { id: 'employee', weight: 3, header: 'Employé', cell: (l) => <EntityCell name={fullName(l.employee)} subtitle={`${l.employee.jobTitle} · ${l.employee.department}`} round /> },
-      { id: 'available', weight: 1.6, header: 'Disponible', cell: (l) => (l.balance ? <strong>{daysText(l.balance.available)}</strong> : <span className="text-ink-2">—</span>) },
+      {
+        id: 'employee',
+        weight: 3,
+        header: 'Employé',
+        cell: (l) => <EntityCell name={fullName(l.employee)} subtitle={`${l.employee.jobTitle} · ${l.employee.department}`} round />,
+      },
+      {
+        id: 'available',
+        weight: 1.6,
+        header: 'Disponible',
+        cell: (l) => (l.balance ? <strong>{daysText(l.balance.available)}</strong> : <span className="text-ink-2">—</span>),
+      },
       { id: 'entitlement', weight: 1.4, header: 'Acquis', cell: num((b) => b.entitlement) },
       { id: 'adjustments', weight: 1.6, header: 'Ajustements', cell: num((b) => b.adjustments) },
       { id: 'taken', weight: 1.4, header: 'Pris', cell: num((b) => b.taken) },
       { id: 'pending', weight: 1.6, header: 'En attente', cell: num((b) => b.pending) },
       {
-        id: 'actions', weight: 0.8, header: 'Actions', srOnlyHeader: true, align: 'right',
-        cell: (l) => <RowActions label={`Actions pour ${fullName(l.employee)}`}><RowAction onClick={() => setAdjusting(l.employee)}>Ajuster le solde</RowAction></RowActions>,
+        id: 'actions',
+        weight: 0.8,
+        header: 'Actions',
+        srOnlyHeader: true,
+        align: 'right',
+        cell: (l) => (
+          <RowActions label={`Actions pour ${fullName(l.employee)}`}>
+            <RowAction onClick={() => setAdjusting(l.employee)}>Ajuster le solde</RowAction>
+          </RowActions>
+        ),
       },
     ];
   }, []);
@@ -87,22 +108,61 @@ export default function BalancesPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Ressources humaines" title="Soldes" description="Le solde de congé annuel de chaque employé en poste. L’acquisition suit les paramètres RH ; un report ou une correction passe par un ajustement motivé." />
+      <PageHeader
+        eyebrow="Ressources humaines"
+        title="Soldes"
+        description="Le solde de congé annuel de chaque employé en poste. L’acquisition suit les paramètres RH ; un report ou une correction passe par un ajustement motivé."
+      />
       <LeaveNav current="balances" />
-      {notice && <p role="status" className="mb-4 rounded-panel bg-ok-bg px-4 py-2 text-ok">{notice}</p>}
-      {loadError && <p role="alert" className="error">{loadError}</p>}
+      {notice && (
+        <p role="status" className="mb-4 rounded-panel bg-ok-bg px-4 py-2 text-ok">
+          {notice}
+        </p>
+      )}
+      {loadError && (
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+      )}
       <Card>
         <Toolbar>
-          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">{loading ? 'Chargement…' : `${total} employé${total > 1 ? 's' : ''}`}</p>
+          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+            {loading ? 'Chargement…' : `${total} employé${total > 1 ? 's' : ''}`}
+          </p>
           <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
             Année
-            <select value={year} onChange={(e) => { setPage(1); setYear(Number(e.target.value)); }} style={{ width: 'auto', marginTop: 0 }}>
-              {[thisYear + 1, thisYear, thisYear - 1, thisYear - 2].map((y) => <option key={y} value={y}>{y}</option>)}
+            <select
+              value={year}
+              onChange={(e) => {
+                setPage(1);
+                setYear(Number(e.target.value));
+              }}
+              style={{ width: 'auto', marginTop: 0 }}
+            >
+              {[thisYear + 1, thisYear, thisYear - 1, thisYear - 2].map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
             </select>
           </label>
-          <SearchField label="Rechercher un employé" onSearch={(value) => { setPage(1); setQuery(value); }} />
+          <SearchField
+            label="Rechercher un employé"
+            onSearch={(value) => {
+              setPage(1);
+              setQuery(value);
+            }}
+          />
         </Toolbar>
-        <DataTable caption={`Soldes de congé ${year}`} columns={columns} rows={lines} rowId={(l) => l.employee.id} rowLabel={(l) => fullName(l.employee)} busy={loading} empty={query ? 'Aucun employé ne correspond à cette recherche.' : 'Aucun employé en poste.'} />
+        <DataTable
+          caption={`Soldes de congé ${year}`}
+          columns={columns}
+          rows={lines}
+          rowId={(l) => l.employee.id}
+          rowLabel={(l) => fullName(l.employee)}
+          busy={loading}
+          empty={query ? 'Aucun employé ne correspond à cette recherche.' : 'Aucun employé en poste.'}
+        />
         <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPage={setPage} />
       </Card>
       {adjusting && (
@@ -111,7 +171,11 @@ export default function BalancesPage() {
           employeeName={fullName(adjusting)}
           year={year}
           onClose={() => setAdjusting(null)}
-          onDone={async () => { setAdjusting(null); setNotice('L’ajustement est enregistré.'); await load(); }}
+          onDone={async () => {
+            setAdjusting(null);
+            setNotice('L’ajustement est enregistré.');
+            await load();
+          }}
         />
       )}
     </>

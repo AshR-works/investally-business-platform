@@ -21,7 +21,11 @@ import { ApprovalDialogs, type ApprovalDialogState } from './approval-dialogs';
  */
 export function ApprovalsPanel({ company, archived, onChanged }: { company: { id: string; name: string }; archived: boolean; onChanged: () => Promise<void> }) {
   const { profile } = useAuth();
-  const rights = { honor: can(profile, 'bd.approval.honor') && !archived, cancel: can(profile, 'bd.approval.cancel') && !archived, receive: can(profile, 'bd.approval.create') && !archived };
+  const rights = {
+    honor: can(profile, 'bd.approval.honor') && !archived,
+    cancel: can(profile, 'bd.approval.cancel') && !archived,
+    receive: can(profile, 'bd.approval.create') && !archived,
+  };
   const canRegister = can(profile, 'bd.approval.create') && !archived;
   const [items, setItems] = useState<Approval[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -44,35 +48,82 @@ export function ApprovalsPanel({ company, archived, onChanged }: { company: { id
     <Card className="mb-8">
       <section aria-labelledby="approvals-title" className="p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="approvals-title" className="m-0 text-[length:var(--text-md)]">Agréments</h2>
-          <Link href={`/approvals?companyId=${company.id}`} className="text-ink">Ouvrir les agréments de l’entreprise</Link>
-          {canRegister && <button type="button" className="secondary" onClick={() => setDialog({ kind: 'register', company })}>Enregistrer un agrément</button>}
+          <h2 id="approvals-title" className="m-0 text-[length:var(--text-md)]">
+            Agréments
+          </h2>
+          <Link href={`/approvals?companyId=${company.id}`} className="text-ink">
+            Ouvrir les agréments de l’entreprise
+          </Link>
+          {canRegister && (
+            <button type="button" className="secondary" onClick={() => setDialog({ kind: 'register', company })}>
+              Enregistrer un agrément
+            </button>
+          )}
         </div>
-        {error && <p role="alert" className="error">{error}</p>}
-        {items === null && !error && <p role="status" className="m-0 text-ink-2">Chargement…</p>}
-        {items?.length === 0 && <p className="m-0 text-ink-2">Aucun agrément pour cette entreprise{canRegister ? ' : enregistrez-le une fois l’accord de principe obtenu.' : '.'}</p>}
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
+        {items === null && !error && (
+          <p role="status" className="m-0 text-ink-2">
+            Chargement…
+          </p>
+        )}
+        {items?.length === 0 && (
+          <p className="m-0 text-ink-2">Aucun agrément pour cette entreprise{canRegister ? ' : enregistrez-le une fois l’accord de principe obtenu.' : '.'}</p>
+        )}
         {items && items.length > 0 && (
           <div className="table-wrap">
             <table>
               <caption className="sr-only">Agréments de {company.name}</caption>
-              <thead><tr><th scope="col">Opportunité</th><th scope="col">Couvre</th><th scope="col">Payeur</th><th scope="col">Reçu le</th><th scope="col">Valide jusqu’au</th><th scope="col">État</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+              <thead>
+                <tr>
+                  <th scope="col">Opportunité</th>
+                  <th scope="col">Couvre</th>
+                  <th scope="col">Payeur</th>
+                  <th scope="col">Reçu le</th>
+                  <th scope="col">Valide jusqu’au</th>
+                  <th scope="col">État</th>
+                  <th scope="col">
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
               <tbody>
                 {items.map((a) => {
                   const style = APPROVAL_STATUS[a.status] ?? { label: a.status, tone: 'neutral' as const };
                   const actions = approvalActions(a, rights);
                   return (
                     <tr key={a.id}>
-                      <td><EntityLink kind="approval" id={a.id} label={a.opportunityTitle}><strong>{a.opportunityTitle}</strong></EntityLink>{a.closedReason && <span className="block text-[length:var(--text-sm)] text-ink-2">Motif : {a.closedReason}</span>}</td>
+                      <td>
+                        <EntityLink kind="approval" id={a.id} label={a.opportunityTitle}>
+                          <strong>{a.opportunityTitle}</strong>
+                        </EntityLink>
+                        {a.closedReason && <span className="block text-[length:var(--text-sm)] text-ink-2">Motif : {a.closedReason}</span>}
+                      </td>
                       <td>{coverageText(a)}</td>
                       <td>{payerText(a)}</td>
                       <td>{a.receivedOn ? formatDate(`${a.receivedOn}T00:00:00Z`) : '—'}</td>
-                      <td>{a.validUntil ? formatDate(`${a.validUntil}T00:00:00Z`) : '—'}{a.pastValidity && <> <Badge tone="warn">Validité dépassée</Badge></>}</td>
-                      <td><Badge tone={style.tone}>{style.label}</Badge></td>
+                      <td>
+                        {a.validUntil ? formatDate(`${a.validUntil}T00:00:00Z`) : '—'}
+                        {a.pastValidity && (
+                          <>
+                            {' '}
+                            <Badge tone="warn">Validité dépassée</Badge>
+                          </>
+                        )}
+                      </td>
+                      <td>
+                        <Badge tone={style.tone}>{style.label}</Badge>
+                      </td>
                       <td>
                         <RowActions label={`Actions pour l’agrément ${a.opportunityTitle}`}>
                           <RowAction onClick={() => setDialog({ kind: 'document', approval: a })}>Document signé</RowAction>
                           {actions.map((action) => (
-                            <RowAction key={action} danger={action === 'cancel'} onClick={() => setDialog({ kind: action, approval: a })}>{APPROVAL_ACTION_LABEL[action]}</RowAction>
+                            <RowAction key={action} danger={action === 'cancel'} onClick={() => setDialog({ kind: action, approval: a })}>
+                              {APPROVAL_ACTION_LABEL[action]}
+                            </RowAction>
                           ))}
                         </RowActions>
                       </td>
@@ -84,7 +135,15 @@ export function ApprovalsPanel({ company, archived, onChanged }: { company: { id
           </div>
         )}
       </section>
-      <ApprovalDialogs dialog={dialog} onClose={() => setDialog(null)} onDone={async () => { setDialog(null); await load(); await onChanged(); }} />
+      <ApprovalDialogs
+        dialog={dialog}
+        onClose={() => setDialog(null)}
+        onDone={async () => {
+          setDialog(null);
+          await load();
+          await onChanged();
+        }}
+      />
     </Card>
   );
 }

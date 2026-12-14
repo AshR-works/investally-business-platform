@@ -40,7 +40,7 @@ describe('UserSession', () => {
     expect(session.expiresAt).toEqual(plus(8 * HOUR));
   });
 
-  it("expire sur inactivité", () => {
+  it('expire sur inactivité', () => {
     const session = open();
     expect(session.isActive(plus(8 * HOUR - 1))).toBe(true);
     expect(session.isActive(plus(8 * HOUR))).toBe(false);
@@ -53,7 +53,7 @@ describe('UserSession', () => {
     expect(session.isActive(plus(12 * HOUR))).toBe(false);
   });
 
-  it('touch prolonge l\'inactivité mais jamais au-delà de la durée absolue', () => {
+  it("touch prolonge l'inactivité mais jamais au-delà de la durée absolue", () => {
     const session = open();
     session.touch(plus(7 * 24 * HOUR - HOUR), STANDARD_POLICY);
     expect(session.expiresAt).toEqual(plus(7 * 24 * HOUR));
@@ -79,11 +79,18 @@ describe('UserSession', () => {
 
 describe('evaluateRefresh (rotation et détection de réutilisation)', () => {
   const record = (over: Partial<RefreshTokenRecord> = {}): RefreshTokenRecord => ({
-    id: 'r1', sessionId: 's1', familyId: 'f1', tokenHash: 'h', issuedAt: t0, expiresAt: plus(8 * HOUR),
-    usedAt: null, revokedAt: null, ...over,
+    id: 'r1',
+    sessionId: 's1',
+    familyId: 'f1',
+    tokenHash: 'h',
+    issuedAt: t0,
+    expiresAt: plus(8 * HOUR),
+    usedAt: null,
+    revokedAt: null,
+    ...over,
   });
 
-  it('autorise la rotation d\'un jeton valide', () => {
+  it("autorise la rotation d'un jeton valide", () => {
     expect(evaluateRefresh(record(), plus(HOUR))).toBe('ROTATE');
   });
 

@@ -4,10 +4,23 @@ import { alertesIntegrite, DELAI_SANS_CONTROLE_H, EtatDossier } from './alerte-i
 const MAINTENANT = new Date('2027-03-10T12:00:00Z');
 const ilYa = (heures: number) => new Date(MAINTENANT.getTime() - heures * 3_600_000);
 const controle = (resultat: 'CONFORME' | 'DEFAUT', heures: number): ControleChaine => ({
-  id: `c-${resultat}-${heures}`, dossierId: 'd', lanceLe: ilYa(heures), origine: 'PLANIFIE', lancePar: null, resultat, piecesControlees: 4,
-  pieceEnDefaut: resultat === 'DEFAUT' ? 'p3' : null, rangEnDefaut: resultat === 'DEFAUT' ? 3 : null, anomalie: resultat === 'DEFAUT' ? 'contenu modifié' : null,
+  id: `c-${resultat}-${heures}`,
+  dossierId: 'd',
+  lanceLe: ilYa(heures),
+  origine: 'PLANIFIE',
+  lancePar: null,
+  resultat,
+  piecesControlees: 4,
+  pieceEnDefaut: resultat === 'DEFAUT' ? 'p3' : null,
+  rangEnDefaut: resultat === 'DEFAUT' ? 3 : null,
+  anomalie: resultat === 'DEFAUT' ? 'contenu modifié' : null,
 });
-const etat = (dernier: ControleChaine | null, creeIlYaH = 1000): EtatDossier => ({ dossierId: 'd', raisonSociale: 'Investally', creeLe: ilYa(creeIlYaH), dernier });
+const etat = (dernier: ControleChaine | null, creeIlYaH = 1000): EtatDossier => ({
+  dossierId: 'd',
+  raisonSociale: 'Investally',
+  creeLe: ilYa(creeIlYaH),
+  dernier,
+});
 
 describe('Alertes d’intégrité (D223, D104)', () => {
   it('dernier contrôle conforme et récent : aucune alerte', () => {
@@ -17,7 +30,15 @@ describe('Alertes d’intégrité (D223, D104)', () => {
   it('dernier contrôle en défaut : alerte, avec l’anomalie et le rang, quel que soit son âge', () => {
     for (const age of [1, 500]) {
       expect(alertesIntegrite([etat(controle('DEFAUT', age))], MAINTENANT)).toEqual([
-        { dossierId: 'd', raisonSociale: 'Investally', raison: 'DEFAUT', controleId: `c-DEFAUT-${age}`, lanceLe: ilYa(age), anomalie: 'contenu modifié', rangEnDefaut: 3 },
+        {
+          dossierId: 'd',
+          raisonSociale: 'Investally',
+          raison: 'DEFAUT',
+          controleId: `c-DEFAUT-${age}`,
+          lanceLe: ilYa(age),
+          anomalie: 'contenu modifié',
+          rangEnDefaut: 3,
+        },
       ]);
     }
   });
@@ -37,6 +58,8 @@ describe('Alertes d’intégrité (D223, D104)', () => {
   });
 
   it('un contrôle conforme après un défaut lève l’alerte (seul le dernier compte)', () => {
-    expect(alertesIntegrite([etat(controle('CONFORME', 1)), { ...etat(controle('DEFAUT', 3)), dossierId: 'e' }], MAINTENANT).map((a) => a.dossierId)).toEqual(['e']);
+    expect(alertesIntegrite([etat(controle('CONFORME', 1)), { ...etat(controle('DEFAUT', 3)), dossierId: 'e' }], MAINTENANT).map((a) => a.dossierId)).toEqual([
+      'e',
+    ]);
   });
 });

@@ -16,9 +16,15 @@ import { InMemoryOwnerDirectory } from './support/in-memory-owner-directory';
 
 class InMemoryCompanies implements CompanyRepository {
   readonly items: Company[] = [];
-  async save(company: Company) { this.items.push(company); }
-  async findById(id: string) { return this.items.find((c) => c.id === id) ?? null; }
-  async existsByName(name: CompanyName) { return this.items.some((c) => c.name.normalized === name.normalized); }
+  async save(company: Company) {
+    this.items.push(company);
+  }
+  async findById(id: string) {
+    return this.items.find((c) => c.id === id) ?? null;
+  }
+  async existsByName(name: CompanyName) {
+    return this.items.some((c) => c.name.normalized === name.normalized);
+  }
   async list(q: { page: number; pageSize: number; search?: string; ownerIds?: readonly string[] }): Promise<Page<Company>> {
     const filtered = this.items
       .filter((c) => !q.ownerIds || (c.ownerUserId !== null && q.ownerIds.includes(c.ownerUserId)))
@@ -29,7 +35,19 @@ class InMemoryCompanies implements CompanyRepository {
 
 const now = new Date('2026-10-20T10:00:00Z');
 const company = (id: string, owner: string | null) =>
-  Company.rehydrate({ id, name: CompanyName.of(`Société ${id}`), status: CompanyStatus.Target, ownerUserId: owner, sector: null, country: null, email: null, phone: null, facilitation: null, createdAt: now, version: 1 });
+  Company.rehydrate({
+    id,
+    name: CompanyName.of(`Société ${id}`),
+    status: CompanyStatus.Target,
+    ownerUserId: owner,
+    sector: null,
+    country: null,
+    email: null,
+    phone: null,
+    facilitation: null,
+    createdAt: now,
+    version: 1,
+  });
 
 /**
  * Hiérarchie :   hos ─┬─ am1 ── intern      (am1 est aussi chargé de compte)
@@ -39,15 +57,43 @@ const company = (id: string, owner: string | null) =>
 async function scenario() {
   const w = buildIamWorld();
   const hos = await w.createDefaultUser([RoleCode.HeadOfSales], 'hos@investally.test');
-  const am1 = await w.createUser.execute({ email: 'am1@investally.test', displayName: 'Alice Ngo', password: w.PASSWORD, roles: [RoleCode.AccountManager], managerId: hos.id, actor: { userId: null, sessionId: null, ipAddress: 'x', device: 'x' } });
-  const am2 = await w.createUser.execute({ email: 'am2@investally.test', displayName: 'Bruno Eto', password: w.PASSWORD, roles: [RoleCode.AccountManager], managerId: hos.id, actor: { userId: null, sessionId: null, ipAddress: 'x', device: 'x' } });
-  const intern = await w.createUser.execute({ email: 'intern@investally.test', displayName: 'Carla Mbo', password: w.PASSWORD, roles: [RoleCode.AccountManager], managerId: am1.id, actor: { userId: null, sessionId: null, ipAddress: 'x', device: 'x' } });
+  const am1 = await w.createUser.execute({
+    email: 'am1@investally.test',
+    displayName: 'Alice Ngo',
+    password: w.PASSWORD,
+    roles: [RoleCode.AccountManager],
+    managerId: hos.id,
+    actor: { userId: null, sessionId: null, ipAddress: 'x', device: 'x' },
+  });
+  const am2 = await w.createUser.execute({
+    email: 'am2@investally.test',
+    displayName: 'Bruno Eto',
+    password: w.PASSWORD,
+    roles: [RoleCode.AccountManager],
+    managerId: hos.id,
+    actor: { userId: null, sessionId: null, ipAddress: 'x', device: 'x' },
+  });
+  const intern = await w.createUser.execute({
+    email: 'intern@investally.test',
+    displayName: 'Carla Mbo',
+    password: w.PASSWORD,
+    roles: [RoleCode.AccountManager],
+    managerId: am1.id,
+    actor: { userId: null, sessionId: null, ipAddress: 'x', device: 'x' },
+  });
   const direction = await w.createDefaultUser([RoleCode.Direction], 'direction@investally.test');
   const trainer = await w.createDefaultUser([RoleCode.Trainer], 'trainer@investally.test');
   const support = await w.createDefaultUser([RoleCode.Support], 'support@investally.test');
 
   const repo = new InMemoryCompanies();
-  for (const [id, owner] of [['hos', hos.id], ['am1', am1.id], ['am2', am2.id], ['intern', intern.id], ['legacy', null]] as const) repo.items.push(company(id, owner));
+  for (const [id, owner] of [
+    ['hos', hos.id],
+    ['am1', am1.id],
+    ['am2', am2.id],
+    ['intern', intern.id],
+    ['legacy', null],
+  ] as const)
+    repo.items.push(company(id, owner));
 
   const opportunities = new InMemoryOpportunities(repo);
   const list = new ListCompaniesHandler(repo, new InMemoryOwnerDirectory(), new InMemoryOpportunityTotals(opportunities));
@@ -55,9 +101,27 @@ async function scenario() {
   const ctx = (userId: string) => w.authorization.contextFor(userId);
   const visible = async (userId: string) => {
     const access = await ctx(userId);
-    return (await list.execute({ page: 1, pageSize: 50, visibility: visibilityFor(access, 'bd.company.read'), opportunityVisibility: visibilityFor(access, 'bd.opportunity.read') })).items.map((c) => c.id.valueOf()).sort();
+    return (
+      await list.execute({
+        page: 1,
+        pageSize: 50,
+        visibility: visibilityFor(access, 'bd.company.read'),
+        opportunityVisibility: visibilityFor(access, 'bd.opportunity.read'),
+      })
+    ).items
+      .map((c) => c.id.valueOf())
+      .sort();
   };
-  return { w, repo, opportunities, list, get, ctx, visible, ids: { hos: hos.id, am1: am1.id, am2: am2.id, intern: intern.id, direction: direction.id, trainer: trainer.id, support: support.id } };
+  return {
+    w,
+    repo,
+    opportunities,
+    list,
+    get,
+    ctx,
+    visible,
+    ids: { hos: hos.id, am1: am1.id, am2: am2.id, intern: intern.id, direction: direction.id, trainer: trainer.id, support: support.id },
+  };
 }
 
 describe('Portée des entreprises (B9)', () => {
@@ -75,7 +139,7 @@ describe('Portée des entreprises (B9)', () => {
     expect(await s.visible(s.ids.hos)).not.toContain('legacy');
   });
 
-  it('Tous (Direction, Support) : toutes, y compris l\'entreprise antérieure sans propriétaire', async () => {
+  it("Tous (Direction, Support) : toutes, y compris l'entreprise antérieure sans propriétaire", async () => {
     const s = await scenario();
     for (const id of [s.ids.direction, s.ids.support]) expect(await s.visible(id)).toEqual(['am1', 'am2', 'hos', 'intern', 'legacy']);
   });
@@ -88,21 +152,37 @@ describe('Portée des entreprises (B9)', () => {
   it('le total et la pagination reflètent la portée, pas la table entière', async () => {
     const s = await scenario();
     const access = await s.ctx(s.ids.hos);
-    const page = await s.list.execute({ page: 1, pageSize: 2, visibility: visibilityFor(access, 'bd.company.read'), opportunityVisibility: visibilityFor(access, 'bd.opportunity.read') });
+    const page = await s.list.execute({
+      page: 1,
+      pageSize: 2,
+      visibility: visibilityFor(access, 'bd.company.read'),
+      opportunityVisibility: visibilityFor(access, 'bd.opportunity.read'),
+    });
     expect(page.total).toBe(3);
     expect(page.items).toHaveLength(2);
-    const huge = await s.list.execute({ page: 1, pageSize: 5000, visibility: visibilityFor(access, 'bd.company.read'), opportunityVisibility: visibilityFor(access, 'bd.opportunity.read') });
+    const huge = await s.list.execute({
+      page: 1,
+      pageSize: 5000,
+      visibility: visibilityFor(access, 'bd.company.read'),
+      opportunityVisibility: visibilityFor(access, 'bd.opportunity.read'),
+    });
     expect(huge.pageSize).toBe(100);
   });
 
   it('la recherche ne sort jamais de la portée (une correspondance hors portée reste invisible)', async () => {
     const s = await scenario();
     const access = await s.ctx(s.ids.am1);
-    const result = await s.list.execute({ page: 1, pageSize: 20, search: 'société', visibility: visibilityFor(access, 'bd.company.read'), opportunityVisibility: visibilityFor(access, 'bd.opportunity.read') });
+    const result = await s.list.execute({
+      page: 1,
+      pageSize: 20,
+      search: 'société',
+      visibility: visibilityFor(access, 'bd.company.read'),
+      opportunityVisibility: visibilityFor(access, 'bd.opportunity.read'),
+    });
     expect(result.items.map((c) => c.id)).toEqual(['am1']);
   });
 
-  it('IDOR : lire l\'entreprise d\'un collègue donne « introuvable » (404), pas « interdit » (403)', async () => {
+  it("IDOR : lire l'entreprise d'un collègue donne « introuvable » (404), pas « interdit » (403)", async () => {
     const s = await scenario();
     await expect(s.get.execute({ id: 'am2', access: await s.ctx(s.ids.am1) })).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(s.get.execute({ id: 'hos', access: await s.ctx(s.ids.am1) })).rejects.toMatchObject({ code: 'NOT_FOUND' }); // même celle de son responsable
@@ -116,13 +196,14 @@ describe('Portée des entreprises (B9)', () => {
     expect(a).toBe(b);
   });
 
-  it('accès à l\'entreprise : propre OK ; subordonné direct OK en Équipe ; petit-enfant refusé ; orpheline refusée sauf portée Tous', async () => {
+  it("accès à l'entreprise : propre OK ; subordonné direct OK en Équipe ; petit-enfant refusé ; orpheline refusée sauf portée Tous", async () => {
     const s = await scenario();
     await expect(s.get.execute({ id: 'am1', access: await s.ctx(s.ids.am1) })).resolves.toMatchObject({ id: 'am1', ownerUserId: s.ids.am1 });
     await expect(s.get.execute({ id: 'am1', access: await s.ctx(s.ids.hos) })).resolves.toMatchObject({ id: 'am1' });
     await expect(s.get.execute({ id: 'intern', access: await s.ctx(s.ids.hos) })).rejects.toMatchObject({ code: 'NOT_FOUND' });
 
-    for (const owner of [s.ids.am1, s.ids.hos]) await expect(s.get.execute({ id: 'legacy', access: await s.ctx(owner) })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    for (const owner of [s.ids.am1, s.ids.hos])
+      await expect(s.get.execute({ id: 'legacy', access: await s.ctx(owner) })).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(s.get.execute({ id: 'legacy', access: await s.ctx(s.ids.direction) })).resolves.toMatchObject({ id: 'legacy', ownerUserId: null });
   });
 
@@ -138,18 +219,32 @@ describe('Portée des entreprises (B9)', () => {
 
 describe('Valeur des opportunités ouvertes dans la liste des entreprises (S4.3c)', () => {
   const now = new Date('2026-11-06T10:00:00Z');
-  const opp = (id: string, companyId: string, amount: string, currency = 'XAF') => Opportunity.create({ id, companyId, title: `Opportunité ${id}`, amount, currency, source: 'REFERRAL', now });
+  const opp = (id: string, companyId: string, amount: string, currency = 'XAF') =>
+    Opportunity.create({ id, companyId, title: `Opportunité ${id}`, amount, currency, source: 'REFERRAL', now });
   const valueOf = async (s: Awaited<ReturnType<typeof scenario>>, userId: string, companyId: string) => {
     const access = await s.ctx(userId);
-    const page = await s.list.execute({ page: 1, pageSize: 50, visibility: visibilityFor(access, 'bd.company.read'), opportunityVisibility: visibilityFor(access, 'bd.opportunity.read') });
+    const page = await s.list.execute({
+      page: 1,
+      pageSize: 50,
+      visibility: visibilityFor(access, 'bd.company.read'),
+      opportunityVisibility: visibilityFor(access, 'bd.opportunity.read'),
+    });
     return page.items.find((c) => c.id === companyId)?.openOpportunities;
   };
 
   it('additionne les opportunités OUVERTES, devise par devise, sans jamais mélanger deux devises', async () => {
     const s = await scenario();
     s.opportunities.items.push(opp('o1', 'am1', '1000000.50'), opp('o2', 'am1', '2000000'), opp('o3', 'am1', '300.25', 'EUR'));
-    const lost = opp('o4', 'am1', '9000000'); lost.closeLost('PRICE', null, now); s.opportunities.items.push(lost);
-    expect(await valueOf(s, s.ids.am1, 'am1')).toEqual({ count: 3, totals: [{ currency: 'EUR', amount: '300.25' }, { currency: 'XAF', amount: '3000000.50' }] });
+    const lost = opp('o4', 'am1', '9000000');
+    lost.closeLost('PRICE', null, now);
+    s.opportunities.items.push(lost);
+    expect(await valueOf(s, s.ids.am1, 'am1')).toEqual({
+      count: 3,
+      totals: [
+        { currency: 'EUR', amount: '300.25' },
+        { currency: 'XAF', amount: '3000000.50' },
+      ],
+    });
   });
 
   it('une entreprise sans opportunité ouverte affiche zéro, pas « absente »', async () => {
@@ -170,7 +265,12 @@ describe('Valeur des opportunités ouvertes dans la liste des entreprises (S4.3c
     const s = await scenario();
     s.opportunities.items.push(opp('o6', 'am1', '5000000'));
     const access = await s.ctx(s.ids.support);
-    const page = await s.list.execute({ page: 1, pageSize: 50, visibility: visibilityFor(access, 'bd.company.read'), opportunityVisibility: visibilityFor(access, 'bd.opportunity.read') });
+    const page = await s.list.execute({
+      page: 1,
+      pageSize: 50,
+      visibility: visibilityFor(access, 'bd.company.read'),
+      opportunityVisibility: visibilityFor(access, 'bd.opportunity.read'),
+    });
     expect(page.items.length).toBeGreaterThan(0);
     expect(page.items.every((c) => c.openOpportunities === undefined)).toBe(true);
   });

@@ -8,7 +8,16 @@ const register = (patch: Partial<Parameters<typeof Approval.register>[0]> = {}) 
 describe('Approval — enregistrement', () => {
   it('enregistre un agrément reçu avec montant : devise XAF par défaut, montant à deux décimales, version 1', () => {
     const a = register();
-    expect(a).toMatchObject({ status: ApprovalStatus.Received, amount: '12500000.00', currency: 'XAF', places: null, validUntil: null, closedReason: null, closedAt: null, version: 1 });
+    expect(a).toMatchObject({
+      status: ApprovalStatus.Received,
+      amount: '12500000.00',
+      currency: 'XAF',
+      places: null,
+      validUntil: null,
+      closedReason: null,
+      closedAt: null,
+      version: 1,
+    });
   });
 
   it('accepte un nombre de places seul, ou les deux (D1) ; refuse ni l’un ni l’autre', () => {
@@ -106,7 +115,8 @@ describe('Approval — cycle', () => {
 });
 
 describe('Approval — payeur tiers et état demandé (D41)', () => {
-  const request = (patch: Partial<Parameters<typeof Approval.request>[0]> = {}) => Approval.request({ id: 'a1', companyId: 'c1', opportunityId: 'op1', amount: '5000', now, ...patch });
+  const request = (patch: Partial<Parameters<typeof Approval.request>[0]> = {}) =>
+    Approval.request({ id: 'a1', companyId: 'c1', opportunityId: 'op1', amount: '5000', now, ...patch });
 
   it('le client paie par défaut ; un tiers a un nom (nettoyé) et un type, les deux ensemble', () => {
     expect(register()).toMatchObject({ payerName: null, payerType: null });

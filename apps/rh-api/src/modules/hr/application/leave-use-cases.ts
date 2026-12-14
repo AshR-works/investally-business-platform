@@ -8,12 +8,28 @@ import { EMPLOYEE_REPOSITORY, EmployeeRepository } from '../domain/employee-repo
 import { CalendarRules, LeaveBalance, annualEntitlement, computeBalance, dayOrdinal, isIsoDate, leaveDays, periodsOverlap } from '../domain/leave-calendar';
 import { LeaveType, validateAdjustment, validateHoliday, validateLeaveSettings } from '../domain/leave-config';
 import {
-  LEAVE_ADJUSTMENT_REPOSITORY, LEAVE_CONFIG_REPOSITORY, LEAVE_REQUEST_REPOSITORY, LeaveAdjustmentRepository, LeaveConfigRepository, LeaveRequestRepository,
+  LEAVE_ADJUSTMENT_REPOSITORY,
+  LEAVE_CONFIG_REPOSITORY,
+  LEAVE_REQUEST_REPOSITORY,
+  LeaveAdjustmentRepository,
+  LeaveConfigRepository,
+  LeaveRequestRepository,
 } from '../domain/leave-repositories';
 import { LeaveRequest, LeaveStatus } from '../domain/leave-request';
 import {
-  AdjustmentView, CalendarEntry, HolidayView, LeaveBalanceView, LeaveRequestView, LeaveSettingsView, LeaveTypeView, TeamCalendarView,
-  toAdjustmentView, toHolidayView, toLeaveRequestView, toLeaveSettingsView, toLeaveTypeView,
+  AdjustmentView,
+  CalendarEntry,
+  HolidayView,
+  LeaveBalanceView,
+  LeaveRequestView,
+  LeaveSettingsView,
+  LeaveTypeView,
+  TeamCalendarView,
+  toAdjustmentView,
+  toHolidayView,
+  toLeaveRequestView,
+  toLeaveSettingsView,
+  toLeaveTypeView,
 } from './leave-view';
 
 const NOT_FOUND = 'Demande introuvable';
@@ -64,7 +80,10 @@ const canManage = (access: AccessContext): boolean => scopeOf(access, 'hr.leave.
 
 /** Les noms (employés, types) nécessaires aux vues, chargés en une fois. */
 class Names {
-  private constructor(private readonly employees: Map<string, Employee>, private readonly types: Map<string, LeaveType>) {}
+  private constructor(
+    private readonly employees: Map<string, Employee>,
+    private readonly types: Map<string, LeaveType>,
+  ) {}
 
   static async load(repo: EmployeeRepository, config: LeaveConfigRepository, requests: readonly LeaveRequest[]): Promise<Names> {
     const employees = new Map((await repo.findByIds([...new Set(requests.map((r) => r.employeeId))])).map((e) => [e.id, e]));
@@ -73,7 +92,10 @@ class Names {
   }
 
   view(request: LeaveRequest): LeaveRequestView {
-    return toLeaveRequestView(request, { employee: this.employees.get(request.employeeId)?.fullName ?? '—', type: this.types.get(request.leaveTypeId)?.label ?? '—' });
+    return toLeaveRequestView(request, {
+      employee: this.employees.get(request.employeeId)?.fullName ?? '—',
+      type: this.types.get(request.leaveTypeId)?.label ?? '—',
+    });
   }
 }
 
@@ -84,12 +106,23 @@ async function rulesFor(config: LeaveConfigRepository, from: string, to: string)
 }
 
 /** Solde d'un employé pour une année (acquis, ajustements, pris, en attente). `excludeId` retire une demande du décompte (celle qu'on décide). */
-async function balanceOf(deps: { config: LeaveConfigRepository; requests: LeaveRequestRepository; adjustments: LeaveAdjustmentRepository }, employee: Employee, year: number, excludeId?: string): Promise<LeaveBalance> {
+async function balanceOf(
+  deps: { config: LeaveConfigRepository; requests: LeaveRequestRepository; adjustments: LeaveAdjustmentRepository },
+  employee: Employee,
+  year: number,
+  excludeId?: string,
+): Promise<LeaveBalance> {
   const settings = await deps.config.settings();
   // Seuls les types qui décomptent le solde le consomment : une maladie ou une permission exceptionnelle n'y touche pas (D64).
   const deducting = (await deps.config.types(true)).filter((t) => t.deductsBalance).map((t) => t.id);
   const [adjustments, days] = await Promise.all([deps.adjustments.total(employee.id, year), deps.requests.sumDays(employee.id, year, deducting, excludeId)]);
-  return computeBalance({ year, entitlement: annualEntitlement(employee.hiredOn, employee.leftOn, year, settings.accrualDaysPerMonth), adjustments, taken: days.approved, pending: days.pending });
+  return computeBalance({
+    year,
+    entitlement: annualEntitlement(employee.hiredOn, employee.leftOn, year, settings.accrualDaysPerMonth),
+    adjustments,
+    taken: days.approved,
+    pending: days.pending,
+  });
 }
 
 // ─────────────────────────────── Demandes ───────────────────────────────
@@ -131,7 +164,8 @@ export class RequestLeaveUseCase {
       if (create === null) throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de demander une absence");
       const mine = await this.employees.findByUserId(command.access.actorId);
       const employee = command.employeeId ? await this.employees.findById(command.employeeId) : mine;
-      if (!command.employeeId && !employee) throw new DomainError('VALIDATION', "Aucune fiche employé n'est liée à votre compte : demandez à la RH de la relier");
+      if (!command.employeeId && !employee)
+        throw new DomainError('VALIDATION', "Aucune fiche employé n'est liée à votre compte : demandez à la RH de la relier");
       if (!employee || !(create === Scope.All || employee.userId === command.access.actorId)) throw new DomainError('NOT_FOUND', 'Employé introuvable');
       if (employee.isArchived) throw new DomainError('CONFLICT', "L'employé est archivé : aucune absence ne peut lui être saisie");
 
@@ -145,15 +179,22 @@ export class RequestLeaveUseCase {
       const period = { start: command.start, end: command.end, startHalf, endHalf };
       const days = leaveDays(period, await rulesFor(this.config, command.start, command.end));
       if (days <= 0) throw new DomainError('VALIDATION', 'Aucun jour décompté : la période ne contient que des jours non ouvrés (week-end ou jour férié)');
-      if (type.maxDaysPerRequest !== null && days > type.maxDaysPerRequest) throw new DomainError('VALIDATION', `Ce type d'absence est limité à ${type.maxDaysPerRequest} jour(s) par demande`);
-      if (command.start < todayOf(this.clock) && !canManage(command.access)) throw new DomainError('VALIDATION', 'Une demande dans le passé est réservée à la RH');
+      if (type.maxDaysPerRequest !== null && days > type.maxDaysPerRequest)
+        throw new DomainError('VALIDATION', `Ce type d'absence est limité à ${type.maxDaysPerRequest} jour(s) par demande`);
+      if (command.start < todayOf(this.clock) && !canManage(command.access))
+        throw new DomainError('VALIDATION', 'Une demande dans le passé est réservée à la RH');
       if (command.start < employee.hiredOn) throw new DomainError('VALIDATION', "La période ne peut pas commencer avant la date d'entrée de l'employé");
 
       await this.requests.lockEmployee(employee.id);
       const overlapping = await this.requests.findActiveOverlapping(employee.id, command.start, command.end);
-      if (overlapping.some((other) => periodsOverlap(period, other.period))) throw new DomainError('CONFLICT', 'Une demande couvre déjà cette période (au moins une demi-journée en commun)');
+      if (overlapping.some((other) => periodsOverlap(period, other.period)))
+        throw new DomainError('CONFLICT', 'Une demande couvre déjà cette période (au moins une demi-journée en commun)');
       if (type.deductsBalance && !settings.allowNegativeBalance) {
-        const { available } = await balanceOf({ config: this.config, requests: this.requests, adjustments: this.adjustments }, employee, Number(command.start.slice(0, 4)));
+        const { available } = await balanceOf(
+          { config: this.config, requests: this.requests, adjustments: this.adjustments },
+          employee,
+          Number(command.start.slice(0, 4)),
+        );
         if (days > available) throw new DomainError('INVARIANT_VIOLATION', `Solde insuffisant : ${available} jour(s) disponible(s), ${days} demandé(s)`);
       }
 
@@ -161,11 +202,26 @@ export class RequestLeaveUseCase {
       const forSomeoneElse = employee.userId !== command.access.actorId;
       const approvedBy = (forSomeoneElse && create === Scope.All) || !type.requiresApproval ? command.access.actorId : null;
       const request = LeaveRequest.create({
-        id: this.ids.next(), employeeId: employee.id, leaveTypeId: type.id, ...period, days, note: command.note, requestedByUserId: command.access.actorId, now: this.clock.now(), approvedBy,
+        id: this.ids.next(),
+        employeeId: employee.id,
+        leaveTypeId: type.id,
+        ...period,
+        days,
+        note: command.note,
+        requestedByUserId: command.access.actorId,
+        now: this.clock.now(),
+        approvedBy,
       });
       await this.requests.save(request);
       const view = toLeaveRequestView(request, { employee: employee.fullName, type: type.label });
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'LeaveRequest', entityId: request.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'LeaveRequest',
+        entityId: request.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -212,18 +268,33 @@ export class DecideLeaveUseCase {
         await this.requests.lockEmployee(employee.id);
         // La situation a pu changer depuis la demande : on revérifie le chevauchement et le solde, sans compter cette demande deux fois.
         const overlapping = await this.requests.findActiveOverlapping(employee.id, request.start, request.end, request.id);
-        if (overlapping.some((other) => periodsOverlap(request.period, other.period))) throw new DomainError('INVARIANT_VIOLATION', "Une autre demande couvre maintenant cette période : la validation créerait un chevauchement");
+        if (overlapping.some((other) => periodsOverlap(request.period, other.period)))
+          throw new DomainError('INVARIANT_VIOLATION', 'Une autre demande couvre maintenant cette période : la validation créerait un chevauchement');
         const type = await this.config.findType(request.leaveTypeId);
         const settings = await this.config.settings();
         if (type?.deductsBalance && !settings.allowNegativeBalance) {
-          const { available } = await balanceOf({ config: this.config, requests: this.requests, adjustments: this.adjustments }, employee, request.year, request.id);
-          if (request.days > available) throw new DomainError('INVARIANT_VIOLATION', `Solde insuffisant : ${available} jour(s) disponible(s), ${request.days} demandé(s)`);
+          const { available } = await balanceOf(
+            { config: this.config, requests: this.requests, adjustments: this.adjustments },
+            employee,
+            request.year,
+            request.id,
+          );
+          if (request.days > available)
+            throw new DomainError('INVARIANT_VIOLATION', `Solde insuffisant : ${available} jour(s) disponible(s), ${request.days} demandé(s)`);
         }
         request.approve({ by: command.access.actorId, now });
       }
       await this.requests.save(request);
       const after = toLeaveRequestView((await this.requests.findById(request.id)) ?? request, { employee: employee.fullName, type: before.leaveTypeLabel });
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'LeaveRequest', entityId: request.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'LeaveRequest',
+        entityId: request.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -262,7 +333,10 @@ export class CancelLeaveUseCase {
       const today = todayOf(this.clock);
       const ownCanCancel = own && (request.status === LeaveStatus.Pending || (request.status === LeaveStatus.Approved && request.start > today));
       if (!ownCanCancel && !canManage(command.access)) {
-        throw new DomainError('FORBIDDEN', own ? "Une demande validée ne s'annule plus une fois commencée : contactez la RH" : 'Vous ne pouvez pas annuler cette demande');
+        throw new DomainError(
+          'FORBIDDEN',
+          own ? "Une demande validée ne s'annule plus une fois commencée : contactez la RH" : 'Vous ne pouvez pas annuler cette demande',
+        );
       }
       if (request.version !== command.version) throw new DomainError('CONFLICT', 'La demande a été modifiée par un autre utilisateur : rechargez-la');
       const typeLabel = (await this.config.findType(request.leaveTypeId))?.label ?? '—';
@@ -270,7 +344,15 @@ export class CancelLeaveUseCase {
       request.cancel({ reason: command.reason, now: this.clock.now() });
       await this.requests.save(request);
       const after = toLeaveRequestView((await this.requests.findById(request.id)) ?? request, { employee: employee.fullName, type: typeLabel });
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'LeaveRequest', entityId: request.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'LeaveRequest',
+        entityId: request.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -353,7 +435,11 @@ export class GetLeaveBalanceHandler {
     if (!employee || !canView(query.access, employee, mine)) throw new DomainError('NOT_FOUND', 'Employé introuvable');
     const year = query.year ?? Number(todayOf(this.clock).slice(0, 4));
     if (!Number.isInteger(year) || year < 2000 || year > 2100) throw new DomainError('VALIDATION', "L'année doit être comprise entre 2000 et 2100");
-    return { employeeId: employee.id, employeeName: employee.fullName, ...(await balanceOf({ config: this.config, requests: this.requests, adjustments: this.adjustments }, employee, year)) };
+    return {
+      employeeId: employee.id,
+      employeeName: employee.fullName,
+      ...(await balanceOf({ config: this.config, requests: this.requests, adjustments: this.adjustments }, employee, year)),
+    };
   }
 }
 
@@ -371,16 +457,25 @@ export class GetTeamCalendarHandler {
 
   async execute(query: { from: string; to: string; department?: string; access: AccessContext }): Promise<TeamCalendarView> {
     if (scopeOf(query.access, 'hr.leave.read') === null) throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de voir le calendrier");
-    if (!isIsoDate(query.from) || !isIsoDate(query.to) || query.to < query.from) throw new DomainError('VALIDATION', 'La période doit être deux dates valides (AAAA-MM-JJ), la fin après le début');
-    if (dayOrdinal(query.to) - dayOrdinal(query.from) + 1 > MAX_CALENDAR_DAYS) throw new DomainError('VALIDATION', `La période ne peut pas dépasser ${MAX_CALENDAR_DAYS} jours`);
+    if (!isIsoDate(query.from) || !isIsoDate(query.to) || query.to < query.from)
+      throw new DomainError('VALIDATION', 'La période doit être deux dates valides (AAAA-MM-JJ), la fin après le début');
+    if (dayOrdinal(query.to) - dayOrdinal(query.from) + 1 > MAX_CALENDAR_DAYS)
+      throw new DomainError('VALIDATION', `La période ne peut pas dépasser ${MAX_CALENDAR_DAYS} jours`);
     const mine = await this.employees.findByUserId(query.access.actorId);
     const wide = scopeOf(query.access, 'hr.leave.read') === Scope.All;
     // Hors portée Tous, on ne voit que le service de sa propre fiche (aucune fiche = personne).
-    const department = wide ? query.department?.trim() || null : mine?.department ?? null;
-    const visible = !wide && !mine ? [] : (await this.employees.allActive(MAX_EMPLOYEES)).filter((e) => department === null || e.department.toLowerCase() === department.toLowerCase());
+    const department = wide ? query.department?.trim() || null : (mine?.department ?? null);
+    const visible =
+      !wide && !mine
+        ? []
+        : (await this.employees.allActive(MAX_EMPLOYEES)).filter((e) => department === null || e.department.toLowerCase() === department.toLowerCase());
     const byId = new Map(visible.map((e) => [e.id, e]));
     const [approved, types, holidays] = await Promise.all([
-      this.requests.approvedBetween(query.from, query.to, visible.map((e) => e.id)),
+      this.requests.approvedBetween(
+        query.from,
+        query.to,
+        visible.map((e) => e.id),
+      ),
       this.config.types(true),
       this.config.holidays(query.from, query.to),
     ]);
@@ -388,10 +483,19 @@ export class GetTeamCalendarHandler {
     const entries: CalendarEntry[] = approved.flatMap((request) => {
       const employee = byId.get(request.employeeId);
       if (!employee) return [];
-      return [{
-        requestId: request.id, employeeId: employee.id, employeeName: employee.fullName, department: employee.department, start: request.start, end: request.end,
-        startHalf: request.startHalf, endHalf: request.endHalf, leaveTypeLabel: canView(query.access, employee, mine) ? labels.get(request.leaveTypeId) ?? null : null,
-      }];
+      return [
+        {
+          requestId: request.id,
+          employeeId: employee.id,
+          employeeName: employee.fullName,
+          department: employee.department,
+          start: request.start,
+          end: request.end,
+          startHalf: request.startHalf,
+          endHalf: request.endHalf,
+          leaveTypeLabel: canView(query.access, employee, mine) ? (labels.get(request.leaveTypeId) ?? null) : null,
+        },
+      ];
     });
     entries.sort((a, b) => a.start.localeCompare(b.start) || a.employeeName.localeCompare(b.employeeName, 'fr'));
     return { from: query.from, to: query.to, department, entries, holidays: holidays.map(toHolidayView) };
@@ -427,14 +531,30 @@ export class CreateLeaveTypeUseCase {
     @Inject(ID_GENERATOR) private readonly ids: IdGenerator,
   ) {}
 
-  async execute(command: { code: string; label: string; deductsBalance?: boolean; requiresApproval?: boolean; maxDaysPerRequest?: number | null; sortOrder?: number; access: AccessContext; actor: ActorContext }): Promise<LeaveTypeView> {
+  async execute(command: {
+    code: string;
+    label: string;
+    deductsBalance?: boolean;
+    requiresApproval?: boolean;
+    maxDaysPerRequest?: number | null;
+    sortOrder?: number;
+    access: AccessContext;
+    actor: ActorContext;
+  }): Promise<LeaveTypeView> {
     return this.unitOfWork.run(async () => {
       requireManage(command.access);
       const type = LeaveType.create({ ...command, id: this.ids.next(), now: this.clock.now() });
       if (await this.config.findTypeByCode(type.code)) throw new DomainError('CONFLICT', `Le code ${type.code} existe déjà`);
       await this.config.saveType(type);
       const view = toLeaveTypeView(type);
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'LeaveType', entityId: type.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'LeaveType',
+        entityId: type.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -449,7 +569,18 @@ export class UpdateLeaveTypeUseCase {
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
   ) {}
 
-  async execute(command: { id: string; version: number; label?: string; deductsBalance?: boolean; requiresApproval?: boolean; maxDaysPerRequest?: number | null; active?: boolean; sortOrder?: number; access: AccessContext; actor: ActorContext }): Promise<LeaveTypeView> {
+  async execute(command: {
+    id: string;
+    version: number;
+    label?: string;
+    deductsBalance?: boolean;
+    requiresApproval?: boolean;
+    maxDaysPerRequest?: number | null;
+    active?: boolean;
+    sortOrder?: number;
+    access: AccessContext;
+    actor: ActorContext;
+  }): Promise<LeaveTypeView> {
     return this.unitOfWork.run(async () => {
       requireManage(command.access);
       const type = await this.config.findType(command.id);
@@ -459,7 +590,15 @@ export class UpdateLeaveTypeUseCase {
       type.update(command);
       await this.config.saveType(type);
       const after = toLeaveTypeView((await this.config.findType(type.id)) ?? type);
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'LeaveType', entityId: type.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'LeaveType',
+        entityId: type.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -484,16 +623,39 @@ export class UpdateLeaveSettingsUseCase {
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
   ) {}
 
-  async execute(command: { version: number; accrualDaysPerMonth: number; countsSaturday: boolean; allowHalfDays: boolean; allowNegativeBalance: boolean; access: AccessContext; actor: ActorContext }): Promise<LeaveSettingsView> {
+  async execute(command: {
+    version: number;
+    accrualDaysPerMonth: number;
+    countsSaturday: boolean;
+    allowHalfDays: boolean;
+    allowNegativeBalance: boolean;
+    access: AccessContext;
+    actor: ActorContext;
+  }): Promise<LeaveSettingsView> {
     return this.unitOfWork.run(async () => {
       requireManage(command.access);
       validateLeaveSettings(command);
       const current = await this.config.settings();
-      if (current.version !== command.version) throw new DomainError('CONFLICT', 'Les règles de congés ont été modifiées par un autre utilisateur : rechargez-les');
-      const next = { accrualDaysPerMonth: command.accrualDaysPerMonth, countsSaturday: command.countsSaturday, allowHalfDays: command.allowHalfDays, allowNegativeBalance: command.allowNegativeBalance, version: current.version };
+      if (current.version !== command.version)
+        throw new DomainError('CONFLICT', 'Les règles de congés ont été modifiées par un autre utilisateur : rechargez-les');
+      const next = {
+        accrualDaysPerMonth: command.accrualDaysPerMonth,
+        countsSaturday: command.countsSaturday,
+        allowHalfDays: command.allowHalfDays,
+        allowNegativeBalance: command.allowNegativeBalance,
+        version: current.version,
+      };
       await this.config.saveSettings(next);
       const after = toLeaveSettingsView(await this.config.settings());
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'LeaveSettings', entityId: '1', action: AuditAction.Update, oldValue: { ...toLeaveSettingsView(current) }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'LeaveSettings',
+        entityId: '1',
+        action: AuditAction.Update,
+        oldValue: { ...toLeaveSettingsView(current) },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -506,7 +668,8 @@ export class ListHolidaysHandler {
 
   async execute(query: { year: number; access: AccessContext }): Promise<HolidayView[]> {
     if (scopeOf(query.access, 'hr.leave.read') === null) throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de voir les jours fériés");
-    if (!Number.isInteger(query.year) || query.year < 2000 || query.year > 2100) throw new DomainError('VALIDATION', "L'année doit être comprise entre 2000 et 2100");
+    if (!Number.isInteger(query.year) || query.year < 2000 || query.year > 2100)
+      throw new DomainError('VALIDATION', "L'année doit être comprise entre 2000 et 2100");
     return (await this.config.holidays(`${query.year}-01-01`, `${query.year}-12-31`)).map(toHolidayView);
   }
 }
@@ -529,7 +692,14 @@ export class AddHolidayUseCase {
       const holiday = { id: this.ids.next(), ...valid };
       await this.config.addHoliday(holiday);
       const view = toHolidayView(holiday);
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'PublicHoliday', entityId: holiday.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'PublicHoliday',
+        entityId: holiday.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -550,7 +720,14 @@ export class RemoveHolidayUseCase {
       const holiday = await this.config.findHoliday(command.id);
       if (!holiday) throw new DomainError('NOT_FOUND', 'Jour férié introuvable');
       await this.config.removeHoliday(holiday.id);
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'PublicHoliday', entityId: holiday.id, action: AuditAction.Delete, oldValue: { ...toHolidayView(holiday) } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'PublicHoliday',
+        entityId: holiday.id,
+        action: AuditAction.Delete,
+        oldValue: { ...toHolidayView(holiday) },
+      });
     });
   }
 }
@@ -567,7 +744,14 @@ export class AdjustBalanceUseCase {
     @Inject(ID_GENERATOR) private readonly ids: IdGenerator,
   ) {}
 
-  async execute(command: { employeeId: string; year: number; days: number; reason: string; access: AccessContext; actor: ActorContext }): Promise<AdjustmentView> {
+  async execute(command: {
+    employeeId: string;
+    year: number;
+    days: number;
+    reason: string;
+    access: AccessContext;
+    actor: ActorContext;
+  }): Promise<AdjustmentView> {
     return this.unitOfWork.run(async () => {
       requireManage(command.access);
       const valid = validateAdjustment(command);
@@ -576,7 +760,14 @@ export class AdjustBalanceUseCase {
       const adjustment = { id: this.ids.next(), employeeId: employee.id, ...valid, createdByUserId: command.access.actorId, createdAt: this.clock.now() };
       await this.adjustments.add(adjustment);
       const view = toAdjustmentView(adjustment);
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'LeaveAdjustment', entityId: adjustment.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'LeaveAdjustment',
+        entityId: adjustment.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }

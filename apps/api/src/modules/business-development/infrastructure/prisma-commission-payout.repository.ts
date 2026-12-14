@@ -58,9 +58,17 @@ export class PrismaCommissionPayoutRepository implements CommissionPayoutReposit
     try {
       await this.prisma.db.commissionPayout.create({
         data: {
-          id: payout.id, companyId: payout.companyId, facilitatorId: payout.facilitatorId, approvalId: payout.approvalId,
-          commissionType: payout.commissionType, commissionValue: payout.commissionValue, commissionCurrency: payout.commissionCurrency,
-          currency: payout.currency, ...data, version: payout.version, createdAt: payout.createdAt,
+          id: payout.id,
+          companyId: payout.companyId,
+          facilitatorId: payout.facilitatorId,
+          approvalId: payout.approvalId,
+          commissionType: payout.commissionType,
+          commissionValue: payout.commissionValue,
+          commissionCurrency: payout.commissionCurrency,
+          currency: payout.currency,
+          ...data,
+          version: payout.version,
+          createdAt: payout.createdAt,
         },
       });
     } catch (e) {
@@ -100,7 +108,9 @@ export class PrismaCommissionPayoutRepository implements CommissionPayoutReposit
     ]);
     return {
       items: rows.map((r) => ({ payout: toDomain(r), companyName: r.company.name, facilitatorName: `${r.facilitator.firstName} ${r.facilitator.lastName}` })),
-      total, page: query.page, pageSize: query.pageSize,
+      total,
+      page: query.page,
+      pageSize: query.pageSize,
     };
   }
 }

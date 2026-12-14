@@ -13,7 +13,14 @@ describe('detectFormat — le format vient du CONTENU, jamais du nom ni du type 
     expect([pdf(), png(), jpeg(), docx(), xlsx()].map(detectFormat)).toEqual(['PDF', 'PNG', 'JPEG', 'DOCX', 'XLSX']);
   });
   it('refuse un exécutable, un script, du texte, une archive quelconque', () => {
-    for (const bytes of [Buffer.from('MZ\u0090\u0000'), Buffer.from('#!/bin/sh\nrm -rf /'), Buffer.from('<?php echo 1;'), Buffer.from('<script>alert(1)</script>'), Buffer.from('juste du texte'), zip('fichier.txt')]) {
+    for (const bytes of [
+      Buffer.from('MZ\u0090\u0000'),
+      Buffer.from('#!/bin/sh\nrm -rf /'),
+      Buffer.from('<?php echo 1;'),
+      Buffer.from('<script>alert(1)</script>'),
+      Buffer.from('juste du texte'),
+      zip('fichier.txt'),
+    ]) {
       expect(detectFormat(bytes)).toBeNull();
     }
   });
@@ -24,7 +31,7 @@ describe('detectFormat — le format vient du CONTENU, jamais du nom ni du type 
   it('refuse une archive sans [Content_Types].xml (pas un document Office)', () => {
     expect(detectFormat(zip('word/document.xml'))).toBeNull();
   });
-  it('un tampon vide ou trop court n\'est pas un format', () => {
+  it("un tampon vide ou trop court n'est pas un format", () => {
     expect(detectFormat(Buffer.alloc(0))).toBeNull();
     expect(detectFormat(Buffer.from([0xff]))).toBeNull();
   });
@@ -43,7 +50,7 @@ describe('sanitizeFileName — aucun chemin, aucun caractère dangereux', () => 
     expect(sanitizeFileName('../')).toBe('');
     expect(sanitizeFileName('...')).toBe('');
   });
-  it('borne la longueur en gardant la fin (l\'extension)', () => {
+  it("borne la longueur en gardant la fin (l'extension)", () => {
     const name = sanitizeFileName(`${'a'.repeat(500)}.pdf`);
     expect(name.length).toBeLessThanOrEqual(200);
     expect(name.endsWith('.pdf')).toBe(true);

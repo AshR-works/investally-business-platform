@@ -2,7 +2,12 @@ import { Module } from '@nestjs/common';
 import { AuditModule } from '../audit/audit.module';
 import { IamModule } from '../iam/iam.module';
 import {
-  AddDocumentVersionUseCase, ArchiveDocumentUseCase, DocumentOwnerGate, DownloadDocumentUseCase, GetDocumentHandler, ListDocumentsHandler,
+  AddDocumentVersionUseCase,
+  ArchiveDocumentUseCase,
+  DocumentOwnerGate,
+  DownloadDocumentUseCase,
+  GetDocumentHandler,
+  ListDocumentsHandler,
   UploadDocumentUseCase,
 } from './application/document-use-cases';
 import { DOCUMENT_PRESENCE, RepositoryDocumentPresence } from './application/document-presence';

@@ -1,11 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork,
-} from '@investally/noyau';
+import { ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import {
-  PASSWORD_HISTORY_REPOSITORY, PasswordHistoryRepository, REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository,
-  SESSION_REPOSITORY, SessionRepository, USER_REPOSITORY, UserRepository,
+  PASSWORD_HISTORY_REPOSITORY,
+  PasswordHistoryRepository,
+  REFRESH_TOKEN_REPOSITORY,
+  RefreshTokenRepository,
+  SESSION_REPOSITORY,
+  SessionRepository,
+  USER_REPOSITORY,
+  UserRepository,
 } from '../domain/auth-repositories';
 import { checkPasswordPolicy } from '../domain/password-policy';
 import { PASSWORD_HASHER, PasswordHasher } from './ports';

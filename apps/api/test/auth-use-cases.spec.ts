@@ -31,7 +31,7 @@ describe('CreateUserUseCase (B7)', () => {
     expect(w.users.items.size).toBe(0);
   });
 
-  it('refuse un doublon d\'e-mail (insensible à la casse) et un utilisateur sans rôle', async () => {
+  it("refuse un doublon d'e-mail (insensible à la casse) et un utilisateur sans rôle", async () => {
     const w = buildIamWorld();
     await w.createDefaultUser();
     await expect(w.createDefaultUser([RoleCode.Trainer], 'MARIE@Investally.TEST')).rejects.toMatchObject({ code: 'CONFLICT' });
@@ -75,17 +75,19 @@ describe('LoginUseCase', () => {
     w.audit.length = 0;
 
     await expect(w.login.execute({ email: EMAIL, password: 'mauvais', actor: actor() })).rejects.toMatchObject({
-      code: 'UNAUTHENTICATED', message: 'Identifiants invalides',
+      code: 'UNAUTHENTICATED',
+      message: 'Identifiants invalides',
     });
     expect(w.users.items.get(id)!.failedLoginCount).toBe(1);
     expect(w.audit[0]).toMatchObject({ action: AuditAction.LoginFailed, entityId: id, newValue: { reason: 'BAD_PASSWORD' } });
     expect(w.sessions.items.size).toBe(0);
   });
 
-  it('B3 — e-mail inconnu : même message, calcul factice effectué, aucun e-mail dans l\'audit', async () => {
+  it("B3 — e-mail inconnu : même message, calcul factice effectué, aucun e-mail dans l'audit", async () => {
     const w = buildIamWorld();
     await expect(w.login.execute({ email: 'inconnu@investally.test', password: 'x', actor: actor() })).rejects.toMatchObject({
-      code: 'UNAUTHENTICATED', message: 'Identifiants invalides',
+      code: 'UNAUTHENTICATED',
+      message: 'Identifiants invalides',
     });
     expect(w.hasher.dummyCalls).toBe(1);
     expect(w.audit[0]).toMatchObject({ action: AuditAction.LoginFailed, entityId: 'unknown', newValue: { reason: 'UNKNOWN_USER' } });
@@ -93,7 +95,7 @@ describe('LoginUseCase', () => {
     expect(w.attempts.items[0]).toMatchObject({ userId: null, outcome: LoginOutcome.BadCredentials });
   });
 
-  it("accepte sans planter une adresse invalide ou vide (traitée comme un compte inconnu)", async () => {
+  it('accepte sans planter une adresse invalide ou vide (traitée comme un compte inconnu)', async () => {
     const w = buildIamWorld();
     for (const email of ['', '   ', 'pas-une-adresse', undefined as unknown as string]) {
       await expect(w.login.execute({ email, password: 'x', actor: actor() })).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
@@ -132,7 +134,7 @@ describe('LoginUseCase', () => {
     expect(w.audit.at(-1)).toMatchObject({ newValue: { reason: 'NOT_ACTIVE' } });
   });
 
-  it("calcule le risque : première connexion basse, nouvel appareil et réseau sur rôle privilégié plus haut", async () => {
+  it('calcule le risque : première connexion basse, nouvel appareil et réseau sur rôle privilégié plus haut', async () => {
     const w = buildIamWorld();
     await w.createDefaultUser([RoleCode.Direction], 'direction@investally.test');
     const first = await w.login.execute({ email: 'direction@investally.test', password: w.PASSWORD, actor: actor() });
@@ -142,7 +144,9 @@ describe('LoginUseCase', () => {
     expect(same.riskLevel).toBe(RiskLevel.Low);
 
     const elsewhere = await w.login.execute({
-      email: 'direction@investally.test', password: w.PASSWORD, actor: actor({ ipAddress: '203.0.113.9', device: 'Autre navigateur' }),
+      email: 'direction@investally.test',
+      password: w.PASSWORD,
+      actor: actor({ ipAddress: '203.0.113.9', device: 'Autre navigateur' }),
     });
     expect(elsewhere.riskLevel).toBe(RiskLevel.High); // appareil +1, réseau +1, privilégié +1
   });
@@ -206,11 +210,11 @@ describe('RefreshSessionUseCase', () => {
     expect(w.sessions.items.get(session.sessionId)!.revokedAt).toBeNull();
   });
 
-  it("refuse un jeton inconnu, un jeton expiré et un compte devenu inactif", async () => {
+  it('refuse un jeton inconnu, un jeton expiré et un compte devenu inactif', async () => {
     const { w, session } = await loggedIn();
     await expect(w.refresh.execute({ refreshToken: 'jamais-emis', actor: actor() })).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
 
-    const w2 = (await loggedIn());
+    const w2 = await loggedIn();
     w2.w.clock.advance(9 * 3_600_000);
     await expect(w2.w.refresh.execute({ refreshToken: w2.session.refreshToken, actor: actor() })).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
 
@@ -232,7 +236,7 @@ describe('RefreshSessionUseCase', () => {
 });
 
 describe('LogoutUseCase et AuthenticateAccessTokenUseCase', () => {
-  it('B6 — déconnexion : session et jetons révoqués, audit LOGOUT, jeton d\'accès refusé immédiatement', async () => {
+  it("B6 — déconnexion : session et jetons révoqués, audit LOGOUT, jeton d'accès refusé immédiatement", async () => {
     const w = buildIamWorld();
     await w.createDefaultUser();
     const s = await w.login.execute({ email: EMAIL, password: w.PASSWORD, actor: actor() });
@@ -279,7 +283,11 @@ describe('ChangePasswordUseCase', () => {
     w.audit.length = 0;
 
     await w.changePassword.execute({
-      userId: id, sessionId: a.sessionId, currentPassword: w.PASSWORD, newPassword: 'une autre phrase de passe 77', actor: actor(),
+      userId: id,
+      sessionId: a.sessionId,
+      currentPassword: w.PASSWORD,
+      newPassword: 'une autre phrase de passe 77',
+      actor: actor(),
     });
 
     expect(w.sessions.items.get(a.sessionId)!.revokedAt).toBeNull();

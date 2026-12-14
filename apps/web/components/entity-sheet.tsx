@@ -15,7 +15,13 @@ export function useEntity<T>(path: string): { entity: T | null; error: string | 
   const [entity, setEntity] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const reload = useCallback(
-    () => api<T>(`/${path}/${encodeURIComponent(id)}`).then((e) => { setEntity(e); setError(null); }).catch((e) => setError(e instanceof ApiError ? e.message : 'Chargement impossible')),
+    () =>
+      api<T>(`/${path}/${encodeURIComponent(id)}`)
+        .then((e) => {
+          setEntity(e);
+          setError(null);
+        })
+        .catch((e) => setError(e instanceof ApiError ? e.message : 'Chargement impossible')),
     [path, id],
   );
   useEffect(() => {
@@ -34,7 +40,16 @@ export interface Fact {
  * Coque commune des fiches détaillées : en-tête, fil d'Ariane vers la liste, grille de faits, puis les blocs liés.
  * Les fiches sont en lecture ; les actions de cycle de vie restent dans les listes (une seule voie de modification).
  */
-export function EntitySheet({ eyebrow, title, description, listHref, listLabel, facts, actions, children }: {
+export function EntitySheet({
+  eyebrow,
+  title,
+  description,
+  listHref,
+  listLabel,
+  facts,
+  actions,
+  children,
+}: {
   eyebrow: string;
   title: string;
   description?: string;
@@ -47,11 +62,16 @@ export function EntitySheet({ eyebrow, title, description, listHref, listLabel, 
   return (
     <>
       <PageHeader eyebrow={eyebrow} title={title} description={description} actions={actions} stacked />
-      <p className="m-0 mb-4 text-[length:var(--text-sm)]"><Link href={listHref}>← {listLabel}</Link></p>
+      <p className="m-0 mb-4 text-[length:var(--text-sm)]">
+        <Link href={listHref}>← {listLabel}</Link>
+      </p>
       <Card className="mb-8">
         <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-6 p-5">
           {facts.map((f) => (
-            <div key={f.label}><dt className="text-xs font-semibold text-ink-2">{f.label}</dt><dd className="m-0 mt-1">{f.value}</dd></div>
+            <div key={f.label}>
+              <dt className="text-xs font-semibold text-ink-2">{f.label}</dt>
+              <dd className="m-0 mt-1">{f.value}</dd>
+            </div>
           ))}
         </dl>
       </Card>
@@ -61,13 +81,29 @@ export function EntitySheet({ eyebrow, title, description, listHref, listLabel, 
 }
 
 /** État « introuvable » ou erreur de chargement d'une fiche ; `null` pendant le chargement. */
-export function SheetState({ kind, error, loaded, listHref, listLabel }: { kind: EntityKind; error: string | null; loaded: boolean; listHref: string; listLabel: string }) {
+export function SheetState({
+  kind,
+  error,
+  loaded,
+  listHref,
+  listLabel,
+}: {
+  kind: EntityKind;
+  error: string | null;
+  loaded: boolean;
+  listHref: string;
+  listLabel: string;
+}) {
   if (error) {
     return (
       <>
         <PageHeading title={`Fiche introuvable`}>Fiche introuvable</PageHeading>
-        <p role="alert" className="error">{error}</p>
-        <p><Link href={listHref}>← {listLabel}</Link></p>
+        <p role="alert" className="error">
+          {error}
+        </p>
+        <p>
+          <Link href={listHref}>← {listLabel}</Link>
+        </p>
       </>
     );
   }

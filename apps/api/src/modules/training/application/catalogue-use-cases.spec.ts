@@ -2,9 +2,25 @@ import { InMemoryModules, InMemoryPrograms, InMemoryRooms, InMemoryTrainers, InM
 import { ActorContext, DomainError } from '@investally/noyau';
 import { AuditAction, AuditRecord } from '../../audit';
 import {
-  ChangeModuleStatusUseCase, ChangeProgramStatusUseCase, ChangeRoomStatusUseCase, ChangeTrainingStatusUseCase, CreateModuleUseCase, CreateProgramUseCase, CreateRoomUseCase,
-  CreateTrainerUseCase, CreateTrainingUseCase, GetProgramHandler, ListProgramsHandler, ListRhythmsHandler, ListTrainingsHandler, TrainingViews, UpdateModuleUseCase,
-  UpdateProgramUseCase, UpdateRoomUseCase, UpdateTrainerUseCase, UpdateTrainingUseCase,
+  ChangeModuleStatusUseCase,
+  ChangeProgramStatusUseCase,
+  ChangeRoomStatusUseCase,
+  ChangeTrainingStatusUseCase,
+  CreateModuleUseCase,
+  CreateProgramUseCase,
+  CreateRoomUseCase,
+  CreateTrainerUseCase,
+  CreateTrainingUseCase,
+  GetProgramHandler,
+  ListProgramsHandler,
+  ListRhythmsHandler,
+  ListTrainingsHandler,
+  TrainingViews,
+  UpdateModuleUseCase,
+  UpdateProgramUseCase,
+  UpdateRoomUseCase,
+  UpdateTrainerUseCase,
+  UpdateTrainingUseCase,
 } from './catalogue-use-cases';
 
 const actor: ActorContext = { userId: 'u1', sessionId: 's1', ipAddress: '10.0.0.1', device: 'jest' };
@@ -19,13 +35,22 @@ function build() {
   const trainers = new InMemoryTrainers();
   const audit: AuditRecord[] = [];
   let seq = 0;
-  const recorder = { record: async (r: AuditRecord) => { audit.push(r); } };
+  const recorder = {
+    record: async (r: AuditRecord) => {
+      audit.push(r);
+    },
+  };
   const unitOfWork = { run: <T>(work: () => Promise<T>) => work() };
   const clock = { now: () => now };
   const ids = { next: () => `id-${++seq}` };
   const views = new TrainingViews(programs, modules);
   return {
-    programs, trainings, modules, rooms, trainers, audit,
+    programs,
+    trainings,
+    modules,
+    rooms,
+    trainers,
+    audit,
     createProgram: new CreateProgramUseCase(programs, recorder, unitOfWork, clock, ids),
     updateProgram: new UpdateProgramUseCase(programs, recorder, unitOfWork),
     statusProgram: new ChangeProgramStatusUseCase(programs, recorder, unitOfWork),
@@ -47,7 +72,10 @@ function build() {
 }
 
 const rejects = async (promise: Promise<unknown>, code: string, message?: RegExp) => {
-  const error = await promise.then(() => null, (e: unknown) => e);
+  const error = await promise.then(
+    () => null,
+    (e: unknown) => e,
+  );
   expect(error).toBeInstanceOf(DomainError);
   expect((error as DomainError).code).toBe(code);
   if (message) expect((error as DomainError).message).toMatch(message);
@@ -107,7 +135,10 @@ describe('Catalogue — programmes', () => {
     await w.statusTraining.execute({ id: second.id, version: 1, action: 'archive', actor });
     await w.statusProgram.execute({ id: b.id, version: 1, action: 'archive', actor });
     const all = await w.listPrograms.execute({ page: 1, pageSize: 20 });
-    expect(all.items.map((p) => [p.name, p.activeTrainings])).toEqual([['Finance', 1], ['Marketing', 0]]);
+    expect(all.items.map((p) => [p.name, p.activeTrainings])).toEqual([
+      ['Finance', 1],
+      ['Marketing', 0],
+    ]);
     expect((await w.listPrograms.execute({ page: 1, pageSize: 20, status: 'ACTIVE' })).items.map((p) => p.name)).toEqual(['Finance']);
   });
 });
@@ -121,15 +152,31 @@ describe('Catalogue — certificats', () => {
 
   it('crée un certificat dans un programme actif : tarifs (complet et par module) dans une même devise, XAF par défaut', async () => {
     const { w, program } = await withProgram();
-    const view = await w.createTraining.execute({ programId: program.id, title: 'Certificat Expert(e)', prerequisites: 'Aucun', priceAmount: '750000', modulePriceAmount: '125000', actor });
-    expect(view).toMatchObject({ programName: 'Marchés financiers', pricing: { currency: 'XAF', full: '750000.00', perModule: '125000.00' }, status: 'ACTIVE', modules: [] });
+    const view = await w.createTraining.execute({
+      programId: program.id,
+      title: 'Certificat Expert(e)',
+      prerequisites: 'Aucun',
+      priceAmount: '750000',
+      modulePriceAmount: '125000',
+      actor,
+    });
+    expect(view).toMatchObject({
+      programName: 'Marchés financiers',
+      pricing: { currency: 'XAF', full: '750000.00', perModule: '125000.00' },
+      status: 'ACTIVE',
+      modules: [],
+    });
     expect(w.audit.at(-1)).toMatchObject({ action: AuditAction.Create, entityType: 'Training' });
   });
 
   it('accepte un seul des deux prix, une devise explicite et la virgule décimale', async () => {
     const { w, program } = await withProgram();
-    await expect(w.createTraining.execute({ programId: program.id, title: 'A', priceAmount: '1200,5', priceCurrency: 'eur', actor })).resolves.toMatchObject({ pricing: { currency: 'EUR', full: '1200.50', perModule: null } });
-    await expect(w.createTraining.execute({ programId: program.id, title: 'B', modulePriceAmount: '75000', actor })).resolves.toMatchObject({ pricing: { currency: 'XAF', full: null, perModule: '75000.00' } });
+    await expect(w.createTraining.execute({ programId: program.id, title: 'A', priceAmount: '1200,5', priceCurrency: 'eur', actor })).resolves.toMatchObject({
+      pricing: { currency: 'EUR', full: '1200.50', perModule: null },
+    });
+    await expect(w.createTraining.execute({ programId: program.id, title: 'B', modulePriceAmount: '75000', actor })).resolves.toMatchObject({
+      pricing: { currency: 'XAF', full: null, perModule: '75000.00' },
+    });
     await expect(w.createTraining.execute({ programId: program.id, title: 'C', actor })).resolves.toMatchObject({ pricing: null });
   });
 
@@ -137,10 +184,18 @@ describe('Catalogue — certificats', () => {
     const { w, program } = await withProgram();
     for (const priceAmount of ['0', '-5', '10.123', 'abc']) {
       await rejects(w.createTraining.execute({ programId: program.id, title: `T${priceAmount}`, priceAmount, actor }), 'VALIDATION', /prix complet/);
-      await rejects(w.createTraining.execute({ programId: program.id, title: `M${priceAmount}`, modulePriceAmount: priceAmount, actor }), 'VALIDATION', /prix par module/);
+      await rejects(
+        w.createTraining.execute({ programId: program.id, title: `M${priceAmount}`, modulePriceAmount: priceAmount, actor }),
+        'VALIDATION',
+        /prix par module/,
+      );
     }
     await rejects(w.createTraining.execute({ programId: program.id, title: 'Sans montant', priceCurrency: 'XAF', actor }), 'VALIDATION', /devise/);
-    await rejects(w.createTraining.execute({ programId: program.id, title: 'Mauvaise', priceAmount: '100', priceCurrency: 'FCFA', actor }), 'VALIDATION', /trois lettres/);
+    await rejects(
+      w.createTraining.execute({ programId: program.id, title: 'Mauvaise', priceAmount: '100', priceCurrency: 'FCFA', actor }),
+      'VALIDATION',
+      /trois lettres/,
+    );
   });
 
   it('un programme archivé ou inconnu n’accepte pas de certificat', async () => {
@@ -171,8 +226,16 @@ describe('Catalogue — certificats', () => {
   it('changer seulement la devise garde les montants ; changer seulement un montant garde la devise', async () => {
     const { w, program } = await withProgram();
     const t = await w.createTraining.execute({ programId: program.id, title: 'A', priceAmount: '1000', modulePriceAmount: '300', priceCurrency: 'EUR', actor });
-    expect((await w.updateTraining.execute({ id: t.id, version: 1, priceAmount: '1500', actor })).pricing).toEqual({ currency: 'EUR', full: '1500.00', perModule: '300.00' });
-    expect((await w.updateTraining.execute({ id: t.id, version: 1, priceCurrency: 'XAF', actor })).pricing).toEqual({ currency: 'XAF', full: '1500.00', perModule: '300.00' });
+    expect((await w.updateTraining.execute({ id: t.id, version: 1, priceAmount: '1500', actor })).pricing).toEqual({
+      currency: 'EUR',
+      full: '1500.00',
+      perModule: '300.00',
+    });
+    expect((await w.updateTraining.execute({ id: t.id, version: 1, priceCurrency: 'XAF', actor })).pricing).toEqual({
+      currency: 'XAF',
+      full: '1500.00',
+      perModule: '300.00',
+    });
   });
 
   it('on ne réactive pas un certificat dont le programme est archivé ; la liste peut se limiter à un programme', async () => {
@@ -187,12 +250,19 @@ describe('Catalogue — certificats', () => {
 
   it('les modules d’un certificat sont ordonnés ; la liste complète est remplacée à chaque modification, l’ordre étant celui demandé', async () => {
     const { w, program } = await withProgram();
-    const [m1, m2, m3] = [await w.createModule.execute({ title: 'Fondations', actor }), await w.createModule.execute({ title: 'Instruments', actor }), await w.createModule.execute({ title: 'Réglementation', actor })];
+    const [m1, m2, m3] = [
+      await w.createModule.execute({ title: 'Fondations', actor }),
+      await w.createModule.execute({ title: 'Instruments', actor }),
+      await w.createModule.execute({ title: 'Réglementation', actor }),
+    ];
     const t = await w.createTraining.execute({ programId: program.id, title: 'Expert', moduleIds: [m3.id, m1.id], actor });
-    expect(t.modules.map((m) => [m.position, m.title])).toEqual([[1, 'Réglementation'], [2, 'Fondations']]);
+    expect(t.modules.map((m) => [m.position, m.title])).toEqual([
+      [1, 'Réglementation'],
+      [2, 'Fondations'],
+    ]);
     const reordered = await w.updateTraining.execute({ id: t.id, version: 1, moduleIds: [m1.id, m2.id, m3.id], actor });
     expect(reordered.modules.map((m) => m.title)).toEqual(['Fondations', 'Instruments', 'Réglementation']);
-    expect((await w.updateTraining.execute({ id: t.id, version: 1, moduleIds: [] , actor })).modules).toEqual([]);
+    expect((await w.updateTraining.execute({ id: t.id, version: 1, moduleIds: [], actor })).modules).toEqual([]);
     const listed = await w.listTrainings.execute({ page: 1, pageSize: 10 });
     expect(listed.items[0]!.modules).toEqual([]);
   });
@@ -210,7 +280,10 @@ describe('Catalogue — certificats', () => {
     await rejects(w.createTraining.execute({ programId: program.id, title: 'E', moduleIds: [m1.id], actor }), 'INVARIANT_VIOLATION', /archivé/);
     // Conserver le module archivé déjà présent est permis ; en ajouter un second actif aussi.
     const kept = await w.updateTraining.execute({ id: t.id, version: 1, moduleIds: [m1.id, m2.id], actor });
-    expect(kept.modules.map((m) => [m.title, m.status])).toEqual([['Fondations', 'ARCHIVED'], ['Instruments', 'ACTIVE']]);
+    expect(kept.modules.map((m) => [m.title, m.status])).toEqual([
+      ['Fondations', 'ARCHIVED'],
+      ['Instruments', 'ACTIVE'],
+    ]);
   });
 });
 
@@ -252,14 +325,28 @@ describe('Catalogue — modules et rythmes', () => {
 describe('Catalogue — salles', () => {
   it('crée la salle de marchés : 14 postes apprenants dont 1 en panne, 1 poste formateur ; capacité utile 13', async () => {
     const w = build();
-    const room = await w.createRoom.execute({ name: 'Salle de marchés', learnerSeats: 14, unavailableSeats: 1, trainerSeats: 1, equipment: 'Terminaux de marché', actor });
+    const room = await w.createRoom.execute({
+      name: 'Salle de marchés',
+      learnerSeats: 14,
+      unavailableSeats: 1,
+      trainerSeats: 1,
+      equipment: 'Terminaux de marché',
+      actor,
+    });
     expect(room).toMatchObject({ learnerSeats: 14, unavailableSeats: 1, trainerSeats: 1, usableSeats: 13, status: 'ACTIVE' });
     expect(w.audit).toHaveLength(1);
   });
 
   it('la salle de réunion : salle de cours de 16 places, sans poste formateur, écran 65 pouces ; le type est « avec postes » par défaut et modifiable', async () => {
     const w = build();
-    const meeting = await w.createRoom.execute({ name: 'Salle de réunion', kind: 'CLASSROOM', learnerSeats: 16, trainerSeats: 0, equipment: 'Écran 65 pouces', actor });
+    const meeting = await w.createRoom.execute({
+      name: 'Salle de réunion',
+      kind: 'CLASSROOM',
+      learnerSeats: 16,
+      trainerSeats: 0,
+      equipment: 'Écran 65 pouces',
+      actor,
+    });
     expect(meeting).toMatchObject({ kind: 'CLASSROOM', learnerSeats: 16, usableSeats: 16, trainerSeats: 0, equipment: 'Écran 65 pouces' });
     const markets = await w.createRoom.execute({ name: 'Salle de marchés', learnerSeats: 14, actor });
     expect(markets.kind).toBe('WORKSTATIONS');
@@ -269,13 +356,18 @@ describe('Catalogue — salles', () => {
 
   it('postes hors service 0 et poste formateur 1 par défaut ; nom unique sans casse', async () => {
     const w = build();
-    expect(await w.createRoom.execute({ name: 'Salle Douala', learnerSeats: 25, actor })).toMatchObject({ unavailableSeats: 0, trainerSeats: 1, usableSeats: 25 });
+    expect(await w.createRoom.execute({ name: 'Salle Douala', learnerSeats: 25, actor })).toMatchObject({
+      unavailableSeats: 0,
+      trainerSeats: 1,
+      usableSeats: 25,
+    });
     await rejects(w.createRoom.execute({ name: 'salle douala', learnerSeats: 10, actor }), 'CONFLICT');
   });
 
   it('refuse des postes apprenants hors de 1 à 1000, des postes hors service au-delà des postes apprenants, trop de postes formateur', async () => {
     const w = build();
-    for (const learnerSeats of [0, 1001, 2.5]) await rejects(w.createRoom.execute({ name: `S${learnerSeats}`, learnerSeats, actor }), 'VALIDATION', /postes apprenants/);
+    for (const learnerSeats of [0, 1001, 2.5])
+      await rejects(w.createRoom.execute({ name: `S${learnerSeats}`, learnerSeats, actor }), 'VALIDATION', /postes apprenants/);
     await rejects(w.createRoom.execute({ name: 'A', learnerSeats: 10, unavailableSeats: 11, actor }), 'VALIDATION', /dépasser/);
     await rejects(w.createRoom.execute({ name: 'B', learnerSeats: 10, unavailableSeats: -1, actor }), 'VALIDATION', /hors service/);
     await rejects(w.createRoom.execute({ name: 'C', learnerSeats: 10, trainerSeats: 11, actor }), 'VALIDATION', /formateur/);
@@ -324,7 +416,13 @@ describe('Catalogue — formateurs', () => {
 
   it('modifie : délie le compte (null), efface le téléphone, garde son propre e-mail sans conflit', async () => {
     const w = build();
-    const t = await w.createTrainer.execute({ ...base, email: 'a@exemple.test', phone: '+237670112233', userId: '3f0c8a52-6a9a-4d2e-9a0a-1b2c3d4e5f60', actor });
+    const t = await w.createTrainer.execute({
+      ...base,
+      email: 'a@exemple.test',
+      phone: '+237670112233',
+      userId: '3f0c8a52-6a9a-4d2e-9a0a-1b2c3d4e5f60',
+      actor,
+    });
     const view = await w.updateTrainer.execute({ id: t.id, version: 1, userId: null, phone: '', email: 'a@exemple.test', actor });
     expect(view).toMatchObject({ internal: false, phone: null, email: 'a@exemple.test' });
     await rejects(w.updateTrainer.execute({ id: 'inconnu', version: 1, lastName: 'Z', actor }), 'NOT_FOUND');

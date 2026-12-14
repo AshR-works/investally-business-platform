@@ -30,9 +30,15 @@ export class EmergencyAlert {
     return new EmergencyAlert({ ...props });
   }
 
-  get id() { return this.props.id; }
-  get userId() { return this.props.userId; }
-  get acknowledged() { return this.props.acknowledgedAt !== null; }
+  get id() {
+    return this.props.id;
+  }
+  get userId() {
+    return this.props.userId;
+  }
+  get acknowledged() {
+    return this.props.acknowledgedAt !== null;
+  }
 
   /** Acquitte l'alerte au nom d'un administrateur, jamais du compte de secours lui-même ; une seule fois. */
   acknowledge(by: string, now: Date): void {

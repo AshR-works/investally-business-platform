@@ -79,14 +79,17 @@ if (args[0] === 'reset') {
 const major = Number(process.versions.node.split('.')[0]);
 if (major !== 22) {
   say(`⚠ Node ${process.versions.node} détecté ; le projet vise Node 22 LTS (.nvmrc) et Prisma 7 ne supporte pas officiellement les autres versions.`);
-  say('  Pour utiliser Node 22 sans toucher aux autres projets : fnm exec --using=22 node scripts/local-stack.mjs   (installation : docs/GUIDE-EXECUTION-LOCALE.md, « Node 22 »).');
+  say(
+    '  Pour utiliser Node 22 sans toucher aux autres projets : fnm exec --using=22 node scripts/local-stack.mjs   (installation : docs/GUIDE-EXECUTION-LOCALE.md, « Node 22 »).',
+  );
 }
-if (!existsSync(join(repo, 'node_modules')) || !existsSync(join(apiDir, 'node_modules'))) fail('Dépendances absentes : lancez `pnpm install` à la racine du dépôt.');
+if (!existsSync(join(repo, 'node_modules')) || !existsSync(join(apiDir, 'node_modules')))
+  fail('Dépendances absentes : lancez `pnpm install` à la racine du dépôt.');
 
 mkdirSync(join(home, 'documents'), { recursive: true });
 mkdirSync(join(home, 'logs'), { recursive: true });
 
-const variant = () => `${versionRh ? ' — version V1 (connexion et RH seulement)' : ''}${avecRh ? ' — avec l\'application RH' : ''}`;
+const variant = () => `${versionRh ? ' — version V1 (connexion et RH seulement)' : ''}${avecRh ? " — avec l'application RH" : ''}`;
 say(`\n▶ Seed actif : ${seed ?? 'aucun (base vide, aucun compte hors administrateur)'}${sansInterface ? ' — sans interface' : ''}${variant()}`);
 
 // --- secrets locaux persistants (clés de jetons, chiffrement MFA, mot de passe de la base) ------------------------
@@ -141,7 +144,7 @@ if (rebuild || packagesMissing) {
   for (const name of PACKAGES) node(join(packagesDir, name), tsc, ['-p', 'tsconfig.build.json'], appEnv, `compilation du paquet ${name}`);
 }
 if (rebuild || packagesMissing || !existsSync(join(apiDir, 'dist', 'src', 'main.js'))) {
-  say('\n▶ Compilation de l\'API');
+  say("\n▶ Compilation de l'API");
   node(apiDir, prismaCli, ['generate'], appEnv, 'prisma generate');
   node(apiDir, tsc, ['-p', 'tsconfig.build.json'], appEnv, 'compilation API');
 }
@@ -149,7 +152,7 @@ if (rebuild || packagesMissing || !existsSync(join(apiDir, 'dist', 'src', 'main.
 const webStamp = join(home, 'web-build.json');
 const builtFor = existsSync(webStamp) ? JSON.parse(readFileSync(webStamp, 'utf8')).apiUrl : null;
 if (!flag('dev') && !flag('db-only') && !sansInterface && (rebuild || builtFor !== appEnv.CRM_API_URL || !existsSync(join(webDir, '.next', 'BUILD_ID')))) {
-  say('\n▶ Compilation de l\'interface');
+  say("\n▶ Compilation de l'interface");
   // `next build` exige NODE_ENV=production (sinon le prérendu de /_global-error échoue).
   node(webDir, nextCli, ['build'], { ...appEnv, NODE_ENV: 'production' }, 'compilation interface');
   writeFileSync(webStamp, JSON.stringify({ apiUrl: appEnv.CRM_API_URL }));
@@ -159,8 +162,8 @@ const hrNextCli = join(hrDir, 'node_modules', 'next', 'dist', 'bin', 'next');
 const hrStamp = join(home, 'hr-web-build.json');
 const hrBuiltFor = existsSync(hrStamp) ? JSON.parse(readFileSync(hrStamp, 'utf8')).apiUrl : null;
 if (avecRh && !flag('dev') && (rebuild || hrBuiltFor !== appEnv.CRM_API_URL || !existsSync(join(hrDir, '.next', 'BUILD_ID')))) {
-  if (!existsSync(hrNextCli)) fail('Dépendances de l\'application RH absentes : lancez `pnpm install` à la racine du dépôt.');
-  say('\n▶ Compilation de l\'application RH');
+  if (!existsSync(hrNextCli)) fail("Dépendances de l'application RH absentes : lancez `pnpm install` à la racine du dépôt.");
+  say("\n▶ Compilation de l'application RH");
   node(hrDir, hrNextCli, ['build'], { ...appEnv, NODE_ENV: 'production' }, 'compilation application RH');
   writeFileSync(hrStamp, JSON.stringify({ apiUrl: appEnv.CRM_API_URL }));
 }
@@ -208,11 +211,11 @@ node(apiDir, join('dist', 'src', 'cli', 'seed-core.js'), [], appEnv, 'seed des r
 
 // --- base seule, comme en production (--db-only) ------------------------------------------------------------------
 if (flag('db-only')) {
-  say('\n▶ Base V1 : manifeste des migrations et données de référence, puis vérifications d\'intégrité');
+  say("\n▶ Base V1 : manifeste des migrations et données de référence, puis vérifications d'intégrité");
   const dbEnv = { ...process.env, DATABASE_URL: dbUrl };
   const manifest = spawnSync(process.execPath, [join(repo, 'scripts', 'db-docs', 'v1-manifest.mjs'), 'check', '--fresh'], { stdio: 'inherit', env: dbEnv });
   const integrity = spawnSync(process.execPath, [join(repo, 'scripts', 'db-docs', 'run-verifications.mjs')], { stdio: 'inherit', env: dbEnv });
-  if (manifest.status !== 0 || integrity.status !== 0) say('\n⚠ La base n\'est pas conforme à la V1 : voir ci-dessus.');
+  if (manifest.status !== 0 || integrity.status !== 0) say("\n⚠ La base n'est pas conforme à la V1 : voir ci-dessus.");
   say(`\n✔ Base prête, sans compte ni donnée métier.\n   DATABASE_URL=${dbUrl}\n   Ctrl+C pour l\'arrêter ; les données sont conservées dans ${pgData}.`);
   setInterval(() => undefined, 1 << 30);
   await new Promise(() => undefined);
@@ -223,8 +226,15 @@ const db = new pg.Client({ connectionString: dbUrl });
 await db.connect();
 const users = await db.query('SELECT count(*)::int AS n FROM iam.users');
 if (users.rows[0].n === 0) {
-  const password = process.env.BOOTSTRAP_ADMIN_PASSWORD ?? `${randomBytes(6).toString('hex')}-${randomBytes(6).toString('hex')}-${randomBytes(6).toString('hex')}`;
-  node(apiDir, join('dist', 'src', 'cli', 'create-admin.js'), ['--email', adminEmail, '--name', adminName], { ...appEnv, BOOTSTRAP_ADMIN_PASSWORD: password }, 'création de l\'administrateur');
+  const password =
+    process.env.BOOTSTRAP_ADMIN_PASSWORD ?? `${randomBytes(6).toString('hex')}-${randomBytes(6).toString('hex')}-${randomBytes(6).toString('hex')}`;
+  node(
+    apiDir,
+    join('dist', 'src', 'cli', 'create-admin.js'),
+    ['--email', adminEmail, '--name', adminName],
+    { ...appEnv, BOOTSTRAP_ADMIN_PASSWORD: password },
+    "création de l'administrateur",
+  );
   say('\n┌───────────────────────────────────────────────────────────────────────────┐');
   say(`│ Compte administrateur créé (affiché UNE SEULE FOIS, notez-le) :`);
   say(`│   e-mail       : ${adminEmail}`);
@@ -257,11 +267,17 @@ if (seed === 'demo') {
 // ces deux scripts sont ceux qui servaient à la « Démo DG » (docs/cadrages/socle-et-ux/ARBITRAGE-ENVIRONNEMENTS-DE-TEST.md).
 if (ORGANISATION_SEEDS.includes(seed)) {
   const dataDir = resolve(process.env.ORGANISATION_DATA_DIR ?? join(repo, '..', 'investally-local-demo-dg'));
-  if (!existsSync(join(dataDir, 'employes-reels.json'))) fail(`Données de l'organisation introuvables : ${join(dataDir, 'employes-reels.json')} (variable ORGANISATION_DATA_DIR pour changer de dossier).`);
+  if (!existsSync(join(dataDir, 'employes-reels.json')))
+    fail(`Données de l'organisation introuvables : ${join(dataDir, 'employes-reels.json')} (variable ORGANISATION_DATA_DIR pour changer de dossier).`);
   const orgEnv = {
     ...appEnv,
-    DG_HOME: home, DG_DATA_DIR: dataDir, DG_DB_PORT: String(PG_PORT), DG_API_PORT: String(API_PORT), DG_WEB_PORT: String(WEB_PORT),
-    DG_ADMIN_EMAIL: adminEmail, DG_ACCOUNT_KEY: process.env.ORGANISATION_ACCOUNT_KEY ?? 'bebey',
+    DG_HOME: home,
+    DG_DATA_DIR: dataDir,
+    DG_DB_PORT: String(PG_PORT),
+    DG_API_PORT: String(API_PORT),
+    DG_WEB_PORT: String(WEB_PORT),
+    DG_ADMIN_EMAIL: adminEmail,
+    DG_ACCOUNT_KEY: process.env.ORGANISATION_ACCOUNT_KEY ?? 'bebey',
     ...(seed === 'organisation' ? { DG_SKIP_CATALOGUE: '1' } : {}),
   };
   node(dataDir, join(dataDir, 'charger-demo-dg.cjs'), [], orgEnv, 'organisation réelle (employés et hiérarchie)');
@@ -307,7 +323,7 @@ if (avecRh) {
 }
 
 say(`\n✔ Prêt. Seed actif : ${seed ?? 'aucun'}${sansInterface ? ' — sans interface' : ''}${variant()}
-   ${sansInterface ? '(Aucune interface : le port web ne sert que d\'origine autorisée pour les appels qui écrivent.)\n   ' : `Interface      http://127.0.0.1:${WEB_PORT}\n   `}${avecRh ? `Application RH http://127.0.0.1:${HR_PORT}  (même compte ; en local, se connecter sur l'une remplace la session de l'autre : même hôte)\n   ` : ''}API (Swagger)  http://127.0.0.1:${API_PORT}/api/docs
+   ${sansInterface ? "(Aucune interface : le port web ne sert que d'origine autorisée pour les appels qui écrivent.)\n   " : `Interface      http://127.0.0.1:${WEB_PORT}\n   `}${avecRh ? `Application RH http://127.0.0.1:${HR_PORT}  (même compte ; en local, se connecter sur l'une remplace la session de l'autre : même hôte)\n   ` : ''}API (Swagger)  http://127.0.0.1:${API_PORT}/api/docs
    Journaux       ${join(home, 'logs')}
    E-mails        (invitations, réinitialisations) : liens écrits dans ${join(home, 'logs', 'api.log')}
    Ctrl+C pour tout arrêter ; les données sont conservées.`);

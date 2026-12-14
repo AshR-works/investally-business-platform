@@ -2,12 +2,42 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  adjustBody, adjustFormOf, CONTRACT_PAGES, contractActions, contractBody, daysLeftText, deadlineKindLabel, deadlineTone, EMPTY_CONTRACT_FORM, END_REASONS, validateAdjust,
-  validateContractForm, validateDates, validateEnd, validateTypeForm, isIsoDate, type Contract,
+  adjustBody,
+  adjustFormOf,
+  CONTRACT_PAGES,
+  contractActions,
+  contractBody,
+  daysLeftText,
+  deadlineKindLabel,
+  deadlineTone,
+  EMPTY_CONTRACT_FORM,
+  END_REASONS,
+  validateAdjust,
+  validateContractForm,
+  validateDates,
+  validateEnd,
+  validateTypeForm,
+  isIsoDate,
+  type Contract,
 } from '../lib/contracts';
 import {
-  canCancel, emptyRow, JOURNEY_PAGES, launchBody, MAX_TEMPLATE_TASKS, moveRow, offsetText, progressPercent, progressText, rowsOf, rowsValid, taskAction, templateBody, validateLaunch,
-  validateRows, type Journey, type TemplateRow,
+  canCancel,
+  emptyRow,
+  JOURNEY_PAGES,
+  launchBody,
+  MAX_TEMPLATE_TASKS,
+  moveRow,
+  offsetText,
+  progressPercent,
+  progressText,
+  rowsOf,
+  rowsValid,
+  taskAction,
+  templateBody,
+  validateLaunch,
+  validateRows,
+  type Journey,
+  type TemplateRow,
 } from '../lib/journeys';
 import { availableModules, MODULES } from '../lib/modules';
 import type { Profile } from '../lib/types';
@@ -16,8 +46,22 @@ const root = join(__dirname, '..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
 const contract = (patch: Partial<Contract> = {}): Contract => ({
-  id: 'c1', employeeId: 'e1', employeeName: 'Sam Test', contractTypeId: 't1', contractTypeLabel: 'CDD', fixedTerm: true, start: '2026-04-01', end: '2026-09-30', probationEnd: '2026-05-01',
-  status: 'ACTIVE', endedOn: null, endReason: null, endReasonLabel: null, createdAt: '2026-04-01T00:00:00Z', version: 1, ...patch,
+  id: 'c1',
+  employeeId: 'e1',
+  employeeName: 'Sam Test',
+  contractTypeId: 't1',
+  contractTypeLabel: 'CDD',
+  fixedTerm: true,
+  start: '2026-04-01',
+  end: '2026-09-30',
+  probationEnd: '2026-05-01',
+  status: 'ACTIVE',
+  endedOn: null,
+  endReason: null,
+  endReasonLabel: null,
+  createdAt: '2026-04-01T00:00:00Z',
+  version: 1,
+  ...patch,
 });
 
 describe('RH-3c — contrats : règles de saisie (celles du serveur)', () => {
@@ -55,8 +99,18 @@ describe('RH-3c — contrats : règles de saisie (celles du serveur)', () => {
   });
 
   it('le corps n’envoie que les dates renseignées', () => {
-    expect(contractBody({ employeeId: 'e', contractTypeId: 't', start: '2026-12-01', end: '', probationEnd: '' })).toEqual({ employeeId: 'e', contractTypeId: 't', start: '2026-12-01' });
-    expect(contractBody({ employeeId: 'e', contractTypeId: 't', start: '2026-12-01', end: '2027-05-31', probationEnd: '2027-02-28' })).toEqual({ employeeId: 'e', contractTypeId: 't', start: '2026-12-01', end: '2027-05-31', probationEnd: '2027-02-28' });
+    expect(contractBody({ employeeId: 'e', contractTypeId: 't', start: '2026-12-01', end: '', probationEnd: '' })).toEqual({
+      employeeId: 'e',
+      contractTypeId: 't',
+      start: '2026-12-01',
+    });
+    expect(contractBody({ employeeId: 'e', contractTypeId: 't', start: '2026-12-01', end: '2027-05-31', probationEnd: '2027-02-28' })).toEqual({
+      employeeId: 'e',
+      contractTypeId: 't',
+      start: '2026-12-01',
+      end: '2027-05-31',
+      probationEnd: '2027-02-28',
+    });
   });
 
   it('ajuster : la fin n’est envoyée que pour une durée déterminée, et l’essai vide s’efface', () => {
@@ -83,10 +137,12 @@ describe('RH-3c — contrats : règles de saisie (celles du serveur)', () => {
 
   it('types : code bien formé à la création, libellé et ordre bornés', () => {
     expect(validateTypeForm({ code: 'apprenti', label: 'Apprentissage', fixedTerm: true, sortOrder: '100' }, { creating: true })).toEqual({});
-    for (const code of ['', 'A', '1CDI', 'CD-I']) expect(validateTypeForm({ code, label: 'X', fixedTerm: false, sortOrder: '1' }, { creating: true }).code).toBeDefined();
+    for (const code of ['', 'A', '1CDI', 'CD-I'])
+      expect(validateTypeForm({ code, label: 'X', fixedTerm: false, sortOrder: '1' }, { creating: true }).code).toBeDefined();
     expect(validateTypeForm({ code: '', label: 'X', fixedTerm: false, sortOrder: '1' }, { creating: false }).code).toBeUndefined();
     expect(validateTypeForm({ code: 'OK', label: '  ', fixedTerm: false, sortOrder: '1' }, { creating: true }).label).toBeDefined();
-    for (const sortOrder of ['', '-1', '10001', '1.5', 'a']) expect(validateTypeForm({ code: 'OK', label: 'X', fixedTerm: false, sortOrder }, { creating: true }).sortOrder).toBeDefined();
+    for (const sortOrder of ['', '-1', '10001', '1.5', 'a'])
+      expect(validateTypeForm({ code: 'OK', label: 'X', fixedTerm: false, sortOrder }, { creating: true }).sortOrder).toBeDefined();
   });
 
   it('actions : seulement sur un contrat en cours, pour qui gère', () => {
@@ -104,8 +160,21 @@ describe('RH-3c — contrats : règles de saisie (celles du serveur)', () => {
 });
 
 const journey = (patch: Partial<Journey> = {}): Journey => ({
-  id: 'j1', employeeId: 'e1', employeeName: 'Sam Test', kind: 'ONBOARDING', kindLabel: 'Intégration', referenceDate: '2026-12-01', status: 'ACTIVE', createdAt: '2026-11-10T00:00:00Z', completedAt: null,
-  cancelledAt: null, progress: { done: 2, total: 6 }, overdueCount: 0, tasks: [], version: 1, ...patch,
+  id: 'j1',
+  employeeId: 'e1',
+  employeeName: 'Sam Test',
+  kind: 'ONBOARDING',
+  kindLabel: 'Intégration',
+  referenceDate: '2026-12-01',
+  status: 'ACTIVE',
+  createdAt: '2026-11-10T00:00:00Z',
+  completedAt: null,
+  cancelledAt: null,
+  progress: { done: 2, total: 6 },
+  overdueCount: 0,
+  tasks: [],
+  version: 1,
+  ...patch,
 });
 
 describe('RH-3c — parcours : lancement, cases à cocher, modèles', () => {
@@ -115,7 +184,11 @@ describe('RH-3c — parcours : lancement, cases à cocher, modèles', () => {
     expect(validateLaunch({ employeeId: 'e', kind: 'OFFBOARDING', referenceDate: '2026-02-30' }).referenceDate).toBeDefined();
     expect(validateLaunch({ employeeId: 'e', kind: 'OFFBOARDING', referenceDate: '2026-12-31' })).toEqual({});
     expect(launchBody({ employeeId: 'e', kind: 'ONBOARDING', referenceDate: '' })).toEqual({ employeeId: 'e', kind: 'ONBOARDING' });
-    expect(launchBody({ employeeId: 'e', kind: 'ONBOARDING', referenceDate: '2026-12-01' })).toEqual({ employeeId: 'e', kind: 'ONBOARDING', referenceDate: '2026-12-01' });
+    expect(launchBody({ employeeId: 'e', kind: 'ONBOARDING', referenceDate: '2026-12-01' })).toEqual({
+      employeeId: 'e',
+      kind: 'ONBOARDING',
+      referenceDate: '2026-12-01',
+    });
   });
 
   it('cocher : seulement pour qui gère, sur un parcours en cours ; décocher tant que le parcours n’est pas annulé', () => {
@@ -139,7 +212,13 @@ describe('RH-3c — parcours : lancement, cases à cocher, modèles', () => {
 
   it('avancement en texte et en pourcentage', () => {
     expect(progressText(journey().progress)).toBe('2 sur 6');
-    expect([{ done: 0, total: 0 }, { done: 2, total: 6 }, { done: 6, total: 6 }].map(progressPercent)).toEqual([0, 33, 100]);
+    expect(
+      [
+        { done: 0, total: 0 },
+        { done: 2, total: 6 },
+        { done: 6, total: 6 },
+      ].map(progressPercent),
+    ).toEqual([0, 33, 100]);
   });
 
   it('échéance relative en clair', () => {
@@ -162,7 +241,10 @@ describe('RH-3c — parcours : lancement, cases à cocher, modèles', () => {
   });
 
   it('modèle : le corps nettoie les titres et convertit les échéances', () => {
-    expect(templateBody([{ key: 'k', title: '  Remettre   le badge ', owner: 'IT', offset: '-3' }], 4)).toEqual({ version: 4, tasks: [{ title: 'Remettre le badge', owner: 'IT', dueOffsetDays: -3 }] });
+    expect(templateBody([{ key: 'k', title: '  Remettre   le badge ', owner: 'IT', offset: '-3' }], 4)).toEqual({
+      version: 4,
+      tasks: [{ title: 'Remettre le badge', owner: 'IT', dueOffsetDays: -3 }],
+    });
   });
 
   it('modèle : réordonner ne mélange pas les lignes et reste dans les bornes', () => {
@@ -175,7 +257,12 @@ describe('RH-3c — parcours : lancement, cases à cocher, modèles', () => {
   });
 
   it('modèle : les lignes d’un modèle reçu ont des clés uniques, une nouvelle ligne est valide hors titre', () => {
-    const rows = rowsOf({ tasks: [{ title: 'A', owner: 'HR', ownerLabel: 'x', dueOffsetDays: 0 }, { title: 'B', owner: 'IT', ownerLabel: 'y', dueOffsetDays: -3 }] });
+    const rows = rowsOf({
+      tasks: [
+        { title: 'A', owner: 'HR', ownerLabel: 'x', dueOffsetDays: 0 },
+        { title: 'B', owner: 'IT', ownerLabel: 'y', dueOffsetDays: -3 },
+      ],
+    });
     expect(new Set(rows.map((r) => r.key)).size).toBe(2);
     expect(rows[1]).toMatchObject({ title: 'B', owner: 'IT', offset: '-3' });
     expect(emptyRow()).toMatchObject({ title: '', owner: 'HR', offset: '0' });
@@ -184,16 +271,29 @@ describe('RH-3c — parcours : lancement, cases à cocher, modèles', () => {
 
 describe('RH-3c — menu et droits', () => {
   const profile = (grants: Record<string, 'OWN' | 'TEAM' | 'ALL'>): Profile => ({
-    userId: 'u', email: 'u@x', displayName: 'U', roles: [], permissions: Object.entries(grants).map(([code, scope]) => ({ code, scope })), mfaEnrolled: true,
+    userId: 'u',
+    email: 'u@x',
+    displayName: 'U',
+    roles: [],
+    permissions: Object.entries(grants).map(([code, scope]) => ({ code, scope })),
+    mfaEnrolled: true,
   });
 
   it('quatre écrans RH ajoutés au domaine « Ressources humaines », avec leur droit', () => {
     const ids = ['contracts', 'contract-deadlines', 'journeys', 'journey-templates'];
     for (const id of ids) expect(MODULES.find((m) => m.id === id)).toMatchObject({ group: 'Ressources humaines' });
     expect(MODULES.find((m) => m.id === 'contracts')).toMatchObject({ href: '/hr/contracts', permission: 'hr.contract.read' });
-    expect(MODULES.find((m) => m.id === 'contract-deadlines')).toMatchObject({ href: '/hr/contracts/deadlines', permission: 'hr.contract.manage', allScope: true });
+    expect(MODULES.find((m) => m.id === 'contract-deadlines')).toMatchObject({
+      href: '/hr/contracts/deadlines',
+      permission: 'hr.contract.manage',
+      allScope: true,
+    });
     expect(MODULES.find((m) => m.id === 'journeys')).toMatchObject({ href: '/hr/journeys', permission: 'hr.journey.read' });
-    expect(MODULES.find((m) => m.id === 'journey-templates')).toMatchObject({ href: '/hr/journeys/templates', permission: 'hr.journey.manage', allScope: true });
+    expect(MODULES.find((m) => m.id === 'journey-templates')).toMatchObject({
+      href: '/hr/journeys/templates',
+      permission: 'hr.journey.manage',
+      allScope: true,
+    });
   });
 
   it('l’écran des échéances et celui des modèles sont réservés à qui gère en portée Tous', () => {
@@ -201,7 +301,10 @@ describe('RH-3c — menu et droits', () => {
     expect(JOURNEY_PAGES.find((p) => p.id === 'templates')).toMatchObject({ permission: 'hr.journey.manage', allScope: true });
   });
 
-  const ids = (p: Profile) => availableModules(p).map((m) => m.id).filter((id) => ['contracts', 'contract-deadlines', 'journeys', 'journey-templates'].includes(id));
+  const ids = (p: Profile) =>
+    availableModules(p)
+      .map((m) => m.id)
+      .filter((id) => ['contracts', 'contract-deadlines', 'journeys', 'journey-templates'].includes(id));
 
   it('un employé voit ses contrats et ses parcours, pas les échéances ni les modèles', () => {
     expect(ids(profile({ 'hr.contract.read': 'OWN', 'hr.journey.read': 'OWN' }))).toEqual(['contracts', 'journeys']);
@@ -209,7 +312,12 @@ describe('RH-3c — menu et droits', () => {
 
   it('la Direction lit tout mais n’a ni les échéances ni les modèles à gérer ; la RH a les quatre écrans', () => {
     expect(ids(profile({ 'hr.contract.read': 'ALL', 'hr.journey.read': 'ALL' }))).toEqual(['contracts', 'journeys']);
-    expect(ids(profile({ 'hr.contract.read': 'ALL', 'hr.contract.manage': 'ALL', 'hr.journey.read': 'ALL', 'hr.journey.manage': 'ALL' }))).toEqual(['contracts', 'contract-deadlines', 'journeys', 'journey-templates']);
+    expect(ids(profile({ 'hr.contract.read': 'ALL', 'hr.contract.manage': 'ALL', 'hr.journey.read': 'ALL', 'hr.journey.manage': 'ALL' }))).toEqual([
+      'contracts',
+      'contract-deadlines',
+      'journeys',
+      'journey-templates',
+    ]);
   });
 
   it('sans droit, aucun de ces écrans', () => {
@@ -219,17 +327,26 @@ describe('RH-3c — menu et droits', () => {
 
 describe('RH-3c — écrans : pas de salaire, pas de texte libre, pas de « Fermer »', () => {
   const files = [
-    'app/(app)/hr/contracts/page.tsx', 'app/(app)/hr/contracts/deadlines/page.tsx', 'app/(app)/hr/journeys/page.tsx', 'app/(app)/hr/journeys/[id]/page.tsx',
-    'app/(app)/hr/journeys/templates/page.tsx', 'components/hr/contract-dialogs.tsx', 'components/hr/journey-dialogs.tsx', 'lib/contracts.ts', 'lib/journeys.ts',
+    'app/(app)/hr/contracts/page.tsx',
+    'app/(app)/hr/contracts/deadlines/page.tsx',
+    'app/(app)/hr/journeys/page.tsx',
+    'app/(app)/hr/journeys/[id]/page.tsx',
+    'app/(app)/hr/journeys/templates/page.tsx',
+    'components/hr/contract-dialogs.tsx',
+    'components/hr/journey-dialogs.tsx',
+    'lib/contracts.ts',
+    'lib/journeys.ts',
   ];
   it('aucun champ de rémunération ni de document', () => {
     for (const file of files) expect(read(file), file).not.toMatch(/salary|remuneration|grossPay|type="file"/i);
   });
   it('aucune zone de texte libre dans les contrats ni les parcours (le motif de fin est une liste)', () => {
-    for (const file of ['components/hr/contract-dialogs.tsx', 'components/hr/journey-dialogs.tsx', 'app/(app)/hr/journeys/templates/page.tsx']) expect(read(file), file).not.toContain('<textarea');
+    for (const file of ['components/hr/contract-dialogs.tsx', 'components/hr/journey-dialogs.tsx', 'app/(app)/hr/journeys/templates/page.tsx'])
+      expect(read(file), file).not.toContain('<textarea');
   });
   it('aucun bouton « Fermer » en bas des fenêtres', () => {
-    for (const file of ['components/hr/contract-dialogs.tsx', 'components/hr/journey-dialogs.tsx']) expect(read(file), file).not.toMatch(/>\s*Fermer\s*<\/button>/);
+    for (const file of ['components/hr/contract-dialogs.tsx', 'components/hr/journey-dialogs.tsx'])
+      expect(read(file), file).not.toMatch(/>\s*Fermer\s*<\/button>/);
   });
   it('modèles : chaque erreur de ligne est reliée à son champ (aria-describedby) et nommée par un identifiant', () => {
     const source = read('app/(app)/hr/journeys/templates/page.tsx');

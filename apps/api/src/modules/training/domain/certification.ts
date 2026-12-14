@@ -10,7 +10,8 @@ export type CertificationKind = 'CERTIFICATE' | 'ATTESTATION';
 export const CERTIFICATION_KINDS: readonly CertificationKind[] = ['CERTIFICATE', 'ATTESTATION'];
 
 export function parseCertificationKind(raw: string): CertificationKind {
-  if (!CERTIFICATION_KINDS.includes(raw as CertificationKind)) throw new DomainError('VALIDATION', 'Le type délivré doit être un certificat ou une attestation');
+  if (!CERTIFICATION_KINDS.includes(raw as CertificationKind))
+    throw new DomainError('VALIDATION', 'Le type délivré doit être un certificat ou une attestation');
   return raw as CertificationKind;
 }
 
@@ -38,8 +39,17 @@ export class Certification extends AggregateRoot {
 
   static issue(input: { id: string; enrollmentId: string; kind: string; referenceNumber: string; issuedByUserId: string; now: Date }): Certification {
     return new Certification({
-      id: input.id, enrollmentId: input.enrollmentId, kind: parseCertificationKind(input.kind), referenceNumber: input.referenceNumber, status: 'ISSUED',
-      issuedByUserId: input.issuedByUserId, issuedAt: input.now, revokedByUserId: null, revokedAt: null, revokeReason: null, version: 1,
+      id: input.id,
+      enrollmentId: input.enrollmentId,
+      kind: parseCertificationKind(input.kind),
+      referenceNumber: input.referenceNumber,
+      status: 'ISSUED',
+      issuedByUserId: input.issuedByUserId,
+      issuedAt: input.now,
+      revokedByUserId: null,
+      revokedAt: null,
+      revokeReason: null,
+      version: 1,
     });
   }
 
@@ -56,15 +66,37 @@ export class Certification extends AggregateRoot {
     this.props = { ...this.props, status: 'REVOKED', revokedByUserId: input.by, revokedAt: input.now, revokeReason: reason };
   }
 
-  get id(): string { return this.props.id; }
-  get enrollmentId(): string { return this.props.enrollmentId; }
-  get kind(): CertificationKind { return this.props.kind; }
-  get referenceNumber(): string { return this.props.referenceNumber; }
-  get status(): CertificationStatus { return this.props.status; }
-  get issuedByUserId(): string { return this.props.issuedByUserId; }
-  get issuedAt(): Date { return this.props.issuedAt; }
-  get revokedByUserId(): string | null { return this.props.revokedByUserId; }
-  get revokedAt(): Date | null { return this.props.revokedAt; }
-  get revokeReason(): string | null { return this.props.revokeReason; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get enrollmentId(): string {
+    return this.props.enrollmentId;
+  }
+  get kind(): CertificationKind {
+    return this.props.kind;
+  }
+  get referenceNumber(): string {
+    return this.props.referenceNumber;
+  }
+  get status(): CertificationStatus {
+    return this.props.status;
+  }
+  get issuedByUserId(): string {
+    return this.props.issuedByUserId;
+  }
+  get issuedAt(): Date {
+    return this.props.issuedAt;
+  }
+  get revokedByUserId(): string | null {
+    return this.props.revokedByUserId;
+  }
+  get revokedAt(): Date | null {
+    return this.props.revokedAt;
+  }
+  get revokeReason(): string | null {
+    return this.props.revokeReason;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

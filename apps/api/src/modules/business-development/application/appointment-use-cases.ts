@@ -28,7 +28,8 @@ const permissionFor = (type: AppointmentType, action: 'read' | 'create' | 'updat
 };
 
 function assertWritable(company: Company): void {
-  if (company.status === CompanyStatus.Archived) throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses rendez-vous ne sont plus modifiables");
+  if (company.status === CompanyStatus.Archived)
+    throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses rendez-vous ne sont plus modifiables");
 }
 
 /** Un contact lié à un rendez-vous appartient à l'entreprise du rendez-vous (sinon refus). */
@@ -51,23 +52,42 @@ interface Loaded {
 
 /** Charge le rendez-vous et vérifie qu'il est dans la portée de son entreprise avec le droit demandé ; sinon « introuvable ». */
 async function appointmentInScope(
-  repos: { appointments: AppointmentRepository; companies: CompanyRepository; contacts: ContactRepository; offers: OfferRepository; opportunities: OpportunityRepository },
-  id: string, access: AccessContext, action: 'read' | 'update' | 'cancel',
+  repos: {
+    appointments: AppointmentRepository;
+    companies: CompanyRepository;
+    contacts: ContactRepository;
+    offers: OfferRepository;
+    opportunities: OpportunityRepository;
+  },
+  id: string,
+  access: AccessContext,
+  action: 'read' | 'update' | 'cancel',
 ): Promise<Loaded> {
   const appointment = await repos.appointments.findById(id);
   const company = appointment ? await repos.companies.findById(appointment.companyId) : null;
-  if (!appointment || !company || !decideFor(access, permissionFor(appointment.type, action), company.ownerUserId).allowed) throw new DomainError('NOT_FOUND', NOT_FOUND);
+  if (!appointment || !company || !decideFor(access, permissionFor(appointment.type, action), company.ownerUserId).allowed)
+    throw new DomainError('NOT_FOUND', NOT_FOUND);
   const contact = appointment.contactId ? await repos.contacts.findById(appointment.contactId) : null;
   const offer = appointment.offerId ? await repos.offers.findById(appointment.offerId) : null;
   const opportunity = appointment.opportunityId ? await repos.opportunities.findById(appointment.opportunityId) : null;
   return { appointment, company, contact, offerReference: offer?.reference ?? null, opportunityTitle: opportunity?.title ?? null };
 }
 
-const contextOf = (loaded: Loaded) => ({ companyName: loaded.company.name.value, contactName: contactName(loaded.contact), offerReference: loaded.offerReference, opportunityTitle: loaded.opportunityTitle });
+const contextOf = (loaded: Loaded) => ({
+  companyName: loaded.company.name.value,
+  contactName: contactName(loaded.contact),
+  offerReference: loaded.offerReference,
+  opportunityTitle: loaded.opportunityTitle,
+});
 
 /** Avertit des rendez-vous à venir du même organisateur qui chevauchent le créneau ; ne bloque jamais (règle proposée, D35). */
 async function withConflicts(appointments: AppointmentRepository, appointment: Appointment, view: AppointmentView): Promise<AppointmentView> {
-  const conflicts = await appointments.findConflicts({ organizerUserId: appointment.organizerUserId, startsAt: appointment.startsAt, endsAt: appointment.endsAt, excludeId: appointment.id });
+  const conflicts = await appointments.findConflicts({
+    organizerUserId: appointment.organizerUserId,
+    startsAt: appointment.startsAt,
+    endsAt: appointment.endsAt,
+    excludeId: appointment.id,
+  });
   return conflicts.length > 0 ? { ...view, conflicts: conflicts.map(toConflict) } : view;
 }
 
@@ -113,16 +133,44 @@ export class PlanAppointmentUseCase {
       const offer = command.offerId ? await this.offers.findById(command.offerId) : null;
       if (command.offerId && (!offer || offer.companyId !== company.id)) throw new DomainError('VALIDATION', "L'offre n'appartient pas à cette entreprise");
       const opportunity = command.opportunityId ? await this.opportunities.findById(command.opportunityId) : null;
-      if (command.opportunityId && (!opportunity || opportunity.companyId !== company.id)) throw new DomainError('VALIDATION', "L'opportunité n'appartient pas à cette entreprise");
-      if (opportunity && opportunity.status !== OpportunityStatus.Open) throw new DomainError('VALIDATION', "L'opportunité est clôturée : on ne planifie plus de rendez-vous pour elle");
+      if (command.opportunityId && (!opportunity || opportunity.companyId !== company.id))
+        throw new DomainError('VALIDATION', "L'opportunité n'appartient pas à cette entreprise");
+      if (opportunity && opportunity.status !== OpportunityStatus.Open)
+        throw new DomainError('VALIDATION', "L'opportunité est clôturée : on ne planifie plus de rendez-vous pour elle");
       const now = this.clock.now();
       const appointment = Appointment.plan({
-        id: this.ids.next(), type, companyId: company.id, contactId: contact?.id ?? null, offerId: offer?.id ?? null, opportunityId: opportunity?.id ?? null, organizerUserId: command.access.actorId,
-        startsAt: command.startsAt, durationMinutes: command.durationMinutes, location: command.location, note: command.note, now,
+        id: this.ids.next(),
+        type,
+        companyId: company.id,
+        contactId: contact?.id ?? null,
+        offerId: offer?.id ?? null,
+        opportunityId: opportunity?.id ?? null,
+        organizerUserId: command.access.actorId,
+        startsAt: command.startsAt,
+        durationMinutes: command.durationMinutes,
+        location: command.location,
+        note: command.note,
+        now,
       });
       await this.appointments.save(appointment);
-      const view = toAppointmentView(appointment, { companyName: company.name.value, contactName: contactName(contact), offerReference: offer?.reference ?? null, opportunityTitle: opportunity?.title ?? null }, now);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Appointment', entityId: appointment.id, action: AuditAction.Create, newValue: { ...view } });
+      const view = toAppointmentView(
+        appointment,
+        {
+          companyName: company.name.value,
+          contactName: contactName(contact),
+          offerReference: offer?.reference ?? null,
+          opportunityTitle: opportunity?.title ?? null,
+        },
+        now,
+      );
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Appointment',
+        entityId: appointment.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return withConflicts(this.appointments, appointment, view);
     });
   }
@@ -155,17 +203,35 @@ export class UpdateAppointmentUseCase {
 
   async execute(command: UpdateAppointmentCommand): Promise<AppointmentView> {
     return this.unitOfWork.run(async () => {
-      const loaded = await appointmentInScope({ appointments: this.appointments, companies: this.companies, contacts: this.contacts, offers: this.offers, opportunities: this.opportunities }, command.id, command.access, 'update');
+      const loaded = await appointmentInScope(
+        { appointments: this.appointments, companies: this.companies, contacts: this.contacts, offers: this.offers, opportunities: this.opportunities },
+        command.id,
+        command.access,
+        'update',
+      );
       assertWritable(loaded.company);
       if (loaded.appointment.version !== command.version) throw new DomainError('CONFLICT', STALE);
       const now = this.clock.now();
       const before = toAppointmentView(loaded.appointment, contextOf(loaded), now);
       const contact = command.contactId === undefined ? loaded.contact : await contactOf(this.contacts, command.contactId, loaded.company.id);
-      loaded.appointment.edit({ durationMinutes: command.durationMinutes, location: command.location, note: command.note, ...(command.contactId === undefined ? {} : { contactId: contact?.id ?? null }) });
+      loaded.appointment.edit({
+        durationMinutes: command.durationMinutes,
+        location: command.location,
+        note: command.note,
+        ...(command.contactId === undefined ? {} : { contactId: contact?.id ?? null }),
+      });
       await this.appointments.save(loaded.appointment);
       const saved = (await this.appointments.findById(loaded.appointment.id)) ?? loaded.appointment;
       const after = toAppointmentView(saved, { ...contextOf(loaded), contactName: contactName(contact) }, now);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Appointment', entityId: saved.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Appointment',
+        entityId: saved.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return withConflicts(this.appointments, saved, after);
     });
   }
@@ -204,7 +270,12 @@ export class TransitionAppointmentUseCase {
 
   async execute(command: TransitionAppointmentCommand): Promise<AppointmentView> {
     return this.unitOfWork.run(async () => {
-      const loaded = await appointmentInScope({ appointments: this.appointments, companies: this.companies, contacts: this.contacts, offers: this.offers, opportunities: this.opportunities }, command.id, command.access, command.transition === 'cancel' ? 'cancel' : 'update');
+      const loaded = await appointmentInScope(
+        { appointments: this.appointments, companies: this.companies, contacts: this.contacts, offers: this.offers, opportunities: this.opportunities },
+        command.id,
+        command.access,
+        command.transition === 'cancel' ? 'cancel' : 'update',
+      );
       assertWritable(loaded.company);
       if (loaded.appointment.version !== command.version) throw new DomainError('CONFLICT', STALE);
       const now = this.clock.now();
@@ -215,7 +286,15 @@ export class TransitionAppointmentUseCase {
       await this.appointments.save(loaded.appointment);
       const saved = (await this.appointments.findById(loaded.appointment.id)) ?? loaded.appointment;
       const after = toAppointmentView(saved, contextOf(loaded), now);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Appointment', entityId: saved.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Appointment',
+        entityId: saved.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return command.transition === 'postpone' ? withConflicts(this.appointments, saved, after) : after;
     });
   }
@@ -234,7 +313,12 @@ export class GetAppointmentHandler {
   ) {}
 
   async execute(query: { id: string; access: AccessContext }): Promise<AppointmentView> {
-    const loaded = await appointmentInScope({ appointments: this.appointments, companies: this.companies, contacts: this.contacts, offers: this.offers, opportunities: this.opportunities }, query.id, query.access, 'read');
+    const loaded = await appointmentInScope(
+      { appointments: this.appointments, companies: this.companies, contacts: this.contacts, offers: this.offers, opportunities: this.opportunities },
+      query.id,
+      query.access,
+      'read',
+    );
     return toAppointmentView(loaded.appointment, contextOf(loaded), this.clock.now());
   }
 }
@@ -274,14 +358,17 @@ export class ListAppointmentsHandler {
   async execute(query: ListAppointmentsQuery): Promise<Page<AppointmentView>> {
     const from = new Date(query.from);
     const to = new Date(query.to);
-    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) throw new DomainError('VALIDATION', 'La fenêtre de l\'agenda doit avoir un début et une fin valides');
-    if (to.getTime() <= from.getTime()) throw new DomainError('VALIDATION', "La fin de la fenêtre doit suivre son début");
-    if ((to.getTime() - from.getTime()) / 86400000 > MAX_AGENDA_DAYS) throw new DomainError('VALIDATION', `La fenêtre de l'agenda ne peut dépasser ${MAX_AGENDA_DAYS} jours`);
+    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()))
+      throw new DomainError('VALIDATION', "La fenêtre de l'agenda doit avoir un début et une fin valides");
+    if (to.getTime() <= from.getTime()) throw new DomainError('VALIDATION', 'La fin de la fenêtre doit suivre son début');
+    if ((to.getTime() - from.getTime()) / 86400000 > MAX_AGENDA_DAYS)
+      throw new DomainError('VALIDATION', `La fenêtre de l'agenda ne peut dépasser ${MAX_AGENDA_DAYS} jours`);
     if (query.companyId) await companyInScope(this.companies, query.companyId, query.access, 'bd.appointment.read');
     if (query.offerId) {
       const offer = await this.offers.findById(query.offerId);
       const company = offer ? await this.companies.findById(offer.companyId) : null;
-      if (!offer || !company || !decideFor(query.access, 'bd.appointment.read', company.ownerUserId).allowed) throw new DomainError('NOT_FOUND', 'Offre introuvable');
+      if (!offer || !company || !decideFor(query.access, 'bd.appointment.read', company.ownerUserId).allowed)
+        throw new DomainError('NOT_FOUND', 'Offre introuvable');
     }
     const visibility = visibilityFor(query.access, 'bd.appointment.read');
     const visitVisibility = visibilityFor(query.access, 'bd.visit.read');
@@ -293,9 +380,23 @@ export class ListAppointmentsHandler {
     const result: Page<AppointmentListItem> = await this.appointments.list({
       page: Math.max(1, Math.floor(query.page)),
       pageSize: Math.min(MAX_PAGE_SIZE, Math.max(1, Math.floor(query.pageSize))),
-      from, to, types, status, companyId: query.companyId, offerId: query.offerId,
+      from,
+      to,
+      types,
+      status,
+      companyId: query.companyId,
+      offerId: query.offerId,
       ownerIds: visibility.unrestricted ? undefined : visibility.ownerIds,
     });
-    return { ...result, items: result.items.map((i) => toAppointmentView(i.appointment, { companyName: i.companyName, contactName: i.contactName, offerReference: i.offerReference, opportunityTitle: i.opportunityTitle }, now)) };
+    return {
+      ...result,
+      items: result.items.map((i) =>
+        toAppointmentView(
+          i.appointment,
+          { companyName: i.companyName, contactName: i.contactName, offerReference: i.offerReference, opportunityTitle: i.opportunityTitle },
+          now,
+        ),
+      ),
+    };
   }
 }

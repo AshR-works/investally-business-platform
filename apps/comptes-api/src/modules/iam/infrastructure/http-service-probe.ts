@@ -12,15 +12,22 @@ const PROBE_TIMEOUT_MS = 2000;
  */
 @Injectable()
 export class HttpServiceProbe implements ServiceProbe {
-  constructor(private readonly prisma: PrismaService, @Inject(COMPTES_CONFIG) private readonly config: ComptesConfig) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(COMPTES_CONFIG) private readonly config: ComptesConfig,
+  ) {}
 
   async check(): Promise<ServiceStatus[]> {
     const comptes = await this.timed('COMPTES', () => this.prisma.ping());
-    const autres = await Promise.all([...this.config.sondesDeService].map(([service, url]) => this.timed(service, async () => {
-      const response = await fetch(url, { signal: AbortSignal.timeout(PROBE_TIMEOUT_MS), redirect: 'error' });
-      await response.body?.cancel();
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    })));
+    const autres = await Promise.all(
+      [...this.config.sondesDeService].map(([service, url]) =>
+        this.timed(service, async () => {
+          const response = await fetch(url, { signal: AbortSignal.timeout(PROBE_TIMEOUT_MS), redirect: 'error' });
+          await response.body?.cancel();
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        }),
+      ),
+    );
     return [comptes, ...autres];
   }
 

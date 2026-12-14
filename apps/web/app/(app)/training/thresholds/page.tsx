@@ -49,7 +49,9 @@ export default function TrainingThresholdsPage() {
       setError(e instanceof ApiError ? e.message : 'Chargement impossible');
     }
   }, [canManage]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const attendanceValue = parsePercentInput(attendance);
   const scoreValue = parseScoreInput(score);
@@ -90,8 +92,22 @@ export default function TrainingThresholdsPage() {
     );
   }
 
-  if (error) return (<><PageHeading>Seuils d’éligibilité</PageHeading><p role="alert" className="error">{error}</p></>);
-  if (!thresholds) return (<><PageHeading>Seuils d’éligibilité</PageHeading><p aria-live="polite">Chargement…</p></>);
+  if (error)
+    return (
+      <>
+        <PageHeading>Seuils d’éligibilité</PageHeading>
+        <p role="alert" className="error">
+          {error}
+        </p>
+      </>
+    );
+  if (!thresholds)
+    return (
+      <>
+        <PageHeading>Seuils d’éligibilité</PageHeading>
+        <p aria-live="polite">Chargement…</p>
+      </>
+    );
 
   return (
     <>
@@ -100,17 +116,37 @@ export default function TrainingThresholdsPage() {
         title="Seuils d’éligibilité"
         description="Taux de présence et note minimale pour qu’une session suggère un certificat ou une attestation (jamais délivrée automatiquement). Valeurs de départ à confirmer ; chaque changement est enregistré dans l’audit."
       />
-      {notice && <p role="status" className="mb-4 rounded-panel bg-ok-bg px-4 py-2 text-ok">{notice}</p>}
+      {notice && (
+        <p role="status" className="mb-4 rounded-panel bg-ok-bg px-4 py-2 text-ok">
+          {notice}
+        </p>
+      )}
       <Card>
         <div className="p-5">
           <FormField prefix={FIELD} name="attendance" label="Taux de présence minimal (%)" error={shown.attendance}>
-            <input {...fieldProps(FIELD, 'attendance', shown.attendance)} inputMode="decimal" value={attendance} onChange={(e) => setAttendance(e.target.value)} style={{ maxWidth: '10rem' }} />
+            <input
+              {...fieldProps(FIELD, 'attendance', shown.attendance)}
+              inputMode="decimal"
+              value={attendance}
+              onChange={(e) => setAttendance(e.target.value)}
+              style={{ maxWidth: '10rem' }}
+            />
           </FormField>
           <FormField prefix={FIELD} name="score" label="Note minimale pour un certificat (sur 20)" error={shown.score}>
-            <input {...fieldProps(FIELD, 'score', shown.score)} inputMode="decimal" value={score} onChange={(e) => setScore(e.target.value)} style={{ maxWidth: '10rem' }} />
+            <input
+              {...fieldProps(FIELD, 'score', shown.score)}
+              inputMode="decimal"
+              value={score}
+              onChange={(e) => setScore(e.target.value)}
+              style={{ maxWidth: '10rem' }}
+            />
           </FormField>
-          <p className="m-0 mb-3 text-ink-2">En dessous du taux de présence : aucune suggestion. Le taux atteint, note absente ou insuffisante : attestation. Les deux atteints : certificat.</p>
-          <button type="button" disabled={busy} onClick={() => void save()}>Enregistrer les seuils</button>
+          <p className="m-0 mb-3 text-ink-2">
+            En dessous du taux de présence : aucune suggestion. Le taux atteint, note absente ou insuffisante : attestation. Les deux atteints : certificat.
+          </p>
+          <button type="button" disabled={busy} onClick={() => void save()}>
+            Enregistrer les seuils
+          </button>
         </div>
       </Card>
     </>

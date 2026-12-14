@@ -25,7 +25,15 @@ describeDb('Jeu de données de démonstration (cas d’usage + PostgreSQL)', () 
     const finance = await createUserWithRoles(t, [RoleCode.Finance], { name: 'Félix Finance' });
     const investudy = await createUserWithRoles(t, [RoleCode.TrainingManager], { name: 'Inès Investudy' });
     const rh = await createUserWithRoles(t, [RoleCode.Hr], { name: 'Rita Ressources Humaines' });
-    users = { compte1: await am(1), compte2: await am(2), compte3: await am(3), commercial: commercial.id, finance: finance.id, investudy: investudy.id, rh: rh.id };
+    users = {
+      compte1: await am(1),
+      compte2: await am(2),
+      compte3: await am(3),
+      commercial: commercial.id,
+      finance: finance.id,
+      investudy: investudy.id,
+      rh: rh.id,
+    };
   }, 120_000);
   afterAll(async () => {
     // La base est partagée avec les autres suites : le jeu est retiré (dans l'ordre des dépendances) pour ne pas fausser leurs listes.
@@ -35,8 +43,19 @@ describeDb('Jeu de données de démonstration (cas d’usage + PostgreSQL)', () 
     const offers = (await db.offer.findMany({ where: { companyId: { in: companies } }, select: { id: true } })).map((o) => o.id);
     await db.commissionPayout.deleteMany({ where: { companyId: { in: companies } } });
     // Une inscription peut ne tenir au jeu que par sa session (apprenant d'une autre entreprise) : on la retire aussi, sinon la session ne peut pas être supprimée plus bas.
-    await db.enrollment.deleteMany({ where: { OR: [{ companyId: { in: companies } }, { learner: { emailKey: { endsWith: LEARNERS_MARKER } } }, { learner: { emailKey: { endsWith: INDIVIDUALS_EMAIL_DOMAIN } } }, { session: { trainer: { emailKey: { endsWith: TRAINERS_MARKER } } } }] } });
-    await db.learner.deleteMany({ where: { OR: [{ companyId: { in: companies } }, { emailKey: { endsWith: LEARNERS_MARKER } }, { emailKey: { endsWith: INDIVIDUALS_EMAIL_DOMAIN } }] } });
+    await db.enrollment.deleteMany({
+      where: {
+        OR: [
+          { companyId: { in: companies } },
+          { learner: { emailKey: { endsWith: LEARNERS_MARKER } } },
+          { learner: { emailKey: { endsWith: INDIVIDUALS_EMAIL_DOMAIN } } },
+          { session: { trainer: { emailKey: { endsWith: TRAINERS_MARKER } } } },
+        ],
+      },
+    });
+    await db.learner.deleteMany({
+      where: { OR: [{ companyId: { in: companies } }, { emailKey: { endsWith: LEARNERS_MARKER } }, { emailKey: { endsWith: INDIVIDUALS_EMAIL_DOMAIN } }] },
+    });
     await db.approval.deleteMany({ where: { companyId: { in: companies } } });
     await db.appointment.deleteMany({ where: { companyId: { in: companies } } });
     await db.followup.deleteMany({ where: { offerId: { in: offers } } });
@@ -53,7 +72,22 @@ describeDb('Jeu de données de démonstration (cas d’usage + PostgreSQL)', () 
     await db.trainingSession.deleteMany({ where: { trainer: { emailKey: { endsWith: TRAINERS_MARKER } } } });
     await db.training.deleteMany({ where: { programId: { in: programs } } });
     await db.program.deleteMany({ where: { id: { in: programs } } });
-    await db.courseModule.deleteMany({ where: { trainings: { none: {} }, title: { in: ['Fondations Économiques & Architecture de la Place Financière', 'Ingénierie des Instruments Financiers, Données & Acteurs de Marché', 'Asset Management, Construction & Évaluation de Portefeuille', 'Pratique du Trading, Décision d’Investissement & Analyse Quantitative', 'Ingénierie Financière, IPO & Levées de Fonds en Zone CEMAC', 'Réglementation des Marchés Financiers en Zone CEMAC & Pouvoirs de la COSUMAF', 'Portfolio Engineering, Asset Allocation & Live Trading (Capstone Project)'] } } });
+    await db.courseModule.deleteMany({
+      where: {
+        trainings: { none: {} },
+        title: {
+          in: [
+            'Fondations Économiques & Architecture de la Place Financière',
+            'Ingénierie des Instruments Financiers, Données & Acteurs de Marché',
+            'Asset Management, Construction & Évaluation de Portefeuille',
+            'Pratique du Trading, Décision d’Investissement & Analyse Quantitative',
+            'Ingénierie Financière, IPO & Levées de Fonds en Zone CEMAC',
+            'Réglementation des Marchés Financiers en Zone CEMAC & Pouvoirs de la COSUMAF',
+            'Portfolio Engineering, Asset Allocation & Live Trading (Capstone Project)',
+          ],
+        },
+      },
+    });
     await db.room.deleteMany({ where: { name: { in: ['Salle de marchés', 'Salle de réunion'] } } });
     await db.trainer.deleteMany({ where: { emailKey: { endsWith: TRAINERS_MARKER } } });
     await db.journeyTask.deleteMany({ where: { journey: { employee: { workEmail: { endsWith: RH_EMAIL_DOMAIN } } } } });
@@ -68,7 +102,11 @@ describeDb('Jeu de données de démonstration (cas d’usage + PostgreSQL)', () 
 
   it('charge tout le plan par les cas d’usage, sans erreur, puis refuse de recharger (idempotent)', async () => {
     const first = await runSeed(t.app as never, plan, { users });
-    expect(first).toMatchObject({ skipped: false, executed: plan.length, loaded: ['crm', 'catalogue', 'formateurs', 'sessions', 'inscriptions', 'rh', 'conges', 'contrats', 'parcours', 'presences', 'particuliers'] });
+    expect(first).toMatchObject({
+      skipped: false,
+      executed: plan.length,
+      loaded: ['crm', 'catalogue', 'formateurs', 'sessions', 'inscriptions', 'rh', 'conges', 'contrats', 'parcours', 'presences', 'particuliers'],
+    });
     const second = await runSeed(t.app as never, plan, { users });
     expect(second).toMatchObject({ skipped: true, executed: 0 });
     // Contrats et parcours : par les cas d'usage, dans les règles (un seul contrat en cours, motifs de la liste, coches datées).
@@ -117,10 +155,35 @@ describeDb('Jeu de données de démonstration (cas d’usage + PostgreSQL)', () 
 
     const logs: string[] = [];
     const reload = await runSeed(t.app as never, plan, { users, log: (line) => logs.push(line) });
-    expect(reload).toMatchObject({ skipped: false, loaded: ['catalogue', 'formateurs', 'sessions', 'inscriptions', 'particuliers'], executed: 1 + 7 + 5 + 2 + 5 + 14 + 73 + 8 });
-    expect(reload.counts).toMatchObject({ program: 1, module: 7, training: 5, room: 2, trainer: 5, session: 7, sessionOpen: 5, sessionPostpone: 1, sessionCancel: 1, learner: 12, enroll: 14, company: 5, approval: 5, individual: 3, enrollIndividual: 3, individualConfirm: 2 });
+    expect(reload).toMatchObject({
+      skipped: false,
+      loaded: ['catalogue', 'formateurs', 'sessions', 'inscriptions', 'particuliers'],
+      executed: 1 + 7 + 5 + 2 + 5 + 14 + 73 + 8,
+    });
+    expect(reload.counts).toMatchObject({
+      program: 1,
+      module: 7,
+      training: 5,
+      room: 2,
+      trainer: 5,
+      session: 7,
+      sessionOpen: 5,
+      sessionPostpone: 1,
+      sessionCancel: 1,
+      learner: 12,
+      enroll: 14,
+      company: 5,
+      approval: 5,
+      individual: 3,
+      enrollIndividual: 3,
+      individualConfirm: 2,
+    });
     // Les inscriptions du jeu : confirmées pour les sessions passées, en attente et annulée sur la session ouverte, deux à replacer ou replacées sur la session annulée.
-    const byStatus = await t.prisma.db.enrollment.groupBy({ by: ['status'], where: { learner: { emailKey: { endsWith: LEARNERS_MARKER } } }, _count: { _all: true } });
+    const byStatus = await t.prisma.db.enrollment.groupBy({
+      by: ['status'],
+      where: { learner: { emailKey: { endsWith: LEARNERS_MARKER } } },
+      _count: { _all: true },
+    });
     expect(Object.fromEntries(byStatus.map((r) => [r.status, r._count._all]))).toMatchObject({ CONFIRMED: expect.any(Number), PENDING: expect.any(Number) });
     expect(await t.prisma.db.learner.count({ where: { emailKey: { endsWith: LEARNERS_MARKER } } })).toBe(12);
     expect(logs.filter((line) => /non créée|non fait/.test(line))).toEqual([]);
@@ -167,14 +230,20 @@ describeDb('Jeu de données de démonstration (cas d’usage + PostgreSQL)', () 
     expect(left[0]).toMatchObject({ archiveReason: expect.stringContaining('démonstration') });
     expect(left[0]!.leftOn).not.toBeNull();
     expect(rows.filter((e) => e.managerEmployeeId === null)).toHaveLength(1); // le directeur général seul n'a pas de responsable
-    expect(new Set(rows.flatMap((e) => (e.userId ? [e.userId] : [])).sort())).toEqual(new Set([users.rh, users.finance, users.commercial, users.compte1, users.compte2, users.compte3, users.investudy].sort()));
+    expect(new Set(rows.flatMap((e) => (e.userId ? [e.userId] : [])).sort())).toEqual(
+      new Set([users.rh, users.finance, users.commercial, users.compte1, users.compte2, users.compte3, users.investudy].sort()),
+    );
     // La hiérarchie des comptes n'a pas été touchée ; un seul écart est signalé : la Finance (responsable RH : la DGA, compte sans responsable).
     const access = await t.get<AuthorizationService>(AuthorizationService as never).contextFor(users.rh);
     // La base est partagée : les écarts d'autres suites (leurs employés de test) ne comptent pas, on ne regarde que ceux du jeu de démonstration.
     const demoIds = new Set(rows.map((e) => e.id));
     const gaps = (await t.get<ListHierarchyGapsHandler>(ListHierarchyGapsHandler as never).execute({ access })).filter((g) => demoIds.has(g.employeeId));
     expect(gaps).toHaveLength(1);
-    expect(gaps[0]).toMatchObject({ employeeName: expect.stringContaining('Nkodo'), hrManagerName: expect.stringContaining('Tchoumi'), accountManagerName: null });
+    expect(gaps[0]).toMatchObject({
+      employeeName: expect.stringContaining('Nkodo'),
+      hrManagerName: expect.stringContaining('Tchoumi'),
+      accountManagerName: null,
+    });
     // Chargé seul sur une démo qui n'a pas de bloc RH.
     await db.journeyTask.deleteMany({ where: { journey: { employee: { workEmail: { endsWith: RH_EMAIL_DOMAIN } } } } });
     await db.presenceDeclaration.deleteMany({ where: { employee: { workEmail: { endsWith: RH_EMAIL_DOMAIN } } } });
@@ -183,7 +252,11 @@ describeDb('Jeu de données de démonstration (cas d’usage + PostgreSQL)', () 
     await db.leaveRequest.deleteMany({ where: { employee: { workEmail: { endsWith: RH_EMAIL_DOMAIN } } } });
     await db.employee.updateMany({ where: { workEmail: { endsWith: RH_EMAIL_DOMAIN } }, data: { managerEmployeeId: null } });
     await db.employee.deleteMany({ where: { workEmail: { endsWith: RH_EMAIL_DOMAIN } } });
-    expect(await runSeed(t.app as never, plan, { users })).toMatchObject({ skipped: false, loaded: ['rh', 'conges', 'contrats', 'parcours', 'presences'], executed: 12 + 9 + 14 + 12 + plan.filter((e) => e.op.k === 'presence').length });
+    expect(await runSeed(t.app as never, plan, { users })).toMatchObject({
+      skipped: false,
+      loaded: ['rh', 'conges', 'contrats', 'parcours', 'presences'],
+      executed: 12 + 9 + 14 + 12 + plan.filter((e) => e.op.k === 'presence').length,
+    });
     expect(await runSeed(t.app as never, plan, { users })).toMatchObject({ skipped: true, loaded: [] });
   }, 300_000);
 
@@ -202,7 +275,9 @@ describeDb('Jeu de données de démonstration (cas d’usage + PostgreSQL)', () 
     // Le solde de la RH voit les jours pris et en attente d’une personne du jeu.
     const access = await t.get<AuthorizationService>(AuthorizationService as never).contextFor(users.rh);
     const karim = rows.find((r) => r.employee.workEmail?.startsWith('karim.biya') && r.leaveType.code === 'ANNUAL')!;
-    const balance = await t.get<GetLeaveBalanceHandler>(GetLeaveBalanceHandler as never).execute({ employeeId: karim.employeeId, year: karim.startDate.getUTCFullYear(), access });
+    const balance = await t
+      .get<GetLeaveBalanceHandler>(GetLeaveBalanceHandler as never)
+      .execute({ employeeId: karim.employeeId, year: karim.startDate.getUTCFullYear(), access });
     expect(balance.taken + balance.pending).toBeGreaterThan(0);
     expect(balance.available).toBeLessThan(balance.entitlement + balance.adjustments);
     // Chargé seul sur une démo qui a déjà le personnel mais pas ses absences.
@@ -225,7 +300,12 @@ describeDb('Jeu de données de démonstration (cas d’usage + PostgreSQL)', () 
     expect(rows.map((r) => r.payerKind).sort()).toEqual(['SELF', 'THIRD_PARTY', 'THIRD_PARTY']);
     expect(rows.filter((r) => r.status === 'CONFIRMED')).toHaveLength(2);
     expect(rows.filter((r) => r.status === 'PENDING')).toHaveLength(1);
-    expect(rows.filter((r) => r.payerKind === 'THIRD_PARTY').map((r) => r.payerType).sort()).toEqual(['EMPLOYER', 'FAMILY']);
+    expect(
+      rows
+        .filter((r) => r.payerKind === 'THIRD_PARTY')
+        .map((r) => r.payerType)
+        .sort(),
+    ).toEqual(['EMPLOYER', 'FAMILY']);
     // Chargé seul sur une démo qui n'a pas ce bloc.
     await db.enrollment.deleteMany({ where: { learnerId: { in: people.map((p) => p.id) } } });
     await db.learner.deleteMany({ where });
@@ -243,7 +323,11 @@ describeDb('Jeu de données de démonstration (cas d’usage + PostgreSQL)', () 
     const db = t.prisma.db;
     const companies = await db.company.findMany({ where: { name: { in: ['Banque du Wouri Capital', 'Groupe Équateur Énergie'] } } });
     expect(companies).toHaveLength(2);
-    const owners = await db.company.groupBy({ by: ['ownerUserId'], _count: true, where: { ownerUserId: { in: [users.compte1, users.compte2, users.compte3] } } });
+    const owners = await db.company.groupBy({
+      by: ['ownerUserId'],
+      _count: true,
+      where: { ownerUserId: { in: [users.compte1, users.compte2, users.compte3] } },
+    });
     expect(owners).toHaveLength(3);
     for (const o of owners) expect(o._count).toBeGreaterThanOrEqual(10);
     const oldest = await db.company.aggregate({ _min: { createdAt: true } });
@@ -253,7 +337,9 @@ describeDb('Jeu de données de démonstration (cas d’usage + PostgreSQL)', () 
   it('couvre chaque état métier : statuts d’entreprise, offres, relances, rendez-vous, opportunités, agréments, ambassadeurs', async () => {
     const db = t.prisma.db;
     const statuses = async (rows: Promise<{ status: string }[]>) => new Set((await rows).map((r) => r.status));
-    const companyStatuses = await statuses(db.company.findMany({ where: { ownerUserId: { in: Object.values(users) } }, select: { status: true }, distinct: ['status'] }));
+    const companyStatuses = await statuses(
+      db.company.findMany({ where: { ownerUserId: { in: Object.values(users) } }, select: { status: true }, distinct: ['status'] }),
+    );
     expect([...companyStatuses].sort()).toEqual(['CLIENT', 'CONTACTED', 'QUALIFIED', 'TARGET']);
     expect(await statuses(db.offer.findMany({ select: { status: true }, distinct: ['status'] }))).toEqual(expect.objectContaining({}));
     const offers = await statuses(db.offer.findMany({ select: { status: true }, distinct: ['status'] }));
@@ -264,7 +350,9 @@ describeDb('Jeu de données de démonstration (cas d’usage + PostgreSQL)', () 
     const byOffer = await db.followup.groupBy({ by: ['offerId'], _count: true });
     expect(Math.max(...byOffer.map((g) => g._count))).toBeGreaterThanOrEqual(2);
     expect((await db.receipt.findMany({ select: { status: true }, distinct: ['status'] })).map((r) => r.status).sort()).toEqual(['CANCELLED', 'VALID']);
-    const reassigned = await db.$queryRaw<{ n: bigint }[]>`SELECT count(*) AS n FROM audit.audit_logs WHERE entity_type = 'Company' AND action = 'UPDATE' AND old_value->>'ownerUserId' IS DISTINCT FROM new_value->>'ownerUserId'`;
+    const reassigned = await db.$queryRaw<
+      { n: bigint }[]
+    >`SELECT count(*) AS n FROM audit.audit_logs WHERE entity_type = 'Company' AND action = 'UPDATE' AND old_value->>'ownerUserId' IS DISTINCT FROM new_value->>'ownerUserId'`;
     expect(Number(reassigned[0]!.n)).toBeGreaterThanOrEqual(3);
     const duplicates = await db.contact.groupBy({ by: ['companyId', 'firstName', 'lastName'], _count: true, having: { companyId: { _count: { gt: 1 } } } });
     expect(duplicates.length).toBeGreaterThanOrEqual(3);
@@ -296,18 +384,29 @@ describeDb('Jeu de données de démonstration (cas d’usage + PostgreSQL)', () 
     expect(await db.companyFacilitation.count({ where: { commissionType: { not: null } } })).toBeGreaterThan(0);
 
     // Catalogue Investudy : cinq certificats, sept modules partagés, ordre propre à chaque certificat, tarifs, salle de marchés.
-    const certificates = await db.training.findMany({ where: { program: { name: 'Certificats Marchés financiers' } }, include: { modules: { orderBy: { position: 'asc' } } }, orderBy: { title: 'asc' } });
+    const certificates = await db.training.findMany({
+      where: { program: { name: 'Certificats Marchés financiers' } },
+      include: { modules: { orderBy: { position: 'asc' } } },
+      orderBy: { title: 'asc' },
+    });
     expect(certificates).toHaveLength(5);
     expect(await db.courseModule.count({ where: { title: { contains: 'Zone CEMAC' } } })).toBeGreaterThanOrEqual(2);
     const expert = certificates.find((c) => c.title.includes('Expert'))!;
-    expect([expert.priceAmount?.toFixed(2), expert.modulePriceAmount?.toFixed(2), expert.priceCurrency, expert.modules.length]).toEqual(['750000.00', '125000.00', 'XAF', 7]);
+    expect([expert.priceAmount?.toFixed(2), expert.modulePriceAmount?.toFixed(2), expert.priceCurrency, expert.modules.length]).toEqual([
+      '750000.00',
+      '125000.00',
+      'XAF',
+      7,
+    ]);
     const students = certificates.find((c) => c.title.includes('Étudiants'))!;
     expect([students.priceAmount?.toFixed(2), students.modulePriceAmount?.toFixed(2), students.modules.length]).toEqual(['250000.00', '75000.00', 5]);
     const room = await db.room.findFirstOrThrow({ where: { name: 'Salle de marchés' } });
     expect([room.kind, room.learnerSeats, room.unavailableSeats, room.trainerSeats]).toEqual(['WORKSTATIONS', 14, 1, 1]);
     const meeting = await db.room.findFirstOrThrow({ where: { name: 'Salle de réunion' } });
     expect([meeting.kind, meeting.learnerSeats, meeting.equipment]).toEqual(['CLASSROOM', 16, 'Écran 65 pouces (pas de vidéoprojecteur).']);
-    expect((await db.courseModule.findMany({ where: { requiresWorkstations: true }, select: { title: true } })).map((m) => m.title.split(' ')[0]).sort()).toEqual(expect.arrayContaining(['Pratique', 'Portfolio']));
+    expect(
+      (await db.courseModule.findMany({ where: { requiresWorkstations: true }, select: { title: true } })).map((m) => m.title.split(' ')[0]).sort(),
+    ).toEqual(expect.arrayContaining(['Pratique', 'Portfolio']));
   });
 
   it('tous les numéros enregistrés respectent la règle, et le journal d’audit raconte le chargement', async () => {

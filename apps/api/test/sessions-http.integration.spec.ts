@@ -6,7 +6,12 @@ import { ATTENDANCE_REPOSITORY, AttendanceRepository } from '../src/modules/trai
 import { Certification } from '../src/modules/training/domain/certification';
 import { CERTIFICATION_REPOSITORY, CertificationRepository } from '../src/modules/training/domain/certification-repositories';
 import { Evaluation } from '../src/modules/training/domain/evaluation';
-import { EVALUATION_REPOSITORY, EvaluationRepository, TRAINING_THRESHOLDS_REPOSITORY, TrainingThresholdsRepository } from '../src/modules/training/domain/evaluation-repositories';
+import {
+  EVALUATION_REPOSITORY,
+  EvaluationRepository,
+  TRAINING_THRESHOLDS_REPOSITORY,
+  TrainingThresholdsRepository,
+} from '../src/modules/training/domain/evaluation-repositories';
 import { SESSION_REPOSITORY, SessionRepository } from '../src/modules/training/domain/session-repositories';
 import { Api, createUserWithRoles, mfaSession, startRbacApp } from './support/rbac-http';
 import { TestApp } from './support/test-app';
@@ -32,8 +37,14 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
   const unique = () => Math.random().toString(36).slice(2, 8);
   type As = { token: string; ip: string; sessionId: string };
   const created = {
-    programs: [] as string[], modules: [] as string[], rooms: [] as string[], trainers: [] as string[], trainings: [] as string[], sessions: [] as string[],
-    learners: [] as string[], enrollments: [] as string[],
+    programs: [] as string[],
+    modules: [] as string[],
+    rooms: [] as string[],
+    trainers: [] as string[],
+    trainings: [] as string[],
+    sessions: [] as string[],
+    learners: [] as string[],
+    enrollments: [] as string[],
   };
 
   beforeAll(async () => {
@@ -80,7 +91,10 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     const pratique = await moduleOf('Trading sur poste', true);
     const trainingOf = async (title: string, moduleIds: string[]) => {
       // Prix complet obligatoire : un étudiant ou un particulier (S5.3a, payeur lui-même) s'inscrit sans agrément, pour le prix du certificat.
-      const tr = await api.call('POST', '/api/v1/trainings', { ...manager, body: { programId: program.body.id, title: `${title} ${unique()}`, moduleIds, priceAmount: '100000' } });
+      const tr = await api.call('POST', '/api/v1/trainings', {
+        ...manager,
+        body: { programId: program.body.id, title: `${title} ${unique()}`, moduleIds, priceAmount: '100000' },
+      });
       expect(tr.status).toBe(201);
       created.trainings.push(tr.body.id);
       return tr.body.id as string;
@@ -88,7 +102,10 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     const theory = await trainingOf('Certificat théorique', [magistral]);
     const trading = await trainingOf('Certificat trading', [magistral, pratique]);
     const roomOf = async (kind: string, learnerSeats: number, unavailableSeats: number) => {
-      const r = await api.call('POST', '/api/v1/rooms', { ...manager, body: { name: `Salle ${unique()}`, kind, learnerSeats, unavailableSeats, trainerSeats: 1 } });
+      const r = await api.call('POST', '/api/v1/rooms', {
+        ...manager,
+        body: { name: `Salle ${unique()}`, kind, learnerSeats, unavailableSeats, trainerSeats: 1 },
+      });
       expect(r.status).toBe(201);
       created.rooms.push(r.body.id);
       return r.body.id as string;
@@ -96,10 +113,16 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     const marches = await roomOf('WORKSTATIONS', 14, 1);
     const cours = await roomOf('CLASSROOM', 16, 0);
     const trainerUser = await login(RoleCode.Trainer);
-    const internal = await api.call('POST', '/api/v1/trainers', { ...manager, body: { lastName: `Interne${unique()}`, firstName: 'Ida', userId: trainerUser.userId } });
+    const internal = await api.call('POST', '/api/v1/trainers', {
+      ...manager,
+      body: { lastName: `Interne${unique()}`, firstName: 'Ida', userId: trainerUser.userId },
+    });
     expect(internal.status).toBe(201);
     created.trainers.push(internal.body.id);
-    const external = await api.call('POST', '/api/v1/trainers', { ...manager, body: { lastName: `Externe${unique()}`, firstName: 'Eli', email: `eli.${unique()}@formateurs.investudy.test` } });
+    const external = await api.call('POST', '/api/v1/trainers', {
+      ...manager,
+      body: { lastName: `Externe${unique()}`, firstName: 'Eli', email: `eli.${unique()}@formateurs.investudy.test` },
+    });
     expect(external.status).toBe(201);
     created.trainers.push(external.body.id);
     return { manager, trainerUser, theory, trading, marches, cours, internal: internal.body.id as string, external: external.body.id as string };
@@ -118,7 +141,7 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     return res.body as { id: string; version: number; startDate: string; endDate: string; status: string };
   };
 
-  it('cycle complet : planifier, lire, modifier, ouvrir, reporter, annuler ; l\'audit garde chaque étape', async () => {
+  it("cycle complet : planifier, lire, modifier, ouvrir, reporter, annuler ; l'audit garde chaque étape", async () => {
     const w = await world();
     const start = monday(3);
     const s = await planned(w, { startDate: start });
@@ -135,12 +158,15 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     expect(opened.body).toMatchObject({ status: 'OPEN', version: 3 });
 
     const newStart = monday(5);
-    const postponed = await api.call('POST', `/api/v1/sessions/${s.id}/postpone`, { ...w.manager, body: { version: 3, startDate: newStart, reason: 'Formateur indisponible' } });
+    const postponed = await api.call('POST', `/api/v1/sessions/${s.id}/postpone`, {
+      ...w.manager,
+      body: { version: 3, startDate: newStart, reason: 'Formateur indisponible' },
+    });
     expect(postponed.status).toBe(200);
     expect(postponed.body).toMatchObject({ status: 'OPEN', startDate: newStart, endDate: addDays(newStart, 4), version: 4 });
 
-    const cancelled = await api.call('POST', `/api/v1/sessions/${s.id}/cancel`, { ...w.manager, body: { version: 4, reason: 'Pas assez d\'inscrits' } });
-    expect(cancelled.body).toMatchObject({ status: 'CANCELLED', cancelReason: 'Pas assez d\'inscrits', version: 5 });
+    const cancelled = await api.call('POST', `/api/v1/sessions/${s.id}/cancel`, { ...w.manager, body: { version: 4, reason: "Pas assez d'inscrits" } });
+    expect(cancelled.body).toMatchObject({ status: 'CANCELLED', cancelReason: "Pas assez d'inscrits", version: 5 });
     expect((await api.call('PUT', `/api/v1/sessions/${s.id}`, { ...w.manager, body: { version: 5, capacity: 5 } })).status).toBe(422);
 
     const audit = await t.prisma.db.auditLog.findMany({ where: { entityType: 'TrainingSession', entityId: s.id }, orderBy: { createdAt: 'asc' } });
@@ -196,7 +222,7 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     expect(await t.prisma.db.trainingSession.count({ where: { roomId: w.marches } })).toBe(1);
   });
 
-  it('droits : Responsable Investudy écrit ; Direction, chargé de compte, Support et Finance lisent seulement ; RH n\'a aucun accès', async () => {
+  it("droits : Responsable Investudy écrit ; Direction, chargé de compte, Support et Finance lisent seulement ; RH n'a aucun accès", async () => {
     const w = await world();
     const s = await planned(w);
     const direction = await login(RoleCode.Direction);
@@ -210,7 +236,9 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
       expect((await plan(w, reader)).status).toBe(403);
       expect((await api.call('PUT', `/api/v1/sessions/${s.id}`, { ...reader, body: { version: 1, capacity: 5 } })).status).toBe(403);
       expect((await api.call('POST', `/api/v1/sessions/${s.id}/open`, { ...reader, body: { version: 1 } })).status).toBe(403);
-      expect((await api.call('POST', `/api/v1/sessions/${s.id}/postpone`, { ...reader, body: { version: 1, startDate: monday(7), reason: 'x' } })).status).toBe(403);
+      expect((await api.call('POST', `/api/v1/sessions/${s.id}/postpone`, { ...reader, body: { version: 1, startDate: monday(7), reason: 'x' } })).status).toBe(
+        403,
+      );
       expect((await api.call('POST', `/api/v1/sessions/${s.id}/cancel`, { ...reader, body: { version: 1, reason: 'x' } })).status).toBe(403);
     }
     expect((await api.call('GET', `/api/v1/sessions/${s.id}`, hr)).status).toBe(403);
@@ -218,7 +246,7 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     expect((await api.call('GET', `/api/v1/sessions/${s.id}`, w.manager)).body).toMatchObject({ capacity: 13, version: 1 });
   });
 
-  it('portée du formateur : il ne voit que ses sessions ; celle d\'un autre est « introuvable », comme une session inexistante', async () => {
+  it("portée du formateur : il ne voit que ses sessions ; celle d'un autre est « introuvable », comme une session inexistante", async () => {
     const w = await world();
     const mine = await planned(w, { startDate: monday(3) });
     const other = await planned(w, { startDate: monday(3), roomId: w.cours, trainingId: w.theory, trainerId: w.external, capacity: 10 });
@@ -237,12 +265,13 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     expect((await api.call('POST', `/api/v1/sessions/${mine.id}/cancel`, { ...w.trainerUser, body: { version: 1, reason: 'x' } })).status).toBe(403);
   });
 
-  it('liste filtrée : état, salle, formateur, période ; période à l\'envers = 400 ; version périmée = 409', async () => {
+  it("liste filtrée : état, salle, formateur, période ; période à l'envers = 400 ; version périmée = 409", async () => {
     const w = await world();
     const a = await planned(w, { startDate: monday(3) });
     const b = await planned(w, { startDate: monday(5), trainerId: w.external });
     await api.call('POST', `/api/v1/sessions/${b.id}/cancel`, { ...w.manager, body: { version: 1, reason: 'Annulée' } });
-    const ids = async (query: string) => ((await api.call('GET', `/api/v1/sessions?pageSize=100&roomId=${w.marches}${query}`, w.manager)).body.items as { id: string }[]).map((s) => s.id).sort();
+    const ids = async (query: string) =>
+      ((await api.call('GET', `/api/v1/sessions?pageSize=100&roomId=${w.marches}${query}`, w.manager)).body.items as { id: string }[]).map((s) => s.id).sort();
     expect(await ids('')).toEqual([a.id, b.id].sort());
     expect(await ids('&status=CANCELLED')).toEqual([b.id]);
     expect(await ids(`&trainerId=${w.internal}`)).toEqual([a.id]);
@@ -264,7 +293,7 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     expect((await api.call('GET', `/api/v1/sessions/${s.id}`, w.manager)).body).toMatchObject({ capacity: 9, version: 2 });
   });
 
-  it('règles garanties par la base : capacité, dates, motif d\'annulation, version, clés étrangères', async () => {
+  it("règles garanties par la base : capacité, dates, motif d'annulation, version, clés étrangères", async () => {
     const w = await world();
     const s = await planned(w);
     const db = t.prisma.db;
@@ -287,7 +316,10 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     const learner = await api.call('POST', '/api/v1/learners', { ...w.manager, body: { kind: 'STUDENT', lastName: `Présence${unique()}`, firstName: 'Noa' } });
     expect(learner.status).toBe(201);
     created.learners.push(learner.body.id);
-    const enrolled = await api.call('POST', '/api/v1/enrollments', { ...w.manager, body: { sessionId: session.id, learnerId: learner.body.id, payer: { kind: 'SELF' } } });
+    const enrolled = await api.call('POST', '/api/v1/enrollments', {
+      ...w.manager,
+      body: { sessionId: session.id, learnerId: learner.body.id, payer: { kind: 'SELF' } },
+    });
     expect(enrolled.status).toBe(201);
     created.enrollments.push(enrolled.body.id);
     const confirmed = await api.call('POST', `/api/v1/enrollments/${enrolled.body.id}/confirm`, { ...w.manager, body: { version: 1 } });
@@ -302,22 +334,30 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     await api.call('POST', `/api/v1/sessions/${s.id}/open`, { ...w.manager, body: { version: 1 } });
     const { enrollmentId } = await confirmedEnrollment(w, s);
     const day = s.startDate;
-    expect((await api.call('PUT', `/api/v1/sessions/${s.id}/attendance/${enrollmentId}/${day}`, { ...w.manager, body: { status: 'PRESENT' } })).status).toBe(200);
+    expect((await api.call('PUT', `/api/v1/sessions/${s.id}/attendance/${enrollmentId}/${day}`, { ...w.manager, body: { status: 'PRESENT' } })).status).toBe(
+      200,
+    );
 
     const closed = await api.call('POST', `/api/v1/sessions/${s.id}/close`, { ...w.manager, body: { version: 2 } });
     expect(closed.status).toBe(200);
     expect(closed.body).toMatchObject({ status: 'CLOSED', version: 3 });
     expect((await api.call('POST', `/api/v1/sessions/${s.id}/close`, { ...w.manager, body: { version: 3 } })).status).toBe(422); // déjà clôturée
     // Figée : ni nouvelle saisie ni correction.
-    expect((await api.call('PUT', `/api/v1/sessions/${s.id}/attendance/${enrollmentId}/${addDays(day, 1)}`, { ...w.manager, body: { status: 'PRESENT' } })).status).toBe(422);
-    expect((await api.call('PUT', `/api/v1/sessions/${s.id}/attendance/${enrollmentId}/${day}`, { ...w.manager, body: { status: 'ABSENT' } })).status).toBe(422);
+    expect(
+      (await api.call('PUT', `/api/v1/sessions/${s.id}/attendance/${enrollmentId}/${addDays(day, 1)}`, { ...w.manager, body: { status: 'PRESENT' } })).status,
+    ).toBe(422);
+    expect((await api.call('PUT', `/api/v1/sessions/${s.id}/attendance/${enrollmentId}/${day}`, { ...w.manager, body: { status: 'ABSENT' } })).status).toBe(
+      422,
+    );
 
     expect((await api.call('POST', `/api/v1/sessions/${s.id}/reopen`, { ...w.manager, body: { version: 3, reason: '' } })).status).toBe(400); // motif obligatoire
     const reopened = await api.call('POST', `/api/v1/sessions/${s.id}/reopen`, { ...w.manager, body: { version: 3, reason: 'Correction après coup' } });
     expect(reopened.status).toBe(200);
     expect(reopened.body).toMatchObject({ status: 'OPEN', version: 4 });
     expect((await api.call('POST', `/api/v1/sessions/${s.id}/reopen`, { ...w.manager, body: { version: 4, reason: 'Encore' } })).status).toBe(422); // pas clôturée
-    expect((await api.call('PUT', `/api/v1/sessions/${s.id}/attendance/${enrollmentId}/${day}`, { ...w.manager, body: { status: 'ABSENT' } })).status).toBe(200); // de nouveau possible
+    expect((await api.call('PUT', `/api/v1/sessions/${s.id}/attendance/${enrollmentId}/${day}`, { ...w.manager, body: { status: 'ABSENT' } })).status).toBe(
+      200,
+    ); // de nouveau possible
 
     const audit = await t.prisma.db.auditLog.findMany({ where: { entityType: 'TrainingSession', entityId: s.id }, orderBy: { createdAt: 'asc' } });
     expect(audit.map((a) => a.action)).toEqual(['CREATE', 'UPDATE', 'UPDATE', 'UPDATE']); // ouvrir, clôturer, rouvrir
@@ -331,9 +371,15 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     await api.call('POST', `/api/v1/sessions/${s.id}/open`, { ...w.manager, body: { version: 1 } });
     const { enrollmentId, learnerId } = await confirmedEnrollment(w, s);
     // Un second inscrit, jamais confirmé : ne doit pas apparaître sur la feuille.
-    const pendingLearner = await api.call('POST', '/api/v1/learners', { ...w.manager, body: { kind: 'STUDENT', lastName: `EnAttente${unique()}`, firstName: 'Paul' } });
+    const pendingLearner = await api.call('POST', '/api/v1/learners', {
+      ...w.manager,
+      body: { kind: 'STUDENT', lastName: `EnAttente${unique()}`, firstName: 'Paul' },
+    });
     created.learners.push(pendingLearner.body.id);
-    const pendingEnrolled = await api.call('POST', '/api/v1/enrollments', { ...w.manager, body: { sessionId: s.id, learnerId: pendingLearner.body.id, payer: { kind: 'SELF' } } });
+    const pendingEnrolled = await api.call('POST', '/api/v1/enrollments', {
+      ...w.manager,
+      body: { sessionId: s.id, learnerId: pendingLearner.body.id, payer: { kind: 'SELF' } },
+    });
     created.enrollments.push(pendingEnrolled.body.id);
 
     const day = s.startDate;
@@ -353,7 +399,17 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     expect(sheet.status).toBe(200);
     expect(sheet.body).toMatchObject({ sessionId: s.id, sessionStatus: 'OPEN', canRecord: true });
     expect(sheet.body.days).toEqual([day, addDays(day, 1), addDays(day, 2), addDays(day, 3), addDays(day, 4)]);
-    expect(sheet.body.rows).toEqual([{ enrollmentId, learnerId, learnerName: expect.any(String), entries: [{ day, status: 'PRESENT' }, { day: laterDay, status: 'ABSENT' }] }]);
+    expect(sheet.body.rows).toEqual([
+      {
+        enrollmentId,
+        learnerId,
+        learnerName: expect.any(String),
+        entries: [
+          { day, status: 'PRESENT' },
+          { day: laterDay, status: 'ABSENT' },
+        ],
+      },
+    ]);
 
     // Corriger : idempotent (même valeur, pas de nouvelle trace), puis changement tracé avant/après, avec le dernier auteur (un autre compte) et la version qui augmente.
     const before = await t.prisma.db.auditLog.count({ where: { entityType: 'Attendance' } });
@@ -371,32 +427,64 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     // Unicité garantie par la base, au niveau du dépôt : deux présences distinctes pour le même (inscription, jour).
     const attendances = t.get(ATTENDANCE_REPOSITORY as never) as AttendanceRepository;
     const neverTouched = addDays(day, 2); // mercredi : jamais saisi jusqu'ici
-    const first = Attendance.record({ id: randomUUID(), enrollmentId, day: neverTouched, status: 'PRESENT', recordedByUserId: w.manager.userId, now: new Date() });
-    const second = Attendance.record({ id: randomUUID(), enrollmentId, day: neverTouched, status: 'LATE', recordedByUserId: w.manager.userId, now: new Date() });
+    const first = Attendance.record({
+      id: randomUUID(),
+      enrollmentId,
+      day: neverTouched,
+      status: 'PRESENT',
+      recordedByUserId: w.manager.userId,
+      now: new Date(),
+    });
+    const second = Attendance.record({
+      id: randomUUID(),
+      enrollmentId,
+      day: neverTouched,
+      status: 'LATE',
+      recordedByUserId: w.manager.userId,
+      now: new Date(),
+    });
     await attendances.save(first);
     await expect(attendances.save(second)).rejects.toMatchObject({ code: 'CONFLICT' });
 
     // Une inscription en attente de confirmation est « introuvable » pour la présence (comme un objet hors portée).
-    expect((await api.call('PUT', `/api/v1/sessions/${s.id}/attendance/${pendingEnrolled.body.id}/${day}`, { ...w.manager, body: { status: 'PRESENT' } })).status).toBe(422);
+    expect(
+      (await api.call('PUT', `/api/v1/sessions/${s.id}/attendance/${pendingEnrolled.body.id}/${day}`, { ...w.manager, body: { status: 'PRESENT' } })).status,
+    ).toBe(422);
 
     // Droits : Direction lit, ne saisit pas ; un chargé de compte ne voit ni ne saisit.
     const direction = await login(RoleCode.Direction);
     const am = await login(RoleCode.AccountManager);
     expect((await api.call('GET', `/api/v1/sessions/${s.id}/attendance`, direction)).status).toBe(200);
-    expect((await api.call('PUT', `/api/v1/sessions/${s.id}/attendance/${enrollmentId}/${day}`, { ...direction, body: { status: 'ABSENT' } })).status).toBe(403);
+    expect((await api.call('PUT', `/api/v1/sessions/${s.id}/attendance/${enrollmentId}/${day}`, { ...direction, body: { status: 'ABSENT' } })).status).toBe(
+      403,
+    );
     expect((await api.call('GET', `/api/v1/sessions/${s.id}/attendance`, am)).status).toBe(403);
   });
 
-  it('présences : garanties de la base (unicité par inscription et par jour, clé vers l\'inscription)', async () => {
+  it("présences : garanties de la base (unicité par inscription et par jour, clé vers l'inscription)", async () => {
     const w = await world();
     const s = await planned(w, { startDate: monday(3) });
     await api.call('POST', `/api/v1/sessions/${s.id}/open`, { ...w.manager, body: { version: 1 } });
     const { enrollmentId } = await confirmedEnrollment(w, s);
     const db = t.prisma.db;
-    await db.attendance.create({ data: { id: randomUUID(), enrollmentId, day: new Date(`${s.startDate}T00:00:00Z`), status: 'PRESENT', recordedByUserId: w.manager.userId } });
-    await expect(db.attendance.create({ data: { id: randomUUID(), enrollmentId, day: new Date(`${s.startDate}T00:00:00Z`), status: 'ABSENT', recordedByUserId: w.manager.userId } })).rejects.toThrow(/attendances_enrollment_id_day_key/);
+    await db.attendance.create({
+      data: { id: randomUUID(), enrollmentId, day: new Date(`${s.startDate}T00:00:00Z`), status: 'PRESENT', recordedByUserId: w.manager.userId },
+    });
     await expect(
-      db.attendance.create({ data: { id: randomUUID(), enrollmentId: '00000000-0000-7000-8000-000000000000', day: new Date(`${addDays(s.startDate, 1)}T00:00:00Z`), status: 'PRESENT', recordedByUserId: w.manager.userId } }),
+      db.attendance.create({
+        data: { id: randomUUID(), enrollmentId, day: new Date(`${s.startDate}T00:00:00Z`), status: 'ABSENT', recordedByUserId: w.manager.userId },
+      }),
+    ).rejects.toThrow(/attendances_enrollment_id_day_key/);
+    await expect(
+      db.attendance.create({
+        data: {
+          id: randomUUID(),
+          enrollmentId: '00000000-0000-7000-8000-000000000000',
+          day: new Date(`${addDays(s.startDate, 1)}T00:00:00Z`),
+          status: 'PRESENT',
+          recordedByUserId: w.manager.userId,
+        },
+      }),
     ).rejects.toThrow();
   });
 
@@ -405,9 +493,15 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     const s = await planned(w, { startDate: monday(3) });
     await api.call('POST', `/api/v1/sessions/${s.id}/open`, { ...w.manager, body: { version: 1 } });
     const { enrollmentId } = await confirmedEnrollment(w, s);
-    const pendingLearner = await api.call('POST', '/api/v1/learners', { ...w.manager, body: { kind: 'STUDENT', lastName: `EnAttenteNote${unique()}`, firstName: 'Zoé' } });
+    const pendingLearner = await api.call('POST', '/api/v1/learners', {
+      ...w.manager,
+      body: { kind: 'STUDENT', lastName: `EnAttenteNote${unique()}`, firstName: 'Zoé' },
+    });
     created.learners.push(pendingLearner.body.id);
-    const pendingEnrolled = await api.call('POST', '/api/v1/enrollments', { ...w.manager, body: { sessionId: s.id, learnerId: pendingLearner.body.id, payer: { kind: 'SELF' } } });
+    const pendingEnrolled = await api.call('POST', '/api/v1/enrollments', {
+      ...w.manager,
+      body: { sessionId: s.id, learnerId: pendingLearner.body.id, payer: { kind: 'SELF' } },
+    });
     created.enrollments.push(pendingEnrolled.body.id);
 
     const put = (score: unknown, as = w.manager) => api.call('PUT', `/api/v1/sessions/${s.id}/evaluations/${enrollmentId}`, { ...as, body: { score } });
@@ -462,14 +556,16 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     await expect(evaluations.save(second)).rejects.toMatchObject({ code: 'CONFLICT' });
   });
 
-  it('évaluations : garanties de la base (unicité par inscription, note entre 0 et 20, clé vers l\'inscription)', async () => {
+  it("évaluations : garanties de la base (unicité par inscription, note entre 0 et 20, clé vers l'inscription)", async () => {
     const w = await world();
     const s = await planned(w, { startDate: monday(3) });
     await api.call('POST', `/api/v1/sessions/${s.id}/open`, { ...w.manager, body: { version: 1 } });
     const { enrollmentId } = await confirmedEnrollment(w, s);
     const db = t.prisma.db;
     await db.evaluation.create({ data: { id: randomUUID(), enrollmentId, score: 12, recordedByUserId: w.manager.userId } });
-    await expect(db.evaluation.create({ data: { id: randomUUID(), enrollmentId, score: 5, recordedByUserId: w.manager.userId } })).rejects.toThrow(/evaluations_enrollment_id_key/);
+    await expect(db.evaluation.create({ data: { id: randomUUID(), enrollmentId, score: 5, recordedByUserId: w.manager.userId } })).rejects.toThrow(
+      /evaluations_enrollment_id_key/,
+    );
     await expect(db.evaluation.update({ where: { enrollmentId }, data: { score: 21 } })).rejects.toThrow(/evaluations_score_range/);
     await expect(db.evaluation.update({ where: { enrollmentId }, data: { score: -1 } })).rejects.toThrow(/evaluations_score_range/);
     await expect(
@@ -477,7 +573,7 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     ).rejects.toThrow();
   });
 
-  it('seuils d\'éligibilité (S5.3b, D31) : calcul et suggestion à partir de la présence et de la note, jamais de délivrance', async () => {
+  it("seuils d'éligibilité (S5.3b, D31) : calcul et suggestion à partir de la présence et de la note, jamais de délivrance", async () => {
     const w = await world();
     const s = await planned(w, { startDate: monday(3) }); // rythme DAY : exactement 5 jours de cours (lundi-vendredi)
     await api.call('POST', `/api/v1/sessions/${s.id}/open`, { ...w.manager, body: { version: 1 } });
@@ -485,10 +581,14 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
 
     const attendOn = async (enrollmentId: string, presentDays: readonly string[]) => {
       for (const d of days) {
-        await api.call('PUT', `/api/v1/sessions/${s.id}/attendance/${enrollmentId}/${d}`, { ...w.manager, body: { status: presentDays.includes(d) ? 'PRESENT' : 'ABSENT' } });
+        await api.call('PUT', `/api/v1/sessions/${s.id}/attendance/${enrollmentId}/${d}`, {
+          ...w.manager,
+          body: { status: presentDays.includes(d) ? 'PRESENT' : 'ABSENT' },
+        });
       }
     };
-    const scoreOf = (enrollmentId: string, score: number) => api.call('PUT', `/api/v1/sessions/${s.id}/evaluations/${enrollmentId}`, { ...w.manager, body: { score } });
+    const scoreOf = (enrollmentId: string, score: number) =>
+      api.call('PUT', `/api/v1/sessions/${s.id}/evaluations/${enrollmentId}`, { ...w.manager, body: { score } });
 
     const certified = await confirmedEnrollment(w, s); // 5/5 présent (100 %), note 15 : seuils des deux côtés atteints
     await attendOn(certified.enrollmentId, days);
@@ -503,9 +603,15 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     await scoreOf(none.enrollmentId, 18);
 
     // Un inscrit en attente de confirmation n'apparaît pas sur la feuille d'évaluation (comme pour la présence).
-    const pendingLearner = await api.call('POST', '/api/v1/learners', { ...w.manager, body: { kind: 'STUDENT', lastName: `EnAttenteNote${unique()}`, firstName: 'Léna' } });
+    const pendingLearner = await api.call('POST', '/api/v1/learners', {
+      ...w.manager,
+      body: { kind: 'STUDENT', lastName: `EnAttenteNote${unique()}`, firstName: 'Léna' },
+    });
     created.learners.push(pendingLearner.body.id);
-    const pendingEnrolled = await api.call('POST', '/api/v1/enrollments', { ...w.manager, body: { sessionId: s.id, learnerId: pendingLearner.body.id, payer: { kind: 'SELF' } } });
+    const pendingEnrolled = await api.call('POST', '/api/v1/enrollments', {
+      ...w.manager,
+      body: { sessionId: s.id, learnerId: pendingLearner.body.id, payer: { kind: 'SELF' } },
+    });
     created.enrollments.push(pendingEnrolled.body.id);
 
     const sheet = await api.call('GET', `/api/v1/sessions/${s.id}/evaluations`, w.manager);
@@ -523,18 +629,51 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     expect(defaults.status).toBe(200);
     expect(defaults.body).toMatchObject({ attendanceThresholdPercent: 80, scoreThreshold: 10 });
     const am = await login(RoleCode.AccountManager);
-    expect((await api.call('PUT', '/api/v1/training/thresholds', { ...am, body: { version: defaults.body.version, attendanceThresholdPercent: 90, scoreThreshold: 12 } })).status).toBe(403);
+    expect(
+      (
+        await api.call('PUT', '/api/v1/training/thresholds', {
+          ...am,
+          body: { version: defaults.body.version, attendanceThresholdPercent: 90, scoreThreshold: 12 },
+        })
+      ).status,
+    ).toBe(403);
     // Direction lit les seuils (training.evaluation.read) mais ne les gère pas (training.evaluation.manage) : deux droits distincts.
     const direction = await login(RoleCode.Direction);
     expect((await api.call('GET', '/api/v1/training/thresholds', direction)).status).toBe(200);
-    expect((await api.call('PUT', '/api/v1/training/thresholds', { ...direction, body: { version: defaults.body.version, attendanceThresholdPercent: 90, scoreThreshold: 12 } })).status).toBe(403);
-    expect((await api.call('PUT', '/api/v1/training/thresholds', { ...w.manager, body: { version: defaults.body.version, attendanceThresholdPercent: 101, scoreThreshold: 12 } })).status).toBe(400);
-    const raised = await api.call('PUT', '/api/v1/training/thresholds', { ...w.manager, body: { version: defaults.body.version, attendanceThresholdPercent: 90, scoreThreshold: 12 } });
+    expect(
+      (
+        await api.call('PUT', '/api/v1/training/thresholds', {
+          ...direction,
+          body: { version: defaults.body.version, attendanceThresholdPercent: 90, scoreThreshold: 12 },
+        })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await api.call('PUT', '/api/v1/training/thresholds', {
+          ...w.manager,
+          body: { version: defaults.body.version, attendanceThresholdPercent: 101, scoreThreshold: 12 },
+        })
+      ).status,
+    ).toBe(400);
+    const raised = await api.call('PUT', '/api/v1/training/thresholds', {
+      ...w.manager,
+      body: { version: defaults.body.version, attendanceThresholdPercent: 90, scoreThreshold: 12 },
+    });
     expect(raised.body).toMatchObject({ attendanceThresholdPercent: 90, scoreThreshold: 12, version: defaults.body.version + 1 });
     // À 90 %, l'inscrit qui était à 80 % (attestation) retombe à « aucune suggestion ».
     const afterRaise = await api.call('GET', `/api/v1/sessions/${s.id}/evaluations`, w.manager);
-    expect((afterRaise.body.rows as { enrollmentId: string; suggestion: string }[]).find((r) => r.enrollmentId === attested.enrollmentId)?.suggestion).toBe('NONE');
-    expect((await api.call('PUT', '/api/v1/training/thresholds', { ...w.manager, body: { version: defaults.body.version, attendanceThresholdPercent: 85, scoreThreshold: 11 } })).status).toBe(409); // version périmée
+    expect((afterRaise.body.rows as { enrollmentId: string; suggestion: string }[]).find((r) => r.enrollmentId === attested.enrollmentId)?.suggestion).toBe(
+      'NONE',
+    );
+    expect(
+      (
+        await api.call('PUT', '/api/v1/training/thresholds', {
+          ...w.manager,
+          body: { version: defaults.body.version, attendanceThresholdPercent: 85, scoreThreshold: 11 },
+        })
+      ).status,
+    ).toBe(409); // version périmée
 
     // Verrou optimiste garanti par le dépôt lui-même, pas seulement par le cas d'usage (qui vérifie déjà la version avant d'appeler le dépôt).
     const thresholdsRepo = t.get(TRAINING_THRESHOLDS_REPOSITORY as never) as TrainingThresholdsRepository;
@@ -542,10 +681,13 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     await expect(thresholdsRepo.save({ ...beforeRepo, version: beforeRepo.version + 99 })).rejects.toMatchObject({ code: 'CONFLICT' });
 
     // Remis à la valeur de départ pour ne pas affecter les autres tests (réglage partagé, une seule ligne).
-    await api.call('PUT', '/api/v1/training/thresholds', { ...w.manager, body: { version: raised.body.version, attendanceThresholdPercent: 80, scoreThreshold: 10 } });
+    await api.call('PUT', '/api/v1/training/thresholds', {
+      ...w.manager,
+      body: { version: raised.body.version, attendanceThresholdPercent: 80, scoreThreshold: 10 },
+    });
   });
 
-  it('seuils d\'éligibilité : garanties de la base (une seule ligne)', async () => {
+  it("seuils d'éligibilité : garanties de la base (une seule ligne)", async () => {
     const db = t.prisma.db;
     await expect(db.$executeRawUnsafe(`INSERT INTO training.training_thresholds (id, updated_at) VALUES (2, now())`)).rejects.toThrow();
   });
@@ -559,19 +701,25 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     for (const d of days) await api.call('PUT', `/api/v1/sessions/${s.id}/attendance/${enrollmentId}/${d}`, { ...w.manager, body: { status: 'PRESENT' } });
 
     // Pas encore clôturée : refusé.
-    expect((await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}`, { ...w.manager, body: { kind: 'ATTESTATION' } })).status).toBe(422);
+    expect((await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}`, { ...w.manager, body: { kind: 'ATTESTATION' } })).status).toBe(
+      422,
+    );
 
     // Note insuffisante : attestation possible, certificat refusé.
     await api.call('PUT', `/api/v1/sessions/${s.id}/evaluations/${enrollmentId}`, { ...w.manager, body: { score: 5 } });
     const closed = await api.call('POST', `/api/v1/sessions/${s.id}/close`, { ...w.manager, body: { version: 2 } });
     expect(closed.status).toBe(200);
-    expect((await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}`, { ...w.manager, body: { kind: 'CERTIFICATE' } })).status).toBe(422);
+    expect((await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}`, { ...w.manager, body: { kind: 'CERTIFICATE' } })).status).toBe(
+      422,
+    );
     const issued = await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}`, { ...w.manager, body: { kind: 'ATTESTATION' } });
     expect(issued.status).toBe(201);
     expect(issued.body).toMatchObject({ enrollmentId, kind: 'ATTESTATION', status: 'ISSUED', referenceNumber: expect.stringMatching(/^CERT-\d{4}-\d{6}$/) });
 
     // Une seconde délivrance pour la même inscription est refusée.
-    expect((await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}`, { ...w.manager, body: { kind: 'ATTESTATION' } })).status).toBe(422);
+    expect((await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}`, { ...w.manager, body: { kind: 'ATTESTATION' } })).status).toBe(
+      422,
+    );
 
     // Feuille des délivrances.
     const sheet = await api.call('GET', `/api/v1/sessions/${s.id}/certifications`, w.manager);
@@ -581,18 +729,27 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
 
     // Révocation : justification obligatoire, tracée, le document reste consultable.
     expect((await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}/revoke`, { ...w.manager, body: { reason: '' } })).status).toBe(400);
-    const revoked = await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}/revoke`, { ...w.manager, body: { reason: 'Fraude constatée' } });
+    const revoked = await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}/revoke`, {
+      ...w.manager,
+      body: { reason: 'Fraude constatée' },
+    });
     expect(revoked.status).toBe(200);
     expect(revoked.body).toMatchObject({ status: 'REVOKED', revokeReason: 'Fraude constatée' });
     expect((await api.call('GET', `/api/v1/sessions/${s.id}/certifications`, w.manager)).body.rows[0].certification).toMatchObject({ status: 'REVOKED' });
-    expect((await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}/revoke`, { ...w.manager, body: { reason: 'Encore' } })).status).toBe(422); // déjà révoquée
+    expect(
+      (await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}/revoke`, { ...w.manager, body: { reason: 'Encore' } })).status,
+    ).toBe(422); // déjà révoquée
 
     // Droits : Direction lit, ne délivre ni ne révoque ; un chargé de compte ne voit ni ne délivre.
     const direction = await login(RoleCode.Direction);
     const am = await login(RoleCode.AccountManager);
     expect((await api.call('GET', `/api/v1/sessions/${s.id}/certifications`, direction)).status).toBe(200);
-    expect((await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}`, { ...direction, body: { kind: 'ATTESTATION' } })).status).toBe(403);
-    expect((await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}/revoke`, { ...direction, body: { reason: 'Test' } })).status).toBe(403);
+    expect((await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}`, { ...direction, body: { kind: 'ATTESTATION' } })).status).toBe(
+      403,
+    );
+    expect((await api.call('POST', `/api/v1/sessions/${s.id}/certifications/${enrollmentId}/revoke`, { ...direction, body: { reason: 'Test' } })).status).toBe(
+      403,
+    );
     expect((await api.call('GET', `/api/v1/sessions/${s.id}/certifications`, am)).status).toBe(403);
 
     // Le formateur lié ne voit que ses propres sessions.
@@ -605,41 +762,91 @@ describeDb('Sessions de formation (HTTP + PostgreSQL)', () => {
     expect(suggestion).toBeNull();
   });
 
-  it('certifications : garanties de la base (unicité par inscription et par numéro de référence, cohérence de la révocation, clé vers l\'inscription)', async () => {
+  it("certifications : garanties de la base (unicité par inscription et par numéro de référence, cohérence de la révocation, clé vers l'inscription)", async () => {
     const w = await world();
     const s = await planned(w, { startDate: monday(3) });
     await api.call('POST', `/api/v1/sessions/${s.id}/open`, { ...w.manager, body: { version: 1 } });
     const { enrollmentId } = await confirmedEnrollment(w, s);
     const db = t.prisma.db;
     const now = new Date();
-    await db.certification.create({ data: { id: randomUUID(), enrollmentId, kind: 'ATTESTATION', referenceNumber: `TEST-${unique()}`, issuedByUserId: w.manager.userId, issuedAt: now } });
-    await expect(db.certification.create({ data: { id: randomUUID(), enrollmentId, kind: 'ATTESTATION', referenceNumber: `TEST-${unique()}`, issuedByUserId: w.manager.userId, issuedAt: now } })).rejects.toThrow(/certifications_enrollment_id_key/);
+    await db.certification.create({
+      data: { id: randomUUID(), enrollmentId, kind: 'ATTESTATION', referenceNumber: `TEST-${unique()}`, issuedByUserId: w.manager.userId, issuedAt: now },
+    });
+    await expect(
+      db.certification.create({
+        data: { id: randomUUID(), enrollmentId, kind: 'ATTESTATION', referenceNumber: `TEST-${unique()}`, issuedByUserId: w.manager.userId, issuedAt: now },
+      }),
+    ).rejects.toThrow(/certifications_enrollment_id_key/);
     // Le dépôt lui-même convertit le conflit d'unicité en erreur de domaine (pas seulement le cas d'usage, qui vérifie déjà l'existence avant d'appeler le dépôt).
     const certifications = t.get(CERTIFICATION_REPOSITORY as never) as CertificationRepository;
-    const concurrent = Certification.issue({ id: randomUUID(), enrollmentId, kind: 'ATTESTATION', referenceNumber: `TEST-${unique()}`, issuedByUserId: w.manager.userId, now });
+    const concurrent = Certification.issue({
+      id: randomUUID(),
+      enrollmentId,
+      kind: 'ATTESTATION',
+      referenceNumber: `TEST-${unique()}`,
+      issuedByUserId: w.manager.userId,
+      now,
+    });
     await expect(certifications.save(concurrent)).rejects.toMatchObject({ code: 'CONFLICT' });
     // Le numéro de référence avance à chaque appel : jamais le même deux fois.
     expect(await certifications.nextReferenceNumber()).not.toBe(await certifications.nextReferenceNumber());
     await expect(
-      db.certification.create({ data: { id: randomUUID(), enrollmentId: '00000000-0000-7000-8000-000000000000', kind: 'ATTESTATION', referenceNumber: `TEST-${unique()}`, issuedByUserId: w.manager.userId, issuedAt: now } }),
+      db.certification.create({
+        data: {
+          id: randomUUID(),
+          enrollmentId: '00000000-0000-7000-8000-000000000000',
+          kind: 'ATTESTATION',
+          referenceNumber: `TEST-${unique()}`,
+          issuedByUserId: w.manager.userId,
+          issuedAt: now,
+        },
+      }),
     ).rejects.toThrow();
     const { enrollmentId: otherEnrollmentId } = await confirmedEnrollment(w, s);
     const sameRef = `TEST-SAME-${unique()}`;
-    await db.certification.create({ data: { id: randomUUID(), enrollmentId: otherEnrollmentId, kind: 'ATTESTATION', referenceNumber: sameRef, issuedByUserId: w.manager.userId, issuedAt: now } });
+    await db.certification.create({
+      data: {
+        id: randomUUID(),
+        enrollmentId: otherEnrollmentId,
+        kind: 'ATTESTATION',
+        referenceNumber: sameRef,
+        issuedByUserId: w.manager.userId,
+        issuedAt: now,
+      },
+    });
     const { enrollmentId: thirdEnrollmentId } = await confirmedEnrollment(w, s);
     await expect(
-      db.certification.create({ data: { id: randomUUID(), enrollmentId: thirdEnrollmentId, kind: 'ATTESTATION', referenceNumber: sameRef, issuedByUserId: w.manager.userId, issuedAt: now } }),
+      db.certification.create({
+        data: {
+          id: randomUUID(),
+          enrollmentId: thirdEnrollmentId,
+          kind: 'ATTESTATION',
+          referenceNumber: sameRef,
+          issuedByUserId: w.manager.userId,
+          issuedAt: now,
+        },
+      }),
     ).rejects.toThrow(/certifications_reference_number_key/);
     // Cohérence de la révocation : révoquée sans auteur/date/motif, ou délivrée avec l'un d'eux renseigné, est refusée.
     await expect(db.certification.update({ where: { enrollmentId }, data: { status: 'REVOKED' } })).rejects.toThrow(/certifications_revoke_coherent/);
-    await expect(db.certification.update({ where: { enrollmentId }, data: { revokedByUserId: w.manager.userId } })).rejects.toThrow(/certifications_revoke_coherent/);
+    await expect(db.certification.update({ where: { enrollmentId }, data: { revokedByUserId: w.manager.userId } })).rejects.toThrow(
+      /certifications_revoke_coherent/,
+    );
     // L'inscription d'une suggestion d'ambassadeur est, elle aussi, contrôlée par la base.
     await expect(
-      db.ambassadorSuggestion.create({ data: { id: randomUUID(), enrollmentId: '00000000-0000-7000-8000-000000000000', learnerId: randomUUID(), companyId: randomUUID(), ownerUserId: w.manager.userId } }),
+      db.ambassadorSuggestion.create({
+        data: {
+          id: randomUUID(),
+          enrollmentId: '00000000-0000-7000-8000-000000000000',
+          learnerId: randomUUID(),
+          companyId: randomUUID(),
+          ownerUserId: w.manager.userId,
+        },
+      }),
     ).rejects.toThrow(/ambassador_suggestions_enrollment_id_fkey/);
   });
 
-  it('suggestions d\'ambassadeur (CU-I-62, S8) : lecture scindée des droits sur les certifications', async () => {
+  it("suggestions d'ambassadeur (CU-I-62, S8) : lecture scindée des droits sur les certifications", async () => {
     const w = await world();
     const am = await login(RoleCode.AccountManager);
     const trainerOnly = w.trainerUser;

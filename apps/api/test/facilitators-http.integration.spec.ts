@@ -51,7 +51,8 @@ describeDb('Facilitateurs et commissions (HTTP + PostgreSQL)', () => {
     expect(created.status).toBe(201);
     expect(created.body).toMatchObject({ email: 'contact@exemple.cm', phone: '+237222334455' });
     expect(created.body.facilitation).toMatchObject({
-      contactMethod: 'WHATSAPP_MESSAGE', isCompanyEmployee: true,
+      contactMethod: 'WHATSAPP_MESSAGE',
+      isCompanyEmployee: true,
       facilitator: { firstName: 'Paul', lastName: 'Mbarga', comment: 'Connaît le DAF' },
       commission: { type: 'PERCENT', value: '7.50', currency: null },
     });
@@ -59,7 +60,7 @@ describeDb('Facilitateurs et commissions (HTTP + PostgreSQL)', () => {
     expect(read.body.facilitation.commission).toEqual({ type: 'PERCENT', value: '7.50', currency: null });
   }, 60_000);
 
-  it('la Finance (lecture sur tout) voit la commission ; le Support voit l\'entreprise mais NI facilitateur NI commission', async () => {
+  it("la Finance (lecture sur tout) voit la commission ; le Support voit l'entreprise mais NI facilitateur NI commission", async () => {
     const chef = await login(await createUserWithRoles(t, [RoleCode.HeadOfSales]));
     const finance = await login(await createUserWithRoles(t, [RoleCode.Finance]));
     const support = await login(await createUserWithRoles(t, [RoleCode.Support]));
@@ -82,7 +83,7 @@ describeDb('Facilitateurs et commissions (HTTP + PostgreSQL)', () => {
     expect(text).not.toContain('commission');
   }, 60_000);
 
-  it('le chargé de compte crée entreprise et facilitateur mais ne peut pas fixer de commission (403, rien n\'est créé)', async () => {
+  it("le chargé de compte crée entreprise et facilitateur mais ne peut pas fixer de commission (403, rien n'est créé)", async () => {
     const am = await login(await createUserWithRoles(t, [RoleCode.AccountManager]));
     const name = `Société ${unique()}`;
     const refused = await api.call('POST', '/api/v1/companies', { ...am, body: body({ name }) });
@@ -101,10 +102,15 @@ describeDb('Facilitateurs et commissions (HTTP + PostgreSQL)', () => {
 
   it('montant fixe sans devise : le FCFA (XAF) par défaut ; « FCFA » saisi est reconnu', async () => {
     const chef = await login(await createUserWithRoles(t, [RoleCode.HeadOfSales]));
-    const fixed = (currency?: string) => body({ name: `Société ${unique()}`, facilitation: {
-      newFacilitator: { lastName: 'Eto', firstName: 'Anne', phone: '+237 677 00 11 22' }, contactMethod: 'EMAIL',
-      commission: { type: 'FIXED', value: '250000', ...(currency ? { currency } : {}) },
-    } });
+    const fixed = (currency?: string) =>
+      body({
+        name: `Société ${unique()}`,
+        facilitation: {
+          newFacilitator: { lastName: 'Eto', firstName: 'Anne', phone: '+237 677 00 11 22' },
+          contactMethod: 'EMAIL',
+          commission: { type: 'FIXED', value: '250000', ...(currency ? { currency } : {}) },
+        },
+      });
     const byDefault = await api.call('POST', '/api/v1/companies', { ...chef, body: fixed() });
     expect(byDefault.status).toBe(201);
     expect(byDefault.body.facilitation.commission).toEqual({ type: 'FIXED', value: '250000.00', currency: 'XAF' });
@@ -122,7 +128,10 @@ describeDb('Facilitateurs et commissions (HTTP + PostgreSQL)', () => {
 
   it('un identifiant de propriétaire dans le corps est refusé (le propriétaire vient de la session)', async () => {
     const am = await login(await createUserWithRoles(t, [RoleCode.AccountManager]));
-    const res = await api.call('POST', '/api/v1/facilitators', { ...am, body: { lastName: 'X', firstName: 'Y', phone: '+237 600 00 00 00', ownerUserId: '00000000-0000-7000-8000-000000000001' } });
+    const res = await api.call('POST', '/api/v1/facilitators', {
+      ...am,
+      body: { lastName: 'X', firstName: 'Y', phone: '+237 600 00 00 00', ownerUserId: '00000000-0000-7000-8000-000000000001' },
+    });
     expect(res.status).toBe(400);
   }, 60_000);
 
@@ -145,13 +154,16 @@ describeDb('Facilitateurs et commissions (HTTP + PostgreSQL)', () => {
     const created = await api.call('POST', '/api/v1/companies', { ...chef, body: body() });
     const attempt = (sql: string) => t.prisma.db.$executeRawUnsafe(sql);
     const id = created.body.id as string;
-    for (const set of ["commission_value = 250", "commission_currency = 'XAF'", 'commission_type = NULL', "commission_type = 'FIXED'"]) {
-      const outcome = await attempt(`UPDATE bd.company_facilitations SET ${set} WHERE company_id = '${id}'`).then(() => 'accepté', () => 'refusé');
+    for (const set of ['commission_value = 250', "commission_currency = 'XAF'", 'commission_type = NULL', "commission_type = 'FIXED'"]) {
+      const outcome = await attempt(`UPDATE bd.company_facilitations SET ${set} WHERE company_id = '${id}'`).then(
+        () => 'accepté',
+        () => 'refusé',
+      );
       expect([set, outcome]).toEqual([set, 'refusé']);
     }
   }, 60_000);
 
-  it('audit : la création de l\'entreprise ET celle du facilitateur sont tracées, commission comprise', async () => {
+  it("audit : la création de l'entreprise ET celle du facilitateur sont tracées, commission comprise", async () => {
     const chef = await login(await createUserWithRoles(t, [RoleCode.HeadOfSales]));
     const created = await api.call('POST', '/api/v1/companies', { ...chef, body: body() });
     const companyId = created.body.id as string;

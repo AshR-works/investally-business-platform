@@ -20,7 +20,15 @@ import { CompanyContextBar } from '../../../components/company-context-bar';
 import { useCompanyContext } from '../../../lib/company-context';
 import { useAuth } from '../../../lib/auth-context';
 import { formatDate } from '../../../lib/format';
-import { channelLabel, FOLLOWUP_ACTION_LABEL, FOLLOWUP_FILTERS, FOLLOWUP_STATUS, followupActions, type FollowupFilter, followupListParams } from '../../../lib/followups';
+import {
+  channelLabel,
+  FOLLOWUP_ACTION_LABEL,
+  FOLLOWUP_FILTERS,
+  FOLLOWUP_STATUS,
+  followupActions,
+  type FollowupFilter,
+  followupListParams,
+} from '../../../lib/followups';
 import { can } from '../../../lib/permissions';
 import { statusStyle } from '../../../lib/status';
 import type { Followup, Offer, Page } from '../../../lib/types';
@@ -73,50 +81,83 @@ function FollowupsContent() {
       setOffer(null);
       return;
     }
-    api<Offer>(`/offers/${offerId}`).then(setOffer).catch(() => setOffer(null));
+    api<Offer>(`/offers/${offerId}`)
+      .then(setOffer)
+      .catch(() => setOffer(null));
   }, [offerId]);
 
-  const columns = useMemo<Column<Followup>[]>(() => [
-    {
-      id: 'due',
-      weight: 2.4,
-      header: 'Échéance',
-      cell: (f) => (
-        <span className="inline-flex flex-wrap items-center gap-2">
-          <strong>{formatDate(`${f.dueOn}T00:00:00Z`)}</strong>
-          {f.overdue && <Badge tone="bad">En retard</Badge>}
-        </span>
-      ),
-    },
-    { id: 'offer', weight: 2, header: 'Offre', cell: (f) => <EntityLink kind="offer" id={f.offerId} label={f.offerReference}><strong>{f.offerReference}</strong></EntityLink> },
-    { id: 'company', weight: 3, header: 'Entreprise', cell: (f) => <EntityLink kind="company" id={f.companyId} label={f.companyName}>{f.companyName}</EntityLink> },
-    { id: 'channel', weight: 1.6, header: 'Canal', cell: (f) => channelLabel(f.channel) },
-    {
-      id: 'note',
-      weight: 4,
-      header: 'Note ou résultat',
-      cell: (f) => f.resultNote ?? f.note ?? <span className="text-ink-2">—</span>,
-    },
-    { id: 'status', weight: 1.6, header: 'État', cell: (f) => { const s = statusStyle(FOLLOWUP_STATUS, f.status); return <Badge tone={s.tone}>{s.label}</Badge>; } },
-    {
-      id: 'actions',
-      weight: 1,
-      header: 'Actions',
-      srOnlyHeader: true,
-      align: 'right',
-      cell: (f) => {
-        const actions = followupActions(f.status, rights);
-        if (actions.length === 0) return <span className="sr-only">Aucune action</span>;
-        return (
-          <RowActions label={`Actions pour la relance de l’offre ${f.offerReference}`}>
-            {actions.map((a) => (
-              <RowAction key={a} danger={a === 'cancel'} onClick={() => setDialog({ kind: a, followup: f })}>{FOLLOWUP_ACTION_LABEL[a]}</RowAction>
-            ))}
-          </RowActions>
-        );
+  const columns = useMemo<Column<Followup>[]>(
+    () => [
+      {
+        id: 'due',
+        weight: 2.4,
+        header: 'Échéance',
+        cell: (f) => (
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <strong>{formatDate(`${f.dueOn}T00:00:00Z`)}</strong>
+            {f.overdue && <Badge tone="bad">En retard</Badge>}
+          </span>
+        ),
       },
-    },
-  ], [rights]);
+      {
+        id: 'offer',
+        weight: 2,
+        header: 'Offre',
+        cell: (f) => (
+          <EntityLink kind="offer" id={f.offerId} label={f.offerReference}>
+            <strong>{f.offerReference}</strong>
+          </EntityLink>
+        ),
+      },
+      {
+        id: 'company',
+        weight: 3,
+        header: 'Entreprise',
+        cell: (f) => (
+          <EntityLink kind="company" id={f.companyId} label={f.companyName}>
+            {f.companyName}
+          </EntityLink>
+        ),
+      },
+      { id: 'channel', weight: 1.6, header: 'Canal', cell: (f) => channelLabel(f.channel) },
+      {
+        id: 'note',
+        weight: 4,
+        header: 'Note ou résultat',
+        cell: (f) => f.resultNote ?? f.note ?? <span className="text-ink-2">—</span>,
+      },
+      {
+        id: 'status',
+        weight: 1.6,
+        header: 'État',
+        cell: (f) => {
+          const s = statusStyle(FOLLOWUP_STATUS, f.status);
+          return <Badge tone={s.tone}>{s.label}</Badge>;
+        },
+      },
+      {
+        id: 'actions',
+        weight: 1,
+        header: 'Actions',
+        srOnlyHeader: true,
+        align: 'right',
+        cell: (f) => {
+          const actions = followupActions(f.status, rights);
+          if (actions.length === 0) return <span className="sr-only">Aucune action</span>;
+          return (
+            <RowActions label={`Actions pour la relance de l’offre ${f.offerReference}`}>
+              {actions.map((a) => (
+                <RowAction key={a} danger={a === 'cancel'} onClick={() => setDialog({ kind: a, followup: f })}>
+                  {FOLLOWUP_ACTION_LABEL[a]}
+                </RowAction>
+              ))}
+            </RowActions>
+          );
+        },
+      },
+    ],
+    [rights],
+  );
 
   if (!canRead) {
     return (
@@ -133,26 +174,56 @@ function FollowupsContent() {
         eyebrow="Business Development"
         title="Relances"
         description="Les relances à faire sur vos offres, classées par échéance ; celles dont l’échéance est dépassée sont signalées."
-        actions={canCreate && (
-          <button type="button" onClick={() => setDialog({ kind: 'plan', offer: offer && (offer.status === 'SUBMITTED' || offer.status === 'RECEIPT_RECEIVED') ? { id: offer.id, reference: offer.reference, companyName: offer.companyName } : undefined })} className="inline-flex items-center gap-2">
-            <Icon name="plus" className="size-4" />Nouvelle relance
-          </button>
-        )}
+        actions={
+          canCreate && (
+            <button
+              type="button"
+              onClick={() =>
+                setDialog({
+                  kind: 'plan',
+                  offer:
+                    offer && (offer.status === 'SUBMITTED' || offer.status === 'RECEIPT_RECEIVED')
+                      ? { id: offer.id, reference: offer.reference, companyName: offer.companyName }
+                      : undefined,
+                })
+              }
+              className="inline-flex items-center gap-2"
+            >
+              <Icon name="plus" className="size-4" />
+              Nouvelle relance
+            </button>
+          )
+        }
       />
       {offerId && (
         <p className="m-0 mb-3 text-ink-2">
-          Relances de l’offre <strong>{offer?.reference ?? '…'}</strong>{offer ? ` · ${offer.companyName}` : ''}. <Link href="/followups">Voir toutes les relances</Link>
+          Relances de l’offre <strong>{offer?.reference ?? '…'}</strong>
+          {offer ? ` · ${offer.companyName}` : ''}. <Link href="/followups">Voir toutes les relances</Link>
         </p>
       )}
       <SelectionBar count={selected.size} onClear={() => setSelected(new Set())} />
       <CompanyContextBar ctx={ctx} section="Relances" />
-      {loadError && <p role="alert" className="error">{loadError}</p>}
+      {loadError && (
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+      )}
       <Card>
         <Toolbar>
-          <QuickFilters label="Filtrer les relances" value={filter} options={FOLLOWUP_FILTERS.map((f) => ({ value: f.value, label: f.label }))} onChange={(value) => { setPage(1); setFilter(value as FollowupFilter); }} />
+          <QuickFilters
+            label="Filtrer les relances"
+            value={filter}
+            options={FOLLOWUP_FILTERS.map((f) => ({ value: f.value, label: f.label }))}
+            onChange={(value) => {
+              setPage(1);
+              setFilter(value as FollowupFilter);
+            }}
+          />
         </Toolbar>
         <Toolbar>
-          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">{data.total} relance{data.total > 1 ? 's' : ''}</p>
+          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+            {data.total} relance{data.total > 1 ? 's' : ''}
+          </p>
         </Toolbar>
         <DataTable
           caption="Relances"
@@ -166,7 +237,15 @@ function FollowupsContent() {
         />
         <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onPage={setPage} />
       </Card>
-      <FollowupDialogs dialog={dialog} onClose={() => setDialog(null)} onDone={async () => { setDialog(null); setPage(1); await load(); }} />
+      <FollowupDialogs
+        dialog={dialog}
+        onClose={() => setDialog(null)}
+        onDone={async () => {
+          setDialog(null);
+          setPage(1);
+          await load();
+        }}
+      />
     </>
   );
 }

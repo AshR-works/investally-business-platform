@@ -23,7 +23,14 @@ export interface AmbassadorForm {
 }
 
 export const EMPTY_AMBASSADOR_FORM = (now: Date = new Date()): AmbassadorForm => ({
-  lastName: '', firstName: '', origin: 'CLIENT', companyId: '', email: '', phone: '', appointedOn: todayIso(now), note: '',
+  lastName: '',
+  firstName: '',
+  origin: 'CLIENT',
+  companyId: '',
+  email: '',
+  phone: '',
+  appointedOn: todayIso(now),
+  note: '',
 });
 
 export type AmbassadorField = keyof AmbassadorForm;
@@ -60,8 +67,14 @@ export function validateAmbassadorFields(form: AmbassadorForm, context: { today:
 /** Formulaire prérempli avec l'ambassadeur à modifier. */
 export function formFromAmbassador(a: Ambassador): AmbassadorForm {
   return {
-    lastName: a.lastName, firstName: a.firstName, origin: a.origin, companyId: a.companyId ?? '', email: a.email ?? '', phone: a.phone ?? '',
-    appointedOn: a.appointedOn, note: a.note ?? '',
+    lastName: a.lastName,
+    firstName: a.firstName,
+    origin: a.origin,
+    companyId: a.companyId ?? '',
+    email: a.email ?? '',
+    phone: a.phone ?? '',
+    appointedOn: a.appointedOn,
+    note: a.note ?? '',
   };
 }
 

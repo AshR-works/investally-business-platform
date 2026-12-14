@@ -41,9 +41,7 @@ export const PERMISSION_OF_KIND: Readonly<Record<AdminRequestKind, string>> = {
 
 /** Contenu propre à chaque opération : de quoi la rejouer telle qu'elle a été demandée. */
 export type AdminRequestPayload =
-  | { roles: string[] }
-  | { email: string; displayName: string; roles: string[]; managerId: string | null }
-  | Record<string, never>;
+  { roles: string[] } | { email: string; displayName: string; roles: string[]; managerId: string | null } | Record<string, never>;
 
 export interface AdminRequestProps {
   id: string;
@@ -65,11 +63,27 @@ export interface AdminRequestProps {
 export class AdminRequest {
   private constructor(private props: AdminRequestProps) {}
 
-  static submit(input: { id: string; kind: AdminRequestKind; subjectKey: string; targetUserId: string | null; payload: AdminRequestPayload; requestedBy: string; now: Date }): AdminRequest {
+  static submit(input: {
+    id: string;
+    kind: AdminRequestKind;
+    subjectKey: string;
+    targetUserId: string | null;
+    payload: AdminRequestPayload;
+    requestedBy: string;
+    now: Date;
+  }): AdminRequest {
     return new AdminRequest({
-      id: input.id, kind: input.kind, status: AdminRequestStatus.Pending, subjectKey: input.subjectKey, targetUserId: input.targetUserId,
-      payload: input.payload, requestedBy: input.requestedBy, requestedAt: input.now,
-      expiresAt: new Date(input.now.getTime() + ADMIN_REQUEST_TTL_MS), decidedBy: null, decidedAt: null,
+      id: input.id,
+      kind: input.kind,
+      status: AdminRequestStatus.Pending,
+      subjectKey: input.subjectKey,
+      targetUserId: input.targetUserId,
+      payload: input.payload,
+      requestedBy: input.requestedBy,
+      requestedAt: input.now,
+      expiresAt: new Date(input.now.getTime() + ADMIN_REQUEST_TTL_MS),
+      decidedBy: null,
+      decidedAt: null,
     });
   }
 
@@ -77,13 +91,27 @@ export class AdminRequest {
     return new AdminRequest({ ...props });
   }
 
-  get id(): string { return this.props.id; }
-  get kind(): AdminRequestKind { return this.props.kind; }
-  get subjectKey(): string { return this.props.subjectKey; }
-  get targetUserId(): string | null { return this.props.targetUserId; }
-  get payload(): AdminRequestPayload { return this.props.payload; }
-  get requestedBy(): string { return this.props.requestedBy; }
-  get expiresAt(): Date { return this.props.expiresAt; }
+  get id(): string {
+    return this.props.id;
+  }
+  get kind(): AdminRequestKind {
+    return this.props.kind;
+  }
+  get subjectKey(): string {
+    return this.props.subjectKey;
+  }
+  get targetUserId(): string | null {
+    return this.props.targetUserId;
+  }
+  get payload(): AdminRequestPayload {
+    return this.props.payload;
+  }
+  get requestedBy(): string {
+    return this.props.requestedBy;
+  }
+  get expiresAt(): Date {
+    return this.props.expiresAt;
+  }
 
   /** Statut vu à l'instant `now` : une demande en attente dont l'échéance est passée est expirée, même avant d'être marquée. */
   statusAt(now: Date): AdminRequestStatus {

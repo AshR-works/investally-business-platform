@@ -1,9 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../../audit';
-import {
-  ADMIN_REQUEST_REPOSITORY, AdminRequest, AdminRequestKind, AdminRequestPayload, AdminRequestRepository,
-} from '../../domain/admin-request';
+import { ADMIN_REQUEST_REPOSITORY, AdminRequest, AdminRequestKind, AdminRequestPayload, AdminRequestRepository } from '../../domain/admin-request';
 
 /** Représentation publique d'une demande de validation à deux. */
 export interface AdminRequestView {
@@ -49,9 +47,16 @@ export interface ViaRequest {
 export function toAdminRequestView(request: AdminRequest, now: Date): AdminRequestView {
   const props = request.toProps();
   return {
-    id: props.id, kind: props.kind, status: request.statusAt(now), targetUserId: props.targetUserId, payload: props.payload,
-    requestedBy: props.requestedBy, requestedAt: props.requestedAt.toISOString(), expiresAt: props.expiresAt.toISOString(),
-    decidedBy: props.decidedBy, decidedAt: props.decidedAt ? props.decidedAt.toISOString() : null,
+    id: props.id,
+    kind: props.kind,
+    status: request.statusAt(now),
+    targetUserId: props.targetUserId,
+    payload: props.payload,
+    requestedBy: props.requestedBy,
+    requestedAt: props.requestedAt.toISOString(),
+    expiresAt: props.expiresAt.toISOString(),
+    decidedBy: props.decidedBy,
+    decidedAt: props.decidedAt ? props.decidedAt.toISOString() : null,
   };
 }
 
@@ -70,7 +75,13 @@ export class AdminRequestGate {
   ) {}
 
   /** Enregistre la demande et l'audite ; refuse un doublon encore en cours. */
-  async submit(input: { kind: AdminRequestKind; subjectKey: string; targetUserId: string | null; payload: AdminRequestPayload; actor: ActorContext }): Promise<PendingRequestResult> {
+  async submit(input: {
+    kind: AdminRequestKind;
+    subjectKey: string;
+    targetUserId: string | null;
+    payload: AdminRequestPayload;
+    actor: ActorContext;
+  }): Promise<PendingRequestResult> {
     const requestedBy = input.actor.userId;
     // Une demande sans auteur identifié ne pourrait pas être refusée à son auteur lors de l'approbation.
     if (requestedBy === null) throw new DomainError('FORBIDDEN', 'Une demande de validation à deux exige un administrateur identifié');
@@ -78,16 +89,28 @@ export class AdminRequestGate {
       const now = this.clock.now();
       const existing = await this.requests.findPending(input.kind, input.subjectKey);
       if (existing?.isOpen(now)) {
-        throw new DomainError('CONFLICT', 'Une demande identique attend déjà l\'accord d\'un second administrateur');
+        throw new DomainError('CONFLICT', "Une demande identique attend déjà l'accord d'un second administrateur");
       }
       if (existing) {
         existing.markExpired(now);
         await this.requests.save(existing);
       }
-      const request = AdminRequest.submit({ id: this.ids.next(), kind: input.kind, subjectKey: input.subjectKey, targetUserId: input.targetUserId, payload: input.payload, requestedBy, now });
+      const request = AdminRequest.submit({
+        id: this.ids.next(),
+        kind: input.kind,
+        subjectKey: input.subjectKey,
+        targetUserId: input.targetUserId,
+        payload: input.payload,
+        requestedBy,
+        now,
+      });
       await this.requests.save(request);
       await this.audit.record({
-        actor: input.actor, module: 'iam', entityType: 'AdminRequest', entityId: request.id, action: AuditAction.Create,
+        actor: input.actor,
+        module: 'iam',
+        entityType: 'AdminRequest',
+        entityId: request.id,
+        action: AuditAction.Create,
         newValue: { kind: request.kind, targetUserId: request.targetUserId, payload: request.payload, expiresAt: request.expiresAt.toISOString() },
       });
       return { pending: true, request: toAdminRequestView(request, now) };

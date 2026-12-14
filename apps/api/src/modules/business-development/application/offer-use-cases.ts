@@ -1,7 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, Page, UNIT_OF_WORK, UnitOfWork,
-} from '@investally/noyau';
+import { ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, Page, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import { decideFor } from '../../iam';
 import type { AccessContext, Visibility } from '../../iam';
@@ -26,7 +24,11 @@ export async function companyInScope(companies: CompanyRepository, id: string, a
 
 /** Offre et entreprise visibles de l'appelant (la visibilité d'une offre suit celle de son entreprise). */
 export async function offerInScope(
-  offers: OfferRepository, companies: CompanyRepository, id: string, access: AccessContext, permission: string,
+  offers: OfferRepository,
+  companies: CompanyRepository,
+  id: string,
+  access: AccessContext,
+  permission: string,
 ): Promise<{ offer: Offer; company: Company }> {
   const offer = await offers.findById(id);
   const company = offer ? await companies.findById(offer.companyId) : null;
@@ -35,7 +37,8 @@ export async function offerInScope(
 }
 
 function assertWritable(company: Company): void {
-  if (company.status === CompanyStatus.Archived) throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses offres ne sont plus modifiables");
+  if (company.status === CompanyStatus.Archived)
+    throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses offres ne sont plus modifiables");
 }
 
 export interface RegisterOfferCommand {
@@ -70,7 +73,14 @@ export class RegisterOfferUseCase {
       const offer = Offer.create({ ...command, id: draft.id, reference: await this.offers.nextReference(now.getUTCFullYear()), now });
       await this.offers.save(offer);
       const view = toOfferView(offer, company.name.value);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Offer', entityId: offer.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Offer',
+        entityId: offer.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -107,12 +117,25 @@ export class CloneOfferUseCase {
       assertWritable(company);
       const now = this.clock.now();
       const clone = Offer.create({
-        id: this.ids.next(), reference: await this.offers.nextReference(now.getUTCFullYear()), companyId: source.companyId,
-        subject: source.subject, amount: source.amount, currency: source.currency, note: source.note, now,
+        id: this.ids.next(),
+        reference: await this.offers.nextReference(now.getUTCFullYear()),
+        companyId: source.companyId,
+        subject: source.subject,
+        amount: source.amount,
+        currency: source.currency,
+        note: source.note,
+        now,
       });
       await this.offers.save(clone);
       const view = toOfferView(clone, company.name.value);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Offer', entityId: clone.id, action: AuditAction.Create, newValue: { ...view, clonedFromOfferId: source.id, clonedFromReference: source.reference } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Offer',
+        entityId: clone.id,
+        action: AuditAction.Create,
+        newValue: { ...view, clonedFromOfferId: source.id, clonedFromReference: source.reference },
+      });
       return view;
     });
   }
@@ -148,7 +171,15 @@ export class UpdateOfferUseCase {
       offer.edit(command);
       await this.offers.save(offer);
       const after = toOfferView((await this.offers.findById(offer.id)) ?? offer, company.name.value);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Offer', entityId: offer.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Offer',
+        entityId: offer.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -206,7 +237,15 @@ export class ChangeOfferStatusUseCase {
       else offer.withdraw(command.reason, now);
       await this.offers.save(offer);
       const after = toOfferView((await this.offers.findById(offer.id)) ?? offer, company.name.value);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Offer', entityId: offer.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Offer',
+        entityId: offer.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       // Plus de relance une fois que le client a répondu ou que l'offre est retirée : les relances à faire sont annulées.
       const closing = CLOSING_REASON[command.action];
       if (closing) await this.followups.cancelPlanned(offer, company.name.value, closing, command.actor, now);
@@ -239,7 +278,15 @@ export class ListOffersHandler {
     @Inject(COMPANY_REPOSITORY) private readonly companies: CompanyRepository,
   ) {}
 
-  async execute(query: { page: number; pageSize: number; search?: string; companyId?: string; status?: string; visibility: Visibility; access: AccessContext }): Promise<Page<OfferView>> {
+  async execute(query: {
+    page: number;
+    pageSize: number;
+    search?: string;
+    companyId?: string;
+    status?: string;
+    visibility: Visibility;
+    access: AccessContext;
+  }): Promise<Page<OfferView>> {
     if (query.companyId) await companyInScope(this.companies, query.companyId, query.access, 'bd.offer.read');
     const status = query.status && Object.values(OfferStatus).includes(query.status as OfferStatus) ? (query.status as OfferStatus) : undefined;
     const result = await this.offers.list({

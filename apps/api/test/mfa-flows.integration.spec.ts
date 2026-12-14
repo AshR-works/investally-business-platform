@@ -66,7 +66,7 @@ describeDb('MFA (PostgreSQL)', () => {
   const auditOf = (entityId: string) => t.prisma.db.auditLog.findMany({ where: { entityId } });
 
   describe('secret TOTP au repos (C2, C3)', () => {
-    it('est stocké chiffré : jamais en clair en base, dans l\'audit ni dans les tentatives', async () => {
+    it("est stocké chiffré : jamais en clair en base, dans l'audit ni dans les tentatives", async () => {
       const { id, email } = await newUser();
       const s = await session(email, id);
       const { secret } = await start.execute(s.ctx);
@@ -87,13 +87,17 @@ describeDb('MFA (PostgreSQL)', () => {
       expect(everywhere).not.toContain(secret);
     });
 
-    it("la base refuse un MFA activé sans secret, et un pas de temps négatif (contraintes CHECK)", async () => {
+    it('la base refuse un MFA activé sans secret, et un pas de temps négatif (contraintes CHECK)', async () => {
       const { id } = await newUser();
-      await expect(t.prisma.db.$executeRaw`UPDATE iam.users SET mfa_enabled = true WHERE id = ${id}::uuid`).rejects.toThrow(/users_mfa_enabled_has_secret|check constraint/i);
-      await expect(t.prisma.db.$executeRaw`UPDATE iam.users SET mfa_last_used_step = -1 WHERE id = ${id}::uuid`).rejects.toThrow(/users_mfa_step_nonneg|check constraint/i);
+      await expect(t.prisma.db.$executeRaw`UPDATE iam.users SET mfa_enabled = true WHERE id = ${id}::uuid`).rejects.toThrow(
+        /users_mfa_enabled_has_secret|check constraint/i,
+      );
+      await expect(t.prisma.db.$executeRaw`UPDATE iam.users SET mfa_last_used_step = -1 WHERE id = ${id}::uuid`).rejects.toThrow(
+        /users_mfa_step_nonneg|check constraint/i,
+      );
     });
 
-    it('un secret copié sur un autre compte est inutilisable (liaison à l\'utilisateur)', async () => {
+    it("un secret copié sur un autre compte est inutilisable (liaison à l'utilisateur)", async () => {
       const victim = await enrolled();
       const attacker = await newUser();
       const stolen = (await t.prisma.db.user.findUniqueOrThrow({ where: { id: victim.id } })).mfaSecretEnc!;
@@ -155,7 +159,7 @@ describeDb('MFA (PostgreSQL)', () => {
       expect(Number(row.mfaLastUsedStep)).toBe(timeStepOf(computedAt) + 1);
     }, 60_000);
 
-    it('un code déjà utilisé (même pas), ou d\'un pas antérieur, est refusé ; un pas postérieur est accepté', async () => {
+    it("un code déjà utilisé (même pas), ou d'un pas antérieur, est refusé ; un pas postérieur est accepté", async () => {
       const { id, email, secret } = await enrolled();
       // Déterministe : on part du pas RÉELLEMENT consommé par la confirmation, lu en base (pas de dépendance à l'horloge).
       const used = Number((await t.prisma.db.user.findUniqueOrThrow({ where: { id } })).mfaLastUsedStep);
@@ -258,7 +262,10 @@ describeDb('MFA (PostgreSQL)', () => {
       const email = uniqueEmail('superadmin');
       const password = 'cheval agrafeuse nuage lointain 73'; // ne contient ni l'e-mail ni un mot du nom affiché
       const created = await createUser.execute({
-        email, displayName: 'Administrateur Principal', password, roles: [RoleCode.SuperAdmin],
+        email,
+        displayName: 'Administrateur Principal',
+        password,
+        roles: [RoleCode.SuperAdmin],
         actor: { userId: null, sessionId: null, ipAddress: 'cli', device: 'cli:admin:create' },
       });
 

@@ -49,7 +49,8 @@ function reasonOf(raw: string | undefined, label: string): string {
 /** Montant décimal positif, deux décimales au plus, jamais passé par un nombre flottant. */
 function amountOf(raw: string | number): string {
   const text = String(raw).trim().replace(/\s/g, '').replace(',', '.');
-  if (!/^\d{1,12}(\.\d{1,2})?$/.test(text) || Number(text) <= 0) throw new DomainError('VALIDATION', 'Le montant doit être un nombre positif (deux décimales au plus)');
+  if (!/^\d{1,12}(\.\d{1,2})?$/.test(text) || Number(text) <= 0)
+    throw new DomainError('VALIDATION', 'Le montant doit être un nombre positif (deux décimales au plus)');
   return Number(text).toFixed(2);
 }
 
@@ -73,18 +74,35 @@ export class CommissionPayout extends AggregateRoot {
   }
 
   static due(input: {
-    id: string; companyId: string; facilitatorId: string; approvalId: string;
+    id: string;
+    companyId: string;
+    facilitatorId: string;
+    approvalId: string;
     commission: { type: CommissionType; value: string; currency: string | null };
-    approvalAmount: string | null; approvalCurrency: string; now: Date;
+    approvalAmount: string | null;
+    approvalCurrency: string;
+    now: Date;
   }): CommissionPayout {
     const fixed = input.commission.type === CommissionType.Fixed;
     const amount = fixed ? amountOf(input.commission.value) : input.approvalAmount ? percentOf(input.approvalAmount, input.commission.value) : null;
-    const currency = fixed ? input.commission.currency ?? input.approvalCurrency : input.approvalCurrency;
+    const currency = fixed ? (input.commission.currency ?? input.approvalCurrency) : input.approvalCurrency;
     if (amount !== null && Number(amount) <= 0) throw new DomainError('INVARIANT_VIOLATION', 'La commission calculée est nulle : aucun versement à créer');
     return new CommissionPayout({
-      id: input.id, companyId: input.companyId, facilitatorId: input.facilitatorId, approvalId: input.approvalId,
-      commissionType: input.commission.type, commissionValue: input.commission.value, commissionCurrency: input.commission.currency,
-      amount, currency, status: PayoutStatus.Due, holdReason: null, cancelledReason: null, paidOn: null, createdAt: input.now, version: 1,
+      id: input.id,
+      companyId: input.companyId,
+      facilitatorId: input.facilitatorId,
+      approvalId: input.approvalId,
+      commissionType: input.commission.type,
+      commissionValue: input.commission.value,
+      commissionCurrency: input.commission.currency,
+      amount,
+      currency,
+      status: PayoutStatus.Due,
+      holdReason: null,
+      cancelledReason: null,
+      paidOn: null,
+      createdAt: input.now,
+      version: 1,
     });
   }
 
@@ -126,9 +144,15 @@ export class CommissionPayout extends AggregateRoot {
   /** Constate le versement : fonds débloqués, justificatif déposé, date réelle et pas dans le futur. */
   pay(paidOn: string, hasProof: boolean, now: Date): void {
     if (this.props.status !== PayoutStatus.Released) {
-      throw new DomainError('INVARIANT_VIOLATION', this.props.status === PayoutStatus.Paid ? 'La commission est déjà versée' : 'Les fonds ne sont pas débloqués : la Finance doit les débloquer avant le versement');
+      throw new DomainError(
+        'INVARIANT_VIOLATION',
+        this.props.status === PayoutStatus.Paid
+          ? 'La commission est déjà versée'
+          : 'Les fonds ne sont pas débloqués : la Finance doit les débloquer avant le versement',
+      );
     }
-    if (!hasProof) throw new DomainError('INVARIANT_VIOLATION', 'Déposez le justificatif (reçu de virement ou ordre de versement) avant de constater le versement');
+    if (!hasProof)
+      throw new DomainError('INVARIANT_VIOLATION', 'Déposez le justificatif (reçu de virement ou ordre de versement) avant de constater le versement');
     const text = (paidOn ?? '').trim();
     const m = DATE.exec(text);
     const real = m !== null && new Date(Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!)).toISOString().slice(0, 10) === text;
@@ -146,19 +170,49 @@ export class CommissionPayout extends AggregateRoot {
     this.props = { ...this.props, status: PayoutStatus.Cancelled, cancelledReason, holdReason: null };
   }
 
-  get id(): string { return this.props.id; }
-  get companyId(): string { return this.props.companyId; }
-  get facilitatorId(): string { return this.props.facilitatorId; }
-  get approvalId(): string { return this.props.approvalId; }
-  get commissionType(): CommissionType { return this.props.commissionType; }
-  get commissionValue(): string { return this.props.commissionValue; }
-  get commissionCurrency(): string | null { return this.props.commissionCurrency; }
-  get amount(): string | null { return this.props.amount; }
-  get currency(): string { return this.props.currency; }
-  get status(): PayoutStatus { return this.props.status; }
-  get holdReason(): string | null { return this.props.holdReason; }
-  get cancelledReason(): string | null { return this.props.cancelledReason; }
-  get paidOn(): string | null { return this.props.paidOn; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get companyId(): string {
+    return this.props.companyId;
+  }
+  get facilitatorId(): string {
+    return this.props.facilitatorId;
+  }
+  get approvalId(): string {
+    return this.props.approvalId;
+  }
+  get commissionType(): CommissionType {
+    return this.props.commissionType;
+  }
+  get commissionValue(): string {
+    return this.props.commissionValue;
+  }
+  get commissionCurrency(): string | null {
+    return this.props.commissionCurrency;
+  }
+  get amount(): string | null {
+    return this.props.amount;
+  }
+  get currency(): string {
+    return this.props.currency;
+  }
+  get status(): PayoutStatus {
+    return this.props.status;
+  }
+  get holdReason(): string | null {
+    return this.props.holdReason;
+  }
+  get cancelledReason(): string | null {
+    return this.props.cancelledReason;
+  }
+  get paidOn(): string | null {
+    return this.props.paidOn;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

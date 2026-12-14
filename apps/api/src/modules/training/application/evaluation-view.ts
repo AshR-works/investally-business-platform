@@ -10,7 +10,10 @@ export interface EvaluationView {
 }
 
 export const toEvaluationView = (evaluation: Evaluation): EvaluationView => ({
-  id: evaluation.id, enrollmentId: evaluation.enrollmentId, score: evaluation.score, recordedByUserId: evaluation.recordedByUserId,
+  id: evaluation.id,
+  enrollmentId: evaluation.enrollmentId,
+  score: evaluation.score,
+  recordedByUserId: evaluation.recordedByUserId,
 });
 
 /** Une ligne par inscrit confirmé : sa note (absente si pas encore saisie), son taux de présence, et la suggestion calculée (S6 : jamais délivrée ici). */

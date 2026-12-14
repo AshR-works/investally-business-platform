@@ -29,7 +29,7 @@ async function requestLink(w: World, email: string) {
 }
 
 describe('Mot de passe oublié — demande (libre-service)', () => {
-  it('compte actif : un lien de 60 minutes est envoyé, le jeton n\'est stocké ni en clair ni dans l\'audit', async () => {
+  it("compte actif : un lien de 60 minutes est envoyé, le jeton n'est stocké ni en clair ni dans l'audit", async () => {
     const w = buildIamWorld();
     const { user, email } = await forgetful(w);
     const t0 = w.clock.now().getTime();
@@ -47,19 +47,22 @@ describe('Mot de passe oublié — demande (libre-service)', () => {
     expect(JSON.stringify(w.audit)).not.toContain(token);
   });
 
-  it('la demande est AUDITÉE avec l\'adresse IP et l\'appareil de l\'appelant', async () => {
+  it("la demande est AUDITÉE avec l'adresse IP et l'appareil de l'appelant", async () => {
     const w = buildIamWorld();
     const { user, email } = await forgetful(w);
     await requestLink(w, email);
     const entry = resetEvents(w)[0];
     expect(entry).toMatchObject({
-      module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.PasswordReset,
+      module: 'iam',
+      entityType: 'User',
+      entityId: user.id,
+      action: AuditAction.PasswordReset,
       newValue: { event: 'password_reset_requested', outcome: 'ISSUED' },
       actor: { userId: null, ipAddress: '203.0.113.9' },
     });
   });
 
-  it('adresse inconnue, mal formée, vide, compte en attente ou désactivé : rien n\'est envoyé, l\'appelant ne voit aucune différence', async () => {
+  it("adresse inconnue, mal formée, vide, compte en attente ou désactivé : rien n'est envoyé, l'appelant ne voit aucune différence", async () => {
     const w = buildIamWorld();
     await forgetful(w, 'actif@investally.test');
     const disabled = await w.createDefaultUser([RoleCode.Support], 'parti@investally.test');
@@ -68,7 +71,10 @@ describe('Mot de passe oublié — demande (libre-service)', () => {
     await w.users.save(stored);
     const admin = await w.createDefaultUser([RoleCode.AccountsAdmin], 'admin@investally.test');
     await w.inviteUser.execute({
-      email: 'attente@investally.test', displayName: 'En Attente', roles: ['SUPPORT'], actor: actor({ userId: admin.id }),
+      email: 'attente@investally.test',
+      displayName: 'En Attente',
+      roles: ['SUPPORT'],
+      actor: actor({ userId: admin.id }),
       access: await w.authorization.contextFor(admin.id),
     });
     const before = w.email.sent.length;
@@ -80,7 +86,7 @@ describe('Mot de passe oublié — demande (libre-service)', () => {
     expect(outcomes(w)).toEqual(['UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'INELIGIBLE', 'INELIGIBLE']);
   });
 
-  it('une adresse inconnue n\'est JAMAIS écrite dans le journal d\'audit', async () => {
+  it("une adresse inconnue n'est JAMAIS écrite dans le journal d'audit", async () => {
     const w = buildIamWorld();
     await w.requestPasswordReset.execute({ email: 'victime-imaginaire@investally.test', actor: actor() });
     await w.requestPasswordReset.execute({ email: '<script>alert(1)</script>', actor: actor() });
@@ -88,14 +94,14 @@ describe('Mot de passe oublié — demande (libre-service)', () => {
     expect(JSON.stringify(w.audit)).not.toContain('script');
   });
 
-  it('la casse et les espaces de l\'adresse n\'empêchent pas la demande', async () => {
+  it("la casse et les espaces de l'adresse n'empêchent pas la demande", async () => {
     const w = buildIamWorld();
     const { email } = await forgetful(w);
     await w.requestPasswordReset.execute({ email: `  ${email.toUpperCase()} `, actor: actor() });
     expect(resetMails(w, email)).toHaveLength(1);
   });
 
-  it('plafond : 3 liens par heure et par compte, puis refus silencieux (audité) ; la limite se lève au bout d\'une heure', async () => {
+  it("plafond : 3 liens par heure et par compte, puis refus silencieux (audité) ; la limite se lève au bout d'une heure", async () => {
     const w = buildIamWorld();
     const { email } = await forgetful(w);
     for (let i = 0; i < 5; i++) await w.requestPasswordReset.execute({ email, actor: actor() });
@@ -119,7 +125,7 @@ describe('Mot de passe oublié — demande (libre-service)', () => {
     await expect(w.resetPassword.execute({ token: second, password: NEW_PASSWORD, actor: actor() })).resolves.toBeUndefined();
   });
 
-  it('échec d\'envoi : jamais d\'erreur pour l\'appelant, mais l\'échec est audité', async () => {
+  it("échec d'envoi : jamais d'erreur pour l'appelant, mais l'échec est audité", async () => {
     const w = buildIamWorld();
     const { email } = await forgetful(w);
     jest.spyOn(w.email, 'send').mockResolvedValueOnce({ ok: false, reason: 'UNAVAILABLE' });
@@ -176,7 +182,7 @@ describe('Mot de passe oublié — choix du nouveau mot de passe', () => {
     expect(next).toMatchObject({ mfaEnrolled: true, mfaVerified: false });
   });
 
-  it('lève un verrouillage en cours (compteur d\'échecs remis à zéro)', async () => {
+  it("lève un verrouillage en cours (compteur d'échecs remis à zéro)", async () => {
     const w = buildIamWorld();
     const { user, email } = await forgetful(w);
     for (let i = 0; i < 5; i++) await w.login.execute({ email, password: 'mauvais mot de passe', actor: actor() }).catch(() => undefined);
@@ -188,7 +194,7 @@ describe('Mot de passe oublié — choix du nouveau mot de passe', () => {
     await expect(w.login.execute({ email, password: NEW_PASSWORD, actor: actor() })).resolves.toBeDefined();
   });
 
-  it('l\'opération est AUDITÉE (terminée, sessions coupées, IP) et le titulaire reçoit un e-mail de confirmation', async () => {
+  it("l'opération est AUDITÉE (terminée, sessions coupées, IP) et le titulaire reçoit un e-mail de confirmation", async () => {
     const w = buildIamWorld();
     const { user, email } = await forgetful(w);
     const token = await requestLink(w, email);
@@ -223,14 +229,16 @@ describe('Mot de passe oublié — choix du nouveau mot de passe', () => {
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
   });
 
-  it('mot de passe faible, contenant l\'identité, ou déjà utilisé : refusé SANS consommer le lien', async () => {
+  it("mot de passe faible, contenant l'identité, ou déjà utilisé : refusé SANS consommer le lien", async () => {
     const w = buildIamWorld();
     const { email } = await forgetful(w);
     const token = await requestLink(w, email);
     for (const bad of ['court', 'Marie Kamga 2026 !!', w.PASSWORD]) {
       await expect(w.resetPassword.execute({ token, password: bad, actor: actor() })).rejects.toMatchObject({ code: 'VALIDATION' });
     }
-    await expect(w.resetPassword.execute({ token, password: w.PASSWORD, actor: actor() })).rejects.toMatchObject({ message: expect.stringContaining('déjà été utilisé') });
+    await expect(w.resetPassword.execute({ token, password: w.PASSWORD, actor: actor() })).rejects.toMatchObject({
+      message: expect.stringContaining('déjà été utilisé'),
+    });
     await expect(w.resetPassword.execute({ token, password: NEW_PASSWORD, actor: actor() })).resolves.toBeUndefined();
   });
 
@@ -258,11 +266,17 @@ describe('Mot de passe oublié — choix du nouveau mot de passe', () => {
     expect(user.id).toBeDefined();
   });
 
-  it('un lien d\'INVITATION ne réinitialise pas un mot de passe, et un lien de réinitialisation n\'active pas un compte', async () => {
+  it("un lien d'INVITATION ne réinitialise pas un mot de passe, et un lien de réinitialisation n'active pas un compte", async () => {
     const w = buildIamWorld();
     const admin = await w.createDefaultUser([RoleCode.AccountsAdmin], 'admin@investally.test');
     const context = await w.authorization.contextFor(admin.id);
-    await w.inviteUser.execute({ email: 'recrue@investally.test', displayName: 'Recrue Test', roles: ['SUPPORT'], actor: actor({ userId: admin.id }), access: context });
+    await w.inviteUser.execute({
+      email: 'recrue@investally.test',
+      displayName: 'Recrue Test',
+      roles: ['SUPPORT'],
+      actor: actor({ userId: admin.id }),
+      access: context,
+    });
     const invitationToken = tokenFrom(mails(w, 'recrue@investally.test')[0].text);
 
     const { email } = await forgetful(w);
@@ -280,15 +294,22 @@ describe('Mot de passe oublié — choix du nouveau mot de passe', () => {
     const { user } = await forgetful(w);
     const now = w.clock.now();
     await w.invitations.save({
-      id: 'inv-x', userId: user.id, tokenHash: w.refreshFactory.hashOf('jeton-invitation'), purpose: 'INVITATION',
-      createdBy: null, createdAt: now, expiresAt: new Date(now.getTime() + HOUR), usedAt: null, revokedAt: null,
+      id: 'inv-x',
+      userId: user.id,
+      tokenHash: w.refreshFactory.hashOf('jeton-invitation'),
+      purpose: 'INVITATION',
+      createdBy: null,
+      createdAt: now,
+      expiresAt: new Date(now.getTime() + HOUR),
+      usedAt: null,
+      revokedAt: null,
     });
     await expect(w.resetPassword.execute({ token: 'jeton-invitation', password: NEW_PASSWORD, actor: actor() })).rejects.toMatchObject({ message: INVALID });
     await expect(w.login.execute({ email: 'marie@investally.test', password: w.PASSWORD, actor: actor() })).resolves.toBeDefined(); // mot de passe inchangé
     expect(w.audit.some((a) => (a.newValue as { reason?: string }).reason === 'WRONG_PURPOSE')).toBe(true);
   });
 
-  it('compte désactivé entre la demande et l\'usage : lien refusé', async () => {
+  it("compte désactivé entre la demande et l'usage : lien refusé", async () => {
     const w = buildIamWorld();
     const { user, email } = await forgetful(w);
     const token = await requestLink(w, email);
@@ -317,7 +338,7 @@ describe('Mot de passe oublié — déclenché par un administrateur', () => {
     return { w, admin, adminActor: actor({ userId: admin.id, ipAddress: '10.1.1.1' }), user, email };
   }
 
-  it('envoie un lien de 48 h, audité avec l\'identité de l\'administrateur', async () => {
+  it("envoie un lien de 48 h, audité avec l'identité de l'administrateur", async () => {
     const { w, admin, adminActor, user, email } = await setup();
     const t0 = w.clock.now().getTime();
     await expect(w.issuePasswordReset.execute({ userId: user.id, actor: adminActor })).resolves.toEqual({ emailSent: true });
@@ -342,13 +363,22 @@ describe('Mot de passe oublié — déclenché par un administrateur', () => {
 
   it('refuse un compte inconnu, en attente ou désactivé', async () => {
     const { w, adminActor, admin } = await setup();
-    await expect(w.issuePasswordReset.execute({ userId: '00000000-0000-7000-8000-000000000000', actor: adminActor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(w.issuePasswordReset.execute({ userId: '00000000-0000-7000-8000-000000000000', actor: adminActor })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
 
     await w.inviteUser.execute({
-      email: 'attente@investally.test', displayName: 'En Attente', roles: ['SUPPORT'], actor: adminActor, access: await w.authorization.contextFor(admin.id),
+      email: 'attente@investally.test',
+      displayName: 'En Attente',
+      roles: ['SUPPORT'],
+      actor: adminActor,
+      access: await w.authorization.contextFor(admin.id),
     });
     const pending = (await w.users.list({ page: 1, pageSize: 50, search: 'attente' })).items[0];
-    await expect(w.issuePasswordReset.execute({ userId: pending.id, actor: adminActor })).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringContaining("renvoyez l'invitation") });
+    await expect(w.issuePasswordReset.execute({ userId: pending.id, actor: adminActor })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: expect.stringContaining("renvoyez l'invitation"),
+    });
 
     const gone = await w.createDefaultUser([RoleCode.Support], 'parti@investally.test');
     const stored = (await w.users.findById(gone.id))!;
@@ -357,7 +387,7 @@ describe('Mot de passe oublié — déclenché par un administrateur', () => {
     await expect(w.issuePasswordReset.execute({ userId: gone.id, actor: adminActor })).rejects.toMatchObject({ code: 'CONFLICT' });
   });
 
-  it('un nouvel envoi révoque l\'ancien lien ; l\'échec d\'envoi est signalé (emailSent=false) et audité', async () => {
+  it("un nouvel envoi révoque l'ancien lien ; l'échec d'envoi est signalé (emailSent=false) et audité", async () => {
     const { w, adminActor, user, email } = await setup();
     await w.issuePasswordReset.execute({ userId: user.id, actor: adminActor });
     const first = tokenFrom(resetMails(w, email)[0].text);

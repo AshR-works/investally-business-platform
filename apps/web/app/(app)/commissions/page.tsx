@@ -72,11 +72,22 @@ export default function CommissionsPage() {
 
   const columns: Column<Payout>[] = [
     { id: 'facilitator', weight: 3, header: 'Facilitateur', cell: (p) => <strong>{p.facilitatorName}</strong> },
-    { id: 'company', weight: 3, header: 'Entreprise', cell: (p) => <Link href={`/companies/${p.companyId}`} className="text-ink no-underline hover:underline">{p.companyName}</Link> },
+    {
+      id: 'company',
+      weight: 3,
+      header: 'Entreprise',
+      cell: (p) => (
+        <Link href={`/companies/${p.companyId}`} className="text-ink no-underline hover:underline">
+          {p.companyName}
+        </Link>
+      ),
+    },
     { id: 'amount', weight: 2.4, header: 'À verser', align: 'right', cell: (p) => payoutAmountText(p) },
     { id: 'definition', weight: 1.8, header: 'Commission', cell: (p) => payoutDefinitionText(p) },
     {
-      id: 'status', weight: 2.6, header: 'État',
+      id: 'status',
+      weight: 2.6,
+      header: 'État',
       cell: (p) => {
         const style = PAYOUT_STATUS[p.status] ?? { label: p.status, tone: 'neutral' as const };
         return (
@@ -90,7 +101,11 @@ export default function CommissionsPage() {
     },
     { id: 'date', weight: 1.8, header: 'Versée le', cell: (p) => (p.paidOn ? formatDate(`${p.paidOn}T00:00:00Z`) : <span className="text-ink-2">—</span>) },
     {
-      id: 'actions', weight: 1, header: 'Actions', srOnlyHeader: true, align: 'right',
+      id: 'actions',
+      weight: 1,
+      header: 'Actions',
+      srOnlyHeader: true,
+      align: 'right',
       cell: (p) => {
         const actions = payoutActions(p, rights);
         if (actions.length === 0 && !canSeeProof) return <span className="sr-only">Aucune action</span>;
@@ -98,7 +113,9 @@ export default function CommissionsPage() {
           <RowActions label={`Actions pour la commission de ${p.facilitatorName}`}>
             {canSeeProof && <RowAction onClick={() => setDialog({ kind: 'proof', payout: p })}>Justificatif</RowAction>}
             {actions.map((action) => (
-              <RowAction key={action} danger={action === 'cancel'} onClick={() => setDialog({ kind: action, payout: p })}>{PAYOUT_ACTION_LABEL[action]}</RowAction>
+              <RowAction key={action} danger={action === 'cancel'} onClick={() => setDialog({ kind: action, payout: p })}>
+                {PAYOUT_ACTION_LABEL[action]}
+              </RowAction>
             ))}
           </RowActions>
         );
@@ -114,15 +131,32 @@ export default function CommissionsPage() {
         description="Commissions dues aux facilitateurs, à partir des agréments honorés. La Finance débloque les fonds ; le chargé de compte verse et dépose le justificatif."
       />
       <CompanyContextBar ctx={ctx} section="Commissions" />
-      {loadError && <p role="alert" className="error">{loadError}</p>}
+      {loadError && (
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+      )}
       <Card>
         <Toolbar>
-          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">{loading ? 'Chargement…' : `${data.total} commission${data.total > 1 ? 's' : ''}`}</p>
+          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+            {loading ? 'Chargement…' : `${data.total} commission${data.total > 1 ? 's' : ''}`}
+          </p>
           <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
             État
-            <select value={status} onChange={(e) => { setPage(1); setStatus(e.target.value); }} style={{ width: 'auto', marginTop: 0 }}>
+            <select
+              value={status}
+              onChange={(e) => {
+                setPage(1);
+                setStatus(e.target.value);
+              }}
+              style={{ width: 'auto', marginTop: 0 }}
+            >
               <option value="">Tous</option>
-              {PAYOUT_STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              {PAYOUT_STATUS_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
             </select>
           </label>
         </Toolbar>
@@ -137,7 +171,14 @@ export default function CommissionsPage() {
         />
         <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onPage={setPage} />
       </Card>
-      <PayoutDialogs dialog={dialog} onClose={() => setDialog(null)} onDone={async () => { setDialog(null); await load(); }} />
+      <PayoutDialogs
+        dialog={dialog}
+        onClose={() => setDialog(null)}
+        onDone={async () => {
+          setDialog(null);
+          await load();
+        }}
+      />
     </>
   );
 }

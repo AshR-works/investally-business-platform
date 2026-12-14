@@ -10,7 +10,8 @@ import { GetAmbassadorSuggestionsHandler } from '../application/certification-us
 export class AmbassadorSuggestionsController {
   constructor(private readonly suggestions: GetAmbassadorSuggestionsHandler) {}
 
-  @Get() @Protected('bd.ambassador.read')
+  @Get()
+  @Protected('bd.ambassador.read')
   get(@Access() access: AccessContext) {
     return this.suggestions.execute({ access });
   }

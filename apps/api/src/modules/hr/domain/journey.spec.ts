@@ -6,13 +6,28 @@ const ok = { title: 'Remettre le badge', owner: 'HR', dueOffsetDays: 0 };
 let n = 0;
 const launch = (reference = '2026-12-01') =>
   Journey.launch({
-    id: 'j1', employeeId: 'e1', kind: 'ONBOARDING', referenceDate: reference, launchedByUserId: 'u1', newId: () => `t${++n}`, now,
-    template: [{ title: 'A', owner: 'IT', dueOffsetDays: -3 }, { title: 'B', owner: 'MANAGER', dueOffsetDays: 0 }, { title: 'C', owner: 'HR', dueOffsetDays: 30 }],
+    id: 'j1',
+    employeeId: 'e1',
+    kind: 'ONBOARDING',
+    referenceDate: reference,
+    launchedByUserId: 'u1',
+    newId: () => `t${++n}`,
+    now,
+    template: [
+      { title: 'A', owner: 'IT', dueOffsetDays: -3 },
+      { title: 'B', owner: 'MANAGER', dueOffsetDays: 0 },
+      { title: 'C', owner: 'HR', dueOffsetDays: 30 },
+    ],
   });
 
 describe('validateTemplateTasks', () => {
   it('normalise les titres et garde l’ordre', () => {
-    expect(validateTemplateTasks([{ ...ok, title: '  Remettre   le badge ' }, { title: 'Autre', owner: 'IT', dueOffsetDays: -5 }])).toEqual([{ ...ok }, { title: 'Autre', owner: 'IT', dueOffsetDays: -5 }]);
+    expect(
+      validateTemplateTasks([
+        { ...ok, title: '  Remettre   le badge ' },
+        { title: 'Autre', owner: 'IT', dueOffsetDays: -5 },
+      ]),
+    ).toEqual([{ ...ok }, { title: 'Autre', owner: 'IT', dueOffsetDays: -5 }]);
   });
 
   it('refuse une liste vide ou trop longue', () => {
@@ -27,8 +42,14 @@ describe('validateTemplateTasks', () => {
     expect(() => validateTemplateTasks([{ ...ok, title: 'x'.repeat(151) }])).toThrow(/150/);
     expect(() => validateTemplateTasks([{ ...ok, owner: 'CEO' }])).toThrow(/responsable/);
     expect(() => validateTemplateTasks([{ ...ok, owner: undefined }])).toThrow(/responsable/);
-    for (const dueOffsetDays of [366, -366, 1.5, Number.NaN, undefined]) expect(() => validateTemplateTasks([{ ...ok, dueOffsetDays: dueOffsetDays as number }])).toThrow(/échéance/);
-    expect(validateTemplateTasks([{ ...ok, dueOffsetDays: 365 }, { ...ok, title: 'Z', dueOffsetDays: -365 }])).toHaveLength(2);
+    for (const dueOffsetDays of [366, -366, 1.5, Number.NaN, undefined])
+      expect(() => validateTemplateTasks([{ ...ok, dueOffsetDays: dueOffsetDays as number }])).toThrow(/échéance/);
+    expect(
+      validateTemplateTasks([
+        { ...ok, dueOffsetDays: 365 },
+        { ...ok, title: 'Z', dueOffsetDays: -365 },
+      ]),
+    ).toHaveLength(2);
   });
 
   it('refuse deux tâches de même titre (sans tenir compte de la casse)', () => {
@@ -55,21 +76,50 @@ describe('JourneyTemplate', () => {
 describe('Journey', () => {
   it('copie les tâches du modèle avec une échéance relative à la date de référence', () => {
     const j = launch('2026-12-01');
-    expect(j.tasks.map((t) => [t.title, t.dueOn])).toEqual([['A', '2026-11-28'], ['B', '2026-12-01'], ['C', '2026-12-31']]);
+    expect(j.tasks.map((t) => [t.title, t.dueOn])).toEqual([
+      ['A', '2026-11-28'],
+      ['B', '2026-12-01'],
+      ['C', '2026-12-31'],
+    ]);
     expect(j).toMatchObject({ status: 'ACTIVE', isActive: true, completedAt: null, version: 1 });
     expect(j.tasks.every((t) => t.doneAt === null && t.doneByUserId === null)).toBe(true);
     expect(new Set(j.tasks.map((t) => t.id)).size).toBe(3);
   });
 
   it('traverse le changement d’année et les années bissextiles', () => {
-    const j = Journey.launch({ id: 'j', employeeId: 'e', kind: 'OFFBOARDING', referenceDate: '2028-02-28', launchedByUserId: 'u', newId: () => `x${++n}`, now, template: [{ title: 'A', owner: 'HR', dueOffsetDays: 2 }, { title: 'B', owner: 'HR', dueOffsetDays: -59 }] });
+    const j = Journey.launch({
+      id: 'j',
+      employeeId: 'e',
+      kind: 'OFFBOARDING',
+      referenceDate: '2028-02-28',
+      launchedByUserId: 'u',
+      newId: () => `x${++n}`,
+      now,
+      template: [
+        { title: 'A', owner: 'HR', dueOffsetDays: 2 },
+        { title: 'B', owner: 'HR', dueOffsetDays: -59 },
+      ],
+    });
     expect(j.tasks.map((t) => t.dueOn)).toEqual(['2028-03-01', '2027-12-31']);
   });
 
   it('refuse une date de référence impossible, un modèle vide, une nature inconnue', () => {
     expect(() => launch('2026-02-30')).toThrow(/date valide/);
-    expect(() => Journey.launch({ id: 'j', employeeId: 'e', kind: 'ONBOARDING', referenceDate: '2026-12-01', launchedByUserId: 'u', newId: () => 'x', now, template: [] })).toThrow(/aucune tâche/);
-    expect(() => Journey.launch({ id: 'j', employeeId: 'e', kind: 'AUTRE' as 'ONBOARDING', referenceDate: '2026-12-01', launchedByUserId: 'u', newId: () => 'x', now, template: [ok as never] })).toThrow(/Nature/);
+    expect(() =>
+      Journey.launch({ id: 'j', employeeId: 'e', kind: 'ONBOARDING', referenceDate: '2026-12-01', launchedByUserId: 'u', newId: () => 'x', now, template: [] }),
+    ).toThrow(/aucune tâche/);
+    expect(() =>
+      Journey.launch({
+        id: 'j',
+        employeeId: 'e',
+        kind: 'AUTRE' as 'ONBOARDING',
+        referenceDate: '2026-12-01',
+        launchedByUserId: 'u',
+        newId: () => 'x',
+        now,
+        template: [ok as never],
+      }),
+    ).toThrow(/Nature/);
   });
 
   it('une tâche cochée garde sa date et son auteur ; la dernière tâche termine le parcours', () => {

@@ -27,7 +27,7 @@ export function checkPasswordPolicy(password: string, context: PasswordContext):
   if (new Set(lower).size <= 2) problems.push('Mot de passe trop répétitif');
 
   const local = context.email.split('@')[0]?.toLocaleLowerCase('fr') ?? '';
-  if (local.length >= 4 && lower.includes(local)) problems.push("Ne doit pas contenir votre adresse e-mail");
+  if (local.length >= 4 && lower.includes(local)) problems.push('Ne doit pas contenir votre adresse e-mail');
 
   const nameParts = context.displayName
     .toLocaleLowerCase('fr')

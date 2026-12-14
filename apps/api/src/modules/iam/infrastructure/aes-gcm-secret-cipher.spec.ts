@@ -8,7 +8,7 @@ const SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
 describe('AesGcmSecretCipher (C2)', () => {
   const cipher = new AesGcmSecretCipher(key());
 
-  it('chiffre puis déchiffre à l\'identique ; le chiffré ne contient pas le secret', () => {
+  it("chiffre puis déchiffre à l'identique ; le chiffré ne contient pas le secret", () => {
     const blob = cipher.encrypt(SECRET, 'user-1');
     expect(blob).toMatch(/^v1\.[\w-]+\.[\w-]+\.[\w-]+$/);
     expect(blob).not.toContain(SECRET);
@@ -19,12 +19,12 @@ describe('AesGcmSecretCipher (C2)', () => {
     expect(cipher.encrypt(SECRET, 'user-1')).not.toBe(cipher.encrypt(SECRET, 'user-1'));
   });
 
-  it('LIAISON À L\'UTILISATEUR : un secret copié sur un autre compte est indéchiffrable', () => {
+  it("LIAISON À L'UTILISATEUR : un secret copié sur un autre compte est indéchiffrable", () => {
     const blob = cipher.encrypt(SECRET, 'user-1');
     expect(() => cipher.decrypt(blob, 'user-2')).toThrow();
   });
 
-  it('détecte toute altération : chiffré, étiquette d\'authentification, IV', () => {
+  it("détecte toute altération : chiffré, étiquette d'authentification, IV", () => {
     const [version, iv, tag, data] = cipher.encrypt(SECRET, 'user-1').split('.');
     const flip = (part: string) => (part[0] === 'A' ? 'B' : 'A') + part.slice(1);
     for (const tampered of [`${version}.${iv}.${tag}.${flip(data)}`, `${version}.${iv}.${flip(tag)}.${data}`, `${version}.${flip(iv)}.${tag}.${data}`]) {
@@ -47,15 +47,21 @@ describe('AesGcmSecretCipher (C2)', () => {
     expect(() => new AesGcmSecretCipher(Buffer.alloc(16))).toThrow(/32 octets/);
   });
 
-  it("gère les secrets vides et non ASCII", () => {
+  it('gère les secrets vides et non ASCII', () => {
     expect(cipher.decrypt(cipher.encrypt('', 'u'), 'u')).toBe('');
     expect(cipher.decrypt(cipher.encrypt('é😀', 'u'), 'u')).toBe('é😀');
   });
 
   describe('fromConfig', () => {
     const config = (env: AppConfig['env'], encryptionKeyBase64: string | null): AppConfig => ({
-      env, cookieSecure: false, allowedOrigins: [], trustProxy: null, releasedDomains: null, publicUrl: 'http://127.0.0.1:3000',
-      mfa: { encryptionKeyBase64 }, email: { provider: 'log', microsoft365: null, googleRelay: null, logContent: false },
+      env,
+      cookieSecure: false,
+      allowedOrigins: [],
+      trustProxy: null,
+      releasedDomains: null,
+      publicUrl: 'http://127.0.0.1:3000',
+      mfa: { encryptionKeyBase64 },
+      email: { provider: 'log', microsoft365: null, googleRelay: null, logContent: false },
       documents: { directory: '/tmp/docs' },
       jwt: { privateKeyPem: null, publicKeyPem: null, issuer: 'i', audience: 'a' },
     });

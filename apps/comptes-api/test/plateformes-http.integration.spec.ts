@@ -20,7 +20,10 @@ describeDb('Plateformes et interface interne (PostgreSQL)', () => {
     process.env.SERVICE_TOKENS = `RH=${createHash('sha256').update(JETON_RH).digest('hex')}`;
     ({ t, api } = await startRbacApp());
   }, 60_000);
-  afterAll(async () => { await t.close(); delete process.env.SERVICE_TOKENS; });
+  afterAll(async () => {
+    await t.close();
+    delete process.env.SERVICE_TOKENS;
+  });
 
   const connexion = (email: string, plateforme: Plateforme, ip: string) =>
     api.call('POST', '/api/v1/auth/login', { body: { email, password: TEST_PASSWORD }, ip, headers: { origin: ORIGINES[plateforme] } });
@@ -59,7 +62,11 @@ describeDb('Plateformes et interface interne (PostgreSQL)', () => {
       const refus = await connexion(email, Plateforme.Administration, '10.120.1.1');
       expect(refus.status).toBe(401);
       // Réponse identique à un mauvais mot de passe : rien ne révèle que le compte existe ni qu'il entre ailleurs.
-      const mauvais = await api.call('POST', '/api/v1/auth/login', { body: { email, password: 'mauvais mot de passe' }, ip: '10.120.1.4', headers: { origin: ORIGINES[Plateforme.Administration] } });
+      const mauvais = await api.call('POST', '/api/v1/auth/login', {
+        body: { email, password: 'mauvais mot de passe' },
+        ip: '10.120.1.4',
+        headers: { origin: ORIGINES[Plateforme.Administration] },
+      });
       expect(refus.body).toEqual(mauvais.body);
       expect((await connexion(email, Plateforme.Finance, '10.120.1.2')).status).toBe(401);
       expect((await connexion(email, Plateforme.Rh, '10.120.1.3')).status).toBe(200);
@@ -70,10 +77,16 @@ describeDb('Plateformes et interface interne (PostgreSQL)', () => {
       const rh = await connexion(email, Plateforme.Rh, '10.120.2.1');
       const paire = cookieDe(rh, 'inv_session_rh')!.split(';')[0];
       // Même valeur présentée sous le nom du cookie CRM, depuis l'origine CRM : refusée.
-      const croise = await api.call('POST', '/api/v1/auth/refresh', { ip: '10.120.2.2', cookie: paire.replace('inv_session_rh', 'inv_session_crm'), headers: { origin: ORIGINES[Plateforme.Crm] } });
+      const croise = await api.call('POST', '/api/v1/auth/refresh', {
+        ip: '10.120.2.2',
+        cookie: paire.replace('inv_session_rh', 'inv_session_crm'),
+        headers: { origin: ORIGINES[Plateforme.Crm] },
+      });
       expect(croise.status).toBe(401);
       // Le cookie RH depuis l'origine CRM n'est pas lu : 401 également.
-      expect((await api.call('POST', '/api/v1/auth/refresh', { ip: '10.120.2.3', cookie: paire, headers: { origin: ORIGINES[Plateforme.Crm] } })).status).toBe(401);
+      expect((await api.call('POST', '/api/v1/auth/refresh', { ip: '10.120.2.3', cookie: paire, headers: { origin: ORIGINES[Plateforme.Crm] } })).status).toBe(
+        401,
+      );
     });
   });
 
@@ -97,7 +110,7 @@ describeDb('Plateformes et interface interne (PostgreSQL)', () => {
   });
 
   describe('révocation par plateforme (IW-4)', () => {
-    it("coupe la seule plateforme demandée, puis toutes ; 400 pour une plateforme inconnue ; chaque révocation est auditée", async () => {
+    it('coupe la seule plateforme demandée, puis toutes ; 400 pour une plateforme inconnue ; chaque révocation est auditée', async () => {
       const boss = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const cible = await createUserWithRoles(t, [RoleCode.Direction]);
       const admin = await mfaSession(t, api, boss.email, '10.120.4.1', 0, Plateforme.Administration);
@@ -125,7 +138,7 @@ describeDb('Plateformes et interface interne (PostgreSQL)', () => {
   });
 
   describe('interface interne (jeton de service)', () => {
-    it('401 sans jeton, avec un jeton inconnu ou avec un jeton de session ; 404 si la requête est relayée par l\'aiguilleur', async () => {
+    it("401 sans jeton, avec un jeton inconnu ou avec un jeton de session ; 404 si la requête est relayée par l'aiguilleur", async () => {
       const { email } = await createUserWithRoles(t, [RoleCode.Direction]);
       const session = await mfaSession(t, api, email, '10.120.5.1', 0, Plateforme.Rh);
       expect((await interne(`/interne/v1/sessions/${NIL}`, {})).status).toBe(401);

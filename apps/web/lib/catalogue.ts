@@ -89,7 +89,10 @@ export const CATALOGUE_STATUS: Record<CatalogueStatus, { label: string; tone: 'o
   ACTIVE: { label: 'Actif', tone: 'ok' },
   ARCHIVED: { label: 'Archivé', tone: 'neutral' },
 };
-export const CATALOGUE_STATUS_OPTIONS = [{ value: 'ACTIVE', label: 'Actifs' }, { value: 'ARCHIVED', label: 'Archivés' }] as const;
+export const CATALOGUE_STATUS_OPTIONS = [
+  { value: 'ACTIVE', label: 'Actifs' },
+  { value: 'ARCHIVED', label: 'Archivés' },
+] as const;
 
 /** Rubriques du catalogue, dans l'ordre où elles sont présentées, avec le droit de lecture qui les ouvre (`write` absent = lecture seule). */
 export type CatalogueSection = 'programs' | 'trainings' | 'modules' | 'rooms' | 'trainers' | 'rhythms';
@@ -176,7 +179,14 @@ export const weeksText = (weeks: number): string => `${weeks} semaine${weeks > 1
 
 /** Créneaux d'un jour de cours : « 09:00-12:00, 13:00-17:00 » écrit « 9h–12h, 13h–17h ». */
 export const slotsText = (slots: readonly string[]): string =>
-  slots.map((s) => s.split('-').map((hhmm) => `${Number(hhmm.slice(0, 2))}h${hhmm.slice(3) === '00' ? '' : hhmm.slice(3)}`).join('–')).join(', ');
+  slots
+    .map((s) =>
+      s
+        .split('-')
+        .map((hhmm) => `${Number(hhmm.slice(0, 2))}h${hhmm.slice(3) === '00' ? '' : hhmm.slice(3)}`)
+        .join('–'),
+    )
+    .join(', ');
 
 const text = (value: string) => value.trim();
 const amountInput = (value: string) => text(value).replace(/\s/g, '').replace(',', '.');
@@ -184,7 +194,11 @@ const validAmount = (value: string) => /^\d{1,10}(\.\d{1,2})?$/.test(value) && N
 
 // ───────────────────────────── Saisies ─────────────────────────────
 
-export interface ProgramForm { name: string; description: string; audience: string }
+export interface ProgramForm {
+  name: string;
+  description: string;
+  audience: string;
+}
 export const EMPTY_PROGRAM_FORM = (): ProgramForm => ({ name: '', description: '', audience: '' });
 export const formFromProgram = (p: Program): ProgramForm => ({ name: p.name, description: p.description ?? '', audience: p.audience ?? '' });
 export function validateProgram(form: ProgramForm): Partial<Record<keyof ProgramForm, string>> {
@@ -195,11 +209,24 @@ export function validateProgram(form: ProgramForm): Partial<Record<keyof Program
   if (text(form.audience).length > 500) errors.audience = 'Le public visé ne peut dépasser 500 caractères.';
   return errors;
 }
-export const programBody = (form: ProgramForm, version?: number) => ({ ...(version ? { version } : {}), name: text(form.name), description: text(form.description), audience: text(form.audience) });
+export const programBody = (form: ProgramForm, version?: number) => ({
+  ...(version ? { version } : {}),
+  name: text(form.name),
+  description: text(form.description),
+  audience: text(form.audience),
+});
 
-export interface ModuleForm { title: string; description: string; requiresWorkstations: boolean }
+export interface ModuleForm {
+  title: string;
+  description: string;
+  requiresWorkstations: boolean;
+}
 export const EMPTY_MODULE_FORM = (): ModuleForm => ({ title: '', description: '', requiresWorkstations: false });
-export const formFromModule = (m: CourseModule): ModuleForm => ({ title: m.title, description: m.description ?? '', requiresWorkstations: m.requiresWorkstations });
+export const formFromModule = (m: CourseModule): ModuleForm => ({
+  title: m.title,
+  description: m.description ?? '',
+  requiresWorkstations: m.requiresWorkstations,
+});
 export function validateModule(form: ModuleForm): Partial<Record<'title' | 'description', string>> {
   const errors: Partial<Record<'title' | 'description', string>> = {};
   if (!text(form.title)) errors.title = 'Le titre du module est obligatoire.';
@@ -207,18 +234,42 @@ export function validateModule(form: ModuleForm): Partial<Record<'title' | 'desc
   if (text(form.description).length > 1000) errors.description = 'La description ne peut dépasser 1000 caractères.';
   return errors;
 }
-export const moduleBody = (form: ModuleForm, version?: number) => ({ ...(version ? { version } : {}), title: text(form.title), description: text(form.description), requiresWorkstations: form.requiresWorkstations });
+export const moduleBody = (form: ModuleForm, version?: number) => ({
+  ...(version ? { version } : {}),
+  title: text(form.title),
+  description: text(form.description),
+  requiresWorkstations: form.requiresWorkstations,
+});
 
 /** Saisie d'un certificat : `moduleIds` est la liste ORDONNÉE des modules retenus. */
 export interface TrainingForm {
-  programId: string; title: string; objectives: string; prerequisites: string; priceAmount: string; modulePriceAmount: string; priceCurrency: string; moduleIds: string[];
+  programId: string;
+  title: string;
+  objectives: string;
+  prerequisites: string;
+  priceAmount: string;
+  modulePriceAmount: string;
+  priceCurrency: string;
+  moduleIds: string[];
 }
 export const EMPTY_TRAINING_FORM = (programId = ''): TrainingForm => ({
-  programId, title: '', objectives: '', prerequisites: '', priceAmount: '', modulePriceAmount: '', priceCurrency: DEFAULT_CURRENCY, moduleIds: [],
+  programId,
+  title: '',
+  objectives: '',
+  prerequisites: '',
+  priceAmount: '',
+  modulePriceAmount: '',
+  priceCurrency: DEFAULT_CURRENCY,
+  moduleIds: [],
 });
 export const formFromTraining = (t: Training): TrainingForm => ({
-  programId: t.programId, title: t.title, objectives: t.objectives ?? '', prerequisites: t.prerequisites ?? '',
-  priceAmount: t.pricing?.full ?? '', modulePriceAmount: t.pricing?.perModule ?? '', priceCurrency: t.pricing?.currency ?? DEFAULT_CURRENCY,
+  programId: t.programId,
+  title: t.title,
+  objectives: t.objectives ?? '',
+  prerequisites: t.prerequisites ?? '',
+  priceAmount: t.pricing?.full ?? '',
+  modulePriceAmount: t.pricing?.perModule ?? '',
+  priceCurrency: t.pricing?.currency ?? DEFAULT_CURRENCY,
   moduleIds: t.modules.map((m) => m.id),
 });
 export function validateTraining(form: TrainingForm, options: { creating: boolean }): Partial<Record<Exclude<keyof TrainingForm, 'moduleIds'>, string>> {
@@ -238,13 +289,24 @@ export function validateTraining(form: TrainingForm, options: { creating: boolea
 export function trainingBody(form: TrainingForm, version?: number) {
   const full = amountInput(form.priceAmount);
   const perModule = amountInput(form.modulePriceAmount);
-  const prices = full || perModule
-    ? { priceAmount: full || (version ? null : undefined), modulePriceAmount: perModule || (version ? null : undefined), priceCurrency: text(form.priceCurrency).toUpperCase() }
-    // À la modification, des prix vidés sont retirés (`null`) ; à la création, ils sont simplement absents.
-    : version ? { priceAmount: null, modulePriceAmount: null } : {};
+  const prices =
+    full || perModule
+      ? {
+          priceAmount: full || (version ? null : undefined),
+          modulePriceAmount: perModule || (version ? null : undefined),
+          priceCurrency: text(form.priceCurrency).toUpperCase(),
+        }
+      : // À la modification, des prix vidés sont retirés (`null`) ; à la création, ils sont simplement absents.
+        version
+        ? { priceAmount: null, modulePriceAmount: null }
+        : {};
   return {
     ...(version ? { version } : { programId: form.programId }),
-    title: text(form.title), objectives: text(form.objectives), prerequisites: text(form.prerequisites), moduleIds: form.moduleIds, ...prices,
+    title: text(form.title),
+    objectives: text(form.objectives),
+    prerequisites: text(form.prerequisites),
+    moduleIds: form.moduleIds,
+    ...prices,
   };
 }
 
@@ -257,10 +319,22 @@ export function moveModule(ids: readonly string[], index: number, step: -1 | 1):
   return next;
 }
 
-export interface RoomForm { name: string; kind: RoomKind; learnerSeats: string; unavailableSeats: string; trainerSeats: string; equipment: string }
+export interface RoomForm {
+  name: string;
+  kind: RoomKind;
+  learnerSeats: string;
+  unavailableSeats: string;
+  trainerSeats: string;
+  equipment: string;
+}
 export const EMPTY_ROOM_FORM = (): RoomForm => ({ name: '', kind: 'WORKSTATIONS', learnerSeats: '', unavailableSeats: '0', trainerSeats: '1', equipment: '' });
 export const formFromRoom = (r: Room): RoomForm => ({
-  name: r.name, kind: r.kind, learnerSeats: String(r.learnerSeats), unavailableSeats: String(r.unavailableSeats), trainerSeats: String(r.trainerSeats), equipment: r.equipment ?? '',
+  name: r.name,
+  kind: r.kind,
+  learnerSeats: String(r.learnerSeats),
+  unavailableSeats: String(r.unavailableSeats),
+  trainerSeats: String(r.trainerSeats),
+  equipment: r.equipment ?? '',
 });
 const wholeIn = (value: string, min: number, max: number) => {
   const n = Number(text(value));
@@ -272,19 +346,37 @@ export function validateRoom(form: RoomForm): Partial<Record<Exclude<keyof RoomF
   else if (text(form.name).length > 100) errors.name = 'Le nom ne peut dépasser 100 caractères.';
   if (!wholeIn(form.learnerSeats, 1, 1000)) errors.learnerSeats = 'Les postes apprenants doivent être un nombre entier entre 1 et 1000.';
   if (!wholeIn(form.unavailableSeats, 0, 1000)) errors.unavailableSeats = 'Les postes hors service doivent être un nombre entier positif ou nul.';
-  else if (!errors.learnerSeats && Number(form.unavailableSeats) > Number(form.learnerSeats)) errors.unavailableSeats = 'Les postes hors service ne peuvent pas dépasser les postes apprenants.';
+  else if (!errors.learnerSeats && Number(form.unavailableSeats) > Number(form.learnerSeats))
+    errors.unavailableSeats = 'Les postes hors service ne peuvent pas dépasser les postes apprenants.';
   if (!wholeIn(form.trainerSeats, 0, 10)) errors.trainerSeats = 'Les postes formateur doivent être un nombre entier entre 0 et 10.';
   if (text(form.equipment).length > 1000) errors.equipment = 'Les équipements ne peuvent dépasser 1000 caractères.';
   return errors;
 }
 export const roomBody = (form: RoomForm, version?: number) => ({
-  ...(version ? { version } : {}), name: text(form.name), kind: form.kind, learnerSeats: Number(text(form.learnerSeats)), unavailableSeats: Number(text(form.unavailableSeats)),
-  trainerSeats: Number(text(form.trainerSeats)), equipment: text(form.equipment),
+  ...(version ? { version } : {}),
+  name: text(form.name),
+  kind: form.kind,
+  learnerSeats: Number(text(form.learnerSeats)),
+  unavailableSeats: Number(text(form.unavailableSeats)),
+  trainerSeats: Number(text(form.trainerSeats)),
+  equipment: text(form.equipment),
 });
 
-export interface TrainerForm { lastName: string; firstName: string; specialties: string; email: string; phone: string }
+export interface TrainerForm {
+  lastName: string;
+  firstName: string;
+  specialties: string;
+  email: string;
+  phone: string;
+}
 export const EMPTY_TRAINER_FORM = (): TrainerForm => ({ lastName: '', firstName: '', specialties: '', email: '', phone: '' });
-export const formFromTrainer = (t: Trainer): TrainerForm => ({ lastName: t.lastName, firstName: t.firstName, specialties: t.specialties ?? '', email: t.email ?? '', phone: t.phone ?? '' });
+export const formFromTrainer = (t: Trainer): TrainerForm => ({
+  lastName: t.lastName,
+  firstName: t.firstName,
+  specialties: t.specialties ?? '',
+  email: t.email ?? '',
+  phone: t.phone ?? '',
+});
 export function validateTrainer(form: TrainerForm): Partial<Record<keyof TrainerForm, string>> {
   const errors: Partial<Record<keyof TrainerForm, string>> = {};
   if (!text(form.lastName)) errors.lastName = 'Le nom est obligatoire.';
@@ -292,7 +384,8 @@ export function validateTrainer(form: TrainerForm): Partial<Record<keyof Trainer
   if (!text(form.firstName)) errors.firstName = 'Le prénom est obligatoire.';
   else if (text(form.firstName).length > 100) errors.firstName = 'Le prénom ne peut dépasser 100 caractères.';
   if (text(form.specialties).length > 500) errors.specialties = 'Les spécialités ne peuvent dépasser 500 caractères.';
-  if (text(form.email) && (text(form.email).length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text(form.email)))) errors.email = 'L’adresse e-mail n’est pas valide.';
+  if (text(form.email) && (text(form.email).length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text(form.email))))
+    errors.email = 'L’adresse e-mail n’est pas valide.';
   if (text(form.phone)) {
     const problem = phoneProblem(form.phone);
     if (problem) errors.phone = problem;
@@ -300,6 +393,10 @@ export function validateTrainer(form: TrainerForm): Partial<Record<keyof Trainer
   return errors;
 }
 export const trainerBody = (form: TrainerForm, version?: number) => ({
-  ...(version ? { version } : {}), lastName: text(form.lastName), firstName: text(form.firstName), specialties: text(form.specialties), email: text(form.email),
+  ...(version ? { version } : {}),
+  lastName: text(form.lastName),
+  firstName: text(form.firstName),
+  specialties: text(form.specialties),
+  email: text(form.email),
   phone: text(form.phone) ? cleanPhone(form.phone) : '',
 });

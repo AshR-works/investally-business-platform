@@ -34,7 +34,13 @@ export class InMemoryAppointments implements AppointmentRepository {
   }
   async findConflicts(q: { organizerUserId: string; startsAt: Date; endsAt: Date; excludeId?: string }) {
     return this.items
-      .filter((a) => a.organizerUserId === q.organizerUserId && a.status === AppointmentStatus.Planned && a.id !== q.excludeId && a.overlaps({ startsAt: q.startsAt, endsAt: q.endsAt }))
+      .filter(
+        (a) =>
+          a.organizerUserId === q.organizerUserId &&
+          a.status === AppointmentStatus.Planned &&
+          a.id !== q.excludeId &&
+          a.overlaps({ startsAt: q.startsAt, endsAt: q.endsAt }),
+      )
       .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
       .map((a) => this.item(a));
   }
@@ -47,6 +53,11 @@ export class InMemoryAppointments implements AppointmentRepository {
       .filter((a) => !q.offerId || a.offerId === q.offerId)
       .filter((a) => !q.ownerIds || q.ownerIds.includes(this.companies.items.find((c) => c.id === a.companyId)?.ownerUserId ?? ''))
       .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime() || a.createdAt.getTime() - b.createdAt.getTime());
-    return { items: rows.slice((q.page - 1) * q.pageSize, q.page * q.pageSize).map((a) => this.item(a)), total: rows.length, page: q.page, pageSize: q.pageSize };
+    return {
+      items: rows.slice((q.page - 1) * q.pageSize, q.page * q.pageSize).map((a) => this.item(a)),
+      total: rows.length,
+      page: q.page,
+      pageSize: q.pageSize,
+    };
   }
 }

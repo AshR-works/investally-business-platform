@@ -170,7 +170,8 @@ export function validateEnd(form: EndForm, contract: Pick<Contract, 'start' | 'e
   const errors: EndErrors = {};
   if (!isIsoDate(form.endedOn)) errors.endedOn = 'Indiquez la date de fin effective.';
   else if (form.endedOn < contract.start) errors.endedOn = 'La date de fin effective ne peut pas précéder le début du contrat.';
-  else if (contract.end && form.endedOn > contract.end) errors.endedOn = 'La date de fin effective ne peut pas dépasser la fin prévue : prolongez d’abord le contrat.';
+  else if (contract.end && form.endedOn > contract.end)
+    errors.endedOn = 'La date de fin effective ne peut pas dépasser la fin prévue : prolongez d’abord le contrat.';
   if (!END_REASONS.some((r) => r.code === form.reason)) errors.reason = 'Choisissez un motif dans la liste.';
   return errors;
 }
@@ -188,7 +189,8 @@ export const typeFormOf = (t: ContractType): TypeForm => ({ code: t.code, label:
 
 export function validateTypeForm(form: TypeForm, options: { creating: boolean }): TypeErrors {
   const errors: TypeErrors = {};
-  if (options.creating && !/^[A-Z][A-Z0-9_]{1,29}$/.test(form.code.trim().toUpperCase())) errors.code = 'Majuscules, chiffres et _ (2 à 30 caractères), en commençant par une lettre.';
+  if (options.creating && !/^[A-Z][A-Z0-9_]{1,29}$/.test(form.code.trim().toUpperCase()))
+    errors.code = 'Majuscules, chiffres et _ (2 à 30 caractères), en commençant par une lettre.';
   const label = form.label.trim();
   if (!label) errors.label = 'Le libellé est obligatoire.';
   else if (label.length > 100) errors.label = 'Le libellé ne peut dépasser 100 caractères.';

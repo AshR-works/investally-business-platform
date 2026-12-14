@@ -5,17 +5,23 @@ import { IsIn, IsInt, IsUUID, Min } from 'class-validator';
 export const MANUAL_STATUSES = ['TARGET', 'CONTACTED', 'QUALIFIED'] as const;
 
 export class ChangeStatusDto {
-  @ApiProperty({ minimum: 1 }) @IsInt() @Min(1)
+  @ApiProperty({ minimum: 1 })
+  @IsInt()
+  @Min(1)
   version!: number;
 
-  @ApiProperty({ enum: MANUAL_STATUSES }) @IsIn(MANUAL_STATUSES)
+  @ApiProperty({ enum: MANUAL_STATUSES })
+  @IsIn(MANUAL_STATUSES)
   status!: (typeof MANUAL_STATUSES)[number];
 }
 
 export class ReassignDto {
-  @ApiProperty({ minimum: 1 }) @IsInt() @Min(1)
+  @ApiProperty({ minimum: 1 })
+  @IsInt()
+  @Min(1)
   version!: number;
 
-  @ApiProperty({ format: 'uuid' }) @IsUUID()
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
   ownerUserId!: string;
 }

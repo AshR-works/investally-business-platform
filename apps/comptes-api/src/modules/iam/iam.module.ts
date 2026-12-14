@@ -4,7 +4,13 @@ import { AuditModule } from '../audit/audit.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { IssuePasswordResetUseCase, RequestPasswordResetUseCase, ResetPasswordUseCase } from './application/admin/password-reset.use-cases';
 import { AcceptInvitationUseCase, InviteUserUseCase, ResendInvitationUseCase } from './application/admin/invitations.use-cases';
-import { ListOwnSessionsHandler, LoginHistoryHandler, RevokeOtherSessionsUseCase, RevokeSessionUseCase, RevokeUserSessionsUseCase } from './application/admin/session-management.use-cases';
+import {
+  ListOwnSessionsHandler,
+  LoginHistoryHandler,
+  RevokeOtherSessionsUseCase,
+  RevokeSessionUseCase,
+  RevokeUserSessionsUseCase,
+} from './application/admin/session-management.use-cases';
 import { AssignRolesUseCase, SetUserStatusUseCase, UpdateUserUseCase } from './application/admin/user-management.use-cases';
 import { ADMIN_EXPORT_READER, ExportAdminDataHandler } from './application/admin/admin-exports';
 import { GetUserHandler, ListRolesHandler, ListUsersHandler } from './application/admin/user-queries';
@@ -24,8 +30,13 @@ import { ACCESS_TOKEN_SERVICE, INVITATION_TOKEN_FACTORY, PASSWORD_HASHER, REFRES
 import { RefreshSessionUseCase } from './application/refresh-session.use-case';
 import { SessionTokenService } from './application/session-token.service';
 import {
-  GRANT_READER, INVITATION_REPOSITORY, LOGIN_ATTEMPT_REPOSITORY, PASSWORD_HISTORY_REPOSITORY, REFRESH_TOKEN_REPOSITORY,
-  SESSION_REPOSITORY, USER_REPOSITORY,
+  GRANT_READER,
+  INVITATION_REPOSITORY,
+  LOGIN_ATTEMPT_REPOSITORY,
+  PASSWORD_HISTORY_REPOSITORY,
+  REFRESH_TOKEN_REPOSITORY,
+  SESSION_REPOSITORY,
+  USER_REPOSITORY,
 } from './domain/auth-repositories';
 import { AesGcmSecretCipher } from './infrastructure/aes-gcm-secret-cipher';
 import { Argon2PasswordHasher } from './infrastructure/argon2-password-hasher';
@@ -50,7 +61,13 @@ import { ApproveAdminRequestUseCase, CloseAdminRequestUseCase, ListAdminRequests
 import { PrismaAdminRequestRepository } from './infrastructure/prisma-admin-request.repository';
 import { EMERGENCY_ALERT_REPOSITORY } from './domain/emergency-alert';
 import { AcknowledgeEmergencyAlertUseCase, EmergencyAccessAlerter, ListOpenEmergencyAlertsHandler } from './application/admin/emergency-access.use-cases';
-import { CheckServicesHandler, ListActiveSessionsHandler, ListSupervisionEventsHandler, SERVICE_PROBE, SUPERVISION_READER } from './application/admin/supervision.queries';
+import {
+  CheckServicesHandler,
+  ListActiveSessionsHandler,
+  ListSupervisionEventsHandler,
+  SERVICE_PROBE,
+  SUPERVISION_READER,
+} from './application/admin/supervision.queries';
 import { PrismaEmergencyAlertRepository } from './infrastructure/prisma-emergency-alert.repository';
 import { PrismaSupervisionReader } from './infrastructure/prisma-supervision.reader';
 import { HttpServiceProbe } from './infrastructure/http-service-probe';
@@ -64,29 +81,78 @@ import { RequireMfaGuard, RequireRecentMfaGuard } from './presentation/mfa.guard
 /** Composition root du module Identity & Access. */
 @Module({
   imports: [AuditModule, NotificationsModule],
-  controllers: [AuthController, AdminUsersController, AdminRolesController, AdminRequestsController, SessionsController, AdminExportsController, InterneController, SupervisionController, EmergencyAlertsController],
+  controllers: [
+    AuthController,
+    AdminUsersController,
+    AdminRolesController,
+    AdminRequestsController,
+    SessionsController,
+    AdminExportsController,
+    InterneController,
+    SupervisionController,
+    EmergencyAlertsController,
+  ],
   providers: [
-    CreateUserUseCase, LoginUseCase, RefreshSessionUseCase, LogoutUseCase, ChangePasswordUseCase,
-    AuthenticateAccessTokenUseCase, SessionTokenService, AccessTokenGuard, RequireMfaGuard, RequireRecentMfaGuard,
-    AuthorizationService, GetProfileHandler, PermissionGuard,
-    InviteUserUseCase, ResendInvitationUseCase, AcceptInvitationUseCase, RequestPasswordResetUseCase, IssuePasswordResetUseCase, ResetPasswordUseCase, UpdateUserUseCase, SetUserStatusUseCase, AssignRolesUseCase,
-    ListUsersHandler, GetUserHandler, ListRolesHandler, ListOwnSessionsHandler, RevokeSessionUseCase, RevokeUserSessionsUseCase, RevokeOtherSessionsUseCase, LoginHistoryHandler,
+    CreateUserUseCase,
+    LoginUseCase,
+    RefreshSessionUseCase,
+    LogoutUseCase,
+    ChangePasswordUseCase,
+    AuthenticateAccessTokenUseCase,
+    SessionTokenService,
+    AccessTokenGuard,
+    RequireMfaGuard,
+    RequireRecentMfaGuard,
+    AuthorizationService,
+    GetProfileHandler,
+    PermissionGuard,
+    InviteUserUseCase,
+    ResendInvitationUseCase,
+    AcceptInvitationUseCase,
+    RequestPasswordResetUseCase,
+    IssuePasswordResetUseCase,
+    ResetPasswordUseCase,
+    UpdateUserUseCase,
+    SetUserStatusUseCase,
+    AssignRolesUseCase,
+    ListUsersHandler,
+    GetUserHandler,
+    ListRolesHandler,
+    ListOwnSessionsHandler,
+    RevokeSessionUseCase,
+    RevokeUserSessionsUseCase,
+    RevokeOtherSessionsUseCase,
+    LoginHistoryHandler,
     { provide: GRANT_READER, useClass: PrismaGrantReader },
     { provide: ROLE_CATALOG_READER, useClass: PrismaRoleCatalogReader },
     { provide: ADMIN_EXPORT_READER, useClass: PrismaAdminExportReader },
     ExportAdminDataHandler,
-    EtatDeSessionHandler, ComptesInternesHandler, JetonDeServiceGuard,
+    EtatDeSessionHandler,
+    ComptesInternesHandler,
+    JetonDeServiceGuard,
     { provide: INVITATION_REPOSITORY, useClass: PrismaInvitationRepository },
     // Validation à deux (D93, CPT4-2).
-    AdminRequestGate, ListAdminRequestsHandler, ApproveAdminRequestUseCase, CloseAdminRequestUseCase,
+    AdminRequestGate,
+    ListAdminRequestsHandler,
+    ApproveAdminRequestUseCase,
+    CloseAdminRequestUseCase,
     { provide: ADMIN_REQUEST_REPOSITORY, useClass: PrismaAdminRequestRepository },
     // Supervision et compte de secours (D93, CPT4-4, CPT4-5).
-    ListActiveSessionsHandler, ListSupervisionEventsHandler, CheckServicesHandler, EmergencyAccessAlerter, ListOpenEmergencyAlertsHandler, AcknowledgeEmergencyAlertUseCase,
+    ListActiveSessionsHandler,
+    ListSupervisionEventsHandler,
+    CheckServicesHandler,
+    EmergencyAccessAlerter,
+    ListOpenEmergencyAlertsHandler,
+    AcknowledgeEmergencyAlertUseCase,
     { provide: SUPERVISION_READER, useClass: PrismaSupervisionReader },
     { provide: SERVICE_PROBE, useClass: HttpServiceProbe },
     { provide: EMERGENCY_ALERT_REPOSITORY, useClass: PrismaEmergencyAlertRepository },
     { provide: INVITATION_TOKEN_FACTORY, useClass: Sha256RefreshTokenFactory },
-    StartMfaEnrollmentUseCase, ConfirmMfaEnrollmentUseCase, VerifyMfaUseCase, RegenerateRecoveryCodesUseCase, ResetMfaUseCase,
+    StartMfaEnrollmentUseCase,
+    ConfirmMfaEnrollmentUseCase,
+    VerifyMfaUseCase,
+    RegenerateRecoveryCodesUseCase,
+    ResetMfaUseCase,
     { provide: RECOVERY_CODE_REPOSITORY, useClass: PrismaRecoveryCodeRepository },
     { provide: RECOVERY_CODE_GENERATOR, useClass: CryptoRecoveryCodeGenerator },
     { provide: TOTP_GENERATOR, useClass: CryptoTotpGenerator },
@@ -106,7 +172,16 @@ import { RequireMfaGuard, RequireRecentMfaGuard } from './presentation/mfa.guard
   ],
   // S3.3 : les modules métier utiliseront ce garde et ce cas d'usage pour exiger une identité.
   // Les modules métier utilisent `@Protected(...)` : leurs contrôleurs ont besoin de ces gardes et de ce service.
-  exports: [AccessTokenGuard, RequireMfaGuard, RequireRecentMfaGuard, PermissionGuard, AuthorizationService, AuthenticateAccessTokenUseCase, CreateUserUseCase, ResetMfaUseCase],
+  exports: [
+    AccessTokenGuard,
+    RequireMfaGuard,
+    RequireRecentMfaGuard,
+    PermissionGuard,
+    AuthorizationService,
+    AuthenticateAccessTokenUseCase,
+    CreateUserUseCase,
+    ResetMfaUseCase,
+  ],
 })
 /**
  * Module Identité et accès : comptes, authentification, MFA, sessions, rôles et permissions, invitations et

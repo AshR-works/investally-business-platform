@@ -9,7 +9,17 @@ import { FormField, fieldProps } from '../form-field';
 import { Modal } from '../modal';
 
 /** Changement de statut d'une entreprise (CU-C-05) : confirmation ; le serveur refuse « Qualifiée » sans contact. */
-export function CompanyStatusDialog({ company, action, onClose, onDone }: { company: Company; action: StatusAction; onClose: () => void; onDone: () => Promise<void> }) {
+export function CompanyStatusDialog({
+  company,
+  action,
+  onClose,
+  onDone,
+}: {
+  company: Company;
+  action: StatusAction;
+  onClose: () => void;
+  onDone: () => Promise<void>;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const from = statusStyle(COMPANY_STATUS, company.status).label;
@@ -27,12 +37,22 @@ export function CompanyStatusDialog({ company, action, onClose, onDone }: { comp
   }
   return (
     <Modal title="Changer le statut" onClose={onClose}>
-      <p className="m-0 mb-3">« <strong>{company.name}</strong> » passe de <strong>{from}</strong> à <strong>{to}</strong>. Le changement est enregistré dans l’audit.</p>
+      <p className="m-0 mb-3">
+        « <strong>{company.name}</strong> » passe de <strong>{from}</strong> à <strong>{to}</strong>. Le changement est enregistré dans l’audit.
+      </p>
       {action.to === 'QUALIFIED' && <p className="m-0 mb-3 text-ink-2">Une entreprise ne peut être qualifiée que si elle a au moins un contact.</p>}
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <div className="row end">
-        <button type="button" className="secondary" onClick={onClose}>Retour</button>
-        <button type="button" disabled={busy} onClick={() => void confirm()}>{action.label}</button>
+        <button type="button" className="secondary" onClick={onClose}>
+          Retour
+        </button>
+        <button type="button" disabled={busy} onClick={() => void confirm()}>
+          {action.label}
+        </button>
       </div>
     </Modal>
   );
@@ -88,30 +108,61 @@ export function CompanyOwnerDialog({ company, onClose, onDone }: { company: Comp
   return (
     <Modal title="Changer de responsable" onClose={onClose}>
       <form onSubmit={(e) => void submit(e)} noValidate>
-        <p className="m-0 mb-3">« <strong>{company.name}</strong> » est suivie par <strong>{company.ownerName ?? 'un responsable inconnu'}</strong>. Ses opportunités, offres et rendez-vous suivent l’entreprise.</p>
-        {candidates === null && !error && <p role="status" className="m-0 text-ink-2">Chargement…</p>}
+        <p className="m-0 mb-3">
+          « <strong>{company.name}</strong> » est suivie par <strong>{company.ownerName ?? 'un responsable inconnu'}</strong>. Ses opportunités, offres et
+          rendez-vous suivent l’entreprise.
+        </p>
+        {candidates === null && !error && (
+          <p role="status" className="m-0 text-ink-2">
+            Chargement…
+          </p>
+        )}
         {candidates?.length === 0 && <p className="m-0 mb-3 text-ink-2">Personne d’autre n’est disponible dans votre périmètre.</p>}
         {candidates && candidates.length > 0 && (
           <>
             <FormField prefix={PREFIX} name="user" label="Nouveau responsable" error={errors.owner}>
               <select {...fieldProps(PREFIX, 'user', errors.owner)} value={owner} onChange={(e) => setOwner(e.target.value)}>
                 <option value="">Choisir…</option>
-                {candidates.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {candidates.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
               </select>
             </FormField>
             <div className="field">
               <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={confirmed} aria-invalid={errors.confirmed ? true : undefined} aria-describedby={errors.confirmed ? `${PREFIX}-confirm-error` : undefined} onChange={(e) => setConfirmed(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={confirmed}
+                  aria-invalid={errors.confirmed ? true : undefined}
+                  aria-describedby={errors.confirmed ? `${PREFIX}-confirm-error` : undefined}
+                  onChange={(e) => setConfirmed(e.target.checked)}
+                />
                 Je confirme le changement de responsable
               </label>
-              {errors.confirmed && <p id={`${PREFIX}-confirm-error`} className="field-error">{errors.confirmed}</p>}
+              {errors.confirmed && (
+                <p id={`${PREFIX}-confirm-error`} className="field-error">
+                  {errors.confirmed}
+                </p>
+              )}
             </div>
           </>
         )}
-        {error && <p role="alert" className="error">{error}</p>}
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
         <div className="row end">
-          <button type="button" className="secondary" onClick={onClose}>Retour</button>
-          {candidates && candidates.length > 0 && <button type="submit" disabled={busy}>Changer de responsable</button>}
+          <button type="button" className="secondary" onClick={onClose}>
+            Retour
+          </button>
+          {candidates && candidates.length > 0 && (
+            <button type="submit" disabled={busy}>
+              Changer de responsable
+            </button>
+          )}
         </div>
       </form>
     </Modal>

@@ -7,7 +7,10 @@ import { Facilitator } from '../../src/modules/business-development/domain/facil
 /** Dépôt de versements de commission en mémoire ; il lit entreprises et facilitateurs pour appliquer la portée comme le fait la base (un versement par agrément). */
 export class InMemoryPayouts implements CommissionPayoutRepository {
   readonly items: CommissionPayout[] = [];
-  constructor(private readonly companies: { items: Company[] }, private readonly facilitators: { items: Facilitator[] }) {}
+  constructor(
+    private readonly companies: { items: Company[] },
+    private readonly facilitators: { items: Facilitator[] },
+  ) {}
 
   async save(payout: CommissionPayout) {
     if (!this.items.includes(payout)) {

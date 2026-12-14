@@ -4,12 +4,27 @@ import { can, canAll, domainOf, isReleased } from '../lib/permissions';
 import type { Profile } from '../lib/types';
 
 const profile = (codes: string[], released?: string[] | null): Profile => ({
-  userId: 'u1', email: 'a@exemple.test', displayName: 'Test', roles: ['DIRECTION'], mfaEnrolled: true,
+  userId: 'u1',
+  email: 'a@exemple.test',
+  displayName: 'Test',
+  roles: ['DIRECTION'],
+  mfaEnrolled: true,
   permissions: codes.map((code) => ({ code, scope: 'ALL' as const })),
   ...(released === undefined ? {} : { releasedDomains: released }),
 });
 
-const ALL_CODES = ['iam.user.read', 'iam.role.read', 'hr.directory.read', 'hr.employee.read', 'bd.company.read', 'bd.contact.read', 'bd.offer.read', 'training.program.read', 'training.session.read', 'bd.commission.read'];
+const ALL_CODES = [
+  'iam.user.read',
+  'iam.role.read',
+  'hr.directory.read',
+  'hr.employee.read',
+  'bd.company.read',
+  'bd.contact.read',
+  'bd.offer.read',
+  'training.program.read',
+  'training.session.read',
+  'bd.commission.read',
+];
 
 describe('V1 : domaines publiés (interface)', () => {
   it('le domaine d’une permission est son premier segment', () => {
@@ -56,7 +71,9 @@ describe('V1 : domaines publiés (interface)', () => {
     expect(labels).toEqual(expect.arrayContaining(['directory', 'org-chart', 'staff', 'users', 'rights']));
     for (const hidden of ['companies', 'contacts', 'offers', 'training', 'sessions', 'commissions']) expect(labels).not.toContain(hidden);
     // Tout publié : le menu complet revient.
-    expect(availableModules(profile(ALL_CODES)).map((m) => m.id)).toEqual(expect.arrayContaining(['companies', 'contacts', 'offers', 'training', 'sessions', 'commissions']));
+    expect(availableModules(profile(ALL_CODES)).map((m) => m.id)).toEqual(
+      expect.arrayContaining(['companies', 'contacts', 'offers', 'training', 'sessions', 'commissions']),
+    );
   });
 
   it('les modules hors version rejoignent « À venir » avec ceux qui ne sont pas construits', () => {

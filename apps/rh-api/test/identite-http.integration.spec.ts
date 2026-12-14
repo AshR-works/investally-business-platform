@@ -135,11 +135,19 @@ describeDb('Identité de l’API RH (HTTP + PostgreSQL + faux service des compte
     expect((await api.call('GET', '/api/v1/hr/directory', { token: nouveau.token, ip: ip() })).status).toBe(200);
     expect((await api.call('GET', '/api/v1/hr/org-chart', { token: nouveau.token, ip: ip() })).status).toBe(200);
     // Une fiche liée à un compte se lit encore : seul le nom du compte manque.
-    const fiche = await api.call('POST', LISTE, { token: nouveau.token, ip: ip(), body: { lastName: 'Panne', firstName: 'Lecture', jobTitle: 'Test', department: 'RH', hiredOn: '2026-03-02' } });
+    const fiche = await api.call('POST', LISTE, {
+      token: nouveau.token,
+      ip: ip(),
+      body: { lastName: 'Panne', firstName: 'Lecture', jobTitle: 'Test', department: 'RH', hiredOn: '2026-03-02' },
+    });
     expect(fiche.status).toBe(201);
     expect((await api.call('GET', `${LISTE}/${fiche.body.id}`, { token: nouveau.token, ip: ip() })).status).toBe(200);
     // Lier un compte exige sa réponse : 503, jamais « compte introuvable ».
-    const lien = await api.call('PUT', `${LISTE}/${fiche.body.id}`, { token: nouveau.token, ip: ip(), body: { version: fiche.body.version, userId: actif.userId } });
+    const lien = await api.call('PUT', `${LISTE}/${fiche.body.id}`, {
+      token: nouveau.token,
+      ip: ip(),
+      body: { version: fiche.body.version, userId: actif.userId },
+    });
     expect(lien.status).toBe(503);
     // Dernier état connu « inactive » : une panne ne la rouvre pas.
     expect((await lire(revoque.token)).status).toBe(401);

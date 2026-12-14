@@ -71,10 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshState = useCallback(async () => {
-    const [me, loaded] = await Promise.all([
-      api<{ mfaVerified: boolean }>('/auth/me'),
-      api<Profile>('/auth/me/profile'),
-    ]);
+    const [me, loaded] = await Promise.all([api<{ mfaVerified: boolean }>('/auth/me'), api<Profile>('/auth/me/profile')]);
     setProfile(loaded);
     setStatus(me.mfaVerified ? 'ready' : loaded.mfaEnrolled ? 'mfa-verify' : 'mfa-enroll');
   }, []);

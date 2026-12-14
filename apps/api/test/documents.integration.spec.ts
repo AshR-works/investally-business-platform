@@ -15,10 +15,11 @@ const pdf = (extra = '') => Buffer.from(`%PDF-1.7\n${extra}%%EOF`);
 const png = () => Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(32)]);
 const zip = (...names: string[]) => Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.from(names.join('\u0000'))]);
 const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
-const filesUnder = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
-  const path = join(dir, name);
-  return statSync(path).isDirectory() ? filesUnder(path) : [path];
-});
+const filesUnder = (dir: string): string[] =>
+  readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? filesUnder(path) : [path];
+  });
 
 describeDb('Documents (PostgreSQL + disque)', () => {
   const storageDir = mkdtempSync(join(tmpdir(), 'investally-docs-it-'));
@@ -49,9 +50,20 @@ describeDb('Documents (PostgreSQL + disque)', () => {
       return { token: session.token, ip: addr };
     };
     const otherChef = await createUserWithRoles(t, [RoleCode.HeadOfSales]);
-    const sessions = { chef: await s(chef), otherChef: await s(otherChef), marie: await s(marie), paul: await s(paul), direction: await s(direction), support: await s(support) };
+    const sessions = {
+      chef: await s(chef),
+      otherChef: await s(otherChef),
+      marie: await s(marie),
+      paul: await s(paul),
+      direction: await s(direction),
+      support: await s(support),
+    };
     const company = async (as: { token: string; ip: string }, label: string) => {
-      const res = await api.call('POST', '/api/v1/companies', { token: as.token, ip: as.ip, body: { name: `Société ${label} ${Math.random().toString(36).slice(2, 8)}` } });
+      const res = await api.call('POST', '/api/v1/companies', {
+        token: as.token,
+        ip: as.ip,
+        body: { name: `Société ${label} ${Math.random().toString(36).slice(2, 8)}` },
+      });
       expect(res.status).toBe(201);
       return res.body.id as string;
     };
@@ -59,9 +71,15 @@ describeDb('Documents (PostgreSQL + disque)', () => {
   }
 
   const upload = (as: { token: string; ip: string }, ownerId: string, bytes: Buffer, fileName = 'decharge.pdf', extra = '') =>
-    api.call('POST', `/api/v1/documents?ownerType=company&ownerId=${ownerId}&title=${encodeURIComponent('Décharge signée')}&category=DECHARGE&fileName=${encodeURIComponent(fileName)}${extra}`, {
-      token: as.token, ip: as.ip, raw: { type: OCTET, data: bytes },
-    });
+    api.call(
+      'POST',
+      `/api/v1/documents?ownerType=company&ownerId=${ownerId}&title=${encodeURIComponent('Décharge signée')}&category=DECHARGE&fileName=${encodeURIComponent(fileName)}${extra}`,
+      {
+        token: as.token,
+        ip: as.ip,
+        raw: { type: OCTET, data: bytes },
+      },
+    );
 
   describe('cycle complet', () => {
     it('envoi → liste → détail → téléchargement → nouvelle version → archivage, avec audit et fichiers sur disque', async () => {
@@ -69,7 +87,14 @@ describeDb('Documents (PostgreSQL + disque)', () => {
       const v1 = pdf('première version');
       const created = await upload(w.sessions.marie, w.marieCompany, v1);
       expect(created.status).toBe(201);
-      expect(created.body.current).toMatchObject({ number: 1, fileName: 'decharge.pdf', mimeType: 'application/pdf', sizeBytes: v1.length, sha256: sha256(v1), scanStatus: 'PENDING' });
+      expect(created.body.current).toMatchObject({
+        number: 1,
+        fileName: 'decharge.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: v1.length,
+        sha256: sha256(v1),
+        scanStatus: 'PENDING',
+      });
       const id = created.body.id as string;
 
       const list = await api.call('GET', `/api/v1/documents?ownerType=company&ownerId=${w.marieCompany}`, w.sessions.marie);
@@ -89,7 +114,10 @@ describeDb('Documents (PostgreSQL + disque)', () => {
       expect(dl.headers.get('x-document-scan-status')).toBe('PENDING');
 
       const v2 = pdf('seconde version');
-      const second = await api.call('POST', `/api/v1/documents/${id}/versions?fileName=decharge-v2.pdf`, { ...w.sessions.marie, raw: { type: OCTET, data: v2 } });
+      const second = await api.call('POST', `/api/v1/documents/${id}/versions?fileName=decharge-v2.pdf`, {
+        ...w.sessions.marie,
+        raw: { type: OCTET, data: v2 },
+      });
       expect(second.status).toBe(201);
       expect(second.body.current.number).toBe(2);
       const old = await api.call('GET', `/api/v1/documents/${id}/download?version=1`, w.sessions.marie);
@@ -129,8 +157,8 @@ describeDb('Documents (PostgreSQL + disque)', () => {
     }, 60_000);
   });
 
-  describe('droits et IDOR : un document n\'est jamais plus accessible que son entreprise', () => {
-    it('une autre équipe reçoit « introuvable » partout, avec la même réponse que pour un identifiant qui n\'existe pas', async () => {
+  describe("droits et IDOR : un document n'est jamais plus accessible que son entreprise", () => {
+    it("une autre équipe reçoit « introuvable » partout, avec la même réponse que pour un identifiant qui n'existe pas", async () => {
       const w = await world();
       const created = await upload(w.sessions.marie, w.marieCompany, pdf('secret'));
       const id = created.body.id as string;
@@ -153,7 +181,7 @@ describeDb('Documents (PostgreSQL + disque)', () => {
       expect(hidden.body).toEqual(unknown.body);
     }, 90_000);
 
-    it('le chef d\'équipe voit et télécharge ; la Direction lit et télécharge mais ne peut ni envoyer ni archiver (403) ; le Support n\'a aucun droit documentaire (403)', async () => {
+    it("le chef d'équipe voit et télécharge ; la Direction lit et télécharge mais ne peut ni envoyer ni archiver (403) ; le Support n'a aucun droit documentaire (403)", async () => {
       const w = await world();
       const id = (await upload(w.sessions.marie, w.marieCompany, pdf('partagé'))).body.id as string;
       expect((await api.call('GET', `/api/v1/documents/${id}/download`, w.sessions.chef)).status).toBe(200);
@@ -190,9 +218,22 @@ describeDb('Documents (PostgreSQL + disque)', () => {
       expect((await upload(m, w.marieCompany, png(), 'image.pdf')).status).toBe(400);
       expect((await upload(m, w.marieCompany, zip('[Content_Types].xml', 'word/document.xml', 'word/vbaProject.bin'), 'a.docx')).status).toBe(400);
       expect((await upload(m, w.marieCompany, pdf(), 'a.pdf', '&category=PIRATE')).status).toBe(400);
-      expect((await api.call('POST', `/api/v1/documents?ownerType=company&ownerId=pas-un-uuid&title=t&fileName=a.pdf`, { ...m, raw: { type: OCTET, data: pdf() } })).status).toBe(400);
-      expect((await api.call('POST', `/api/v1/documents?ownerType=offre&ownerId=${w.marieCompany}&title=t&fileName=a.pdf`, { ...m, raw: { type: OCTET, data: pdf() } })).status).toBe(400);
-      expect((await api.call('POST', `/api/v1/documents?ownerType=company&ownerId=${w.marieCompany}&fileName=a.pdf`, { ...m, raw: { type: OCTET, data: pdf() } })).status).toBe(400);
+      expect(
+        (await api.call('POST', `/api/v1/documents?ownerType=company&ownerId=pas-un-uuid&title=t&fileName=a.pdf`, { ...m, raw: { type: OCTET, data: pdf() } }))
+          .status,
+      ).toBe(400);
+      expect(
+        (
+          await api.call('POST', `/api/v1/documents?ownerType=offre&ownerId=${w.marieCompany}&title=t&fileName=a.pdf`, {
+            ...m,
+            raw: { type: OCTET, data: pdf() },
+          })
+        ).status,
+      ).toBe(400);
+      expect(
+        (await api.call('POST', `/api/v1/documents?ownerType=company&ownerId=${w.marieCompany}&fileName=a.pdf`, { ...m, raw: { type: OCTET, data: pdf() } }))
+          .status,
+      ).toBe(400);
       const big = Buffer.concat([pdf(), Buffer.alloc(10 * 1024 * 1024)]);
       expect((await upload(m, w.marieCompany, big)).status).toBe(413);
       expect((await api.call('GET', `/api/v1/documents/${NIL}/download?version=0`, m)).status).toBe(400);
@@ -208,7 +249,7 @@ describeDb('Documents (PostgreSQL + disque)', () => {
       expect(await t.prisma.db.document.count()).toBe(documents);
     }, 60_000);
 
-    it('règles publiées par l\'API : taille maximale, extensions, catégories', async () => {
+    it("règles publiées par l'API : taille maximale, extensions, catégories", async () => {
       const w = await world();
       const res = await api.call('GET', '/api/v1/documents/meta', w.sessions.marie);
       expect(res.body.maxBytes).toBe(10 * 1024 * 1024);
@@ -218,7 +259,7 @@ describeDb('Documents (PostgreSQL + disque)', () => {
   });
 
   describe('intégrité et immutabilité', () => {
-    it('un fichier altéré sur le disque n\'est jamais servi : refus, incident audité', async () => {
+    it("un fichier altéré sur le disque n'est jamais servi : refus, incident audité", async () => {
       const w = await world();
       const created = await upload(w.sessions.marie, w.marieCompany, pdf('intact'));
       const id = created.body.id as string;
@@ -231,7 +272,7 @@ describeDb('Documents (PostgreSQL + disque)', () => {
       expect(incident?.newValue).toMatchObject({ event: 'integrity_failed', version: 1 });
     }, 60_000);
 
-    it('la base refuse de modifier le contenu d\'une version ou de la supprimer ; seul le résultat de l\'analyse antivirus peut évoluer', async () => {
+    it("la base refuse de modifier le contenu d'une version ou de la supprimer ; seul le résultat de l'analyse antivirus peut évoluer", async () => {
       const w = await world();
       const id = (await upload(w.sessions.marie, w.marieCompany, pdf('figé'))).body.id as string;
       const version = await t.prisma.db.documentVersion.findFirstOrThrow({ where: { documentId: id } });
@@ -245,12 +286,18 @@ describeDb('Documents (PostgreSQL + disque)', () => {
     it('ajouts de version simultanés : jamais deux versions de même numéro ; chacun réussit avec un numéro distinct ou reçoit un conflit', async () => {
       const w = await world();
       const id = (await upload(w.sessions.marie, w.marieCompany, pdf('base'))).body.id as string;
-      const results = await Promise.all([1, 2, 3, 4].map((n) => api.call('POST', `/api/v1/documents/${id}/versions?fileName=v${n}.pdf`, { ...w.sessions.marie, raw: { type: OCTET, data: pdf(`concurrent ${n}`) } })));
+      const results = await Promise.all(
+        [1, 2, 3, 4].map((n) =>
+          api.call('POST', `/api/v1/documents/${id}/versions?fileName=v${n}.pdf`, { ...w.sessions.marie, raw: { type: OCTET, data: pdf(`concurrent ${n}`) } }),
+        ),
+      );
       const statuses = results.map((r) => r.status);
       expect(statuses.every((s) => s === 201 || s === 409)).toBe(true);
       const created = statuses.filter((s) => s === 201).length;
       expect(created).toBeGreaterThanOrEqual(1);
-      const numbers = (await t.prisma.db.documentVersion.findMany({ where: { documentId: id }, orderBy: { versionNumber: 'asc' } })).map((v) => v.versionNumber);
+      const numbers = (await t.prisma.db.documentVersion.findMany({ where: { documentId: id }, orderBy: { versionNumber: 'asc' } })).map(
+        (v) => v.versionNumber,
+      );
       expect(numbers).toEqual(Array.from({ length: created + 1 }, (_, i) => i + 1));
       expect((await t.prisma.db.document.findUniqueOrThrow({ where: { id } })).currentVersionNumber).toBe(created + 1);
       // Aucun fichier orphelin : chaque refus (409) a retiré le contenu qu'il venait d'écrire.

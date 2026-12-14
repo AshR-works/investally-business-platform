@@ -7,7 +7,14 @@ const make = (extra: Record<string, unknown> = {}) =>
 
 describe('Décharge — enregistrement', () => {
   it('est valide dès l’enregistrement ; le nom est nettoyé, la version vaut 1', () => {
-    expect(make()).toMatchObject({ status: ReceiptStatus.Valid, receivedOn: '2026-11-03', receivedBy: 'Alain Fotso', version: 1, cancelledReason: null, cancelledAt: null });
+    expect(make()).toMatchObject({
+      status: ReceiptStatus.Valid,
+      receivedOn: '2026-11-03',
+      receivedBy: 'Alain Fotso',
+      version: 1,
+      cancelledReason: null,
+      cancelledAt: null,
+    });
   });
   it('accepte le jour du dépôt et le jour même', () => {
     expect(make({ receivedOn: '2026-11-02' }).receivedOn).toBe('2026-11-02');

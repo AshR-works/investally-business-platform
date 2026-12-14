@@ -2,8 +2,19 @@ import { describe, expect, it } from 'vitest';
 // Cohérence interface ↔ serveur : le domaine RÉEL de la relance valide les mêmes saisies.
 import { Followup } from '../../api/src/modules/business-development/domain/followup';
 import {
-  addDays, buildFollowupBody, channelLabel, EMPTY_FOLLOWUP_FORM, FOLLOWUP_CHANNELS, FOLLOWUP_FILTERS, FOLLOWUP_STATUS, followupActions, followupListParams, formFromFollowup,
-  type FollowupForm, validateClosingText, validateFollowupFields,
+  addDays,
+  buildFollowupBody,
+  channelLabel,
+  EMPTY_FOLLOWUP_FORM,
+  FOLLOWUP_CHANNELS,
+  FOLLOWUP_FILTERS,
+  FOLLOWUP_STATUS,
+  followupActions,
+  followupListParams,
+  formFromFollowup,
+  type FollowupForm,
+  validateClosingText,
+  validateFollowupFields,
 } from '../lib/followups';
 import { availableActions } from '../lib/offers';
 import type { Followup as FollowupView } from '../lib/types';
@@ -20,8 +31,21 @@ const serverAccepts = (f: FollowupForm): boolean => {
   }
 };
 const view = (patch: Partial<FollowupView> = {}): FollowupView => ({
-  id: 'f1', offerId: 'o1', offerReference: 'OFF-2026-0001', companyId: 'c1', companyName: 'Atlas', dueOn: '2026-11-10', channel: 'CALL', note: 'Rappeler', status: 'PLANNED',
-  resultNote: null, closedAt: null, overdue: false, createdAt: '2026-11-04T10:00:00Z', version: 2, ...patch,
+  id: 'f1',
+  offerId: 'o1',
+  offerReference: 'OFF-2026-0001',
+  companyId: 'c1',
+  companyName: 'Atlas',
+  dueOn: '2026-11-10',
+  channel: 'CALL',
+  note: 'Rappeler',
+  status: 'PLANNED',
+  resultNote: null,
+  closedAt: null,
+  overdue: false,
+  createdAt: '2026-11-04T10:00:00Z',
+  version: 2,
+  ...patch,
 });
 
 describe('relances : dates et formulaire', () => {
@@ -40,9 +64,21 @@ describe('relances : dates et formulaire', () => {
 
 describe('relances : saisie identique à celle du serveur', () => {
   it.each([
-    [{}], [{ dueOn: '2026-11-04' }], [{ dueOn: '2026-11-03' }], [{ dueOn: '' }], [{ dueOn: '2026-02-31' }], [{ dueOn: '10/11/2026' }],
-    [{ channel: 'EMAIL' }], [{ channel: 'WHATSAPP' }], [{ channel: 'MEETING' }], [{ channel: 'OTHER' }], [{ channel: 'PIGEON' }], [{ channel: '' }],
-    [{ note: '' }], [{ note: 'x'.repeat(500) }], [{ note: 'x'.repeat(501) }],
+    [{}],
+    [{ dueOn: '2026-11-04' }],
+    [{ dueOn: '2026-11-03' }],
+    [{ dueOn: '' }],
+    [{ dueOn: '2026-02-31' }],
+    [{ dueOn: '10/11/2026' }],
+    [{ channel: 'EMAIL' }],
+    [{ channel: 'WHATSAPP' }],
+    [{ channel: 'MEETING' }],
+    [{ channel: 'OTHER' }],
+    [{ channel: 'PIGEON' }],
+    [{ channel: '' }],
+    [{ note: '' }],
+    [{ note: 'x'.repeat(500) }],
+    [{ note: 'x'.repeat(501) }],
   ])('%j : l’interface et le serveur répondent pareil', (patch) => {
     const f = form(patch);
     expect(Object.keys(validateFollowupFields(f, context)).length === 0, JSON.stringify(patch)).toBe(serverAccepts(f));

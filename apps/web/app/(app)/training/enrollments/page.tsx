@@ -33,15 +33,29 @@ export default function EnrollmentsPage() {
         eyebrow="Investudy"
         title="Inscriptions"
         description="Les inscriptions des apprenants aux sessions. Une inscription en attente occupe déjà une place et consomme son agrément ; le Responsable Investudy la confirme, l’annule ou la replace sur une autre session."
-        actions={can(profile, ENROLLMENT_PERMISSIONS.enroll) && (
-          <button type="button" onClick={() => setEnrolling(true)} className="inline-flex items-center gap-2">
-            <Icon name="plus" className="size-4" />Nouvelle inscription
-          </button>
-        )}
+        actions={
+          can(profile, ENROLLMENT_PERMISSIONS.enroll) && (
+            <button type="button" onClick={() => setEnrolling(true)} className="inline-flex items-center gap-2">
+              <Icon name="plus" className="size-4" />
+              Nouvelle inscription
+            </button>
+          )
+        }
       />
-      <p className="m-0 mb-3"><Link href="/training/sessions">← Sessions de formation</Link></p>
+      <p className="m-0 mb-3">
+        <Link href="/training/sessions">← Sessions de formation</Link>
+      </p>
       <EnrollmentsTable caption="Inscriptions aux sessions de formation" defaultStatus="PENDING" refreshKey={refreshKey} />
-      {enrolling && <EnrollmentDialogs dialog={{ kind: 'enroll' }} onClose={() => setEnrolling(false)} onDone={async () => { setEnrolling(false); setRefreshKey((k) => k + 1); }} />}
+      {enrolling && (
+        <EnrollmentDialogs
+          dialog={{ kind: 'enroll' }}
+          onClose={() => setEnrolling(false)}
+          onDone={async () => {
+            setEnrolling(false);
+            setRefreshKey((k) => k + 1);
+          }}
+        />
+      )}
     </>
   );
 }

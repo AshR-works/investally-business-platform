@@ -32,7 +32,11 @@ export class Api {
     const bytes = Buffer.from(await res.arrayBuffer());
     const text = bytes.toString('utf8');
     let body: unknown = null;
-    try { body = text ? JSON.parse(text) : null; } catch { body = text; }
+    try {
+      body = text ? JSON.parse(text) : null;
+    } catch {
+      body = text;
+    }
     return { status: res.status, headers: res.headers, body, bytes };
   }
 }
@@ -47,7 +51,12 @@ export async function startRbacApp(): Promise<{ t: TestApp; api: Api }> {
 export async function createUserWithRoles(t: TestApp, roles: RoleCode[], options: { email?: string; managerId?: string | null; name?: string } = {}) {
   const email = options.email ?? uniqueEmail(roles[0].toLowerCase());
   const { id } = await t.get(CreateUserUseCase).execute({
-    email, displayName: options.name ?? 'Utilisateur Test', password: TEST_PASSWORD, roles, managerId: options.managerId ?? null, actor: SYSTEM_ACTOR,
+    email,
+    displayName: options.name ?? 'Utilisateur Test',
+    password: TEST_PASSWORD,
+    roles,
+    managerId: options.managerId ?? null,
+    actor: SYSTEM_ACTOR,
   });
   return { id, email };
 }
@@ -62,6 +71,10 @@ export async function mfaSession(t: TestApp, api: Api, email: string, ip = '127.
   const { userId, sessionId } = login.body as { userId: string; sessionId: string };
   const verifiedAt = new Date(Date.now() - mfaAgeMs);
   await t.prisma.db.userSession.update({ where: { id: sessionId }, data: { mfaVerified: true, mfaVerifiedAt: verifiedAt } });
-  const issued = await (t.get(ACCESS_TOKEN_SERVICE as never) as AccessTokenService).issue({ sub: userId, sid: sessionId, amr: ['pwd', 'otp'] }, 15 * 60_000, new Date());
+  const issued = await (t.get(ACCESS_TOKEN_SERVICE as never) as AccessTokenService).issue(
+    { sub: userId, sid: sessionId, amr: ['pwd', 'otp'] },
+    15 * 60_000,
+    new Date(),
+  );
   return { token: issued.token, userId, sessionId, passwordOnlyToken: login.body.accessToken as string };
 }

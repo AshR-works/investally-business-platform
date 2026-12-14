@@ -39,8 +39,7 @@ describeDb('Authentification (PostgreSQL)', () => {
     const { id } = await createUser.execute({ email, displayName: 'Utilisateur Test', password: TEST_PASSWORD, roles, actor: SYSTEM_ACTOR });
     return { id, email };
   }
-  const auditFor = (entityId: string) =>
-    t.prisma.db.auditLog.findMany({ where: { entityId }, orderBy: { createdAt: 'asc' } });
+  const auditFor = (entityId: string) => t.prisma.db.auditLog.findMany({ where: { entityId }, orderBy: { createdAt: 'asc' } });
 
   describe('création et connexion', () => {
     it("stocke un hachage argon2id (jamais le mot de passe) et n'écrit aucun secret dans l'audit", async () => {
@@ -81,7 +80,7 @@ describeDb('Authentification (PostgreSQL)', () => {
       expect(rows[0].tokenHash).toMatch(/^[0-9a-f]{64}$/);
     });
 
-    it("refuse e-mail inconnu, mauvais mot de passe et compte désactivé avec le MÊME message", async () => {
+    it('refuse e-mail inconnu, mauvais mot de passe et compte désactivé avec le MÊME message', async () => {
       const { id, email } = await newUser();
       const messages = new Set<string>();
       for (const attempt of [
@@ -123,9 +122,7 @@ describeDb('Authentification (PostgreSQL)', () => {
     it('résiste aux tentatives PARALLÈLES : aucun échec perdu (verrou de ligne)', async () => {
       const { id, email } = await newUser();
       const attempts = 12;
-      await Promise.all(
-        Array.from({ length: attempts }, () => login.execute({ email, password: 'mauvais', actor: actor() }).catch(() => undefined)),
-      );
+      await Promise.all(Array.from({ length: attempts }, () => login.execute({ email, password: 'mauvais', actor: actor() }).catch(() => undefined)));
       const row = await t.prisma.db.user.findUniqueOrThrow({ where: { id } });
       // Sans verrou de ligne, des lectures simultanées du même compteur le feraient rester très en dessous.
       // Une fois verrouillé, les tentatives suivantes ne font plus augmenter le compteur : au moins le seuil est atteint.
@@ -173,7 +170,7 @@ describeDb('Authentification (PostgreSQL)', () => {
       expect(await authenticate.execute(rotated.accessToken)).toBeNull();
     });
 
-    it("la session ne peut jamais dépasser son expiration absolue, même en se rafraîchissant sans cesse", async () => {
+    it('la session ne peut jamais dépasser son expiration absolue, même en se rafraîchissant sans cesse', async () => {
       const { email } = await newUser([RoleCode.Direction]); // rôle privilégié : 12 h
       const session = await login.execute({ email, password: TEST_PASSWORD, actor: actor() });
       const row = await t.prisma.db.userSession.findUniqueOrThrow({ where: { id: session.sessionId } });
@@ -182,7 +179,7 @@ describeDb('Authentification (PostgreSQL)', () => {
     });
   });
 
-  describe('déconnexion et jeton d\'accès', () => {
+  describe("déconnexion et jeton d'accès", () => {
     it('refuse le jeton immédiatement après la déconnexion et audite LOGOUT', async () => {
       const { id, email } = await newUser();
       const session = await login.execute({ email, password: TEST_PASSWORD, actor: actor() });
@@ -204,7 +201,7 @@ describeDb('Authentification (PostgreSQL)', () => {
   });
 
   describe('changement de mot de passe', () => {
-    it('applique la politique et l\'historique, révoque les autres sessions, audite PASSWORD_CHANGE', async () => {
+    it("applique la politique et l'historique, révoque les autres sessions, audite PASSWORD_CHANGE", async () => {
       const { id, email } = await newUser();
       const a = await login.execute({ email, password: TEST_PASSWORD, actor: actor() });
       const b = await login.execute({ email, password: TEST_PASSWORD, actor: actor({ device: 'Navigateur B' }) });
@@ -214,7 +211,11 @@ describeDb('Authentification (PostgreSQL)', () => {
       ).rejects.toMatchObject({ code: 'VALIDATION' });
 
       await changePassword.execute({
-        userId: id, sessionId: a.sessionId, currentPassword: TEST_PASSWORD, newPassword: 'un tout autre mot de passe 91', actor: actor(),
+        userId: id,
+        sessionId: a.sessionId,
+        currentPassword: TEST_PASSWORD,
+        newPassword: 'un tout autre mot de passe 91',
+        actor: actor(),
       });
 
       expect((await t.prisma.db.userSession.findUniqueOrThrow({ where: { id: a.sessionId } })).revokedAt).toBeNull();
@@ -232,14 +233,14 @@ describeDb('Authentification (PostgreSQL)', () => {
   });
 
   describe('intégrité', () => {
-    it('refuse deux comptes de même e-mail (index unique partiel) même à travers le cas d\'usage', async () => {
+    it("refuse deux comptes de même e-mail (index unique partiel) même à travers le cas d'usage", async () => {
       const { email } = await newUser();
       await expect(
         createUser.execute({ email: email.toUpperCase(), displayName: 'Doublon', password: TEST_PASSWORD, roles: [RoleCode.Trainer], actor: SYSTEM_ACTOR }),
       ).rejects.toMatchObject({ code: 'CONFLICT' });
     });
 
-    it('annule tout (utilisateur, historique, rôles) si le rôle demandé n\'existe pas', async () => {
+    it("annule tout (utilisateur, historique, rôles) si le rôle demandé n'existe pas", async () => {
       const email = uniqueEmail('rollback');
       await expect(
         createUser.execute({ email, displayName: 'X Y', password: TEST_PASSWORD, roles: ['ROLE_INEXISTANT' as RoleCode], actor: SYSTEM_ACTOR }),

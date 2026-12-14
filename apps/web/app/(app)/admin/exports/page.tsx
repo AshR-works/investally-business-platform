@@ -55,32 +55,52 @@ export default function ExportsPage() {
       <div className="mb-6 rounded-panel border border-line-strong bg-surface p-5">
         <h2 className="m-0 text-[length:var(--text-md)]">À savoir avant d’exporter</h2>
         <ul className="m-0 mt-2 pl-5 text-ink-2">
-          <li>Les fichiers contiennent des <strong>données personnelles</strong> (noms, e-mails, adresses IP, appareils) : conservez-les dans un espace protégé et supprimez-les quand l’audit est terminé.</li>
-          <li><strong>Aucun secret</strong> n’y figure : ni mot de passe, ni secret du second facteur, ni code de secours, ni jeton de session.</li>
+          <li>
+            Les fichiers contiennent des <strong>données personnelles</strong> (noms, e-mails, adresses IP, appareils) : conservez-les dans un espace protégé et
+            supprimez-les quand l’audit est terminé.
+          </li>
+          <li>
+            <strong>Aucun secret</strong> n’y figure : ni mot de passe, ni secret du second facteur, ni code de secours, ni jeton de session.
+          </li>
           <li>Le fichier s’ouvre dans Excel ou LibreOffice (séparateur « ; », accents lisibles). Un texte qui ressemblerait à une formule est neutralisé.</li>
           <li>Un export trop volumineux est refusé plutôt que tronqué : réduisez alors la période des sessions.</li>
         </ul>
       </div>
-      {done && <p role="status" className="mb-4 rounded-panel bg-ok-bg px-4 py-2 text-ok">{done}</p>}
-      {error && <p role="alert" className="error">{error}</p>}
+      {done && (
+        <p role="status" className="mb-4 rounded-panel bg-ok-bg px-4 py-2 text-ok">
+          {done}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <div className="grid gap-4 sm:grid-cols-3">
         {EXPORTS.map((item) => (
           <Card key={item.kind} className="flex flex-col">
             <div className="flex flex-1 flex-col p-5">
               <h2 className="m-0 text-[length:var(--text-md)]">{item.title}</h2>
               <p className="mb-2 mt-1 text-ink-2">{item.description}</p>
-              <p className="m-0 text-xs text-ink-2"><strong>Colonnes :</strong> {item.columns}</p>
+              <p className="m-0 text-xs text-ink-2">
+                <strong>Colonnes :</strong> {item.columns}
+              </p>
               {item.hasPeriod && (
                 <label className="m-0 mt-3 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
                   Période
                   <select value={days} onChange={(e) => setDays(Number(e.target.value))} style={{ width: 'auto', marginTop: 0 }}>
-                    {PERIODS.map((p) => <option key={p.days} value={p.days}>{p.label}</option>)}
+                    {PERIODS.map((p) => (
+                      <option key={p.days} value={p.days}>
+                        {p.label}
+                      </option>
+                    ))}
                   </select>
                 </label>
               )}
               <div className="mt-auto pt-4">
                 <button type="button" disabled={busy !== null} onClick={() => void run(item.kind)} className="inline-flex items-center gap-2">
-                  <Icon name="doc" className="size-4" />{busy === item.kind ? 'Export en cours…' : 'Télécharger (CSV)'}
+                  <Icon name="doc" className="size-4" />
+                  {busy === item.kind ? 'Export en cours…' : 'Télécharger (CSV)'}
                 </button>
               </div>
             </div>

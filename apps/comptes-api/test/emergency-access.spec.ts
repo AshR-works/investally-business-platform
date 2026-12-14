@@ -18,7 +18,8 @@ async function cast(w: World) {
   return { admin, supervisor, emergency, business };
 }
 
-const loginAs = (w: World, email: string) => w.login.execute({ email, password: w.PASSWORD, plateforme: Plateforme.Administration, actor: actor({ ipAddress: '203.0.113.9', device: 'Firefox' }) });
+const loginAs = (w: World, email: string) =>
+  w.login.execute({ email, password: w.PASSWORD, plateforme: Plateforme.Administration, actor: actor({ ipAddress: '203.0.113.9', device: 'Firefox' }) });
 
 describe('Compte de secours : alerte à chaque connexion (D93, CPT4-5)', () => {
   it("une connexion du compte de secours crée une alerte, une ligne d'audit et un e-mail à chaque autre compte d'administration actif", async () => {
@@ -32,7 +33,12 @@ describe('Compte de secours : alerte à chaque connexion (D93, CPT4-5)', () => {
 
     const open = await w.listOpenAlerts.execute();
     expect(open.items).toHaveLength(1);
-    expect(open.items[0]).toMatchObject({ plateforme: Plateforme.Administration, ipAddress: '203.0.113.9', device: 'Firefox', user: { id: emergency.id, email: 'secours@investally.test' } });
+    expect(open.items[0]).toMatchObject({
+      plateforme: Plateforme.Administration,
+      ipAddress: '203.0.113.9',
+      device: 'Firefox',
+      user: { id: emergency.id, email: 'secours@investally.test' },
+    });
     expect(w.audit.filter((a) => a.entityType === 'EmergencyAlert').map((a) => [a.action, a.newValue?.event, a.actor.userId])).toEqual([
       [AuditAction.Create, 'emergency_login', emergency.id],
       [AuditAction.Update, 'emergency_alert_notified', emergency.id],
@@ -59,14 +65,21 @@ describe('Compte de secours : alerte à chaque connexion (D93, CPT4-5)', () => {
     await cast(w);
     w.alertEmails.failFor.add('admin@investally.test');
     await expect(loginAs(w, 'secours@investally.test')).resolves.toMatchObject({ sessionId: expect.any(String) });
-    expect(w.audit.find((a) => a.newValue?.event === 'emergency_alert_notified')?.newValue).toEqual({ event: 'emergency_alert_notified', recipients: 2, sent: 1, failed: 1 });
+    expect(w.audit.find((a) => a.newValue?.event === 'emergency_alert_notified')?.newValue).toEqual({
+      event: 'emergency_alert_notified',
+      recipients: 2,
+      sent: 1,
+      failed: 1,
+    });
     expect((await w.listOpenAlerts.execute()).items).toHaveLength(1);
   });
 
   it("un mot de passe faux sur le compte de secours ne crée pas d'alerte (rien n'est ouvert)", async () => {
     const w = buildIamWorld();
     await cast(w);
-    await expect(w.login.execute({ email: 'secours@investally.test', password: 'mauvais mot de passe 42', plateforme: Plateforme.Administration, actor: actor() })).rejects.toThrow();
+    await expect(
+      w.login.execute({ email: 'secours@investally.test', password: 'mauvais mot de passe 42', plateforme: Plateforme.Administration, actor: actor() }),
+    ).rejects.toThrow();
     expect((await w.listOpenAlerts.execute()).items).toHaveLength(0);
   });
 
@@ -76,27 +89,51 @@ describe('Compte de secours : alerte à chaque connexion (D93, CPT4-5)', () => {
     await loginAs(w, 'secours@investally.test');
     const [alert] = (await w.listOpenAlerts.execute()).items;
 
-    await expect(w.acknowledgeAlert.execute({ alertId: alert.id, actor: actor({ userId: emergency.id }) as never })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(w.acknowledgeAlert.execute({ alertId: alert.id, actor: actor({ userId: emergency.id }) as never })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    });
     expect((await w.listOpenAlerts.execute()).items).toHaveLength(1);
 
     await w.acknowledgeAlert.execute({ alertId: alert.id, actor: actor({ userId: admin.id }) as never });
     expect((await w.listOpenAlerts.execute()).items).toHaveLength(0);
     expect(w.emergencyAlerts.items.get(alert.id)?.toProps()).toMatchObject({ acknowledgedBy: admin.id, acknowledgedAt: expect.any(Date) });
-    expect(w.audit.at(-1)).toMatchObject({ entityType: 'EmergencyAlert', entityId: alert.id, action: AuditAction.Update, newValue: { event: 'emergency_alert_acknowledged', emergencyUserId: emergency.id } });
+    expect(w.audit.at(-1)).toMatchObject({
+      entityType: 'EmergencyAlert',
+      entityId: alert.id,
+      action: AuditAction.Update,
+      newValue: { event: 'emergency_alert_acknowledged', emergencyUserId: emergency.id },
+    });
 
     await expect(w.acknowledgeAlert.execute({ alertId: alert.id, actor: actor({ userId: admin.id }) as never })).rejects.toMatchObject({ code: 'CONFLICT' });
-    await expect(w.acknowledgeAlert.execute({ alertId: '00000000-0000-7000-8000-0000000000aa', actor: actor({ userId: admin.id }) as never })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      w.acknowledgeAlert.execute({ alertId: '00000000-0000-7000-8000-0000000000aa', actor: actor({ userId: admin.id }) as never }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 
   it("le domaine refuse l'auto-acquittement et le double acquittement", () => {
-    const alert = EmergencyAlert.raise({ id: 'a', userId: 'secours', sessionId: 's', plateforme: Plateforme.Administration, ipAddress: '1', device: 'd', occurredAt: new Date(0) });
+    const alert = EmergencyAlert.raise({
+      id: 'a',
+      userId: 'secours',
+      sessionId: 's',
+      plateforme: Plateforme.Administration,
+      ipAddress: '1',
+      device: 'd',
+      occurredAt: new Date(0),
+    });
     expect(() => alert.acknowledge('secours', new Date(1))).toThrow(/propre connexion/);
     alert.acknowledge('admin', new Date(1));
     expect(() => alert.acknowledge('admin2', new Date(2))).toThrow(/déjà acquittée/);
   });
 
   it("l'e-mail d'alerte dit quand, où et d'où, sans lien", () => {
-    const mail = emergencyAlertEmail('Marie', { id: 'a', userId: 'u', plateforme: Plateforme.Administration, ipAddress: '203.0.113.9', device: 'Firefox', occurredAt: new Date('2026-12-10T08:30:00Z') });
+    const mail = emergencyAlertEmail('Marie', {
+      id: 'a',
+      userId: 'u',
+      plateforme: Plateforme.Administration,
+      ipAddress: '203.0.113.9',
+      device: 'Firefox',
+      occurredAt: new Date('2026-12-10T08:30:00Z'),
+    });
     expect(mail.text).toContain('2026-12-10 08:30');
     expect(mail.text).toContain('ADMINISTRATION');
     expect(mail.text).toContain('203.0.113.9');
@@ -112,7 +149,7 @@ describe('Rôles du superviseur et du compte de secours (D93)', () => {
     expect(() => parseRoles([RoleCode.Supervisor, RoleCode.Hr])).toThrow(/ne se cumule/);
   });
 
-  it("le superviseur ne compte pas comme administrateur : le dernier administrateur reste protégé ; le compte de secours, lui, compte", async () => {
+  it('le superviseur ne compte pas comme administrateur : le dernier administrateur reste protégé ; le compte de secours, lui, compte', async () => {
     const w = buildIamWorld();
     const admin = await w.createDefaultUser([RoleCode.AccountsAdmin], 'admin@investally.test');
     await w.createDefaultUser([RoleCode.Supervisor], 'superviseur@investally.test');

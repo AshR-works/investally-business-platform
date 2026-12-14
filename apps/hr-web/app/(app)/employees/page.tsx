@@ -65,35 +65,70 @@ export default function StaffPage() {
   }, [load]);
   const loadSide = useCallback(() => {
     if (!canRead) return;
-    api<DirectoryEntry[]>('/hr/org-chart').then((all) => setDepartments(departmentsOf(all))).catch(() => setDepartments([]));
+    api<DirectoryEntry[]>('/hr/org-chart')
+      .then((all) => setDepartments(departmentsOf(all)))
+      .catch(() => setDepartments([]));
   }, [canRead]);
   useEffect(() => {
     loadSide();
   }, [loadSide]);
 
-  const columns = useMemo<Column<Employee>[]>(() => [
-    { id: 'name', weight: 3, header: 'Employé', cell: (e) => <EntityLink kind="employee" id={e.id} label={fullName(e)}><EntityCell name={fullName(e)} subtitle={e.matricule} round /></EntityLink> },
-    { id: 'job', weight: 3, header: 'Poste', cell: (e) => e.jobTitle },
-    { id: 'department', weight: 2, header: 'Service', cell: (e) => e.department },
-    { id: 'manager', weight: 2.6, header: 'Responsable', cell: (e) => e.managerName ?? dash },
-    { id: 'hired', weight: 1.8, header: 'Entrée', cell: (e) => formatDate(`${e.hiredOn}T00:00:00Z`) },
-    { id: 'status', weight: 1.8, header: 'État', cell: (e) => (isArchived(e) ? <Badge tone="neutral">Sorti le {formatDate(`${e.leftOn}T00:00:00Z`)}</Badge> : <Badge tone="ok">En poste</Badge>) },
-    {
-      id: 'actions', weight: 0.8, header: 'Actions', srOnlyHeader: true, align: 'right',
-      cell: (e) => {
-        const actions = employeeActions(e, rights);
-        if (actions.length === 0) return <span className="sr-only">Aucune action</span>;
-        return (
-          <RowActions label={`Actions pour ${fullName(e)}`}>
-            {actions.map((action) => action === 'edit'
-              ? <RowAction key={action} onClick={() => setDialog({ employee: e })}>Modifier</RowAction>
-              : <RowAction key={action} danger={action === 'archive'} onClick={() => setStatusDialog({ employee: e, to: action === 'archive' ? 'ARCHIVED' : 'ACTIVE' })}>{action === 'archive' ? 'Enregistrer une sortie' : 'Réintégrer'}</RowAction>)}
-          </RowActions>
-        );
+  const columns = useMemo<Column<Employee>[]>(
+    () => [
+      {
+        id: 'name',
+        weight: 3,
+        header: 'Employé',
+        cell: (e) => (
+          <EntityLink kind="employee" id={e.id} label={fullName(e)}>
+            <EntityCell name={fullName(e)} subtitle={e.matricule} round />
+          </EntityLink>
+        ),
       },
-    },
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [rights.update, rights.archive]);
+      { id: 'job', weight: 3, header: 'Poste', cell: (e) => e.jobTitle },
+      { id: 'department', weight: 2, header: 'Service', cell: (e) => e.department },
+      { id: 'manager', weight: 2.6, header: 'Responsable', cell: (e) => e.managerName ?? dash },
+      { id: 'hired', weight: 1.8, header: 'Entrée', cell: (e) => formatDate(`${e.hiredOn}T00:00:00Z`) },
+      {
+        id: 'status',
+        weight: 1.8,
+        header: 'État',
+        cell: (e) => (isArchived(e) ? <Badge tone="neutral">Sorti le {formatDate(`${e.leftOn}T00:00:00Z`)}</Badge> : <Badge tone="ok">En poste</Badge>),
+      },
+      {
+        id: 'actions',
+        weight: 0.8,
+        header: 'Actions',
+        srOnlyHeader: true,
+        align: 'right',
+        cell: (e) => {
+          const actions = employeeActions(e, rights);
+          if (actions.length === 0) return <span className="sr-only">Aucune action</span>;
+          return (
+            <RowActions label={`Actions pour ${fullName(e)}`}>
+              {actions.map((action) =>
+                action === 'edit' ? (
+                  <RowAction key={action} onClick={() => setDialog({ employee: e })}>
+                    Modifier
+                  </RowAction>
+                ) : (
+                  <RowAction
+                    key={action}
+                    danger={action === 'archive'}
+                    onClick={() => setStatusDialog({ employee: e, to: action === 'archive' ? 'ARCHIVED' : 'ACTIVE' })}
+                  >
+                    {action === 'archive' ? 'Enregistrer une sortie' : 'Réintégrer'}
+                  </RowAction>
+                ),
+              )}
+            </RowActions>
+          );
+        },
+      },
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    ],
+    [rights.update, rights.archive],
+  );
 
   if (!canRead) {
     return (
@@ -110,27 +145,61 @@ export default function StaffPage() {
         eyebrow="Ressources humaines"
         title="Personnel"
         description="Les fiches du personnel : identité professionnelle, poste, service et responsable. La sortie d’un employé s’enregistre et se défait ; rien n’est supprimé."
-        actions={canCreate && (
-          <button type="button" onClick={() => setDialog({})} className="inline-flex items-center gap-2">
-            <Icon name="plus" className="size-4" />Nouvel employé
-          </button>
-        )}
+        actions={
+          canCreate && (
+            <button type="button" onClick={() => setDialog({})} className="inline-flex items-center gap-2">
+              <Icon name="plus" className="size-4" />
+              Nouvel employé
+            </button>
+          )
+        }
       />
-      {loadError && <p role="alert" className="error">{loadError}</p>}
+      {loadError && (
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+      )}
       <Card>
         <Toolbar>
-          <QuickFilters label="Filtrer par état" value={state} options={[...EMPLOYEE_STATE_FILTERS]} onChange={(value) => { setPage(1); setState(value); }} />
+          <QuickFilters
+            label="Filtrer par état"
+            value={state}
+            options={[...EMPLOYEE_STATE_FILTERS]}
+            onChange={(value) => {
+              setPage(1);
+              setState(value);
+            }}
+          />
         </Toolbar>
         <Toolbar>
-          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">{loading ? 'Chargement…' : `${data.total} employé${data.total > 1 ? 's' : ''}`}</p>
+          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+            {loading ? 'Chargement…' : `${data.total} employé${data.total > 1 ? 's' : ''}`}
+          </p>
           <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
             Service
-            <select value={department} onChange={(e) => { setPage(1); setDepartment(e.target.value); }} style={{ width: 'auto', marginTop: 0 }}>
+            <select
+              value={department}
+              onChange={(e) => {
+                setPage(1);
+                setDepartment(e.target.value);
+              }}
+              style={{ width: 'auto', marginTop: 0 }}
+            >
               <option value="">Tous</option>
-              {departments.map((d) => <option key={d} value={d}>{d}</option>)}
+              {departments.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
             </select>
           </label>
-          <SearchField label="Rechercher un employé" onSearch={(value) => { setPage(1); setQuery(value); }} />
+          <SearchField
+            label="Rechercher un employé"
+            onSearch={(value) => {
+              setPage(1);
+              setQuery(value);
+            }}
+          />
         </Toolbar>
         <DataTable
           caption="Personnel"
@@ -143,8 +212,29 @@ export default function StaffPage() {
         />
         <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onPage={setPage} />
       </Card>
-      {statusDialog && <EmployeeStatusDialog employee={statusDialog.employee} to={statusDialog.to} onClose={() => setStatusDialog(null)} onDone={async () => { setStatusDialog(null); await load(); loadSide(); }} />}
-      {dialog && <EmployeeDialog employee={dialog.employee} onClose={() => setDialog(null)} onDone={async () => { setDialog(null); await load(); loadSide(); }} />}
+      {statusDialog && (
+        <EmployeeStatusDialog
+          employee={statusDialog.employee}
+          to={statusDialog.to}
+          onClose={() => setStatusDialog(null)}
+          onDone={async () => {
+            setStatusDialog(null);
+            await load();
+            loadSide();
+          }}
+        />
+      )}
+      {dialog && (
+        <EmployeeDialog
+          employee={dialog.employee}
+          onClose={() => setDialog(null)}
+          onDone={async () => {
+            setDialog(null);
+            await load();
+            loadSide();
+          }}
+        />
+      )}
     </>
   );
 }

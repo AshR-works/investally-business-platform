@@ -2,7 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../platform/prisma.service';
 import { DomainError, Page } from '@investally/noyau';
-import { CatalogueListQuery, ModuleRepository, ProgramRepository, RoomRepository, TrainerRepository, TrainingRepository } from '../domain/catalogue-repositories';
+import {
+  CatalogueListQuery,
+  ModuleRepository,
+  ProgramRepository,
+  RoomRepository,
+  TrainerRepository,
+  TrainingRepository,
+} from '../domain/catalogue-repositories';
 import { CourseModule } from '../domain/course-module';
 import { Program } from '../domain/program';
 import { Room } from '../domain/room';
@@ -44,7 +51,8 @@ export class PrismaProgramRepository implements ProgramRepository {
     const data = { name: program.name, nameKey: program.nameKey, description: program.description, audience: program.audience, status: program.status };
     const db = this.prisma.db.program;
     return upsertVersioned(
-      'Le programme', `Un programme nommé « ${program.name} » existe déjà`,
+      'Le programme',
+      `Un programme nommé « ${program.name} » existe déjà`,
       () => db.updateMany({ where: { id: program.id, version: program.version }, data: { ...data, version: { increment: 1 } } }),
       () => db.count({ where: { id: program.id } }),
       () => db.create({ data: { id: program.id, ...data, version: program.version, createdAt: program.createdAt } }),
@@ -74,7 +82,11 @@ export class PrismaProgramRepository implements ProgramRepository {
 
   async activeTrainingCounts(programIds: readonly string[]): Promise<Map<string, number>> {
     if (programIds.length === 0) return new Map();
-    const groups = await this.prisma.db.training.groupBy({ by: ['programId'], where: { programId: { in: [...programIds] }, status: 'ACTIVE' }, _count: { _all: true } });
+    const groups = await this.prisma.db.training.groupBy({
+      by: ['programId'],
+      where: { programId: { in: [...programIds] }, status: 'ACTIVE' },
+      _count: { _all: true },
+    });
     return new Map(groups.map((g) => [g.programId, g._count._all]));
   }
 }
@@ -83,10 +95,18 @@ const withModules = { modules: { orderBy: { position: 'asc' }, select: { moduleI
 type TrainingRow = Prisma.TrainingGetPayload<{ include: typeof withModules }>;
 const trainingOf = (r: TrainingRow): Training =>
   Training.rehydrate({
-    id: r.id, programId: r.programId, title: r.title, objectives: r.objectives, prerequisites: r.prerequisites,
-    pricing: r.priceCurrency ? { currency: r.priceCurrency, full: r.priceAmount?.toFixed(2) ?? null, perModule: r.modulePriceAmount?.toFixed(2) ?? null } : null,
+    id: r.id,
+    programId: r.programId,
+    title: r.title,
+    objectives: r.objectives,
+    prerequisites: r.prerequisites,
+    pricing: r.priceCurrency
+      ? { currency: r.priceCurrency, full: r.priceAmount?.toFixed(2) ?? null, perModule: r.modulePriceAmount?.toFixed(2) ?? null }
+      : null,
     moduleIds: r.modules.map((m) => m.moduleId),
-    status: r.status, createdAt: r.createdAt, version: r.version,
+    status: r.status,
+    createdAt: r.createdAt,
+    version: r.version,
   });
 
 @Injectable()
@@ -95,12 +115,19 @@ export class PrismaTrainingRepository implements TrainingRepository {
 
   save(training: Training): Promise<void> {
     const data = {
-      title: training.title, titleKey: training.titleKey, objectives: training.objectives, prerequisites: training.prerequisites,
-      priceAmount: training.pricing?.full ?? null, modulePriceAmount: training.pricing?.perModule ?? null, priceCurrency: training.pricing?.currency ?? null, status: training.status,
+      title: training.title,
+      titleKey: training.titleKey,
+      objectives: training.objectives,
+      prerequisites: training.prerequisites,
+      priceAmount: training.pricing?.full ?? null,
+      modulePriceAmount: training.pricing?.perModule ?? null,
+      priceCurrency: training.pricing?.currency ?? null,
+      status: training.status,
     };
     const db = this.prisma.db.training;
     return upsertVersioned(
-      'Le certificat', `Le programme comporte déjà un certificat intitulé « ${training.title} »`,
+      'Le certificat',
+      `Le programme comporte déjà un certificat intitulé « ${training.title} »`,
       () => db.updateMany({ where: { id: training.id, version: training.version }, data: { ...data, version: { increment: 1 } } }),
       () => db.count({ where: { id: training.id } }),
       () => db.create({ data: { id: training.id, programId: training.programId, ...data, version: training.version, createdAt: training.createdAt } }),
@@ -133,8 +160,11 @@ export class PrismaTrainingRepository implements TrainingRepository {
     };
     const [rows, total] = await Promise.all([
       this.prisma.db.training.findMany({
-        where, include: { ...withModules, program: { select: { name: true } } },
-        orderBy: [{ program: { name: 'asc' } }, { title: 'asc' }, { id: 'asc' }], skip: (query.page - 1) * query.pageSize, take: query.pageSize,
+        where,
+        include: { ...withModules, program: { select: { name: true } } },
+        orderBy: [{ program: { name: 'asc' } }, { title: 'asc' }, { id: 'asc' }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
       }),
       this.prisma.db.training.count({ where }),
     ]);
@@ -144,17 +174,32 @@ export class PrismaTrainingRepository implements TrainingRepository {
 
 type ModuleRow = Prisma.CourseModuleGetPayload<object>;
 const moduleOf = (r: ModuleRow): CourseModule =>
-  CourseModule.rehydrate({ id: r.id, title: r.title, description: r.description, requiresWorkstations: r.requiresWorkstations, status: r.status, createdAt: r.createdAt, version: r.version });
+  CourseModule.rehydrate({
+    id: r.id,
+    title: r.title,
+    description: r.description,
+    requiresWorkstations: r.requiresWorkstations,
+    status: r.status,
+    createdAt: r.createdAt,
+    version: r.version,
+  });
 
 @Injectable()
 export class PrismaModuleRepository implements ModuleRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   save(module: CourseModule): Promise<void> {
-    const data = { title: module.title, titleKey: module.titleKey, description: module.description, requiresWorkstations: module.requiresWorkstations, status: module.status };
+    const data = {
+      title: module.title,
+      titleKey: module.titleKey,
+      description: module.description,
+      requiresWorkstations: module.requiresWorkstations,
+      status: module.status,
+    };
     const db = this.prisma.db.courseModule;
     return upsertVersioned(
-      'Le module', `Un module intitulé « ${module.title} » existe déjà`,
+      'Le module',
+      `Un module intitulé « ${module.title} » existe déjà`,
       () => db.updateMany({ where: { id: module.id, version: module.version }, data: { ...data, version: { increment: 1 } } }),
       () => db.count({ where: { id: module.id } }),
       () => db.create({ data: { id: module.id, ...data, version: module.version, createdAt: module.createdAt } }),
@@ -181,7 +226,12 @@ export class PrismaModuleRepository implements ModuleRepository {
       ...(query.search ? { title: { contains: query.search, mode: 'insensitive' } } : {}),
     };
     const [rows, total] = await Promise.all([
-      this.prisma.db.courseModule.findMany({ where, orderBy: [{ title: 'asc' }, { id: 'asc' }], skip: (query.page - 1) * query.pageSize, take: query.pageSize }),
+      this.prisma.db.courseModule.findMany({
+        where,
+        orderBy: [{ title: 'asc' }, { id: 'asc' }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+      }),
       this.prisma.db.courseModule.count({ where }),
     ]);
     return { items: rows.map(moduleOf), total, page: query.page, pageSize: query.pageSize };
@@ -191,8 +241,16 @@ export class PrismaModuleRepository implements ModuleRepository {
 type RoomRow = Prisma.RoomGetPayload<object>;
 const roomOf = (r: RoomRow): Room =>
   Room.rehydrate({
-    id: r.id, name: r.name, kind: r.kind, learnerSeats: r.learnerSeats, unavailableSeats: r.unavailableSeats, trainerSeats: r.trainerSeats, equipment: r.equipment, status: r.status,
-    createdAt: r.createdAt, version: r.version,
+    id: r.id,
+    name: r.name,
+    kind: r.kind,
+    learnerSeats: r.learnerSeats,
+    unavailableSeats: r.unavailableSeats,
+    trainerSeats: r.trainerSeats,
+    equipment: r.equipment,
+    status: r.status,
+    createdAt: r.createdAt,
+    version: r.version,
   });
 
 @Injectable()
@@ -201,12 +259,19 @@ export class PrismaRoomRepository implements RoomRepository {
 
   save(room: Room): Promise<void> {
     const data = {
-      name: room.name, nameKey: room.nameKey, kind: room.kind, learnerSeats: room.learnerSeats, unavailableSeats: room.unavailableSeats, trainerSeats: room.trainerSeats,
-      equipment: room.equipment, status: room.status,
+      name: room.name,
+      nameKey: room.nameKey,
+      kind: room.kind,
+      learnerSeats: room.learnerSeats,
+      unavailableSeats: room.unavailableSeats,
+      trainerSeats: room.trainerSeats,
+      equipment: room.equipment,
+      status: room.status,
     };
     const db = this.prisma.db.room;
     return upsertVersioned(
-      'La salle', `Une salle nommée « ${room.name} » existe déjà`,
+      'La salle',
+      `Une salle nommée « ${room.name} » existe déjà`,
       () => db.updateMany({ where: { id: room.id, version: room.version }, data: { ...data, version: { increment: 1 } } }),
       () => db.count({ where: { id: room.id } }),
       () => db.create({ data: { id: room.id, ...data, version: room.version, createdAt: room.createdAt } }),
@@ -238,8 +303,16 @@ export class PrismaRoomRepository implements RoomRepository {
 type TrainerRow = Prisma.TrainerGetPayload<object>;
 const trainerOf = (r: TrainerRow): Trainer =>
   Trainer.rehydrate({
-    id: r.id, lastName: r.lastName, firstName: r.firstName, specialties: r.specialties, email: r.email, phone: r.phone, userId: r.userId,
-    status: r.status, createdAt: r.createdAt, version: r.version,
+    id: r.id,
+    lastName: r.lastName,
+    firstName: r.firstName,
+    specialties: r.specialties,
+    email: r.email,
+    phone: r.phone,
+    userId: r.userId,
+    status: r.status,
+    createdAt: r.createdAt,
+    version: r.version,
   });
 
 @Injectable()
@@ -248,12 +321,19 @@ export class PrismaTrainerRepository implements TrainerRepository {
 
   save(trainer: Trainer): Promise<void> {
     const data = {
-      lastName: trainer.lastName, firstName: trainer.firstName, specialties: trainer.specialties, email: trainer.email, emailKey: trainer.email,
-      phone: trainer.phone, userId: trainer.userId, status: trainer.status,
+      lastName: trainer.lastName,
+      firstName: trainer.firstName,
+      specialties: trainer.specialties,
+      email: trainer.email,
+      emailKey: trainer.email,
+      phone: trainer.phone,
+      userId: trainer.userId,
+      status: trainer.status,
     };
     const db = this.prisma.db.trainer;
     return upsertVersioned(
-      'Le formateur', 'Cette adresse e-mail ou ce compte utilisateur est déjà celui d’un autre formateur',
+      'Le formateur',
+      'Cette adresse e-mail ou ce compte utilisateur est déjà celui d’un autre formateur',
       () => db.updateMany({ where: { id: trainer.id, version: trainer.version }, data: { ...data, version: { increment: 1 } } }),
       () => db.count({ where: { id: trainer.id } }),
       () => db.create({ data: { id: trainer.id, ...data, version: trainer.version, createdAt: trainer.createdAt } }),
@@ -278,11 +358,22 @@ export class PrismaTrainerRepository implements TrainerRepository {
     const where: Prisma.TrainerWhereInput = {
       ...(query.status ? { status: query.status } : {}),
       ...(query.search
-        ? { OR: [{ lastName: { contains: query.search, mode: 'insensitive' } }, { firstName: { contains: query.search, mode: 'insensitive' } }, { specialties: { contains: query.search, mode: 'insensitive' } }] }
+        ? {
+            OR: [
+              { lastName: { contains: query.search, mode: 'insensitive' } },
+              { firstName: { contains: query.search, mode: 'insensitive' } },
+              { specialties: { contains: query.search, mode: 'insensitive' } },
+            ],
+          }
         : {}),
     };
     const [rows, total] = await Promise.all([
-      this.prisma.db.trainer.findMany({ where, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }, { id: 'asc' }], skip: (query.page - 1) * query.pageSize, take: query.pageSize }),
+      this.prisma.db.trainer.findMany({
+        where,
+        orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }, { id: 'asc' }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+      }),
       this.prisma.db.trainer.count({ where }),
     ]);
     return { items: rows.map(trainerOf), total, page: query.page, pageSize: query.pageSize };

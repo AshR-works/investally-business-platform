@@ -1,4 +1,7 @@
-# Code et styles seulement : la documentation (Markdown, HTML générés) et les données gardent leur mise en forme.
+# Code TypeScript et JavaScript seulement : la documentation (Markdown, HTML générés), les données et les feuilles de style gardent
+# leur mise en forme. Les feuilles de style sont écartées car les jetons sont une copie exacte du design (test d'identité) et les
+# styles communs, en règles d'une ligne, sont vérifiés par les tests tels qu'ils sont écrits.
+*.css
 *.md
 *.html
 *.json

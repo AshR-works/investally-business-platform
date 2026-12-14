@@ -22,8 +22,18 @@ export default function AccountPage() {
       <PageHeading>Mon compte</PageHeading>
       <section className="panel">
         <h2>Profil</h2>
-        <p><strong>{profile?.displayName}</strong><br />{profile?.email}</p>
-        <p>{profile?.roles.map((r) => <span key={r} className="badge">{roleLabel(r)}</span>)}</p>
+        <p>
+          <strong>{profile?.displayName}</strong>
+          <br />
+          {profile?.email}
+        </p>
+        <p>
+          {profile?.roles.map((r) => (
+            <span key={r} className="badge">
+              {roleLabel(r)}
+            </span>
+          ))}
+        </p>
       </section>
       <PasswordForm email={profile?.email ?? ''} />
       <RecoveryCodes />
@@ -72,12 +82,33 @@ function PasswordForm({ email }: { email: string }) {
       <h2>Changer le mot de passe</h2>
       <PasswordField label="Mot de passe actuel" value={current} onChange={setCurrent} autoComplete="current-password" />
       <PasswordField label="Nouveau mot de passe" value={next} onChange={setNext} autoComplete="new-password" />
-      {next.length > 0 && hints.map((h) => <p key={h} className="hint bad">{h}</p>)}
-      <PasswordField label="Confirmation" value={confirmation} onChange={setConfirmation} autoComplete="new-password" invalid={confirmation.length > 0 && confirmation !== next} />
+      {next.length > 0 &&
+        hints.map((h) => (
+          <p key={h} className="hint bad">
+            {h}
+          </p>
+        ))}
+      <PasswordField
+        label="Confirmation"
+        value={confirmation}
+        onChange={setConfirmation}
+        autoComplete="new-password"
+        invalid={confirmation.length > 0 && confirmation !== next}
+      />
       {confirmation.length > 0 && confirmation !== next && <p className="hint bad">Les deux mots de passe sont différents</p>}
-      {error && <p role="alert" className="error">{error}</p>}
-      {notice && <p role="status" className="notice">{notice}</p>}
-      <button type="submit" disabled={busy || hints.length > 0 || next !== confirmation || next.length === 0}>Modifier</button>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="notice">
+          {notice}
+        </p>
+      )}
+      <button type="submit" disabled={busy || hints.length > 0 || next !== confirmation || next.length === 0}>
+        Modifier
+      </button>
     </form>
   );
 }
@@ -114,21 +145,51 @@ function RecoveryCodes() {
     <section className="panel">
       <h2>Codes de secours</h2>
       <p>Les codes de secours vous permettent de vous connecter si vous perdez votre application d’authentification. Chacun ne sert qu’une fois.</p>
-      {!codes && <button type="button" className="secondary" disabled={busy} onClick={() => setConfirming(true)}>Générer de nouveaux codes</button>}
-      {error && <p role="alert" className="error">{error}</p>}
+      {!codes && (
+        <button type="button" className="secondary" disabled={busy} onClick={() => setConfirming(true)}>
+          Générer de nouveaux codes
+        </button>
+      )}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       {codes && (
         <>
-          <p className="hint"><strong>Affichés une seule fois</strong> : copiez-les, téléchargez-les ou imprimez-les avant de quitter cette page.</p>
+          <p className="hint">
+            <strong>Affichés une seule fois</strong> : copiez-les, téléchargez-les ou imprimez-les avant de quitter cette page.
+          </p>
           <SecretCodesPanel codes={codes} saved={saved} onSavedChange={setSaved} />
-          <button type="button" disabled={!saved} onClick={() => { setCodes(null); setSaved(false); }}>Terminer</button>
+          <button
+            type="button"
+            disabled={!saved}
+            onClick={() => {
+              setCodes(null);
+              setSaved(false);
+            }}
+          >
+            Terminer
+          </button>
         </>
       )}
       {confirming && (
-        <ConfirmDialog title="Remplacer vos codes de secours ?" confirmLabel="Remplacer mes codes" onCancel={() => setConfirming(false)} onConfirm={() => void regenerate()}>
+        <ConfirmDialog
+          title="Remplacer vos codes de secours ?"
+          confirmLabel="Remplacer mes codes"
+          onCancel={() => setConfirming(false)}
+          onConfirm={() => void regenerate()}
+        >
           <ul className="m-0 flex list-disc flex-col gap-2 pl-5">
-            <li>Vos codes actuels seront <strong>invalidés immédiatement</strong> et ne fonctionneront plus.</li>
-            <li>Cette action est <strong>irréversible</strong>.</li>
-            <li>Les nouveaux codes ne seront affichés <strong>qu’une seule fois</strong> : enregistrez-les avant de quitter la page.</li>
+            <li>
+              Vos codes actuels seront <strong>invalidés immédiatement</strong> et ne fonctionneront plus.
+            </li>
+            <li>
+              Cette action est <strong>irréversible</strong>.
+            </li>
+            <li>
+              Les nouveaux codes ne seront affichés <strong>qu’une seule fois</strong> : enregistrez-les avant de quitter la page.
+            </li>
           </ul>
           <p className="hint mb-0">Un code de votre application d’authentification peut vous être demandé.</p>
         </ConfirmDialog>
@@ -142,7 +203,9 @@ function SessionsLink() {
   return (
     <section className="panel">
       <h2>Sessions et connexions</h2>
-      <p className="hint">Consultez les appareils connectés à votre compte, déconnectez-en un ou tous les autres, et relisez l&apos;historique de vos connexions.</p>
+      <p className="hint">
+        Consultez les appareils connectés à votre compte, déconnectez-en un ou tous les autres, et relisez l&apos;historique de vos connexions.
+      </p>
       <Link href="/account/sessions">Voir mes sessions et mon historique</Link>
     </section>
   );

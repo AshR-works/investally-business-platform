@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 // Cohérence interface ↔ serveur : le domaine RÉEL du versement valide les mêmes saisies.
 import { CommissionPayout } from '../../api/src/modules/business-development/domain/commission-payout';
 import {
-  PAYOUT_ACTION_LABEL, PAYOUT_STATUS, PAYOUT_STATUS_OPTIONS, payoutActions, payoutAmountText, payoutDefinitionText, validatePaidOn, validatePayoutAmount,
+  PAYOUT_ACTION_LABEL,
+  PAYOUT_STATUS,
+  PAYOUT_STATUS_OPTIONS,
+  payoutActions,
+  payoutAmountText,
+  payoutDefinitionText,
+  validatePaidOn,
+  validatePayoutAmount,
   type PayoutRights,
 } from '../lib/commissions';
 import { MODULES } from '../lib/modules';
@@ -28,7 +35,9 @@ describe('commission : lecture', () => {
   it('définition figée : pourcentage ou montant fixe', () => {
     expect(payoutDefinitionText({ commissionType: 'PERCENT', commissionValue: '5.00', commissionCurrency: null })).toBe('5 %');
     expect(payoutDefinitionText({ commissionType: 'PERCENT', commissionValue: '2.50', commissionCurrency: null })).toBe('2,5 %');
-    expect(payoutDefinitionText({ commissionType: 'FIXED', commissionValue: '150000.00', commissionCurrency: 'XAF' }).replace(/[  ]/g, ' ')).toMatch(/^150 000/);
+    expect(payoutDefinitionText({ commissionType: 'FIXED', commissionValue: '150000.00', commissionCurrency: 'XAF' }).replace(/[  ]/g, ' ')).toMatch(
+      /^150 000/,
+    );
   });
 
   it('le module « Commissions » est au hub, sous le droit de lecture', () => {
@@ -80,7 +89,16 @@ describe('commission : saisie', () => {
       const ui = validatePayoutAmount(text) === null;
       let server = true;
       try {
-        CommissionPayout.due({ id: 'p', companyId: 'c', facilitatorId: 'f', approvalId: 'a', commission: { type: 'PERCENT' as never, value: '5.00', currency: null }, approvalAmount: null, approvalCurrency: 'XAF', now: new Date() }).fixAmount(text);
+        CommissionPayout.due({
+          id: 'p',
+          companyId: 'c',
+          facilitatorId: 'f',
+          approvalId: 'a',
+          commission: { type: 'PERCENT' as never, value: '5.00', currency: null },
+          approvalAmount: null,
+          approvalCurrency: 'XAF',
+          now: new Date(),
+        }).fixAmount(text);
       } catch {
         server = false;
       }

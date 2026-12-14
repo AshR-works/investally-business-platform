@@ -7,8 +7,28 @@ import { endDateFor as serverEndDate, isWorkingDay as serverWorkingDay } from '.
 import { TrainingSession as ServerSession } from '../../api/src/modules/training/domain/training-session';
 import { availableModules } from '../lib/modules';
 import {
-  capacityText, dateText, EMPTY_PLAN_FORM, editBody, endDateFor, formFromSession, hasStarted, isIsoDate, isWorkingDay, periodText, planBody, type PlanForm, type Session,
-  SESSION_STATUS, SESSION_STATUS_OPTIONS, sessionActions, todayIso, validateCancel, validateEdit, validatePlan, validatePostpone, validateReopen,
+  capacityText,
+  dateText,
+  EMPTY_PLAN_FORM,
+  editBody,
+  endDateFor,
+  formFromSession,
+  hasStarted,
+  isIsoDate,
+  isWorkingDay,
+  periodText,
+  planBody,
+  type PlanForm,
+  type Session,
+  SESSION_STATUS,
+  SESSION_STATUS_OPTIONS,
+  sessionActions,
+  todayIso,
+  validateCancel,
+  validateEdit,
+  validatePlan,
+  validatePostpone,
+  validateReopen,
 } from '../lib/sessions';
 import type { Profile } from '../lib/types';
 
@@ -27,12 +47,39 @@ const marches = { id: 'r1', name: 'Salle de marchés', kind: 'WORKSTATIONS' as c
 const cours = { id: 'r2', name: 'Salle de réunion', kind: 'CLASSROOM' as const, usableSeats: 16 };
 const rooms = [marches, cours];
 const ctx = (needsWorkstations: boolean | null = true) => ({ rooms, needsWorkstations, today: TODAY });
-const form = (over: Partial<PlanForm> = {}): PlanForm => ({ trainingId: 't1', rhythm: 'DAY', startDate: '2026-11-16', roomId: 'r1', trainerId: 'f1', capacity: '13', ...over });
+const form = (over: Partial<PlanForm> = {}): PlanForm => ({
+  trainingId: 't1',
+  rhythm: 'DAY',
+  startDate: '2026-11-16',
+  roomId: 'r1',
+  trainerId: 'f1',
+  capacity: '13',
+  ...over,
+});
 
 const session = (over: Partial<Session> = {}): Session => ({
-  id: 's1', trainingId: 't1', trainingTitle: 'Certificat trading', programName: 'Marchés financiers', rhythm: { code: 'DAY', label: 'Cours du jour', weeks: 1, totalHours: 35 },
-  startDate: '2026-11-16', endDate: '2026-11-20', roomId: 'r1', roomName: 'Salle de marchés', roomKind: 'WORKSTATIONS', roomUsableSeats: 13, trainerId: 'f1', trainerName: 'Ida Interne',
-  capacity: 13, enrolled: 0, status: 'PLANNED', phase: 'UPCOMING', cancelReason: null, needsWorkstations: true, version: 1, createdAt: '2026-11-06T09:00:00.000Z', ...over,
+  id: 's1',
+  trainingId: 't1',
+  trainingTitle: 'Certificat trading',
+  programName: 'Marchés financiers',
+  rhythm: { code: 'DAY', label: 'Cours du jour', weeks: 1, totalHours: 35 },
+  startDate: '2026-11-16',
+  endDate: '2026-11-20',
+  roomId: 'r1',
+  roomName: 'Salle de marchés',
+  roomKind: 'WORKSTATIONS',
+  roomUsableSeats: 13,
+  trainerId: 'f1',
+  trainerName: 'Ida Interne',
+  capacity: 13,
+  enrolled: 0,
+  status: 'PLANNED',
+  phase: 'UPCOMING',
+  cancelReason: null,
+  needsWorkstations: true,
+  version: 1,
+  createdAt: '2026-11-06T09:00:00.000Z',
+  ...over,
 });
 
 describe('sessions : dates', () => {
@@ -67,7 +114,14 @@ describe('sessions : dates', () => {
 describe('sessions : planification', () => {
   it('accepte une saisie complète et conforme', () => {
     expect(valid(validatePlan(form(), ctx()))).toBe(true);
-    expect(planBody(form({ startDate: ' 2026-11-16 ' }))).toEqual({ trainingId: 't1', rhythm: 'DAY', startDate: '2026-11-16', roomId: 'r1', trainerId: 'f1', capacity: 13 });
+    expect(planBody(form({ startDate: ' 2026-11-16 ' }))).toEqual({
+      trainingId: 't1',
+      rhythm: 'DAY',
+      startDate: '2026-11-16',
+      roomId: 'r1',
+      trainerId: 'f1',
+      capacity: 13,
+    });
   });
 
   it('refuse les champs vides, une date passée ou de week-end, une capacité hors plage', () => {
@@ -88,12 +142,33 @@ describe('sessions : planification', () => {
 
   it('suit le serveur sur les dates et la capacité (même verdict pour les mêmes cas)', () => {
     const cases = [
-      { startDate: '2026-11-16', capacity: 13 }, { startDate: '2026-11-06', capacity: 13 }, { startDate: '2026-11-05', capacity: 13 }, { startDate: '2026-11-14', capacity: 13 },
-      { startDate: '2026-02-30', capacity: 13 }, { startDate: '', capacity: 13 }, { startDate: '2026-11-16', capacity: 0 }, { startDate: '2026-11-16', capacity: 1001 }, { startDate: '2026-11-16', capacity: 12.5 },
+      { startDate: '2026-11-16', capacity: 13 },
+      { startDate: '2026-11-06', capacity: 13 },
+      { startDate: '2026-11-05', capacity: 13 },
+      { startDate: '2026-11-14', capacity: 13 },
+      { startDate: '2026-02-30', capacity: 13 },
+      { startDate: '', capacity: 13 },
+      { startDate: '2026-11-16', capacity: 0 },
+      { startDate: '2026-11-16', capacity: 1001 },
+      { startDate: '2026-11-16', capacity: 12.5 },
     ];
     for (const c of cases) {
-      const client = valid(validatePlan(form({ startDate: c.startDate, capacity: String(c.capacity), roomId: 'r1' }), { ...ctx(), rooms: [{ ...marches, usableSeats: 1000 }] }));
-      const server = serverAccepts(() => ServerSession.create({ id: 's', trainingId: 't', rhythm: 'DAY', startDate: c.startDate, roomId: 'r', trainerId: 'f', capacity: c.capacity, today: TODAY, now: NOW }));
+      const client = valid(
+        validatePlan(form({ startDate: c.startDate, capacity: String(c.capacity), roomId: 'r1' }), { ...ctx(), rooms: [{ ...marches, usableSeats: 1000 }] }),
+      );
+      const server = serverAccepts(() =>
+        ServerSession.create({
+          id: 's',
+          trainingId: 't',
+          rhythm: 'DAY',
+          startDate: c.startDate,
+          roomId: 'r',
+          trainerId: 'f',
+          capacity: c.capacity,
+          today: TODAY,
+          now: NOW,
+        }),
+      );
       expect([c, client]).toEqual([c, server]);
     }
   });
@@ -106,61 +181,109 @@ describe('sessions : modification, report, annulation', () => {
     expect(editBody({ roomId: 'r2', trainerId: 'f1', capacity: '10' }, s)).toEqual({ version: 1, roomId: 'r2', capacity: 10 });
   });
 
-  it('applique à la modification les mêmes plafonds qu\'à la planification', () => {
+  it("applique à la modification les mêmes plafonds qu'à la planification", () => {
     expect(valid(validateEdit({ roomId: 'r1', trainerId: 'f1', capacity: '13' }, rooms, true))).toBe(true);
     expect(validateEdit({ roomId: 'r1', trainerId: 'f1', capacity: '14' }, rooms, true).capacity).toMatch(/places utiles/);
     expect(validateEdit({ roomId: 'r2', trainerId: 'f1', capacity: '10' }, rooms, true).roomId).toMatch(/module pratique/);
-    expect(validateEdit({ roomId: 'r1', trainerId: '', capacity: '' }, rooms, true)).toMatchObject({ trainerId: expect.any(String), capacity: expect.any(String) });
+    expect(validateEdit({ roomId: 'r1', trainerId: '', capacity: '' }, rooms, true)).toMatchObject({
+      trainerId: expect.any(String),
+      capacity: expect.any(String),
+    });
   });
 
   it('exige une nouvelle date de début valide et différente, et un motif', () => {
     const s = session();
     expect(valid(validatePostpone({ startDate: '2026-11-23', reason: 'Formateur indisponible' }, s, TODAY))).toBe(true);
-    expect(validatePostpone({ startDate: '', reason: '' }, s, TODAY)).toMatchObject({ startDate: expect.any(String), reason: expect.stringMatching(/obligatoire/) });
+    expect(validatePostpone({ startDate: '', reason: '' }, s, TODAY)).toMatchObject({
+      startDate: expect.any(String),
+      reason: expect.stringMatching(/obligatoire/),
+    });
     expect(validatePostpone({ startDate: '2026-11-16', reason: 'x' }, s, TODAY).startDate).toMatch(/identique/);
     expect(validatePostpone({ startDate: '2026-11-14', reason: 'x' }, s, TODAY).startDate).toMatch(/jour de cours/);
     expect(validatePostpone({ startDate: '2026-11-02', reason: 'x' }, s, TODAY).startDate).toMatch(/passé/);
     expect(validatePostpone({ startDate: '2026-11-23', reason: 'x'.repeat(501) }, s, TODAY).reason).toMatch(/500/);
   });
 
-  it('exige un motif d\'annulation', () => {
+  it("exige un motif d'annulation", () => {
     expect(validateCancel('   ')).toMatch(/obligatoire/);
     expect(validateCancel('x'.repeat(501))).toMatch(/500/);
-    expect(validateCancel('Pas assez d\'inscrits')).toBeUndefined();
+    expect(validateCancel("Pas assez d'inscrits")).toBeUndefined();
   });
 });
 
-describe('sessions : actions selon l\'état, les dates et les droits', () => {
+describe("sessions : actions selon l'état, les dates et les droits", () => {
   const full = { update: true, cancel: true, close: true, reopen: true };
   it('une session planifiée avant son début : tout est possible, sauf clôturer/rouvrir', () => {
     expect(sessionActions(session(), full, TODAY)).toEqual({ edit: true, open: true, postpone: true, cancel: true, close: false, reopen: false });
   });
-  it('une session ouverte ne s\'ouvre plus mais se modifie, se reporte, s\'annule, et peut se clôturer', () => {
-    expect(sessionActions(session({ status: 'OPEN' }), full, TODAY)).toEqual({ edit: true, open: false, postpone: true, cancel: true, close: true, reopen: false });
+  it("une session ouverte ne s'ouvre plus mais se modifie, se reporte, s'annule, et peut se clôturer", () => {
+    expect(sessionActions(session({ status: 'OPEN' }), full, TODAY)).toEqual({
+      edit: true,
+      open: false,
+      postpone: true,
+      cancel: true,
+      close: true,
+      reopen: false,
+    });
   });
   it('une session commencée ne se reporte plus', () => {
     expect(hasStarted(session({ startDate: '2026-11-06' }), TODAY)).toBe(true);
-    expect(sessionActions(session({ status: 'OPEN', startDate: '2026-11-03' }), full, TODAY)).toEqual({ edit: true, open: false, postpone: false, cancel: true, close: true, reopen: false });
+    expect(sessionActions(session({ status: 'OPEN', startDate: '2026-11-03' }), full, TODAY)).toEqual({
+      edit: true,
+      open: false,
+      postpone: false,
+      cancel: true,
+      close: true,
+      reopen: false,
+    });
   });
-  it('une session annulée n\'offre plus aucune action', () => {
-    expect(sessionActions(session({ status: 'CANCELLED' }), full, TODAY)).toEqual({ edit: false, open: false, postpone: false, cancel: false, close: false, reopen: false });
+  it("une session annulée n'offre plus aucune action", () => {
+    expect(sessionActions(session({ status: 'CANCELLED' }), full, TODAY)).toEqual({
+      edit: false,
+      open: false,
+      postpone: false,
+      cancel: false,
+      close: false,
+      reopen: false,
+    });
   });
-  it('une session clôturée n\'offre plus que la réouverture (figée sinon)', () => {
-    expect(sessionActions(session({ status: 'CLOSED' }), full, TODAY)).toEqual({ edit: false, open: false, postpone: false, cancel: false, close: false, reopen: true });
+  it("une session clôturée n'offre plus que la réouverture (figée sinon)", () => {
+    expect(sessionActions(session({ status: 'CLOSED' }), full, TODAY)).toEqual({
+      edit: false,
+      open: false,
+      postpone: false,
+      cancel: false,
+      close: false,
+      reopen: true,
+    });
   });
-  it('sans droit de clôturer ou rouvrir, ces actions n\'apparaissent pas même au bon état', () => {
+  it("sans droit de clôturer ou rouvrir, ces actions n'apparaissent pas même au bon état", () => {
     const none = { update: true, cancel: true, close: false, reopen: false };
     expect(sessionActions(session({ status: 'OPEN' }), none, TODAY).close).toBe(false);
     expect(sessionActions(session({ status: 'CLOSED' }), none, TODAY).reopen).toBe(false);
   });
-  it('sans droit d\'écriture, aucune action ; annuler dépend de son propre droit', () => {
-    expect(sessionActions(session(), { update: false, cancel: false, close: false, reopen: false }, TODAY)).toEqual({ edit: false, open: false, postpone: false, cancel: false, close: false, reopen: false });
-    expect(sessionActions(session(), { update: false, cancel: true, close: false, reopen: false }, TODAY)).toEqual({ edit: false, open: false, postpone: false, cancel: true, close: false, reopen: false });
+  it("sans droit d'écriture, aucune action ; annuler dépend de son propre droit", () => {
+    expect(sessionActions(session(), { update: false, cancel: false, close: false, reopen: false }, TODAY)).toEqual({
+      edit: false,
+      open: false,
+      postpone: false,
+      cancel: false,
+      close: false,
+      reopen: false,
+    });
+    expect(sessionActions(session(), { update: false, cancel: true, close: false, reopen: false }, TODAY)).toEqual({
+      edit: false,
+      open: false,
+      postpone: false,
+      cancel: true,
+      close: false,
+      reopen: false,
+    });
   });
 });
 
 describe('sessions : réouverture (S5.3a, S7)', () => {
-  it('exige un motif, comme l\'annulation ou le report', () => {
+  it("exige un motif, comme l'annulation ou le report", () => {
     expect(validateReopen('   ')).toMatch(/obligatoire/);
     expect(validateReopen('x'.repeat(501))).toMatch(/500/);
     expect(validateReopen('Correction après coup')).toBeUndefined();
@@ -175,15 +298,15 @@ describe('sessions : libellés et module du hub', () => {
     expect(capacityText({ capacity: 1, roomUsableSeats: 13 })).toBe('1 place sur 13 utiles');
   });
 
-  it('le module « Sessions de formation » n\'apparaît que pour qui peut lire les sessions', () => {
+  it("le module « Sessions de formation » n'apparaît que pour qui peut lire les sessions", () => {
     const profile = (...permissions: string[]) => ({ permissions: permissions.map((code) => ({ code, scope: 'ALL' })) }) as unknown as Profile;
     expect(availableModules(profile('training.session.read')).some((m) => m.id === 'sessions')).toBe(true);
     expect(availableModules(profile('training.program.read')).some((m) => m.id === 'sessions')).toBe(false);
   });
 
-  it('la page lit ses droits et ne propose « Nouvelle session » qu\'avec le droit de créer', () => {
+  it("la page lit ses droits et ne propose « Nouvelle session » qu'avec le droit de créer", () => {
     const source = readFileSync(join(__dirname, '../app/(app)/training/sessions/page.tsx'), 'utf8');
-    expect(source).toContain("can(profile, SESSION_PERMISSIONS.create)");
+    expect(source).toContain('can(profile, SESSION_PERMISSIONS.create)');
     expect(source).toContain('canCreate ?');
     expect(source).toContain('sessionActions(s, rights, today)');
   });

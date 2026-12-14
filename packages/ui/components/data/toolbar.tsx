@@ -6,7 +6,11 @@ import { Icon } from '../icon';
 /** Barre d'outils d'un tableau : filtres rapides à gauche, recherche et réglages à droite. */
 export function Toolbar({ children }: { children: ReactNode }) {
   // Le style global des champs ajoute une marge au-dessus d'une liste et sous un libellé : dans une barre d'outils elles décalent les contrôles (lot A) ; tous gardent la même hauteur.
-  return <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 [&_label]:mb-0 [&_select]:mt-0 [&_select]:h-10 [&_input[type=search]]:mt-0">{children}</div>;
+  return (
+    <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 [&_label]:mb-0 [&_select]:mt-0 [&_select]:h-10 [&_input[type=search]]:mt-0">
+      {children}
+    </div>
+  );
 }
 
 /** Option d'un filtre rapide (`count` facultatif : seulement s'il est connu de l'API). */
@@ -20,7 +24,17 @@ export interface FilterOption {
  * Filtres rapides sous forme de boutons à bascule (un seul actif). Choix assumé : ce sont des FILTRES et non des onglets
  * de contenu, donc des boutons `aria-pressed` dans un groupe nommé plutôt qu'un `tablist`.
  */
-export function QuickFilters({ label, value, options, onChange }: { label: string; value: string; options: FilterOption[]; onChange: (value: string) => void }) {
+export function QuickFilters({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: FilterOption[];
+  onChange: (value: string) => void;
+}) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-1">
       {options.map((option) => {
@@ -46,7 +60,17 @@ export function QuickFilters({ label, value, options, onChange }: { label: strin
  * Champ de recherche à saisie différée : n'appelle `onSearch` qu'après une courte pause (pas à chaque touche) ni au
  * premier rendu. Le libellé est réservé aux lecteurs d'écran, l'icône est décorative.
  */
-export function SearchField({ label, placeholder = 'Rechercher', delay = 300, onSearch }: { label: string; placeholder?: string; delay?: number; onSearch: (value: string) => void }) {
+export function SearchField({
+  label,
+  placeholder = 'Rechercher',
+  delay = 300,
+  onSearch,
+}: {
+  label: string;
+  placeholder?: string;
+  delay?: number;
+  onSearch: (value: string) => void;
+}) {
   const id = useId();
   const [value, setValue] = useState('');
   useEffect(() => {
@@ -58,7 +82,9 @@ export function SearchField({ label, placeholder = 'Rechercher', delay = 300, on
   return (
     <div className="ml-auto flex h-10 min-w-48 items-center gap-2 rounded-full border border-field bg-surface px-3 focus-within:shadow-[var(--focus)]">
       <Icon name="search" className="size-4 text-ink-2" />
-      <label htmlFor={id} className="sr-only">{label}</label>
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
       <input
         id={id}
         type="search"

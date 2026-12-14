@@ -18,7 +18,9 @@ export function fromCents(cents: number): string {
 
 /** Montant lisible pour un message (« 1 250 000,50 »). */
 export function amountLabel(cents: number): string {
-  const whole = Math.trunc(cents / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const whole = Math.trunc(cents / 100)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const fraction = cents % 100;
   return fraction === 0 ? whole : `${whole},${String(fraction).padStart(2, '0')}`;
 }

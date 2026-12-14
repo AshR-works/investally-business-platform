@@ -36,13 +36,23 @@ describeDb('Ambassadeurs (HTTP + PostgreSQL)', () => {
     const otherChefUser = await createUserWithRoles(t, [RoleCode.HeadOfSales]);
     const dirUser = await createUserWithRoles(t, [RoleCode.Direction]);
     const supportUser = await createUserWithRoles(t, [RoleCode.Support]);
-    const [chef, am, other, otherChef, dir, support] = [await login(chefUser), await login(amUser), await login(otherUser), await login(otherChefUser), await login(dirUser), await login(supportUser)];
+    const [chef, am, other, otherChef, dir, support] = [
+      await login(chefUser),
+      await login(amUser),
+      await login(otherUser),
+      await login(otherChefUser),
+      await login(dirUser),
+      await login(supportUser),
+    ];
     const company = await api.call('POST', '/api/v1/companies', { ...am, body: { name: `Société ${unique()}` } });
     expect(company.status).toBe(201);
     return { chef, am, other, otherChef, dir, support, amUser, companyId: company.body.id as string };
   }
   const create = (as: As, extra: Record<string, unknown> = {}) =>
-    api.call('POST', '/api/v1/ambassadors', { ...as, body: { lastName: `Fotso${unique()}`, firstName: 'Alain', origin: 'LEARNER', appointedOn: today(), ...extra } });
+    api.call('POST', '/api/v1/ambassadors', {
+      ...as,
+      body: { lastName: `Fotso${unique()}`, firstName: 'Alain', origin: 'LEARNER', appointedOn: today(), ...extra },
+    });
   const update = (as: As, id: string, body: Record<string, unknown>) => api.call('PUT', `/api/v1/ambassadors/${id}`, { ...as, body });
 
   it('cycle : le chargé de compte crée, lit ; le Responsable commercial modifie ; versions et responsable suivent', async () => {
@@ -53,7 +63,13 @@ describeDb('Ambassadeurs (HTTP + PostgreSQL)', () => {
     expect(a.body.email).toBe(a.body.email.toLowerCase());
     expect(a.body.companyName).toContain('Société');
     expect((await api.call('GET', `/api/v1/ambassadors/${a.body.id}`, am)).body).toMatchObject({
-      id: a.body.id, companyName: a.body.companyName, phone: '+237699001122', note: 'Relais à Douala', appointedOn: today(), email: a.body.email, origin: 'CLIENT',
+      id: a.body.id,
+      companyName: a.body.companyName,
+      phone: '+237699001122',
+      note: 'Relais à Douala',
+      appointedOn: today(),
+      email: a.body.email,
+      origin: 'CLIENT',
     });
     const edited = await update(chef, a.body.id, { version: 1, lastName: 'Ndzana', phone: '', note: 'Changé' });
     expect(edited.status).toBe(200);
@@ -212,7 +228,9 @@ describeDb('Ambassadeurs (HTTP + PostgreSQL)', () => {
     await setStatus(chef, a.body.id, { version: 1, status: 'ARCHIVED', reason: 'Test' });
     await setStatus(chef, a.body.id, { version: 2, status: 'ACTIVE' });
     const logs = await t.prisma.db.auditLog.findMany({ where: { entityId: a.body.id, action: 'UPDATE' }, orderBy: { createdAt: 'asc' } });
-    expect(logs.map((l) => [(l.oldValue as { status: string }).status, (l.newValue as { status: string }).status])).toEqual([['ACTIVE', 'ARCHIVED'], ['ARCHIVED', 'ACTIVE']]);
+    expect(logs.map((l) => [(l.oldValue as { status: string }).status, (l.newValue as { status: string }).status])).toEqual([
+      ['ACTIVE', 'ARCHIVED'],
+      ['ARCHIVED', 'ACTIVE'],
+    ]);
   });
 });
-

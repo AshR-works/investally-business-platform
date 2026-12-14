@@ -31,14 +31,27 @@ export class PresencesController {
   @Put(':day')
   @HttpCode(200)
   @Protected('hr.presence.declare')
-  put(@Param('day') day: string, @Query() target: PresenceTargetDto, @Body() dto: DeclarePresenceDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  put(
+    @Param('day') day: string,
+    @Query() target: PresenceTargetDto,
+    @Body() dto: DeclarePresenceDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.declare.execute({ employeeId: target.employeeId, day, mode: dto.mode, access, actor: actorContextFrom(req, actor) });
   }
 
   @Delete(':day')
   @HttpCode(204)
   @Protected('hr.presence.declare')
-  async delete(@Param('day') day: string, @Query() target: PresenceTargetDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  async delete(
+    @Param('day') day: string,
+    @Query() target: PresenceTargetDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     await this.remove.execute({ employeeId: target.employeeId, day, access, actor: actorContextFrom(req, actor) });
   }
 }

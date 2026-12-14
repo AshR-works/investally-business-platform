@@ -46,8 +46,12 @@ describeDb('Agenda — rendez-vous et visites (HTTP + PostgreSQL)', () => {
     return { chef, am, other, dir, amUser, companyId: company.body.id as string };
   }
   const plan = (as: As, companyId: string, extra: Record<string, unknown> = {}) =>
-    api.call('POST', '/api/v1/appointments', { ...as, body: { type: 'FINANCE_DIRECTOR', companyId, startsAt: at(3), location: 'Siège', note: 'Présenter l’offre', ...extra } });
-  const act = (as: As, id: string, action: 'postpone' | 'hold' | 'cancel', body: Record<string, unknown>) => api.call('POST', `/api/v1/appointments/${id}/${action}`, { ...as, body });
+    api.call('POST', '/api/v1/appointments', {
+      ...as,
+      body: { type: 'FINANCE_DIRECTOR', companyId, startsAt: at(3), location: 'Siège', note: 'Présenter l’offre', ...extra },
+    });
+  const act = (as: As, id: string, action: 'postpone' | 'hold' | 'cancel', body: Record<string, unknown>) =>
+    api.call('POST', `/api/v1/appointments/${id}/${action}`, { ...as, body });
 
   it('cycle : planifier, modifier, reporter, annuler ; versions, états et compteur de reports suivent', async () => {
     const { am, companyId } = await team();
@@ -55,7 +59,10 @@ describeDb('Agenda — rendez-vous et visites (HTTP + PostgreSQL)', () => {
     expect(a.status).toBe(201);
     expect(a.body).toMatchObject({ status: 'PLANNED', type: 'FINANCE_DIRECTOR', durationMinutes: 45, reportDue: false, postponements: 0, version: 1 });
     expect(a.body.conflicts).toBeUndefined();
-    const updated = await api.call('PUT', `/api/v1/appointments/${a.body.id}`, { ...am, body: { version: 1, location: 'Visioconférence', durationMinutes: 90 } });
+    const updated = await api.call('PUT', `/api/v1/appointments/${a.body.id}`, {
+      ...am,
+      body: { version: 1, location: 'Visioconférence', durationMinutes: 90 },
+    });
     expect(updated.body).toMatchObject({ location: 'Visioconférence', durationMinutes: 90, version: 2 });
     expect((await act(am, a.body.id, 'postpone', { version: 2, startsAt: at(5) })).status).toBe(400);
     const moved = await act(am, a.body.id, 'postpone', { version: 2, startsAt: at(5), text: 'Le DAF est en déplacement' });
@@ -73,7 +80,12 @@ describeDb('Agenda — rendez-vous et visites (HTTP + PostgreSQL)', () => {
     expect(contact.status).toBe(201);
     const offer = await api.call('POST', '/api/v1/offers', { ...am, body: { companyId, subject: 'Formation', amount: '100000' } });
     const withLinks = await plan(am, companyId, { contactId: contact.body.id, offerId: offer.body.id });
-    expect(withLinks.body).toMatchObject({ contactName: 'Marie Fotso', offerReference: offer.body.reference, contactId: contact.body.id, offerId: offer.body.id });
+    expect(withLinks.body).toMatchObject({
+      contactName: 'Marie Fotso',
+      offerReference: offer.body.reference,
+      contactId: contact.body.id,
+      offerId: offer.body.id,
+    });
     const second = await api.call('POST', '/api/v1/companies', { ...am, body: { name: `Autre ${unique()}` } });
     const foreignContact = await api.call('POST', '/api/v1/contacts', { ...am, body: { companyId: second.body.id, lastName: 'Ngono', firstName: 'Paul' } });
     const foreignOffer = await api.call('POST', '/api/v1/offers', { ...am, body: { companyId: second.body.id, subject: 'Autre', amount: '5' } });
@@ -86,9 +98,18 @@ describeDb('Agenda — rendez-vous et visites (HTTP + PostgreSQL)', () => {
   it('opportunité (D93) : liée si elle est ouverte et de la même entreprise (intitulé rendu), refusée sinon ; le lien ne change plus', async () => {
     const { am, companyId } = await team();
     const other = await api.call('POST', '/api/v1/companies', { ...am, body: { name: `Autre société ${unique()}` } });
-    const mine = await api.call('POST', '/api/v1/opportunities', { ...am, body: { companyId, title: 'Formation liée', amount: '2500000', source: 'REFERRAL' } });
-    const foreign = await api.call('POST', '/api/v1/opportunities', { ...am, body: { companyId: other.body.id, title: 'Formation étrangère', amount: '1000000', source: 'REFERRAL' } });
-    const closed = await api.call('POST', '/api/v1/opportunities', { ...am, body: { companyId, title: 'Formation perdue', amount: '1000000', source: 'REFERRAL' } });
+    const mine = await api.call('POST', '/api/v1/opportunities', {
+      ...am,
+      body: { companyId, title: 'Formation liée', amount: '2500000', source: 'REFERRAL' },
+    });
+    const foreign = await api.call('POST', '/api/v1/opportunities', {
+      ...am,
+      body: { companyId: other.body.id, title: 'Formation étrangère', amount: '1000000', source: 'REFERRAL' },
+    });
+    const closed = await api.call('POST', '/api/v1/opportunities', {
+      ...am,
+      body: { companyId, title: 'Formation perdue', amount: '1000000', source: 'REFERRAL' },
+    });
     expect((await api.call('POST', `/api/v1/opportunities/${closed.body.id}/close-lost`, { ...am, body: { version: 1, reason: 'PRICE' } })).status).toBe(200);
     const linked = await plan(am, companyId, { type: 'DECISION_MAKER', opportunityId: mine.body.id });
     expect(linked.status).toBe(201);
@@ -158,9 +179,17 @@ describeDb('Agenda — rendez-vous et visites (HTTP + PostgreSQL)', () => {
     expect(ids(await q())).toEqual([sooner.body.id, later.body.id]);
     expect(ids(await q('&type=VISIT'))).toEqual([sooner.body.id]);
     expect(ids(await q('&status=HELD'))).toEqual([]);
-    const exact = await api.call('GET', `/api/v1/appointments?from=${encodeURIComponent(at(8, 9))}&to=${encodeURIComponent(at(8, 10))}&companyId=${companyId}`, am);
+    const exact = await api.call(
+      'GET',
+      `/api/v1/appointments?from=${encodeURIComponent(at(8, 9))}&to=${encodeURIComponent(at(8, 10))}&companyId=${companyId}`,
+      am,
+    );
     expect(ids(exact)).toEqual([sooner.body.id]);
-    const excluded = await api.call('GET', `/api/v1/appointments?from=${encodeURIComponent(at(8, 8))}&to=${encodeURIComponent(at(8, 9))}&companyId=${companyId}`, am);
+    const excluded = await api.call(
+      'GET',
+      `/api/v1/appointments?from=${encodeURIComponent(at(8, 8))}&to=${encodeURIComponent(at(8, 9))}&companyId=${companyId}`,
+      am,
+    );
     expect(ids(excluded)).toEqual([]);
     expect((await api.call('GET', `/api/v1/appointments?from=${encodeURIComponent(at(0))}&to=${encodeURIComponent(at(70))}`, am)).status).toBe(400);
     expect((await api.call('GET', `/api/v1/appointments?from=${encodeURIComponent(at(3))}&to=${encodeURIComponent(at(1))}`, am)).status).toBe(400);
@@ -197,8 +226,12 @@ describeDb('Agenda — rendez-vous et visites (HTTP + PostgreSQL)', () => {
     await expect(db.$executeRawUnsafe(`UPDATE bd.appointments SET closed_at = now() WHERE id = '${id}'::uuid`)).rejects.toThrow();
     await expect(db.$executeRawUnsafe(`UPDATE bd.appointments SET version = 0 WHERE id = '${id}'::uuid`)).rejects.toThrow();
     await expect(db.$executeRawUnsafe(`UPDATE bd.appointments SET postponements = -1 WHERE id = '${id}'::uuid`)).rejects.toThrow();
-    await expect(db.$executeRawUnsafe(`UPDATE bd.appointments SET contact_id = '${'0'.repeat(8)}-0000-4000-8000-${'0'.repeat(12)}'::uuid WHERE id = '${id}'::uuid`)).rejects.toThrow();
-    await expect(db.$executeRawUnsafe(`UPDATE bd.appointments SET opportunity_id = '${'0'.repeat(8)}-0000-4000-8000-${'0'.repeat(12)}'::uuid WHERE id = '${id}'::uuid`)).rejects.toThrow();
+    await expect(
+      db.$executeRawUnsafe(`UPDATE bd.appointments SET contact_id = '${'0'.repeat(8)}-0000-4000-8000-${'0'.repeat(12)}'::uuid WHERE id = '${id}'::uuid`),
+    ).rejects.toThrow();
+    await expect(
+      db.$executeRawUnsafe(`UPDATE bd.appointments SET opportunity_id = '${'0'.repeat(8)}-0000-4000-8000-${'0'.repeat(12)}'::uuid WHERE id = '${id}'::uuid`),
+    ).rejects.toThrow();
     await act(am, id, 'cancel', { version: 1, text: 'Annulé' });
     await expect(db.$executeRawUnsafe(`UPDATE bd.appointments SET status = 'PLANNED' WHERE id = '${id}'::uuid`)).rejects.toThrow();
   }, 120_000);

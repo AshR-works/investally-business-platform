@@ -43,10 +43,12 @@ export class Es256Verificateur implements VerificateurDeJeton {
       if (typeof droits !== 'object' || droits === null || Array.isArray(droits)) return null;
       const entrees = Object.entries(droits);
       if (!entrees.every(([, portee]) => typeof portee === 'string' && PORTEES.has(portee))) return null;
-      const droitsFinance = Object.fromEntries(entrees.filter(([permission]) => {
-        const plateforme = plateformeDe(permission);
-        return plateforme === Plateforme.Finance || plateforme === null;
-      })) as Record<string, Scope>;
+      const droitsFinance = Object.fromEntries(
+        entrees.filter(([permission]) => {
+          const plateforme = plateformeDe(permission);
+          return plateforme === Plateforme.Finance || plateforme === null;
+        }),
+      ) as Record<string, Scope>;
       return { sub, sid, amr: amr as string[], droits: droitsFinance };
     } catch {
       return null;

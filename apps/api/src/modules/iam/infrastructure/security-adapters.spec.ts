@@ -5,8 +5,14 @@ import { Es256AccessTokenService } from './es256-access-token.service';
 import { Sha256RefreshTokenFactory } from './sha256-refresh-token-factory';
 
 const baseConfig = (over: Partial<AppConfig['jwt']> = {}, env: AppConfig['env'] = 'test'): AppConfig => ({
-  env, cookieSecure: false, allowedOrigins: [], trustProxy: null, releasedDomains: null, publicUrl: 'http://127.0.0.1:3000',
-  mfa: { encryptionKeyBase64: null }, email: { provider: 'log', microsoft365: null, googleRelay: null, logContent: false },
+  env,
+  cookieSecure: false,
+  allowedOrigins: [],
+  trustProxy: null,
+  releasedDomains: null,
+  publicUrl: 'http://127.0.0.1:3000',
+  mfa: { encryptionKeyBase64: null },
+  email: { provider: 'log', microsoft365: null, googleRelay: null, logContent: false },
   documents: { directory: '/tmp/docs' },
   jwt: { privateKeyPem: null, publicKeyPem: null, issuer: 'investally-crm', audience: 'investally-crm-api', ...over },
 });
@@ -36,7 +42,7 @@ describe('Argon2PasswordHasher (C3)', () => {
     expect(await hasher.hash('parametres de test 12')).toContain('m=19456,t=2,p=1');
   });
 
-  it('refuse sans lever d\'exception un hachage corrompu ou vide', async () => {
+  it("refuse sans lever d'exception un hachage corrompu ou vide", async () => {
     expect(await hasher.verify('pas-un-hachage', 'x')).toBe(false);
     expect(await hasher.verify('', 'x')).toBe(false);
   });
@@ -81,7 +87,7 @@ describe('Es256AccessTokenService (C4)', () => {
     expect(Object.keys(payload).sort()).toEqual(['amr', 'aud', 'exp', 'iat', 'iss', 'jti', 'sid', 'sub']);
   });
 
-  it('refuse un jeton expiré (avec 5 s de tolérance d\'horloge)', async () => {
+  it("refuse un jeton expiré (avec 5 s de tolérance d'horloge)", async () => {
     const { token } = await service.issue(claims, FIFTEEN_MIN, now);
     expect(await service.verify(token, new Date(now.getTime() + FIFTEEN_MIN + 4_000))).not.toBeNull();
     expect(await service.verify(token, new Date(now.getTime() + FIFTEEN_MIN + 6_000))).toBeNull();
@@ -107,10 +113,14 @@ describe('Es256AccessTokenService (C4)', () => {
     expect(await service.verify(unsigned, now)).toBeNull();
   });
 
-  it('refuse la confusion d\'algorithme : HS256 signé avec un secret quelconque', async () => {
+  it("refuse la confusion d'algorithme : HS256 signé avec un secret quelconque", async () => {
     const hs = await new SignJWT({ sid: 's', amr: ['pwd'] })
-      .setProtectedHeader({ alg: 'HS256' }).setSubject('u').setIssuer('investally-crm').setAudience('investally-crm-api')
-      .setIssuedAt(Math.floor(now.getTime() / 1000)).setExpirationTime(Math.floor(now.getTime() / 1000) + 600)
+      .setProtectedHeader({ alg: 'HS256' })
+      .setSubject('u')
+      .setIssuer('investally-crm')
+      .setAudience('investally-crm-api')
+      .setIssuedAt(Math.floor(now.getTime() / 1000))
+      .setExpirationTime(Math.floor(now.getTime() / 1000) + 600)
       .sign(new TextEncoder().encode('secret-quelconque-de-32-caracteres!!'));
     expect(await service.verify(hs, now)).toBeNull();
   });
@@ -139,8 +149,14 @@ describe('Es256AccessTokenService (C4)', () => {
     const jwt = { privateKeyPem: await exportPKCS8(privateKey), publicKeyPem: await exportSPKI(publicKey) };
     const verifier = await Es256AccessTokenService.create(baseConfig(jwt));
     const sign = (extra: Record<string, unknown>) =>
-      new SignJWT(extra).setProtectedHeader({ alg: 'ES256' }).setSubject('u').setIssuer('investally-crm').setAudience('investally-crm-api')
-        .setIssuedAt(Math.floor(now.getTime() / 1000)).setExpirationTime(Math.floor(now.getTime() / 1000) + 600).sign(privateKey);
+      new SignJWT(extra)
+        .setProtectedHeader({ alg: 'ES256' })
+        .setSubject('u')
+        .setIssuer('investally-crm')
+        .setAudience('investally-crm-api')
+        .setIssuedAt(Math.floor(now.getTime() / 1000))
+        .setExpirationTime(Math.floor(now.getTime() / 1000) + 600)
+        .sign(privateKey);
 
     expect(await verifier.verify(await sign({ amr: ['pwd'] }), now)).toBeNull();
     expect(await verifier.verify(await sign({ sid: 's', amr: 'pwd' }), now)).toBeNull();
@@ -148,7 +164,7 @@ describe('Es256AccessTokenService (C4)', () => {
     expect(await verifier.verify(await sign({ sid: 's', amr: ['pwd'] }), now)).toEqual({ sub: 'u', sid: 's', amr: ['pwd'] });
   });
 
-  it('ne lève jamais d\'exception sur une entrée absurde', async () => {
+  it("ne lève jamais d'exception sur une entrée absurde", async () => {
     for (const garbage of ['', 'a', 'a.b', 'a.b.c', '....', '\u0000', 'x'.repeat(100_000)]) {
       expect(await service.verify(garbage, now)).toBeNull();
     }

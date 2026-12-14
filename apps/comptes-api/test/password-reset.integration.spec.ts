@@ -26,7 +26,10 @@ describeDb('Mot de passe oublié (HTTP + PostgreSQL)', () => {
   /** La réponse HTTP part avant la fin du traitement (anti-énumération par le temps) : on attend l'e-mail ou l'audit. */
   async function resetMailFor(email: string, since = 0) {
     for (let i = 0; i < 60; i++) {
-      const mail = mailbox.sent.filter((m) => m.to === email && m.subject.includes('Réinitialisation')).slice(since).at(-1);
+      const mail = mailbox.sent
+        .filter((m) => m.to === email && m.subject.includes('Réinitialisation'))
+        .slice(since)
+        .at(-1);
       if (mail) return mail;
       await wait(50);
     }
@@ -80,7 +83,7 @@ describeDb('Mot de passe oublié (HTTP + PostgreSQL)', () => {
     expect(mailbox.sent.some((m) => m.to === user.email && m.subject.includes('a été modifié'))).toBe(true);
   });
 
-  it('réponse STRICTEMENT identique pour un compte existant et inexistant (statut, corps, en-têtes utiles), sans rien dans l\'audit pour l\'adresse saisie', async () => {
+  it("réponse STRICTEMENT identique pour un compte existant et inexistant (statut, corps, en-têtes utiles), sans rien dans l'audit pour l'adresse saisie", async () => {
     const user = await createUserWithRoles(t, [RoleCode.Support]);
     const known = await api.call('POST', '/api/v1/auth/password-reset/request', { body: { email: user.email }, ip: '10.91.0.1' });
     const typed = `fantome-${Date.now()}@investally.test`;
@@ -98,7 +101,7 @@ describeDb('Mot de passe oublié (HTTP + PostgreSQL)', () => {
     expect(mailbox.sent.some((m) => m.to === typed)).toBe(false);
   });
 
-  it('limitation : au plus 3 demandes par minute et par couple IP + adresse (429 ensuite) ; une autre IP n\'est pas touchée', async () => {
+  it("limitation : au plus 3 demandes par minute et par couple IP + adresse (429 ensuite) ; une autre IP n'est pas touchée", async () => {
     const email = `limite-${Date.now()}@investally.test`;
     const statuses: number[] = [];
     for (let i = 0; i < 5; i++) statuses.push((await api.call('POST', '/api/v1/auth/password-reset/request', { body: { email }, ip: '10.92.0.1' })).status);
@@ -128,7 +131,9 @@ describeDb('Mot de passe oublié (HTTP + PostgreSQL)', () => {
       details.add(res.body.detail);
     }
     expect([...details]).toEqual(['Lien invalide ou expiré']);
-    expect((await api.call('POST', '/api/v1/auth/password-reset/accept', { body: { token: 'x'.repeat(201), password: 'p' }, ip: '10.94.0.4' })).status).toBe(400);
+    expect((await api.call('POST', '/api/v1/auth/password-reset/accept', { body: { token: 'x'.repeat(201), password: 'p' }, ip: '10.94.0.4' })).status).toBe(
+      400,
+    );
     expect((await api.call('POST', '/api/v1/auth/password-reset/accept', { body: { password: 'p' }, ip: '10.94.0.5' })).status).toBe(400);
     expect((await api.call('POST', '/api/v1/auth/password-reset/request', { body: { email: 42 }, ip: '10.94.0.6' })).status).toBe(400);
   });
@@ -184,7 +189,7 @@ describeDb('Mot de passe oublié (HTTP + PostgreSQL)', () => {
     });
   });
 
-  it('un lien d\'invitation ne réinitialise pas un mot de passe (usage croisé refusé)', async () => {
+  it("un lien d'invitation ne réinitialise pas un mot de passe (usage croisé refusé)", async () => {
     const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
     const sa = await mfaSession(t, api, admin.email, '10.98.0.1');
     const email = `croise-${Date.now()}@investally.test`;
@@ -194,6 +199,8 @@ describeDb('Mot de passe oublié (HTTP + PostgreSQL)', () => {
     expect(res.status).toBe(400);
     expect(res.body.detail).toBe('Lien invalide ou expiré');
     // le lien reste bon pour l'activation
-    expect((await api.call('POST', '/api/v1/auth/invitation/accept', { body: { token: invitation, password: NEW_PASSWORD }, ip: '10.98.0.3' })).status).toBe(204);
+    expect((await api.call('POST', '/api/v1/auth/invitation/accept', { body: { token: invitation, password: NEW_PASSWORD }, ip: '10.98.0.3' })).status).toBe(
+      204,
+    );
   });
 });

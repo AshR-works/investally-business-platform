@@ -64,7 +64,7 @@ const amountOf = (raw: string | number | null | undefined): string | null => {
   if (raw === null || raw === undefined || String(raw).trim() === '') return null;
   const text = String(raw).trim().replace(/\s/g, '').replace(',', '.');
   if (!/^\d{1,12}(\.\d{1,2})?$/.test(text) || Number(text) <= 0) {
-    throw new DomainError('VALIDATION', 'Le montant de l\'agrément doit être un nombre positif (deux décimales au plus)');
+    throw new DomainError('VALIDATION', "Le montant de l'agrément doit être un nombre positif (deux décimales au plus)");
   }
   return Number(text).toFixed(2);
 };
@@ -89,7 +89,8 @@ function payerOf(name: string | null | undefined, type: string | null | undefine
   if (text === '' && typed === '') return { payerName: null, payerType: null };
   if (text === '' || typed === '') throw new DomainError('VALIDATION', 'Un payeur tiers a un nom et un type : renseignez les deux, ou aucun si le client paie');
   if (text.length > 200) throw new DomainError('VALIDATION', 'Le nom du payeur ne peut dépasser 200 caractères');
-  if (!(Object.values(PayerType) as string[]).includes(typed)) throw new DomainError('VALIDATION', 'Le type de payeur doit être employeur, organisme ou bailleur');
+  if (!(Object.values(PayerType) as string[]).includes(typed))
+    throw new DomainError('VALIDATION', 'Le type de payeur doit être employeur, organisme ou bailleur');
   return { payerName: text, payerType: typed as PayerType };
 }
 
@@ -112,20 +113,45 @@ export class Approval extends AggregateRoot {
     super();
   }
 
-  private static draft(input: {
-    id: string; companyId: string; opportunityId: string; amount?: string | number | null; places?: number | null; currency?: string;
-    validUntil?: string | null; payerName?: string | null; payerType?: string | null; now: Date;
-  }, receivedOn: string | null, status: ApprovalStatus): Approval {
+  private static draft(
+    input: {
+      id: string;
+      companyId: string;
+      opportunityId: string;
+      amount?: string | number | null;
+      places?: number | null;
+      currency?: string;
+      validUntil?: string | null;
+      payerName?: string | null;
+      payerType?: string | null;
+      now: Date;
+    },
+    receivedOn: string | null,
+    status: ApprovalStatus,
+  ): Approval {
     if (!input.companyId) throw new DomainError('VALIDATION', 'Un agrément concerne une entreprise');
     if (!input.opportunityId) throw new DomainError('VALIDATION', 'Un agrément concerne une opportunité');
     const amount = amountOf(input.amount);
     const places = placesOf(input.places);
     if (amount === null && places === null) throw new DomainError('VALIDATION', 'Indiquez le montant couvert, le nombre de places, ou les deux');
     const validUntil = input.validUntil && input.validUntil.trim() !== '' ? isoDate(input.validUntil, 'La date de fin de validité') : null;
-    if (receivedOn !== null && validUntil !== null && validUntil < receivedOn) throw new DomainError('VALIDATION', 'La fin de validité ne peut pas précéder la réception');
+    if (receivedOn !== null && validUntil !== null && validUntil < receivedOn)
+      throw new DomainError('VALIDATION', 'La fin de validité ne peut pas précéder la réception');
     return new Approval({
-      id: input.id, companyId: input.companyId, opportunityId: input.opportunityId, amount, currency: currencyOf(input.currency), places,
-      receivedOn, ...payerOf(input.payerName, input.payerType), validUntil, status, closedReason: null, closedAt: null, createdAt: input.now, version: 1,
+      id: input.id,
+      companyId: input.companyId,
+      opportunityId: input.opportunityId,
+      amount,
+      currency: currencyOf(input.currency),
+      places,
+      receivedOn,
+      ...payerOf(input.payerName, input.payerType),
+      validUntil,
+      status,
+      closedReason: null,
+      closedAt: null,
+      createdAt: input.now,
+      version: 1,
     });
   }
 
@@ -138,8 +164,17 @@ export class Approval extends AggregateRoot {
 
   /** Enregistre un agrément reçu. La date de réception n'est pas dans le futur ; la validité ne la précède pas. */
   static register(input: {
-    id: string; companyId: string; opportunityId: string; amount?: string | number | null; places?: number | null; currency?: string;
-    receivedOn: string; validUntil?: string | null; payerName?: string | null; payerType?: string | null; now: Date;
+    id: string;
+    companyId: string;
+    opportunityId: string;
+    amount?: string | number | null;
+    places?: number | null;
+    currency?: string;
+    receivedOn: string;
+    validUntil?: string | null;
+    payerName?: string | null;
+    payerType?: string | null;
+    now: Date;
   }): Approval {
     const approval = Approval.draft(input, Approval.receptionDate(input.receivedOn, input.now), ApprovalStatus.Received);
     approval.record(new ApprovalReceived(input.id, input.now, input.companyId, input.opportunityId));
@@ -148,8 +183,16 @@ export class Approval extends AggregateRoot {
 
   /** Enregistre un agrément seulement demandé (D41, FD-4) : la promesse n'est pas encore signée, aucun événement « accordé » n'est émis. */
   static request(input: {
-    id: string; companyId: string; opportunityId: string; amount?: string | number | null; places?: number | null; currency?: string;
-    validUntil?: string | null; payerName?: string | null; payerType?: string | null; now: Date;
+    id: string;
+    companyId: string;
+    opportunityId: string;
+    amount?: string | number | null;
+    places?: number | null;
+    currency?: string;
+    validUntil?: string | null;
+    payerName?: string | null;
+    payerType?: string | null;
+    now: Date;
   }): Approval {
     return Approval.draft(input, null, ApprovalStatus.Requested);
   }
@@ -160,7 +203,8 @@ export class Approval extends AggregateRoot {
       throw new DomainError('INVARIANT_VIOLATION', `Un agrément ${this.label()} ne peut plus être déclaré reçu`);
     }
     const date = Approval.receptionDate(receivedOn, now);
-    if (this.props.validUntil !== null && this.props.validUntil < date) throw new DomainError('VALIDATION', 'La fin de validité ne peut pas précéder la réception');
+    if (this.props.validUntil !== null && this.props.validUntil < date)
+      throw new DomainError('VALIDATION', 'La fin de validité ne peut pas précéder la réception');
     this.props = { ...this.props, status: ApprovalStatus.Received, receivedOn: date };
     this.record(new ApprovalReceived(this.props.id, now, this.props.companyId, this.props.opportunityId));
   }
@@ -204,19 +248,49 @@ export class Approval extends AggregateRoot {
     return this.props.status === ApprovalStatus.Received && this.props.validUntil !== null && this.props.validUntil < today;
   }
 
-  get id(): string { return this.props.id; }
-  get companyId(): string { return this.props.companyId; }
-  get opportunityId(): string { return this.props.opportunityId; }
-  get amount(): string | null { return this.props.amount; }
-  get currency(): string { return this.props.currency; }
-  get places(): number | null { return this.props.places; }
-  get receivedOn(): string | null { return this.props.receivedOn; }
-  get payerName(): string | null { return this.props.payerName; }
-  get payerType(): PayerType | null { return this.props.payerType; }
-  get validUntil(): string | null { return this.props.validUntil; }
-  get status(): ApprovalStatus { return this.props.status; }
-  get closedReason(): string | null { return this.props.closedReason; }
-  get closedAt(): Date | null { return this.props.closedAt; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get companyId(): string {
+    return this.props.companyId;
+  }
+  get opportunityId(): string {
+    return this.props.opportunityId;
+  }
+  get amount(): string | null {
+    return this.props.amount;
+  }
+  get currency(): string {
+    return this.props.currency;
+  }
+  get places(): number | null {
+    return this.props.places;
+  }
+  get receivedOn(): string | null {
+    return this.props.receivedOn;
+  }
+  get payerName(): string | null {
+    return this.props.payerName;
+  }
+  get payerType(): PayerType | null {
+    return this.props.payerType;
+  }
+  get validUntil(): string | null {
+    return this.props.validUntil;
+  }
+  get status(): ApprovalStatus {
+    return this.props.status;
+  }
+  get closedReason(): string | null {
+    return this.props.closedReason;
+  }
+  get closedAt(): Date | null {
+    return this.props.closedAt;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

@@ -7,7 +7,7 @@ import { Plateforme } from '@investally/acces';
 const describeDb = process.env.DATABASE_URL && process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
 
 /** Validation à deux (D93, CPT4-2) et administration séparée (CPT4-1, CPT4-6), sur la vraie base et en HTTP. */
-describeDb('Validation à deux et comptes d\'administration (PostgreSQL)', () => {
+describeDb("Validation à deux et comptes d'administration (PostgreSQL)", () => {
   let t: TestApp;
   let api: Api;
   beforeAll(async () => {
@@ -22,7 +22,8 @@ describeDb('Validation à deux et comptes d\'administration (PostgreSQL)', () =>
     const ip = nextIp();
     return { ...admin, ip, session: await mfaSession(t, api, admin.email, ip) };
   }
-  const rolesOf = async (userId: string) => (await t.prisma.db.userRole.findMany({ where: { userId }, include: { role: true } })).map((r) => r.role.code).sort();
+  const rolesOf = async (userId: string) =>
+    (await t.prisma.db.userRole.findMany({ where: { userId }, include: { role: true } })).map((r) => r.role.code).sort();
 
   it("attribuer un rôle d'administration répond 202 et n'applique rien ; l'auteur ne peut pas approuver ; un second administrateur approuve et applique", async () => {
     const a = await adminSession();
@@ -70,7 +71,9 @@ describeDb('Validation à deux et comptes d\'administration (PostgreSQL)', () =>
     const a = await adminSession();
     const b = await adminSession();
     const user = await createUserWithRoles(t, [RoleCode.Support]);
-    const results = await Promise.all([a, b].map((x) => api.call('PUT', `/api/v1/admin/users/${user.id}/roles`, { token: x.session.token, ip: x.ip, body: { roles: ['ACCOUNTS_ADMIN'] } })));
+    const results = await Promise.all(
+      [a, b].map((x) => api.call('PUT', `/api/v1/admin/users/${user.id}/roles`, { token: x.session.token, ip: x.ip, body: { roles: ['ACCOUNTS_ADMIN'] } })),
+    );
     expect(results.map((r) => r.status).sort()).toEqual([202, 409]);
     expect(await t.prisma.db.adminRequest.count({ where: { subjectKey: user.id, status: 'PENDING' } })).toBe(1);
   });
@@ -79,7 +82,11 @@ describeDb('Validation à deux et comptes d\'administration (PostgreSQL)', () =>
     const a = await adminSession();
     const b = await adminSession();
     const email = uniqueEmail('futur-admin');
-    const asked = await api.call('POST', '/api/v1/admin/users', { token: a.session.token, ip: a.ip, body: { email, displayName: 'Futur Admin', roles: ['ACCOUNTS_ADMIN'] } });
+    const asked = await api.call('POST', '/api/v1/admin/users', {
+      token: a.session.token,
+      ip: a.ip,
+      body: { email, displayName: 'Futur Admin', roles: ['ACCOUNTS_ADMIN'] },
+    });
     expect(asked.status).toBe(202);
     expect(await t.prisma.db.user.count({ where: { emailKey: email.toLowerCase() } })).toBe(0);
     await createUserWithRoles(t, [RoleCode.Support], { email });
@@ -120,7 +127,9 @@ describeDb('Validation à deux et comptes d\'administration (PostgreSQL)', () =>
     const a = await adminSession();
     const user = await createUserWithRoles(t, [RoleCode.Support]);
     const asked = await api.call('PUT', `/api/v1/admin/users/${user.id}/roles`, { token: a.session.token, ip: a.ip, body: { roles: ['ACCOUNTS_ADMIN'] } });
-    await expect(t.prisma.db.adminRequest.update({ where: { id: asked.body.request.id }, data: { status: 'APPROVED', decidedBy: a.id, decidedAt: new Date() } })).rejects.toThrow();
+    await expect(
+      t.prisma.db.adminRequest.update({ where: { id: asked.body.request.id }, data: { status: 'APPROVED', decidedBy: a.id, decidedAt: new Date() } }),
+    ).rejects.toThrow();
   });
 
   it("CPT4-6 : la Direction n'entre pas dans l'Administration ; l'administrateur des comptes n'entre pas dans la RH ; réponse neutre", async () => {

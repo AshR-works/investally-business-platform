@@ -55,16 +55,39 @@ export default function JourneysPage() {
       setLoading(false);
     }
   }, [canRead, page, state, kind]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-  const columns = useMemo<Column<Journey>[]>(() => [
-    ...(seesAll ? [{ id: 'employee', weight: 3, header: 'Employé', cell: (j: Journey) => <EntityLink kind="employee" id={j.employeeId} label={j.employeeName}>{j.employeeName}</EntityLink> }] : []),
-    { id: 'kind', weight: 1.8, header: 'Nature', cell: (j) => <Link href={`/hr/journeys/${j.id}`}>{j.kindLabel}</Link> },
-    { id: 'reference', weight: 1.8, header: 'Référence', cell: (j) => formatDate(`${j.referenceDate}T00:00:00Z`) },
-    { id: 'progress', weight: 2, header: 'Avancement', cell: (j) => progressText(j.progress) },
-    { id: 'overdue', weight: 2, header: 'Retards', cell: (j) => (j.overdueCount > 0 ? <Badge tone="bad">{j.overdueCount} en retard</Badge> : <span className="text-ink-2">Aucun</span>) },
-    { id: 'status', weight: 1.6, header: 'État', cell: (j) => <Badge tone={statusTone(j.status)}>{statusLabel(j.status)}</Badge> },
-  ], [seesAll]);
+  const columns = useMemo<Column<Journey>[]>(
+    () => [
+      ...(seesAll
+        ? [
+            {
+              id: 'employee',
+              weight: 3,
+              header: 'Employé',
+              cell: (j: Journey) => (
+                <EntityLink kind="employee" id={j.employeeId} label={j.employeeName}>
+                  {j.employeeName}
+                </EntityLink>
+              ),
+            },
+          ]
+        : []),
+      { id: 'kind', weight: 1.8, header: 'Nature', cell: (j) => <Link href={`/hr/journeys/${j.id}`}>{j.kindLabel}</Link> },
+      { id: 'reference', weight: 1.8, header: 'Référence', cell: (j) => formatDate(`${j.referenceDate}T00:00:00Z`) },
+      { id: 'progress', weight: 2, header: 'Avancement', cell: (j) => progressText(j.progress) },
+      {
+        id: 'overdue',
+        weight: 2,
+        header: 'Retards',
+        cell: (j) => (j.overdueCount > 0 ? <Badge tone="bad">{j.overdueCount} en retard</Badge> : <span className="text-ink-2">Aucun</span>),
+      },
+      { id: 'status', weight: 1.6, header: 'État', cell: (j) => <Badge tone={statusTone(j.status)}>{statusLabel(j.status)}</Badge> },
+    ],
+    [seesAll],
+  );
 
   if (!canRead) {
     return (
@@ -80,25 +103,57 @@ export default function JourneysPage() {
       <PageHeader
         eyebrow="Ressources humaines"
         title={seesAll ? 'Parcours' : 'Mes parcours'}
-        description={seesAll
-          ? 'Les parcours d’intégration et de départ : lancés à la main, leurs tâches se cochent avec leur date et leur auteur. Ouvrez un parcours pour voir et cocher ses tâches.'
-          : 'Vos parcours d’intégration ou de départ et l’avancement de leurs tâches.'}
-        actions={canManage && (
-          <button type="button" onClick={() => setLaunching(true)} className="inline-flex items-center gap-2"><Icon name="plus" className="size-4" />Lancer un parcours</button>
-        )}
+        description={
+          seesAll
+            ? 'Les parcours d’intégration et de départ : lancés à la main, leurs tâches se cochent avec leur date et leur auteur. Ouvrez un parcours pour voir et cocher ses tâches.'
+            : 'Vos parcours d’intégration ou de départ et l’avancement de leurs tâches.'
+        }
+        actions={
+          canManage && (
+            <button type="button" onClick={() => setLaunching(true)} className="inline-flex items-center gap-2">
+              <Icon name="plus" className="size-4" />
+              Lancer un parcours
+            </button>
+          )
+        }
       />
       <PageTabs label="Parcours" pages={JOURNEY_PAGES} current="journeys" />
-      {loadError && <p role="alert" className="error">{loadError}</p>}
+      {loadError && (
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+      )}
       <Card>
         <Toolbar>
-          <QuickFilters label="Filtrer par état" value={state} options={[...JOURNEY_STATE_FILTERS]} onChange={(value) => { setPage(1); setState(value); }} />
+          <QuickFilters
+            label="Filtrer par état"
+            value={state}
+            options={[...JOURNEY_STATE_FILTERS]}
+            onChange={(value) => {
+              setPage(1);
+              setState(value);
+            }}
+          />
           <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
             Nature
-            <select value={kind} onChange={(e) => { setPage(1); setKind(e.target.value); }} style={{ width: 'auto', marginTop: 0 }}>
-              {KIND_FILTERS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+            <select
+              value={kind}
+              onChange={(e) => {
+                setPage(1);
+                setKind(e.target.value);
+              }}
+              style={{ width: 'auto', marginTop: 0 }}
+            >
+              {KIND_FILTERS.map((k) => (
+                <option key={k.value} value={k.value}>
+                  {k.label}
+                </option>
+              ))}
             </select>
           </label>
-          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">{loading ? 'Chargement…' : `${data.total} parcours`}</p>
+          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+            {loading ? 'Chargement…' : `${data.total} parcours`}
+          </p>
         </Toolbar>
         <DataTable
           caption="Parcours"
@@ -111,7 +166,15 @@ export default function JourneysPage() {
         />
         <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onPage={setPage} />
       </Card>
-      {launching && <LaunchJourneyDialog onClose={() => setLaunching(false)} onDone={async (journey) => { setLaunching(false); router.push(`/hr/journeys/${journey.id}`); }} />}
+      {launching && (
+        <LaunchJourneyDialog
+          onClose={() => setLaunching(false)}
+          onDone={async (journey) => {
+            setLaunching(false);
+            router.push(`/hr/journeys/${journey.id}`);
+          }}
+        />
+      )}
     </>
   );
 }

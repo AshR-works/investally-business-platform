@@ -11,7 +11,11 @@ export interface AttendanceView {
 }
 
 export const toAttendanceView = (attendance: Attendance): AttendanceView => ({
-  id: attendance.id, enrollmentId: attendance.enrollmentId, day: attendance.day, status: attendance.status, recordedByUserId: attendance.recordedByUserId,
+  id: attendance.id,
+  enrollmentId: attendance.enrollmentId,
+  day: attendance.day,
+  status: attendance.status,
+  recordedByUserId: attendance.recordedByUserId,
 });
 
 /** Une ligne par inscrit confirmé : son nom, et ses présences déjà saisies (les jours sans entrée n'ont pas encore été saisis). */

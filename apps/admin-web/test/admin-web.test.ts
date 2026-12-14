@@ -8,7 +8,12 @@ import { Plateforme, plateformeDe } from '../../../packages/acces/src/plateforme
 import { ROLES, RoleCode, resolveGrants } from '../../../packages/acces/src/roles';
 import { ROLES_D_ADMINISTRATION } from '../../../packages/acces/src/administration';
 import { AdminRequestKind, AdminRequestStatus } from '../../comptes-api/src/modules/iam/domain/admin-request';
-import { ADMIN_EXPORT_HEADERS, ADMIN_EXPORT_KINDS, DEFAULT_SESSION_DAYS, MAX_SESSION_DAYS } from '../../comptes-api/src/modules/iam/application/admin/admin-export-spec';
+import {
+  ADMIN_EXPORT_HEADERS,
+  ADMIN_EXPORT_KINDS,
+  DEFAULT_SESSION_DAYS,
+  MAX_SESSION_DAYS,
+} from '../../comptes-api/src/modules/iam/application/admin/admin-export-spec';
 import type { Profile, RoleView } from '@investally/ui/lib/types';
 import { DEFAULT_PERIOD, EXPORTS, PERIODS, validPeriod } from '../lib/exports';
 import { activeNav, ADMIN_NAV, homeFor, visibleNav } from '../lib/nav';
@@ -20,7 +25,11 @@ import { type AdminRequestListItem, availableDecisions, describeRequest, isPendi
 const root = join(__dirname, '..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const profile = (codes: string[]): Profile => ({
-  userId: 'u', email: 'x@demo.investally.test', displayName: 'X', roles: [], mfaEnrolled: true,
+  userId: 'u',
+  email: 'x@demo.investally.test',
+  displayName: 'X',
+  roles: [],
+  mfaEnrolled: true,
   permissions: codes.map((code) => ({ code, scope: 'ALL' as const })),
 });
 
@@ -53,17 +62,29 @@ describe('application Administration : structure', () => {
     };
     walk('app');
     expect(pages.sort()).toEqual([
-      'app/(app)/exports/page.tsx', 'app/(app)/page.tsx', 'app/(app)/requests/page.tsx', 'app/(app)/rights/page.tsx',
-      'app/(app)/supervision/connexions/page.tsx', 'app/(app)/supervision/journal/page.tsx', 'app/(app)/supervision/page.tsx',
-      'app/(app)/supervision/refus/page.tsx', 'app/(app)/supervision/services/page.tsx',
-      'app/forgot-password/page.tsx', 'app/invitation/page.tsx', 'app/login/page.tsx', 'app/mfa/page.tsx', 'app/reset-password/page.tsx',
+      'app/(app)/exports/page.tsx',
+      'app/(app)/page.tsx',
+      'app/(app)/requests/page.tsx',
+      'app/(app)/rights/page.tsx',
+      'app/(app)/supervision/connexions/page.tsx',
+      'app/(app)/supervision/journal/page.tsx',
+      'app/(app)/supervision/page.tsx',
+      'app/(app)/supervision/refus/page.tsx',
+      'app/(app)/supervision/services/page.tsx',
+      'app/forgot-password/page.tsx',
+      'app/invitation/page.tsx',
+      'app/login/page.tsx',
+      'app/mfa/page.tsx',
+      'app/reset-password/page.tsx',
     ]);
   });
 });
 
 describe('accessibilité', () => {
   it('la matrice des droits défile dans une zone atteignable au clavier et nommée (axe scrollable-region-focusable)', () => {
-    expect(read('app/(app)/rights/page.tsx')).toMatch(/<div className="table-wrap" tabIndex=\{0\} role="region" aria-label="Permissions par rôle, défilement horizontal">/);
+    expect(read('app/(app)/rights/page.tsx')).toMatch(
+      /<div className="table-wrap" tabIndex=\{0\} role="region" aria-label="Permissions par rôle, défilement horizontal">/,
+    );
   });
 });
 
@@ -103,14 +124,18 @@ describe('coupure des sessions (IW-4)', () => {
   it('l’écran envoie le choix au service des comptes et repart de « toutes » à chaque ouverture', () => {
     const page = read('app/(app)/page.tsx');
     expect(page).toContain("api(`/admin/users/${user.id}/sessions/revoke`, { method: 'POST', body: revocationBody(revokeScope) })");
-    expect(page).toContain("run: () => { setRevokeScope(''); setDialog({ kind: 'confirm', user, action: 'revokeSessions' }); }");
+    // Lignes jointes : le test reste vrai quelle que soit la mise en forme de Prettier (D209).
+    expect(page.replace(/\s*\n\s*/g, ' ')).toContain("run: () => { setRevokeScope(''); setDialog({ kind: 'confirm', user, action: 'revokeSessions' }); }");
     expect(page).toMatch(/<select value=\{revokeScope\}/);
   });
 });
 
 describe('rôles : l’interface fusionne les droits comme le serveur', () => {
   const serverRoles: RoleView[] = ROLES.map((r) => ({
-    code: r.code, label: r.label, description: r.description, mfaRequired: r.mfaRequired,
+    code: r.code,
+    label: r.label,
+    description: r.description,
+    mfaRequired: r.mfaRequired,
     permissions: resolveGrants(r.code).map((g) => ({ code: g.permission, scope: g.scope })),
   }));
   it('pour chaque rôle seul et chaque paire de rôles, même portée pour chaque permission', () => {
@@ -182,10 +207,20 @@ describe('administration séparée et validation à deux (D93)', () => {
   });
 
   const request = (over: Partial<AdminRequestListItem> = {}): AdminRequestListItem => ({
-    id: 'r', kind: 'ROLE_CHANGE', status: 'PENDING', targetUserId: 'cible', payload: { roles: ['ACCOUNTS_ADMIN'] },
-    requestedBy: 'auteur', requestedAt: '2026-12-10T10:00:00Z', expiresAt: '2026-12-13T10:00:00Z', decidedBy: null, decidedAt: null,
+    id: 'r',
+    kind: 'ROLE_CHANGE',
+    status: 'PENDING',
+    targetUserId: 'cible',
+    payload: { roles: ['ACCOUNTS_ADMIN'] },
+    requestedBy: 'auteur',
+    requestedAt: '2026-12-10T10:00:00Z',
+    expiresAt: '2026-12-13T10:00:00Z',
+    decidedBy: null,
+    decidedAt: null,
     requester: { id: 'auteur', displayName: 'Auteur', email: 'a@demo.investally.test' },
-    target: { id: 'cible', displayName: 'Cible', email: 'c@demo.investally.test' }, decider: null, ...over,
+    target: { id: 'cible', displayName: 'Cible', email: 'c@demo.investally.test' },
+    decider: null,
+    ...over,
   });
 
   it('l’auteur peut annuler mais jamais approuver ; la personne visée ne peut pas approuver ; une demande close n’offre rien', () => {
@@ -198,8 +233,16 @@ describe('administration séparée et validation à deux (D93)', () => {
 
   it('décrit la demande en clair et reconnaît une réponse « en attente »', () => {
     expect(describeRequest(request())).toBe('Cible : rôles demandés Administrateur des comptes');
-    expect(describeRequest(request({ kind: 'INVITATION', target: null, targetUserId: null, payload: { email: 'n@demo.investally.test', displayName: 'Nouvelle', roles: ['ACCOUNTS_ADMIN'] } })))
-      .toBe('Nouvelle (n@demo.investally.test) : invité avec Administrateur des comptes');
+    expect(
+      describeRequest(
+        request({
+          kind: 'INVITATION',
+          target: null,
+          targetUserId: null,
+          payload: { email: 'n@demo.investally.test', displayName: 'Nouvelle', roles: ['ACCOUNTS_ADMIN'] },
+        }),
+      ),
+    ).toBe('Nouvelle (n@demo.investally.test) : invité avec Administrateur des comptes');
     expect(isPendingResult({ pending: true, request: request() })).toBe(true);
     expect(isPendingResult({ emailSent: true })).toBe(false);
     expect(isPendingResult(undefined)).toBe(false);
@@ -207,9 +250,23 @@ describe('administration séparée et validation à deux (D93)', () => {
 });
 
 describe('supervision et compte de secours (D93, CPT4-4, CPT4-5)', () => {
-  const supervisor = (): Profile => ({ ...profile([]), roles: ['SUPERVISOR'], permissions: resolveGrants(RoleCode.Supervisor).map((g) => ({ code: g.permission, scope: g.scope as 'OWN' | 'ALL' })) });
+  const supervisor = (): Profile => ({
+    ...profile([]),
+    roles: ['SUPERVISOR'],
+    permissions: resolveGrants(RoleCode.Supervisor).map((g) => ({ code: g.permission, scope: g.scope as 'OWN' | 'ALL' })),
+  });
   const event = (over: Partial<SupervisionEvent>): SupervisionEvent => ({
-    id: 'e', at: '2026-12-10T08:00:00Z', action: 'LOGIN', user: null, entityType: 'User', entityId: 'u', ipAddress: '1', device: 'd', oldValue: null, newValue: null, ...over,
+    id: 'e',
+    at: '2026-12-10T08:00:00Z',
+    action: 'LOGIN',
+    user: null,
+    entityType: 'User',
+    entityId: 'u',
+    ipAddress: '1',
+    device: 'd',
+    oldValue: null,
+    newValue: null,
+    ...over,
   });
 
   it('le superviseur ne voit que la supervision et y arrive en ouvrant l’application ; un administrateur garde les utilisateurs pour accueil', () => {
@@ -230,24 +287,56 @@ describe('supervision et compte de secours (D93, CPT4-4, CPT4-5)', () => {
 
   it('décrit connexions, refus et journal en clair', () => {
     expect(describeLogin(event({ newValue: { plateforme: 'RH' } }))).toEqual({ result: 'Réussie', tone: 'ok', detail: 'Plateforme RH' });
-    expect(describeLogin(event({ action: 'LOGIN_FAILED', newValue: { reason: 'BAD_PASSWORD', plateforme: 'ADMINISTRATION' } })).detail).toBe('Mot de passe incorrect · plateforme Administration');
+    expect(describeLogin(event({ action: 'LOGIN_FAILED', newValue: { reason: 'BAD_PASSWORD', plateforme: 'ADMINISTRATION' } })).detail).toBe(
+      'Mot de passe incorrect · plateforme Administration',
+    );
     expect(describeLogin(event({ action: 'LOGIN_FAILED', newValue: { reason: 'MFA_INVALID' } })).detail).toBe('Second facteur incorrect');
-    expect(describeDenial(event({ action: 'ACCESS_DENIED', entityId: 'iam.user.read', newValue: { permission: 'iam.user.read', plateforme: 'RH', plateformeRequise: 'ADMINISTRATION' } })))
-      .toBe('iam.user.read : depuis RH, réservé à Administration');
-    expect(describeDenial(event({ newValue: { permission: 'iam.session.revoke', requiredScope: 'ALL', grantedScope: 'OWN' } }))).toBe('iam.session.revoke : portée « OWN », « ALL » exigée');
+    expect(
+      describeDenial(
+        event({
+          action: 'ACCESS_DENIED',
+          entityId: 'iam.user.read',
+          newValue: { permission: 'iam.user.read', plateforme: 'RH', plateformeRequise: 'ADMINISTRATION' },
+        }),
+      ),
+    ).toBe('iam.user.read : depuis RH, réservé à Administration');
+    expect(describeDenial(event({ newValue: { permission: 'iam.session.revoke', requiredScope: 'ALL', grantedScope: 'OWN' } }))).toBe(
+      'iam.session.revoke : portée « OWN », « ALL » exigée',
+    );
     expect(describeDenial(event({ entityId: 'iam.user.read', newValue: { permission: 'iam.user.read' } }))).toBe('iam.user.read : droit absent');
-    expect(describeJournal(event({ action: 'ROLE_CHANGE', oldValue: { roles: ['SUPPORT'] }, newValue: { roles: ['SUPERVISOR'] } })))
-      .toEqual({ action: 'Changement de rôles', detail: 'Compte · Support → Superviseur' });
-    expect(describeJournal(event({ action: 'CREATE', entityType: 'EmergencyAlert', newValue: { event: 'emergency_login' } })).action).toBe('Connexion du compte de secours');
+    expect(describeJournal(event({ action: 'ROLE_CHANGE', oldValue: { roles: ['SUPPORT'] }, newValue: { roles: ['SUPERVISOR'] } }))).toEqual({
+      action: 'Changement de rôles',
+      detail: 'Compte · Support → Superviseur',
+    });
+    expect(describeJournal(event({ action: 'CREATE', entityType: 'EmergencyAlert', newValue: { event: 'emergency_login' } })).action).toBe(
+      'Connexion du compte de secours',
+    );
   });
 
   it('résume l’état des services', () => {
-    expect(servicesSummary([{ service: 'COMPTES', status: 'UP', latencyMs: 3 }, { service: 'RH', status: 'UP', latencyMs: 5 }])).toBe('Tous les services répondent.');
-    expect(servicesSummary([{ service: 'COMPTES', status: 'UP', latencyMs: 3 }, { service: 'RH', status: 'DOWN', latencyMs: null }])).toBe('1 service en panne : API RH.');
+    expect(
+      servicesSummary([
+        { service: 'COMPTES', status: 'UP', latencyMs: 3 },
+        { service: 'RH', status: 'UP', latencyMs: 5 },
+      ]),
+    ).toBe('Tous les services répondent.');
+    expect(
+      servicesSummary([
+        { service: 'COMPTES', status: 'UP', latencyMs: 3 },
+        { service: 'RH', status: 'DOWN', latencyMs: null },
+      ]),
+    ).toBe('1 service en panne : API RH.');
   });
 
   it('le bandeau propose l’acquittement à un administrateur, jamais au compte de secours pour sa propre alerte ni au superviseur', () => {
-    const alert = { id: 'a', occurredAt: '2026-12-10T08:00:00Z', plateforme: 'ADMINISTRATION', ipAddress: '1', device: 'd', user: { id: 'secours', email: 's@x.test', displayName: 'S' } };
+    const alert = {
+      id: 'a',
+      occurredAt: '2026-12-10T08:00:00Z',
+      plateforme: 'ADMINISTRATION',
+      ipAddress: '1',
+      device: 'd',
+      user: { id: 'secours', email: 's@x.test', displayName: 'S' },
+    };
     expect(canAcknowledge(alert, 'admin', true)).toBe(true);
     expect(canAcknowledge(alert, 'secours', true)).toBe(false);
     expect(canAcknowledge(alert, 'superviseur', false)).toBe(false);

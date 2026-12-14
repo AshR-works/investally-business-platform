@@ -15,7 +15,7 @@ export class Email {
   static of(raw: string): Email {
     const value = (raw ?? '').trim();
     if (value.length === 0 || value.length > MAX_LENGTH || !SHAPE.test(value)) {
-      throw new DomainError('VALIDATION', "Adresse e-mail invalide");
+      throw new DomainError('VALIDATION', 'Adresse e-mail invalide');
     }
     return new Email(value, value.toLowerCase());
   }

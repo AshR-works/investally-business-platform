@@ -44,4 +44,3 @@ export const SESSION_RISK: Record<string, StatusStyle> = {
   MEDIUM: { label: 'Moyen', tone: 'warn' },
   HIGH: { label: 'Élevé', tone: 'bad' },
 };
-

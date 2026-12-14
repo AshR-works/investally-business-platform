@@ -6,7 +6,7 @@ import { configureApp } from '../src/app.setup';
 import { loadAppConfig } from '../src/platform/app-config.loader';
 
 /** Vérifie le câblage (DI, validation, format d'erreur) sans base de données. */
-describe('Démarrage de l\'application', () => {
+describe("Démarrage de l'application", () => {
   let app: INestApplication;
   let baseUrl: string;
 

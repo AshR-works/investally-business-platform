@@ -78,20 +78,57 @@ export default function AmbassadorsPage() {
   }
 
   const columns: Column<Ambassador>[] = [
-    { id: 'name', weight: 3, header: 'Ambassadeur', cell: (a) => <EntityLink kind="ambassador" id={a.id} label={`${a.firstName} ${a.lastName}`}><EntityCell name={`${a.firstName} ${a.lastName}`} round subtitle={isArchived(a) ? 'Archivé' : null} /></EntityLink> },
+    {
+      id: 'name',
+      weight: 3,
+      header: 'Ambassadeur',
+      cell: (a) => (
+        <EntityLink kind="ambassador" id={a.id} label={`${a.firstName} ${a.lastName}`}>
+          <EntityCell name={`${a.firstName} ${a.lastName}`} round subtitle={isArchived(a) ? 'Archivé' : null} />
+        </EntityLink>
+      ),
+    },
     { id: 'origin', weight: 1.6, header: 'Origine', cell: (a) => <Badge tone="neutral">{originLabel(a.origin)}</Badge> },
-    { id: 'company', weight: 3, header: 'Entreprise', cell: (a) => (a.companyId ? <EntityLink kind="company" id={a.companyId} label={a.companyName ?? ''}>{a.companyName}</EntityLink> : <span className="text-ink-2">—</span>) },
+    {
+      id: 'company',
+      weight: 3,
+      header: 'Entreprise',
+      cell: (a) =>
+        a.companyId ? (
+          <EntityLink kind="company" id={a.companyId} label={a.companyName ?? ''}>
+            {a.companyName}
+          </EntityLink>
+        ) : (
+          <span className="text-ink-2">—</span>
+        ),
+    },
     { id: 'since', weight: 1.4, header: 'Depuis', cell: (a) => sinceLabel(a.appointedOn) },
     { id: 'email', weight: 3.2, header: 'E-mail', cell: (a) => <MailLink email={a.email} /> },
     { id: 'phone', weight: 2.4, header: 'Téléphone', cell: (a) => a.phone ?? <span className="text-ink-2">—</span> },
     ...(canUpdate
-      ? [{ id: 'actions', weight: 0.8, header: 'Actions', srOnlyHeader: true, cell: (a: Ambassador) => (
-          <RowActions label={`Actions pour l’ambassadeur ${a.firstName} ${a.lastName}`}>
-            {ambassadorActions(a, canUpdate).map((action) => action === 'edit'
-              ? <RowAction key={action} onClick={() => setDialog({ ambassador: a })}>Modifier</RowAction>
-              : <RowAction key={action} onClick={() => setStatusDialog({ ambassador: a, to: action === 'archive' ? 'ARCHIVED' : 'ACTIVE' })}>{action === 'archive' ? 'Archiver' : 'Réactiver'}</RowAction>)}
-          </RowActions>
-        ) } satisfies Column<Ambassador>]
+      ? [
+          {
+            id: 'actions',
+            weight: 0.8,
+            header: 'Actions',
+            srOnlyHeader: true,
+            cell: (a: Ambassador) => (
+              <RowActions label={`Actions pour l’ambassadeur ${a.firstName} ${a.lastName}`}>
+                {ambassadorActions(a, canUpdate).map((action) =>
+                  action === 'edit' ? (
+                    <RowAction key={action} onClick={() => setDialog({ ambassador: a })}>
+                      Modifier
+                    </RowAction>
+                  ) : (
+                    <RowAction key={action} onClick={() => setStatusDialog({ ambassador: a, to: action === 'archive' ? 'ARCHIVED' : 'ACTIVE' })}>
+                      {action === 'archive' ? 'Archiver' : 'Réactiver'}
+                    </RowAction>
+                  ),
+                )}
+              </RowActions>
+            ),
+          } satisfies Column<Ambassador>,
+        ]
       : []),
   ];
 
@@ -101,28 +138,62 @@ export default function AmbassadorsPage() {
         eyebrow="Business Development"
         title="Ambassadeurs"
         description="Clients ou apprenants devenus relais commerciaux. Créer un ambassadeur est toujours une décision manuelle."
-        actions={canCreate && (
-          <button type="button" onClick={() => setDialog({})} className="inline-flex items-center gap-2">
-            <Icon name="plus" className="size-4" />Nouvel ambassadeur
-          </button>
-        )}
+        actions={
+          canCreate && (
+            <button type="button" onClick={() => setDialog({})} className="inline-flex items-center gap-2">
+              <Icon name="plus" className="size-4" />
+              Nouvel ambassadeur
+            </button>
+          )
+        }
       />
       <CompanyContextBar ctx={ctx} section="Ambassadeurs" />
-      {loadError && <p role="alert" className="error">{loadError}</p>}
+      {loadError && (
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+      )}
       <Card>
         <Toolbar>
-          <QuickFilters label="Filtrer par état" value={state} options={[...AMBASSADOR_STATE_FILTERS]} onChange={(value) => { setPage(1); setState(value); }} />
+          <QuickFilters
+            label="Filtrer par état"
+            value={state}
+            options={[...AMBASSADOR_STATE_FILTERS]}
+            onChange={(value) => {
+              setPage(1);
+              setState(value);
+            }}
+          />
         </Toolbar>
         <Toolbar>
-          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">{loading ? 'Chargement…' : `${data.total} ambassadeur${data.total > 1 ? 's' : ''}`}</p>
+          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+            {loading ? 'Chargement…' : `${data.total} ambassadeur${data.total > 1 ? 's' : ''}`}
+          </p>
           <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
             Origine
-            <select value={origin} onChange={(e) => { setPage(1); setOrigin(e.target.value); }} style={{ width: 'auto', marginTop: 0 }}>
+            <select
+              value={origin}
+              onChange={(e) => {
+                setPage(1);
+                setOrigin(e.target.value);
+              }}
+              style={{ width: 'auto', marginTop: 0 }}
+            >
               <option value="">Toutes</option>
-              {AMBASSADOR_ORIGINS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              {AMBASSADOR_ORIGINS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
             </select>
           </label>
-          <SearchField label="Rechercher un ambassadeur" onSearch={(value) => { setPage(1); setQuery(value); }} />
+          <SearchField
+            label="Rechercher un ambassadeur"
+            onSearch={(value) => {
+              setPage(1);
+              setQuery(value);
+            }}
+          />
         </Toolbar>
         <DataTable
           caption="Ambassadeurs"
@@ -135,8 +206,27 @@ export default function AmbassadorsPage() {
         />
         <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onPage={setPage} />
       </Card>
-      {statusDialog && <AmbassadorStatusDialog ambassador={statusDialog.ambassador} to={statusDialog.to} onClose={() => setStatusDialog(null)} onDone={async () => { setStatusDialog(null); await load(); }} />}
-      {dialog && <AmbassadorDialog ambassador={dialog.ambassador} onClose={() => setDialog(null)} onDone={async () => { setDialog(null); await load(); }} />}
+      {statusDialog && (
+        <AmbassadorStatusDialog
+          ambassador={statusDialog.ambassador}
+          to={statusDialog.to}
+          onClose={() => setStatusDialog(null)}
+          onDone={async () => {
+            setStatusDialog(null);
+            await load();
+          }}
+        />
+      )}
+      {dialog && (
+        <AmbassadorDialog
+          ambassador={dialog.ambassador}
+          onClose={() => setDialog(null)}
+          onDone={async () => {
+            setDialog(null);
+            await load();
+          }}
+        />
+      )}
     </>
   );
 }

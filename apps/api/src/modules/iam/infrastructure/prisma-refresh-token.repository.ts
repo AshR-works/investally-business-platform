@@ -32,8 +32,14 @@ export class PrismaRefreshTokenRepository implements RefreshTokenRepository {
     const row = await this.prisma.db.refreshToken.findUnique({ where: { tokenHash } });
     return row
       ? {
-          id: row.id, sessionId: row.sessionId, familyId: row.familyId, tokenHash: row.tokenHash,
-          issuedAt: row.issuedAt, expiresAt: row.expiresAt, usedAt: row.usedAt, revokedAt: row.revokedAt,
+          id: row.id,
+          sessionId: row.sessionId,
+          familyId: row.familyId,
+          tokenHash: row.tokenHash,
+          issuedAt: row.issuedAt,
+          expiresAt: row.expiresAt,
+          usedAt: row.usedAt,
+          revokedAt: row.revokedAt,
         }
       : null;
   }

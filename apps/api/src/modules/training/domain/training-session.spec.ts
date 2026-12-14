@@ -10,7 +10,16 @@ const EVENING = RHYTHMS.find((r) => r.code === 'EVENING')!;
 
 const plan = (over: Partial<Parameters<typeof TrainingSession.create>[0]> = {}) =>
   TrainingSession.create({
-    id: 's1', trainingId: 't1', rhythm: 'DAY', startDate: '2026-11-16', roomId: 'r1', trainerId: 'f1', capacity: 13, today: TODAY, now: NOW, ...over,
+    id: 's1',
+    trainingId: 't1',
+    rhythm: 'DAY',
+    startDate: '2026-11-16',
+    roomId: 'r1',
+    trainerId: 'f1',
+    capacity: 13,
+    today: TODAY,
+    now: NOW,
+    ...over,
   });
 
 const expectError = (fn: () => unknown, code: string, message: RegExp) => {
@@ -34,7 +43,7 @@ describe('Dates de session', () => {
   });
 
   it('les jours de cours sont du lundi au vendredi', () => {
-    expect([ '2026-11-16', '2026-11-20' ].every(isWorkingDay)).toBe(true);
+    expect(['2026-11-16', '2026-11-20'].every(isWorkingDay)).toBe(true);
     expect(isWorkingDay('2026-11-14')).toBe(false); // samedi
     expect(isWorkingDay('2026-11-15')).toBe(false); // dimanche
   });
@@ -49,8 +58,16 @@ describe('Dates de session', () => {
     expect(workingDaysBetween('2026-11-16', '2026-11-20')).toEqual(['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20']);
     // Rythme du soir (deux semaines) : la période traverse un week-end (21-22 novembre), absent du résultat.
     expect(workingDaysBetween('2026-11-16', '2026-11-27')).toEqual([
-      '2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20',
-      '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27',
+      '2026-11-16',
+      '2026-11-17',
+      '2026-11-18',
+      '2026-11-19',
+      '2026-11-20',
+      '2026-11-23',
+      '2026-11-24',
+      '2026-11-25',
+      '2026-11-26',
+      '2026-11-27',
     ]);
   });
 
@@ -67,7 +84,7 @@ describe('Session de formation', () => {
     expect(s).toMatchObject({ status: 'PLANNED', startDate: '2026-11-16', endDate: '2026-11-20', rhythm: 'DAY', capacity: 13, version: 1, cancelReason: null });
   });
 
-  it('refuse le rythme du soir tant qu\'il n\'est pas ouvert, et un rythme inconnu', () => {
+  it("refuse le rythme du soir tant qu'il n'est pas ouvert, et un rythme inconnu", () => {
     expectError(() => plan({ rhythm: 'EVENING' }), 'INVARIANT_VIOLATION', /pas encore ouvert/);
     expectError(() => plan({ rhythm: 'WEEKEND' }), 'VALIDATION', /rythme est inconnu/);
   });
@@ -78,7 +95,7 @@ describe('Session de formation', () => {
     expectError(() => plan({ startDate: 'demain' }), 'VALIDATION', /AAAA-MM-JJ/);
   });
 
-  it('accepte une date de début aujourd\'hui (un jour de cours)', () => {
+  it("accepte une date de début aujourd'hui (un jour de cours)", () => {
     expect(plan({ startDate: TODAY }).startDate).toBe(TODAY);
   });
 
@@ -86,14 +103,14 @@ describe('Session de formation', () => {
     for (const capacity of [0, -1, 1001, 12.5, Number.NaN]) expectError(() => plan({ capacity }), 'VALIDATION', /capacité/);
   });
 
-  it('s\'ouvre une seule fois, depuis « planifiée »', () => {
+  it("s'ouvre une seule fois, depuis « planifiée »", () => {
     const s = plan();
     s.open();
     expect(s.status).toBe('OPEN');
     expectError(() => s.open(), 'INVARIANT_VIOLATION', /déjà ouverte/);
   });
 
-  it('se modifie (salle, formateur, capacité) tant qu\'elle n\'a pas commencé ; ensuite seule la capacité change', () => {
+  it("se modifie (salle, formateur, capacité) tant qu'elle n'a pas commencé ; ensuite seule la capacité change", () => {
     const s = plan();
     s.update({ roomId: 'r2', trainerId: 'f2', capacity: 10 }, TODAY);
     expect(s).toMatchObject({ roomId: 'r2', trainerId: 'f2', capacity: 10 });
@@ -124,21 +141,31 @@ describe('Session de formation', () => {
     expect(s.status).toBe('OPEN');
   });
 
-  it('s\'annule avec un motif, une seule fois, et ne se modifie plus ensuite', () => {
+  it("s'annule avec un motif, une seule fois, et ne se modifie plus ensuite", () => {
     const s = plan();
     expectError(() => s.cancel('   '), 'VALIDATION', /motif/);
-    s.cancel('  Pas assez d\'inscrits ');
-    expect(s).toMatchObject({ status: 'CANCELLED', cancelReason: 'Pas assez d\'inscrits' });
+    s.cancel("  Pas assez d'inscrits ");
+    expect(s).toMatchObject({ status: 'CANCELLED', cancelReason: "Pas assez d'inscrits" });
     expectError(() => s.cancel('Encore'), 'INVARIANT_VIOLATION', /déjà annulée/);
     expectError(() => s.update({ capacity: 5 }, TODAY), 'INVARIANT_VIOLATION', /annulée/);
     expectError(() => s.postpone('2026-11-30', 'Report', TODAY), 'INVARIANT_VIOLATION', /annulée/);
     expectError(() => s.open(), 'INVARIANT_VIOLATION', /planifiée/);
   });
 
-  it('une session clôturée ne s\'annule ni ne se modifie', () => {
+  it("une session clôturée ne s'annule ni ne se modifie", () => {
     const s = TrainingSession.rehydrate({
-      id: 's9', trainingId: 't1', rhythm: 'DAY', startDate: '2026-10-05', endDate: '2026-10-09', roomId: 'r1', trainerId: 'f1', capacity: 10, status: 'CLOSED',
-      cancelReason: null, createdAt: NOW, version: 3,
+      id: 's9',
+      trainingId: 't1',
+      rhythm: 'DAY',
+      startDate: '2026-10-05',
+      endDate: '2026-10-09',
+      roomId: 'r1',
+      trainerId: 'f1',
+      capacity: 10,
+      status: 'CLOSED',
+      cancelReason: null,
+      createdAt: NOW,
+      version: 3,
     });
     expectError(() => s.cancel('Trop tard'), 'INVARIANT_VIOLATION', /clôturée/);
     expectError(() => s.update({ capacity: 5 }, TODAY), 'INVARIANT_VIOLATION', /clôturée/);

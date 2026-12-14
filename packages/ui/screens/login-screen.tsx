@@ -79,7 +79,8 @@ function LoginForm() {
       <form onSubmit={submit}>
         {idleLogout && !error && (
           <AuthNotice tone="warn" role="status" title="Session fermée">
-            Vous avez été déconnecté après {idleMinutes && idleMinutes % 60 === 0 ? `${idleMinutes / 60} h` : `${idleMinutes ?? ''} min`} sans activité. Reconnectez-vous pour continuer.
+            Vous avez été déconnecté après {idleMinutes && idleMinutes % 60 === 0 ? `${idleMinutes / 60} h` : `${idleMinutes ?? ''} min`} sans activité.
+            Reconnectez-vous pour continuer.
           </AuthNotice>
         )}
         {error && (
@@ -92,8 +93,12 @@ function LoginForm() {
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" maxLength={254} required autoFocus />
         </label>
         <PasswordField label="Mot de passe" value={password} onChange={setPassword} autoComplete="current-password" />
-        <p className="-mt-2 mb-5 text-right text-[length:var(--text-sm)]"><Link href="/forgot-password">Mot de passe oublié ?</Link></p>
-        <button type="submit" disabled={busy || waiting} className="w-full">{waiting ? `Patientez ${cooldown.remaining} s` : 'Se connecter'}</button>
+        <p className="-mt-2 mb-5 text-right text-[length:var(--text-sm)]">
+          <Link href="/forgot-password">Mot de passe oublié ?</Link>
+        </p>
+        <button type="submit" disabled={busy || waiting} className="w-full">
+          {waiting ? `Patientez ${cooldown.remaining} s` : 'Se connecter'}
+        </button>
         <p className="mt-5 flex items-center gap-2 text-[length:var(--text-sm)] text-ink-2">
           <Icon name="user" className="size-4" />
           Un code de votre application d’authentification vous sera demandé ensuite.

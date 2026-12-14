@@ -53,21 +53,44 @@ export class LeaveRequest extends AggregateRoot {
     super();
   }
 
-  static create(input: LeavePeriod & {
-    id: string; employeeId: string; leaveTypeId: string; days: number; note?: string | null; requestedByUserId: string; now: Date;
-    /** Validée d'emblée : la RH qui saisit pour l'employé, ou un type sans validation. */
-    approvedBy?: string | null;
-  }): LeaveRequest {
+  static create(
+    input: LeavePeriod & {
+      id: string;
+      employeeId: string;
+      leaveTypeId: string;
+      days: number;
+      note?: string | null;
+      requestedByUserId: string;
+      now: Date;
+      /** Validée d'emblée : la RH qui saisit pour l'employé, ou un type sans validation. */
+      approvedBy?: string | null;
+    },
+  ): LeaveRequest {
     assertPeriod(input);
-    if (!UUID.test(input.employeeId) || !UUID.test(input.leaveTypeId)) throw new DomainError('VALIDATION', "L'employé et le type d'absence doivent être des identifiants valides");
-    if (!(input.days > 0) || input.days * 2 !== Math.round(input.days * 2)) throw new DomainError('VALIDATION', 'La durée décomptée doit être un nombre positif de jours, par demi-journée');
+    if (!UUID.test(input.employeeId) || !UUID.test(input.leaveTypeId))
+      throw new DomainError('VALIDATION', "L'employé et le type d'absence doivent être des identifiants valides");
+    if (!(input.days > 0) || input.days * 2 !== Math.round(input.days * 2))
+      throw new DomainError('VALIDATION', 'La durée décomptée doit être un nombre positif de jours, par demi-journée');
     const approved = input.approvedBy !== undefined && input.approvedBy !== null;
     return new LeaveRequest({
-      id: input.id, employeeId: input.employeeId, leaveTypeId: input.leaveTypeId,
-      start: input.start, end: input.end, startHalf: input.startHalf, endHalf: input.endHalf,
-      days: input.days, status: approved ? LeaveStatus.Approved : LeaveStatus.Pending, note: optionalText(input.note, 'Le motif'),
-      requestedByUserId: input.requestedByUserId, decidedByUserId: approved ? input.approvedBy! : null, decidedAt: approved ? input.now : null,
-      decisionNote: null, cancelledAt: null, cancelReason: null, createdAt: input.now, version: 1,
+      id: input.id,
+      employeeId: input.employeeId,
+      leaveTypeId: input.leaveTypeId,
+      start: input.start,
+      end: input.end,
+      startHalf: input.startHalf,
+      endHalf: input.endHalf,
+      days: input.days,
+      status: approved ? LeaveStatus.Approved : LeaveStatus.Pending,
+      note: optionalText(input.note, 'Le motif'),
+      requestedByUserId: input.requestedByUserId,
+      decidedByUserId: approved ? input.approvedBy! : null,
+      decidedAt: approved ? input.now : null,
+      decisionNote: null,
+      cancelledAt: null,
+      cancelReason: null,
+      createdAt: input.now,
+      version: 1,
     });
   }
 
@@ -77,7 +100,7 @@ export class LeaveRequest extends AggregateRoot {
 
   /** Valide une demande en attente. */
   approve(input: { by: string; now: Date }): void {
-    if (this.props.status !== LeaveStatus.Pending) throw new DomainError('CONFLICT', "Seule une demande en attente peut être validée");
+    if (this.props.status !== LeaveStatus.Pending) throw new DomainError('CONFLICT', 'Seule une demande en attente peut être validée');
     this.props = { ...this.props, status: LeaveStatus.Approved, decidedByUserId: input.by, decidedAt: input.now };
   }
 
@@ -90,31 +113,77 @@ export class LeaveRequest extends AggregateRoot {
 
   /** Annule une demande en attente ou validée ; le motif est obligatoire pour une demande validée. */
   cancel(input: { reason?: string | null; now: Date }): void {
-    if (this.props.status !== LeaveStatus.Pending && this.props.status !== LeaveStatus.Approved) throw new DomainError('CONFLICT', 'Cette demande est déjà terminée');
-    const reason = this.props.status === LeaveStatus.Approved ? requiredText(input.reason, "Le motif de l'annulation d'une demande validée") : optionalText(input.reason, "Le motif de l'annulation");
+    if (this.props.status !== LeaveStatus.Pending && this.props.status !== LeaveStatus.Approved)
+      throw new DomainError('CONFLICT', 'Cette demande est déjà terminée');
+    const reason =
+      this.props.status === LeaveStatus.Approved
+        ? requiredText(input.reason, "Le motif de l'annulation d'une demande validée")
+        : optionalText(input.reason, "Le motif de l'annulation");
     this.props = { ...this.props, status: LeaveStatus.Cancelled, cancelledAt: input.now, cancelReason: reason };
   }
 
-  get id(): string { return this.props.id; }
-  get employeeId(): string { return this.props.employeeId; }
-  get leaveTypeId(): string { return this.props.leaveTypeId; }
-  get start(): string { return this.props.start; }
-  get end(): string { return this.props.end; }
-  get startHalf(): boolean { return this.props.startHalf; }
-  get endHalf(): boolean { return this.props.endHalf; }
-  get period(): LeavePeriod { return { start: this.props.start, end: this.props.end, startHalf: this.props.startHalf, endHalf: this.props.endHalf }; }
-  get days(): number { return this.props.days; }
+  get id(): string {
+    return this.props.id;
+  }
+  get employeeId(): string {
+    return this.props.employeeId;
+  }
+  get leaveTypeId(): string {
+    return this.props.leaveTypeId;
+  }
+  get start(): string {
+    return this.props.start;
+  }
+  get end(): string {
+    return this.props.end;
+  }
+  get startHalf(): boolean {
+    return this.props.startHalf;
+  }
+  get endHalf(): boolean {
+    return this.props.endHalf;
+  }
+  get period(): LeavePeriod {
+    return { start: this.props.start, end: this.props.end, startHalf: this.props.startHalf, endHalf: this.props.endHalf };
+  }
+  get days(): number {
+    return this.props.days;
+  }
   /** Année de congé : celle de la date de début. */
-  get year(): number { return Number(this.props.start.slice(0, 4)); }
-  get status(): LeaveStatus { return this.props.status; }
-  get isActive(): boolean { return this.props.status === LeaveStatus.Pending || this.props.status === LeaveStatus.Approved; }
-  get note(): string | null { return this.props.note; }
-  get requestedByUserId(): string { return this.props.requestedByUserId; }
-  get decidedByUserId(): string | null { return this.props.decidedByUserId; }
-  get decidedAt(): Date | null { return this.props.decidedAt; }
-  get decisionNote(): string | null { return this.props.decisionNote; }
-  get cancelledAt(): Date | null { return this.props.cancelledAt; }
-  get cancelReason(): string | null { return this.props.cancelReason; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get year(): number {
+    return Number(this.props.start.slice(0, 4));
+  }
+  get status(): LeaveStatus {
+    return this.props.status;
+  }
+  get isActive(): boolean {
+    return this.props.status === LeaveStatus.Pending || this.props.status === LeaveStatus.Approved;
+  }
+  get note(): string | null {
+    return this.props.note;
+  }
+  get requestedByUserId(): string {
+    return this.props.requestedByUserId;
+  }
+  get decidedByUserId(): string | null {
+    return this.props.decidedByUserId;
+  }
+  get decidedAt(): Date | null {
+    return this.props.decidedAt;
+  }
+  get decisionNote(): string | null {
+    return this.props.decisionNote;
+  }
+  get cancelledAt(): Date | null {
+    return this.props.cancelledAt;
+  }
+  get cancelReason(): string | null {
+    return this.props.cancelReason;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

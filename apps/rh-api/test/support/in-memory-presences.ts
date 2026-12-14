@@ -8,7 +8,9 @@ export class InMemoryPresences implements PresenceRepository {
   async save(declaration: PresenceDeclaration) {
     if (!this.items.includes(declaration)) this.items.push(declaration);
   }
-  async find(employeeId: string, day: string) { return this.items.find((d) => d.employeeId === employeeId && d.day === day) ?? null; }
+  async find(employeeId: string, day: string) {
+    return this.items.find((d) => d.employeeId === employeeId && d.day === day) ?? null;
+  }
   async remove(employeeId: string, day: string) {
     const index = this.items.findIndex((d) => d.employeeId === employeeId && d.day === day);
     if (index >= 0) this.items.splice(index, 1);

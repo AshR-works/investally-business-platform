@@ -36,7 +36,15 @@ export class Learner extends AggregateRoot {
   }
 
   static create(input: {
-    id: string; kind?: LearnerKind; companyId?: string | null; lastName: string; firstName: string; email?: string | null; phone?: string | null; contactId?: string | null; now: Date;
+    id: string;
+    kind?: LearnerKind;
+    companyId?: string | null;
+    lastName: string;
+    firstName: string;
+    email?: string | null;
+    phone?: string | null;
+    contactId?: string | null;
+    now: Date;
   }): Learner {
     const kind = input.kind ?? 'COMPANY';
     if (!LEARNER_KINDS.includes(kind)) throw new DomainError('VALIDATION', "La nature de l'apprenant est inconnue");
@@ -71,7 +79,8 @@ export class Learner extends AggregateRoot {
     if (changes.email !== undefined) next.email = normalizeEmail(changes.email);
     if (changes.phone !== undefined) next.phone = normalizePhone(changes.phone, { required: false });
     if (changes.contactId !== undefined) {
-      if (changes.contactId && this.props.kind !== 'COMPANY') throw new DomainError('VALIDATION', "Un étudiant ou un particulier n'a pas de contact d'entreprise");
+      if (changes.contactId && this.props.kind !== 'COMPANY')
+        throw new DomainError('VALIDATION', "Un étudiant ou un particulier n'a pas de contact d'entreprise");
       next.contactId = changes.contactId || null;
     }
     this.props = next;
@@ -86,22 +95,54 @@ export class Learner extends AggregateRoot {
     if (this.props.deletedAt) throw new DomainError('INVARIANT_VIOLATION', "L'apprenant est supprimé : il ne se modifie plus");
   }
 
-  get id(): string { return this.props.id; }
-  get kind(): LearnerKind { return this.props.kind; }
+  get id(): string {
+    return this.props.id;
+  }
+  get kind(): LearnerKind {
+    return this.props.kind;
+  }
   /** Étudiant ou particulier : sans entreprise, donc sans agrément ; un payeur est désigné à chaque inscription. */
-  get isIndividual(): boolean { return this.props.kind !== 'COMPANY'; }
-  get companyId(): string | null { return this.props.companyId; }
-  get contactId(): string | null { return this.props.contactId; }
-  get lastName(): string { return this.props.lastName; }
-  get firstName(): string { return this.props.firstName; }
-  get fullName(): string { return `${this.props.firstName} ${this.props.lastName}`; }
+  get isIndividual(): boolean {
+    return this.props.kind !== 'COMPANY';
+  }
+  get companyId(): string | null {
+    return this.props.companyId;
+  }
+  get contactId(): string | null {
+    return this.props.contactId;
+  }
+  get lastName(): string {
+    return this.props.lastName;
+  }
+  get firstName(): string {
+    return this.props.firstName;
+  }
+  get fullName(): string {
+    return `${this.props.firstName} ${this.props.lastName}`;
+  }
   /** Nom normalisé (sans casse) pour détecter un doublon probable dans l'entreprise. */
-  get nameKey(): string { return keyOf(`${this.props.firstName} ${this.props.lastName}`); }
-  get email(): string | null { return this.props.email; }
-  get emailKey(): string | null { return this.props.email; }
-  get phone(): string | null { return this.props.phone; }
-  get deleted(): boolean { return this.props.deletedAt !== null; }
-  get deletedAt(): Date | null { return this.props.deletedAt; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get nameKey(): string {
+    return keyOf(`${this.props.firstName} ${this.props.lastName}`);
+  }
+  get email(): string | null {
+    return this.props.email;
+  }
+  get emailKey(): string | null {
+    return this.props.email;
+  }
+  get phone(): string | null {
+    return this.props.phone;
+  }
+  get deleted(): boolean {
+    return this.props.deletedAt !== null;
+  }
+  get deletedAt(): Date | null {
+    return this.props.deletedAt;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

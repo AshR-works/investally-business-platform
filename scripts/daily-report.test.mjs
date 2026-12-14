@@ -1,9 +1,30 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  branchFromNameRev, buildChangelog, changelogCategory, checkReports, classify, coAuthors, describeCommit, getBlock, isNoise, isoWeek,
-  localDate, markdownToHtml, monthFolder, netStatuses, parseFrontMatter, parseNameStatus, renderHtmlPage, reportPaths, setBlock, slug,
-  sprintLabel, weekRange, PLACEHOLDER, DRAFT_MARK,
+  branchFromNameRev,
+  buildChangelog,
+  changelogCategory,
+  checkReports,
+  classify,
+  coAuthors,
+  describeCommit,
+  getBlock,
+  isNoise,
+  isoWeek,
+  localDate,
+  markdownToHtml,
+  monthFolder,
+  netStatuses,
+  parseFrontMatter,
+  parseNameStatus,
+  renderHtmlPage,
+  reportPaths,
+  setBlock,
+  slug,
+  sprintLabel,
+  weekRange,
+  PLACEHOLDER,
+  DRAFT_MARK,
 } from './daily-report.mjs';
 
 const commit = (subject, extra = {}) => ({ hash: 'a'.repeat(40), short: 'aaaaaaa', subject, body: '', parents: ['p'], author: 'X', ...extra });
@@ -20,13 +41,13 @@ describe('dates et chemins', () => {
     assert.equal(monthFolder('2026-08-01'), '08-Août');
     assert.equal(monthFolder('2026-12-31'), '12-Décembre');
   });
-  it('les trois formats d\'un rapport partagent le même nom', () => {
+  it("les trois formats d'un rapport partagent le même nom", () => {
     const p = reportPaths('2026-10-09', '/base');
     assert.match(p.md.replace(/\\/g, '/'), /\/base\/2026\/10-Octobre\/2026-10-09\.md$/);
     assert.equal(p.html, p.md.replace(/\.md$/, '.html'));
     assert.equal(p.pdf, p.md.replace(/\.md$/, '.pdf'));
   });
-  it('semaines ISO : bornes d\'année et aller-retour', () => {
+  it("semaines ISO : bornes d'année et aller-retour", () => {
     assert.equal(isoWeek('2026-10-22'), '2026-W43');
     assert.equal(isoWeek('2026-01-01'), '2026-W01');
     assert.equal(isoWeek('2027-01-01'), '2026-W53');
@@ -40,14 +61,14 @@ describe('dates et chemins', () => {
 });
 
 describe('Git : libellés et attribution', () => {
-  it('libellé de session d\'après la branche', () => {
+  it("libellé de session d'après la branche", () => {
     assert.equal(sprintLabel('sprint/s3-6-documents'), 'S3.6');
     assert.equal(sprintLabel('sprint/h2a-ecrans-d-acces'), 'H2a');
     assert.equal(sprintLabel('sprint/a11y-1-lecteurs-d-ecran'), 'A11Y-1');
     assert.equal(sprintLabel('sprint/s1-skeleton'), 'S1');
     assert.equal(sprintLabel('sprint/cadrage-ux-suivi'), 'cadrage-ux-suivi');
   });
-  it('nom de branche d\'après git name-rev', () => {
+  it("nom de branche d'après git name-rev", () => {
     assert.equal(branchFromNameRev('sprint/s3-6-documents~3'), 'sprint/s3-6-documents');
     assert.equal(branchFromNameRev('main~12^2~3'), 'main');
     assert.equal(branchFromNameRev('remotes/origin/main'), 'main');
@@ -59,11 +80,29 @@ describe('Git : libellés et attribution', () => {
     assert.equal(describeCommit(body), 'Ajout du module.');
   });
   it('lecture de la sortie name-status', () => {
-    assert.deepEqual(parseNameStatus('A\ta/b.ts\nM\tc d.md\nD\te.ts\n'), [{ status: 'A', path: 'a/b.ts' }, { status: 'M', path: 'c d.md' }, { status: 'D', path: 'e.ts' }]);
+    assert.deepEqual(parseNameStatus('A\ta/b.ts\nM\tc d.md\nD\te.ts\n'), [
+      { status: 'A', path: 'a/b.ts' },
+      { status: 'M', path: 'c d.md' },
+      { status: 'D', path: 'e.ts' },
+    ]);
   });
   it('statut net sur la journée : créé puis supprimé est ignoré', () => {
-    const net = netStatuses(new Map([['a', ['A', 'M']], ['b', ['A', 'D']], ['c', ['M', 'M']], ['d', ['M', 'D']]]));
-    assert.deepEqual([...net], [['a', 'A'], ['c', 'M'], ['d', 'D']]);
+    const net = netStatuses(
+      new Map([
+        ['a', ['A', 'M']],
+        ['b', ['A', 'D']],
+        ['c', ['M', 'M']],
+        ['d', ['M', 'D']],
+      ]),
+    );
+    assert.deepEqual(
+      [...net],
+      [
+        ['a', 'A'],
+        ['c', 'M'],
+        ['d', 'D'],
+      ],
+    );
   });
   it('les produits dérivés ne sont pas détaillés, les sources le sont', () => {
     const all = new Set(['docs/A.md', 'docs/A.html']);
@@ -82,10 +121,10 @@ describe('classification pour le changelog', () => {
     assert.equal(changelogCategory(commit('S3.6 (API) : module Documents'), []), 'Ajouts');
     assert.equal(changelogCategory(commit('docs: suivi mis à jour'), []), 'Modifications');
   });
-  it('une fusion n\'apparaît pas dans le changelog', () => {
+  it("une fusion n'apparaît pas dans le changelog", () => {
     assert.equal(changelogCategory(commit('Merge sprint/x', { parents: ['a', 'b'] }), []), null);
   });
-  it('toucher le module d\'identité ne suffit pas à parler de sécurité', () => {
+  it("toucher le module d'identité ne suffit pas à parler de sécurité", () => {
     assert.ok(!classify(commit('refactor: renommage'), [{ status: 'M', path: 'apps/api/src/modules/iam/x.ts' }]).has('securite'));
   });
 });
@@ -110,7 +149,7 @@ describe('blocs automatiques et manuels', () => {
 });
 
 describe('rendu HTML', () => {
-  it('échappe tout contenu : aucun script ne peut venir d\'un message de commit', () => {
+  it("échappe tout contenu : aucun script ne peut venir d'un message de commit", () => {
     const { html } = markdownToHtml('# <script>alert(1)</script>\n\n| a |\n|---|\n| <img src=x onerror=alert(1)> |\n\n[x](javascript:alert(1))\n');
     assert.ok(!/<script|<img/i.test(html));
     assert.ok(!/href="javascript/i.test(html));
@@ -123,8 +162,9 @@ describe('rendu HTML', () => {
     assert.deepEqual(headings, [{ level: 2, text: 'Réalisations', id: 'realisations' }]);
     assert.equal(slug('Risques / Points bloquants'), 'risques-points-bloquants');
   });
-  it('la page contient résumé, sommaire et pagination à l\'impression', () => {
-    const md = '---\ndate: 2026-10-22\nauthor: A\nsprint: S\nversion: v\nbranch: main\nstatus: draft\n---\n# Rapport\n\n## Résumé exécutif\n\n<!-- manual:resume -->\nJournée calme.\n<!-- /manual:resume -->\n\n## Réalisations\n\nRien.\n';
+  it("la page contient résumé, sommaire et pagination à l'impression", () => {
+    const md =
+      '---\ndate: 2026-10-22\nauthor: A\nsprint: S\nversion: v\nbranch: main\nstatus: draft\n---\n# Rapport\n\n## Résumé exécutif\n\n<!-- manual:resume -->\nJournée calme.\n<!-- /manual:resume -->\n\n## Réalisations\n\nRien.\n';
     const page = renderHtmlPage(md);
     assert.match(page, /Journée calme/);
     assert.match(page, /<nav class="toc"/);
@@ -136,7 +176,10 @@ describe('rendu HTML', () => {
 
 describe('changelog agrégé', () => {
   it('fusionne le bloc automatique et les compléments manuels, du plus récent au plus ancien', () => {
-    const rep = (date, auto, manual) => ({ date, md: `## Changelog du jour\n\n<!-- auto:changelog -->\n${auto}\n<!-- /auto:changelog -->\n\n<!-- manual:changelog -->\n${manual}\n<!-- /manual:changelog -->\n` });
+    const rep = (date, auto, manual) => ({
+      date,
+      md: `## Changelog du jour\n\n<!-- auto:changelog -->\n${auto}\n<!-- /auto:changelog -->\n\n<!-- manual:changelog -->\n${manual}\n<!-- /manual:changelog -->\n`,
+    });
     const out = buildChangelog([
       rep('2026-10-20', '### Ajouts\n\n- un\n\n### Corrections\n\n_Aucun._', '_Aucun complément._'),
       rep('2026-10-21', '### Ajouts\n\n- deux', '### Ajouts\n\n- trois (manuel)\n\n### Sécurité\n\n- quatre'),
@@ -166,16 +209,28 @@ describe('contrôle des rapports', () => {
     d.fm.status = 'final';
     assert.ok(checkReports([d]).length > 0);
   });
-  it('la date de l\'en-tête doit correspondre au nom du fichier', () => {
+  it("la date de l'en-tête doit correspondre au nom du fichier", () => {
     const r = good();
     r.fm.date = '2026-10-23';
     assert.ok(checkReports([r]).some((p) => p.includes('ne correspond pas')));
   });
 });
 
-describe('rafraîchissement d\'un rapport existant (le texte de l\'auteur est sacré)', () => {
-  const emptyDay = { date: '2026-10-22', day: [], perCommit: new Map(), statuses: new Map(), allPaths: new Set(), add: 0, del: 0, dayTags: [], nearest: '', designVersion: '', appVersion: '' };
-  it('conserve les blocs manuels, le statut et l\'origine ; régénère les blocs automatiques', async () => {
+describe("rafraîchissement d'un rapport existant (le texte de l'auteur est sacré)", () => {
+  const emptyDay = {
+    date: '2026-10-22',
+    day: [],
+    perCommit: new Map(),
+    statuses: new Map(),
+    allPaths: new Set(),
+    add: 0,
+    del: 0,
+    dayTags: [],
+    nearest: '',
+    designVersion: '',
+    appVersion: '',
+  };
+  it("conserve les blocs manuels, le statut et l'origine ; régénère les blocs automatiques", async () => {
     const { renderReportMd } = await import('./daily-report.mjs');
     const first = renderReportMd('2026-10-22', { data: emptyDay, status: 'final', origin: 'reconstitué depuis Git' });
     let edited = setBlock(first, 'manual', 'resume', 'MON RÉSUMÉ ÉCRIT À LA MAIN');

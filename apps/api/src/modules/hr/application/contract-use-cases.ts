@@ -37,11 +37,15 @@ function assertManage(access: AccessContext): void {
 
 const todayOf = (clock: Clock): string => clock.now().toISOString().slice(0, 10);
 const addDays = (iso: string, days: number): string => new Date(new Date(`${iso}T00:00:00Z`).getTime() + days * 86_400_000).toISOString().slice(0, 10);
-const daysBetween = (from: string, to: string): number => Math.round((new Date(`${to}T00:00:00Z`).getTime() - new Date(`${from}T00:00:00Z`).getTime()) / 86_400_000);
+const daysBetween = (from: string, to: string): number =>
+  Math.round((new Date(`${to}T00:00:00Z`).getTime() - new Date(`${from}T00:00:00Z`).getTime()) / 86_400_000);
 
 /** Compose les vues : les noms des employés et les types, chargés en une fois. */
 class Views {
-  private constructor(private readonly employees: Map<string, Employee>, private readonly types: Map<string, ContractType>) {}
+  private constructor(
+    private readonly employees: Map<string, Employee>,
+    private readonly types: Map<string, ContractType>,
+  ) {}
 
   static async load(employees: EmployeeRepository, types: ContractTypeRepository, contracts: readonly Contract[]): Promise<Views> {
     const found = new Map((await employees.findByIds([...new Set(contracts.map((c) => c.employeeId))])).map((e) => [e.id, e]));
@@ -86,14 +90,35 @@ export class CreateContractTypeUseCase {
     @Inject(ID_GENERATOR) private readonly ids: IdGenerator,
   ) {}
 
-  execute(command: { code: string; label: string; fixedTerm: boolean; sortOrder?: number; access: AccessContext; actor: ActorContext }): Promise<ContractTypeView> {
+  execute(command: {
+    code: string;
+    label: string;
+    fixedTerm: boolean;
+    sortOrder?: number;
+    access: AccessContext;
+    actor: ActorContext;
+  }): Promise<ContractTypeView> {
     return this.unitOfWork.run(async () => {
       assertManage(command.access);
-      const type = ContractType.create({ id: this.ids.next(), code: command.code, label: command.label, fixedTerm: command.fixedTerm, sortOrder: command.sortOrder, now: this.clock.now() });
+      const type = ContractType.create({
+        id: this.ids.next(),
+        code: command.code,
+        label: command.label,
+        fixedTerm: command.fixedTerm,
+        sortOrder: command.sortOrder,
+        now: this.clock.now(),
+      });
       if (await this.types.findTypeByCode(type.code)) throw new DomainError('CONFLICT', `Le code « ${type.code} » est déjà pris`);
       await this.types.saveType(type);
       const view = toContractTypeView(type);
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'ContractType', entityId: type.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'ContractType',
+        entityId: type.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -107,7 +132,15 @@ export class UpdateContractTypeUseCase {
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
   ) {}
 
-  execute(command: { id: string; version: number; label?: string; active?: boolean; sortOrder?: number; access: AccessContext; actor: ActorContext }): Promise<ContractTypeView> {
+  execute(command: {
+    id: string;
+    version: number;
+    label?: string;
+    active?: boolean;
+    sortOrder?: number;
+    access: AccessContext;
+    actor: ActorContext;
+  }): Promise<ContractTypeView> {
     return this.unitOfWork.run(async () => {
       assertManage(command.access);
       const type = await this.types.findType(command.id);
@@ -117,7 +150,15 @@ export class UpdateContractTypeUseCase {
       type.update(command);
       await this.types.saveType(type);
       const after = toContractTypeView((await this.types.findType(type.id)) ?? type);
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'ContractType', entityId: type.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'ContractType',
+        entityId: type.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -141,7 +182,15 @@ export class CreateContractUseCase {
     @Inject(ID_GENERATOR) private readonly ids: IdGenerator,
   ) {}
 
-  execute(command: { employeeId: string; contractTypeId: string; start: string; end?: string | null; probationEnd?: string | null; access: AccessContext; actor: ActorContext }): Promise<ContractView> {
+  execute(command: {
+    employeeId: string;
+    contractTypeId: string;
+    start: string;
+    end?: string | null;
+    probationEnd?: string | null;
+    access: AccessContext;
+    actor: ActorContext;
+  }): Promise<ContractView> {
     return this.unitOfWork.run(async () => {
       assertManage(command.access);
       const employee = await this.employees.findById(command.employeeId);
@@ -149,16 +198,33 @@ export class CreateContractUseCase {
       if (employee.isArchived) throw new DomainError('CONFLICT', "L'employé est archivé : aucun contrat ne peut lui être ajouté");
       const type = await this.types.findType(command.contractTypeId);
       if (!type || !type.active) throw new DomainError('VALIDATION', 'Type de contrat inconnu ou désactivé');
-      const contract = Contract.create({ id: this.ids.next(), employeeId: employee.id, contractTypeId: type.id, fixedTerm: type.fixedTerm, start: command.start, end: command.end, probationEnd: command.probationEnd, now: this.clock.now() });
+      const contract = Contract.create({
+        id: this.ids.next(),
+        employeeId: employee.id,
+        contractTypeId: type.id,
+        fixedTerm: type.fixedTerm,
+        start: command.start,
+        end: command.end,
+        probationEnd: command.probationEnd,
+        now: this.clock.now(),
+      });
       if (contract.start < employee.hiredOn) throw new DomainError('VALIDATION', "Le contrat ne peut pas commencer avant la date d'entrée de l'employé");
       await this.contracts.lockEmployee(employee.id);
       const existing = await this.contracts.ofEmployee(employee.id);
-      if (existing.some((c) => c.isActive)) throw new DomainError('CONFLICT', 'Un contrat est déjà en cours pour cet employé : terminez-le avant d’en ajouter un autre');
+      if (existing.some((c) => c.isActive))
+        throw new DomainError('CONFLICT', 'Un contrat est déjà en cours pour cet employé : terminez-le avant d’en ajouter un autre');
       const overlap = existing.find((c) => c.lastDay !== null && contract.start <= c.lastDay && c.start <= (contract.end ?? '9999-12-31'));
       if (overlap) throw new DomainError('CONFLICT', `Le contrat recouvre un contrat terminé (du ${overlap.start} au ${overlap.lastDay})`);
       await this.contracts.save(contract);
       const view = toContractView(contract, { employee: employee.fullName, type });
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'Contract', entityId: contract.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'Contract',
+        entityId: contract.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -175,7 +241,14 @@ export class AdjustContractUseCase {
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
   ) {}
 
-  execute(command: { id: string; version: number; end?: string | null; probationEnd?: string | null; access: AccessContext; actor: ActorContext }): Promise<ContractView> {
+  execute(command: {
+    id: string;
+    version: number;
+    end?: string | null;
+    probationEnd?: string | null;
+    access: AccessContext;
+    actor: ActorContext;
+  }): Promise<ContractView> {
     return this.unitOfWork.run(async () => {
       assertManage(command.access);
       const contract = await this.contracts.findById(command.id);
@@ -186,7 +259,15 @@ export class AdjustContractUseCase {
       contract.adjust({ end: command.end, probationEnd: command.probationEnd }, views.typeOf(contract)?.fixedTerm ?? contract.end !== null);
       await this.contracts.save(contract);
       const after = views.view((await this.contracts.findById(contract.id)) ?? contract);
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'Contract', entityId: contract.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'Contract',
+        entityId: contract.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -214,7 +295,15 @@ export class EndContractUseCase {
       contract.finish({ endedOn: command.endedOn, reason: command.reason });
       await this.contracts.save(contract);
       const after = views.view((await this.contracts.findById(contract.id)) ?? contract);
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'Contract', entityId: contract.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'Contract',
+        entityId: contract.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -246,7 +335,13 @@ export class ListContractsHandler {
     @Inject(CONTRACT_TYPE_REPOSITORY) private readonly types: ContractTypeRepository,
   ) {}
 
-  async execute(query: { employeeId?: string; status?: 'ACTIVE' | 'ENDED'; page: number; pageSize: number; access: AccessContext }): Promise<Page<ContractView>> {
+  async execute(query: {
+    employeeId?: string;
+    status?: 'ACTIVE' | 'ENDED';
+    page: number;
+    pageSize: number;
+    access: AccessContext;
+  }): Promise<Page<ContractView>> {
     const read = scopeOf(query.access, 'hr.contract.read');
     if (read === null) throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de voir des contrats");
     const page = Math.max(1, Math.floor(query.page));
@@ -277,18 +372,27 @@ export class ListDeadlinesHandler {
   ) {}
 
   async execute(query: { days?: number; access: AccessContext }): Promise<DeadlineView[]> {
-    if (scopeOf(query.access, 'hr.contract.read') !== Scope.All) throw new DomainError('FORBIDDEN', "Les échéances de contrat sont réservées à ceux qui voient tous les contrats");
+    if (scopeOf(query.access, 'hr.contract.read') !== Scope.All)
+      throw new DomainError('FORBIDDEN', 'Les échéances de contrat sont réservées à ceux qui voient tous les contrats');
     const days = query.days ?? DEFAULT_DEADLINE_DAYS;
-    if (!Number.isInteger(days) || days < 1 || days > MAX_DEADLINE_DAYS) throw new DomainError('VALIDATION', `La période doit être de 1 à ${MAX_DEADLINE_DAYS} jours`);
+    if (!Number.isInteger(days) || days < 1 || days > MAX_DEADLINE_DAYS)
+      throw new DomainError('VALIDATION', `La période doit être de 1 à ${MAX_DEADLINE_DAYS} jours`);
     const today = todayOf(this.clock);
     const to = addDays(today, days);
     const found = await this.contracts.deadlines(today, to);
     const views = await Views.load(this.employees, this.types, found);
     const out: DeadlineView[] = [];
     for (const contract of found) {
-      const base = { contractId: contract.id, employeeId: contract.employeeId, employeeName: views.name(contract.employeeId), contractTypeLabel: views.view(contract).contractTypeLabel };
-      if (contract.end !== null && contract.end >= today && contract.end <= to) out.push({ ...base, kind: 'CONTRACT_END', date: contract.end, daysLeft: daysBetween(today, contract.end) });
-      if (contract.probationEnd !== null && contract.probationEnd >= today && contract.probationEnd <= to) out.push({ ...base, kind: 'PROBATION_END', date: contract.probationEnd, daysLeft: daysBetween(today, contract.probationEnd) });
+      const base = {
+        contractId: contract.id,
+        employeeId: contract.employeeId,
+        employeeName: views.name(contract.employeeId),
+        contractTypeLabel: views.view(contract).contractTypeLabel,
+      };
+      if (contract.end !== null && contract.end >= today && contract.end <= to)
+        out.push({ ...base, kind: 'CONTRACT_END', date: contract.end, daysLeft: daysBetween(today, contract.end) });
+      if (contract.probationEnd !== null && contract.probationEnd >= today && contract.probationEnd <= to)
+        out.push({ ...base, kind: 'PROBATION_END', date: contract.probationEnd, daysLeft: daysBetween(today, contract.probationEnd) });
     }
     return out.sort((a, b) => a.date.localeCompare(b.date) || a.employeeName.localeCompare(b.employeeName, 'fr') || a.kind.localeCompare(b.kind));
   }

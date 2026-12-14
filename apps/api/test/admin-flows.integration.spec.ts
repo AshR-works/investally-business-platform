@@ -28,15 +28,17 @@ describeDb('Administration des comptes (PostgreSQL)', () => {
   const lastMailTo = (address: string) => mailbox.sent.filter((m) => m.to === address).at(-1);
   const actorOf = (userId: string) => ({ ...SYSTEM_ACTOR, userId });
 
-  describe('D4 — parcours d\'invitation complet sur HTTP', () => {
-    it('invitation → e-mail → activation → connexion → enrôlement MFA : aucun mot de passe n\'existe avant que l\'utilisateur le choisisse', async () => {
+  describe("D4 — parcours d'invitation complet sur HTTP", () => {
+    it("invitation → e-mail → activation → connexion → enrôlement MFA : aucun mot de passe n'existe avant que l'utilisateur le choisisse", async () => {
       const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
       const adminSession = await mfaSession(t, api, admin.email, '10.80.0.1');
       const email = uniqueEmail('recrue');
 
       // 1) L'administrateur invite
       const invited = await api.call('POST', '/api/v1/admin/users', {
-        token: adminSession.token, ip: '10.80.0.1', body: { email, displayName: 'Recrue Camerounaise', roles: ['ACCOUNT_MANAGER'] },
+        token: adminSession.token,
+        ip: '10.80.0.1',
+        body: { email, displayName: 'Recrue Camerounaise', roles: ['ACCOUNT_MANAGER'] },
       });
       expect(invited.status).toBe(201);
       expect(invited.body).toMatchObject({ emailSent: true, user: { status: 'PENDING', roles: ['ACCOUNT_MANAGER'], mfaEnabled: false } });
@@ -89,11 +91,15 @@ describeDb('Administration des comptes (PostgreSQL)', () => {
       expect(found.body.items[0]).toMatchObject({ email, status: 'ACTIVE', mfaEnabled: true });
     }, 120_000);
 
-    it('renvoi : l\'ancien lien est révoqué, le nouveau fonctionne', async () => {
+    it("renvoi : l'ancien lien est révoqué, le nouveau fonctionne", async () => {
       const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
       const session = await mfaSession(t, api, admin.email, '10.80.1.1');
       const email = uniqueEmail('renvoi');
-      const invited = await api.call('POST', '/api/v1/admin/users', { token: session.token, ip: '10.80.1.1', body: { email, displayName: 'Renvoi Test', roles: ['SUPPORT'] } });
+      const invited = await api.call('POST', '/api/v1/admin/users', {
+        token: session.token,
+        ip: '10.80.1.1',
+        body: { email, displayName: 'Renvoi Test', roles: ['SUPPORT'] },
+      });
       const first = tokenIn(lastMailTo(email)!.text);
 
       const resent = await api.call('POST', `/api/v1/admin/users/${invited.body.user.id}/invitations`, { token: session.token, ip: '10.80.1.1' });
@@ -120,7 +126,7 @@ describeDb('Administration des comptes (PostgreSQL)', () => {
   });
 
   describe('C2 — contraintes de la table des invitations', () => {
-    it('refuse un jeton qui n\'est pas un SHA-256, un doublon, et une expiration antérieure à la création ; cascade avec l\'utilisateur', async () => {
+    it("refuse un jeton qui n'est pas un SHA-256, un doublon, et une expiration antérieure à la création ; cascade avec l'utilisateur", async () => {
       const user = await createUserWithRoles(t, [RoleCode.Support]);
       const insert = (hash: string, expires: string) =>
         t.prisma.db.$executeRawUnsafe(
@@ -140,10 +146,16 @@ describeDb('Administration des comptes (PostgreSQL)', () => {
   });
 
   describe('C3 — deux acceptations simultanées du même lien', () => {
-    it('une seule réussit : compte activé une fois, une seule entrée d\'historique', async () => {
+    it("une seule réussit : compte activé une fois, une seule entrée d'historique", async () => {
       const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
       const email = uniqueEmail('course');
-      const invited = await t.get(InviteUserUseCase).execute({ email, displayName: 'Course Test', roles: [RoleCode.Support], actor: actorOf(admin.id), access: await t.get(AuthorizationService).contextFor(admin.id) });
+      const invited = await t.get(InviteUserUseCase).execute({
+        email,
+        displayName: 'Course Test',
+        roles: [RoleCode.Support],
+        actor: actorOf(admin.id),
+        access: await t.get(AuthorizationService).contextFor(admin.id),
+      });
       const token = tokenIn(lastMailTo(email)!.text);
       const accept = t.get(AcceptInvitationUseCase);
 
@@ -163,7 +175,8 @@ describeDb('Administration des comptes (PostgreSQL)', () => {
     it('toutes les sessions et tous les jetons de rafraîchissement sont révoqués', async () => {
       const admin = await createUserWithRoles(t, [RoleCode.SuperAdmin]);
       const target = await createUserWithRoles(t, [RoleCode.AccountManager]);
-      for (const ip of ['10.90.0.1', '10.90.0.2', '10.90.0.3']) await api.call('POST', '/api/v1/auth/login', { body: { email: target.email, password: TEST_PASSWORD }, ip });
+      for (const ip of ['10.90.0.1', '10.90.0.2', '10.90.0.3'])
+        await api.call('POST', '/api/v1/auth/login', { body: { email: target.email, password: TEST_PASSWORD }, ip });
       expect(await t.prisma.db.userSession.count({ where: { userId: target.id, revokedAt: null } })).toBe(3);
 
       await t.get(SetUserStatusUseCase).execute({ userId: target.id, enabled: false, actor: actorOf(admin.id) });
@@ -186,9 +199,10 @@ describeDb('Administration des comptes (PostgreSQL)', () => {
           AND id IN (SELECT ur.user_id FROM iam.user_roles ur JOIN iam.roles r ON r.id = ur.role_id WHERE r.code = 'SUPER_ADMIN')`;
       return { a, b };
     }
-    const activeSuperAdmins = () => t.prisma.db.user.count({ where: { status: 'ACTIVE', deletedAt: null, roles: { some: { role: { code: 'SUPER_ADMIN' } } } } });
+    const activeSuperAdmins = () =>
+      t.prisma.db.user.count({ where: { status: 'ACTIVE', deletedAt: null, roles: { some: { role: { code: 'SUPER_ADMIN' } } } } });
 
-    it('deux administrateurs qui se retirent le rôle SuperAdmin en même temps : l\'un des deux reste', async () => {
+    it("deux administrateurs qui se retirent le rôle SuperAdmin en même temps : l'un des deux reste", async () => {
       const { a, b } = await onlyTwoSuperAdmins();
       const assign = t.get(AssignRolesUseCase);
 
@@ -201,7 +215,7 @@ describeDb('Administration des comptes (PostgreSQL)', () => {
       expect(await activeSuperAdmins()).toBe(1);
     }, 60_000);
 
-    it('deux administrateurs qui se désactivent en même temps : l\'un des deux reste actif', async () => {
+    it("deux administrateurs qui se désactivent en même temps : l'un des deux reste actif", async () => {
       const { a, b } = await onlyTwoSuperAdmins();
       const setStatus = t.get(SetUserStatusUseCase);
 
@@ -238,8 +252,10 @@ describeDb('Administration des comptes (PostgreSQL)', () => {
       const repo = t.get(COMPANY_REPOSITORY as never) as CompanyRepository;
       const owner = '01a0b0b0-0000-7000-8000-' + String(Date.now()).padStart(12, '0').slice(-12);
       const tag = Math.random().toString(36).slice(2, 8);
-      await t.prisma.db.$executeRaw`INSERT INTO bd.companies (id, name, name_key, status, owner_user_id, updated_at) VALUES (gen_random_uuid(), ${'Possédée ' + tag}, ${'possédée ' + tag}, 'TARGET', ${owner}::uuid, now())`;
-      await t.prisma.db.$executeRaw`INSERT INTO bd.companies (id, name, name_key, status, updated_at) VALUES (gen_random_uuid(), ${'Orpheline ' + tag}, ${'orpheline ' + tag}, 'TARGET', now())`;
+      await t.prisma.db
+        .$executeRaw`INSERT INTO bd.companies (id, name, name_key, status, owner_user_id, updated_at) VALUES (gen_random_uuid(), ${'Possédée ' + tag}, ${'possédée ' + tag}, 'TARGET', ${owner}::uuid, now())`;
+      await t.prisma.db
+        .$executeRaw`INSERT INTO bd.companies (id, name, name_key, status, updated_at) VALUES (gen_random_uuid(), ${'Orpheline ' + tag}, ${'orpheline ' + tag}, 'TARGET', now())`;
 
       const mine = await repo.list({ page: 1, pageSize: 50, search: tag, ownerIds: [owner] });
       expect(mine.items.map((c) => c.name.value)).toEqual([`Possédée ${tag}`]);

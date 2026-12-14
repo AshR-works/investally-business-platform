@@ -41,9 +41,11 @@ async function main() {
     const libelle = role === RoleCode.EmergencyAdmin ? 'Compte de secours' : role === RoleCode.Supervisor ? 'Superviseur' : 'Administrateur des comptes';
     console.log(`${libelle} créé : ${created.email} (identifiant ${created.id}).`);
     if (role === RoleCode.EmergencyAdmin) {
-      console.log("Chaque connexion de ce compte alertera tous les administrateurs et superviseurs (bandeau et e-mail). Consignez son détenteur et l'emplacement de l'enveloppe hors du dépôt.");
+      console.log(
+        "Chaque connexion de ce compte alertera tous les administrateurs et superviseurs (bandeau et e-mail). Consignez son détenteur et l'emplacement de l'enveloppe hors du dépôt.",
+      );
     }
-    console.log('À la première connexion, il devra enrôler son application d\'authentification (MFA obligatoire).');
+    console.log("À la première connexion, il devra enrôler son application d'authentification (MFA obligatoire).");
   } finally {
     await app.close();
   }

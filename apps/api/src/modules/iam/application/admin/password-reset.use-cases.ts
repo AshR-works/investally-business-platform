@@ -1,17 +1,21 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  APP_CONFIG, ActorContext, AppConfig, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork,
-} from '@investally/noyau';
+import { APP_CONFIG, ActorContext, AppConfig, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../../audit';
 import { EMAIL_SENDER, EmailSender } from '../../../notifications';
 import {
-  INVITATION_REPOSITORY, InvitationRepository, PASSWORD_HISTORY_REPOSITORY, PasswordHistoryRepository,
-  REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository, SESSION_REPOSITORY, SessionRepository, USER_REPOSITORY, UserRepository,
+  INVITATION_REPOSITORY,
+  InvitationRepository,
+  PASSWORD_HISTORY_REPOSITORY,
+  PasswordHistoryRepository,
+  REFRESH_TOKEN_REPOSITORY,
+  RefreshTokenRepository,
+  SESSION_REPOSITORY,
+  SessionRepository,
+  USER_REPOSITORY,
+  UserRepository,
 } from '../../domain/auth-repositories';
 import { Email } from '../../domain/email';
-import {
-  ADMIN_RESET_TTL_MS, InvitationPurpose, SELF_SERVICE_RESET_MAX_PER_HOUR, SELF_SERVICE_RESET_TTL_MS, evaluateInvitation,
-} from '../../domain/invitation';
+import { ADMIN_RESET_TTL_MS, InvitationPurpose, SELF_SERVICE_RESET_MAX_PER_HOUR, SELF_SERVICE_RESET_TTL_MS, evaluateInvitation } from '../../domain/invitation';
 import { checkPasswordPolicy } from '../../domain/password-policy';
 import { User, UserStatus } from '../../domain/user';
 import { PASSWORD_HISTORY_DEPTH } from '../change-password.use-case';
@@ -120,8 +124,15 @@ export class RequestPasswordResetUseCase {
       await this.links.revokeAllOfUser(user.id, now);
       const expiresAt = new Date(now.getTime() + SELF_SERVICE_RESET_TTL_MS);
       await this.links.save({
-        id: this.ids.next(), userId: user.id, tokenHash: issued.hash, purpose: InvitationPurpose.PasswordReset,
-        createdBy: null, createdAt: now, expiresAt, usedAt: null, revokedAt: null,
+        id: this.ids.next(),
+        userId: user.id,
+        tokenHash: issued.hash,
+        purpose: InvitationPurpose.PasswordReset,
+        createdBy: null,
+        createdAt: now,
+        expiresAt,
+        usedAt: null,
+        revokedAt: null,
       });
       await this.record(actor, user.id, 'ISSUED', { expiresAt: expiresAt.toISOString() });
       return { kind: 'ISSUED' as const, userId: user.id, user };
@@ -141,7 +152,11 @@ export class RequestPasswordResetUseCase {
   /** Écrit l'entrée d'audit d'une demande (issue : ISSUED, UNKNOWN, INELIGIBLE, THROTTLED, EMAIL_FAILED). */
   private record(actor: ActorContext, entityId: string, outcome: string, extra: Record<string, unknown> = {}): Promise<void> {
     return this.audit.record({
-      actor, module: 'iam', entityType: 'User', entityId, action: AuditAction.PasswordReset,
+      actor,
+      module: 'iam',
+      entityType: 'User',
+      entityId,
+      action: AuditAction.PasswordReset,
       newValue: { event: 'password_reset_requested', outcome, ...extra },
     });
   }
@@ -184,11 +199,22 @@ export class IssuePasswordResetUseCase {
       await this.links.revokeAllOfUser(found.id, now);
       const expiresAt = new Date(now.getTime() + ADMIN_RESET_TTL_MS);
       await this.links.save({
-        id: this.ids.next(), userId: found.id, tokenHash: issued.hash, purpose: InvitationPurpose.PasswordReset,
-        createdBy: command.actor.userId, createdAt: now, expiresAt, usedAt: null, revokedAt: null,
+        id: this.ids.next(),
+        userId: found.id,
+        tokenHash: issued.hash,
+        purpose: InvitationPurpose.PasswordReset,
+        createdBy: command.actor.userId,
+        createdAt: now,
+        expiresAt,
+        usedAt: null,
+        revokedAt: null,
       });
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: found.id, action: AuditAction.PasswordReset,
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: found.id,
+        action: AuditAction.PasswordReset,
         newValue: { event: 'password_reset_issued_by_administrator', expiresAt: expiresAt.toISOString() },
       });
       return found;
@@ -198,7 +224,11 @@ export class IssuePasswordResetUseCase {
     const result = await this.email.send({ to: user.email.value, ...message });
     if (!result.ok) {
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.PasswordReset,
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: user.id,
+        action: AuditAction.PasswordReset,
         newValue: { event: 'password_reset_email_failed', reason: result.reason },
       });
     }
@@ -276,7 +306,10 @@ export class ResetPasswordUseCase {
       for (const sessionId of revoked) await this.refreshTokens.revokeBySession(sessionId, at);
 
       await this.audit.record({
-        actor: { ...command.actor, userId: user.id, sessionId: null }, module: 'iam', entityType: 'User', entityId: user.id,
+        actor: { ...command.actor, userId: user.id, sessionId: null },
+        module: 'iam',
+        entityType: 'User',
+        entityId: user.id,
         action: AuditAction.PasswordReset,
         newValue: { event: 'password_reset_completed', linkId: record.id, sessionsRevoked: revoked.length },
       });
@@ -292,7 +325,11 @@ export class ResetPasswordUseCase {
     const result = await this.email.send({ to: done.user.email.value, ...message });
     if (!result.ok) {
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: done.user.id, action: AuditAction.PasswordReset,
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: done.user.id,
+        action: AuditAction.PasswordReset,
         newValue: { event: 'password_changed_notice_failed', reason: result.reason },
       });
     }
@@ -301,7 +338,11 @@ export class ResetPasswordUseCase {
   /** Trace un lien refusé (motif interne) sans jamais écrire le jeton ni révéler le motif à l'appelant. */
   private deny(actor: ActorContext, entityId: string, reason: string): Promise<void> {
     return this.audit.record({
-      actor, module: 'iam', entityType: 'UserInvitation', entityId, action: AuditAction.AccessDenied,
+      actor,
+      module: 'iam',
+      entityType: 'UserInvitation',
+      entityId,
+      action: AuditAction.AccessDenied,
       newValue: { reason, flow: 'password_reset' },
     });
   }

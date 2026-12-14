@@ -15,8 +15,7 @@ module.exports = {
     },
     {
       name: 'domain-pur',
-      comment:
-        "Le Domain ne dépend ni de NestJS, ni de Prisma, ni de class-validator, ni d'une autre couche.",
+      comment: "Le Domain ne dépend ni de NestJS, ni de Prisma, ni de class-validator, ni d'une autre couche.",
       severity: 'error',
       from: { path: `${MODULES}/domain` },
       to: {
@@ -44,7 +43,21 @@ module.exports = {
       comment: "Domaine du contrôle d'accès (packages/acces, D88, LC-2) : pur, partagé par le service des comptes et les plateformes.",
       severity: 'error',
       from: { path: '^packages/acces/' },
-      to: { path: ['node_modules/@nestjs', 'node_modules/@prisma', 'node_modules/class-validator', 'node_modules/class-transformer', 'node_modules/express', '^@nestjs/', '^@prisma/', '^class-validator$', '^class-transformer$', '^express$', '^apps/'] },
+      to: {
+        path: [
+          'node_modules/@nestjs',
+          'node_modules/@prisma',
+          'node_modules/class-validator',
+          'node_modules/class-transformer',
+          'node_modules/express',
+          '^@nestjs/',
+          '^@prisma/',
+          '^class-validator$',
+          '^class-transformer$',
+          '^express$',
+          '^apps/',
+        ],
+      },
     },
     {
       name: 'audit-sans-stockage',
@@ -74,13 +87,7 @@ module.exports = {
       severity: 'error',
       from: { path: `${MODULES}/application` },
       to: {
-        path: [
-          'node_modules/@prisma',
-          'node_modules/express',
-          'node_modules/pg',
-          `${MODULES}/(infrastructure|presentation)`,
-          `${API}/src/platform`,
-        ],
+        path: ['node_modules/@prisma', 'node_modules/express', 'node_modules/pg', `${MODULES}/(infrastructure|presentation)`, `${API}/src/platform`],
       },
     },
     {
@@ -101,17 +108,12 @@ module.exports = {
     },
     {
       name: 'frontiere-de-module',
-      comment:
-        "Un module n'importe d'un autre module que son index.ts public (ou son *.module.ts, pour la composition).",
+      comment: "Un module n'importe d'un autre module que son index.ts public (ou son *.module.ts, pour la composition).",
       severity: 'error',
       from: { path: `${MODULES}/` },
       to: {
         path: `${API}/src/modules/`,
-        pathNot: [
-          `${API}/src/modules/$1/`,
-          `${API}/src/modules/[^/]+/index\\.ts$`,
-          `${API}/src/modules/[^/]+/[^/]+\\.module\\.ts$`,
-        ],
+        pathNot: [`${API}/src/modules/$1/`, `${API}/src/modules/[^/]+/index\\.ts$`, `${API}/src/modules/[^/]+/[^/]+\\.module\\.ts$`],
       },
     },
     { name: 'pas-de-cycle', severity: 'error', from: {}, to: { circular: true } },

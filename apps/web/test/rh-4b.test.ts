@@ -3,16 +3,42 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { availableModules, MODULES } from '../lib/modules';
 import {
-  addDays, canEditCell, cellOf, dayTotals, HR_WINDOW, inWindow, isWeekend, MODE_OPTIONS, modeLabel, modeSymbol, type PresenceBoard, type PresenceRow, SELF_WINDOW, shiftWeek,
-  weekDays, weekdayName, weekStart,
+  addDays,
+  canEditCell,
+  cellOf,
+  dayTotals,
+  HR_WINDOW,
+  inWindow,
+  isWeekend,
+  MODE_OPTIONS,
+  modeLabel,
+  modeSymbol,
+  type PresenceBoard,
+  type PresenceRow,
+  SELF_WINDOW,
+  shiftWeek,
+  weekDays,
+  weekdayName,
+  weekStart,
 } from '../lib/presences';
 import type { Profile } from '../lib/types';
 
 const root = join(__dirname, '..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
-const row = (patch: Partial<PresenceRow> = {}): PresenceRow => ({ employeeId: 'e1', employeeName: 'Sam Test', department: 'Support', entries: [], leaveDays: [], ...patch });
-const board = (patch: Partial<Pick<PresenceBoard, 'viewerEmployeeId' | 'canDeclareForAll'>> = {}) => ({ viewerEmployeeId: 'e1', canDeclareForAll: false, ...patch });
+const row = (patch: Partial<PresenceRow> = {}): PresenceRow => ({
+  employeeId: 'e1',
+  employeeName: 'Sam Test',
+  department: 'Support',
+  entries: [],
+  leaveDays: [],
+  ...patch,
+});
+const board = (patch: Partial<Pick<PresenceBoard, 'viewerEmployeeId' | 'canDeclareForAll'>> = {}) => ({
+  viewerEmployeeId: 'e1',
+  canDeclareForAll: false,
+  ...patch,
+});
 // 2026-11-10 est un mardi.
 const TODAY = '2026-11-10';
 
@@ -129,9 +155,12 @@ describe('RH-4b — contenu d’une case et totaux du jour', () => {
 
   it('compte chaque mode et les absents', () => {
     const rows = [
-      row({ employeeId: 'a', entries: [{ day: TODAY, mode: 'ON_SITE' }] }), row({ employeeId: 'b', entries: [{ day: TODAY, mode: 'ON_SITE' }] }),
-      row({ employeeId: 'c', entries: [{ day: TODAY, mode: 'REMOTE' }] }), row({ employeeId: 'd', entries: [{ day: TODAY, mode: 'TRAVEL' }] }),
-      row({ employeeId: 'e', leaveDays: [TODAY] }), row({ employeeId: 'f' }),
+      row({ employeeId: 'a', entries: [{ day: TODAY, mode: 'ON_SITE' }] }),
+      row({ employeeId: 'b', entries: [{ day: TODAY, mode: 'ON_SITE' }] }),
+      row({ employeeId: 'c', entries: [{ day: TODAY, mode: 'REMOTE' }] }),
+      row({ employeeId: 'd', entries: [{ day: TODAY, mode: 'TRAVEL' }] }),
+      row({ employeeId: 'e', leaveDays: [TODAY] }),
+      row({ employeeId: 'f' }),
     ];
     expect(dayTotals(rows, TODAY)).toEqual({ ON_SITE: 2, REMOTE: 1, TRAVEL: 1, LEAVE: 1 });
     expect(dayTotals([], TODAY)).toEqual({ ON_SITE: 0, REMOTE: 0, TRAVEL: 0, LEAVE: 0 });
@@ -140,11 +169,21 @@ describe('RH-4b — contenu d’une case et totaux du jour', () => {
 
 describe('RH-4b — menu', () => {
   const profile = (grants: Record<string, 'OWN' | 'TEAM' | 'ALL'>): Profile => ({
-    userId: 'u', email: 'u@x', displayName: 'U', roles: [], permissions: Object.entries(grants).map(([code, scope]) => ({ code, scope })), mfaEnrolled: true,
+    userId: 'u',
+    email: 'u@x',
+    displayName: 'U',
+    roles: [],
+    permissions: Object.entries(grants).map(([code, scope]) => ({ code, scope })),
+    mfaEnrolled: true,
   });
 
   it('un écran « Présences » dans le domaine « Ressources humaines », avec son droit de lecture', () => {
-    expect(MODULES.find((m) => m.id === 'presences')).toMatchObject({ group: 'Ressources humaines', href: '/hr/presences', permission: 'hr.presence.read', label: 'Présences' });
+    expect(MODULES.find((m) => m.id === 'presences')).toMatchObject({
+      group: 'Ressources humaines',
+      href: '/hr/presences',
+      permission: 'hr.presence.read',
+      label: 'Présences',
+    });
   });
 
   it('proposé à qui lit les présences, pas aux autres', () => {
@@ -189,7 +228,7 @@ describe('RH-4b — écrans : déclaratifs, sans heure ni lieu ni texte libre', 
     const page = read('app/(app)/hr/presences/page.tsx');
     expect(page).toContain("can(profile, 'hr.presence.read')");
     expect(page).toContain("canAll(profile, 'hr.presence.read')");
-    expect(read('components/hr/presence-dialog.tsx')).toContain("`/hr/presences/${day}?employeeId=${employeeId}`");
+    expect(read('components/hr/presence-dialog.tsx')).toContain('`/hr/presences/${day}?employeeId=${employeeId}`');
   });
   it('un compte sans fiche employé est invité à demander à la RH de la relier', () => {
     expect(read('app/(app)/hr/presences/page.tsx')).toContain('Demandez à la RH de la relier');

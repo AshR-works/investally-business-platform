@@ -10,8 +10,21 @@ import { QuickFilters, Toolbar } from '../../../components/data/toolbar';
 import { Icon } from '../../../components/icon';
 import { PageHeading } from '../../../components/page-heading';
 import {
-  AGENDA_MODES, type AgendaMode, type AgendaRights, agendaParams, agendaTitle, agendaWindow, APPOINTMENT_STATUS, APPOINTMENT_TYPES, appointmentTypeLabel, dayHeading, groupByDay,
-  localDay, plannableTypes, shiftAnchor, timeRange,
+  AGENDA_MODES,
+  type AgendaMode,
+  type AgendaRights,
+  agendaParams,
+  agendaTitle,
+  agendaWindow,
+  APPOINTMENT_STATUS,
+  APPOINTMENT_TYPES,
+  appointmentTypeLabel,
+  dayHeading,
+  groupByDay,
+  localDay,
+  plannableTypes,
+  shiftAnchor,
+  timeRange,
 } from '../../../lib/appointments';
 import { api, ApiError } from '../../../lib/api';
 import { CompanyContextBar } from '../../../components/company-context-bar';
@@ -47,10 +60,16 @@ function AgendaContent() {
   const [dialog, setDialog] = useState<AppointmentDialogState | null>(null);
   const latest = useRef(0);
   const canRead = can(profile, 'bd.appointment.read');
-  const rights = useMemo<AgendaRights>(() => ({
-    create: can(profile, 'bd.appointment.create'), update: can(profile, 'bd.appointment.update'), cancel: can(profile, 'bd.appointment.cancel'),
-    visitCreate: can(profile, 'bd.visit.create'), visitUpdate: can(profile, 'bd.visit.update'),
-  }), [profile]);
+  const rights = useMemo<AgendaRights>(
+    () => ({
+      create: can(profile, 'bd.appointment.create'),
+      update: can(profile, 'bd.appointment.update'),
+      cancel: can(profile, 'bd.appointment.cancel'),
+      visitCreate: can(profile, 'bd.visit.create'),
+      visitUpdate: can(profile, 'bd.visit.update'),
+    }),
+    [profile],
+  );
   const canPlanAny = plannableTypes(rights).length > 0;
   const window = useMemo(() => agendaWindow(mode, anchor), [mode, anchor]);
   const today = localDay(new Date());
@@ -85,7 +104,11 @@ function AgendaContent() {
     let cancelled = false;
     Promise.all([api<Company>(`/companies/${companyId}`), offerId ? api<Offer>(`/offers/${offerId}`) : Promise.resolve(null)])
       .then(([company, offer]) => {
-        if (!cancelled) setDialog({ kind: 'plan', defaults: { companyId: company.id, companyName: company.name, ...(offer ? { offerId: offer.id, offerReference: offer.reference } : {}) } });
+        if (!cancelled)
+          setDialog({
+            kind: 'plan',
+            defaults: { companyId: company.id, companyName: company.name, ...(offer ? { offerId: offer.id, offerReference: offer.reference } : {}) },
+          });
       })
       .catch(() => {
         if (!cancelled) setLoadError('L’entreprise à planifier est introuvable.');
@@ -114,17 +137,33 @@ function AgendaContent() {
         eyebrow="Business Development"
         title="Agenda"
         description="Vos rendez-vous avec les DAF et les décideurs, et les visites des entreprises chez Investally."
-        actions={canPlanAny && (
-          <button type="button" onClick={() => setDialog({ kind: 'plan', defaults: anchor > today ? { date: anchor } : {} })} className="inline-flex items-center gap-2">
-            <Icon name="plus" className="size-4" />Nouveau rendez-vous
-          </button>
-        )}
+        actions={
+          canPlanAny && (
+            <button
+              type="button"
+              onClick={() => setDialog({ kind: 'plan', defaults: anchor > today ? { date: anchor } : {} })}
+              className="inline-flex items-center gap-2"
+            >
+              <Icon name="plus" className="size-4" />
+              Nouveau rendez-vous
+            </button>
+          )
+        }
       />
       <CompanyContextBar ctx={ctx} section="Agenda" />
-      {loadError && <p role="alert" className="error">{loadError}</p>}
+      {loadError && (
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+      )}
       <Card>
         <Toolbar>
-          <QuickFilters label="Choisir la vue de l’agenda" value={mode} options={AGENDA_MODES.map((m) => ({ value: m.value, label: m.label }))} onChange={(value) => setMode(value as AgendaMode)} />
+          <QuickFilters
+            label="Choisir la vue de l’agenda"
+            value={mode}
+            options={AGENDA_MODES.map((m) => ({ value: m.value, label: m.label }))}
+            onChange={(value) => setMode(value as AgendaMode)}
+          />
           <QuickFilters
             label="Filtrer par type de rendez-vous"
             value={type}
@@ -134,15 +173,36 @@ function AgendaContent() {
         </Toolbar>
         <Toolbar>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className="secondary" onClick={() => setAnchor(shiftAnchor(mode, anchor, -1))}>← Précédent</button>
-            <button type="button" className="secondary" onClick={() => setAnchor(today)}>Aujourd’hui</button>
-            <button type="button" className="secondary" onClick={() => setAnchor(shiftAnchor(mode, anchor, 1))}>Suivant →</button>
+            <button type="button" className="secondary" onClick={() => setAnchor(shiftAnchor(mode, anchor, -1))}>
+              ← Précédent
+            </button>
+            <button type="button" className="secondary" onClick={() => setAnchor(today)}>
+              Aujourd’hui
+            </button>
+            <button type="button" className="secondary" onClick={() => setAnchor(shiftAnchor(mode, anchor, 1))}>
+              Suivant →
+            </button>
           </div>
-          <h2 className="m-0 text-[length:var(--text-lg)] capitalize" aria-live="polite">{title}</h2>
-          <p className="m-0 ml-auto text-[length:var(--text-sm)] font-semibold" aria-live="polite">{loading ? 'Chargement…' : `${items.length} rendez-vous`}</p>
+          <h2 className="m-0 text-[length:var(--text-lg)] capitalize" aria-live="polite">
+            {title}
+          </h2>
+          <p className="m-0 ml-auto text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+            {loading ? 'Chargement…' : `${items.length} rendez-vous`}
+          </p>
         </Toolbar>
         {mode === 'month' ? (
-          <MonthGrid anchor={anchor} days={window.days} byDay={byDay} today={today} title={title} onOpen={open} onDay={(day) => { setAnchor(day); setMode('day'); }} />
+          <MonthGrid
+            anchor={anchor}
+            days={window.days}
+            byDay={byDay}
+            today={today}
+            title={title}
+            onOpen={open}
+            onDay={(day) => {
+              setAnchor(day);
+              setMode('day');
+            }}
+          />
         ) : (
           <div className="grid gap-4 p-4">
             {window.days.map((day) => (
@@ -156,7 +216,10 @@ function AgendaContent() {
         rights={rights}
         onOpen={setDialog}
         onClose={() => setDialog(null)}
-        onDone={async () => { setDialog(null); await load(); }}
+        onDone={async () => {
+          setDialog(null);
+          await load();
+        }}
       />
     </>
   );
@@ -180,7 +243,9 @@ function AppointmentButton({ appointment: a, compact, onOpen }: { appointment: A
         <strong>{range}</strong>
         {!compact && <span>{appointmentTypeLabel(a.type)} ·</span>}
       </button>
-      <EntityLink kind="company" id={a.companyId} label={a.companyName}>{a.companyName}</EntityLink>
+      <EntityLink kind="company" id={a.companyId} label={a.companyName}>
+        {a.companyName}
+      </EntityLink>
       {!compact && <Badge tone={status.tone}>{status.label}</Badge>}
       {a.reportDue && <Badge tone="warn">{compact ? 'CR attendu' : 'Compte rendu attendu'}</Badge>}
     </div>
@@ -193,13 +258,18 @@ function DaySection({ day, items, today, onOpen }: { day: string; items: Appoint
   return (
     <section aria-labelledby={headingId}>
       <h3 id={headingId} className="m-0 mb-2 text-[length:var(--text-base)] capitalize" aria-current={day === today ? 'date' : undefined}>
-        {dayHeading(day)}{day === today ? ' · aujourd’hui' : ''}
+        {dayHeading(day)}
+        {day === today ? ' · aujourd’hui' : ''}
       </h3>
       {items.length === 0 ? (
         <p className="m-0 text-ink-2">Aucun rendez-vous.</p>
       ) : (
         <ul className="m-0 grid list-none gap-2 p-0">
-          {items.map((a) => <li key={a.id}><AppointmentButton appointment={a} onOpen={onOpen} /></li>)}
+          {items.map((a) => (
+            <li key={a.id}>
+              <AppointmentButton appointment={a} onOpen={onOpen} />
+            </li>
+          ))}
         </ul>
       )}
     </section>
@@ -207,8 +277,22 @@ function DaySection({ day, items, today, onOpen }: { day: string; items: Appoint
 }
 
 /** Grille du mois : une ligne par semaine (du lundi au dimanche), les rendez-vous du jour en liste compacte. */
-function MonthGrid({ anchor, days, byDay, today, title, onOpen, onDay }: {
-  anchor: string; days: string[]; byDay: Map<string, Appointment[]>; today: string; title: string; onOpen: (a: Appointment) => void; onDay: (day: string) => void;
+function MonthGrid({
+  anchor,
+  days,
+  byDay,
+  today,
+  title,
+  onOpen,
+  onDay,
+}: {
+  anchor: string;
+  days: string[];
+  byDay: Map<string, Appointment[]>;
+  today: string;
+  title: string;
+  onOpen: (a: Appointment) => void;
+  onDay: (day: string) => void;
 }) {
   const weeks: string[][] = [];
   for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7));
@@ -218,7 +302,11 @@ function MonthGrid({ anchor, days, byDay, today, title, onOpen, onDay }: {
         <caption className="sr-only">{`Agenda du mois : ${title}`}</caption>
         <thead>
           <tr>
-            {WEEKDAYS.map((d, i) => <th key={d} scope="col" className="border border-line p-2 text-left text-xs uppercase text-ink-2"><abbr title={WEEKDAY_NAMES[i]}>{d}</abbr></th>)}
+            {WEEKDAYS.map((d, i) => (
+              <th key={d} scope="col" className="border border-line p-2 text-left text-xs uppercase text-ink-2">
+                <abbr title={WEEKDAY_NAMES[i]}>{d}</abbr>
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -230,16 +318,25 @@ function MonthGrid({ anchor, days, byDay, today, title, onOpen, onDay }: {
                 return (
                   <td key={day} className={`h-28 border border-line p-1 align-top ${inMonth ? '' : 'bg-surface-2 text-ink-2'}`}>
                     <p className="m-0 mb-1 flex items-center justify-between text-xs font-semibold">
-                      <span aria-current={day === today ? 'date' : undefined} className={day === today ? 'rounded-full bg-brand-soft px-2 py-0.5 text-brand-strong' : ''}>
-                        <span className="sr-only">{dayHeading(day)}</span><span aria-hidden="true">{Number(day.slice(8, 10))}</span>
+                      <span
+                        aria-current={day === today ? 'date' : undefined}
+                        className={day === today ? 'rounded-full bg-brand-soft px-2 py-0.5 text-brand-strong' : ''}
+                      >
+                        <span className="sr-only">{dayHeading(day)}</span>
+                        <span aria-hidden="true">{Number(day.slice(8, 10))}</span>
                       </span>
                     </p>
                     <ul className="m-0 grid list-none gap-1 p-0">
-                      {dayItems.slice(0, MONTH_CELL_LIMIT).map((a) => <li key={a.id}><AppointmentButton appointment={a} compact onOpen={onOpen} /></li>)}
+                      {dayItems.slice(0, MONTH_CELL_LIMIT).map((a) => (
+                        <li key={a.id}>
+                          <AppointmentButton appointment={a} compact onOpen={onOpen} />
+                        </li>
+                      ))}
                       {dayItems.length > MONTH_CELL_LIMIT && (
                         <li>
                           <button type="button" className="secondary w-full" onClick={() => onDay(day)}>
-                            + {dayItems.length - MONTH_CELL_LIMIT} autre{dayItems.length - MONTH_CELL_LIMIT > 1 ? 's' : ''}<span className="sr-only"> le {dayHeading(day)}</span>
+                            + {dayItems.length - MONTH_CELL_LIMIT} autre{dayItems.length - MONTH_CELL_LIMIT > 1 ? 's' : ''}
+                            <span className="sr-only"> le {dayHeading(day)}</span>
                           </button>
                         </li>
                       )}

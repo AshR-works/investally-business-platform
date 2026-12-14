@@ -18,12 +18,18 @@ const NOT_FOUND_RECEIPT = 'Décharge introuvable';
 const STALE = 'La décharge a été modifiée par un autre utilisateur : rechargez-la avant de la modifier';
 
 function assertWritable(company: Company): void {
-  if (company.status === CompanyStatus.Archived) throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses décharges ne sont plus modifiables");
+  if (company.status === CompanyStatus.Archived)
+    throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses décharges ne sont plus modifiables");
 }
 
 /** Décharge, offre et entreprise visibles de l'appelant : la visibilité d'une décharge suit celle de l'entreprise de son offre. */
 async function receiptInScope(
-  receipts: ReceiptRepository, offers: OfferRepository, companies: CompanyRepository, id: string, access: AccessContext, permission: string,
+  receipts: ReceiptRepository,
+  offers: OfferRepository,
+  companies: CompanyRepository,
+  id: string,
+  access: AccessContext,
+  permission: string,
 ): Promise<{ receipt: Receipt; offer: Offer; company: Company }> {
   const receipt = await receipts.findById(id);
   const offer = receipt ? await offers.findById(receipt.offerId) : null;
@@ -65,15 +71,37 @@ export class RegisterReceiptUseCase {
         throw new DomainError('INVARIANT_VIOLATION', "Seule une offre déposée attend sa décharge : déposez d'abord l'offre");
       }
       const now = this.clock.now();
-      const receipt = Receipt.register({ id: this.ids.next(), offerId: offer.id, receivedOn: command.receivedOn, receivedBy: command.receivedBy, offerSubmittedAt: offer.submittedAt, now });
+      const receipt = Receipt.register({
+        id: this.ids.next(),
+        offerId: offer.id,
+        receivedOn: command.receivedOn,
+        receivedBy: command.receivedBy,
+        offerSubmittedAt: offer.submittedAt,
+        now,
+      });
       const before = toOfferView(offer, company.name.value);
       offer.receiptReceived();
       await this.receipts.save(receipt);
       await this.offers.save(offer);
       const after = toOfferView((await this.offers.findById(offer.id)) ?? offer, company.name.value);
       const view = toReceiptView(receipt, offer.reference);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Receipt', entityId: receipt.id, action: AuditAction.Create, newValue: { ...view } });
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Offer', entityId: offer.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Receipt',
+        entityId: receipt.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Offer',
+        entityId: offer.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return view;
     });
   }
@@ -118,8 +146,24 @@ export class CancelReceiptUseCase {
       await this.offers.save(offer);
       const after = toReceiptView((await this.receipts.findById(receipt.id)) ?? receipt, offer.reference);
       const offerAfter = toOfferView((await this.offers.findById(offer.id)) ?? offer, company.name.value);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Receipt', entityId: receipt.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Offer', entityId: offer.id, action: AuditAction.Update, oldValue: { ...offerBefore }, newValue: { ...offerAfter } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Receipt',
+        entityId: receipt.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Offer',
+        entityId: offer.id,
+        action: AuditAction.Update,
+        oldValue: { ...offerBefore },
+        newValue: { ...offerAfter },
+      });
       return after;
     });
   }

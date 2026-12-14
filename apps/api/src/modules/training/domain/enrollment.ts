@@ -21,14 +21,16 @@ export type EnrollmentPayer = { kind: 'SELF' } | { kind: 'THIRD_PARTY'; name: st
 
 /** Valide et normalise un payeur saisi : un tiers a un nom (200 caractères au plus) et une nature connue ; « lui-même » n'a ni nom ni nature. */
 export function normalizePayer(input: { kind?: string; name?: string | null; type?: string | null } | null | undefined): EnrollmentPayer {
-  if (!input || (input.kind !== 'SELF' && input.kind !== 'THIRD_PARTY')) throw new DomainError('VALIDATION', "Indiquez qui règle les frais : l'apprenant lui-même ou un tiers");
+  if (!input || (input.kind !== 'SELF' && input.kind !== 'THIRD_PARTY'))
+    throw new DomainError('VALIDATION', "Indiquez qui règle les frais : l'apprenant lui-même ou un tiers");
   if (input.kind === 'SELF') {
     if (input.name || input.type) throw new DomainError('VALIDATION', "Quand l'apprenant règle lui-même, aucun nom ni type de payeur ne s'ajoute");
     return { kind: 'SELF' };
   }
   const name = optionalText(input.name, 'Le nom du payeur', 200);
   if (!name) throw new DomainError('VALIDATION', 'Le nom du payeur tiers est obligatoire');
-  if (!PAYER_TYPES.includes(input.type as PayerType)) throw new DomainError('VALIDATION', 'La nature du payeur tiers est obligatoire (employeur, organisme, bailleur, famille ou proche)');
+  if (!PAYER_TYPES.includes(input.type as PayerType))
+    throw new DomainError('VALIDATION', 'La nature du payeur tiers est obligatoire (employeur, organisme, bailleur, famille ou proche)');
   return { kind: 'THIRD_PARTY', name, type: input.type as PayerType };
 }
 
@@ -64,7 +66,15 @@ export class Enrollment extends AggregateRoot {
    * un payeur désigné et le montant dû, qui est le prix complet du certificat).
    */
   static create(input: {
-    id: string; sessionId: string; learnerId: string; companyId: string | null; approvalId: string | null; payer?: EnrollmentPayer | null; chargedAmount: string | null; comment?: string | null; now: Date;
+    id: string;
+    sessionId: string;
+    learnerId: string;
+    companyId: string | null;
+    approvalId: string | null;
+    payer?: EnrollmentPayer | null;
+    chargedAmount: string | null;
+    comment?: string | null;
+    now: Date;
   }): Enrollment {
     const payer = input.payer ?? null;
     if (input.approvalId !== null && input.companyId !== null) {
@@ -100,7 +110,11 @@ export class Enrollment extends AggregateRoot {
   /** Confirmation par le Responsable Investudy : seule une inscription en attente se confirme. */
   confirm(now: Date): void {
     if (this.props.status === 'CONFIRMED') throw new DomainError('INVARIANT_VIOLATION', "L'inscription est déjà confirmée");
-    if (this.props.status !== 'PENDING') throw new DomainError('INVARIANT_VIOLATION', `Seule une inscription en attente se confirme (celle-ci est ${this.props.status === 'CANCELLED' ? 'annulée' : 'à replacer'})`);
+    if (this.props.status !== 'PENDING')
+      throw new DomainError(
+        'INVARIANT_VIOLATION',
+        `Seule une inscription en attente se confirme (celle-ci est ${this.props.status === 'CANCELLED' ? 'annulée' : 'à replacer'})`,
+      );
     this.props = { ...this.props, status: 'CONFIRMED', confirmedAt: now };
   }
 
@@ -114,31 +128,62 @@ export class Enrollment extends AggregateRoot {
 
   /** Après un replacement : lie l'inscription annulée à celle qui a pris sa suite. */
   linkReplacement(replacedById: string): void {
-    if (this.props.status !== 'CANCELLED') throw new DomainError('INVARIANT_VIOLATION', "Seule une inscription annulée peut être liée à son remplacement");
+    if (this.props.status !== 'CANCELLED') throw new DomainError('INVARIANT_VIOLATION', 'Seule une inscription annulée peut être liée à son remplacement');
     this.props = { ...this.props, replacedById };
   }
 
   /** La session est annulée : l'inscription (en attente ou confirmée) reste, à replacer sur une autre session. */
   markToReplace(): void {
-    if (!SEAT_STATUSES.includes(this.props.status)) throw new DomainError('INVARIANT_VIOLATION', "Seule une inscription en attente ou confirmée peut être mise « à replacer »");
+    if (!SEAT_STATUSES.includes(this.props.status))
+      throw new DomainError('INVARIANT_VIOLATION', 'Seule une inscription en attente ou confirmée peut être mise « à replacer »');
     this.props = { ...this.props, status: 'TO_REPLACE', confirmedAt: null };
   }
 
-  get id(): string { return this.props.id; }
-  get sessionId(): string { return this.props.sessionId; }
-  get learnerId(): string { return this.props.learnerId; }
-  get companyId(): string | null { return this.props.companyId; }
-  get approvalId(): string | null { return this.props.approvalId; }
+  get id(): string {
+    return this.props.id;
+  }
+  get sessionId(): string {
+    return this.props.sessionId;
+  }
+  get learnerId(): string {
+    return this.props.learnerId;
+  }
+  get companyId(): string | null {
+    return this.props.companyId;
+  }
+  get approvalId(): string | null {
+    return this.props.approvalId;
+  }
   /** Qui règle les frais (apprenant sans entreprise) ; absent quand un agrément couvre l'inscription. */
-  get payer(): EnrollmentPayer | null { return this.props.payer; }
-  get chargedAmount(): string | null { return this.props.chargedAmount; }
-  get status(): EnrollmentStatus { return this.props.status; }
-  get comment(): string | null { return this.props.comment; }
-  get cancelReason(): string | null { return this.props.cancelReason; }
-  get confirmedAt(): Date | null { return this.props.confirmedAt; }
-  get replacedById(): string | null { return this.props.replacedById; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get payer(): EnrollmentPayer | null {
+    return this.props.payer;
+  }
+  get chargedAmount(): string | null {
+    return this.props.chargedAmount;
+  }
+  get status(): EnrollmentStatus {
+    return this.props.status;
+  }
+  get comment(): string | null {
+    return this.props.comment;
+  }
+  get cancelReason(): string | null {
+    return this.props.cancelReason;
+  }
+  get confirmedAt(): Date | null {
+    return this.props.confirmedAt;
+  }
+  get replacedById(): string | null {
+    return this.props.replacedById;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
   /** Occupe une place de la session et consomme l'agrément. */
-  get occupiesSeat(): boolean { return SEAT_STATUSES.includes(this.props.status); }
+  get occupiesSeat(): boolean {
+    return SEAT_STATUSES.includes(this.props.status);
+  }
 }

@@ -18,8 +18,17 @@ export interface LearnerView {
 }
 
 export const toLearnerView = (learner: Learner, companyName: string): LearnerView => ({
-  id: learner.id, kind: learner.kind, companyId: learner.companyId, companyName, contactId: learner.contactId, lastName: learner.lastName, firstName: learner.firstName,
-  email: learner.email, phone: learner.phone, version: learner.version, createdAt: learner.createdAt.toISOString(),
+  id: learner.id,
+  kind: learner.kind,
+  companyId: learner.companyId,
+  companyName,
+  contactId: learner.contactId,
+  lastName: learner.lastName,
+  firstName: learner.firstName,
+  email: learner.email,
+  phone: learner.phone,
+  version: learner.version,
+  createdAt: learner.createdAt.toISOString(),
 });
 
 /** Un agrément de l'entreprise de l'apprenant, avec la réponse à « couvre-t-il cette inscription ? » (et pourquoi pas). */
@@ -78,8 +87,20 @@ export interface EnrollmentView extends EnrollmentContext {
 
 export const toEnrollmentView = (e: Enrollment, context: EnrollmentContext): EnrollmentView => ({
   ...context,
-  id: e.id, sessionId: e.sessionId, learnerId: e.learnerId, companyId: e.companyId, approvalId: e.approvalId,
-  payer: e.payer ? { kind: e.payer.kind, name: e.payer.kind === 'THIRD_PARTY' ? e.payer.name : null, type: e.payer.kind === 'THIRD_PARTY' ? e.payer.type : null } : null, chargedAmount: e.chargedAmount, status: e.status,
-  comment: e.comment, cancelReason: e.cancelReason, confirmedAt: e.confirmedAt ? e.confirmedAt.toISOString() : null, replacedById: e.replacedById,
-  version: e.version, createdAt: e.createdAt.toISOString(),
+  id: e.id,
+  sessionId: e.sessionId,
+  learnerId: e.learnerId,
+  companyId: e.companyId,
+  approvalId: e.approvalId,
+  payer: e.payer
+    ? { kind: e.payer.kind, name: e.payer.kind === 'THIRD_PARTY' ? e.payer.name : null, type: e.payer.kind === 'THIRD_PARTY' ? e.payer.type : null }
+    : null,
+  chargedAmount: e.chargedAmount,
+  status: e.status,
+  comment: e.comment,
+  cancelReason: e.cancelReason,
+  confirmedAt: e.confirmedAt ? e.confirmedAt.toISOString() : null,
+  replacedById: e.replacedById,
+  version: e.version,
+  createdAt: e.createdAt.toISOString(),
 });

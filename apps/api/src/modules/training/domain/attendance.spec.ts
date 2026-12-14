@@ -42,7 +42,11 @@ describe('Présence à une séance', () => {
   });
 
   it('refuse un statut hors liste, à la saisie comme à la correction', () => {
-    expectError(() => Attendance.record({ id: 'a1', enrollmentId: 'e1', day: '2026-11-18', status: 'RETARD', recordedByUserId: 'u1', now: NOW }), 'VALIDATION', /présent, en retard ou absent/);
+    expectError(
+      () => Attendance.record({ id: 'a1', enrollmentId: 'e1', day: '2026-11-18', status: 'RETARD', recordedByUserId: 'u1', now: NOW }),
+      'VALIDATION',
+      /présent, en retard ou absent/,
+    );
     const a = Attendance.record({ id: 'a1', enrollmentId: 'e1', day: '2026-11-18', status: 'PRESENT', recordedByUserId: 'u1', now: NOW });
     expectError(() => a.change({ status: 'RETARD', by: 'u1', now: NOW }), 'VALIDATION', /présent, en retard ou absent/);
   });

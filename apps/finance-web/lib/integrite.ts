@@ -27,9 +27,7 @@ export function ligneAlerte(a: AlerteIntegrite): string {
     const rang = a.rangEnDefaut === null ? '' : `, rang ${a.rangEnDefaut}`;
     return `${a.raisonSociale} : ${a.anomalie ?? 'anomalie'}${rang} (contrôle du ${quand(a.lanceLe)})`;
   }
-  return a.lanceLe
-    ? `${a.raisonSociale} : aucun contrôle depuis le ${quand(a.lanceLe)}`
-    : `${a.raisonSociale} : jamais contrôlé`;
+  return a.lanceLe ? `${a.raisonSociale} : aucun contrôle depuis le ${quand(a.lanceLe)}` : `${a.raisonSociale} : jamais contrôlé`;
 }
 
 /** Conduite à tenir, selon la nature des alertes. */

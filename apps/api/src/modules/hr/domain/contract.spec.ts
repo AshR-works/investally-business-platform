@@ -7,7 +7,8 @@ const base = { id: 'c1', employeeId: 'e1', contractTypeId: 't1', now };
 describe('ContractType', () => {
   it('normalise le code en majuscules et refuse un code mal formé', () => {
     expect(ContractType.create({ id: 't', code: ' apprenti ', label: 'Apprenti', fixedTerm: true, now }).code).toBe('APPRENTI');
-    for (const code of ['', 'A', '1CDI', 'CD-I', 'X'.repeat(31)]) expect(() => ContractType.create({ id: 't', code, label: 'L', fixedTerm: false, now })).toThrow();
+    for (const code of ['', 'A', '1CDI', 'CD-I', 'X'.repeat(31)])
+      expect(() => ContractType.create({ id: 't', code, label: 'L', fixedTerm: false, now })).toThrow();
   });
 
   it('exige un libellé et un ordre dans les bornes', () => {
@@ -73,7 +74,8 @@ describe('Contract', () => {
   });
 
   it('refuse un motif hors liste, y compris un texte libre', () => {
-    for (const reason of ['', 'Licenciement pour faute', 'resignation', 'fixed_term_end']) expect(() => cdd().finish({ endedOn: '2027-01-01', reason })).toThrow(/liste/);
+    for (const reason of ['', 'Licenciement pour faute', 'resignation', 'fixed_term_end'])
+      expect(() => cdd().finish({ endedOn: '2027-01-01', reason })).toThrow(/liste/);
     for (const reason of END_REASONS) expect(() => cdd().finish({ endedOn: '2027-01-01', reason })).not.toThrow();
   });
 

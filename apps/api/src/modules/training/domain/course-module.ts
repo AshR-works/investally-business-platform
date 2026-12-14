@@ -53,12 +53,28 @@ export class CourseModule extends AggregateRoot {
     this.props = { ...this.props, status: 'ACTIVE' };
   }
 
-  get id(): string { return this.props.id; }
-  get title(): string { return this.props.title; }
-  get titleKey(): string { return keyOf(this.props.title); }
-  get description(): string | null { return this.props.description; }
-  get requiresWorkstations(): boolean { return this.props.requiresWorkstations; }
-  get status(): CatalogueStatus { return this.props.status; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get title(): string {
+    return this.props.title;
+  }
+  get titleKey(): string {
+    return keyOf(this.props.title);
+  }
+  get description(): string | null {
+    return this.props.description;
+  }
+  get requiresWorkstations(): boolean {
+    return this.props.requiresWorkstations;
+  }
+  get status(): CatalogueStatus {
+    return this.props.status;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

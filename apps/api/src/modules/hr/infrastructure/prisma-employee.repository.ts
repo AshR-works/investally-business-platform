@@ -74,7 +74,10 @@ export class PrismaEmployeeRepository implements EmployeeRepository {
       archiveReason: employee.archiveReason,
     };
     try {
-      const updated = await this.prisma.db.employee.updateMany({ where: { id: employee.id, version: employee.version }, data: { ...data, version: { increment: 1 } } });
+      const updated = await this.prisma.db.employee.updateMany({
+        where: { id: employee.id, version: employee.version },
+        data: { ...data, version: { increment: 1 } },
+      });
       if (updated.count === 1) return;
       if ((await this.prisma.db.employee.count({ where: { id: employee.id } })) > 0) {
         throw new DomainError('CONFLICT', "L'employé a été modifié par un autre utilisateur : rechargez-le avant de le modifier");
@@ -99,12 +102,16 @@ export class PrismaEmployeeRepository implements EmployeeRepository {
   }
 
   async findByMatricule(matricule: string, excludeId?: string): Promise<Employee | null> {
-    const row = await this.prisma.db.employee.findFirst({ where: { matricule: { equals: matricule, mode: 'insensitive' }, ...(excludeId ? { id: { not: excludeId } } : {}) } });
+    const row = await this.prisma.db.employee.findFirst({
+      where: { matricule: { equals: matricule, mode: 'insensitive' }, ...(excludeId ? { id: { not: excludeId } } : {}) },
+    });
     return row ? toDomain(row) : null;
   }
 
   async findByWorkEmail(emailKey: string, excludeId?: string): Promise<Employee | null> {
-    const row = await this.prisma.db.employee.findFirst({ where: { workEmail: { equals: emailKey, mode: 'insensitive' }, ...(excludeId ? { id: { not: excludeId } } : {}) } });
+    const row = await this.prisma.db.employee.findFirst({
+      where: { workEmail: { equals: emailKey, mode: 'insensitive' }, ...(excludeId ? { id: { not: excludeId } } : {}) },
+    });
     return row ? toDomain(row) : null;
   }
 

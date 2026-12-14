@@ -53,14 +53,23 @@ export function ResetPasswordScreen() {
     }
   }
 
-  if (!ready) return <div className="grid min-h-screen place-items-center"><p role="status">Chargement…</p></div>;
+  if (!ready)
+    return (
+      <div className="grid min-h-screen place-items-center">
+        <p role="status">Chargement…</p>
+      </div>
+    );
 
   if (done) {
     return (
       <AuthLayout title="Mot de passe modifié">
-        <AuthNotice tone="ok" role="status">Votre nouveau mot de passe est enregistré et <strong>toutes vos sessions ont été fermées</strong>.</AuthNotice>
+        <AuthNotice tone="ok" role="status">
+          Votre nouveau mot de passe est enregistré et <strong>toutes vos sessions ont été fermées</strong>.
+        </AuthNotice>
         <p className="text-ink-2">Connectez-vous : votre second facteur vous sera demandé comme d’habitude.</p>
-        <Link href="/login" className="inline-block rounded-control bg-brand px-4 py-2 font-semibold text-brand-ink no-underline hover:bg-brand-hover">Aller à la connexion</Link>
+        <Link href="/login" className="inline-block rounded-control bg-brand px-4 py-2 font-semibold text-brand-ink no-underline hover:bg-brand-hover">
+          Aller à la connexion
+        </Link>
       </AuthLayout>
     );
   }
@@ -68,9 +77,16 @@ export function ResetPasswordScreen() {
   if (!token.current) {
     return (
       <AuthLayout title="Lien invalide ou expiré" documentTitle="Réinitialisation : lien invalide">
-        <AuthNotice tone="warn" role="status">Ce lien est incomplet, a expiré ou a déjà été utilisé.</AuthNotice>
+        <AuthNotice tone="warn" role="status">
+          Ce lien est incomplet, a expiré ou a déjà été utilisé.
+        </AuthNotice>
         <p className="text-ink-2">Vous pouvez en demander un nouveau : il sera valable 60 minutes.</p>
-        <Link href="/forgot-password" className="inline-block rounded-control bg-brand px-4 py-2 font-semibold text-brand-ink no-underline hover:bg-brand-hover">Demander un nouveau lien</Link>
+        <Link
+          href="/forgot-password"
+          className="inline-block rounded-control bg-brand px-4 py-2 font-semibold text-brand-ink no-underline hover:bg-brand-hover"
+        >
+          Demander un nouveau lien
+        </Link>
       </AuthLayout>
     );
   }
@@ -78,9 +94,15 @@ export function ResetPasswordScreen() {
   return (
     <AuthLayout title="Nouveau mot de passe" description="Choisissez un mot de passe que vous n’utilisez nulle part ailleurs.">
       <form onSubmit={submit}>
-        {error && <AuthNotice tone="bad" role="alert">{error}</AuthNotice>}
+        {error && (
+          <AuthNotice tone="bad" role="alert">
+            {error}
+          </AuthNotice>
+        )}
         <NewPasswordFields password={password} confirmation={confirmation} onPassword={setPassword} onConfirmation={setConfirmation} />
-        <button type="submit" disabled={busy || hints.length > 0 || password !== confirmation || password.length === 0} className="w-full">Enregistrer</button>
+        <button type="submit" disabled={busy || hints.length > 0 || password !== confirmation || password.length === 0} className="w-full">
+          Enregistrer
+        </button>
         <p className="mt-4 text-[length:var(--text-sm)] text-ink-2">Vous ne pouvez pas réutiliser l’un de vos 5 derniers mots de passe.</p>
       </form>
     </AuthLayout>

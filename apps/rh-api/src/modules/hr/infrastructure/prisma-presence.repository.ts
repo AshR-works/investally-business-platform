@@ -10,8 +10,14 @@ const date = (text: string): Date => new Date(`${text}T00:00:00Z`);
 
 const toDeclaration = (row: Prisma.PresenceDeclarationGetPayload<object>): PresenceDeclaration =>
   PresenceDeclaration.rehydrate({
-    id: row.id, employeeId: row.employeeId, day: iso(row.day), mode: row.mode as PresenceMode, declaredByUserId: row.declaredByUserId,
-    createdAt: row.createdAt, updatedAt: row.updatedAt, version: row.version,
+    id: row.id,
+    employeeId: row.employeeId,
+    day: iso(row.day),
+    mode: row.mode as PresenceMode,
+    declaredByUserId: row.declaredByUserId,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    version: row.version,
   });
 
 /** Persistance PostgreSQL des présences déclaratives : un enregistrement par employé et par jour (unicité garantie par la base). */
@@ -22,18 +28,25 @@ export class PrismaPresenceRepository implements PresenceRepository {
   async save(declaration: PresenceDeclaration): Promise<void> {
     try {
       const updated = await this.prisma.db.presenceDeclaration.updateMany({
-        where: { id: declaration.id }, data: { mode: declaration.mode, declaredByUserId: declaration.declaredByUserId, version: { increment: 1 } },
+        where: { id: declaration.id },
+        data: { mode: declaration.mode, declaredByUserId: declaration.declaredByUserId, version: { increment: 1 } },
       });
       if (updated.count === 1) return;
       await this.prisma.db.presenceDeclaration.create({
         data: {
-          id: declaration.id, employeeId: declaration.employeeId, day: date(declaration.day), mode: declaration.mode, declaredByUserId: declaration.declaredByUserId,
-          version: declaration.version, createdAt: declaration.createdAt,
+          id: declaration.id,
+          employeeId: declaration.employeeId,
+          day: date(declaration.day),
+          mode: declaration.mode,
+          declaredByUserId: declaration.declaredByUserId,
+          version: declaration.version,
+          createdAt: declaration.createdAt,
         },
       });
     } catch (e) {
       // Unicité (employé, jour) : deux saisies simultanées du même jour.
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw new DomainError('CONFLICT', 'Une présence est déjà déclarée ce jour-là : rechargez la page');
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')
+        throw new DomainError('CONFLICT', 'Une présence est déjà déclarée ce jour-là : rechargez la page');
       throw e;
     }
   }
@@ -50,7 +63,8 @@ export class PrismaPresenceRepository implements PresenceRepository {
   async between(from: string, to: string, employeeIds: readonly string[]): Promise<PresenceDeclaration[]> {
     if (employeeIds.length === 0) return [];
     const rows = await this.prisma.db.presenceDeclaration.findMany({
-      where: { employeeId: { in: [...employeeIds] }, day: { gte: date(from), lte: date(to) } }, orderBy: [{ day: 'asc' }, { employeeId: 'asc' }],
+      where: { employeeId: { in: [...employeeIds] }, day: { gte: date(from), lte: date(to) } },
+      orderBy: [{ day: 'asc' }, { employeeId: 'asc' }],
     });
     return rows.map(toDeclaration);
   }

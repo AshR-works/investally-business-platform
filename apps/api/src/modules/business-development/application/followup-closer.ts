@@ -25,7 +25,15 @@ export class PlannedFollowupsCloser {
       followup.cancel(reason, now);
       await this.followups.save(followup);
       const after = toFollowupView((await this.followups.findById(followup.id)) ?? followup, context, now);
-      await this.audit.record({ actor, module: 'business-development', entityType: 'Followup', entityId: followup.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor,
+        module: 'business-development',
+        entityType: 'Followup',
+        entityId: followup.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
     }
     return planned.length;
   }

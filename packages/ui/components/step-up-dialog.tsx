@@ -37,24 +37,52 @@ export function StepUpDialog({ onDone }: { onDone: (ok: boolean) => void }) {
   return (
     <Modal title="Confirmez votre identité" onClose={() => onDone(false)}>
       <form onSubmit={submit}>
-        <p>{recovery ? 'Saisissez l’un de vos codes de secours (format XXXXX-XXXXX). Chaque code ne sert qu’une fois.' : 'Cette action est sensible. Saisissez le code à 6 chiffres de votre application d’authentification.'}</p>
+        <p>
+          {recovery
+            ? 'Saisissez l’un de vos codes de secours (format XXXXX-XXXXX). Chaque code ne sert qu’une fois.'
+            : 'Cette action est sensible. Saisissez le code à 6 chiffres de votre application d’authentification.'}
+        </p>
         {recovery ? (
           <label>
             Code de secours
-            <input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="one-time-code" maxLength={32} placeholder="XXXXX-XXXXX" required autoFocus />
+            <input
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              autoComplete="one-time-code"
+              maxLength={32}
+              placeholder="XXXXX-XXXXX"
+              required
+              autoFocus
+            />
           </label>
         ) : (
           <OtpInput label="Code de vérification" value={code} onChange={setCode} autoFocus disabled={busy} />
         )}
-        {error && <p role="alert" className="error">{error}</p>}
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
         <p className="mt-0">
-          <button type="button" className="secondary small" onClick={() => { setRecovery(!recovery); setCode(''); setError(null); }}>
+          <button
+            type="button"
+            className="secondary small"
+            onClick={() => {
+              setRecovery(!recovery);
+              setCode('');
+              setError(null);
+            }}
+          >
             {recovery ? 'Utiliser mon application d’authentification' : 'Téléphone perdu ? Utiliser un code de secours'}
           </button>
         </p>
         <div className="row end">
-          <button type="button" className="secondary" onClick={() => onDone(false)}>Annuler</button>
-          <button type="submit" disabled={busy || !complete}>Confirmer</button>
+          <button type="button" className="secondary" onClick={() => onDone(false)}>
+            Annuler
+          </button>
+          <button type="submit" disabled={busy || !complete}>
+            Confirmer
+          </button>
         </div>
       </form>
     </Modal>

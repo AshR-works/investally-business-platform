@@ -7,9 +7,36 @@ import { Room as ServerRoom } from '../../api/src/modules/training/domain/room';
 import { Trainer as ServerTrainer } from '../../api/src/modules/training/domain/trainer';
 import { Training as ServerTraining } from '../../api/src/modules/training/domain/training';
 import {
-  amountText, ARCHIVE_LABEL, ARCHIVE_PERMISSION, CATALOGUE_SECTIONS, EMPTY_MODULE_FORM, EMPTY_PROGRAM_FORM, EMPTY_ROOM_FORM, EMPTY_TRAINER_FORM, EMPTY_TRAINING_FORM,
-  formFromRoom, formFromTraining, moduleBody, moveModule, pricingText, programBody, ROOM_KIND_LABEL, roomBody, seatsText, seatWord, slotsText, trainerBody, trainingBody, validateModule, validateProgram,
-  validateRoom, validateTrainer, validateTraining, weeksText, type Room, type Training,
+  amountText,
+  ARCHIVE_LABEL,
+  ARCHIVE_PERMISSION,
+  CATALOGUE_SECTIONS,
+  EMPTY_MODULE_FORM,
+  EMPTY_PROGRAM_FORM,
+  EMPTY_ROOM_FORM,
+  EMPTY_TRAINER_FORM,
+  EMPTY_TRAINING_FORM,
+  formFromRoom,
+  formFromTraining,
+  moduleBody,
+  moveModule,
+  pricingText,
+  programBody,
+  ROOM_KIND_LABEL,
+  roomBody,
+  seatsText,
+  seatWord,
+  slotsText,
+  trainerBody,
+  trainingBody,
+  validateModule,
+  validateProgram,
+  validateRoom,
+  validateTrainer,
+  validateTraining,
+  weeksText,
+  type Room,
+  type Training,
 } from '../lib/catalogue';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -34,14 +61,24 @@ describe('catalogue : formulaires', () => {
     expect(validateProgram(EMPTY_PROGRAM_FORM()).name).toMatch(/obligatoire/);
     expect(validateProgram({ name: 'x'.repeat(151), description: '', audience: '' }).name).toMatch(/150/);
     expect(validateProgram({ name: 'Finance', description: '', audience: '' })).toEqual({});
-    expect(programBody({ name: ' Finance ', description: '', audience: ' Cadres ' }, 3)).toEqual({ version: 3, name: 'Finance', description: '', audience: 'Cadres' });
+    expect(programBody({ name: ' Finance ', description: '', audience: ' Cadres ' }, 3)).toEqual({
+      version: 3,
+      name: 'Finance',
+      description: '',
+      audience: 'Cadres',
+    });
   });
 
   it('module : le titre est obligatoire et borné', () => {
     expect(validateModule(EMPTY_MODULE_FORM()).title).toMatch(/obligatoire/);
     expect(validateModule({ title: 'x'.repeat(151), description: '', requiresWorkstations: false }).title).toMatch(/150/);
     expect(validateModule({ title: 'Fondations', description: 'x'.repeat(1001), requiresWorkstations: false }).description).toMatch(/1000/);
-    expect(moduleBody({ title: ' Fondations ', description: '', requiresWorkstations: true }, 2)).toEqual({ version: 2, title: 'Fondations', description: '', requiresWorkstations: true });
+    expect(moduleBody({ title: ' Fondations ', description: '', requiresWorkstations: true }, 2)).toEqual({
+      version: 2,
+      title: 'Fondations',
+      description: '',
+      requiresWorkstations: true,
+    });
     expect(EMPTY_MODULE_FORM().requiresWorkstations).toBe(false);
   });
 
@@ -51,15 +88,30 @@ describe('catalogue : formulaires', () => {
     expect(validateTraining(EMPTY_TRAINING_FORM(), { creating: true }).programId).toMatch(/programme/);
     expect(validateTraining({ ...ok, programId: '' }, { creating: false }).programId).toBeUndefined();
     for (const priceAmount of ['0', '-3', '10.123', 'abc']) expect(validateTraining({ ...ok, priceAmount }, { creating: true }).priceAmount).toMatch(/positif/);
-    for (const modulePriceAmount of ['0', '-3', '10.123', 'abc']) expect(validateTraining({ ...ok, modulePriceAmount }, { creating: true }).modulePriceAmount).toMatch(/positif/);
+    for (const modulePriceAmount of ['0', '-3', '10.123', 'abc'])
+      expect(validateTraining({ ...ok, modulePriceAmount }, { creating: true }).modulePriceAmount).toMatch(/positif/);
     expect(validateTraining({ ...ok, priceAmount: '750 000', modulePriceAmount: '125 000,50' }, { creating: true })).toEqual({});
     expect(validateTraining({ ...ok, priceAmount: '100', priceCurrency: 'FCFA' }, { creating: true }).priceCurrency).toMatch(/trois lettres/);
     expect(validateTraining({ ...ok, priceCurrency: 'FCFA' }, { creating: true }).priceCurrency).toBeUndefined();
   });
 
   it('certificat : le corps de création porte le programme, celui de modification la version ; des prix vidés sont retirés seulement à la modification', () => {
-    const form = { ...EMPTY_TRAINING_FORM('p1'), title: ' A ', priceAmount: '750 000', modulePriceAmount: '125000,5', priceCurrency: 'eur', moduleIds: ['m2', 'm1'] };
-    expect(trainingBody(form)).toMatchObject({ programId: 'p1', title: 'A', priceAmount: '750000', modulePriceAmount: '125000.5', priceCurrency: 'EUR', moduleIds: ['m2', 'm1'] });
+    const form = {
+      ...EMPTY_TRAINING_FORM('p1'),
+      title: ' A ',
+      priceAmount: '750 000',
+      modulePriceAmount: '125000,5',
+      priceCurrency: 'eur',
+      moduleIds: ['m2', 'm1'],
+    };
+    expect(trainingBody(form)).toMatchObject({
+      programId: 'p1',
+      title: 'A',
+      priceAmount: '750000',
+      modulePriceAmount: '125000.5',
+      priceCurrency: 'EUR',
+      moduleIds: ['m2', 'm1'],
+    });
     expect(trainingBody(form)).not.toHaveProperty('version');
     const cleared = { ...form, priceAmount: '', modulePriceAmount: '' };
     expect(trainingBody(cleared)).not.toHaveProperty('priceAmount');
@@ -84,7 +136,15 @@ describe('catalogue : formulaires', () => {
     expect(validateRoom({ ...ok, unavailableSeats: '15' }).unavailableSeats).toMatch(/dépasser/);
     expect(validateRoom({ ...ok, unavailableSeats: '-1' }).unavailableSeats).toMatch(/positif ou nul/);
     expect(validateRoom({ ...ok, trainerSeats: '11' }).trainerSeats).toMatch(/entre 0 et 10/);
-    expect(roomBody({ ...ok, name: ' Salle ', kind: 'CLASSROOM' }, 3)).toEqual({ version: 3, name: 'Salle', kind: 'CLASSROOM', learnerSeats: 14, unavailableSeats: 1, trainerSeats: 1, equipment: '' });
+    expect(roomBody({ ...ok, name: ' Salle ', kind: 'CLASSROOM' }, 3)).toEqual({
+      version: 3,
+      name: 'Salle',
+      kind: 'CLASSROOM',
+      learnerSeats: 14,
+      unavailableSeats: 1,
+      trainerSeats: 1,
+      equipment: '',
+    });
   });
 
   it('formateur : nom et prénom obligatoires, e-mail et téléphone facultatifs mais valides ; le téléphone est enregistré sans espace', () => {
@@ -93,43 +153,104 @@ describe('catalogue : formulaires', () => {
     expect(validateTrainer(base)).toEqual({});
     expect(validateTrainer({ ...base, email: 'pas-un-email' }).email).toMatch(/pas valide/);
     expect(validateTrainer({ ...base, phone: '0699123456' }).phone).toMatch(/commencer par 0/);
-    expect(trainerBody({ ...base, phone: '+237 699 12 34 56', email: ' a@b.test ' }, 2)).toMatchObject({ version: 2, phone: '+237699123456', email: 'a@b.test' });
+    expect(trainerBody({ ...base, phone: '+237 699 12 34 56', email: ' a@b.test ' }, 2)).toMatchObject({
+      version: 2,
+      phone: '+237699123456',
+      email: 'a@b.test',
+    });
   });
 });
 
 describe('catalogue : cohérence avec le domaine réel du serveur', () => {
   it('programme et module', () => {
     for (const name of ['', '   ', 'Finance', 'x'.repeat(150), 'x'.repeat(151)]) {
-      expect([name, valid(validateProgram({ name, description: '', audience: '' }))]).toEqual([name, serverAccepts(() => ServerProgram.create({ id: 'p', name, now }))]);
-      expect([name, valid(validateModule({ title: name, description: '', requiresWorkstations: false }))]).toEqual([name, serverAccepts(() => ServerModule.create({ id: 'm', title: name, now }))]);
+      expect([name, valid(validateProgram({ name, description: '', audience: '' }))]).toEqual([
+        name,
+        serverAccepts(() => ServerProgram.create({ id: 'p', name, now })),
+      ]);
+      expect([name, valid(validateModule({ title: name, description: '', requiresWorkstations: false }))]).toEqual([
+        name,
+        serverAccepts(() => ServerModule.create({ id: 'm', title: name, now })),
+      ]);
     }
   });
 
   it('certificat : prix complet, prix par module et devise', () => {
     const cases: [string, string, string][] = [
-      ['', '', 'XAF'], ['750000', '', 'XAF'], ['', '125000', 'XAF'], ['750000', '125000', 'EUR'], ['0', '', 'XAF'], ['', '10.123', 'XAF'], ['-1', '5', 'XAF'],
-      ['1 200,50', '', 'XAF'], ['100', '', 'FCFA'], ['', '', 'FCFA'],
+      ['', '', 'XAF'],
+      ['750000', '', 'XAF'],
+      ['', '125000', 'XAF'],
+      ['750000', '125000', 'EUR'],
+      ['0', '', 'XAF'],
+      ['', '10.123', 'XAF'],
+      ['-1', '5', 'XAF'],
+      ['1 200,50', '', 'XAF'],
+      ['100', '', 'FCFA'],
+      ['', '', 'FCFA'],
     ];
     for (const [priceAmount, modulePriceAmount, priceCurrency] of cases) {
       const form = { ...EMPTY_TRAINING_FORM('p1'), title: 'T', priceAmount, modulePriceAmount, priceCurrency };
       const body = trainingBody(form) as { priceAmount?: string; modulePriceAmount?: string; priceCurrency?: string };
-      const server = serverAccepts(() => ServerTraining.create({ id: 't', programId: 'p1', title: 'T', priceAmount: body.priceAmount, modulePriceAmount: body.modulePriceAmount, priceCurrency: body.priceCurrency, now }));
-      expect([priceAmount, modulePriceAmount, priceCurrency, valid(validateTraining(form, { creating: true }))]).toEqual([priceAmount, modulePriceAmount, priceCurrency, server]);
+      const server = serverAccepts(() =>
+        ServerTraining.create({
+          id: 't',
+          programId: 'p1',
+          title: 'T',
+          priceAmount: body.priceAmount,
+          modulePriceAmount: body.modulePriceAmount,
+          priceCurrency: body.priceCurrency,
+          now,
+        }),
+      );
+      expect([priceAmount, modulePriceAmount, priceCurrency, valid(validateTraining(form, { creating: true }))]).toEqual([
+        priceAmount,
+        modulePriceAmount,
+        priceCurrency,
+        server,
+      ]);
     }
   });
 
   it('salle : postes apprenants, hors service et postes formateur', () => {
-    const cases: [string, string, string][] = [['14', '1', '1'], ['0', '0', '1'], ['1000', '0', '0'], ['1001', '0', '1'], ['2.5', '0', '1'], ['10', '11', '1'], ['10', '10', '1'], ['10', '-1', '1'], ['10', '0', '11'], ['', '0', '1']];
+    const cases: [string, string, string][] = [
+      ['14', '1', '1'],
+      ['0', '0', '1'],
+      ['1000', '0', '0'],
+      ['1001', '0', '1'],
+      ['2.5', '0', '1'],
+      ['10', '11', '1'],
+      ['10', '10', '1'],
+      ['10', '-1', '1'],
+      ['10', '0', '11'],
+      ['', '0', '1'],
+    ];
     for (const [learnerSeats, unavailableSeats, trainerSeats] of cases) {
       const form = { name: 'S', kind: 'WORKSTATIONS' as const, learnerSeats, unavailableSeats, trainerSeats, equipment: '' };
       const body = roomBody(form);
-      const server = serverAccepts(() => ServerRoom.create({ id: 'r', name: 'S', learnerSeats: body.learnerSeats, unavailableSeats: body.unavailableSeats, trainerSeats: body.trainerSeats, now }));
+      const server = serverAccepts(() =>
+        ServerRoom.create({
+          id: 'r',
+          name: 'S',
+          learnerSeats: body.learnerSeats,
+          unavailableSeats: body.unavailableSeats,
+          trainerSeats: body.trainerSeats,
+          now,
+        }),
+      );
       expect([learnerSeats, unavailableSeats, trainerSeats, valid(validateRoom(form))]).toEqual([learnerSeats, unavailableSeats, trainerSeats, server]);
     }
   });
 
   it('formateur : e-mail et téléphone', () => {
-    const cases: [string, string][] = [['', ''], ['a@b.test', '+237699123456'], ['pas-un-email', ''], ['', '12'], ['', '0699123456'], ['a@b', ''], ['', '+237 699 12 34 56']];
+    const cases: [string, string][] = [
+      ['', ''],
+      ['a@b.test', '+237699123456'],
+      ['pas-un-email', ''],
+      ['', '12'],
+      ['', '0699123456'],
+      ['a@b', ''],
+      ['', '+237 699 12 34 56'],
+    ];
     for (const [email, phone] of cases) {
       const form = { ...EMPTY_TRAINER_FORM(), lastName: 'A', firstName: 'B', email, phone };
       const body = trainerBody(form);
@@ -158,14 +279,31 @@ describe('catalogue : affichage et droits', () => {
   });
 
   it('places d’une salle : la capacité utile et les postes en panne', () => {
-    const room = (learnerSeats: number, unavailableSeats: number, kind: 'WORKSTATIONS' | 'CLASSROOM' = 'WORKSTATIONS') => ({ kind, learnerSeats, unavailableSeats, usableSeats: learnerSeats - unavailableSeats });
+    const room = (learnerSeats: number, unavailableSeats: number, kind: 'WORKSTATIONS' | 'CLASSROOM' = 'WORKSTATIONS') => ({
+      kind,
+      learnerSeats,
+      unavailableSeats,
+      usableSeats: learnerSeats - unavailableSeats,
+    });
     expect(seatsText(room(14, 1))).toBe('13 places utiles (14 postes, 1 hors service)');
     expect(seatsText(room(16, 2, 'CLASSROOM'))).toBe('14 places utiles (16 places, 2 hors service)');
     expect(seatsText(room(16, 0, 'CLASSROOM'))).toBe('16 places utiles');
     expect([seatWord('WORKSTATIONS'), seatWord('CLASSROOM')]).toEqual(['postes', 'places']);
     expect(ROOM_KIND_LABEL).toEqual({ WORKSTATIONS: 'Avec postes de travail', CLASSROOM: 'Salle de cours' });
     expect(seatsText(room(25, 0))).toBe('25 places utiles');
-    expect(formFromRoom({ ...room(14, 1), kind: 'CLASSROOM', id: 'r', name: 'Salle de marchés', trainerSeats: 1, equipment: null, status: 'ACTIVE', version: 1, createdAt: '' } as Room)).toMatchObject({ kind: 'CLASSROOM', learnerSeats: '14', unavailableSeats: '1', trainerSeats: '1' });
+    expect(
+      formFromRoom({
+        ...room(14, 1),
+        kind: 'CLASSROOM',
+        id: 'r',
+        name: 'Salle de marchés',
+        trainerSeats: 1,
+        equipment: null,
+        status: 'ACTIVE',
+        version: 1,
+        createdAt: '',
+      } as Room),
+    ).toMatchObject({ kind: 'CLASSROOM', learnerSeats: '14', unavailableSeats: '1', trainerSeats: '1' });
   });
 
   it('les libellés d’archivage sont propres à chaque rubrique (une salle se « désactive »)', () => {
@@ -183,10 +321,29 @@ describe('catalogue : affichage et droits', () => {
 
   it('un formulaire de certificat existant reprend ses tarifs, sa devise et ses modules dans l’ordre', () => {
     const training = {
-      id: 't', programId: 'p', programName: 'P', title: 'A', objectives: null, prerequisites: 'Bac', pricing: { currency: 'EUR', full: '1000.00', perModule: '300.00' },
-      modules: [{ id: 'm2', title: 'B', position: 1, status: 'ACTIVE' }, { id: 'm1', title: 'A', position: 2, status: 'ACTIVE' }], status: 'ACTIVE', version: 2, createdAt: '',
+      id: 't',
+      programId: 'p',
+      programName: 'P',
+      title: 'A',
+      objectives: null,
+      prerequisites: 'Bac',
+      pricing: { currency: 'EUR', full: '1000.00', perModule: '300.00' },
+      modules: [
+        { id: 'm2', title: 'B', position: 1, status: 'ACTIVE' },
+        { id: 'm1', title: 'A', position: 2, status: 'ACTIVE' },
+      ],
+      status: 'ACTIVE',
+      version: 2,
+      createdAt: '',
     } as Training;
-    expect(formFromTraining(training)).toMatchObject({ priceAmount: '1000.00', modulePriceAmount: '300.00', priceCurrency: 'EUR', prerequisites: 'Bac', objectives: '', moduleIds: ['m2', 'm1'] });
+    expect(formFromTraining(training)).toMatchObject({
+      priceAmount: '1000.00',
+      modulePriceAmount: '300.00',
+      priceCurrency: 'EUR',
+      prerequisites: 'Bac',
+      objectives: '',
+      moduleIds: ['m2', 'm1'],
+    });
   });
 });
 

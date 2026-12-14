@@ -1,13 +1,17 @@
 /** Évaluations et seuils d'éligibilité (S5.3b) : une note sur 20 par inscrit confirmé, sans commentaire libre ; une suggestion calculée, jamais délivrée ici (lot c). */
 
 export const EVALUATION_PERMISSIONS = {
-  read: 'training.evaluation.read', record: 'training.evaluation.record', manage: 'training.evaluation.manage',
+  read: 'training.evaluation.read',
+  record: 'training.evaluation.record',
+  manage: 'training.evaluation.manage',
 } as const;
 
 export type EligibilitySuggestion = 'CERTIFICATE' | 'ATTESTATION' | 'NONE';
 
 export const SUGGESTION_LABEL: Record<EligibilitySuggestion, string> = {
-  CERTIFICATE: 'Certificat', ATTESTATION: 'Attestation', NONE: 'Aucune suggestion',
+  CERTIFICATE: 'Certificat',
+  ATTESTATION: 'Attestation',
+  NONE: 'Aucune suggestion',
 };
 
 export interface EvaluationSheetRow {

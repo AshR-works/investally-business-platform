@@ -7,7 +7,13 @@ import { RoleCode, Scope, resolveGrants } from '../../iam';
 import { Employee } from '../domain/employee';
 import { JourneyTemplate } from '../domain/journey';
 import {
-  CancelJourneyUseCase, CompleteJourneyTaskUseCase, GetJourneyHandler, LaunchJourneyUseCase, ListJourneyTemplatesHandler, ListJourneysHandler, ReopenJourneyTaskUseCase,
+  CancelJourneyUseCase,
+  CompleteJourneyTaskUseCase,
+  GetJourneyHandler,
+  LaunchJourneyUseCase,
+  ListJourneyTemplatesHandler,
+  ListJourneysHandler,
+  ReopenJourneyTaskUseCase,
   UpdateJourneyTemplateUseCase,
 } from './journey-use-cases';
 
@@ -24,7 +30,14 @@ const hr = as(RoleCode.Hr, 'u-hr');
 const root = as(RoleCode.SuperAdmin, 'u-root');
 const nobody: AccessContext = { actorId: 'u-none', grants: [], teamMemberIds: [] };
 // Droit de gérer accordé en portée réduite (Équipe ou Propre) : il ne suffit jamais, la gestion exige la portée Tous.
-const narrowManage = (scope: Scope): AccessContext => ({ actorId: 'u-narrow', grants: [{ permission: 'hr.journey.manage', scope }, { permission: 'hr.journey.read', scope: Scope.All }], teamMemberIds: [uuid(4)] });
+const narrowManage = (scope: Scope): AccessContext => ({
+  actorId: 'u-narrow',
+  grants: [
+    { permission: 'hr.journey.manage', scope },
+    { permission: 'hr.journey.read', scope: Scope.All },
+  ],
+  teamMemberIds: [uuid(4)],
+});
 
 const ID = { boss: uuid(1), claire: uuid(2), sam: uuid(4), left: uuid(8) };
 
@@ -35,13 +48,29 @@ function build() {
   const users = new InMemoryUsers();
   const audit: AuditRecord[] = [];
   let seq = 0;
-  const recorder = { record: async (r: AuditRecord) => { audit.push(r); } };
+  const recorder = {
+    record: async (r: AuditRecord) => {
+      audit.push(r);
+    },
+  };
   const unitOfWork = { run: <T>(work: () => Promise<T>) => work() };
   const clock = { now: () => now };
   const ids = { next: () => uuid(900 + ++seq) };
 
   const person = (key: keyof typeof ID, firstName: string, user: string | null, hiredOn = '2020-01-01') =>
-    employees.items.push(Employee.register({ id: ID[key], lastName: 'Test', firstName, jobTitle: 'Poste', department: 'Dép', managerEmployeeId: null, userId: user, hiredOn, now }));
+    employees.items.push(
+      Employee.register({
+        id: ID[key],
+        lastName: 'Test',
+        firstName,
+        jobTitle: 'Poste',
+        department: 'Dép',
+        managerEmployeeId: null,
+        userId: user,
+        hiredOn,
+        now,
+      }),
+    );
   person('boss', 'Bruno', 'u-boss');
   person('claire', 'Claire', 'u-claire');
   person('sam', 'Sam', 'u-sam', '2026-12-01');
@@ -51,12 +80,32 @@ function build() {
   users.add('u-root', 'Super Admin');
 
   templates.list.push(
-    JourneyTemplate.rehydrate({ id: uuid(501), kind: 'ONBOARDING', version: 1, tasks: [{ title: 'Accès', owner: 'IT', dueOffsetDays: -3 }, { title: 'Accueil', owner: 'MANAGER', dueOffsetDays: 0 }, { title: 'Bilan', owner: 'HR', dueOffsetDays: 30 }] }),
-    JourneyTemplate.rehydrate({ id: uuid(502), kind: 'OFFBOARDING', version: 1, tasks: [{ title: 'Matériel', owner: 'IT', dueOffsetDays: 0 }, { title: 'Entretien', owner: 'HR', dueOffsetDays: -3 }] }),
+    JourneyTemplate.rehydrate({
+      id: uuid(501),
+      kind: 'ONBOARDING',
+      version: 1,
+      tasks: [
+        { title: 'Accès', owner: 'IT', dueOffsetDays: -3 },
+        { title: 'Accueil', owner: 'MANAGER', dueOffsetDays: 0 },
+        { title: 'Bilan', owner: 'HR', dueOffsetDays: 30 },
+      ],
+    }),
+    JourneyTemplate.rehydrate({
+      id: uuid(502),
+      kind: 'OFFBOARDING',
+      version: 1,
+      tasks: [
+        { title: 'Matériel', owner: 'IT', dueOffsetDays: 0 },
+        { title: 'Entretien', owner: 'HR', dueOffsetDays: -3 },
+      ],
+    }),
   );
 
   return {
-    employees, journeys, templates, audit,
+    employees,
+    journeys,
+    templates,
+    audit,
     launch: new LaunchJourneyUseCase(employees, journeys, templates, users, recorder, unitOfWork, clock, ids),
     complete: new CompleteJourneyTaskUseCase(employees, journeys, users, recorder, unitOfWork, clock),
     reopen: new ReopenJourneyTaskUseCase(employees, journeys, users, recorder, unitOfWork, clock),
@@ -74,8 +123,21 @@ describe('Parcours : lancer', () => {
   it('la RH lance : les tâches du modèle sont copiées, échéances relatives à la date d’entrée ; audit', async () => {
     const w = build();
     const view = await w.launch.execute({ ...startFor(ID.sam), access: hr });
-    expect(view).toMatchObject({ employeeName: 'Sam Test', kind: 'ONBOARDING', kindLabel: 'Intégration', referenceDate: '2026-12-01', status: 'ACTIVE', progress: { done: 0, total: 3 }, overdueCount: 0, version: 1 });
-    expect(view.tasks.map((t) => [t.title, t.ownerLabel, t.dueOn])).toEqual([['Accès', 'Informatique', '2026-11-28'], ['Accueil', 'Responsable', '2026-12-01'], ['Bilan', 'Ressources humaines', '2026-12-31']]);
+    expect(view).toMatchObject({
+      employeeName: 'Sam Test',
+      kind: 'ONBOARDING',
+      kindLabel: 'Intégration',
+      referenceDate: '2026-12-01',
+      status: 'ACTIVE',
+      progress: { done: 0, total: 3 },
+      overdueCount: 0,
+      version: 1,
+    });
+    expect(view.tasks.map((t) => [t.title, t.ownerLabel, t.dueOn])).toEqual([
+      ['Accès', 'Informatique', '2026-11-28'],
+      ['Accueil', 'Responsable', '2026-12-01'],
+      ['Bilan', 'Ressources humaines', '2026-12-31'],
+    ]);
     expect(w.audit).toHaveLength(1);
     expect(w.audit[0]).toMatchObject({ module: 'hr', entityType: 'Journey', action: AuditAction.Create });
     expect(w.journeys.locks).toEqual([ID.sam]);
@@ -88,7 +150,12 @@ describe('Parcours : lancer', () => {
     expect((await w.launch.execute({ ...startFor(ID.sam, 'OFFBOARDING'), access: hr })).referenceDate).toBe('2026-11-10');
   });
 
-  it.each([['Direction', boss], ['responsable', claire], ['employé', sam], ['sans droit', nobody]])('refuse à %s', async (_l, access) => {
+  it.each([
+    ['Direction', boss],
+    ['responsable', claire],
+    ['employé', sam],
+    ['sans droit', nobody],
+  ])('refuse à %s', async (_l, access) => {
     const w = build();
     await expect(w.launch.execute({ ...startFor(ID.sam), access })).rejects.toMatchObject({ code: 'FORBIDDEN' });
     expect(w.journeys.items).toHaveLength(0);
@@ -98,7 +165,10 @@ describe('Parcours : lancer', () => {
   it('un seul parcours en cours par employé et par nature ; une autre nature est permise', async () => {
     const w = build();
     await w.launch.execute({ ...startFor(ID.sam), access: hr });
-    await expect(w.launch.execute({ ...startFor(ID.sam), access: hr })).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringMatching(/déjà en cours/) });
+    await expect(w.launch.execute({ ...startFor(ID.sam), access: hr })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: expect.stringMatching(/déjà en cours/),
+    });
     await expect(w.launch.execute({ ...startFor(ID.sam, 'OFFBOARDING'), access: hr })).resolves.toBeDefined();
     expect(w.journeys.items).toHaveLength(2);
   });
@@ -127,7 +197,9 @@ describe('Parcours : le droit de gérer exige la portée Tous', () => {
     const access = narrowManage(scope);
     const taskId = made.tasks[0]!.id;
     await expect(w.launch.execute({ ...startFor(ID.claire), access })).rejects.toMatchObject({ code: 'FORBIDDEN' });
-    await expect(w.updateTemplate.execute({ kind: 'ONBOARDING', version: 1, tasks: [{ title: 'X', owner: 'HR', dueOffsetDays: 0 }], access, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(
+      w.updateTemplate.execute({ kind: 'ONBOARDING', version: 1, tasks: [{ title: 'X', owner: 'HR', dueOffsetDays: 0 }], access, actor }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
     await expect(w.complete.execute({ id: made.id, taskId, version: 1, access, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
     await expect(w.reopen.execute({ id: made.id, taskId, version: 1, access, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
     await expect(w.cancel.execute({ id: made.id, version: 1, access, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
@@ -170,7 +242,10 @@ describe('Parcours : cocher, décocher, annuler', () => {
     const first = await started(w);
     for (const t of first.tasks) await w.complete.execute({ id: first.id, taskId: t.id, version: 1, access: hr, actor });
     await w.launch.execute({ ...startFor(ID.sam), access: hr });
-    await expect(w.reopen.execute({ id: first.id, taskId: first.tasks[0]!.id, version: 1, access: hr, actor })).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringMatching(/déjà en cours/) });
+    await expect(w.reopen.execute({ id: first.id, taskId: first.tasks[0]!.id, version: 1, access: hr, actor })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: expect.stringMatching(/déjà en cours/),
+    });
     expect((await w.get.execute({ id: first.id, access: hr })).status).toBe('COMPLETED');
   });
 
@@ -267,21 +342,42 @@ describe('Modèles de parcours', () => {
 
   it('la RH remplace les tâches d’un modèle, avec version et audit avant / après', async () => {
     const w = build();
-    const updated = await w.updateTemplate.execute({ kind: 'OFFBOARDING', version: 1, tasks: [{ title: 'Restituer le badge', owner: 'EMPLOYEE', dueOffsetDays: 0 }, { title: 'Solde de tout compte', owner: 'HR', dueOffsetDays: 5 }], access: hr, actor });
-    expect(updated.tasks.map((t) => [t.title, t.ownerLabel, t.dueOffsetDays])).toEqual([['Restituer le badge', 'Employé', 0], ['Solde de tout compte', 'Ressources humaines', 5]]);
+    const updated = await w.updateTemplate.execute({
+      kind: 'OFFBOARDING',
+      version: 1,
+      tasks: [
+        { title: 'Restituer le badge', owner: 'EMPLOYEE', dueOffsetDays: 0 },
+        { title: 'Solde de tout compte', owner: 'HR', dueOffsetDays: 5 },
+      ],
+      access: hr,
+      actor,
+    });
+    expect(updated.tasks.map((t) => [t.title, t.ownerLabel, t.dueOffsetDays])).toEqual([
+      ['Restituer le badge', 'Employé', 0],
+      ['Solde de tout compte', 'Ressources humaines', 5],
+    ]);
     const record = w.audit.at(-1)!;
     expect(record).toMatchObject({ entityType: 'JourneyTemplate', action: AuditAction.Update });
     expect((record.oldValue as { tasks: unknown[] }).tasks).toHaveLength(2);
-    await expect(w.updateTemplate.execute({ kind: 'OFFBOARDING', version: 7, tasks: [{ title: 'X', owner: 'HR', dueOffsetDays: 0 }], access: hr, actor })).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(
+      w.updateTemplate.execute({ kind: 'OFFBOARDING', version: 7, tasks: [{ title: 'X', owner: 'HR', dueOffsetDays: 0 }], access: hr, actor }),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
   });
 
   it('refuse un modèle vide, invalide, une nature inconnue, et tout rôle autre que la RH', async () => {
     const w = build();
     await expect(w.updateTemplate.execute({ kind: 'ONBOARDING', version: 1, tasks: [], access: hr, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
-    await expect(w.updateTemplate.execute({ kind: 'ONBOARDING', version: 1, tasks: [{ title: 'X', owner: 'CEO', dueOffsetDays: 0 }], access: hr, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
-    await expect(w.updateTemplate.execute({ kind: 'AUTRE', version: 1, tasks: [{ title: 'X', owner: 'HR', dueOffsetDays: 0 }], access: hr, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
+    await expect(
+      w.updateTemplate.execute({ kind: 'ONBOARDING', version: 1, tasks: [{ title: 'X', owner: 'CEO', dueOffsetDays: 0 }], access: hr, actor }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+    await expect(
+      w.updateTemplate.execute({ kind: 'AUTRE', version: 1, tasks: [{ title: 'X', owner: 'HR', dueOffsetDays: 0 }], access: hr, actor }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
     expect((await w.templatesList.execute({ access: hr })).find((t) => t.kind === 'ONBOARDING')!.tasks).toHaveLength(3);
-    for (const access of [boss, claire, sam, nobody]) await expect(w.updateTemplate.execute({ kind: 'ONBOARDING', version: 1, tasks: [{ title: 'X', owner: 'HR', dueOffsetDays: 0 }], access, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    for (const access of [boss, claire, sam, nobody])
+      await expect(
+        w.updateTemplate.execute({ kind: 'ONBOARDING', version: 1, tasks: [{ title: 'X', owner: 'HR', dueOffsetDays: 0 }], access, actor }),
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
     expect(w.audit).toHaveLength(0);
   });
 });

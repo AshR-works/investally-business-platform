@@ -76,14 +76,24 @@ export function SecretCodesPanel({ codes, saved, onSavedChange }: { codes: strin
   return (
     <>
       <div className="codes" role="group" aria-label="Codes de secours">
-        {codes.map((c) => <span key={c}>{c}</span>)}
+        {codes.map((c) => (
+          <span key={c}>{c}</span>
+        ))}
       </div>
       <div className="row">
-        <button type="button" className="secondary" onClick={copy}>Copier</button>
-        <button type="button" className="secondary" onClick={download}>Télécharger (.txt)</button>
-        <button type="button" className="secondary" onClick={print}>Imprimer ou enregistrer en PDF</button>
+        <button type="button" className="secondary" onClick={copy}>
+          Copier
+        </button>
+        <button type="button" className="secondary" onClick={download}>
+          Télécharger (.txt)
+        </button>
+        <button type="button" className="secondary" onClick={print}>
+          Imprimer ou enregistrer en PDF
+        </button>
       </div>
-      <p role="status" className="my-2 min-h-5 text-[length:var(--text-sm)] text-ink-2">{notice}</p>
+      <p role="status" className="my-2 min-h-5 text-[length:var(--text-sm)] text-ink-2">
+        {notice}
+      </p>
       <label className="inline" style={{ margin: '1rem 0' }}>
         <input type="checkbox" checked={saved} onChange={(e) => onSavedChange(e.target.checked)} />
         J’ai conservé ces codes en lieu sûr
@@ -102,21 +112,28 @@ export function SecretCodesPanel({ codes, saved, onSavedChange }: { codes: strin
             router.push(href);
           }}
         >
-          <p className="m-0 mb-2"><strong>Ces codes ne seront plus jamais affichés.</strong></p>
+          <p className="m-0 mb-2">
+            <strong>Ces codes ne seront plus jamais affichés.</strong>
+          </p>
           <p className="m-0">Si vous quittez maintenant sans les avoir copiés, téléchargés ou imprimés, vous devrez en générer de nouveaux.</p>
         </ConfirmDialog>
       )}
 
       {/* Bloc imprimé : porté à la racine du document, invisible à l'écran. Ni nom, ni adresse e-mail. */}
-      {mounted && createPortal(
-        <div className="codes-print" aria-hidden="true">
-          <h1>Investally : codes de secours</h1>
-          <p>Générés le {generatedAt.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-          <p>Chaque code ne sert qu’une seule fois, si vous perdez votre application d’authentification. Rangez cette feuille en lieu sûr.</p>
-          <ol>{codes.map((c) => <li key={c}>{c}</li>)}</ol>
-        </div>,
-        document.body,
-      )}
+      {mounted &&
+        createPortal(
+          <div className="codes-print" aria-hidden="true">
+            <h1>Investally : codes de secours</h1>
+            <p>Générés le {generatedAt.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+            <p>Chaque code ne sert qu’une seule fois, si vous perdez votre application d’authentification. Rangez cette feuille en lieu sûr.</p>
+            <ol>
+              {codes.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ol>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

@@ -63,8 +63,14 @@ export interface DirectoryEntry {
 }
 
 export const toDirectoryEntry = (e: Employee): DirectoryEntry => ({
-  id: e.id, firstName: e.firstName, lastName: e.lastName, jobTitle: e.jobTitle, department: e.department,
-  managerEmployeeId: e.managerEmployeeId, workEmail: e.workEmail, workPhone: e.workPhone,
+  id: e.id,
+  firstName: e.firstName,
+  lastName: e.lastName,
+  jobTitle: e.jobTitle,
+  department: e.department,
+  managerEmployeeId: e.managerEmployeeId,
+  workEmail: e.workEmail,
+  workPhone: e.workPhone,
 });
 
 /** Un écart entre l'organigramme RH et la hiérarchie des comptes (qui pilote la portée « Équipe ») : signalé, jamais corrigé (D58). */

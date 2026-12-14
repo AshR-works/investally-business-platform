@@ -16,15 +16,34 @@ const at = (stage: OpportunityStage) => {
 describe('Opportunité — création', () => {
   it('commence à « Qualification », ouverte ; intitulé et montant normalisés, XAF par défaut, version 1', () => {
     expect(make()).toMatchObject({
-      title: 'Formation fiscalité', amount: '12500000.50', currency: 'XAF', source: OpportunitySource.Referral, stage: OpportunityStage.Qualification,
-      status: OpportunityStatus.Open, lossReason: null, closedAt: null, waivedAt: null, version: 1, isOpen: true,
+      title: 'Formation fiscalité',
+      amount: '12500000.50',
+      currency: 'XAF',
+      source: OpportunitySource.Referral,
+      stage: OpportunityStage.Qualification,
+      status: OpportunityStatus.Open,
+      lossReason: null,
+      closedAt: null,
+      waivedAt: null,
+      version: 1,
+      isOpen: true,
     });
     expect(make({ currency: 'fcfa' }).currency).toBe('XAF');
     expect(make({ currency: 'eur' }).currency).toBe('EUR');
   });
   it.each([
-    [{ title: '' }], [{ title: '   ' }], [{ title: 'x'.repeat(201) }], [{ amount: '0' }], [{ amount: '-5' }], [{ amount: 'beaucoup' }], [{ amount: '1.234' }],
-    [{ amount: '' }], [{ source: 'PIGEON' }], [{ source: '' }], [{ currency: 'EURO' }], [{ companyId: '' }],
+    [{ title: '' }],
+    [{ title: '   ' }],
+    [{ title: 'x'.repeat(201) }],
+    [{ amount: '0' }],
+    [{ amount: '-5' }],
+    [{ amount: 'beaucoup' }],
+    [{ amount: '1.234' }],
+    [{ amount: '' }],
+    [{ source: 'PIGEON' }],
+    [{ source: '' }],
+    [{ currency: 'EURO' }],
+    [{ companyId: '' }],
   ])('refuse %j', (patch) => {
     expect(() => make(patch)).toThrow(expect.objectContaining({ code: 'VALIDATION' }));
   });
@@ -41,7 +60,9 @@ describe('Opportunité — modification', () => {
   it('une opportunité clôturée est immuable', () => {
     const o = make();
     o.closeLost('PRICE', null, later);
-    expect(() => o.edit({ title: 'Trop tard' })).toThrow(expect.objectContaining({ code: 'INVARIANT_VIOLATION', message: 'Une opportunité clôturée est immuable' }));
+    expect(() => o.edit({ title: 'Trop tard' })).toThrow(
+      expect.objectContaining({ code: 'INVARIANT_VIOLATION', message: 'Une opportunité clôturée est immuable' }),
+    );
   });
 });
 
@@ -137,11 +158,14 @@ describe('Opportunité — clôture perdue', () => {
 });
 
 describe('Opportunité — clôture gagnée', () => {
-  it.each([OpportunityStage.Qualification, OpportunityStage.Proposal, OpportunityStage.Negotiation])('refusée à l’étape %s (avant l’accord de principe)', (stage) => {
-    const o = at(stage);
-    expect(() => o.closeWon(later)).toThrow(expect.objectContaining({ code: 'INVARIANT_VIOLATION', message: expect.stringContaining('accord de principe') }));
-    expect(o.status).toBe(OpportunityStatus.Open);
-  });
+  it.each([OpportunityStage.Qualification, OpportunityStage.Proposal, OpportunityStage.Negotiation])(
+    'refusée à l’étape %s (avant l’accord de principe)',
+    (stage) => {
+      const o = at(stage);
+      expect(() => o.closeWon(later)).toThrow(expect.objectContaining({ code: 'INVARIANT_VIOLATION', message: expect.stringContaining('accord de principe') }));
+      expect(o.status).toBe(OpportunityStatus.Open);
+    },
+  );
   it.each([OpportunityStage.AgreementInPrinciple, OpportunityStage.Accreditation])('possible à l’étape %s, définitive', (stage) => {
     const o = at(stage);
     o.closeWon(later);

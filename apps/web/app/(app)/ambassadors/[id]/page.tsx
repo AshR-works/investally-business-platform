@@ -28,7 +28,16 @@ export default function AmbassadorSheetPage() {
       facts={[
         { label: 'État', value: archived ? <Badge tone="neutral">Archivé</Badge> : <Badge tone="ok">Actif</Badge> },
         { label: 'Origine', value: <Badge tone="neutral">{originLabel(a.origin)}</Badge> },
-        { label: 'Entreprise', value: a.companyId ? <EntityLink kind="company" id={a.companyId} label={a.companyName ?? ''}>{a.companyName}</EntityLink> : '—' },
+        {
+          label: 'Entreprise',
+          value: a.companyId ? (
+            <EntityLink kind="company" id={a.companyId} label={a.companyName ?? ''}>
+              {a.companyName}
+            </EntityLink>
+          ) : (
+            '—'
+          ),
+        },
         { label: 'Ambassadeur', value: sinceLabel(a.appointedOn) },
         { label: 'E-mail', value: <MailLink email={a.email} /> },
         { label: 'Téléphone', value: a.phone ?? '—' },

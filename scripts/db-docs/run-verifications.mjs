@@ -13,12 +13,19 @@ const pg = createRequire(join(root, 'apps/api/package.json'))('pg');
 if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL est obligatoire.');
 
 const text = readFileSync(join(root, 'docs/base-de-donnees/verifications.sql'), 'utf8');
-const checks = text.split(/^-- @check /m).slice(1).map((block) => {
-  const [head, ...rest] = block.split('\n');
-  const [name, ...label] = head.split(' : ');
-  const sql = rest.filter((line) => !line.trim().startsWith('--')).join('\n').trim().replace(/;\s*$/, '');
-  return { name: name.trim(), label: label.join(' : ').trim(), sql };
-});
+const checks = text
+  .split(/^-- @check /m)
+  .slice(1)
+  .map((block) => {
+    const [head, ...rest] = block.split('\n');
+    const [name, ...label] = head.split(' : ');
+    const sql = rest
+      .filter((line) => !line.trim().startsWith('--'))
+      .join('\n')
+      .trim()
+      .replace(/;\s*$/, '');
+    return { name: name.trim(), label: label.join(' : ').trim(), sql };
+  });
 if (checks.length === 0) throw new Error('Aucune vérification trouvée dans verifications.sql');
 
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
@@ -35,9 +42,19 @@ for (const check of checks) {
 }
 await client.end();
 
-if (process.argv.includes('--json')) console.log(JSON.stringify(results.map(({ sql, ...r }) => r), null, 2));
+if (process.argv.includes('--json'))
+  console.log(
+    JSON.stringify(
+      results.map(({ sql, ...r }) => r),
+      null,
+      2,
+    ),
+  );
 else {
-  for (const r of results) console.log(`${r.anomalies === 0 ? 'OK     ' : 'ÉCHEC  '} ${r.name} : ${r.label}${r.anomalies > 0 ? ` (${r.anomalies} anomalie${r.anomalies > 1 ? 's' : ''}) ${JSON.stringify(r.sample)}` : ''}${r.error ? ` — erreur : ${r.error}` : ''}`);
+  for (const r of results)
+    console.log(
+      `${r.anomalies === 0 ? 'OK     ' : 'ÉCHEC  '} ${r.name} : ${r.label}${r.anomalies > 0 ? ` (${r.anomalies} anomalie${r.anomalies > 1 ? 's' : ''}) ${JSON.stringify(r.sample)}` : ''}${r.error ? ` — erreur : ${r.error}` : ''}`,
+    );
   const failed = results.filter((r) => r.anomalies !== 0).length;
   console.log(`\n${results.length - failed} / ${results.length} vérifications réussies`);
 }

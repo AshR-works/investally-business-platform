@@ -59,7 +59,14 @@ export class PrismaAmbassadorRepository implements AmbassadorRepository {
         throw new DomainError('CONFLICT', "L'ambassadeur a été modifié par un autre utilisateur : rechargez-le avant de le modifier");
       }
       await this.prisma.db.ambassador.create({
-        data: { id: ambassador.id, ownerUserId: ambassador.ownerUserId, origin: ambassador.origin, ...data, version: ambassador.version, createdAt: ambassador.createdAt },
+        data: {
+          id: ambassador.id,
+          ownerUserId: ambassador.ownerUserId,
+          origin: ambassador.origin,
+          ...data,
+          version: ambassador.version,
+          createdAt: ambassador.createdAt,
+        },
       });
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {

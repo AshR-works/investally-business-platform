@@ -43,7 +43,14 @@ export class Room extends AggregateRoot {
   }
 
   static create(input: {
-    id: string; name: string; kind?: RoomKind; learnerSeats: number; unavailableSeats?: number; trainerSeats?: number; equipment?: string | null; now: Date;
+    id: string;
+    name: string;
+    kind?: RoomKind;
+    learnerSeats: number;
+    unavailableSeats?: number;
+    trainerSeats?: number;
+    equipment?: string | null;
+    now: Date;
   }): Room {
     const learnerSeats = learnerSeatsOf(input.learnerSeats);
     return new Room({
@@ -64,7 +71,14 @@ export class Room extends AggregateRoot {
     return new Room({ ...props });
   }
 
-  update(changes: { name?: string; kind?: RoomKind; learnerSeats?: number; unavailableSeats?: number; trainerSeats?: number; equipment?: string | null }): void {
+  update(changes: {
+    name?: string;
+    kind?: RoomKind;
+    learnerSeats?: number;
+    unavailableSeats?: number;
+    trainerSeats?: number;
+    equipment?: string | null;
+  }): void {
     assertActive(this.props.status, 'La salle');
     const next = { ...this.props };
     if (changes.name !== undefined) next.name = requiredText(changes.name, 'Le nom de la salle', 100);
@@ -88,17 +102,41 @@ export class Room extends AggregateRoot {
     this.props = { ...this.props, status: 'ACTIVE' };
   }
 
-  get id(): string { return this.props.id; }
-  get name(): string { return this.props.name; }
-  get nameKey(): string { return keyOf(this.props.name); }
-  get kind(): RoomKind { return this.props.kind; }
-  get learnerSeats(): number { return this.props.learnerSeats; }
-  get unavailableSeats(): number { return this.props.unavailableSeats; }
-  get trainerSeats(): number { return this.props.trainerSeats; }
+  get id(): string {
+    return this.props.id;
+  }
+  get name(): string {
+    return this.props.name;
+  }
+  get nameKey(): string {
+    return keyOf(this.props.name);
+  }
+  get kind(): RoomKind {
+    return this.props.kind;
+  }
+  get learnerSeats(): number {
+    return this.props.learnerSeats;
+  }
+  get unavailableSeats(): number {
+    return this.props.unavailableSeats;
+  }
+  get trainerSeats(): number {
+    return this.props.trainerSeats;
+  }
   /** Places réellement utilisables par les apprenants. */
-  get usableSeats(): number { return this.props.learnerSeats - this.props.unavailableSeats; }
-  get equipment(): string | null { return this.props.equipment; }
-  get status(): CatalogueStatus { return this.props.status; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get usableSeats(): number {
+    return this.props.learnerSeats - this.props.unavailableSeats;
+  }
+  get equipment(): string | null {
+    return this.props.equipment;
+  }
+  get status(): CatalogueStatus {
+    return this.props.status;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

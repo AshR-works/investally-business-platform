@@ -1,9 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ActorContext, CLOCK, Clock, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
-import {
-  REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository, SESSION_REPOSITORY, SessionRepository,
-} from '../domain/auth-repositories';
+import { REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository, SESSION_REPOSITORY, SessionRepository } from '../domain/auth-repositories';
 
 /** Déconnexion : session à fermer et contexte de l'acteur. */
 export interface LogoutCommand {

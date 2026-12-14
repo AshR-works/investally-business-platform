@@ -31,7 +31,13 @@ const AUTHENTICATED_ONLY_ROUTES = [
 ];
 
 /** Interface interne (D87) : jeton de SERVICE (pas de session d'utilisateur), hors du préfixe /api, jamais relayée par l'aiguilleur. */
-const INTERNAL_ROUTES = ['GET /interne/v1/sessions/:id', 'GET /interne/v1/comptes', 'GET /interne/v1/comptes/assignables', 'GET /interne/v1/comptes/lot', 'GET /interne/v1/comptes/:id'];
+const INTERNAL_ROUTES = [
+  'GET /interne/v1/sessions/:id',
+  'GET /interne/v1/comptes',
+  'GET /interne/v1/comptes/assignables',
+  'GET /interne/v1/comptes/lot',
+  'GET /interne/v1/comptes/:id',
+];
 
 describe('Protection de toutes les routes (E2)', () => {
   let app: INestApplication;
@@ -46,7 +52,7 @@ describe('Protection de toutes les routes (E2)', () => {
   }, 60_000);
   afterAll(() => app.close());
 
-  it('découvre bien les routes de l\'application (le test ne passe pas à vide)', () => {
+  it("découvre bien les routes de l'application (le test ne passe pas à vide)", () => {
     expect(routes.length).toBeGreaterThanOrEqual(31);
     expect(routes.map((r) => r.key)).toEqual(expect.arrayContaining(['POST /auth/login', 'GET /admin/users', 'GET /admin/roles']));
   });
@@ -83,7 +89,16 @@ describe('Protection de toutes les routes (E2)', () => {
   });
 
   it('les actions sensibles exigent en plus un MFA récent (step-up), et la permission est vérifiée AVANT le step-up', () => {
-    const sensitive = ['POST /auth/sessions/revoke-others', 'POST /admin/users', 'POST /admin/users/:id/disable', 'POST /admin/users/:id/enable', 'PUT /admin/users/:id/roles', 'POST /admin/users/:id/mfa/reset', 'POST /admin/users/:id/password-reset', 'POST /admin/users/:id/sessions/revoke'];
+    const sensitive = [
+      'POST /auth/sessions/revoke-others',
+      'POST /admin/users',
+      'POST /admin/users/:id/disable',
+      'POST /admin/users/:id/enable',
+      'PUT /admin/users/:id/roles',
+      'POST /admin/users/:id/mfa/reset',
+      'POST /admin/users/:id/password-reset',
+      'POST /admin/users/:id/sessions/revoke',
+    ];
     for (const key of sensitive) {
       const route = routes.find((r) => r.key === key);
       expect(route).toBeDefined();
@@ -92,7 +107,7 @@ describe('Protection de toutes les routes (E2)', () => {
     }
   });
 
-  it('les gardes s\'exécutent dans le bon ordre : identité → MFA → permission', () => {
+  it("les gardes s'exécutent dans le bon ordre : identité → MFA → permission", () => {
     for (const route of routes.filter((r) => r.permission)) {
       expect(route.guards.slice(0, 3)).toEqual(['AccessTokenGuard', 'RequireMfaGuard', 'PermissionGuard']);
     }
@@ -105,10 +120,15 @@ describe('Protection de toutes les routes (E2)', () => {
       expect(route!.guards).toContain('JetonDeServiceGuard');
       expect(route!.permission).toBeUndefined();
     }
-    expect(routes.filter((r) => r.guards.includes('JetonDeServiceGuard')).map((r) => r.key).sort()).toEqual([...INTERNAL_ROUTES].sort());
+    expect(
+      routes
+        .filter((r) => r.guards.includes('JetonDeServiceGuard'))
+        .map((r) => r.key)
+        .sort(),
+    ).toEqual([...INTERNAL_ROUTES].sort());
   });
 
-  it('il n\'existe pas deux fois la même route', () => {
+  it("il n'existe pas deux fois la même route", () => {
     const keys = routes.map((r) => r.key);
     expect(new Set(keys).size).toBe(keys.length);
   });

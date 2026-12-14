@@ -73,7 +73,16 @@ describe('tableaux : icône de tri propre, sans changer l’aspect du tableau (c
     expect(table).toMatch(/width: '3rem'/);
   });
   it('les neuf tableaux de l’application donnent une part à leurs colonnes principales', () => {
-    const files = ['app/(app)/companies/page.tsx', 'app/(app)/contacts/page.tsx', 'app/(app)/admin/users/page.tsx', 'app/(app)/ambassadors/page.tsx', 'app/(app)/offers/page.tsx', 'app/(app)/followups/page.tsx', 'components/documents/documents-panel.tsx', 'app/(app)/account/sessions/page.tsx'];
+    const files = [
+      'app/(app)/companies/page.tsx',
+      'app/(app)/contacts/page.tsx',
+      'app/(app)/admin/users/page.tsx',
+      'app/(app)/ambassadors/page.tsx',
+      'app/(app)/offers/page.tsx',
+      'app/(app)/followups/page.tsx',
+      'components/documents/documents-panel.tsx',
+      'app/(app)/account/sessions/page.tsx',
+    ];
     for (const file of files) {
       const source = read(file);
       const columns = (source.match(/id: '/g) ?? []).length;
@@ -117,8 +126,21 @@ describe('largeurs de colonnes : calcul des largeurs (lot A)', () => {
 
   it('les dates, numéros, montants, états et références ne se coupent jamais ; le texte, si', () => {
     const nowrap = (header: string) => columnLayout([column(header)])[0]!.nowrap;
-    for (const header of ['Créée le', 'Déposée le', 'Téléphone', 'Téléphone professionnel', 'Valeur', 'Montant', 'État', 'Statut', 'Référence', 'Dernière connexion']) expect([header, nowrap(header)]).toEqual([header, true]);
-    for (const header of ['Entreprise', 'E-mail', 'Secteur', 'Pays', 'Objet', 'Responsable', 'Actions', 'Dates']) expect([header, nowrap(header)]).toEqual([header, false]);
+    for (const header of [
+      'Créée le',
+      'Déposée le',
+      'Téléphone',
+      'Téléphone professionnel',
+      'Valeur',
+      'Montant',
+      'État',
+      'Statut',
+      'Référence',
+      'Dernière connexion',
+    ])
+      expect([header, nowrap(header)]).toEqual([header, true]);
+    for (const header of ['Entreprise', 'E-mail', 'Secteur', 'Pays', 'Objet', 'Responsable', 'Actions', 'Dates'])
+      expect([header, nowrap(header)]).toEqual([header, false]);
   });
 
   it('les largeurs ne dépendent que des colonnes, jamais des lignes', () => {

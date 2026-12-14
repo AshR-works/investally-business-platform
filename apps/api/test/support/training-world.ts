@@ -1,16 +1,60 @@
-import { CancelEnrollmentUseCase, ConfirmEnrollmentUseCase, EnrollLearnerUseCase, EnrollmentRules, EnrollmentViews, GetEnrollmentHandler, ListApprovalOptionsHandler, ListEnrollmentsHandler, ReplaceEnrollmentUseCase } from '../../src/modules/training/application/enrollment-use-cases';
-import { DeleteLearnerUseCase, GetLearnerHandler, ListLearnersHandler, RegisterLearnerUseCase, UpdateLearnerUseCase } from '../../src/modules/training/application/learner-use-cases';
 import {
-  ChangeRoomStatusUseCase, ChangeTrainerStatusUseCase, ChangeTrainingStatusUseCase, CreateModuleUseCase, CreateProgramUseCase, CreateRoomUseCase, CreateTrainerUseCase, CreateTrainingUseCase,
-  TrainingViews, UpdateRoomUseCase, UpdateTrainerUseCase,
+  CancelEnrollmentUseCase,
+  ConfirmEnrollmentUseCase,
+  EnrollLearnerUseCase,
+  EnrollmentRules,
+  EnrollmentViews,
+  GetEnrollmentHandler,
+  ListApprovalOptionsHandler,
+  ListEnrollmentsHandler,
+  ReplaceEnrollmentUseCase,
+} from '../../src/modules/training/application/enrollment-use-cases';
+import {
+  DeleteLearnerUseCase,
+  GetLearnerHandler,
+  ListLearnersHandler,
+  RegisterLearnerUseCase,
+  UpdateLearnerUseCase,
+} from '../../src/modules/training/application/learner-use-cases';
+import {
+  ChangeRoomStatusUseCase,
+  ChangeTrainerStatusUseCase,
+  ChangeTrainingStatusUseCase,
+  CreateModuleUseCase,
+  CreateProgramUseCase,
+  CreateRoomUseCase,
+  CreateTrainerUseCase,
+  CreateTrainingUseCase,
+  TrainingViews,
+  UpdateRoomUseCase,
+  UpdateTrainerUseCase,
 } from '../../src/modules/training/application/catalogue-use-cases';
 import {
-  CancelSessionUseCase, CloseSessionUseCase, GetSessionHandler, ListSessionsHandler, OpenSessionUseCase, PlanSessionUseCase, PostponeSessionUseCase, ReopenSessionUseCase, SessionRules, SessionViews,
+  CancelSessionUseCase,
+  CloseSessionUseCase,
+  GetSessionHandler,
+  ListSessionsHandler,
+  OpenSessionUseCase,
+  PlanSessionUseCase,
+  PostponeSessionUseCase,
+  ReopenSessionUseCase,
+  SessionRules,
+  SessionViews,
   UpdateSessionUseCase,
 } from '../../src/modules/training/application/session-use-cases';
 import { GetAttendanceSheetHandler, RecordAttendanceUseCase } from '../../src/modules/training/application/attendance-use-cases';
-import { GetEvaluationSheetHandler, GetTrainingThresholdsHandler, RecordEvaluationUseCase, UpdateTrainingThresholdsUseCase } from '../../src/modules/training/application/evaluation-use-cases';
-import { GetAmbassadorSuggestionsHandler, GetCertificationSheetHandler, IssueCertificationUseCase, RevokeCertificationUseCase } from '../../src/modules/training/application/certification-use-cases';
+import {
+  GetEvaluationSheetHandler,
+  GetTrainingThresholdsHandler,
+  RecordEvaluationUseCase,
+  UpdateTrainingThresholdsUseCase,
+} from '../../src/modules/training/application/evaluation-use-cases';
+import {
+  GetAmbassadorSuggestionsHandler,
+  GetCertificationSheetHandler,
+  IssueCertificationUseCase,
+  RevokeCertificationUseCase,
+} from '../../src/modules/training/application/certification-use-cases';
 import { ActorContext } from '@investally/noyau';
 import { AuditRecord } from '../../src/modules/audit';
 import { InMemoryAttendances } from './in-memory-attendance';
@@ -44,7 +88,11 @@ export async function buildTrainingWorld(clock: { now: () => Date }) {
   const ambassadorSuggestions = new InMemoryAmbassadorSuggestions();
   const audit: AuditRecord[] = [];
   let seq = 0;
-  const recorder = { record: async (r: AuditRecord) => { audit.push(r); } };
+  const recorder = {
+    record: async (r: AuditRecord) => {
+      audit.push(r);
+    },
+  };
   const unitOfWork = { run: <T>(work: () => Promise<T>) => work() };
   const ids = { next: () => `id-${++seq}` };
   const trainingViews = new TrainingViews(programs, modules);
@@ -62,15 +110,49 @@ export async function buildTrainingWorld(clock: { now: () => Date }) {
   const program = await createProgram.execute({ name: 'Marchés financiers', actor });
   const magistral = await createModule.execute({ title: 'Introduction aux marchés', requiresWorkstations: false, actor });
   const pratique = await createModule.execute({ title: 'Trading sur poste', requiresWorkstations: true, actor });
-  const certTheory = await createTraining.execute({ programId: program.id, title: 'Certificat théorique', moduleIds: [magistral.id], priceAmount: '250000', actor });
-  const certTrading = await createTraining.execute({ programId: program.id, title: 'Certificat trading', moduleIds: [magistral.id, pratique.id], priceAmount: '750000', actor });
-  const salleMarches = await createRoom.execute({ name: 'Salle de marchés', kind: 'WORKSTATIONS', learnerSeats: 14, unavailableSeats: 1, trainerSeats: 1, actor });
+  const certTheory = await createTraining.execute({
+    programId: program.id,
+    title: 'Certificat théorique',
+    moduleIds: [magistral.id],
+    priceAmount: '250000',
+    actor,
+  });
+  const certTrading = await createTraining.execute({
+    programId: program.id,
+    title: 'Certificat trading',
+    moduleIds: [magistral.id, pratique.id],
+    priceAmount: '750000',
+    actor,
+  });
+  const salleMarches = await createRoom.execute({
+    name: 'Salle de marchés',
+    kind: 'WORKSTATIONS',
+    learnerSeats: 14,
+    unavailableSeats: 1,
+    trainerSeats: 1,
+    actor,
+  });
   const salleCours = await createRoom.execute({ name: 'Salle de réunion', kind: 'CLASSROOM', learnerSeats: 16, trainerSeats: 0, actor });
   const interne = await createTrainer.execute({ lastName: 'Interne', firstName: 'Ida', userId: 'user-ida', actor });
   const externe = await createTrainer.execute({ lastName: 'Externe', firstName: 'Eli', email: 'eli@formateurs.test', actor });
 
   return {
-    program, createTraining, audit, sessions, enrollments, learners, directory, certTheory, certTrading, salleMarches, salleCours, interne, externe, rooms, trainers, trainings,
+    program,
+    createTraining,
+    audit,
+    sessions,
+    enrollments,
+    learners,
+    directory,
+    certTheory,
+    certTrading,
+    salleMarches,
+    salleCours,
+    interne,
+    externe,
+    rooms,
+    trainers,
+    trainings,
     plan: new PlanSessionUseCase(sessions, rules, views, recorder, unitOfWork, clock, ids),
     update: new UpdateSessionUseCase(sessions, rules, views, recorder, unitOfWork, clock),
     open: new OpenSessionUseCase(sessions, views, recorder, unitOfWork),
@@ -87,8 +169,23 @@ export async function buildTrainingWorld(clock: { now: () => Date }) {
     evaluationSheet: new GetEvaluationSheetHandler(sessions, enrollments, learners, evaluations, attendances, thresholds),
     getThresholds: new GetTrainingThresholdsHandler(thresholds),
     updateThresholds: new UpdateTrainingThresholdsUseCase(thresholds, recorder, unitOfWork),
-    certifications, ambassadorSuggestions,
-    issueCertification: new IssueCertificationUseCase(sessions, enrollments, learners, evaluations, attendances, thresholds, certifications, ambassadorSuggestions, directory, recorder, unitOfWork, clock, ids),
+    certifications,
+    ambassadorSuggestions,
+    issueCertification: new IssueCertificationUseCase(
+      sessions,
+      enrollments,
+      learners,
+      evaluations,
+      attendances,
+      thresholds,
+      certifications,
+      ambassadorSuggestions,
+      directory,
+      recorder,
+      unitOfWork,
+      clock,
+      ids,
+    ),
     revokeCertification: new RevokeCertificationUseCase(certifications, recorder, unitOfWork, clock),
     certificationSheet: new GetCertificationSheetHandler(sessions, enrollments, learners, certifications, trainers, directory),
     ambassadorSuggestionsHandler: new GetAmbassadorSuggestionsHandler(ambassadorSuggestions, learners, directory),

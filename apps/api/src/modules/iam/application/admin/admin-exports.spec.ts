@@ -3,7 +3,15 @@ import { AuditAction, AuditRecord } from '../../../audit';
 import { RoleCode, resolveGrants } from '@investally/acces';
 import type { AccessContext } from '../access-types';
 import {
-  AdminExportReader, DEFAULT_SESSION_DAYS, ExportAdminDataHandler, ExportedSessionRow, ExportedUserRow, MAX_SESSION_DAYS, MAX_SESSION_ROWS, MAX_USER_ROWS, sessionEnd,
+  AdminExportReader,
+  DEFAULT_SESSION_DAYS,
+  ExportAdminDataHandler,
+  ExportedSessionRow,
+  ExportedUserRow,
+  MAX_SESSION_DAYS,
+  MAX_SESSION_ROWS,
+  MAX_USER_ROWS,
+  sessionEnd,
 } from './admin-exports';
 import type { RoleView } from './user-view';
 
@@ -13,32 +21,90 @@ const as = (role: RoleCode): AccessContext => ({ actorId: 'u', grants: resolveGr
 const superAdmin = as(RoleCode.SuperAdmin);
 
 const user = (over: Partial<ExportedUserRow> = {}): ExportedUserRow => ({
-  id: 'u1', email: 'ada@demo.test', displayName: 'Ada Lovelace', status: 'ACTIVE', roles: ['HR', 'ACCOUNT_MANAGER'], managerEmail: 'chef@demo.test', mfaEnabled: true,
-  lastLoginAt: new Date('2026-11-10T08:30:00Z'), createdAt: new Date('2026-10-01T08:00:00Z'), ...over,
+  id: 'u1',
+  email: 'ada@demo.test',
+  displayName: 'Ada Lovelace',
+  status: 'ACTIVE',
+  roles: ['HR', 'ACCOUNT_MANAGER'],
+  managerEmail: 'chef@demo.test',
+  mfaEnabled: true,
+  lastLoginAt: new Date('2026-11-10T08:30:00Z'),
+  createdAt: new Date('2026-10-01T08:00:00Z'),
+  ...over,
 });
 const session = (over: Partial<ExportedSessionRow> = {}): ExportedSessionRow => ({
-  id: 'ss1', userEmail: 'ada@demo.test', userName: 'Ada Lovelace', loggedInAt: new Date('2026-11-11T08:00:00Z'), lastSeenAt: new Date('2026-11-11T08:30:00Z'),
-  expiresAt: new Date('2026-11-11T09:30:00Z'), absoluteExpiresAt: new Date('2026-11-11T20:00:00Z'), loggedOutAt: null, revokedAt: null, revokedReason: null,
-  ipAddress: '10.0.0.7', device: 'Edge sur Windows', riskLevel: 'LOW', mfaVerified: true, ...over,
+  id: 'ss1',
+  userEmail: 'ada@demo.test',
+  userName: 'Ada Lovelace',
+  loggedInAt: new Date('2026-11-11T08:00:00Z'),
+  lastSeenAt: new Date('2026-11-11T08:30:00Z'),
+  expiresAt: new Date('2026-11-11T09:30:00Z'),
+  absoluteExpiresAt: new Date('2026-11-11T20:00:00Z'),
+  loggedOutAt: null,
+  revokedAt: null,
+  revokedReason: null,
+  ipAddress: '10.0.0.7',
+  device: 'Edge sur Windows',
+  riskLevel: 'LOW',
+  mfaVerified: true,
+  ...over,
 });
 const roles: RoleView[] = [
-  { code: 'HR', label: 'RH', description: 'd', mfaRequired: true, permissions: [{ code: 'hr.employee.read', scope: 'ALL' }, { code: 'hr.directory.read', scope: 'ALL' }] },
-  { code: 'ACCOUNT_MANAGER', label: 'Chargé de compte', description: 'd', mfaRequired: true, permissions: [{ code: 'bd.company.read', scope: 'OWN' }, { code: 'bd.company.update', scope: 'TEAM' }] },
+  {
+    code: 'HR',
+    label: 'RH',
+    description: 'd',
+    mfaRequired: true,
+    permissions: [
+      { code: 'hr.employee.read', scope: 'ALL' },
+      { code: 'hr.directory.read', scope: 'ALL' },
+    ],
+  },
+  {
+    code: 'ACCOUNT_MANAGER',
+    label: 'Chargé de compte',
+    description: 'd',
+    mfaRequired: true,
+    permissions: [
+      { code: 'bd.company.read', scope: 'OWN' },
+      { code: 'bd.company.update', scope: 'TEAM' },
+    ],
+  },
 ];
 
 function build(data: { users?: ExportedUserRow[]; sessions?: ExportedSessionRow[]; auditFails?: boolean } = {}) {
   const audit: AuditRecord[] = [];
   const asked: { usersLimit?: number; since?: Date; sessionsLimit?: number } = {};
   const reader: AdminExportReader = {
-    users: async (limit) => { asked.usersLimit = limit; return data.users ?? []; },
-    sessions: async (since, limit) => { asked.since = since; asked.sessionsLimit = limit; return data.sessions ?? []; },
+    users: async (limit) => {
+      asked.usersLimit = limit;
+      return data.users ?? [];
+    },
+    sessions: async (since, limit) => {
+      asked.since = since;
+      asked.sessionsLimit = limit;
+      return data.sessions ?? [];
+    },
   };
-  const handler = new ExportAdminDataHandler(reader, { list: async () => roles }, { record: async (r: AuditRecord) => { if (data.auditFails) throw new Error('audit indisponible'); audit.push(r); } }, { now: () => NOW });
+  const handler = new ExportAdminDataHandler(
+    reader,
+    { list: async () => roles },
+    {
+      record: async (r: AuditRecord) => {
+        if (data.auditFails) throw new Error('audit indisponible');
+        audit.push(r);
+      },
+    },
+    { now: () => NOW },
+  );
   return { handler, audit, asked };
 }
 const lines = (csv: string) => csv.replace(/^﻿/, '').split('\r\n').filter(Boolean);
 const rejects = async (promise: Promise<unknown>, code: string, message?: RegExp) => {
-  const error = await promise.then(() => null, (e: unknown) => e);
+  const error = await promise.then(
+    () => null,
+    (e: unknown) => e,
+  );
   expect(error).toBeInstanceOf(DomainError);
   expect((error as DomainError).code).toBe(code);
   if (message) expect((error as DomainError).message).toMatch(message);
@@ -56,7 +122,13 @@ describe('export des utilisateurs', () => {
   });
 
   it('dit les statuts en français et laisse vides le responsable et la dernière connexion absents', async () => {
-    const { handler } = build({ users: [user({ status: 'PENDING', managerEmail: null, lastLoginAt: null, mfaEnabled: false, roles: [] }), user({ id: 'u2', status: 'LOCKED' }), user({ id: 'u3', status: 'DISABLED' })] });
+    const { handler } = build({
+      users: [
+        user({ status: 'PENDING', managerEmail: null, lastLoginAt: null, mfaEnabled: false, roles: [] }),
+        user({ id: 'u2', status: 'LOCKED' }),
+        user({ id: 'u3', status: 'DISABLED' }),
+      ],
+    });
     const body = lines((await handler.execute({ kind: 'users', access: superAdmin, actor })).csv).slice(1);
     expect(body[0]).toBe('u1;ada@demo.test;Ada Lovelace;Invitation en attente;;;;non;;2026-10-01T08:00:00.000Z');
     expect(body[1]).toContain(';Verrouillé;');
@@ -64,7 +136,15 @@ describe('export des utilisateurs', () => {
   });
 
   it('ne contient AUCUN secret, même si le lecteur en remettait par erreur : seules les colonnes prévues sont écrites', async () => {
-    const leaky = { ...user(), passwordHash: '$argon2id$v=19$m=65536,t=3,p=4$SECRET', mfaSecretEnc: 'v1:SECRETTOTP', mfaLastUsedStep: 123456, failedLoginCount: 4, recoveryCodes: ['AAAAA-BBBBB'], refreshToken: 'jeton-secret' } as unknown as ExportedUserRow;
+    const leaky = {
+      ...user(),
+      passwordHash: '$argon2id$v=19$m=65536,t=3,p=4$SECRET',
+      mfaSecretEnc: 'v1:SECRETTOTP',
+      mfaLastUsedStep: 123456,
+      failedLoginCount: 4,
+      recoveryCodes: ['AAAAA-BBBBB'],
+      refreshToken: 'jeton-secret',
+    } as unknown as ExportedUserRow;
     const { handler } = build({ users: [leaky] });
     const csv = (await handler.execute({ kind: 'users', access: superAdmin, actor })).csv;
     for (const secret of ['argon2', 'SECRET', 'SECRETTOTP', '123456', 'AAAAA-BBBBB', 'jeton-secret']) expect(csv).not.toContain(secret);
@@ -121,7 +201,18 @@ describe('export des droits', () => {
 
   it('une permission inconnue du catalogue garde son code et laisse le libellé vide ; une action composée est conservée', async () => {
     const { audit, handler } = build();
-    const odd = new ExportAdminDataHandler({ users: async () => [], sessions: async () => [] }, { list: async () => [{ code: 'X', label: 'Rôle X', description: 'd', mfaRequired: false, permissions: [{ code: 'zz.chose.faire.vite', scope: 'ALL' }] }] }, { record: async (r: AuditRecord) => { audit.push(r); } }, { now: () => NOW });
+    const odd = new ExportAdminDataHandler(
+      { users: async () => [], sessions: async () => [] },
+      {
+        list: async () => [{ code: 'X', label: 'Rôle X', description: 'd', mfaRequired: false, permissions: [{ code: 'zz.chose.faire.vite', scope: 'ALL' }] }],
+      },
+      {
+        record: async (r: AuditRecord) => {
+          audit.push(r);
+        },
+      },
+      { now: () => NOW },
+    );
     expect(lines((await odd.execute({ kind: 'rights', access: superAdmin, actor })).csv)[1]).toBe('X;Rôle X;non;zz.chose.faire.vite;zz;chose;;faire.vite;Tous');
     expect(handler).toBeDefined();
   });
@@ -140,12 +231,21 @@ describe('export des sessions', () => {
   it('dit comment chaque session a fini : déconnexion, révocation (avec son motif), expiration, ou toujours active', () => {
     const base = session();
     expect(sessionEnd(base, NOW)).toEqual({ endedAt: null, reason: 'Active' });
-    expect(sessionEnd({ ...base, loggedOutAt: new Date('2026-11-11T08:45:00Z') }, NOW)).toEqual({ endedAt: new Date('2026-11-11T08:45:00Z'), reason: 'Déconnexion' });
-    expect(sessionEnd({ ...base, revokedAt: new Date('2026-11-11T08:50:00Z'), revokedReason: 'Appareil perdu' }, NOW)).toEqual({ endedAt: new Date('2026-11-11T08:50:00Z'), reason: 'Révoquée : Appareil perdu' });
+    expect(sessionEnd({ ...base, loggedOutAt: new Date('2026-11-11T08:45:00Z') }, NOW)).toEqual({
+      endedAt: new Date('2026-11-11T08:45:00Z'),
+      reason: 'Déconnexion',
+    });
+    expect(sessionEnd({ ...base, revokedAt: new Date('2026-11-11T08:50:00Z'), revokedReason: 'Appareil perdu' }, NOW)).toEqual({
+      endedAt: new Date('2026-11-11T08:50:00Z'),
+      reason: 'Révoquée : Appareil perdu',
+    });
     expect(sessionEnd({ ...base, revokedAt: new Date('2026-11-11T08:50:00Z'), revokedReason: null }, NOW).reason).toBe('Révoquée');
     expect(sessionEnd({ ...base, expiresAt: new Date('2026-11-11T08:59:00Z') }, NOW)).toEqual({ endedAt: new Date('2026-11-11T08:59:00Z'), reason: 'Expirée' });
     // L'expiration absolue l'emporte sur l'inactivité quand elle vient plus tôt ; juste à l'heure de l'export, la session est expirée.
-    expect(sessionEnd({ ...base, expiresAt: new Date('2026-11-11T12:00:00Z'), absoluteExpiresAt: new Date('2026-11-11T08:00:00Z') }, NOW)).toEqual({ endedAt: new Date('2026-11-11T08:00:00Z'), reason: 'Expirée' });
+    expect(sessionEnd({ ...base, expiresAt: new Date('2026-11-11T12:00:00Z'), absoluteExpiresAt: new Date('2026-11-11T08:00:00Z') }, NOW)).toEqual({
+      endedAt: new Date('2026-11-11T08:00:00Z'),
+      reason: 'Expirée',
+    });
     expect(sessionEnd({ ...base, expiresAt: NOW }, NOW).reason).toBe('Expirée');
     // Une déconnexion prime sur une révocation.
     expect(sessionEnd({ ...base, loggedOutAt: new Date('2026-11-11T08:45:00Z'), revokedAt: new Date('2026-11-11T08:50:00Z') }, NOW).reason).toBe('Déconnexion');
@@ -214,17 +314,26 @@ describe('qui peut exporter, et la trace de chaque export', () => {
     await handler.execute({ kind: 'rights', access: superAdmin, actor });
     expect(audit).toHaveLength(3);
     expect(audit[0]).toMatchObject({
-      action: AuditAction.Export, module: 'iam', entityType: 'AdminExport', entityId: 'users', actor: { userId: 'sa', sessionId: 's-1', ipAddress: '10.0.0.1' },
+      action: AuditAction.Export,
+      module: 'iam',
+      entityType: 'AdminExport',
+      entityId: 'users',
+      actor: { userId: 'sa', sessionId: 's-1', ipAddress: '10.0.0.1' },
       newValue: { export: 'users', format: 'csv', rows: 2, fileName: 'investally-utilisateurs-2026-11-11_09h00.csv' },
     });
     expect(audit[0]!.newValue).not.toHaveProperty('days');
-    expect(audit[1]).toMatchObject({ entityId: 'sessions', newValue: { export: 'sessions', rows: 1, days: 30, fileName: 'investally-sessions-2026-11-11_09h00.csv' } });
+    expect(audit[1]).toMatchObject({
+      entityId: 'sessions',
+      newValue: { export: 'sessions', rows: 1, days: 30, fileName: 'investally-sessions-2026-11-11_09h00.csv' },
+    });
     expect(audit[2]).toMatchObject({ entityId: 'rights', newValue: { export: 'rights', fileName: 'investally-droits-2026-11-11_09h00.csv' } });
     expect(JSON.stringify(audit)).not.toContain('ada@demo.test');
   });
 
   it('si la trace échoue, rien n’est remis', async () => {
-    await expect(build({ users: [user()], auditFails: true }).handler.execute({ kind: 'users', access: superAdmin, actor })).rejects.toThrow('audit indisponible');
+    await expect(build({ users: [user()], auditFails: true }).handler.execute({ kind: 'users', access: superAdmin, actor })).rejects.toThrow(
+      'audit indisponible',
+    );
   });
 
   it('un export refusé ne laisse pas de trace d’export', async () => {

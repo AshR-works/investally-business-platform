@@ -39,7 +39,7 @@ export class Company extends AggregateRoot {
     facilitation?: Facilitation | null;
     now: Date;
   }): Company {
-    if (!input.ownerUserId) throw new DomainError('VALIDATION', "Une entreprise doit avoir un propriétaire");
+    if (!input.ownerUserId) throw new DomainError('VALIDATION', 'Une entreprise doit avoir un propriétaire');
     const company = new Company({
       id: input.id,
       name: CompanyName.of(input.name),
@@ -127,20 +127,42 @@ export class Company extends AggregateRoot {
   /** Archive l'entreprise ; refuse de l'archiver deux fois (règle métier). */
   archive(): void {
     if (this.props.status === CompanyStatus.Archived) {
-      throw new DomainError('INVARIANT_VIOLATION', 'L\'entreprise est déjà archivée');
+      throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est déjà archivée");
     }
     this.props.status = CompanyStatus.Archived;
   }
 
-  get id(): string { return this.props.id; }
-  get name(): CompanyName { return this.props.name; }
-  get status(): CompanyStatus { return this.props.status; }
-  get ownerUserId(): string | null { return this.props.ownerUserId; }
-  get sector(): string | null { return this.props.sector; }
-  get country(): string | null { return this.props.country; }
-  get email(): string | null { return this.props.email; }
-  get phone(): string | null { return this.props.phone; }
-  get facilitation(): Facilitation | null { return this.props.facilitation; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get name(): CompanyName {
+    return this.props.name;
+  }
+  get status(): CompanyStatus {
+    return this.props.status;
+  }
+  get ownerUserId(): string | null {
+    return this.props.ownerUserId;
+  }
+  get sector(): string | null {
+    return this.props.sector;
+  }
+  get country(): string | null {
+    return this.props.country;
+  }
+  get email(): string | null {
+    return this.props.email;
+  }
+  get phone(): string | null {
+    return this.props.phone;
+  }
+  get facilitation(): Facilitation | null {
+    return this.props.facilitation;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

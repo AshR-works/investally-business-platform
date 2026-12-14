@@ -41,9 +41,26 @@ describeDb('Parcours d’intégration et de départ (HTTP + PostgreSQL)', () => 
     const bossUser = await createUserWithRoles(t, [RoleCode.HeadOfSales]);
     const memberUser = await createUserWithRoles(t, [RoleCode.AccountManager]);
     const strangerUser = await createUserWithRoles(t, [RoleCode.Support]);
-    const [hr, dir, boss, member, stranger] = [await login(hrUser), await login(dirUser), await login(bossUser), await login(memberUser), await login(strangerUser)];
+    const [hr, dir, boss, member, stranger] = [
+      await login(hrUser),
+      await login(dirUser),
+      await login(bossUser),
+      await login(memberUser),
+      await login(strangerUser),
+    ];
     const employee = async (name: string, userId: string | null, managerEmployeeId: string | null, hiredOn = '2026-12-01') => {
-      const res = await api.call('POST', '/api/v1/hr/employees', { ...hr, body: { lastName: `${name}-${unique()}`, firstName: name, jobTitle: 'Poste', department: 'Commercial', hiredOn, ...(userId ? { userId } : {}), ...(managerEmployeeId ? { managerEmployeeId } : {}) } });
+      const res = await api.call('POST', '/api/v1/hr/employees', {
+        ...hr,
+        body: {
+          lastName: `${name}-${unique()}`,
+          firstName: name,
+          jobTitle: 'Poste',
+          department: 'Commercial',
+          hiredOn,
+          ...(userId ? { userId } : {}),
+          ...(managerEmployeeId ? { managerEmployeeId } : {}),
+        },
+      });
       expect(res.status).toBe(201);
       return res.body as { id: string };
     };
@@ -54,12 +71,20 @@ describeDb('Parcours d’intégration et de départ (HTTP + PostgreSQL)', () => 
   type World = Awaited<ReturnType<typeof world>>;
   const launch = (as: As, body: Record<string, unknown>) => api.call('POST', '/api/v1/hr/journeys', { ...as, body });
   const fresh = async (w: World) => (await w.employee('Neuf', null, null)).id;
-  const check = (as: As, journey: { id: string; version: number }, taskId: string) => api.call('POST', `/api/v1/hr/journeys/${journey.id}/tasks/${taskId}/complete`, { ...as, body: { version: journey.version } });
+  const check = (as: As, journey: { id: string; version: number }, taskId: string) =>
+    api.call('POST', `/api/v1/hr/journeys/${journey.id}/tasks/${taskId}/complete`, { ...as, body: { version: journey.version } });
 
   it('modèles de départ : intégration (6 tâches) et départ (5 tâches), responsables en liste fermée, lisibles par la RH et la Direction seulement', async () => {
     const w = await world();
-    const templates = (await api.call('GET', '/api/v1/hr/journeys/templates', w.hr)).body as { kind: string; tasks: { owner: string; ownerLabel: string }[]; version: number }[];
-    expect(templates.map((x) => [x.kind, x.tasks.length])).toEqual([['OFFBOARDING', 5], ['ONBOARDING', 6]]);
+    const templates = (await api.call('GET', '/api/v1/hr/journeys/templates', w.hr)).body as {
+      kind: string;
+      tasks: { owner: string; ownerLabel: string }[];
+      version: number;
+    }[];
+    expect(templates.map((x) => [x.kind, x.tasks.length])).toEqual([
+      ['OFFBOARDING', 5],
+      ['ONBOARDING', 6],
+    ]);
     expect(templates.flatMap((x) => x.tasks.map((y) => y.owner)).every((o) => ['HR', 'MANAGER', 'EMPLOYEE', 'IT'].includes(o))).toBe(true);
     expect((await api.call('GET', '/api/v1/hr/journeys/templates', w.dir)).status).toBe(200);
     for (const as of [w.member, w.boss, w.stranger]) expect((await api.call('GET', '/api/v1/hr/journeys/templates', as)).status).toBe(403);
@@ -140,7 +165,10 @@ describeDb('Parcours d’intégration et de départ (HTTP + PostgreSQL)', () => 
     for (const task of first.body.tasks as { id: string }[]) current = (await check(w.hr, current, task.id)).body;
     expect(current.status).toBe('COMPLETED');
     expect((await launch(w.hr, { employeeId, kind: 'OFFBOARDING' })).status).toBe(201);
-    expect((await api.call('POST', `/api/v1/hr/journeys/${current.id}/tasks/${first.body.tasks[0].id}/reopen`, { ...w.hr, body: { version: current.version } })).status).toBe(409);
+    expect(
+      (await api.call('POST', `/api/v1/hr/journeys/${current.id}/tasks/${first.body.tasks[0].id}/reopen`, { ...w.hr, body: { version: current.version } }))
+        .status,
+    ).toBe(409);
   });
 
   it('refus : employé inconnu ou archivé, nature inconnue, date impossible, tâche inconnue', async () => {
@@ -151,7 +179,14 @@ describeDb('Parcours d’intégration et de départ (HTTP + PostgreSQL)', () => 
     expect((await launch(w.hr, { employeeId, kind: 'ONBOARDING', referenceDate: '2026-02-30' })).status).toBe(400);
     const archived = await fresh(w);
     const emp = (await api.call('GET', `/api/v1/hr/employees/${archived}`, w.hr)).body as { version: number };
-    expect((await api.call('POST', `/api/v1/hr/employees/${archived}/status`, { ...w.hr, body: { version: emp.version, status: 'ARCHIVED', leftOn: '2026-12-15', reason: 'Départ' } })).status).toBe(200);
+    expect(
+      (
+        await api.call('POST', `/api/v1/hr/employees/${archived}/status`, {
+          ...w.hr,
+          body: { version: emp.version, status: 'ARCHIVED', leftOn: '2026-12-15', reason: 'Départ' },
+        })
+      ).status,
+    ).toBe(200);
     expect((await launch(w.hr, { employeeId: archived, kind: 'OFFBOARDING' })).status).toBe(409);
     const made = await launch(w.hr, { employeeId, kind: 'ONBOARDING' });
     expect((await check(w.hr, made.body, NIL)).status).toBe(404);
@@ -168,14 +203,26 @@ describeDb('Parcours d’intégration et de départ (HTTP + PostgreSQL)', () => 
       expect((await check(as, mine.body, taskId)).status).toBe(403);
       expect((await api.call('POST', `/api/v1/hr/journeys/${mine.body.id}/tasks/${taskId}/reopen`, { ...as, body: { version: 1 } })).status).toBe(403);
       expect((await api.call('POST', `/api/v1/hr/journeys/${mine.body.id}/cancel`, { ...as, body: { version: 1 } })).status).toBe(403);
-      expect((await api.call('PUT', '/api/v1/hr/journeys/templates/ONBOARDING', { ...as, body: { version: 1, tasks: [{ title: 'X', owner: 'HR', dueOffsetDays: 0 }] } })).status).toBe(403);
+      expect(
+        (
+          await api.call('PUT', '/api/v1/hr/journeys/templates/ONBOARDING', {
+            ...as,
+            body: { version: 1, tasks: [{ title: 'X', owner: 'HR', dueOffsetDays: 0 }] },
+          })
+        ).status,
+      ).toBe(403);
     }
     for (const as of [w.hr, w.dir]) {
       expect((await api.call('GET', `/api/v1/hr/journeys/${mine.body.id}`, as)).status).toBe(200);
       expect((await api.call('GET', `/api/v1/hr/journeys/${theirs.body.id}`, as)).status).toBe(200);
     }
     expect((await api.call('GET', `/api/v1/hr/journeys/${mine.body.id}`, w.member)).status).toBe(200);
-    for (const [as, id] of [[w.member, theirs.body.id], [w.boss, mine.body.id], [w.stranger, mine.body.id], [w.boss, NIL]] as [As, string][]) {
+    for (const [as, id] of [
+      [w.member, theirs.body.id],
+      [w.boss, mine.body.id],
+      [w.stranger, mine.body.id],
+      [w.boss, NIL],
+    ] as [As, string][]) {
       expect((await api.call('GET', `/api/v1/hr/journeys/${id}`, as)).status).toBe(404);
     }
     expect((await api.call('GET', '/api/v1/hr/journeys', w.member)).body.items.map((j: { id: string }) => j.id)).toEqual([mine.body.id]);
@@ -191,17 +238,33 @@ describeDb('Parcours d’intégration et de départ (HTTP + PostgreSQL)', () => 
     const before = await launch(w.hr, { employeeId, kind: 'ONBOARDING' });
     const templates = (await api.call('GET', '/api/v1/hr/journeys/templates', w.hr)).body as { kind: string; version: number }[];
     const version = templates.find((x) => x.kind === 'ONBOARDING')!.version;
-    const tasks = [{ title: 'Seule tâche', owner: 'EMPLOYEE', dueOffsetDays: 4 }, { title: 'Deuxième', owner: 'HR', dueOffsetDays: -1 }];
+    const tasks = [
+      { title: 'Seule tâche', owner: 'EMPLOYEE', dueOffsetDays: 4 },
+      { title: 'Deuxième', owner: 'HR', dueOffsetDays: -1 },
+    ];
     const put = (body: unknown) => api.call('PUT', '/api/v1/hr/journeys/templates/ONBOARDING', { ...w.hr, body });
     const updated = await put({ version, tasks });
     expect(updated.status).toBe(200);
-    expect(updated.body.tasks.map((x: { title: string; ownerLabel: string }) => [x.title, x.ownerLabel])).toEqual([['Seule tâche', 'Employé'], ['Deuxième', 'Ressources humaines']]);
+    expect(updated.body.tasks.map((x: { title: string; ownerLabel: string }) => [x.title, x.ownerLabel])).toEqual([
+      ['Seule tâche', 'Employé'],
+      ['Deuxième', 'Ressources humaines'],
+    ]);
     expect(updated.body.version).toBe(version + 1);
     expect((await put({ version, tasks })).status).toBe(409);
     expect((await put({ version: version + 1, tasks: [] })).status).toBe(400);
     expect((await put({ version: version + 1, tasks: [{ title: 'X', owner: 'PDG', dueOffsetDays: 0 }] })).status).toBe(400);
     expect((await put({ version: version + 1, tasks: [{ title: 'X', owner: 'HR', dueOffsetDays: 999 }] })).status).toBe(400);
-    expect((await put({ version: version + 1, tasks: [{ title: 'X', owner: 'HR', dueOffsetDays: 0 }, { title: 'x', owner: 'HR', dueOffsetDays: 1 }] })).status).toBe(400);
+    expect(
+      (
+        await put({
+          version: version + 1,
+          tasks: [
+            { title: 'X', owner: 'HR', dueOffsetDays: 0 },
+            { title: 'x', owner: 'HR', dueOffsetDays: 1 },
+          ],
+        })
+      ).status,
+    ).toBe(400);
     expect((await api.call('PUT', '/api/v1/hr/journeys/templates/AUTRE', { ...w.hr, body: { version: 1, tasks } })).status).toBe(400);
     // Le parcours déjà lancé n'a pas bougé ; un nouveau reprend le nouveau modèle.
     expect((await api.call('GET', `/api/v1/hr/journeys/${before.body.id}`, w.hr)).body.tasks).toHaveLength(6);
@@ -211,8 +274,12 @@ describeDb('Parcours d’intégration et de départ (HTTP + PostgreSQL)', () => 
     expect(logs.length).toBeGreaterThanOrEqual(1);
     // Remet le modèle de départ pour ne pas gêner les autres tests (6 tâches).
     const restore = [
-      ['Préparer le poste de travail et les accès', 'IT', -3], ['Accueillir et présenter l’équipe', 'MANAGER', 0], ['Remettre le règlement intérieur', 'HR', 0],
-      ['Vérifier la fiche de l’employé', 'HR', 2], ['Point de fin de première semaine', 'MANAGER', 7], ['Bilan de fin de période d’essai', 'HR', 30],
+      ['Préparer le poste de travail et les accès', 'IT', -3],
+      ['Accueillir et présenter l’équipe', 'MANAGER', 0],
+      ['Remettre le règlement intérieur', 'HR', 0],
+      ['Vérifier la fiche de l’employé', 'HR', 2],
+      ['Point de fin de première semaine', 'MANAGER', 7],
+      ['Bilan de fin de période d’essai', 'HR', 30],
     ].map(([title, owner, dueOffsetDays]) => ({ title, owner, dueOffsetDays }));
     expect((await put({ version: version + 1, tasks: restore })).status).toBe(200);
   });
@@ -220,9 +287,28 @@ describeDb('Parcours d’intégration et de départ (HTTP + PostgreSQL)', () => 
   it('aucune donnée sensible : ni colonne libre en base, ni champ libre dans l’API', async () => {
     const w = await world();
     const made = await launch(w.hr, { employeeId: await fresh(w), kind: 'ONBOARDING' });
-    expect(Object.keys(made.body).sort()).toEqual(['cancelledAt', 'completedAt', 'createdAt', 'employeeId', 'employeeName', 'id', 'kind', 'kindLabel', 'overdueCount', 'progress', 'referenceDate', 'status', 'tasks', 'version']);
-    expect(Object.keys(made.body.tasks[0]).sort()).toEqual(['doneAt', 'doneByName', 'doneByUserId', 'done', 'dueOn', 'id', 'overdue', 'owner', 'ownerLabel', 'title'].sort());
-    const columns = await t.prisma.db.$queryRawUnsafe<{ column_name: string }[]>(`SELECT column_name FROM information_schema.columns WHERE table_schema = 'hr' AND table_name IN ('journeys', 'journey_tasks', 'journey_templates', 'journey_template_tasks')`);
+    expect(Object.keys(made.body).sort()).toEqual([
+      'cancelledAt',
+      'completedAt',
+      'createdAt',
+      'employeeId',
+      'employeeName',
+      'id',
+      'kind',
+      'kindLabel',
+      'overdueCount',
+      'progress',
+      'referenceDate',
+      'status',
+      'tasks',
+      'version',
+    ]);
+    expect(Object.keys(made.body.tasks[0]).sort()).toEqual(
+      ['doneAt', 'doneByName', 'doneByUserId', 'done', 'dueOn', 'id', 'overdue', 'owner', 'ownerLabel', 'title'].sort(),
+    );
+    const columns = await t.prisma.db.$queryRawUnsafe<{ column_name: string }[]>(
+      `SELECT column_name FROM information_schema.columns WHERE table_schema = 'hr' AND table_name IN ('journeys', 'journey_tasks', 'journey_templates', 'journey_template_tasks')`,
+    );
     expect(columns.map((c) => c.column_name).join()).not.toMatch(/note|comment|reason|motif|salary|salaire|document|file/i);
   });
 
@@ -232,7 +318,8 @@ describeDb('Parcours d’intégration et de départ (HTTP + PostgreSQL)', () => 
     const on = await launch(w.hr, { employeeId, kind: 'ONBOARDING' });
     const off = await launch(w.hr, { employeeId, kind: 'OFFBOARDING' });
     expect([on.status, off.status]).toEqual([201, 201]);
-    const ids = async (query: string) => ((await api.call('GET', `/api/v1/hr/journeys?employeeId=${employeeId}${query}`, w.hr)).body.items as { id: string }[]).map((j) => j.id);
+    const ids = async (query: string) =>
+      ((await api.call('GET', `/api/v1/hr/journeys?employeeId=${employeeId}${query}`, w.hr)).body.items as { id: string }[]).map((j) => j.id);
     expect(await ids('&kind=OFFBOARDING')).toEqual([off.body.id]);
     expect(await ids('&kind=ONBOARDING')).toEqual([on.body.id]);
     expect(await ids('')).toEqual([off.body.id, on.body.id]);
@@ -265,7 +352,15 @@ describeDb('Parcours d’intégration et de départ (HTTP + PostgreSQL)', () => 
 
   describe('règles garanties par la base, quoi que fasse l’application', () => {
     const journey = (employee: string, cols: Record<string, string> = {}) => {
-      const all = { id: 'gen_random_uuid()', employee_id: `'${employee}'::uuid`, kind: `'ONBOARDING'`, reference_date: `'2026-12-01'`, launched_by_user_id: 'gen_random_uuid()', updated_at: 'now()', ...cols };
+      const all = {
+        id: 'gen_random_uuid()',
+        employee_id: `'${employee}'::uuid`,
+        kind: `'ONBOARDING'`,
+        reference_date: `'2026-12-01'`,
+        launched_by_user_id: 'gen_random_uuid()',
+        updated_at: 'now()',
+        ...cols,
+      };
       return t.prisma.db.$executeRawUnsafe(`INSERT INTO hr.journeys (${Object.keys(all).join(', ')}) VALUES (${Object.values(all).join(', ')})`);
     };
 
@@ -299,11 +394,18 @@ describeDb('Parcours d’intégration et de départ (HTTP + PostgreSQL)', () => 
       const made = await launch(w.hr, { employeeId: employee, kind: 'ONBOARDING' });
       const taskId = made.body.tasks[0].id as string;
       await expect(t.prisma.db.$executeRawUnsafe(`UPDATE hr.journey_tasks SET done_at = now() WHERE id = '${taskId}'::uuid`)).rejects.toThrow();
-      await expect(t.prisma.db.$executeRawUnsafe(`UPDATE hr.journey_tasks SET done_by_user_id = gen_random_uuid() WHERE id = '${taskId}'::uuid`)).rejects.toThrow();
+      await expect(
+        t.prisma.db.$executeRawUnsafe(`UPDATE hr.journey_tasks SET done_by_user_id = gen_random_uuid() WHERE id = '${taskId}'::uuid`),
+      ).rejects.toThrow();
       await expect(t.prisma.db.$executeRawUnsafe(`UPDATE hr.journey_tasks SET title = '   ' WHERE id = '${taskId}'::uuid`)).rejects.toThrow();
-      await expect(t.prisma.db.$executeRawUnsafe(`INSERT INTO hr.journey_templates (id, kind, updated_at) VALUES (gen_random_uuid(), 'ONBOARDING', now())`)).rejects.toThrow();
+      await expect(
+        t.prisma.db.$executeRawUnsafe(`INSERT INTO hr.journey_templates (id, kind, updated_at) VALUES (gen_random_uuid(), 'ONBOARDING', now())`),
+      ).rejects.toThrow();
       const tpl = await t.prisma.db.journeyTemplate.findUnique({ where: { kind: 'ONBOARDING' } });
-      const task = (title: string, offset: number) => t.prisma.db.$executeRawUnsafe(`INSERT INTO hr.journey_template_tasks (id, template_id, title, owner, due_offset_days, sort_order) VALUES (gen_random_uuid(), '${tpl!.id}'::uuid, '${title}', 'HR', ${offset}, 999)`);
+      const task = (title: string, offset: number) =>
+        t.prisma.db.$executeRawUnsafe(
+          `INSERT INTO hr.journey_template_tasks (id, template_id, title, owner, due_offset_days, sort_order) VALUES (gen_random_uuid(), '${tpl!.id}'::uuid, '${title}', 'HR', ${offset}, 999)`,
+        );
       await expect(task('   ', 0)).rejects.toThrow();
       await expect(task('Hors borne', 366)).rejects.toThrow();
       await expect(task('Hors borne', -366)).rejects.toThrow();

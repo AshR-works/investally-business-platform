@@ -60,7 +60,12 @@ export const RESOURCES: readonly ResourceDefinition[] = [
   // Contrôle d'intégrité de la chaîne des écritures validées (FIN-CPT-14, D221, D103) : lancer un contrôle, lire leur trace.
   { module: 'finance', resource: 'integrity', label: 'Contrôle d\u2019intégrité des écritures', actions: ['read', 'run'] },
   // Reporting
-  { module: 'reporting', resource: 'dashboard', label: 'Tableaux de bord', actions: ['account_manager', 'head_of_sales', 'training', 'direction', 'security', 'admin'] },
+  {
+    module: 'reporting',
+    resource: 'dashboard',
+    label: 'Tableaux de bord',
+    actions: ['account_manager', 'head_of_sales', 'training', 'direction', 'security', 'admin'],
+  },
   { module: 'reporting', resource: 'kpi', label: 'Indicateurs', actions: ['read'] },
   { module: 'reporting', resource: 'report', label: 'Rapports', actions: ['read', 'export'] },
 ];

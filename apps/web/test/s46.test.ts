@@ -45,9 +45,19 @@ describe('décharges : saisie', () => {
 
 describe('décharges : mêmes règles que le domaine réel du serveur', () => {
   it.each([
-    [{}], [{ receivedOn: '2026-11-02' }], [{ receivedOn: '2026-11-04' }], [{ receivedOn: '2026-11-05' }], [{ receivedOn: '2026-11-01' }],
-    [{ receivedOn: '' }], [{ receivedOn: '2026-02-31' }], [{ receivedOn: '03/11/2026' }], [{ receivedOn: 'demain' }],
-    [{ receivedBy: '' }], [{ receivedBy: '   ' }], [{ receivedBy: 'x'.repeat(150) }], [{ receivedBy: 'x'.repeat(151) }],
+    [{}],
+    [{ receivedOn: '2026-11-02' }],
+    [{ receivedOn: '2026-11-04' }],
+    [{ receivedOn: '2026-11-05' }],
+    [{ receivedOn: '2026-11-01' }],
+    [{ receivedOn: '' }],
+    [{ receivedOn: '2026-02-31' }],
+    [{ receivedOn: '03/11/2026' }],
+    [{ receivedOn: 'demain' }],
+    [{ receivedBy: '' }],
+    [{ receivedBy: '   ' }],
+    [{ receivedBy: 'x'.repeat(150) }],
+    [{ receivedBy: 'x'.repeat(151) }],
   ])('%j : l’interface et le serveur répondent pareil', (patch) => {
     const f = form(patch);
     expect(Object.keys(validateReceiptFields(f, context)).length === 0, JSON.stringify(patch)).toBe(serverAccepts(f));

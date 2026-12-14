@@ -46,7 +46,16 @@ describe('Matrice rôles → permissions', () => {
   });
 
   it("réserve la gestion des comptes et des rôles au SuperAdmin (ancienne API), à l'Administrateur des comptes et au compte de secours (D93)", () => {
-    const adminOnly = ['iam.user.create', 'iam.user.update', 'iam.user.disable', 'iam.user.assign_role', 'iam.user.reset_mfa', 'iam.user.reset_password', 'iam.role.manage', 'iam.export.read'];
+    const adminOnly = [
+      'iam.user.create',
+      'iam.user.update',
+      'iam.user.disable',
+      'iam.user.assign_role',
+      'iam.user.reset_mfa',
+      'iam.user.reset_password',
+      'iam.role.manage',
+      'iam.export.read',
+    ];
     const administrateurs: string[] = [RoleCode.SuperAdmin, RoleCode.AccountsAdmin, RoleCode.EmergencyAdmin];
     for (const role of Object.values(RoleCode).filter((r) => !administrateurs.includes(r))) {
       expect(codesOf(role).filter((c) => adminOnly.includes(c))).toEqual([]);
@@ -63,9 +72,11 @@ describe('Matrice rôles → permissions', () => {
   });
 
   it('limite le superviseur à la lecture des sessions de tous et du journal, sans aucune écriture ni export (D93, CPT4-4)', () => {
-    expect(resolveGrants(RoleCode.Supervisor).map((g) => `${g.permission}:${g.scope}`).sort()).toEqual(
-      ['audit.log.read:ALL', 'iam.session.read:ALL', 'iam.session.revoke:OWN'],
-    );
+    expect(
+      resolveGrants(RoleCode.Supervisor)
+        .map((g) => `${g.permission}:${g.scope}`)
+        .sort(),
+    ).toEqual(['audit.log.read:ALL', 'iam.session.read:ALL', 'iam.session.revoke:OWN']);
   });
 
   it("ne donne à l'Administrateur des comptes que les droits iam et audit, sans aucun accès métier (D93, IW-6)", () => {
@@ -80,7 +91,7 @@ describe('Matrice rôles → permissions', () => {
     expect(writes).toEqual([]);
   });
 
-  it("ne donne au chargé de compte aucune portée ALL sur le pipeline commercial", () => {
+  it('ne donne au chargé de compte aucune portée ALL sur le pipeline commercial', () => {
     const wide = resolveGrants(RoleCode.AccountManager).filter((g) => g.permission.startsWith('bd.') && g.scope === Scope.All);
     expect(wide).toEqual([]);
   });
@@ -95,8 +106,18 @@ describe('Matrice rôles → permissions', () => {
     for (const role of [RoleCode.Hr, RoleCode.Tax]) {
       expect(codesOf(role).filter((c) => !c.startsWith('iam.session.') && !c.startsWith('hr.'))).toEqual([]);
     }
-    expect(codesOf(RoleCode.Tax).filter((c) => c.startsWith('hr.') && !c.startsWith('hr.leave.') && !c.startsWith('hr.contract.') && !c.startsWith('hr.journey.') && !c.startsWith('hr.presence.'))).toEqual(['hr.directory.read', 'hr.employee.read']);
-    expect(codesOf(RoleCode.Hr).filter((c) => c.startsWith('hr.') && !c.startsWith('hr.leave.') && !c.startsWith('hr.contract.') && !c.startsWith('hr.journey.') && !c.startsWith('hr.presence.'))).toEqual(['hr.directory.read', 'hr.employee.archive', 'hr.employee.create', 'hr.employee.read', 'hr.employee.update']);
+    expect(
+      codesOf(RoleCode.Tax).filter(
+        (c) =>
+          c.startsWith('hr.') && !c.startsWith('hr.leave.') && !c.startsWith('hr.contract.') && !c.startsWith('hr.journey.') && !c.startsWith('hr.presence.'),
+      ),
+    ).toEqual(['hr.directory.read', 'hr.employee.read']);
+    expect(
+      codesOf(RoleCode.Hr).filter(
+        (c) =>
+          c.startsWith('hr.') && !c.startsWith('hr.leave.') && !c.startsWith('hr.contract.') && !c.startsWith('hr.journey.') && !c.startsWith('hr.presence.'),
+      ),
+    ).toEqual(['hr.directory.read', 'hr.employee.archive', 'hr.employee.create', 'hr.employee.read', 'hr.employee.update']);
   });
 
   it('RH légère (D57) : l’annuaire est lisible de tous en portée Tous ; la fiche suit la portée ; seuls la RH et le Super administrateur écrivent', () => {
@@ -111,7 +132,14 @@ describe('Matrice rôles → permissions', () => {
       expect(codesOf(role).filter((c) => ['hr.employee.create', 'hr.employee.update', 'hr.employee.archive'].includes(c))).toEqual([]);
     }
     // Aucune permission de salaire, de paie ou de donnée sensible n'existe dans le catalogue.
-    expect(codesOf(RoleCode.SuperAdmin).filter((c) => c.startsWith('hr.') && !c.startsWith('hr.leave.') && !c.startsWith('hr.contract.') && !c.startsWith('hr.journey.') && !c.startsWith('hr.presence.')).sort()).toEqual(['hr.directory.read', 'hr.employee.archive', 'hr.employee.create', 'hr.employee.read', 'hr.employee.update']);
+    expect(
+      codesOf(RoleCode.SuperAdmin)
+        .filter(
+          (c) =>
+            c.startsWith('hr.') && !c.startsWith('hr.leave.') && !c.startsWith('hr.contract.') && !c.startsWith('hr.journey.') && !c.startsWith('hr.presence.'),
+        )
+        .sort(),
+    ).toEqual(['hr.directory.read', 'hr.employee.archive', 'hr.employee.create', 'hr.employee.read', 'hr.employee.update']);
   });
 
   it('absences et congés (D64, D84) : chacun demande et lit les siennes ; seul le manager d’équipe valide celles de son équipe directe ; la RH et le Super administrateur gèrent ; la Direction lit tout', () => {
@@ -128,7 +156,8 @@ describe('Matrice rôles → permissions', () => {
       expect([role, scope(role, 'hr.leave.read')]).toEqual([role, role === RoleCode.Direction ? Scope.All : Scope.Own]);
     }
     for (const role of [RoleCode.Hr, RoleCode.SuperAdmin]) {
-      for (const action of ['read', 'create', 'approve', 'manage']) expect([role, action, scope(role, `hr.leave.${action}`)]).toEqual([role, action, Scope.All]);
+      for (const action of ['read', 'create', 'approve', 'manage'])
+        expect([role, action, scope(role, `hr.leave.${action}`)]).toEqual([role, action, Scope.All]);
     }
   });
 
@@ -193,7 +222,7 @@ describe('Matrice rôles → permissions', () => {
     expect(codesOf(RoleCode.AccountManager).filter((c) => c.startsWith('training.certification.'))).toEqual([]);
   });
 
-  it("ne donne jamais au formateur le droit de saisir ou lire les présences (S1/ADR-0016 : externe, sans compte)", () => {
+  it('ne donne jamais au formateur le droit de saisir ou lire les présences (S1/ADR-0016 : externe, sans compte)', () => {
     expect(codesOf(RoleCode.Trainer).filter((c) => c.startsWith('training.attendance.'))).toEqual([]);
   });
 
@@ -201,7 +230,7 @@ describe('Matrice rôles → permissions', () => {
     expect(codesOf(RoleCode.Trainer).filter((c) => c.startsWith('training.evaluation.'))).toEqual([]);
   });
 
-  it('le catalogue distingue gérer les seuils d\'éligibilité des autres actions sur les évaluations (S5.3b, D31)', () => {
+  it("le catalogue distingue gérer les seuils d'éligibilité des autres actions sur les évaluations (S5.3b, D31)", () => {
     expect(PERMISSION_CODES.has('training.evaluation.manage')).toBe(true);
     expect(PERMISSION_CODES.has('training.evaluation.read')).toBe(true);
     expect(PERMISSION_CODES.has('training.evaluation.record')).toBe(true);
@@ -221,7 +250,11 @@ describe('Matrice rôles → permissions', () => {
 
 describe('Rôles de la plateforme Finance (D98, D100)', () => {
   it('compte huit rôles FIN_*, tous avec second facteur', () => {
-    expect([...ROLES_FINANCE].sort()).toEqual(Object.values(RoleCode).filter((r) => r.startsWith('FIN_')).sort());
+    expect([...ROLES_FINANCE].sort()).toEqual(
+      Object.values(RoleCode)
+        .filter((r) => r.startsWith('FIN_'))
+        .sort(),
+    );
     expect(ROLES_FINANCE.size).toBe(8);
     for (const role of ROLES.filter((r) => ROLES_FINANCE.has(r.code))) expect([role.code, role.mfaRequired]).toEqual([role.code, true]);
   });
@@ -236,13 +269,16 @@ describe('Rôles de la plateforme Finance (D98, D100)', () => {
     }
   });
 
-  it('réserve le droit Finance aux huit rôles Finance (le rôle FINANCE du CRM et le Super administrateur n\'entrent pas dans la Finance)', () => {
+  it("réserve le droit Finance aux huit rôles Finance (le rôle FINANCE du CRM et le Super administrateur n'entrent pas dans la Finance)", () => {
     const titulaires = ROLES.filter((r) => codesOf(r.code).some((code) => code.startsWith('finance.'))).map((r) => r.code);
     expect(titulaires.sort()).toEqual([...ROLES_FINANCE].sort());
   });
 
   it("contrôle d'intégrité (D103) : lecture pour le comptable, le responsable comptable et le contrôleur ; lancement pour les deux derniers", () => {
-    const titulaires = (code: string) => ROLES.filter((r) => codesOf(r.code).includes(code)).map((r) => r.code).sort();
+    const titulaires = (code: string) =>
+      ROLES.filter((r) => codesOf(r.code).includes(code))
+        .map((r) => r.code)
+        .sort();
     expect(titulaires('finance.integrity.read')).toEqual([RoleCode.FinAccountant, RoleCode.FinController, RoleCode.FinManager].sort());
     expect(titulaires('finance.integrity.run')).toEqual([RoleCode.FinController, RoleCode.FinManager].sort());
     for (const role of [RoleCode.FinController, RoleCode.FinManager, RoleCode.FinAccountant]) {

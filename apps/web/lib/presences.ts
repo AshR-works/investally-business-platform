@@ -67,7 +67,12 @@ export function inWindow(day: string, today: string, forAll: boolean): boolean {
 }
 
 /** Peut-on saisir ou modifier cette case ? Soi-même ou, pour la RH, n'importe qui ; jamais sur un jour d'absence validée ; dans la fenêtre de saisie. */
-export function canEditCell(board: Pick<PresenceBoard, 'viewerEmployeeId' | 'canDeclareForAll'>, row: Pick<PresenceRow, 'employeeId' | 'leaveDays'>, day: string, today: string): boolean {
+export function canEditCell(
+  board: Pick<PresenceBoard, 'viewerEmployeeId' | 'canDeclareForAll'>,
+  row: Pick<PresenceRow, 'employeeId' | 'leaveDays'>,
+  day: string,
+  today: string,
+): boolean {
   const mine = board.viewerEmployeeId !== null && board.viewerEmployeeId === row.employeeId;
   if (!mine && !board.canDeclareForAll) return false;
   if (row.leaveDays.includes(day)) return false;

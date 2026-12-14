@@ -30,7 +30,9 @@ export default function OfferSheetPage() {
   const offerId = offer?.id;
   useEffect(() => {
     if (!offerId || !canFollowups) return;
-    api<Page<Followup>>(`/followups?offerId=${encodeURIComponent(offerId)}&pageSize=50`).then((p) => setFollowups(p.items)).catch(() => setFollowups([]));
+    api<Page<Followup>>(`/followups?offerId=${encodeURIComponent(offerId)}&pageSize=50`)
+      .then((p) => setFollowups(p.items))
+      .catch(() => setFollowups([]));
   }, [offerId, canFollowups]);
 
   /** Exporte l'offre au format de la charte graphique : le serveur contrôle la portée et trace l'export ; le navigateur propose l'enregistrement en PDF. */
@@ -54,14 +56,31 @@ export default function OfferSheetPage() {
       listLabel="Toutes les offres"
       actions={
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className="secondary" onClick={() => void exportOffer(offer.id)}>Exporter l’offre</button>
-          {can(profile, 'bd.offer.create') && <button type="button" className="secondary" onClick={() => setCloning(true)}>Cloner en nouveau brouillon</button>}
-          {exportError && <p role="alert" className="error m-0">{exportError}</p>}
+          <button type="button" className="secondary" onClick={() => void exportOffer(offer.id)}>
+            Exporter l’offre
+          </button>
+          {can(profile, 'bd.offer.create') && (
+            <button type="button" className="secondary" onClick={() => setCloning(true)}>
+              Cloner en nouveau brouillon
+            </button>
+          )}
+          {exportError && (
+            <p role="alert" className="error m-0">
+              {exportError}
+            </p>
+          )}
         </div>
       }
       facts={[
         { label: 'État', value: <Badge tone={status.tone}>{status.label}</Badge> },
-        { label: 'Entreprise', value: <EntityLink kind="company" id={offer.companyId} label={offer.companyName}>{offer.companyName}</EntityLink> },
+        {
+          label: 'Entreprise',
+          value: (
+            <EntityLink kind="company" id={offer.companyId} label={offer.companyName}>
+              {offer.companyName}
+            </EntityLink>
+          ),
+        },
         { label: 'Montant', value: formatAmount(offer.amount, offer.currency) },
         { label: 'Déposée le', value: formatDate(offer.submittedAt) },
         { label: 'Décision le', value: formatDate(offer.decidedAt) },
@@ -77,12 +96,20 @@ export default function OfferSheetPage() {
             <Link href={`/followups?offerId=${offer.id}`}>Ouvrir dans les relances</Link>
           </div>
           <div className="p-5">
-            {followups === null ? <p role="status" className="m-0">Chargement…</p> : followups.length === 0 ? <p className="m-0 text-ink-2">Aucune relance pour cette offre.</p> : (
+            {followups === null ? (
+              <p role="status" className="m-0">
+                Chargement…
+              </p>
+            ) : followups.length === 0 ? (
+              <p className="m-0 text-ink-2">Aucune relance pour cette offre.</p>
+            ) : (
               <ul className="m-0 list-none p-0">
                 {followups.map((f) => (
                   <li key={f.id} className="flex flex-wrap items-center gap-3 border-b border-line py-2 last:border-0">
                     <strong>{formatDate(`${f.dueOn}T00:00:00Z`)}</strong>
-                    <Badge tone={f.overdue ? 'bad' : f.status === 'DONE' ? 'ok' : 'neutral'}>{f.overdue ? 'En retard' : (FOLLOWUP_STATUS[f.status] ?? f.status)}</Badge>
+                    <Badge tone={f.overdue ? 'bad' : f.status === 'DONE' ? 'ok' : 'neutral'}>
+                      {f.overdue ? 'En retard' : (FOLLOWUP_STATUS[f.status] ?? f.status)}
+                    </Badge>
                     <span className="text-ink-2">{f.note ?? f.resultNote ?? ''}</span>
                   </li>
                 ))}

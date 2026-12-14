@@ -69,7 +69,11 @@ export default function SessionsPage() {
         setNotice(`Session « ${deviceLabel(action.session.device)} » révoquée.`);
       } else {
         const result = await api<{ revoked: number }>('/auth/sessions/revoke-others', { method: 'POST' });
-        setNotice(result.revoked === 0 ? 'Aucune autre session n’était ouverte.' : `${result.revoked} autre${result.revoked > 1 ? 's' : ''} session${result.revoked > 1 ? 's' : ''} révoquée${result.revoked > 1 ? 's' : ''}.`);
+        setNotice(
+          result.revoked === 0
+            ? 'Aucune autre session n’était ouverte.'
+            : `${result.revoked} autre${result.revoked > 1 ? 's' : ''} session${result.revoked > 1 ? 's' : ''} révoquée${result.revoked > 1 ? 's' : ''}.`,
+        );
       }
       await Promise.all([loadSessions(), loadHistory()]);
     } catch (e) {
@@ -92,7 +96,15 @@ export default function SessionsPage() {
       ),
     },
     { id: 'ip', weight: 2, header: 'Adresse IP', cell: (s) => s.ipAddress },
-    { id: 'risk', weight: 1.6, header: 'Risque', cell: (s) => { const risk = statusStyle(SESSION_RISK, s.riskLevel); return <Badge tone={risk.tone}>{risk.label}</Badge>; } },
+    {
+      id: 'risk',
+      weight: 1.6,
+      header: 'Risque',
+      cell: (s) => {
+        const risk = statusStyle(SESSION_RISK, s.riskLevel);
+        return <Badge tone={risk.tone}>{risk.label}</Badge>;
+      },
+    },
     { id: 'in', weight: 2.4, header: 'Connexion', cell: (s) => formatDateTime(s.loggedInAt) },
     { id: 'seen', weight: 2.4, header: 'Dernière activité', cell: (s) => formatDateTime(s.lastSeenAt) },
     {
@@ -101,7 +113,12 @@ export default function SessionsPage() {
       header: 'Actions',
       srOnlyHeader: true,
       align: 'right',
-      cell: (s) => (!s.current ? <button type="button" className="secondary small" onClick={() => setPending({ kind: 'one', session: s })}>Révoquer</button> : null),
+      cell: (s) =>
+        !s.current ? (
+          <button type="button" className="secondary small" onClick={() => setPending({ kind: 'one', session: s })}>
+            Révoquer
+          </button>
+        ) : null,
     },
   ];
 
@@ -133,26 +150,50 @@ export default function SessionsPage() {
         description="Les appareils connectés à votre compte et l’historique de vos connexions. Si vous ne reconnaissez pas l’un d’eux, révoquez-le puis changez votre mot de passe."
       />
 
-      {error && <p role="alert" className="error">{error}</p>}
-      <p role="status" className="min-h-5 text-ok">{notice}</p>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      <p role="status" className="min-h-5 text-ok">
+        {notice}
+      </p>
 
       <section aria-labelledby="sessions-actives" className="mb-8">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-          <h2 id="sessions-actives" className="m-0">Sessions actives</h2>
+          <h2 id="sessions-actives" className="m-0">
+            Sessions actives
+          </h2>
           <button type="button" className="secondary" disabled={others.length === 0} onClick={() => setPending({ kind: 'others', count: others.length })}>
             Déconnecter tous mes autres appareils
           </button>
         </div>
         <Card>
-          <DataTable caption="Mes sessions actives" columns={sessionColumns} rows={sessions} rowId={(s) => s.id} rowLabel={(s) => deviceLabel(s.device)} empty="Aucune session." />
+          <DataTable
+            caption="Mes sessions actives"
+            columns={sessionColumns}
+            rows={sessions}
+            rowId={(s) => s.id}
+            rowLabel={(s) => deviceLabel(s.device)}
+            empty="Aucune session."
+          />
         </Card>
       </section>
 
       <section aria-labelledby="historique">
-        <h2 id="historique" className="mb-1">Historique des connexions</h2>
+        <h2 id="historique" className="mb-1">
+          Historique des connexions
+        </h2>
         <p className="mb-3 mt-0 text-ink-2">Les {windowDays} derniers jours, réussies et échouées. Visible par vous seul.</p>
         <Card>
-          <DataTable caption="Historique de mes connexions" columns={historyColumns} rows={history} rowId={(e) => e.id} rowLabel={(e) => formatDateTime(e.at)} empty="Aucune connexion sur la période." />
+          <DataTable
+            caption="Historique de mes connexions"
+            columns={historyColumns}
+            rows={history}
+            rowId={(e) => e.id}
+            rowLabel={(e) => formatDateTime(e.at)}
+            empty="Aucune connexion sur la période."
+          />
           {nextBefore && (
             <div className="border-t border-line px-4 py-3 text-center">
               <button
@@ -174,13 +215,22 @@ export default function SessionsPage() {
       {pending && (
         <Modal title={pending.kind === 'one' ? 'Révoquer cette session' : 'Déconnecter tous mes autres appareils'} onClose={() => setPending(null)}>
           {pending.kind === 'one' ? (
-            <p><strong>{deviceLabel(pending.session.device)}</strong> ({pending.session.ipAddress}) sera déconnecté immédiatement.</p>
+            <p>
+              <strong>{deviceLabel(pending.session.device)}</strong> ({pending.session.ipAddress}) sera déconnecté immédiatement.
+            </p>
           ) : (
-            <p>{pending.count === 1 ? 'Votre autre session sera fermée' : `Vos ${pending.count} autres sessions seront fermées`} immédiatement. Cette session-ci reste ouverte. Un code de votre application d’authentification peut vous être demandé.</p>
+            <p>
+              {pending.count === 1 ? 'Votre autre session sera fermée' : `Vos ${pending.count} autres sessions seront fermées`} immédiatement. Cette session-ci
+              reste ouverte. Un code de votre application d’authentification peut vous être demandé.
+            </p>
           )}
           <div className="row end">
-            <button type="button" className="secondary" onClick={() => setPending(null)}>Annuler</button>
-            <button type="button" className="danger" onClick={() => void confirm()}>{pending.kind === 'one' ? 'Révoquer' : 'Tout déconnecter'}</button>
+            <button type="button" className="secondary" onClick={() => setPending(null)}>
+              Annuler
+            </button>
+            <button type="button" className="danger" onClick={() => void confirm()}>
+              {pending.kind === 'one' ? 'Révoquer' : 'Tout déconnecter'}
+            </button>
           </div>
         </Modal>
       )}

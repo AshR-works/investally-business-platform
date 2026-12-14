@@ -1,5 +1,18 @@
 import {
-  CalendarRules, MAX_LEAVE_SPAN_DAYS, annualEntitlement, assertPeriod, computeBalance, dayOrdinal, isIsoDate, isWorkingDay, isoOfOrdinal, leaveDays, monthsOfService, periodsOverlap, slotRange, weekdayOf,
+  CalendarRules,
+  MAX_LEAVE_SPAN_DAYS,
+  annualEntitlement,
+  assertPeriod,
+  computeBalance,
+  dayOrdinal,
+  isIsoDate,
+  isWorkingDay,
+  isoOfOrdinal,
+  leaveDays,
+  monthsOfService,
+  periodsOverlap,
+  slotRange,
+  weekdayOf,
 } from './leave-calendar';
 
 const rules = (holidays: string[] = [], countsSaturday = false): CalendarRules => ({ countsSaturday, holidays: new Set(holidays) });
@@ -9,7 +22,8 @@ const period = (start: string, end: string, startHalf = false, endHalf = false) 
 describe('dates', () => {
   it('reconnaît les dates réelles et refuse les autres', () => {
     for (const ok of ['2026-12-31', '2028-02-29', '2000-01-01']) expect(isIsoDate(ok)).toBe(true);
-    for (const bad of ['2026-02-29', '2026-13-01', '2026-00-10', '2026-12-32', '2026-1-1', '26-12-01', '', 'demain', '2026-12-01T00:00']) expect(isIsoDate(bad)).toBe(false);
+    for (const bad of ['2026-02-29', '2026-13-01', '2026-00-10', '2026-12-32', '2026-1-1', '26-12-01', '', 'demain', '2026-12-01T00:00'])
+      expect(isIsoDate(bad)).toBe(false);
   });
 
   it('passe d’une date à son numéro de jour et inversement', () => {
@@ -189,7 +203,14 @@ describe('mois de service et droits annuels', () => {
 
 describe('solde', () => {
   it('acquis + ajustements − pris − en attente', () => {
-    expect(computeBalance({ year: 2026, entitlement: 18, adjustments: 2, taken: 5, pending: 1.5 })).toEqual({ year: 2026, entitlement: 18, adjustments: 2, taken: 5, pending: 1.5, available: 13.5 });
+    expect(computeBalance({ year: 2026, entitlement: 18, adjustments: 2, taken: 5, pending: 1.5 })).toEqual({
+      year: 2026,
+      entitlement: 18,
+      adjustments: 2,
+      taken: 5,
+      pending: 1.5,
+      available: 13.5,
+    });
   });
 
   it('peut être négatif (ajustement ou règle changée) sans erreur d’arrondi', () => {

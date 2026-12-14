@@ -28,7 +28,14 @@ export default function OpportunitySheetPage() {
       facts={[
         { label: 'Étape', value: <Badge tone="neutral">{stageLabel(o.stage)}</Badge> },
         { label: 'État', value: <Badge tone={status.tone}>{status.label}</Badge> },
-        { label: 'Entreprise', value: <EntityLink kind="company" id={o.companyId} label={o.companyName}>{o.companyName}</EntityLink> },
+        {
+          label: 'Entreprise',
+          value: (
+            <EntityLink kind="company" id={o.companyId} label={o.companyName}>
+              {o.companyName}
+            </EntityLink>
+          ),
+        },
         { label: 'Montant estimé', value: formatAmount(o.amount, o.currency) },
         { label: 'Source', value: sourceLabel(o.source) },
         { label: 'Dernière activité', value: formatDate(o.lastActivityAt) },

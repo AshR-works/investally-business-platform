@@ -16,10 +16,7 @@ import { Modal } from '../modal';
 
 /** Ce que la fenêtre ouverte est en train de faire. */
 type Dialog =
-  | { kind: 'add' }
-  | { kind: 'version'; document: DocumentView }
-  | { kind: 'history'; document: DocumentView }
-  | { kind: 'archive'; document: DocumentView };
+  { kind: 'add' } | { kind: 'version'; document: DocumentView } | { kind: 'history'; document: DocumentView } | { kind: 'archive'; document: DocumentView };
 
 /** Teinte et texte de l'état d'analyse antivirus : tant que le service n'existe pas, le fichier est « non analysé ». */
 function scanBadge(scan: string) {
@@ -75,7 +72,9 @@ export function DocumentsPanel({ ownerType, ownerId }: { ownerType: string; owne
   }, [load]);
 
   useEffect(() => {
-    api<UploadRules>('/documents/meta').then(setRules).catch(() => setRules(null));
+    api<UploadRules>('/documents/meta')
+      .then(setRules)
+      .catch(() => setRules(null));
   }, []);
 
   /** Télécharge et signale une erreur sans casser la page. */
@@ -116,7 +115,9 @@ export function DocumentsPanel({ ownerType, ownerId }: { ownerType: string; owne
       cell: (d) => (
         <span title={d.current.sha256}>
           {d.current.fileName}
-          <span className="block text-xs text-ink-2">{formatBytes(d.current.sizeBytes)} · version {d.current.number}</span>
+          <span className="block text-xs text-ink-2">
+            {formatBytes(d.current.sizeBytes)} · version {d.current.number}
+          </span>
         </span>
       ),
     },
@@ -133,8 +134,14 @@ export function DocumentsPanel({ ownerType, ownerId }: { ownerType: string; owne
           {canDownload && <IconButton icon="download" label={`Télécharger ${d.current.fileName}`} outlined onClick={() => void download(d)} />}
           <RowActions label={`Actions pour ${d.title}`}>
             <RowAction onClick={() => setDialog({ kind: 'history', document: d })}>Historique des versions</RowAction>
-            {canCreate && d.status !== 'ARCHIVED' && <RowAction onClick={() => setDialog({ kind: 'version', document: d })}>Ajouter une nouvelle version</RowAction>}
-            {canDelete && d.status !== 'ARCHIVED' && <RowAction danger onClick={() => setDialog({ kind: 'archive', document: d })}>Archiver</RowAction>}
+            {canCreate && d.status !== 'ARCHIVED' && (
+              <RowAction onClick={() => setDialog({ kind: 'version', document: d })}>Ajouter une nouvelle version</RowAction>
+            )}
+            {canDelete && d.status !== 'ARCHIVED' && (
+              <RowAction danger onClick={() => setDialog({ kind: 'archive', document: d })}>
+                Archiver
+              </RowAction>
+            )}
           </RowActions>
         </div>
       ),
@@ -144,7 +151,9 @@ export function DocumentsPanel({ ownerType, ownerId }: { ownerType: string; owne
   return (
     <section aria-labelledby="documents-titre">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-        <h2 id="documents-titre" className="m-0">Documents</h2>
+        <h2 id="documents-titre" className="m-0">
+          Documents
+        </h2>
         <div className="flex flex-wrap items-center gap-4">
           <label className="m-0 flex items-center gap-2 font-normal text-[length:var(--text-sm)]">
             <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
@@ -152,30 +161,68 @@ export function DocumentsPanel({ ownerType, ownerId }: { ownerType: string; owne
           </label>
           {canCreate && (
             <button type="button" className="inline-flex items-center gap-2" onClick={() => setDialog({ kind: 'add' })} disabled={!rules}>
-              <Icon name="plus" className="size-4" />Ajouter un document
+              <Icon name="plus" className="size-4" />
+              Ajouter un document
             </button>
           )}
         </div>
       </div>
 
-      {error && <p role="alert" className="error">{error}</p>}
-      <p role="status" className="min-h-5 text-ok">{notice}</p>
-
-      <Card>
-        <DataTable caption="Documents" columns={columns} rows={documents} rowId={(d) => d.id} rowLabel={(d) => d.title} busy={loading} empty="Aucun document pour le moment." />
-      </Card>
-      <p className="mt-3 text-[length:var(--text-sm)] text-ink-2">
-        Les fichiers ne sont pas encore analysés par un antivirus (service prévu avant la mise en production) : n’ouvrez que des documents dont vous connaissez l’origine.
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      <p role="status" className="min-h-5 text-ok">
+        {notice}
       </p>
 
-      {dialog?.kind === 'add' && rules && <UploadDialog rules={rules} title="Ajouter un document" ownerType={ownerType} ownerId={ownerId} onClose={() => setDialog(null)} onDone={() => done('Document ajouté.')} />}
-      {dialog?.kind === 'version' && rules && <UploadDialog rules={rules} title="Nouvelle version" existing={dialog.document} onClose={() => setDialog(null)} onDone={() => done('Nouvelle version ajoutée.')} />}
+      <Card>
+        <DataTable
+          caption="Documents"
+          columns={columns}
+          rows={documents}
+          rowId={(d) => d.id}
+          rowLabel={(d) => d.title}
+          busy={loading}
+          empty="Aucun document pour le moment."
+        />
+      </Card>
+      <p className="mt-3 text-[length:var(--text-sm)] text-ink-2">
+        Les fichiers ne sont pas encore analysés par un antivirus (service prévu avant la mise en production) : n’ouvrez que des documents dont vous connaissez
+        l’origine.
+      </p>
+
+      {dialog?.kind === 'add' && rules && (
+        <UploadDialog
+          rules={rules}
+          title="Ajouter un document"
+          ownerType={ownerType}
+          ownerId={ownerId}
+          onClose={() => setDialog(null)}
+          onDone={() => done('Document ajouté.')}
+        />
+      )}
+      {dialog?.kind === 'version' && rules && (
+        <UploadDialog
+          rules={rules}
+          title="Nouvelle version"
+          existing={dialog.document}
+          onClose={() => setDialog(null)}
+          onDone={() => done('Nouvelle version ajoutée.')}
+        />
+      )}
       {dialog?.kind === 'history' && <HistoryDialog document={dialog.document} canDownload={canDownload} onClose={() => setDialog(null)} onError={setError} />}
       {dialog?.kind === 'archive' && (
         <Modal title="Archiver ce document" onClose={() => setDialog(null)}>
-          <p><strong>{dialog.document.title}</strong> n’apparaîtra plus par défaut et n’acceptera plus de nouvelle version. Ses versions et ses fichiers sont conservés.</p>
+          <p>
+            <strong>{dialog.document.title}</strong> n’apparaîtra plus par défaut et n’acceptera plus de nouvelle version. Ses versions et ses fichiers sont
+            conservés.
+          </p>
           <div className="row end">
-            <button type="button" className="secondary" onClick={() => setDialog(null)}>Annuler</button>
+            <button type="button" className="secondary" onClick={() => setDialog(null)}>
+              Annuler
+            </button>
             <button
               type="button"
               className="danger"
@@ -183,7 +230,10 @@ export function DocumentsPanel({ ownerType, ownerId }: { ownerType: string; owne
                 const target = dialog.document;
                 api(`/documents/${target.id}/archive`, { method: 'POST' })
                   .then(() => done('Document archivé.'))
-                  .catch((e) => { setDialog(null); setError(e instanceof ApiError ? e.message : 'Archivage impossible'); });
+                  .catch((e) => {
+                    setDialog(null);
+                    setError(e instanceof ApiError ? e.message : 'Archivage impossible');
+                  });
               }}
             >
               Archiver
@@ -200,7 +250,15 @@ export function DocumentsPanel({ ownerType, ownerId }: { ownerType: string; owne
  * contrôle de confort précède l'envoi (taille, extension) ; le serveur reste seul juge, il reconnaît le format par le
  * contenu du fichier.
  */
-function UploadDialog({ rules, title, ownerType, ownerId, existing, onClose, onDone }: {
+function UploadDialog({
+  rules,
+  title,
+  ownerType,
+  ownerId,
+  existing,
+  onClose,
+  onDone,
+}: {
   rules: UploadRules;
   title: string;
   ownerType?: string;
@@ -247,18 +305,32 @@ function UploadDialog({ rules, title, ownerType, ownerId, existing, onClose, onD
     <Modal title={title} onClose={onClose}>
       <form onSubmit={submit}>
         {existing ? (
-          <p>Document : <strong>{existing.title}</strong> (version actuelle : {existing.current.number}). Les versions précédentes sont conservées.</p>
+          <p>
+            Document : <strong>{existing.title}</strong> (version actuelle : {existing.current.number}). Les versions précédentes sont conservées.
+          </p>
         ) : (
           <>
             <label>
               Titre du document
-              <input value={docTitle} onChange={(e) => { setDocTitle(e.target.value); setTitleEdited(true); }} maxLength={300} required />
+              <input
+                value={docTitle}
+                onChange={(e) => {
+                  setDocTitle(e.target.value);
+                  setTitleEdited(true);
+                }}
+                maxLength={300}
+                required
+              />
             </label>
             <label>
               Catégorie
               <select value={category} onChange={(e) => setCategory(e.target.value)}>
                 <option value="">Non précisée</option>
-                {rules.categories.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
+                {rules.categories.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.label}
+                  </option>
+                ))}
               </select>
             </label>
           </>
@@ -277,11 +349,22 @@ function UploadDialog({ rules, title, ownerType, ownerId, existing, onClose, onD
             }}
           />
         </label>
-        <p className="hint">Formats : {rules.formats.map((f) => f.toUpperCase()).join(', ')} · {formatBytes(rules.maxBytes)} au plus.{file ? ` Choisi : ${file.name} (${formatBytes(file.size)}, .${extensionOf(file.name)}).` : ''}</p>
-        {error && <p role="alert" className="error">{error}</p>}
+        <p className="hint">
+          Formats : {rules.formats.map((f) => f.toUpperCase()).join(', ')} · {formatBytes(rules.maxBytes)} au plus.
+          {file ? ` Choisi : ${file.name} (${formatBytes(file.size)}, .${extensionOf(file.name)}).` : ''}
+        </p>
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
         <div className="row end">
-          <button type="button" className="secondary" onClick={onClose}>Annuler</button>
-          <button type="submit" disabled={busy || !file || (!existing && docTitle.trim().length === 0)}>{busy ? 'Envoi…' : 'Envoyer'}</button>
+          <button type="button" className="secondary" onClick={onClose}>
+            Annuler
+          </button>
+          <button type="submit" disabled={busy || !file || (!existing && docTitle.trim().length === 0)}>
+            {busy ? 'Envoi…' : 'Envoyer'}
+          </button>
         </div>
       </form>
     </Modal>
@@ -289,11 +372,23 @@ function UploadDialog({ rules, title, ownerType, ownerId, existing, onClose, onD
 }
 
 /** Historique des versions d'un document : chaque version reste téléchargeable, avec son empreinte SHA-256. */
-function HistoryDialog({ document, canDownload, onClose, onError }: { document: DocumentView; canDownload: boolean; onClose: () => void; onError: (message: string) => void }) {
+function HistoryDialog({
+  document,
+  canDownload,
+  onClose,
+  onError,
+}: {
+  document: DocumentView;
+  canDownload: boolean;
+  onClose: () => void;
+  onError: (message: string) => void;
+}) {
   const [detail, setDetail] = useState<DocumentDetailView | null>(null);
 
   useEffect(() => {
-    api<DocumentDetailView>(`/documents/${document.id}`).then(setDetail).catch((e) => onError(e instanceof ApiError ? e.message : 'Historique indisponible'));
+    api<DocumentDetailView>(`/documents/${document.id}`)
+      .then(setDetail)
+      .catch((e) => onError(e instanceof ApiError ? e.message : 'Historique indisponible'));
   }, [document.id, onError]);
 
   return (
@@ -304,15 +399,43 @@ function HistoryDialog({ document, canDownload, onClose, onError }: { document: 
         <div className="overflow-x-auto">
           <table>
             <caption className="sr-only">Versions du document</caption>
-            <thead><tr><th scope="col">Version</th><th scope="col">Fichier</th><th scope="col">Ajoutée le</th><th scope="col">Empreinte SHA-256</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+            <thead>
+              <tr>
+                <th scope="col">Version</th>
+                <th scope="col">Fichier</th>
+                <th scope="col">Ajoutée le</th>
+                <th scope="col">Empreinte SHA-256</th>
+                <th scope="col">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
             <tbody>
               {detail.versions.map((v) => (
                 <tr key={v.number}>
                   <td>{v.number}</td>
-                  <td>{v.fileName}<span className="block text-xs text-ink-2">{formatBytes(v.sizeBytes)}</span></td>
+                  <td>
+                    {v.fileName}
+                    <span className="block text-xs text-ink-2">{formatBytes(v.sizeBytes)}</span>
+                  </td>
                   <td>{formatDate(v.uploadedAt)}</td>
-                  <td><code title={v.sha256}>{v.sha256.slice(0, 12)}…</code></td>
-                  <td>{canDownload && <IconButton icon="download" label={`Télécharger la version ${v.number} (${v.fileName})`} outlined onClick={() => void downloadVersion(document.id, v.fileName, v.number).catch((e) => onError(e instanceof ApiError ? e.message : 'Téléchargement impossible'))} />}</td>
+                  <td>
+                    <code title={v.sha256}>{v.sha256.slice(0, 12)}…</code>
+                  </td>
+                  <td>
+                    {canDownload && (
+                      <IconButton
+                        icon="download"
+                        label={`Télécharger la version ${v.number} (${v.fileName})`}
+                        outlined
+                        onClick={() =>
+                          void downloadVersion(document.id, v.fileName, v.number).catch((e) =>
+                            onError(e instanceof ApiError ? e.message : 'Téléchargement impossible'),
+                          )
+                        }
+                      />
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

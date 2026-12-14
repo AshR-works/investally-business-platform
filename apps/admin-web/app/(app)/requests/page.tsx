@@ -18,10 +18,24 @@ const DECISION_TEXT: Record<Decision, { title: string; body: string; button: str
   approve: {
     title: 'Approuver la demande',
     body: 'L’opération s’applique dès votre approbation et elle est tracée à votre nom. Un code récent du second facteur peut vous être demandé.',
-    button: 'Approuver et appliquer', done: 'Demande approuvée : l’opération est appliquée.', danger: false,
+    button: 'Approuver et appliquer',
+    done: 'Demande approuvée : l’opération est appliquée.',
+    danger: false,
   },
-  reject: { title: 'Refuser la demande', body: 'Rien n’est appliqué. La demande est close et tracée à votre nom.', button: 'Refuser', done: 'Demande refusée.', danger: true },
-  cancel: { title: 'Annuler ma demande', body: 'Rien n’est appliqué. Vous pourrez en déposer une nouvelle.', button: 'Annuler la demande', done: 'Demande annulée.', danger: false },
+  reject: {
+    title: 'Refuser la demande',
+    body: 'Rien n’est appliqué. La demande est close et tracée à votre nom.',
+    button: 'Refuser',
+    done: 'Demande refusée.',
+    danger: true,
+  },
+  cancel: {
+    title: 'Annuler ma demande',
+    body: 'Rien n’est appliqué. Vous pourrez en déposer une nouvelle.',
+    button: 'Annuler la demande',
+    done: 'Demande annulée.',
+    danger: false,
+  },
 };
 
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString('fr-FR') : '—');
@@ -81,23 +95,77 @@ export default function RequestsPage() {
 
   const pending = items.filter((r) => r.status === 'PENDING');
   const columns: Column<AdminRequestListItem>[] = [
-    { id: 'kind', weight: 2.4, header: 'Demande', cell: (r) => <><strong>{KIND_LABELS[r.kind] ?? r.kind}</strong><span className="block text-sm text-ink-2">{describeRequest(r)}</span></> },
-    { id: 'by', weight: 2, header: 'Demandée par', cell: (r) => <>{r.requester?.displayName ?? 'Compte inconnu'}<span className="block text-sm text-ink-2">{when(r.requestedAt)}</span></> },
-    { id: 'status', weight: 1.6, header: 'Statut', cell: (r) => { const st = STATUS_LABELS[r.status] ?? { label: r.status, tone: 'neutral' as const }; return <Badge tone={st.tone}>{st.label}</Badge>; } },
     {
-      id: 'decision', weight: 2, header: 'Décision', cell: (r) => (r.status === 'PENDING'
-        ? <span className="text-sm">Expire le {when(r.expiresAt)}</span>
-        : <>{r.decider?.displayName ?? '—'}<span className="block text-sm text-ink-2">{when(r.decidedAt)}</span></>),
+      id: 'kind',
+      weight: 2.4,
+      header: 'Demande',
+      cell: (r) => (
+        <>
+          <strong>{KIND_LABELS[r.kind] ?? r.kind}</strong>
+          <span className="block text-sm text-ink-2">{describeRequest(r)}</span>
+        </>
+      ),
     },
     {
-      id: 'actions', weight: 2.4, header: 'Actions', srOnlyHeader: true, align: 'right', cell: (r) => {
+      id: 'by',
+      weight: 2,
+      header: 'Demandée par',
+      cell: (r) => (
+        <>
+          {r.requester?.displayName ?? 'Compte inconnu'}
+          <span className="block text-sm text-ink-2">{when(r.requestedAt)}</span>
+        </>
+      ),
+    },
+    {
+      id: 'status',
+      weight: 1.6,
+      header: 'Statut',
+      cell: (r) => {
+        const st = STATUS_LABELS[r.status] ?? { label: r.status, tone: 'neutral' as const };
+        return <Badge tone={st.tone}>{st.label}</Badge>;
+      },
+    },
+    {
+      id: 'decision',
+      weight: 2,
+      header: 'Décision',
+      cell: (r) =>
+        r.status === 'PENDING' ? (
+          <span className="text-sm">Expire le {when(r.expiresAt)}</span>
+        ) : (
+          <>
+            {r.decider?.displayName ?? '—'}
+            <span className="block text-sm text-ink-2">{when(r.decidedAt)}</span>
+          </>
+        ),
+    },
+    {
+      id: 'actions',
+      weight: 2.4,
+      header: 'Actions',
+      srOnlyHeader: true,
+      align: 'right',
+      cell: (r) => {
         const can = availableDecisions(r, profile?.userId);
         const label = `${KIND_LABELS[r.kind] ?? r.kind} : ${describeRequest(r)}`;
         return (
           <div className="flex flex-wrap justify-end gap-2">
-            {can.approve && <button type="button" className="small" aria-label={`Approuver : ${label}`} onClick={() => setDialog({ request: r, decision: 'approve' })}>Approuver</button>}
-            {can.reject && <button type="button" className="small danger" aria-label={`Refuser : ${label}`} onClick={() => setDialog({ request: r, decision: 'reject' })}>Refuser</button>}
-            {can.cancel && <button type="button" className="small secondary" aria-label={`Annuler : ${label}`} onClick={() => setDialog({ request: r, decision: 'cancel' })}>Annuler</button>}
+            {can.approve && (
+              <button type="button" className="small" aria-label={`Approuver : ${label}`} onClick={() => setDialog({ request: r, decision: 'approve' })}>
+                Approuver
+              </button>
+            )}
+            {can.reject && (
+              <button type="button" className="small danger" aria-label={`Refuser : ${label}`} onClick={() => setDialog({ request: r, decision: 'reject' })}>
+                Refuser
+              </button>
+            )}
+            {can.cancel && (
+              <button type="button" className="small secondary" aria-label={`Annuler : ${label}`} onClick={() => setDialog({ request: r, decision: 'cancel' })}>
+                Annuler
+              </button>
+            )}
           </div>
         );
       },
@@ -111,8 +179,16 @@ export default function RequestsPage() {
         title="Demandes"
         description="Les opérations sensibles sur un compte d’administration attendent l’approbation d’un second administrateur. Vous ne pouvez ni approuver votre propre demande ni une demande qui vous concerne."
       />
-      {error && <p role="alert" className="error">{error}</p>}
-      {notice && <p role="status" className="notice">{notice}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="notice">
+          {notice}
+        </p>
+      )}
       <p role="status" className="m-0 mb-3 font-semibold">
         {pending.length === 0 ? 'Aucune demande en attente.' : `${pending.length} demande${pending.length > 1 ? 's' : ''} en attente.`}
       </p>
@@ -129,12 +205,23 @@ export default function RequestsPage() {
 
       {dialog && (
         <Modal title={DECISION_TEXT[dialog.decision].title} onClose={() => setDialog(null)}>
-          <p><strong>{KIND_LABELS[dialog.request.kind] ?? dialog.request.kind}</strong> : {describeRequest(dialog.request)}</p>
-          <p>Demandée par {dialog.request.requester?.displayName ?? 'un compte inconnu'} le {when(dialog.request.requestedAt)}.</p>
+          <p>
+            <strong>{KIND_LABELS[dialog.request.kind] ?? dialog.request.kind}</strong> : {describeRequest(dialog.request)}
+          </p>
+          <p>
+            Demandée par {dialog.request.requester?.displayName ?? 'un compte inconnu'} le {when(dialog.request.requestedAt)}.
+          </p>
           <p>{DECISION_TEXT[dialog.decision].body}</p>
           <div className="row end">
-            <button type="button" className="secondary" onClick={() => setDialog(null)}>Retour</button>
-            <button type="button" disabled={busy} className={DECISION_TEXT[dialog.decision].danger ? 'danger' : ''} onClick={() => void decide(dialog.request, dialog.decision)}>
+            <button type="button" className="secondary" onClick={() => setDialog(null)}>
+              Retour
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              className={DECISION_TEXT[dialog.decision].danger ? 'danger' : ''}
+              onClick={() => void decide(dialog.request, dialog.decision)}
+            >
               {DECISION_TEXT[dialog.decision].button}
             </button>
           </div>

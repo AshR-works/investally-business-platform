@@ -59,14 +59,26 @@ export function EmergencyBanner() {
 
   return (
     <>
-      {notice && alerts.length === 0 && <p role="status" className="notice mx-6 mt-4 max-[900px]:mx-4">{notice}</p>}
+      {notice && alerts.length === 0 && (
+        <p role="status" className="notice mx-6 mt-4 max-[900px]:mx-4">
+          {notice}
+        </p>
+      )}
       {alerts.length > 0 && (
-        <section role="alert" aria-labelledby="alerte-secours" className="mx-6 mt-4 rounded-panel border-2 border-bad bg-bad-bg px-5 py-4 text-ink max-[900px]:mx-4">
+        <section
+          role="alert"
+          aria-labelledby="alerte-secours"
+          className="mx-6 mt-4 rounded-panel border-2 border-bad bg-bad-bg px-5 py-4 text-ink max-[900px]:mx-4"
+        >
           <h2 id="alerte-secours" className="m-0 text-[length:var(--text-md)] text-bad">
             {alerts.length === 1 ? 'Le compte de secours s’est connecté' : `Le compte de secours s’est connecté ${alerts.length} fois`}
           </h2>
           <p className="m-0 mt-1">Si ces connexions n’étaient pas prévues, désactivez le compte de secours (page Utilisateurs) et prévenez la Direction.</p>
-          {notice && <p role="status" className="m-0 mt-2">{notice}</p>}
+          {notice && (
+            <p role="status" className="m-0 mt-2">
+              {notice}
+            </p>
+          )}
           {error && <p className="m-0 mt-2 font-semibold text-bad">{error}</p>}
           <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
             {alerts.map((a) => (
@@ -76,7 +88,9 @@ export function EmergencyBanner() {
                   <span className="block text-sm text-ink-2">{personLabel(a.user)}</span>
                 </span>
                 {canAcknowledge(a, profile?.userId, canUpdate) && (
-                  <button type="button" className="small" aria-label={`Acquitter l’alerte du ${when(a.occurredAt)}`} onClick={() => setConfirm(a)}>Acquitter</button>
+                  <button type="button" className="small" aria-label={`Acquitter l’alerte du ${when(a.occurredAt)}`} onClick={() => setConfirm(a)}>
+                    Acquitter
+                  </button>
                 )}
               </li>
             ))}
@@ -85,11 +99,19 @@ export function EmergencyBanner() {
       )}
       {confirm && (
         <Modal title="Acquitter l’alerte" onClose={() => setConfirm(null)}>
-          <p>Connexion du compte de secours le <strong>{when(confirm.occurredAt)}</strong>, depuis {confirm.ipAddress} ({confirm.device}).</p>
-          <p>Acquitter, c’est déclarer que cette connexion est connue et traitée. L’alerte disparaît du bandeau de tous ; l’acquittement est tracé à votre nom.</p>
+          <p>
+            Connexion du compte de secours le <strong>{when(confirm.occurredAt)}</strong>, depuis {confirm.ipAddress} ({confirm.device}).
+          </p>
+          <p>
+            Acquitter, c’est déclarer que cette connexion est connue et traitée. L’alerte disparaît du bandeau de tous ; l’acquittement est tracé à votre nom.
+          </p>
           <div className="row end">
-            <button type="button" className="secondary" onClick={() => setConfirm(null)}>Retour</button>
-            <button type="button" disabled={busy} onClick={() => void acknowledge(confirm)}>Acquitter l’alerte</button>
+            <button type="button" className="secondary" onClick={() => setConfirm(null)}>
+              Retour
+            </button>
+            <button type="button" disabled={busy} onClick={() => void acknowledge(confirm)}>
+              Acquitter l’alerte
+            </button>
           </div>
         </Modal>
       )}

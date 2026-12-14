@@ -1,12 +1,16 @@
-import {
-  Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query, Req, Res,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query, Req, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { actorContextFrom } from '@investally/noyau';
 import { InviteUserUseCase, ResendInvitationUseCase } from '../application/admin/invitations.use-cases';
 import { IssuePasswordResetUseCase } from '../application/admin/password-reset.use-cases';
-import { ListOwnSessionsHandler, LoginHistoryHandler, RevokeOtherSessionsUseCase, RevokeSessionUseCase, RevokeUserSessionsUseCase } from '../application/admin/session-management.use-cases';
+import {
+  ListOwnSessionsHandler,
+  LoginHistoryHandler,
+  RevokeOtherSessionsUseCase,
+  RevokeSessionUseCase,
+  RevokeUserSessionsUseCase,
+} from '../application/admin/session-management.use-cases';
 import { AssignRolesUseCase, SetUserStatusUseCase, UpdateUserUseCase } from '../application/admin/user-management.use-cases';
 import { GetUserHandler, ListRolesHandler, ListUsersHandler } from '../application/admin/user-queries';
 import { AuthenticatedActor } from '../application/authenticate-access-token.use-case';
@@ -173,7 +177,12 @@ export class SessionsController {
   @Delete(':id')
   @HttpCode(204)
   @Protected('iam.session.revoke')
-  async revokeOne(@Param('id', ParseUUIDPipe) id: string, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request): Promise<void> {
+  async revokeOne(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ): Promise<void> {
     await this.revoke.execute({ sessionId: id, access, actor: actorContextFrom(req, actor) });
   }
 }

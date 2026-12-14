@@ -46,7 +46,11 @@ export class CompaniesController {
   @Get()
   @Protected('bd.company.read')
   list(@Query() query: ListCompaniesDto, @Access() access: AccessContext) {
-    return this.listCompanies.execute({ ...query, visibility: visibilityFor(access, 'bd.company.read'), opportunityVisibility: visibilityFor(access, 'bd.opportunity.read') });
+    return this.listCompanies.execute({
+      ...query,
+      visibility: visibilityFor(access, 'bd.company.read'),
+      opportunityVisibility: visibilityFor(access, 'bd.opportunity.read'),
+    });
   }
 
   /** Compteurs par statut et valeurs des filtres (pays, secteurs), dans la portée de l'appelant. Déclarée avant `:id`. */
@@ -87,7 +91,13 @@ export class CompaniesController {
   /** Modifie la fiche. Le propriétaire, le statut et l'identifiant ne se modifient pas ici (refusés par la validation). */
   @Put(':id')
   @Protected('bd.company.update')
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateCompanyDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateCompanyDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.updateCompany.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -95,7 +105,13 @@ export class CompaniesController {
   @Post(':id/status')
   @HttpCode(200)
   @Protected('bd.company.update')
-  status(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ChangeStatusDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  status(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ChangeStatusDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.changeStatus.execute({ id, version: dto.version, status: dto.status as CompanyStatus, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -103,7 +119,13 @@ export class CompaniesController {
   @Post(':id/owner')
   @HttpCode(200)
   @Protected('bd.company.reassign', { stepUp: true })
-  owner(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ReassignDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  owner(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ReassignDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.reassign.execute({ id, version: dto.version, ownerUserId: dto.ownerUserId, access, actor: actorContextFrom(req, actor) });
   }
 }

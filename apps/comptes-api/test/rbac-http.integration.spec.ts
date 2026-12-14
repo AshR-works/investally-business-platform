@@ -6,7 +6,14 @@ import { TestApp, uniqueEmail } from './support/test-app';
 const describeDb = process.env.DATABASE_URL && process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
 const NIL = '00000000-0000-7000-8000-000000000000';
 
-interface RouteSpec { method: string; path: string; permission: string; body?: () => unknown; stepUp?: boolean; minScope?: 'ALL' }
+interface RouteSpec {
+  method: string;
+  path: string;
+  permission: string;
+  body?: () => unknown;
+  stepUp?: boolean;
+  minScope?: 'ALL';
+}
 
 /**
  * Les routes protégées et la permission qu'elles exigent. La PERMISSION attendue est écrite ici ; QUI doit passer ne l'est
@@ -53,48 +60,52 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
   beforeAll(async () => ({ t, api } = await startRbacApp()), 60_000);
   afterAll(() => t.close());
 
-  const call = (route: RouteSpec, token?: string, ip?: string) =>
-    api.call(route.method, route.path, { token, ip, body: route.body?.() });
+  const call = (route: RouteSpec, token?: string, ip?: string) => api.call(route.method, route.path, { token, ip, body: route.body?.() });
 
   describe('D1 — chaque rôle × chaque route protégée, selon la matrice du code', () => {
-    it.each(ROLES.map((r) => r.code))('%s', async (role) => {
-      const index = ROLES.findIndex((r) => r.code === role);
-      const ip = `10.20.${index}.1`;
-      const user = await createUserWithRoles(t, [role]);
-      const session = await mfaSession(t, api, user.email, ip);
-      // Droits portés par le jeton de la plateforme de la session (Administration pour un compte d'administration, sinon RH).
-      const droits = droitsPourPlateforme(resolveGrants(role), session.plateforme);
-      /**
-       * Autorisé = route ouverte à la plateforme de la session (les routes `/admin` à l'Administration seule), permission
-       * détenue ET, si la route l'exige, portée « Tous ». Lu depuis la matrice du code.
-       */
-      const allowedFor = (route: RouteSpec) => {
-        if (route.path.startsWith('/api/v1/admin/') && session.plateforme !== Plateforme.Administration) return false;
-        const scope = droits[route.permission];
-        return scope !== undefined && (route.minScope !== 'ALL' || scope === 'ALL');
-      };
+    it.each(ROLES.map((r) => r.code))(
+      '%s',
+      async (role) => {
+        const index = ROLES.findIndex((r) => r.code === role);
+        const ip = `10.20.${index}.1`;
+        const user = await createUserWithRoles(t, [role]);
+        const session = await mfaSession(t, api, user.email, ip);
+        // Droits portés par le jeton de la plateforme de la session (Administration pour un compte d'administration, sinon RH).
+        const droits = droitsPourPlateforme(resolveGrants(role), session.plateforme);
+        /**
+         * Autorisé = route ouverte à la plateforme de la session (les routes `/admin` à l'Administration seule), permission
+         * détenue ET, si la route l'exige, portée « Tous ». Lu depuis la matrice du code.
+         */
+        const allowedFor = (route: RouteSpec) => {
+          if (route.path.startsWith('/api/v1/admin/') && session.plateforme !== Plateforme.Administration) return false;
+          const scope = droits[route.permission];
+          return scope !== undefined && (route.minScope !== 'ALL' || scope === 'ALL');
+        };
 
-      const wrong: string[] = [];
-      let denied = 0;
-      for (const route of ROUTES) {
-        const res = await call(route, session.token, ip);
-        const expectedAllowed = allowedFor(route);
-        if (expectedAllowed) {
-          // Autorisé : peut échouer ailleurs (404 sur un identifiant inexistant, 400 sur un corps volontairement vide…), jamais 401/403.
-          if (res.status === 401 || res.status === 403) wrong.push(`${role} devrait pouvoir ${route.method} ${route.path} mais a reçu ${res.status}`);
-        } else {
-          denied += 1;
-          if (res.status !== 403 || res.body?.title !== 'FORBIDDEN') wrong.push(`${role} ne devrait PAS pouvoir ${route.method} ${route.path} mais a reçu ${res.status}`);
+        const wrong: string[] = [];
+        let denied = 0;
+        for (const route of ROUTES) {
+          const res = await call(route, session.token, ip);
+          const expectedAllowed = allowedFor(route);
+          if (expectedAllowed) {
+            // Autorisé : peut échouer ailleurs (404 sur un identifiant inexistant, 400 sur un corps volontairement vide…), jamais 401/403.
+            if (res.status === 401 || res.status === 403) wrong.push(`${role} devrait pouvoir ${route.method} ${route.path} mais a reçu ${res.status}`);
+          } else {
+            denied += 1;
+            if (res.status !== 403 || res.body?.title !== 'FORBIDDEN')
+              wrong.push(`${role} ne devrait PAS pouvoir ${route.method} ${route.path} mais a reçu ${res.status}`);
+          }
         }
-      }
-      expect(wrong).toEqual([]);
+        expect(wrong).toEqual([]);
 
-      // D10 — chaque refus a laissé une ligne d'audit ACCESS_DENIED au nom de cet utilisateur
-      const audited = await t.prisma.db.auditLog.count({ where: { userId: user.id, action: 'ACCESS_DENIED' } });
-      expect(audited).toBe(denied);
-    }, 120_000);
+        // D10 — chaque refus a laissé une ligne d'audit ACCESS_DENIED au nom de cet utilisateur
+        const audited = await t.prisma.db.auditLog.count({ where: { userId: user.id, action: 'ACCESS_DENIED' } });
+        expect(audited).toBe(denied);
+      },
+      120_000,
+    );
 
-    it('la matrice n\'est pas vide : chaque route a au moins un rôle autorisé, et la plupart refusent au moins un rôle (le test ne passe pas à vide)', () => {
+    it("la matrice n'est pas vide : chaque route a au moins un rôle autorisé, et la plupart refusent au moins un rôle (le test ne passe pas à vide)", () => {
       const holdersOf = (route: RouteSpec) =>
         ROLES.filter((r) => resolveGrants(r.code).some((g) => g.permission === route.permission && (route.minScope !== 'ALL' || g.scope === 'ALL')));
       for (const route of ROUTES) expect(holdersOf(route).length).toBeGreaterThan(0);
@@ -144,7 +155,7 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
       expect([res.status, res.body.title]).toEqual([403, 'FORBIDDEN']);
     });
 
-    it('un jeton falsifié, expiré ou d\'un autre utilisateur ne donne aucun accès', async () => {
+    it("un jeton falsifié, expiré ou d'un autre utilisateur ne donne aucun accès", async () => {
       const user = await createUserWithRoles(t, [RoleCode.Direction]);
       const session = await mfaSession(t, api, user.email, '10.30.0.5');
       const [h, p, s] = session.token.split('.');
@@ -156,12 +167,18 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
   });
 
   describe('D5, D6 — effet immédiat des changements de droits', () => {
-    it('désactiver un compte : son jeton d\'accès, son cookie de rafraîchissement et sa connexion sont refusés aussitôt', async () => {
+    it("désactiver un compte : son jeton d'accès, son cookie de rafraîchissement et sa connexion sont refusés aussitôt", async () => {
       const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const target = await createUserWithRoles(t, [RoleCode.AccountManager]);
       const adminSession = await mfaSession(t, api, admin.email, '10.50.0.1');
-      const loginRes = await api.call('POST', '/api/v1/auth/login', { body: { email: target.email, password: 'phrase de passe tres longue 42' }, ip: '10.50.0.2' });
-      const cookie = loginRes.headers.getSetCookie().find((c) => c.startsWith('inv_session_rh='))!.split(';')[0];
+      const loginRes = await api.call('POST', '/api/v1/auth/login', {
+        body: { email: target.email, password: 'phrase de passe tres longue 42' },
+        ip: '10.50.0.2',
+      });
+      const cookie = loginRes.headers
+        .getSetCookie()
+        .find((c) => c.startsWith('inv_session_rh='))!
+        .split(';')[0];
       const targetSession = await mfaSession(t, api, target.email, '10.50.0.2');
       expect((await api.call('GET', '/api/v1/auth/sessions', { token: targetSession.token, ip: '10.50.0.2' })).status).toBe(200);
 
@@ -170,7 +187,9 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
 
       expect((await api.call('GET', '/api/v1/auth/sessions', { token: targetSession.token, ip: '10.50.0.2' })).status).toBe(401);
       expect((await api.call('POST', '/api/v1/auth/refresh', { cookie, ip: '10.50.0.2' })).status).toBe(401);
-      expect((await api.call('POST', '/api/v1/auth/login', { body: { email: target.email, password: 'phrase de passe tres longue 42' }, ip: '10.50.0.2' })).status).toBe(401);
+      expect(
+        (await api.call('POST', '/api/v1/auth/login', { body: { email: target.email, password: 'phrase de passe tres longue 42' }, ip: '10.50.0.2' })).status,
+      ).toBe(401);
       expect(await t.prisma.db.userSession.count({ where: { userId: target.id, revokedAt: null } })).toBe(0);
     }, 120_000);
 
@@ -185,7 +204,11 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
       expect((await listUsers()).status).toBe(200);
 
       // Retirer un rôle d'administration attend un second administrateur (D93) : rien ne change avant l'approbation.
-      const asked = await api.call('PUT', `/api/v1/admin/users/${target.id}/roles`, { token: adminSession.token, ip: '10.50.1.1', body: { roles: ['SUPPORT'] } });
+      const asked = await api.call('PUT', `/api/v1/admin/users/${target.id}/roles`, {
+        token: adminSession.token,
+        ip: '10.50.1.1',
+        body: { roles: ['SUPPORT'] },
+      });
       expect(asked.status).toBe(202);
       expect((await listUsers()).status).toBe(200);
       const approved = await api.call('POST', `/api/v1/admin/requests/${asked.body.request.id}/approve`, { token: approverSession.token, ip: '10.50.1.3' });
@@ -200,7 +223,11 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
     it('interdit de modifier ses propres rôles et de désactiver son propre compte, même pour un SuperAdmin', async () => {
       const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const session = await mfaSession(t, api, admin.email, '10.50.2.1');
-      const own = await api.call('PUT', `/api/v1/admin/users/${admin.id}/roles`, { token: session.token, ip: '10.50.2.1', body: { roles: ['SUPER_ADMIN', 'DIRECTION'] } });
+      const own = await api.call('PUT', `/api/v1/admin/users/${admin.id}/roles`, {
+        token: session.token,
+        ip: '10.50.2.1',
+        body: { roles: ['SUPER_ADMIN', 'DIRECTION'] },
+      });
       expect([own.status, own.body.title]).toEqual([403, 'FORBIDDEN']);
       const off = await api.call('POST', `/api/v1/admin/users/${admin.id}/disable`, { token: session.token, ip: '10.50.2.1' });
       expect([off.status, off.body.title]).toEqual([403, 'FORBIDDEN']);
@@ -210,7 +237,7 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
   });
 
   describe('D7, D8 — fuites et pagination', () => {
-    it('aucune réponse n\'expose hachage, secret, jeton ni compteur interne', async () => {
+    it("aucune réponse n'expose hachage, secret, jeton ni compteur interne", async () => {
       const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const session = await mfaSession(t, api, admin.email, '10.60.0.1');
       const responses = [
@@ -230,7 +257,8 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
       const admin = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
       const session = await mfaSession(t, api, admin.email, '10.60.0.2');
       const list = (query: string) => api.call('GET', `/api/v1/admin/users?${query}`, { token: session.token, ip: '10.60.0.2' });
-      for (const bad of ['pageSize=1000', 'pageSize=0', 'page=0', 'page=abc', `search=${'x'.repeat(101)}`, 'status=ROOT']) expect((await list(bad)).status).toBe(400);
+      for (const bad of ['pageSize=1000', 'pageSize=0', 'page=0', 'page=abc', `search=${'x'.repeat(101)}`, 'status=ROOT'])
+        expect((await list(bad)).status).toBe(400);
       const ok = await list('page=1&pageSize=100&status=ACTIVE&search=a');
       expect(ok.status).toBe(200);
       expect(ok.body.items.length).toBeLessThanOrEqual(100);
@@ -247,8 +275,8 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
     }, 60_000);
   });
 
-  describe('D9 — contrôle d\'origine (CSRF) sur toutes les routes d\'écriture', () => {
-    it('une origine inconnue est refusée (403) sur toute route qui MODIFIE, même sans jeton ; la lecture n\'est pas concernée', async () => {
+  describe("D9 — contrôle d'origine (CSRF) sur toutes les routes d'écriture", () => {
+    it("une origine inconnue est refusée (403) sur toute route qui MODIFIE, même sans jeton ; la lecture n'est pas concernée", async () => {
       const writes = ROUTES.filter((r) => r.method !== 'GET');
       for (const route of writes) {
         const res = await api.call(route.method, route.path, { headers: { origin: 'https://evil.test' }, body: route.body?.(), ip: '10.70.0.1' });
@@ -258,16 +286,19 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
       expect(read.status).toBe(200);
     }, 60_000);
 
-    it('l\'origine autorisée et l\'absence d\'origine (client non navigateur) sont acceptées', async () => {
+    it("l'origine autorisée et l'absence d'origine (client non navigateur) sont acceptées", async () => {
       const user = await createUserWithRoles(t, [RoleCode.AccountManager]);
       const session = await mfaSession(t, api, user.email, '10.70.0.2');
       // Session inconnue : 404 (la route est atteinte), jamais 403.
-      expect((await api.call('DELETE', `/api/v1/auth/sessions/${NIL}`, { token: session.token, ip: '10.70.0.2', headers: { origin: 'http://127.0.0.1:3000' } })).status).toBe(404);
+      expect(
+        (await api.call('DELETE', `/api/v1/auth/sessions/${NIL}`, { token: session.token, ip: '10.70.0.2', headers: { origin: 'http://127.0.0.1:3000' } }))
+          .status,
+      ).toBe(404);
       expect((await api.call('DELETE', `/api/v1/auth/sessions/${NIL}`, { token: session.token, ip: '10.70.0.2' })).status).toBe(404);
     }, 60_000);
   });
 
-  describe('CPT-1 — dimension plateforme : les routes d\'administration ne s\'ouvrent qu\'à un jeton Administration', () => {
+  describe("CPT-1 — dimension plateforme : les routes d'administration ne s'ouvrent qu'à un jeton Administration", () => {
     it("chaque route d'administration refuse un jeton RH (403), même d'un compte qui détiendrait les droits d'administration (cumul hérité, D93)", async () => {
       // Le cumul est interdit (D93) : on le force en base pour éprouver la garde de plateforme seule.
       const { id, email } = await createUserWithRoles(t, [RoleCode.AccountsAdmin]);
@@ -284,7 +315,7 @@ describeDb('Autorisation HTTP (PostgreSQL)', () => {
     });
   });
 
-  it('les e-mails de ce fichier n\'entrent pas en collision (adresses uniques)', () => {
+  it("les e-mails de ce fichier n'entrent pas en collision (adresses uniques)", () => {
     expect(uniqueEmail('a')).not.toBe(uniqueEmail('a'));
   });
 });

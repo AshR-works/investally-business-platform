@@ -6,7 +6,13 @@ const MESSAGE = { to: 'prenom.nom@exemple.test', subject: 'Invitation', text: 'V
 
 const fake = (impl: SmtpTransport['sendMail']): SmtpTransport & { calls: Parameters<SmtpTransport['sendMail']>[0][] } => {
   const calls: Parameters<SmtpTransport['sendMail']>[0][] = [];
-  return { calls, sendMail: async (options) => { calls.push(options); return impl(options); } };
+  return {
+    calls,
+    sendMail: async (options) => {
+      calls.push(options);
+      return impl(options);
+    },
+  };
 };
 
 describe('SmtpRelayEmailSender — issues d’envoi (transport simulé)', () => {
@@ -25,53 +31,95 @@ describe('SmtpRelayEmailSender — issues d’envoi (transport simulé)', () => 
   it('refuse avant tout envoi un message invalide (adresse, injection d’en-tête, sujet vide)', async () => {
     const transport = fake(async () => ({ accepted: ['x'] }));
     const sender = new SmtpRelayEmailSender(RELAY, transport);
-    for (const bad of [{ ...MESSAGE, to: 'a@b.cm\r\nBcc: x@y.cm' }, { ...MESSAGE, to: 'pas une adresse' }, { ...MESSAGE, subject: '' }, { ...MESSAGE, subject: 'a\r\nBcc: x@y.cm' }, { ...MESSAGE, text: '' }]) {
+    for (const bad of [
+      { ...MESSAGE, to: 'a@b.cm\r\nBcc: x@y.cm' },
+      { ...MESSAGE, to: 'pas une adresse' },
+      { ...MESSAGE, subject: '' },
+      { ...MESSAGE, subject: 'a\r\nBcc: x@y.cm' },
+      { ...MESSAGE, text: '' },
+    ]) {
       expect(await sender.send(bad)).toEqual({ ok: false, reason: 'INVALID' });
     }
     expect(transport.calls).toHaveLength(0);
   });
 
   it('un destinataire refusé par le relais donne REJECTED', async () => {
-    expect(await new SmtpRelayEmailSender(RELAY, fake(async () => ({ accepted: [] }))).send(MESSAGE)).toEqual({ ok: false, reason: 'REJECTED' });
+    expect(
+      await new SmtpRelayEmailSender(
+        RELAY,
+        fake(async () => ({ accepted: [] })),
+      ).send(MESSAGE),
+    ).toEqual({ ok: false, reason: 'REJECTED' });
   });
 
   it.each([[550], [553], [500], [554]])('une réponse SMTP %i (refus définitif) donne REJECTED', async (responseCode) => {
-    const transport = fake(async () => { throw Object.assign(new Error('refus'), { responseCode }); });
+    const transport = fake(async () => {
+      throw Object.assign(new Error('refus'), { responseCode });
+    });
     expect(await new SmtpRelayEmailSender(RELAY, transport).send(MESSAGE)).toEqual({ ok: false, reason: 'REJECTED' });
   });
 
   it.each([[421], [450], [451], [452], [499]])('une réponse SMTP %i (refus passager) donne UNAVAILABLE', async (responseCode) => {
-    const transport = fake(async () => { throw Object.assign(new Error('plus tard'), { responseCode }); });
+    const transport = fake(async () => {
+      throw Object.assign(new Error('plus tard'), { responseCode });
+    });
     expect(await new SmtpRelayEmailSender(RELAY, transport).send(MESSAGE)).toEqual({ ok: false, reason: 'UNAVAILABLE' });
   });
 
   it.each([['EAUTH'], ['EENVELOPE'], ['ETLS']])('l’erreur de configuration %s (hors réponse SMTP) donne REJECTED', async (code) => {
-    const transport = fake(async () => { throw Object.assign(new Error('configuration'), { code }); });
+    const transport = fake(async () => {
+      throw Object.assign(new Error('configuration'), { code });
+    });
     expect(await new SmtpRelayEmailSender(RELAY, transport).send(MESSAGE)).toEqual({ ok: false, reason: 'REJECTED' });
   });
 
   it.each([['ECONNECTION'], ['ETIMEDOUT'], ['ESOCKET'], ['EDNS'], ['inconnu']])('l’erreur réseau %s donne UNAVAILABLE', async (code) => {
-    const transport = fake(async () => { throw Object.assign(new Error('réseau'), { code }); });
+    const transport = fake(async () => {
+      throw Object.assign(new Error('réseau'), { code });
+    });
     expect(await new SmtpRelayEmailSender(RELAY, transport).send(MESSAGE)).toEqual({ ok: false, reason: 'UNAVAILABLE' });
   });
 
   it('une réponse SMTP prime sur le code : 550 avec le code ECONNECTION reste REJECTED, et un code de configuration n’y change rien quand la réponse est passagère', async () => {
-    expect(await new SmtpRelayEmailSender(RELAY, fake(async () => { throw Object.assign(new Error('x'), { responseCode: 550, code: 'ECONNECTION' }); })).send(MESSAGE)).toEqual({ ok: false, reason: 'REJECTED' });
-    expect(await new SmtpRelayEmailSender(RELAY, fake(async () => { throw Object.assign(new Error('x'), { responseCode: 451, code: 'EAUTH' }); })).send(MESSAGE)).toEqual({ ok: false, reason: 'UNAVAILABLE' });
+    expect(
+      await new SmtpRelayEmailSender(
+        RELAY,
+        fake(async () => {
+          throw Object.assign(new Error('x'), { responseCode: 550, code: 'ECONNECTION' });
+        }),
+      ).send(MESSAGE),
+    ).toEqual({ ok: false, reason: 'REJECTED' });
+    expect(
+      await new SmtpRelayEmailSender(
+        RELAY,
+        fake(async () => {
+          throw Object.assign(new Error('x'), { responseCode: 451, code: 'EAUTH' });
+        }),
+      ).send(MESSAGE),
+    ).toEqual({ ok: false, reason: 'UNAVAILABLE' });
   });
 
   it('ne lève jamais d’exception, même pour une valeur levée qui n’est pas une erreur', async () => {
     for (const thrown of [undefined, null, 'texte', 42]) {
-      const transport = fake(async () => { throw thrown; });
+      const transport = fake(async () => {
+        throw thrown;
+      });
       expect(await new SmtpRelayEmailSender(RELAY, transport).send(MESSAGE)).toEqual({ ok: false, reason: 'UNAVAILABLE' });
     }
   });
 
   it('ne journalise ni le lien d’invitation ni l’adresse complète du destinataire', async () => {
     const lines: string[] = [];
-    const sender = new SmtpRelayEmailSender(RELAY, fake(async () => { throw Object.assign(new Error(`échec pour ${MESSAGE.to} : ${MESSAGE.text}`), { responseCode: 550 }); }));
+    const sender = new SmtpRelayEmailSender(
+      RELAY,
+      fake(async () => {
+        throw Object.assign(new Error(`échec pour ${MESSAGE.to} : ${MESSAGE.text}`), { responseCode: 550 });
+      }),
+    );
     const logger = (sender as unknown as { logger: { warn: (m: string) => void } }).logger;
-    logger.warn = (m) => { lines.push(m); };
+    logger.warn = (m) => {
+      lines.push(m);
+    };
     await sender.send(MESSAGE);
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines) {
@@ -111,10 +159,14 @@ function fakeSmtp(options: { rcpt?: string; offersStarttls?: boolean } = {}): Pr
         if (verb === 'EHLO' || verb === 'HELO') socket.write(`250-faux.relais.test\r\n${options.offersStarttls ? '250-STARTTLS\r\n' : ''}250 8BITMIME\r\n`);
         else if (verb === 'MAIL') socket.write('250 2.1.0 OK\r\n');
         else if (verb === 'RCPT') socket.write(`${options.rcpt ?? '250 2.1.5 OK'}\r\n`);
-        else if (verb === 'DATA') { inData = true; socket.write('354 Go\r\n'); }
-        else if (verb === 'STAR') socket.write('454 4.7.0 TLS indisponible\r\n');
-        else if (verb === 'QUIT') { socket.write('221 Bye\r\n'); socket.end(); }
-        else socket.write('250 OK\r\n');
+        else if (verb === 'DATA') {
+          inData = true;
+          socket.write('354 Go\r\n');
+        } else if (verb === 'STAR') socket.write('454 4.7.0 TLS indisponible\r\n');
+        else if (verb === 'QUIT') {
+          socket.write('221 Bye\r\n');
+          socket.end();
+        } else socket.write('250 OK\r\n');
       }
     });
   });
@@ -146,9 +198,15 @@ describe('SmtpRelayEmailSender — vrai nodemailer contre un faux serveur SMTP',
 
   it('un refus définitif du relais (550) donne REJECTED, un refus passager (452) donne UNAVAILABLE', async () => {
     const refused = await start({ rcpt: '550 5.1.1 Adresse inconnue' });
-    expect(await new SmtpRelayEmailSender({ host: '127.0.0.1', port: refused.port, sender: 'no-reply@exemple.test', security: 'none' }).send(MESSAGE)).toEqual({ ok: false, reason: 'REJECTED' });
+    expect(await new SmtpRelayEmailSender({ host: '127.0.0.1', port: refused.port, sender: 'no-reply@exemple.test', security: 'none' }).send(MESSAGE)).toEqual({
+      ok: false,
+      reason: 'REJECTED',
+    });
     const later = await start({ rcpt: '452 4.2.2 Boîte pleine' });
-    expect(await new SmtpRelayEmailSender({ host: '127.0.0.1', port: later.port, sender: 'no-reply@exemple.test', security: 'none' }).send(MESSAGE)).toEqual({ ok: false, reason: 'UNAVAILABLE' });
+    expect(await new SmtpRelayEmailSender({ host: '127.0.0.1', port: later.port, sender: 'no-reply@exemple.test', security: 'none' }).send(MESSAGE)).toEqual({
+      ok: false,
+      reason: 'UNAVAILABLE',
+    });
   });
 
   it('un relais injoignable donne UNAVAILABLE', async () => {
@@ -156,12 +214,17 @@ describe('SmtpRelayEmailSender — vrai nodemailer contre un faux serveur SMTP',
     const port = smtp.port;
     await new Promise((resolve) => smtp.server.close(resolve));
     servers.length = 0;
-    expect(await new SmtpRelayEmailSender({ host: '127.0.0.1', port, sender: 'no-reply@exemple.test', security: 'none' }).send(MESSAGE)).toEqual({ ok: false, reason: 'UNAVAILABLE' });
+    expect(await new SmtpRelayEmailSender({ host: '127.0.0.1', port, sender: 'no-reply@exemple.test', security: 'none' }).send(MESSAGE)).toEqual({
+      ok: false,
+      reason: 'UNAVAILABLE',
+    });
   });
 
   it('en mode « none » (essais locaux), n’ouvre pas de chiffrement même si le relais en propose un', async () => {
     const smtp = await start({ offersStarttls: true });
-    expect(await new SmtpRelayEmailSender({ host: '127.0.0.1', port: smtp.port, sender: 'no-reply@exemple.test', security: 'none' }).send(MESSAGE)).toEqual({ ok: true });
+    expect(await new SmtpRelayEmailSender({ host: '127.0.0.1', port: smtp.port, sender: 'no-reply@exemple.test', security: 'none' }).send(MESSAGE)).toEqual({
+      ok: true,
+    });
     expect(smtp.received.some((l) => /^STARTTLS/i.test(l))).toBe(false);
     expect(smtp.data).toHaveLength(1);
   });

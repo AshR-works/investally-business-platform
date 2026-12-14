@@ -14,10 +14,18 @@ import { OfferView } from './offer-view';
 
 class InMemoryCompanies implements CompanyRepository {
   readonly items: Company[] = [];
-  async save(company: Company) { if (!this.items.includes(company)) this.items.push(company); }
-  async findById(id: string) { return this.items.find((c) => c.id === id) ?? null; }
-  async existsByName(name: CompanyName) { return this.items.some((c) => c.name.normalized === name.normalized); }
-  async list(): Promise<Page<Company>> { return { items: this.items, total: this.items.length, page: 1, pageSize: 20 }; }
+  async save(company: Company) {
+    if (!this.items.includes(company)) this.items.push(company);
+  }
+  async findById(id: string) {
+    return this.items.find((c) => c.id === id) ?? null;
+  }
+  async existsByName(name: CompanyName) {
+    return this.items.some((c) => c.name.normalized === name.normalized);
+  }
+  async list(): Promise<Page<Company>> {
+    return { items: this.items, total: this.items.length, page: 1, pageSize: 20 };
+  }
 }
 
 const actor: ActorContext = { userId: 'u1', sessionId: 's-7', ipAddress: '10.0.0.5', device: 'jest' };
@@ -25,9 +33,21 @@ const as = (role: RoleCode, actorId: string): AccessContext => ({ actorId, grant
 const now = new Date('2026-11-10T09:00:00Z');
 
 const view = (patch: Partial<OfferView> = {}): OfferView => ({
-  id: '00000000-0000-7000-8000-000000000001', reference: 'OFF-2026-0007', companyId: 'c1', companyName: 'Banque Kasai', subject: 'Formation « Analyse financière »',
-  amount: '6797250.00', currency: 'XAF', status: 'SUBMITTED', note: '3 jours, Douala', submittedAt: '2026-11-09T08:00:00.000Z', decidedAt: null, withdrawnReason: null,
-  createdAt: '2026-11-05T08:00:00.000Z', version: 2, ...patch,
+  id: '00000000-0000-7000-8000-000000000001',
+  reference: 'OFF-2026-0007',
+  companyId: 'c1',
+  companyName: 'Banque Kasai',
+  subject: 'Formation « Analyse financière »',
+  amount: '6797250.00',
+  currency: 'XAF',
+  status: 'SUBMITTED',
+  note: '3 jours, Douala',
+  submittedAt: '2026-11-09T08:00:00.000Z',
+  decidedAt: null,
+  withdrawnReason: null,
+  createdAt: '2026-11-05T08:00:00.000Z',
+  version: 2,
+  ...patch,
 });
 
 describe('offre imprimable — charte graphique et sécurité', () => {
@@ -43,7 +63,7 @@ describe('offre imprimable — charte graphique et sécurité', () => {
     expect(html.replace(/\s/g, ' ')).toContain('6 797 250 XAF');
   });
 
-  it('ne calcule ni ne mentionne aucune taxe : le montant est celui de l\'offre', () => {
+  it("ne calcule ni ne mentionne aucune taxe : le montant est celui de l'offre", () => {
     expect(renderOfferSheet(view(), now).replace(/data:image\/png;base64,[A-Za-z0-9+/=]+/g, '')).not.toMatch(/TVA|TTC/);
   });
 
@@ -53,7 +73,10 @@ describe('offre imprimable — charte graphique et sécurité', () => {
   });
 
   it('échappe tout texte saisi, et ne contient ni script ni ressource externe', () => {
-    const html = renderOfferSheet(view({ subject: '<script>x()</script>', note: '"><img src=x onerror=y>', companyName: '<b>Acme</b>', withdrawnReason: '<i>motif</i>' }), now);
+    const html = renderOfferSheet(
+      view({ subject: '<script>x()</script>', note: '"><img src=x onerror=y>', companyName: '<b>Acme</b>', withdrawnReason: '<i>motif</i>' }),
+      now,
+    );
     expect(html).not.toMatch(/<script|<link|<iframe|href=|@import|url\(/i);
     expect(html).not.toContain('<img src=x');
     expect(html).toContain('&lt;script&gt;x()&lt;/script&gt;');
@@ -61,7 +84,7 @@ describe('offre imprimable — charte graphique et sécurité', () => {
     for (const source of [...html.matchAll(/src="([^"]*)"/g)].map((m) => m[1])) expect(source).toMatch(/^data:image\/png;base64,/);
   });
 
-  it('les dates absentes s\'affichent « — » et le motif de retrait n\'apparaît que s\'il existe', () => {
+  it("les dates absentes s'affichent « — » et le motif de retrait n'apparaît que s'il existe", () => {
     const draft = renderOfferSheet(view({ status: 'DRAFT', submittedAt: null }), now);
     expect(draft).toContain('<span class="muted">—</span>');
     expect(draft).not.toContain('Motif du retrait');
@@ -75,14 +98,31 @@ function build(recorder: { record: (r: AuditRecord) => Promise<void> } | null = 
   const audit: AuditRecord[] = [];
   const company = Company.register({ id: '00000000-0000-7000-8000-0000000000c1', name: 'Acme', ownerUserId: 'am1', now });
   companies.items.push(company);
-  const offer = Offer.create({ id: '00000000-0000-7000-8000-0000000000f1', reference: 'OFF-2026-0001', companyId: company.id, subject: 'Formation', amount: 1000, currency: 'XAF', now });
+  const offer = Offer.create({
+    id: '00000000-0000-7000-8000-0000000000f1',
+    reference: 'OFF-2026-0001',
+    companyId: company.id,
+    subject: 'Formation',
+    amount: 1000,
+    currency: 'XAF',
+    now,
+  });
   offers.items.push(offer);
-  const exporter = new ExportOfferSheetHandler(offers, companies, recorder ?? { record: async (r: AuditRecord) => { audit.push(r); } }, { now: () => now });
+  const exporter = new ExportOfferSheetHandler(
+    offers,
+    companies,
+    recorder ?? {
+      record: async (r: AuditRecord) => {
+        audit.push(r);
+      },
+    },
+    { now: () => now },
+  );
   return { exporter, audit, offer };
 }
 
-describe('export de l\'offre — portée et audit', () => {
-  it('le propriétaire exporte ; l\'export est tracé (qui, session, d\'où) sans recopier le contenu', async () => {
+describe("export de l'offre — portée et audit", () => {
+  it("le propriétaire exporte ; l'export est tracé (qui, session, d'où) sans recopier le contenu", async () => {
     const { exporter, audit, offer } = build();
     const out = await exporter.execute({ id: offer.id, access: as(RoleCode.AccountManager, 'am1'), actor });
     expect(out.html).toContain('<h1>OFFRE</h1>');
@@ -92,7 +132,7 @@ describe('export de l\'offre — portée et audit', () => {
     expect(audit[0].newValue).toEqual({ document: 'offre', reference: 'OFF-2026-0001', status: 'DRAFT' });
   });
 
-  it('IDOR : l\'offre d\'un collègue est « introuvable » (même réponse qu\'un identifiant inexistant), sans trace', async () => {
+  it("IDOR : l'offre d'un collègue est « introuvable » (même réponse qu'un identifiant inexistant), sans trace", async () => {
     const { exporter, audit, offer } = build();
     const real = await exporter.execute({ id: offer.id, access: as(RoleCode.AccountManager, 'am2'), actor }).catch((e) => e);
     const missing = await exporter.execute({ id: '00000000-0000-7000-8000-00000000dead', access: as(RoleCode.AccountManager, 'am2'), actor }).catch((e) => e);
@@ -101,8 +141,12 @@ describe('export de l\'offre — portée et audit', () => {
     expect(audit).toHaveLength(0);
   });
 
-  it('si l\'audit échoue, rien n\'est remis', async () => {
-    const { exporter, offer } = build({ record: async () => { throw new Error('audit indisponible'); } });
+  it("si l'audit échoue, rien n'est remis", async () => {
+    const { exporter, offer } = build({
+      record: async () => {
+        throw new Error('audit indisponible');
+      },
+    });
     await expect(exporter.execute({ id: offer.id, access: as(RoleCode.AccountManager, 'am1'), actor })).rejects.toThrow('audit indisponible');
   });
 });

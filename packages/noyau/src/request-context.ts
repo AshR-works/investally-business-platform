@@ -9,12 +9,15 @@ export interface RequestLike {
 const MAX_DEVICE_LENGTH = 300;
 
 /** Qui agit, depuis où : IP et appareil de la requête (l'identité est ajoutée une fois l'utilisateur authentifié). */
-export function actorContextFrom(req: RequestLike, identity: { userId: string | null; sessionId: string | null } = { userId: null, sessionId: null }): ActorContext {
+export function actorContextFrom(
+  req: RequestLike,
+  identity: { userId: string | null; sessionId: string | null } = { userId: null, sessionId: null },
+): ActorContext {
   const userAgent = req.headers['user-agent'];
   return {
     userId: identity.userId,
     sessionId: identity.sessionId,
     ipAddress: req.ip ?? 'unknown',
-    device: String(Array.isArray(userAgent) ? userAgent[0] : userAgent ?? 'unknown').slice(0, MAX_DEVICE_LENGTH),
+    device: String(Array.isArray(userAgent) ? userAgent[0] : (userAgent ?? 'unknown')).slice(0, MAX_DEVICE_LENGTH),
   };
 }

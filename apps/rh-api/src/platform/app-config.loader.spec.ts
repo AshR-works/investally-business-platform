@@ -33,7 +33,10 @@ describe('Configuration de l’API RH (plan du lot §5.3 : aucune clé privée)'
     expect(() => loadRhConfig({ COMPTES_INTERNE_URL: 'http://comptes:3001/interne' })).toThrow(/invalide/);
     expect(() => loadRhConfig({ COMPTES_SERVICE_TOKEN: 'court' })).toThrow(/32 à 512/);
     expect(loadRhConfig({ NODE_ENV: 'production', COMPTES_INTERNE_URL: 'http://comptes:3001/', COMPTES_SERVICE_TOKEN: jeton })).toEqual({
-      comptesUrl: 'http://comptes:3001', jetonDeService: jeton, cacheSessionMs: 60_000, delaiComptesMs: 2_000,
+      comptesUrl: 'http://comptes:3001',
+      jetonDeService: jeton,
+      cacheSessionMs: 60_000,
+      delaiComptesMs: 2_000,
     });
     expect(loadRhConfig({})).toMatchObject({ comptesUrl: 'http://127.0.0.1:3001', jetonDeService: null });
   });

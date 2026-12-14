@@ -25,9 +25,27 @@ import { MailLink } from '../../../components/mail-link';
 const PAGE_SIZE = 20;
 
 const COLUMNS: Column<Contact>[] = [
-  { id: 'name', weight: 3, header: 'Contact', cell: (c) => <EntityLink kind="contact" id={c.id} label={`${c.firstName} ${c.lastName}`}><EntityCell name={`${c.firstName} ${c.lastName}`} /></EntityLink> },
+  {
+    id: 'name',
+    weight: 3,
+    header: 'Contact',
+    cell: (c) => (
+      <EntityLink kind="contact" id={c.id} label={`${c.firstName} ${c.lastName}`}>
+        <EntityCell name={`${c.firstName} ${c.lastName}`} />
+      </EntityLink>
+    ),
+  },
   { id: 'role', weight: 2, header: 'Fonction', cell: (c) => <Badge tone="neutral">{contactRoleLabel(c.role)}</Badge> },
-  { id: 'company', weight: 3, header: 'Entreprise', cell: (c) => <EntityLink kind="company" id={c.companyId} label={c.companyName}>{c.companyName}</EntityLink> },
+  {
+    id: 'company',
+    weight: 3,
+    header: 'Entreprise',
+    cell: (c) => (
+      <EntityLink kind="company" id={c.companyId} label={c.companyName}>
+        {c.companyName}
+      </EntityLink>
+    ),
+  },
   { id: 'email', weight: 3.2, header: 'E-mail', cell: (c) => <MailLink email={c.email} /> },
   { id: 'phone', weight: 2.4, header: 'Téléphone', cell: (c) => c.phone ?? <span className="text-ink-2">—</span> },
 ];
@@ -86,26 +104,52 @@ export default function ContactsPage() {
         eyebrow="Business Development"
         title="Contacts"
         description="Les interlocuteurs des entreprises visibles selon votre périmètre."
-        actions={canCreate && (
-          <button type="button" onClick={() => setCreating(true)} className="inline-flex items-center gap-2">
-            <Icon name="plus" className="size-4" />Nouveau contact
-          </button>
-        )}
+        actions={
+          canCreate && (
+            <button type="button" onClick={() => setCreating(true)} className="inline-flex items-center gap-2">
+              <Icon name="plus" className="size-4" />
+              Nouveau contact
+            </button>
+          )
+        }
       />
       <SelectionBar count={selected.size} onClear={() => setSelected(new Set())} />
       <CompanyContextBar ctx={ctx} section="Contacts" />
-      {loadError && <p role="alert" className="error">{loadError}</p>}
+      {loadError && (
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+      )}
       <Card>
         <Toolbar>
-          <p className="m-0 text-[length:var(--text-sm)] font-semibold">{data.total} contact{data.total > 1 ? 's' : ''}</p>
+          <p className="m-0 text-[length:var(--text-sm)] font-semibold">
+            {data.total} contact{data.total > 1 ? 's' : ''}
+          </p>
           <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
             Fonction
-            <select value={role} onChange={(e) => { setPage(1); setRole(e.target.value); }} style={{ width: 'auto', marginTop: 0 }}>
+            <select
+              value={role}
+              onChange={(e) => {
+                setPage(1);
+                setRole(e.target.value);
+              }}
+              style={{ width: 'auto', marginTop: 0 }}
+            >
               <option value="">Toutes</option>
-              {CONTACT_ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+              {CONTACT_ROLES.map((r) => (
+                <option key={r.value} value={r.value}>
+                  {r.label}
+                </option>
+              ))}
             </select>
           </label>
-          <SearchField label="Rechercher un contact" onSearch={(value) => { setPage(1); setQuery(value); }} />
+          <SearchField
+            label="Rechercher un contact"
+            onSearch={(value) => {
+              setPage(1);
+              setQuery(value);
+            }}
+          />
         </Toolbar>
         <DataTable
           caption="Contacts"
@@ -119,7 +163,18 @@ export default function ContactsPage() {
         />
         <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onPage={setPage} />
       </Card>
-      {creating && <ContactDialog onClose={() => setCreating(false)} onDone={async () => { setCreating(false); setPage(1); setQuery(''); setRole(''); await load(); }} />}
+      {creating && (
+        <ContactDialog
+          onClose={() => setCreating(false)}
+          onDone={async () => {
+            setCreating(false);
+            setPage(1);
+            setQuery('');
+            setRole('');
+            await load();
+          }}
+        />
+      )}
     </>
   );
 }

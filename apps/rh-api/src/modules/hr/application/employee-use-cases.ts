@@ -115,7 +115,14 @@ export class RegisterEmployeeUseCase {
       await assertUnique(this.employees, employee);
       await this.employees.save(employee);
       const view = toEmployeeView(employee, await namesOf(this.employees, this.users, employee));
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'Employee', entityId: employee.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'Employee',
+        entityId: employee.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -151,7 +158,8 @@ export class UpdateEmployeeUseCase {
   async execute(command: UpdateEmployeeCommand): Promise<EmployeeView> {
     return this.unitOfWork.run(async () => {
       const employee = await employeeInScope(this.employees, command.id, command.access, 'hr.employee.update');
-      if (employee.version !== command.version) throw new DomainError('CONFLICT', "L'employé a été modifié par un autre utilisateur : rechargez-le avant de le modifier");
+      if (employee.version !== command.version)
+        throw new DomainError('CONFLICT', "L'employé a été modifié par un autre utilisateur : rechargez-le avant de le modifier");
       const before = toEmployeeView(employee, await namesOf(this.employees, this.users, employee));
       // Les contrôles qui dépendent d'autres employés ou comptes se font AVANT de modifier la fiche : une saisie refusée ne laisse rien derrière elle.
       if (command.managerEmployeeId !== undefined) await assertManager(this.employees, employee.id, command.managerEmployeeId || null);
@@ -161,7 +169,15 @@ export class UpdateEmployeeUseCase {
       await this.employees.save(employee);
       const saved = (await this.employees.findById(employee.id)) ?? employee;
       const after = toEmployeeView(saved, await namesOf(this.employees, this.users, saved));
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'Employee', entityId: employee.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'Employee',
+        entityId: employee.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -195,14 +211,20 @@ export class SetEmployeeStatusUseCase {
   ) {}
 
   async execute(command: SetEmployeeStatusCommand): Promise<EmployeeView> {
-    if (command.status !== EmployeeStatus.Archived && command.status !== EmployeeStatus.Active) throw new DomainError('VALIDATION', "L'état demandé est inconnu (archivé ou actif)");
+    if (command.status !== EmployeeStatus.Archived && command.status !== EmployeeStatus.Active)
+      throw new DomainError('VALIDATION', "L'état demandé est inconnu (archivé ou actif)");
     return this.unitOfWork.run(async () => {
       const employee = await employeeInScope(this.employees, command.id, command.access, 'hr.employee.archive');
-      if (employee.version !== command.version) throw new DomainError('CONFLICT', "L'employé a été modifié par un autre utilisateur : rechargez-le avant de continuer");
+      if (employee.version !== command.version)
+        throw new DomainError('CONFLICT', "L'employé a été modifié par un autre utilisateur : rechargez-le avant de continuer");
       const before = toEmployeeView(employee, await namesOf(this.employees, this.users, employee));
       if (command.status === EmployeeStatus.Archived) {
         const team = (await this.employees.allActive(MAX_ORG)).filter((e) => e.managerEmployeeId === employee.id);
-        if (team.length > 0) throw new DomainError('INVARIANT_VIOLATION', `${team.length} collaborateur${team.length > 1 ? 's' : ''} en poste ${team.length > 1 ? 'ont' : 'a'} cet employé pour responsable : réaffectez-les d'abord`);
+        if (team.length > 0)
+          throw new DomainError(
+            'INVARIANT_VIOLATION',
+            `${team.length} collaborateur${team.length > 1 ? 's' : ''} en poste ${team.length > 1 ? 'ont' : 'a'} cet employé pour responsable : réaffectez-les d'abord`,
+          );
         employee.archive({ leftOn: command.leftOn, reason: command.reason, now: this.clock.now() });
       } else {
         employee.reactivate();
@@ -210,7 +232,15 @@ export class SetEmployeeStatusUseCase {
       await this.employees.save(employee);
       const saved = (await this.employees.findById(employee.id)) ?? employee;
       const after = toEmployeeView(saved, await namesOf(this.employees, this.users, saved));
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'Employee', entityId: employee.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'Employee',
+        entityId: employee.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -257,14 +287,32 @@ export class ListEmployeesHandler {
     const visibility = visibilityFor(query.access, 'hr.employee.read');
     const status = query.status && Object.values(EmployeeStatus).includes(query.status as EmployeeStatus) ? (query.status as EmployeeStatus) : undefined;
     const result = await this.employees.list({
-      ...normalizePage(query), search: query.search?.trim() || undefined, status, department: query.department?.trim() || undefined,
+      ...normalizePage(query),
+      search: query.search?.trim() || undefined,
+      status,
+      department: query.department?.trim() || undefined,
       userIds: visibility.unrestricted ? undefined : visibility.ownerIds,
     });
-    const managers = new Map((await this.employees.findByIds([...new Set(result.items.flatMap((e) => (e.managerEmployeeId ? [e.managerEmployeeId] : [])))])).map((m) => [m.id, m.fullName]));
-    const accounts = new Map((await sansPanneDesComptes(this.users.findMany([...new Set(result.items.flatMap((e) => (e.userId ? [e.userId] : [])))]), [])).map((u) => [u.id, u.displayName]));
+    const managers = new Map(
+      (await this.employees.findByIds([...new Set(result.items.flatMap((e) => (e.managerEmployeeId ? [e.managerEmployeeId] : [])))])).map((m) => [
+        m.id,
+        m.fullName,
+      ]),
+    );
+    const accounts = new Map(
+      (await sansPanneDesComptes(this.users.findMany([...new Set(result.items.flatMap((e) => (e.userId ? [e.userId] : [])))]), [])).map((u) => [
+        u.id,
+        u.displayName,
+      ]),
+    );
     return {
       ...result,
-      items: result.items.map((e) => toEmployeeView(e, { manager: e.managerEmployeeId ? (managers.get(e.managerEmployeeId) ?? null) : null, user: e.userId ? (accounts.get(e.userId) ?? null) : null })),
+      items: result.items.map((e) =>
+        toEmployeeView(e, {
+          manager: e.managerEmployeeId ? (managers.get(e.managerEmployeeId) ?? null) : null,
+          user: e.userId ? (accounts.get(e.userId) ?? null) : null,
+        }),
+      ),
     };
   }
 }
@@ -275,7 +323,11 @@ export class ListDirectoryHandler {
   constructor(@Inject(EMPLOYEE_REPOSITORY) private readonly employees: EmployeeRepository) {}
 
   async execute(query: { page: number; pageSize: number; search?: string; department?: string }): Promise<Page<DirectoryEntry>> {
-    const result = await this.employees.listActive({ ...normalizePage(query), search: query.search?.trim() || undefined, department: query.department?.trim() || undefined });
+    const result = await this.employees.listActive({
+      ...normalizePage(query),
+      search: query.search?.trim() || undefined,
+      department: query.department?.trim() || undefined,
+    });
     return { ...result, items: result.items.map(toDirectoryEntry) };
   }
 }

@@ -33,7 +33,10 @@ describe('Configuration de l’API Finance (comme la RH : aucune clé privée)',
     expect(() => loadFinanceConfig({ COMPTES_INTERNE_URL: 'http://comptes:3001/interne' })).toThrow(/invalide/);
     expect(() => loadFinanceConfig({ COMPTES_SERVICE_TOKEN: 'court' })).toThrow(/32 à 512/);
     expect(loadFinanceConfig({ NODE_ENV: 'production', COMPTES_INTERNE_URL: 'http://comptes:3001/', COMPTES_SERVICE_TOKEN: jeton })).toEqual({
-      comptesUrl: 'http://comptes:3001', jetonDeService: jeton, cacheSessionMs: 60_000, delaiComptesMs: 2_000,
+      comptesUrl: 'http://comptes:3001',
+      jetonDeService: jeton,
+      cacheSessionMs: 60_000,
+      delaiComptesMs: 2_000,
     });
     expect(loadFinanceConfig({})).toMatchObject({ comptesUrl: 'http://127.0.0.1:3001', jetonDeService: null });
   });

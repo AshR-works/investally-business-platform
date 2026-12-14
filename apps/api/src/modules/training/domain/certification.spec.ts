@@ -16,26 +16,37 @@ const expectError = (fn: () => unknown, code: string, message: RegExp) => {
 };
 
 describe('Type délivré', () => {
-  it('ne connaît que le certificat et l\'attestation', () => {
+  it("ne connaît que le certificat et l'attestation", () => {
     expect(CERTIFICATION_KINDS).toEqual(['CERTIFICATE', 'ATTESTATION']);
     expect(parseCertificationKind('CERTIFICATE')).toBe('CERTIFICATE');
     expectError(() => parseCertificationKind('DIPLOME'), 'VALIDATION', /certificat ou une attestation/);
   });
 
-  it('la délivrance elle-même refuse un type invalide (pas seulement la validation d\'entrée)', () => {
-    expectError(() => Certification.issue({ id: 'c1', enrollmentId: 'en1', kind: 'DIPLOME', referenceNumber: 'CERT-2026-000099', issuedByUserId: 'u1', now: NOW }), 'VALIDATION', /certificat ou une attestation/);
+  it("la délivrance elle-même refuse un type invalide (pas seulement la validation d'entrée)", () => {
+    expectError(
+      () => Certification.issue({ id: 'c1', enrollmentId: 'en1', kind: 'DIPLOME', referenceNumber: 'CERT-2026-000099', issuedByUserId: 'u1', now: NOW }),
+      'VALIDATION',
+      /certificat ou une attestation/,
+    );
   });
 });
 
 describe('Délivrance', () => {
   it('se crée délivrée, version 1', () => {
     const c = Certification.issue({ id: 'c1', enrollmentId: 'en1', kind: 'CERTIFICATE', referenceNumber: 'CERT-2026-000001', issuedByUserId: 'u1', now: NOW });
-    expect(c).toMatchObject({ enrollmentId: 'en1', kind: 'CERTIFICATE', referenceNumber: 'CERT-2026-000001', status: 'ISSUED', issuedByUserId: 'u1', version: 1 });
+    expect(c).toMatchObject({
+      enrollmentId: 'en1',
+      kind: 'CERTIFICATE',
+      referenceNumber: 'CERT-2026-000001',
+      status: 'ISSUED',
+      issuedByUserId: 'u1',
+      version: 1,
+    });
     expect(c.revokedByUserId).toBeNull();
     expect(c.revokeReason).toBeNull();
   });
 
-  it('se révoque avec justification obligatoire, retient l\'auteur et la date de révocation', () => {
+  it("se révoque avec justification obligatoire, retient l'auteur et la date de révocation", () => {
     const c = Certification.issue({ id: 'c1', enrollmentId: 'en1', kind: 'ATTESTATION', referenceNumber: 'CERT-2026-000002', issuedByUserId: 'u1', now: NOW });
     const later = new Date('2026-11-07T10:00:00Z');
     c.revoke({ reason: 'Fraude constatée', by: 'u2', now: later });

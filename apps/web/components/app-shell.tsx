@@ -15,8 +15,10 @@ import { Icon, type IconName } from './icon';
 export const FOCUS_SEARCH_EVENT = 'investally:focus-search';
 
 /** Navigation fixe à gauche (le panneau garde sa place) ou, une fois dépliée depuis le rail, PAR-DESSUS le contenu sans le déplacer. */
-const NAV_STICKY = 'min-[901px]:sticky min-[901px]:top-3 min-[901px]:col-start-1 min-[901px]:h-[calc(100vh-24px)] min-[901px]:w-[var(--nav-w)] min-[901px]:justify-self-start';
-const NAV_OVERLAY = 'min-[901px]:fixed min-[901px]:left-3 min-[901px]:top-3 min-[901px]:z-40 min-[901px]:h-[calc(100vh-24px)] min-[901px]:w-72 min-[901px]:rounded-card min-[901px]:bg-surface min-[901px]:shadow-[var(--shadow-3)]';
+const NAV_STICKY =
+  'min-[901px]:sticky min-[901px]:top-3 min-[901px]:col-start-1 min-[901px]:h-[calc(100vh-24px)] min-[901px]:w-[var(--nav-w)] min-[901px]:justify-self-start';
+const NAV_OVERLAY =
+  'min-[901px]:fixed min-[901px]:left-3 min-[901px]:top-3 min-[901px]:z-40 min-[901px]:h-[calc(100vh-24px)] min-[901px]:w-72 min-[901px]:rounded-card min-[901px]:bg-surface min-[901px]:shadow-[var(--shadow-3)]';
 
 /**
  * Coque de toutes les pages connectées (EXD-01, EXD-05, EXD-10, EXD-11) :
@@ -78,7 +80,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Domaines du menu (D51) : une seule rubrique ouverte à la fois, par défaut celle de la page courante ; rien n'est mémorisé d'une page à l'autre (lot A).
   const isOpen = (domain: Domain) => isDomainOpen(manual, active?.group, domain);
   const onToggleDomain = (domain: Domain) => setManual((current) => toggleDomain(current, active?.group, domain));
-  const initials = (profile?.displayName ?? '?').split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase();
+  const initials = (profile?.displayName ?? '?')
+    .split(/\s+/)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
   const railOnly = 'group-data-[look=rail]/nav:min-[901px]:sr-only';
   const centered = 'group-data-[look=rail]/nav:min-[901px]:justify-center';
 
@@ -87,7 +94,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       data-nav={hub ? 'full' : 'rail'}
       className="group/shell grid min-h-screen bg-canvas p-3 text-ink [--nav-w:272px] [--panel-max:1440px] data-[nav=rail]:[--nav-w:84px] max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:p-0 min-[901px]:grid-cols-[minmax(var(--nav-w),1fr)_minmax(0,var(--panel-max))_minmax(0,1fr)]"
     >
-      <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:shadow-[var(--shadow-2)]">
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:shadow-[var(--shadow-2)]"
+      >
         Aller au contenu
       </a>
 
@@ -101,8 +111,20 @@ export function AppShell({ children }: { children: ReactNode }) {
         className={`group/nav flex flex-col gap-1 overflow-y-auto px-4 py-4 ${overlay ? NAV_OVERLAY : NAV_STICKY} max-[900px]:fixed max-[900px]:inset-y-0 max-[900px]:left-0 max-[900px]:z-40 max-[900px]:w-72 max-[900px]:bg-surface max-[900px]:shadow-[var(--shadow-3)] max-[900px]:transition-transform data-[look=rail]:min-[901px]:items-center data-[look=rail]:min-[901px]:px-2 ${drawer ? '' : 'max-[900px]:invisible max-[900px]:-translate-x-full'}`}
       >
         <Link href="/" aria-label="Investally — Vue d’ensemble" className="mb-4 block rounded-control px-3 py-1">
-          <img src="/brand/logo-investally-rectangle.png" alt="" width={1000} height={299} className="logo-img h-auto w-[150px] group-data-[look=rail]/nav:min-[901px]:hidden" />
-          <img src="/brand/logo-investally-symbole.png" alt="" width={240} height={225} className="logo-img hidden h-auto w-10 group-data-[look=rail]/nav:min-[901px]:block" />
+          <img
+            src="/brand/logo-investally-rectangle.png"
+            alt=""
+            width={1000}
+            height={299}
+            className="logo-img h-auto w-[150px] group-data-[look=rail]/nav:min-[901px]:hidden"
+          />
+          <img
+            src="/brand/logo-investally-symbole.png"
+            alt=""
+            width={240}
+            height={225}
+            className="logo-img hidden h-auto w-10 group-data-[look=rail]/nav:min-[901px]:block"
+          />
         </Link>
 
         <nav aria-label="Navigation principale" className="flex w-full flex-1 flex-col gap-0.5">
@@ -113,7 +135,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             return (
               <div key={domain} className="flex flex-col gap-0.5">
                 {/* Rail replié (bureau) : pas de bouton, le domaine n'est qu'un séparateur lu par les lecteurs d'écran et toutes les entrées restent visibles. */}
-                <p className={`hidden px-3 pb-2 pt-5 text-xs font-semibold uppercase tracking-[0.14em] text-ink-2 ${railOnly} group-data-[look=rail]/nav:min-[901px]:block`}>{domain}</p>
+                <p
+                  className={`hidden px-3 pb-2 pt-5 text-xs font-semibold uppercase tracking-[0.14em] text-ink-2 ${railOnly} group-data-[look=rail]/nav:min-[901px]:block`}
+                >
+                  {domain}
+                </p>
                 <button
                   type="button"
                   aria-expanded={open}
@@ -126,7 +152,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </button>
                 <div id={listId} className={open ? 'flex flex-col gap-0.5' : 'hidden flex-col gap-0.5 group-data-[look=rail]/nav:min-[901px]:flex'}>
                   {items.map((m) => (
-                    <ShellLink key={m.id} href={m.href!} icon={m.icon} label={m.label} current={active?.id === m.id} railOnly={railOnly} centered={centered} rail={look === 'rail'} />
+                    <ShellLink
+                      key={m.id}
+                      href={m.href!}
+                      icon={m.icon}
+                      label={m.label}
+                      current={active?.id === m.id}
+                      railOnly={railOnly}
+                      centered={centered}
+                      rail={look === 'rail'}
+                    />
                   ))}
                 </div>
               </div>
@@ -149,7 +184,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
 
         <div className="mt-3 flex flex-col gap-0.5 border-t border-line pt-3 group-data-[look=rail]/nav:min-[901px]:items-center">
-          <ShellLink href="/account" icon="user" label="Mon compte" current={pathname.startsWith('/account')} railOnly={railOnly} centered={centered} rail={look === 'rail'} />
+          <ShellLink
+            href="/account"
+            icon="user"
+            label="Mon compte"
+            current={pathname.startsWith('/account')}
+            railOnly={railOnly}
+            centered={centered}
+            rail={look === 'rail'}
+          />
           <button
             type="button"
             onClick={() => void logout()}
@@ -193,7 +236,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-current={pathname.startsWith('/account') ? 'page' : undefined}
               className="flex items-center gap-3 rounded-control border-l border-line py-1 pl-4 pr-2 text-ink no-underline hover:bg-surface-2"
             >
-              <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-brand text-sm font-bold text-brand-ink">{initials}</span>
+              <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-brand text-sm font-bold text-brand-ink">
+                {initials}
+              </span>
               <div className="leading-tight max-[900px]:hidden">
                 <strong className="block text-sm">{profile?.displayName}</strong>
                 <span className="text-xs text-ink-2">{profile?.roles.map(roleLabel).join(', ')}</span>
@@ -210,7 +255,23 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 /** Lien de navigation : pictogramme + libellé (le libellé reste lu par les lecteurs d'écran quand le rail est replié). */
-function ShellLink({ href, icon, label, current, railOnly, centered, rail }: { href: string; icon: IconName; label: string; current: boolean; railOnly: string; centered: string; rail: boolean }) {
+function ShellLink({
+  href,
+  icon,
+  label,
+  current,
+  railOnly,
+  centered,
+  rail,
+}: {
+  href: string;
+  icon: IconName;
+  label: string;
+  current: boolean;
+  railOnly: string;
+  centered: string;
+  rail: boolean;
+}) {
   return (
     <Link
       href={href}

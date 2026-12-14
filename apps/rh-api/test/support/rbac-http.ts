@@ -30,7 +30,11 @@ export class Api {
     const bytes = Buffer.from(await res.arrayBuffer());
     const text = bytes.toString('utf8');
     let body: unknown = null;
-    try { body = text ? JSON.parse(text) : null; } catch { body = text; }
+    try {
+      body = text ? JSON.parse(text) : null;
+    } catch {
+      body = text;
+    }
     return { status: res.status, headers: res.headers, body, bytes };
   }
 }

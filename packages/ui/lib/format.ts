@@ -35,4 +35,3 @@ export function precheckFile(file: { name: string; size: number }, rules: { maxB
   if (!rules.formats.includes(extensionOf(file.name))) return `Formats acceptés : ${rules.formats.map((f) => f.toUpperCase()).join(', ')}.`;
   return null;
 }
-

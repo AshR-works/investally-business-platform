@@ -17,7 +17,8 @@ const as = (role: RoleCode, actorId: string): AccessContext => ({ actorId, grant
 const RANK = { [Scope.Own]: 1, [Scope.Team]: 2, [Scope.All]: 3 };
 const withRoles = (actorId: string, ...roles: RoleCode[]): AccessContext => {
   const best = new Map<string, Scope>();
-  for (const grant of roles.flatMap((role) => resolveGrants(role))) if (!best.has(grant.permission) || RANK[grant.scope] > RANK[best.get(grant.permission)!]) best.set(grant.permission, grant.scope);
+  for (const grant of roles.flatMap((role) => resolveGrants(role)))
+    if (!best.has(grant.permission) || RANK[grant.scope] > RANK[best.get(grant.permission)!]) best.set(grant.permission, grant.scope);
   return { actorId, grants: [...best].map(([permission, scope]) => ({ permission, scope })), teamMemberIds: [] };
 };
 // 2026-11-10 est un mardi.
@@ -33,7 +34,14 @@ const hr = as(RoleCode.Hr, 'u-hr');
 const root = as(RoleCode.SuperAdmin, 'u-root');
 const nobody: AccessContext = { actorId: 'u-none', grants: [], teamMemberIds: [] };
 // Droit de déclarer en portée Équipe sans fiche employé liée : il ne donne rien (l'équipe se lit dans l'organigramme RH, pas dans `teamMemberIds`).
-const teamDeclare: AccessContext = { actorId: 'u-team', grants: [{ permission: 'hr.presence.declare', scope: Scope.Team }, { permission: 'hr.presence.read', scope: Scope.Own }], teamMemberIds: [uuid(2)] };
+const teamDeclare: AccessContext = {
+  actorId: 'u-team',
+  grants: [
+    { permission: 'hr.presence.declare', scope: Scope.Team },
+    { permission: 'hr.presence.read', scope: Scope.Own },
+  ],
+  teamMemberIds: [uuid(2)],
+};
 
 const ID = { boss: uuid(1), claire: uuid(2), sam: uuid(4), paul: uuid(5), hr: uuid(6), left: uuid(8), newbie: uuid(9) };
 
@@ -43,13 +51,29 @@ function build() {
   const leave = new InMemoryLeaveRequests();
   const audit: AuditRecord[] = [];
   let seq = 0;
-  const recorder = { record: async (r: AuditRecord) => { audit.push(r); } };
+  const recorder = {
+    record: async (r: AuditRecord) => {
+      audit.push(r);
+    },
+  };
   const unitOfWork = { run: <T>(work: () => Promise<T>) => work() };
   const clock = { now: () => now };
   const ids = { next: () => uuid(900 + ++seq) };
 
   const person = (key: keyof typeof ID, firstName: string, user: string | null, over: { manager?: string; hiredOn?: string; department?: string } = {}) =>
-    employees.items.push(Employee.register({ id: ID[key], lastName: 'Test', firstName, jobTitle: 'Poste', department: over.department ?? 'Dép', managerEmployeeId: over.manager ?? null, userId: user, hiredOn: over.hiredOn ?? '2020-01-01', now }));
+    employees.items.push(
+      Employee.register({
+        id: ID[key],
+        lastName: 'Test',
+        firstName,
+        jobTitle: 'Poste',
+        department: over.department ?? 'Dép',
+        managerEmployeeId: over.manager ?? null,
+        userId: user,
+        hiredOn: over.hiredOn ?? '2020-01-01',
+        now,
+      }),
+    );
   person('boss', 'Bruno', 'u-boss');
   person('claire', 'Claire', 'u-claire');
   person('sam', 'Sam', 'u-sam', { manager: ID.claire });
@@ -60,7 +84,10 @@ function build() {
   person('newbie', 'Nina', 'u-newbie', { hiredOn: '2026-11-12' });
 
   return {
-    employees, presences, leave, audit,
+    employees,
+    presences,
+    leave,
+    audit,
     declare: new DeclarePresenceUseCase(employees, presences, leave, recorder, unitOfWork, clock, ids),
     remove: new RemovePresenceUseCase(employees, presences, recorder, unitOfWork, clock),
     board: new GetPresenceBoardHandler(employees, presences, leave),
@@ -69,7 +96,19 @@ function build() {
 
 let leaveSeq = 0;
 const approvedLeave = (employeeId: string, start: string, end: string, over: { startHalf?: boolean; endHalf?: boolean } = {}) =>
-  LeaveRequest.create({ id: uuid(700 + (leaveSeq += 1)), employeeId, leaveTypeId: uuid(300), start, end, startHalf: over.startHalf ?? false, endHalf: over.endHalf ?? false, days: 1, requestedByUserId: 'u-hr', now, approvedBy: 'u-hr' });
+  LeaveRequest.create({
+    id: uuid(700 + (leaveSeq += 1)),
+    employeeId,
+    leaveTypeId: uuid(300),
+    start,
+    end,
+    startHalf: over.startHalf ?? false,
+    endHalf: over.endHalf ?? false,
+    days: 1,
+    requestedByUserId: 'u-hr',
+    now,
+    approvedBy: 'u-hr',
+  });
 
 describe('Présences : déclarer', () => {
   it('l’employé déclare sa présence du jour ; audit', async () => {
@@ -106,21 +145,33 @@ describe('Présences : déclarer', () => {
     const w = build();
     await expect(w.declare.execute({ day: TODAY, mode: 'REMOTE', access: nobody, actor: actorOf('u-none') })).rejects.toMatchObject({ code: 'FORBIDDEN' });
     const stranger = as(RoleCode.Support, 'u-stranger');
-    await expect(w.declare.execute({ day: TODAY, mode: 'REMOTE', access: stranger, actor: actorOf('u-stranger') })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringMatching(/fiche employé/) });
+    await expect(w.declare.execute({ day: TODAY, mode: 'REMOTE', access: stranger, actor: actorOf('u-stranger') })).rejects.toMatchObject({
+      code: 'VALIDATION',
+      message: expect.stringMatching(/fiche employé/),
+    });
     expect(w.presences.items).toHaveLength(0);
     expect(w.audit).toHaveLength(0);
   });
 
-  it.each([['collègue', paul], ['responsable', claire], ['Direction', boss], ['droit en portée Équipe', teamDeclare]])('%s ne déclare pas pour un autre : « introuvable »', async (_l, access) => {
+  it.each([
+    ['collègue', paul],
+    ['responsable', claire],
+    ['Direction', boss],
+    ['droit en portée Équipe', teamDeclare],
+  ])('%s ne déclare pas pour un autre : « introuvable »', async (_l, access) => {
     const w = build();
-    await expect(w.declare.execute({ employeeId: ID.sam, day: TODAY, mode: 'REMOTE', access, actor: actorOf(access.actorId) })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(w.declare.execute({ employeeId: ID.sam, day: TODAY, mode: 'REMOTE', access, actor: actorOf(access.actorId) })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
     expect(w.presences.items).toHaveLength(0);
     expect(w.audit).toHaveLength(0);
   });
 
   it('un employé inexistant est « introuvable » (même réponse qu’un employé hors périmètre)', async () => {
     const w = build();
-    await expect(w.declare.execute({ employeeId: uuid(999), day: TODAY, mode: 'REMOTE', access: hr, actor: actorOf('u-hr') })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(w.declare.execute({ employeeId: uuid(999), day: TODAY, mode: 'REMOTE', access: hr, actor: actorOf('u-hr') })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
   });
 
   it('le Super administrateur déclare pour tous', async () => {
@@ -132,7 +183,10 @@ describe('Présences : déclarer', () => {
     const w = build();
     await expect(w.declare.execute({ day: TODAY, mode: 'HEURES', access: sam, actor: actorOf('u-sam') })).rejects.toMatchObject({ code: 'VALIDATION' });
     await expect(w.declare.execute({ day: '2026-13-01', mode: 'REMOTE', access: sam, actor: actorOf('u-sam') })).rejects.toMatchObject({ code: 'VALIDATION' });
-    await expect(w.declare.execute({ employeeId: ID.left, day: '2026-06-01', mode: 'REMOTE', access: hr, actor: actorOf('u-hr') })).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringMatching(/archivé/) });
+    await expect(w.declare.execute({ employeeId: ID.left, day: '2026-06-01', mode: 'REMOTE', access: hr, actor: actorOf('u-hr') })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: expect.stringMatching(/archivé/),
+    });
     expect(w.presences.items).toHaveLength(0);
   });
 
@@ -143,8 +197,14 @@ describe('Présences : déclarer', () => {
         const view = await w.declare.execute({ day, mode: 'REMOTE', access: sam, actor: actorOf('u-sam') });
         expect(view.day).toBe(day);
       }
-      await expect(w.declare.execute({ day: '2026-11-02', mode: 'REMOTE', access: sam, actor: actorOf('u-sam') })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringMatching(/trop ancien.*7 jours/) });
-      await expect(w.declare.execute({ day: '2026-12-11', mode: 'REMOTE', access: sam, actor: actorOf('u-sam') })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringMatching(/trop lointain.*30 jours/) });
+      await expect(w.declare.execute({ day: '2026-11-02', mode: 'REMOTE', access: sam, actor: actorOf('u-sam') })).rejects.toMatchObject({
+        code: 'VALIDATION',
+        message: expect.stringMatching(/trop ancien.*7 jours/),
+      });
+      await expect(w.declare.execute({ day: '2026-12-11', mode: 'REMOTE', access: sam, actor: actorOf('u-sam') })).rejects.toMatchObject({
+        code: 'VALIDATION',
+        message: expect.stringMatching(/trop lointain.*30 jours/),
+      });
     });
 
     it('RH : 90 jours en arrière et en avant, bornes comprises', async () => {
@@ -152,14 +212,24 @@ describe('Présences : déclarer', () => {
       for (const day of ['2026-08-12', '2027-02-08']) {
         expect((await w.declare.execute({ employeeId: ID.sam, day, mode: 'REMOTE', access: hr, actor: actorOf('u-hr') })).day).toBe(day);
       }
-      await expect(w.declare.execute({ employeeId: ID.sam, day: '2026-08-11', mode: 'REMOTE', access: hr, actor: actorOf('u-hr') })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringMatching(/90 jours/) });
-      await expect(w.declare.execute({ employeeId: ID.sam, day: '2027-02-09', mode: 'REMOTE', access: hr, actor: actorOf('u-hr') })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringMatching(/90 jours/) });
+      await expect(w.declare.execute({ employeeId: ID.sam, day: '2026-08-11', mode: 'REMOTE', access: hr, actor: actorOf('u-hr') })).rejects.toMatchObject({
+        code: 'VALIDATION',
+        message: expect.stringMatching(/90 jours/),
+      });
+      await expect(w.declare.execute({ employeeId: ID.sam, day: '2027-02-09', mode: 'REMOTE', access: hr, actor: actorOf('u-hr') })).rejects.toMatchObject({
+        code: 'VALIDATION',
+        message: expect.stringMatching(/90 jours/),
+      });
     });
 
     it('jamais avant l’entrée ni après le départ de l’employé', async () => {
       const w = build();
-      await expect(w.declare.execute({ day: '2026-11-11', mode: 'REMOTE', access: as(RoleCode.Support, 'u-newbie'), actor: actorOf('u-newbie') })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringMatching(/avant la date d'entrée/) });
-      expect((await w.declare.execute({ day: '2026-11-12', mode: 'REMOTE', access: as(RoleCode.Support, 'u-newbie'), actor: actorOf('u-newbie') })).day).toBe('2026-11-12');
+      await expect(
+        w.declare.execute({ day: '2026-11-11', mode: 'REMOTE', access: as(RoleCode.Support, 'u-newbie'), actor: actorOf('u-newbie') }),
+      ).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringMatching(/avant la date d'entrée/) });
+      expect((await w.declare.execute({ day: '2026-11-12', mode: 'REMOTE', access: as(RoleCode.Support, 'u-newbie'), actor: actorOf('u-newbie') })).day).toBe(
+        '2026-11-12',
+      );
     });
   });
 
@@ -168,7 +238,10 @@ describe('Présences : déclarer', () => {
       const w = build();
       await w.leave.save(approvedLeave(ID.sam, '2026-11-10', '2026-11-12'));
       for (const day of ['2026-11-10', '2026-11-11', '2026-11-12']) {
-        await expect(w.declare.execute({ day, mode: 'REMOTE', access: sam, actor: actorOf('u-sam') })).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringMatching(/absence validée/) });
+        await expect(w.declare.execute({ day, mode: 'REMOTE', access: sam, actor: actorOf('u-sam') })).rejects.toMatchObject({
+          code: 'CONFLICT',
+          message: expect.stringMatching(/absence validée/),
+        });
       }
       expect((await w.declare.execute({ day: '2026-11-13', mode: 'REMOTE', access: sam, actor: actorOf('u-sam') })).day).toBe('2026-11-13');
       expect((await w.declare.execute({ day: '2026-11-09', mode: 'REMOTE', access: sam, actor: actorOf('u-sam') })).day).toBe('2026-11-09');
@@ -184,7 +257,18 @@ describe('Présences : déclarer', () => {
 
     it('une demande en attente ne bloque pas ; l’absence d’un autre employé non plus', async () => {
       const w = build();
-      const pending = LeaveRequest.create({ id: uuid(777), employeeId: ID.sam, leaveTypeId: uuid(300), start: TODAY, end: TODAY, startHalf: false, endHalf: false, days: 1, requestedByUserId: 'u-sam', now });
+      const pending = LeaveRequest.create({
+        id: uuid(777),
+        employeeId: ID.sam,
+        leaveTypeId: uuid(300),
+        start: TODAY,
+        end: TODAY,
+        startHalf: false,
+        endHalf: false,
+        days: 1,
+        requestedByUserId: 'u-sam',
+        now,
+      });
       await w.leave.save(pending);
       await w.leave.save(approvedLeave(ID.paul, TODAY, TODAY));
       expect((await w.declare.execute({ day: TODAY, mode: 'REMOTE', access: sam, actor: actorOf('u-sam') })).mode).toBe('REMOTE');
@@ -195,8 +279,12 @@ describe('Présences : déclarer', () => {
 describe('Présences : retirer', () => {
   it('la RH retire une présence restée après le départ d’un employé archivé ; déclarer pour lui reste refusé', async () => {
     const w = build();
-    w.presences.items.push(PresenceDeclaration.declare({ id: uuid(800), employeeId: ID.left, day: '2026-11-08', mode: 'REMOTE', declaredByUserId: 'u-hr', now }));
-    await expect(w.declare.execute({ employeeId: ID.left, day: '2026-11-09', mode: 'REMOTE', access: hr, actor: actorOf('u-hr') })).rejects.toMatchObject({ code: 'CONFLICT' });
+    w.presences.items.push(
+      PresenceDeclaration.declare({ id: uuid(800), employeeId: ID.left, day: '2026-11-08', mode: 'REMOTE', declaredByUserId: 'u-hr', now }),
+    );
+    await expect(w.declare.execute({ employeeId: ID.left, day: '2026-11-09', mode: 'REMOTE', access: hr, actor: actorOf('u-hr') })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
     await w.remove.execute({ employeeId: ID.left, day: '2026-11-08', access: hr, actor: actorOf('u-hr') });
     expect(w.presences.items).toHaveLength(0);
   });
@@ -216,13 +304,19 @@ describe('Présences : retirer', () => {
     expect(w.presences.items).toHaveLength(1);
     await w.remove.execute({ employeeId: ID.sam, day: TODAY, access: hr, actor: actorOf('u-hr') });
     expect(w.presences.items).toHaveLength(0);
-    await expect(w.remove.execute({ employeeId: ID.sam, day: TODAY, access: hr, actor: actorOf('u-hr') })).rejects.toMatchObject({ code: 'NOT_FOUND', message: expect.stringMatching(/Aucune présence/) });
+    await expect(w.remove.execute({ employeeId: ID.sam, day: TODAY, access: hr, actor: actorOf('u-hr') })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+      message: expect.stringMatching(/Aucune présence/),
+    });
   });
 
   it('refuse sans le droit, et hors de la fenêtre de saisie', async () => {
     const w = build();
     await expect(w.remove.execute({ day: TODAY, access: nobody, actor: actorOf('u-none') })).rejects.toMatchObject({ code: 'FORBIDDEN' });
-    await expect(w.remove.execute({ day: '2026-10-01', access: sam, actor: actorOf('u-sam') })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringMatching(/trop ancien/) });
+    await expect(w.remove.execute({ day: '2026-10-01', access: sam, actor: actorOf('u-sam') })).rejects.toMatchObject({
+      code: 'VALIDATION',
+      message: expect.stringMatching(/trop ancien/),
+    });
   });
 });
 
@@ -244,7 +338,10 @@ describe('Présences : tableau', () => {
     for (const access of [hr, boss, root]) {
       const view = await w.board.execute({ ...period, access });
       expect(view.rows.map((r) => r.employeeName)).toEqual(['Bruno Test', 'Claire Test', 'Hélène Test', 'Nina Test', 'Paul Test', 'Sam Test']);
-      expect(view.rows.find((r) => r.employeeId === ID.sam)!.entries).toEqual([{ day: '2026-11-10', mode: 'REMOTE' }, { day: '2026-11-11', mode: 'ON_SITE' }]);
+      expect(view.rows.find((r) => r.employeeId === ID.sam)!.entries).toEqual([
+        { day: '2026-11-10', mode: 'REMOTE' },
+        { day: '2026-11-11', mode: 'ON_SITE' },
+      ]);
       expect(view.rows.find((r) => r.employeeId === ID.claire)!.leaveDays).toEqual(['2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15']);
       expect(view.rows.find((r) => r.employeeId === ID.boss)).toMatchObject({ entries: [], leaveDays: [] });
     }
@@ -264,7 +361,11 @@ describe('Présences : tableau', () => {
     const w = await seeded();
     expect(await w.board.execute({ ...period, access: sam })).toMatchObject({ viewerEmployeeId: ID.sam, canDeclareForAll: false, canDeclareForTeam: false });
     expect(await w.board.execute({ ...period, access: hr })).toMatchObject({ viewerEmployeeId: ID.hr, canDeclareForAll: true, canDeclareForTeam: false });
-    expect(await w.board.execute({ ...period, access: claireManager })).toMatchObject({ viewerEmployeeId: ID.claire, canDeclareForAll: false, canDeclareForTeam: true });
+    expect(await w.board.execute({ ...period, access: claireManager })).toMatchObject({
+      viewerEmployeeId: ID.claire,
+      canDeclareForAll: false,
+      canDeclareForTeam: true,
+    });
     expect(await w.board.execute({ ...period, access: boss })).toMatchObject({ viewerEmployeeId: ID.boss, canDeclareForAll: false });
   });
 
@@ -277,7 +378,10 @@ describe('Présences : tableau', () => {
   it('filtre par service (sans tenir compte de la casse), y compris pour le responsable', async () => {
     const w = await seeded();
     expect((await w.board.execute({ ...period, department: 'AUTRE', access: hr })).rows.map((r) => r.employeeName)).toEqual(['Paul Test']);
-    expect((await w.board.execute({ ...period, department: ' dép ', access: claireManager })).rows.map((r) => r.employeeName)).toEqual(['Claire Test', 'Sam Test']);
+    expect((await w.board.execute({ ...period, department: ' dép ', access: claireManager })).rows.map((r) => r.employeeName)).toEqual([
+      'Claire Test',
+      'Sam Test',
+    ]);
     expect((await w.board.execute({ ...period, department: 'Autre', access: claireManager })).rows).toEqual([]);
   });
 
@@ -285,7 +389,10 @@ describe('Présences : tableau', () => {
     const w = build();
     await expect(w.board.execute({ from: '2026-11-15', to: '2026-11-09', access: hr })).rejects.toMatchObject({ code: 'VALIDATION' });
     await expect(w.board.execute({ from: '2026-11-31', to: '2026-12-02', access: hr })).rejects.toMatchObject({ code: 'VALIDATION' });
-    await expect(w.board.execute({ from: '2026-01-01', to: '2026-04-04', access: hr })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringMatching(/93 jours/) });
+    await expect(w.board.execute({ from: '2026-01-01', to: '2026-04-04', access: hr })).rejects.toMatchObject({
+      code: 'VALIDATION',
+      message: expect.stringMatching(/93 jours/),
+    });
     expect((await w.board.execute({ from: '2026-01-01', to: '2026-04-03', access: hr })).rows.length).toBeGreaterThan(0);
   });
 
@@ -323,7 +430,9 @@ describe('Présences : manager d’équipe (D84, MGR-3, MGR-4)', () => {
     expect(outside).toMatchObject({ code: 'NOT_FOUND' });
     expect(outside.message).toBe(missing.message);
     await w.declare.execute({ day: TODAY, mode: 'REMOTE', access: paul, actor: actorOf('u-paul') });
-    await expect(w.remove.execute({ employeeId: ID.paul, day: TODAY, access: claireManager, actor: actorOf('u-claire') })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(w.remove.execute({ employeeId: ID.paul, day: TODAY, access: claireManager, actor: actorOf('u-claire') })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
     expect(w.presences.items).toHaveLength(1);
   });
 

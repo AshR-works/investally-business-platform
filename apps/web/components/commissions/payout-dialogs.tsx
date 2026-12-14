@@ -37,7 +37,17 @@ function ProofDialog({ payout, onClose }: { payout: Payout; onClose: () => void 
 }
 
 /** Débloquer (confirmation), mettre en attente ou annuler (motif obligatoire). */
-function ReasonOrConfirmDialog({ payout, action, onClose, onDone }: { payout: Payout; action: 'release' | 'hold' | 'cancel'; onClose: () => void; onDone: () => Promise<void> }) {
+function ReasonOrConfirmDialog({
+  payout,
+  action,
+  onClose,
+  onDone,
+}: {
+  payout: Payout;
+  action: 'release' | 'hold' | 'cancel';
+  onClose: () => void;
+  onDone: () => Promise<void>;
+}) {
   const [reason, setReason] = useState('');
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -54,7 +64,10 @@ function ReasonOrConfirmDialog({ payout, action, onClose, onDone }: { payout: Pa
     setBusy(true);
     setError(null);
     try {
-      await api(`/commissions/${payout.id}/${action}`, { method: 'POST', body: needsReason ? { version: payout.version, reason: reason.trim() } : { version: payout.version } });
+      await api(`/commissions/${payout.id}/${action}`, {
+        method: 'POST',
+        body: needsReason ? { version: payout.version, reason: reason.trim() } : { version: payout.version },
+      });
       await onDone();
     } catch (e) {
       setBusy(false);
@@ -62,23 +75,40 @@ function ReasonOrConfirmDialog({ payout, action, onClose, onDone }: { payout: Pa
     }
   }
 
-  const intro = action === 'release'
-    ? 'sera débloquée : le chargé de compte pourra la verser et déposer son justificatif. Cette décision est enregistrée dans l’audit.'
-    : action === 'hold'
-      ? 'sera mise en attente : le déblocage est suspendu, le dossier reste ouvert.'
-      : 'sera annulée. Cette action est définitive ; le montant dû ne se corrige que par annulation motivée.';
+  const intro =
+    action === 'release'
+      ? 'sera débloquée : le chargé de compte pourra la verser et déposer son justificatif. Cette décision est enregistrée dans l’audit.'
+      : action === 'hold'
+        ? 'sera mise en attente : le déblocage est suspendu, le dossier reste ouvert.'
+        : 'sera annulée. Cette action est définitive ; le montant dû ne se corrige que par annulation motivée.';
   return (
     <Modal title={PAYOUT_ACTION_LABEL[action]} onClose={onClose}>
-      <p className="m-0 mb-3">La commission de {summary(payout)} {intro}</p>
+      <p className="m-0 mb-3">
+        La commission de {summary(payout)} {intro}
+      </p>
       {needsReason && (
         <FormField prefix={PREFIX} name="reason" label="Motif" error={problem ?? undefined}>
-          <textarea {...fieldProps(PREFIX, 'reason', problem ?? undefined)} value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={500} />
+          <textarea
+            {...fieldProps(PREFIX, 'reason', problem ?? undefined)}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            rows={3}
+            maxLength={500}
+          />
         </FormField>
       )}
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <div className="row end">
-        <button type="button" className="secondary" onClick={onClose}>Retour</button>
-        <button type="button" disabled={busy} onClick={() => void confirm()}>{PAYOUT_ACTION_LABEL[action]}</button>
+        <button type="button" className="secondary" onClick={onClose}>
+          Retour
+        </button>
+        <button type="button" disabled={busy} onClick={() => void confirm()}>
+          {PAYOUT_ACTION_LABEL[action]}
+        </button>
       </div>
     </Modal>
   );
@@ -111,14 +141,25 @@ function AmountDialog({ payout, onClose, onDone }: { payout: Payout; onClose: ()
 
   return (
     <Modal title={PAYOUT_ACTION_LABEL.amount} onClose={onClose}>
-      <p className="m-0 mb-3">La commission de {payout.facilitatorName} ({payoutDefinitionText(payout)}), entreprise {payout.companyName}, s’applique à un agrément sans montant. Indiquez le montant à verser en {payout.currency} : il sera ensuite figé.</p>
+      <p className="m-0 mb-3">
+        La commission de {payout.facilitatorName} ({payoutDefinitionText(payout)}), entreprise {payout.companyName}, s’applique à un agrément sans montant.
+        Indiquez le montant à verser en {payout.currency} : il sera ensuite figé.
+      </p>
       <FormField prefix={PREFIX} name="amount" label={`Montant à verser (${payout.currency})`} error={problem ?? undefined}>
         <input {...fieldProps(PREFIX, 'amount', problem ?? undefined)} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
       </FormField>
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <div className="row end">
-        <button type="button" className="secondary" onClick={onClose}>Retour</button>
-        <button type="button" disabled={busy} onClick={() => void confirm()}>{PAYOUT_ACTION_LABEL.amount}</button>
+        <button type="button" className="secondary" onClick={onClose}>
+          Retour
+        </button>
+        <button type="button" disabled={busy} onClick={() => void confirm()}>
+          {PAYOUT_ACTION_LABEL.amount}
+        </button>
       </div>
     </Modal>
   );
@@ -151,15 +192,34 @@ function PayDialog({ payout, onClose, onDone }: { payout: Payout; onClose: () =>
 
   return (
     <Modal title={PAYOUT_ACTION_LABEL.pay} onClose={onClose} size="wide">
-      <p className="m-0 mb-3">Versement de {summary(payout)}. <strong>1.</strong> Déposez le justificatif (reçu de virement ou ordre de versement, catégorie « Justificatif »). <strong>2.</strong> Indiquez la date du versement. Sans justificatif, le versement est refusé.</p>
+      <p className="m-0 mb-3">
+        Versement de {summary(payout)}. <strong>1.</strong> Déposez le justificatif (reçu de virement ou ordre de versement, catégorie « Justificatif »).{' '}
+        <strong>2.</strong> Indiquez la date du versement. Sans justificatif, le versement est refusé.
+      </p>
       <DocumentsPanel ownerType="commission" ownerId={payout.id} />
       <FormField prefix={PREFIX} name="paidOn" label="Date du versement" error={problem ?? undefined}>
-        <input {...fieldProps(PREFIX, 'paidOn', problem ?? undefined)} type="date" value={paidOn} max={todayIso()} onChange={(e) => setPaidOn(e.target.value)} required aria-required="true" />
+        <input
+          {...fieldProps(PREFIX, 'paidOn', problem ?? undefined)}
+          type="date"
+          value={paidOn}
+          max={todayIso()}
+          onChange={(e) => setPaidOn(e.target.value)}
+          required
+          aria-required="true"
+        />
       </FormField>
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <div className="row end">
-        <button type="button" className="secondary" onClick={onClose}>Retour</button>
-        <button type="button" disabled={busy} onClick={() => void confirm()}>{PAYOUT_ACTION_LABEL.pay}</button>
+        <button type="button" className="secondary" onClick={onClose}>
+          Retour
+        </button>
+        <button type="button" disabled={busy} onClick={() => void confirm()}>
+          {PAYOUT_ACTION_LABEL.pay}
+        </button>
       </div>
     </Modal>
   );

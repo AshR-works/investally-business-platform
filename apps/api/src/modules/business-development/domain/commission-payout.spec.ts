@@ -7,7 +7,11 @@ const base = { id: 'p1', companyId: 'c1', facilitatorId: 'f1', approvalId: 'a1',
 const fixed = (value = '150000.00', currency: string | null = 'XAF') => ({ type: CommissionType.Fixed, value, currency });
 const percent = (value = '5.00') => ({ type: CommissionType.Percent, value, currency: null });
 const due = (commission = fixed(), approvalAmount: string | null = '12500000.00') => CommissionPayout.due({ ...base, commission, approvalAmount });
-const released = () => { const p = due(); p.release(); return p; };
+const released = () => {
+  const p = due();
+  p.release();
+  return p;
+};
 
 describe('percentOf — pourcentage d’un montant, arrondi au centime', () => {
   it('calcule en entiers, sans flottant', () => {
@@ -22,12 +26,23 @@ describe('percentOf — pourcentage d’un montant, arrondi au centime', () => {
 
 describe('CommissionPayout — naissance', () => {
   it('un montant fixe est repris tel quel, dans sa devise ; l’état est « à verser » et la version 1', () => {
-    expect(due(fixed('150000.00', 'EUR'))).toMatchObject({ status: PayoutStatus.Due, amount: '150000.00', currency: 'EUR', commissionType: 'FIXED', commissionValue: '150000.00', version: 1, paidOn: null });
+    expect(due(fixed('150000.00', 'EUR'))).toMatchObject({
+      status: PayoutStatus.Due,
+      amount: '150000.00',
+      currency: 'EUR',
+      commissionType: 'FIXED',
+      commissionValue: '150000.00',
+      version: 1,
+      paidOn: null,
+    });
   });
 
   it('un pourcentage s’applique au montant de l’agrément, dans sa devise', () => {
     expect(due(percent('5.00'), '12500000.00')).toMatchObject({ amount: '625000.00', currency: 'XAF', commissionType: 'PERCENT', commissionCurrency: null });
-    expect(CommissionPayout.due({ ...base, approvalCurrency: 'EUR', commission: percent('10.00'), approvalAmount: '2000.00' })).toMatchObject({ amount: '200.00', currency: 'EUR' });
+    expect(CommissionPayout.due({ ...base, approvalCurrency: 'EUR', commission: percent('10.00'), approvalAmount: '2000.00' })).toMatchObject({
+      amount: '200.00',
+      currency: 'EUR',
+    });
   });
 
   it('un pourcentage sans montant d’agrément (places seules) laisse le montant à fixer', () => {
@@ -102,7 +117,15 @@ describe('CommissionPayout — versement', () => {
 
 describe('CommissionPayout — annulation', () => {
   it('annule avec un motif depuis « à verser », « en attente » ou « débloquée » ; jamais après le versement', () => {
-    for (const make of [() => due(), () => { const p = due(); p.hold('Attente'); return p; }, released]) {
+    for (const make of [
+      () => due(),
+      () => {
+        const p = due();
+        p.hold('Attente');
+        return p;
+      },
+      released,
+    ]) {
       const p = make();
       p.cancel('Erreur de saisie');
       expect(p).toMatchObject({ status: PayoutStatus.Cancelled, cancelledReason: 'Erreur de saisie', holdReason: null });

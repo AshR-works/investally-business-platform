@@ -18,13 +18,27 @@ export class PrismaSupervisionReader implements SupervisionReader {
       orderBy: [{ lastSeenAt: 'desc' }, { id: 'asc' }],
       take: limit,
       select: {
-        id: true, plateforme: true, ipAddress: true, device: true, riskLevel: true, mfaVerified: true, loggedInAt: true, lastSeenAt: true,
+        id: true,
+        plateforme: true,
+        ipAddress: true,
+        device: true,
+        riskLevel: true,
+        mfaVerified: true,
+        loggedInAt: true,
+        lastSeenAt: true,
         user: { select: { id: true, email: true, displayName: true } },
       },
     });
     return rows.map((r) => ({
-      id: r.id, user: r.user, plateforme: r.plateforme as Plateforme, ipAddress: r.ipAddress, device: r.device, riskLevel: r.riskLevel,
-      mfaVerified: r.mfaVerified, loggedInAt: r.loggedInAt, lastSeenAt: r.lastSeenAt,
+      id: r.id,
+      user: r.user,
+      plateforme: r.plateforme as Plateforme,
+      ipAddress: r.ipAddress,
+      device: r.device,
+      riskLevel: r.riskLevel,
+      mfaVerified: r.mfaVerified,
+      loggedInAt: r.loggedInAt,
+      lastSeenAt: r.lastSeenAt,
     }));
   }
 
@@ -37,18 +51,34 @@ export class PrismaSupervisionReader implements SupervisionReader {
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: query.limit,
       select: {
-        id: true, createdAt: true, action: true, userId: true, entityType: true, entityId: true, ipAddress: true, device: true,
-        oldValue: true, newValue: true,
+        id: true,
+        createdAt: true,
+        action: true,
+        userId: true,
+        entityType: true,
+        entityId: true,
+        ipAddress: true,
+        device: true,
+        oldValue: true,
+        newValue: true,
       },
     });
     // Le journal n'a pas de clé étrangère vers les comptes (il survit à leur suppression) : les noms sont lus à part.
     const ids = [...new Set(rows.map((r) => r.userId).filter((id): id is string => id !== null))];
-    const people = ids.length === 0 ? [] : await this.prisma.db.user.findMany({ where: { id: { in: ids } }, select: { id: true, email: true, displayName: true } });
+    const people =
+      ids.length === 0 ? [] : await this.prisma.db.user.findMany({ where: { id: { in: ids } }, select: { id: true, email: true, displayName: true } });
     const byId = new Map<string, SupervisedPerson>(people.map((p) => [p.id, p]));
     return rows.map((r) => ({
-      id: r.id, at: r.createdAt, action: r.action as AuditAction, user: r.userId ? byId.get(r.userId) ?? null : null,
-      entityType: r.entityType, entityId: r.entityId, ipAddress: r.ipAddress, device: r.device,
-      oldValue: (r.oldValue as Record<string, unknown> | null) ?? null, newValue: (r.newValue as Record<string, unknown> | null) ?? null,
+      id: r.id,
+      at: r.createdAt,
+      action: r.action as AuditAction,
+      user: r.userId ? (byId.get(r.userId) ?? null) : null,
+      entityType: r.entityType,
+      entityId: r.entityId,
+      ipAddress: r.ipAddress,
+      device: r.device,
+      oldValue: (r.oldValue as Record<string, unknown> | null) ?? null,
+      newValue: (r.newValue as Record<string, unknown> | null) ?? null,
     }));
   }
 }

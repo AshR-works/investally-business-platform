@@ -28,28 +28,158 @@ const domain = 'demo.investally.test';
  * Ordre : les responsables avant leurs équipes.
  */
 export const DEMO_USERS: readonly DemoUser[] = [
-  { email: `admin2@${domain}`, name: 'Alice Seconde Administratrice', role: RoleCode.AccountsAdmin, acces: { ADMINISTRATION: "Administrateur des comptes : comptes, rôles, droits, exports et supervision ; validation à deux pour les actions sensibles" } },
+  {
+    email: `admin2@${domain}`,
+    name: 'Alice Seconde Administratrice',
+    role: RoleCode.AccountsAdmin,
+    acces: { ADMINISTRATION: 'Administrateur des comptes : comptes, rôles, droits, exports et supervision ; validation à deux pour les actions sensibles' },
+  },
   // D93 (CPT4-4, CPT4-5) : le superviseur (lecture seule) et un compte de secours de démonstration, dont chaque connexion alerte.
-  { email: `superviseur@${domain}`, name: 'Sacha Superviseur', role: RoleCode.Supervisor, acces: { ADMINISTRATION: "Superviseur, lecture seule : sessions ouvertes, connexions, refus d'accès, journal des comptes, état des services" } },
-  { email: `secours@${domain}`, name: 'Compte de secours (démonstration)', role: RoleCode.EmergencyAdmin, acces: { ADMINISTRATION: "Compte de secours : mêmes droits que l'administrateur des comptes ; chaque connexion affiche le bandeau rouge et envoie un e-mail d'alerte aux administrateurs" } },
-  { email: `direction@${domain}`, name: 'Diane Direction', role: RoleCode.Direction, acces: { RH: 'Direction : lecture de tout le personnel (annuaire, fiches, contrats, absences, présences) ; ses propres absences et présences', CRM: 'Direction : lecture de toute l\'activité commerciale et d\'Investudy, tableaux de bord et exports' } },
+  {
+    email: `superviseur@${domain}`,
+    name: 'Sacha Superviseur',
+    role: RoleCode.Supervisor,
+    acces: { ADMINISTRATION: "Superviseur, lecture seule : sessions ouvertes, connexions, refus d'accès, journal des comptes, état des services" },
+  },
+  {
+    email: `secours@${domain}`,
+    name: 'Compte de secours (démonstration)',
+    role: RoleCode.EmergencyAdmin,
+    acces: {
+      ADMINISTRATION:
+        "Compte de secours : mêmes droits que l'administrateur des comptes ; chaque connexion affiche le bandeau rouge et envoie un e-mail d'alerte aux administrateurs",
+    },
+  },
+  {
+    email: `direction@${domain}`,
+    name: 'Diane Direction',
+    role: RoleCode.Direction,
+    acces: {
+      RH: 'Direction : lecture de tout le personnel (annuaire, fiches, contrats, absences, présences) ; ses propres absences et présences',
+      CRM: "Direction : lecture de toute l'activité commerciale et d'Investudy, tableaux de bord et exports",
+    },
+  },
   // Responsable de l'équipe commerciale dans l'organigramme RH ET manager d'équipe (D84) : il valide les absences et trace les présences de ses collaborateurs directs.
-  { email: `commercial@${domain}`, name: 'Hugo Responsable Commercial', role: RoleCode.HeadOfSales, extraRoles: [RoleCode.TeamManager], acces: { RH: "Responsable commercial et manager d'équipe : fiches, présences et absences de son équipe, validation des congés de son équipe ; ses propres demandes", CRM: "Responsable commercial : gestion de l'activité commerciale de son équipe, lecture des opportunités de tous" } },
-  { email: `compte1@${domain}`, name: 'Camille Chargée de Compte', role: RoleCode.AccountManager, managerEmail: `commercial@${domain}`, acces: { RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences', CRM: 'Chargé de compte : ses propres entreprises, contacts, offres, rendez-vous et opportunités ; inscriptions Investudy' } },
-  { email: `compte2@${domain}`, name: 'Karim Chargé de Compte', role: RoleCode.AccountManager, managerEmail: `commercial@${domain}`, acces: { RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences', CRM: 'Chargé de compte : ses propres entreprises, contacts, offres, rendez-vous et opportunités ; inscriptions Investudy' } },
-  { email: `compte3@${domain}`, name: 'Estelle Chargée de Compte', role: RoleCode.AccountManager, managerEmail: `commercial@${domain}`, acces: { RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences', CRM: 'Chargé de compte : ses propres entreprises, contacts, offres, rendez-vous et opportunités ; inscriptions Investudy' } },
-  { email: `investudy@${domain}`, name: 'Inès Responsable Investudy', role: RoleCode.TrainingManager, acces: { RH: "Responsable Investudy : annuaire, fiches de son équipe ; ses propres absences et présences", CRM: 'Responsable Investudy : gestion complète des formations, sessions, apprenants, évaluations et certificats' } },
-  { email: `formateur@${domain}`, name: 'Franck Formateur', role: RoleCode.Trainer, managerEmail: `investudy@${domain}`, acces: { RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences', CRM: 'Formateur : ses propres sessions et leurs apprenants' } },
-  { email: `support@${domain}`, name: 'Sonia Support', role: RoleCode.Support, acces: { RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences', CRM: 'Support : lecture des entreprises, contacts, apprenants, inscriptions et sessions' } },
-  { email: `finance@${domain}`, name: 'Félix Finance', role: RoleCode.Finance, extraRoles: [RoleCode.FinManager, RoleCode.FinSignatory], acces: { RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences', FINANCE: 'Responsable financier et signataire : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)', CRM: 'Finance : agréments et commissions (honorer, libérer), lecture des entreprises et des facilitateurs' } },
+  {
+    email: `commercial@${domain}`,
+    name: 'Hugo Responsable Commercial',
+    role: RoleCode.HeadOfSales,
+    extraRoles: [RoleCode.TeamManager],
+    acces: {
+      RH: "Responsable commercial et manager d'équipe : fiches, présences et absences de son équipe, validation des congés de son équipe ; ses propres demandes",
+      CRM: "Responsable commercial : gestion de l'activité commerciale de son équipe, lecture des opportunités de tous",
+    },
+  },
+  {
+    email: `compte1@${domain}`,
+    name: 'Camille Chargée de Compte',
+    role: RoleCode.AccountManager,
+    managerEmail: `commercial@${domain}`,
+    acces: {
+      RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences',
+      CRM: 'Chargé de compte : ses propres entreprises, contacts, offres, rendez-vous et opportunités ; inscriptions Investudy',
+    },
+  },
+  {
+    email: `compte2@${domain}`,
+    name: 'Karim Chargé de Compte',
+    role: RoleCode.AccountManager,
+    managerEmail: `commercial@${domain}`,
+    acces: {
+      RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences',
+      CRM: 'Chargé de compte : ses propres entreprises, contacts, offres, rendez-vous et opportunités ; inscriptions Investudy',
+    },
+  },
+  {
+    email: `compte3@${domain}`,
+    name: 'Estelle Chargée de Compte',
+    role: RoleCode.AccountManager,
+    managerEmail: `commercial@${domain}`,
+    acces: {
+      RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences',
+      CRM: 'Chargé de compte : ses propres entreprises, contacts, offres, rendez-vous et opportunités ; inscriptions Investudy',
+    },
+  },
+  {
+    email: `investudy@${domain}`,
+    name: 'Inès Responsable Investudy',
+    role: RoleCode.TrainingManager,
+    acces: {
+      RH: 'Responsable Investudy : annuaire, fiches de son équipe ; ses propres absences et présences',
+      CRM: 'Responsable Investudy : gestion complète des formations, sessions, apprenants, évaluations et certificats',
+    },
+  },
+  {
+    email: `formateur@${domain}`,
+    name: 'Franck Formateur',
+    role: RoleCode.Trainer,
+    managerEmail: `investudy@${domain}`,
+    acces: { RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences', CRM: 'Formateur : ses propres sessions et leurs apprenants' },
+  },
+  {
+    email: `support@${domain}`,
+    name: 'Sonia Support',
+    role: RoleCode.Support,
+    acces: {
+      RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences',
+      CRM: 'Support : lecture des entreprises, contacts, apprenants, inscriptions et sessions',
+    },
+  },
+  {
+    email: `finance@${domain}`,
+    name: 'Félix Finance',
+    role: RoleCode.Finance,
+    extraRoles: [RoleCode.FinManager, RoleCode.FinSignatory],
+    acces: {
+      RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences',
+      FINANCE: 'Responsable financier et signataire : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)',
+      CRM: 'Finance : agréments et commissions (honorer, libérer), lecture des entreprises et des facilitateurs',
+    },
+  },
   // Plateforme Finance (D98, D100) : fonctions seules, sans rôle métier, pour essayer l'entrée réservée à la Finance et, plus tard, la séparation des tâches.
-  { email: `comptable@${domain}`, name: 'Corinne Comptable', role: RoleCode.FinAccountant, acces: { FINANCE: 'Comptable : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)' } },
-  { email: `controle@${domain}`, name: 'Constant Contrôle', role: RoleCode.FinController, acces: { FINANCE: 'Contrôle, lecture seule : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)' } },
-  { email: `saisie@${domain}`, name: 'Salomé Saisie', role: RoleCode.FinClerk, acces: { FINANCE: 'Saisie : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)' } },
-  { email: `demandeur@${domain}`, name: 'Denis Demandeur', role: RoleCode.FinRequester, extraRoles: [RoleCode.FinViewer], acces: { FINANCE: 'Demandeur et consultation : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)' } },
-  { email: `approbateur@${domain}`, name: 'Agathe Approbatrice', role: RoleCode.FinApprover, acces: { FINANCE: 'Approbateur : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)' } },
-  { email: `rh@${domain}`, name: 'Rita Ressources Humaines', role: RoleCode.Hr, acces: { RH: 'Ressources humaines : gestion complète du personnel (fiches, contrats, parcours, absences, présences), validation de toutes les absences' } },
-  { email: `fiscalite@${domain}`, name: 'Théo Fiscalité', role: RoleCode.Tax, acces: { RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences' } },
+  {
+    email: `comptable@${domain}`,
+    name: 'Corinne Comptable',
+    role: RoleCode.FinAccountant,
+    acces: { FINANCE: 'Comptable : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)' },
+  },
+  {
+    email: `controle@${domain}`,
+    name: 'Constant Contrôle',
+    role: RoleCode.FinController,
+    acces: { FINANCE: 'Contrôle, lecture seule : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)' },
+  },
+  {
+    email: `saisie@${domain}`,
+    name: 'Salomé Saisie',
+    role: RoleCode.FinClerk,
+    acces: { FINANCE: 'Saisie : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)' },
+  },
+  {
+    email: `demandeur@${domain}`,
+    name: 'Denis Demandeur',
+    role: RoleCode.FinRequester,
+    extraRoles: [RoleCode.FinViewer],
+    acces: { FINANCE: 'Demandeur et consultation : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)' },
+  },
+  {
+    email: `approbateur@${domain}`,
+    name: 'Agathe Approbatrice',
+    role: RoleCode.FinApprover,
+    acces: { FINANCE: 'Approbateur : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)' },
+  },
+  {
+    email: `rh@${domain}`,
+    name: 'Rita Ressources Humaines',
+    role: RoleCode.Hr,
+    acces: { RH: 'Ressources humaines : gestion complète du personnel (fiches, contrats, parcours, absences, présences), validation de toutes les absences' },
+  },
+  {
+    email: `fiscalite@${domain}`,
+    name: 'Théo Fiscalité',
+    role: RoleCode.Tax,
+    acces: { RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences' },
+  },
 ];
 
 /** Mot de passe aléatoire propre à chaque compte (jamais un mot de passe commun ni prévisible). */
@@ -91,10 +221,19 @@ const NOMS_DES_PLATEFORMES: Record<Plateforme, string> = {
 export const PLATEFORME_NON_LANCEE = 'non lancée par cette pile : ce mot de passe ne sert pas ailleurs';
 
 /** Une ligne du champ « info » : où le compte entre et ce qu'il peut y faire. */
-export interface DemoAccess { application: string; adresse: string; type_acces: string }
+export interface DemoAccess {
+  application: string;
+  adresse: string;
+  type_acces: string;
+}
 
 /** Une ligne du fichier des comptes de démonstration (le mot de passe n'est écrit que dans ce fichier local). */
-export interface DemoAccountEntry { info?: DemoAccess[]; email: string; role: string; password: string }
+export interface DemoAccountEntry {
+  info?: DemoAccess[];
+  email: string;
+  role: string;
+  password: string;
+}
 
 /**
  * Lit les adresses des applications lancées par la pile : `RH=http://127.0.0.1:3002,ADMINISTRATION=http://127.0.0.1:3003`.
@@ -102,11 +241,15 @@ export interface DemoAccountEntry { info?: DemoAccess[]; email: string; role: st
  */
 export function parseApplicationUrls(raw: string | undefined): ReadonlyMap<Plateforme, string> {
   const urls = new Map<Plateforme, string>();
-  for (const pair of (raw ?? '').split(',').map((p) => p.trim()).filter(Boolean)) {
+  for (const pair of (raw ?? '')
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean)) {
     const at = pair.indexOf('=');
     const name = pair.slice(0, at).trim().toUpperCase();
     const url = pair.slice(at + 1).trim();
-    if (at < 1 || !PLATEFORMES.includes(name as Plateforme)) throw new Error(`DEMO_APPLICATION_URLS : plateforme inconnue « ${pair.slice(0, Math.max(at, 0))} »`);
+    if (at < 1 || !PLATEFORMES.includes(name as Plateforme))
+      throw new Error(`DEMO_APPLICATION_URLS : plateforme inconnue « ${pair.slice(0, Math.max(at, 0))} »`);
     if (!/^https?:\/\/[^\s]+$/.test(url)) throw new Error(`DEMO_APPLICATION_URLS : adresse invalide pour ${name}`);
     if (urls.has(name as Plateforme)) throw new Error(`DEMO_APPLICATION_URLS : ${name} est donné deux fois`);
     urls.set(name as Plateforme, url);

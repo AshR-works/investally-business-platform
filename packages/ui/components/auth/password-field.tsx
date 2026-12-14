@@ -11,7 +11,15 @@ import { Icon } from '../icon';
  * Le mot de passe affiché est remasqué à l'envoi du formulaire, quand l'onglet n'est plus visible et après 30 s. L'état
  * n'est jamais conservé. La correction orthographique est coupée (le texte ne doit pas partir vers un service tiers).
  */
-export function PasswordField({ label, value, onChange, autoComplete, autoFocus, invalid, required = true }: {
+export function PasswordField({
+  label,
+  value,
+  onChange,
+  autoComplete,
+  autoFocus,
+  invalid,
+  required = true,
+}: {
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -28,7 +36,9 @@ export function PasswordField({ label, value, onChange, autoComplete, autoFocus,
     if (!visible) return;
     const hide = () => setVisible(false);
     const timer = window.setTimeout(hide, PASSWORD_AUTO_HIDE_MS);
-    const onVisibility = () => { if (document.hidden) hide(); };
+    const onVisibility = () => {
+      if (document.hidden) hide();
+    };
     const form = box.current?.closest('form');
     document.addEventListener('visibilitychange', onVisibility);
     form?.addEventListener('submit', hide);
@@ -41,7 +51,9 @@ export function PasswordField({ label, value, onChange, autoComplete, autoFocus,
 
   return (
     <div className="mb-[.9rem]">
-      <label htmlFor={id} className="mb-0 block">{label}</label>
+      <label htmlFor={id} className="mb-0 block">
+        {label}
+      </label>
       <div ref={box} className="relative">
         <input
           id={id}

@@ -27,7 +27,14 @@ export default function ContactSheetPage() {
       listLabel="Tous les contacts"
       facts={[
         { label: 'Fonction', value: <Badge tone="neutral">{contactRoleLabel(contact.role)}</Badge> },
-        { label: 'Entreprise', value: <EntityLink kind="company" id={contact.companyId} label={contact.companyName}>{contact.companyName}</EntityLink> },
+        {
+          label: 'Entreprise',
+          value: (
+            <EntityLink kind="company" id={contact.companyId} label={contact.companyName}>
+              {contact.companyName}
+            </EntityLink>
+          ),
+        },
         { label: 'E-mail', value: <MailLink email={contact.email} /> },
         { label: 'Téléphone', value: contact.phone ?? '—' },
         { label: 'Créé le', value: formatDate(contact.createdAt) },

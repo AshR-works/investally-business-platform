@@ -17,8 +17,24 @@ import { PageHeading } from '../../../components/page-heading';
 import { api, ApiError } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
 import {
-  COMPANY_COLUMNS, type CompanyColumnId, type CompanyFilters, type CompanyOverview, type CompanySort, type CompanySortField, DEFAULT_COLUMNS, DEFAULT_SORT,
-  hasActiveFilters, listParams, loadColumns, nextSort, NO_FILTERS, openValueText, overviewParams, saveColumns, statusOptions, toggleColumn,
+  COMPANY_COLUMNS,
+  type CompanyColumnId,
+  type CompanyFilters,
+  type CompanyOverview,
+  type CompanySort,
+  type CompanySortField,
+  DEFAULT_COLUMNS,
+  DEFAULT_SORT,
+  hasActiveFilters,
+  listParams,
+  loadColumns,
+  nextSort,
+  NO_FILTERS,
+  openValueText,
+  overviewParams,
+  saveColumns,
+  statusOptions,
+  toggleColumn,
 } from '../../../lib/company-table';
 import { formatDate } from '../../../lib/format';
 import { can } from '../../../lib/permissions';
@@ -30,7 +46,17 @@ const PAGE_SIZE = 20;
 
 /** Toutes les colonnes affichables ; l'utilisateur choisit celles qu'il voit (mémorisé dans son navigateur). */
 const ALL_COLUMNS: Record<CompanyColumnId, Column<Company>> = {
-  name: { id: 'name', weight: 4, header: 'Entreprise', sortField: 'name', cell: (c) => <Link href={`/companies/${c.id}`} className="text-ink no-underline hover:underline"><EntityCell name={c.name} /></Link> },
+  name: {
+    id: 'name',
+    weight: 4,
+    header: 'Entreprise',
+    sortField: 'name',
+    cell: (c) => (
+      <Link href={`/companies/${c.id}`} className="text-ink no-underline hover:underline">
+        <EntityCell name={c.name} />
+      </Link>
+    ),
+  },
   sector: { id: 'sector', weight: 2.4, header: 'Secteur', sortField: 'sector', cell: (c) => c.sector ?? <span className="text-ink-2">—</span> },
   country: { id: 'country', weight: 2, header: 'Pays', sortField: 'country', cell: (c) => c.country ?? <span className="text-ink-2">—</span> },
   email: { id: 'email', weight: 3.6, header: 'E-mail', cell: (c) => <MailLink email={c.email} /> },
@@ -98,7 +124,14 @@ export default function CompaniesPage() {
     setPage(1);
     setFilters((f) => ({ ...f, ...patch }));
   };
-  const tableSort: TableSort = { field: sort.field, direction: sort.direction, onSort: (field) => { setPage(1); setSort((s) => nextSort(s, field as CompanySortField)); } };
+  const tableSort: TableSort = {
+    field: sort.field,
+    direction: sort.direction,
+    onSort: (field) => {
+      setPage(1);
+      setSort((s) => nextSort(s, field as CompanySortField));
+    },
+  };
   const shown = useMemo(() => columns.map((id) => ALL_COLUMNS[id]), [columns]);
   const filtered = hasActiveFilters(filters);
 
@@ -120,31 +153,59 @@ export default function CompaniesPage() {
         actions={
           canCreate && (
             <button type="button" onClick={() => setCreating(true)} className="inline-flex items-center gap-2">
-              <Icon name="plus" className="size-4" />Nouvelle entreprise
+              <Icon name="plus" className="size-4" />
+              Nouvelle entreprise
             </button>
           )
         }
       />
 
       <SelectionBar count={selected.size} onClear={() => setSelected(new Set())} />
-      {loadError && <p role="alert" className="error">{loadError}</p>}
+      {loadError && (
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+      )}
 
       <Card>
         <Toolbar>
-          <QuickFilters label="Filtrer par statut" value={filters.status} options={statusOptions(overview?.statusCounts ?? null)} onChange={(status) => change({ status })} />
+          <QuickFilters
+            label="Filtrer par statut"
+            value={filters.status}
+            options={statusOptions(overview?.statusCounts ?? null)}
+            onChange={(status) => change({ status })}
+          />
         </Toolbar>
         <Toolbar>
           <FilterSelect label="Pays" value={filters.country} options={overview?.countries ?? []} onChange={(country) => change({ country })} />
           <FilterSelect label="Secteur" value={filters.sector} options={overview?.sectors ?? []} onChange={(sector) => change({ sector })} />
-          <ColumnsMenu visible={columns} onToggle={(id) => { const next = toggleColumn(columns, id); setColumns(next); saveColumns(next); }} />
+          <ColumnsMenu
+            visible={columns}
+            onToggle={(id) => {
+              const next = toggleColumn(columns, id);
+              setColumns(next);
+              saveColumns(next);
+            }}
+          />
           {filtered && (
-            <button type="button" className="secondary" onClick={() => { setPage(1); setFilters(NO_FILTERS); setSearchKey((k) => k + 1); }}>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                setPage(1);
+                setFilters(NO_FILTERS);
+                setSearchKey((k) => k + 1);
+              }}
+            >
               Réinitialiser les filtres
             </button>
           )}
           <SearchField key={searchKey} label="Rechercher une entreprise" onSearch={(search) => change({ search })} />
         </Toolbar>
-        <p className="m-0 px-4 py-2 text-[length:var(--text-sm)] font-semibold" aria-live="polite">{data.total} entreprise{data.total > 1 ? 's' : ''}{filtered ? ' correspondante' + (data.total > 1 ? 's' : '') : ''}</p>
+        <p className="m-0 px-4 py-2 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+          {data.total} entreprise{data.total > 1 ? 's' : ''}
+          {filtered ? ' correspondante' + (data.total > 1 ? 's' : '') : ''}
+        </p>
         <DataTable
           caption="Entreprises"
           columns={shown}
@@ -183,7 +244,11 @@ function FilterSelect({ label, value, options, onChange }: { label: string; valu
       {label}
       <select value={value} onChange={(e) => onChange(e.target.value)} className="h-10 w-auto min-w-36">
         <option value="">Tous</option>
-        {known.map((option) => <option key={option} value={option}>{option}</option>)}
+        {known.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
       </select>
     </label>
   );
@@ -201,12 +266,20 @@ function ColumnsMenu({ visible, onToggle }: { visible: readonly CompanyColumnId[
   });
   return (
     <details ref={ref} className="relative" onToggle={(event) => setOpen((event.currentTarget as HTMLDetailsElement).open)}>
-      <summary className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-field bg-surface px-4 text-[length:var(--text-sm)] font-semibold">Colonnes</summary>
+      <summary className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-field bg-surface px-4 text-[length:var(--text-sm)] font-semibold">
+        Colonnes
+      </summary>
       <fieldset className="absolute left-0 z-10 mt-2 min-w-48 rounded-lg border border-line bg-surface p-3 shadow-lg">
         <legend className="sr-only">Colonnes affichées</legend>
         {COMPANY_COLUMNS.map((column) => (
           <label key={column.id} className="flex items-center gap-2 py-1 text-[length:var(--text-sm)]">
-            <input type="checkbox" checked={visible.includes(column.id)} disabled={column.locked} onChange={() => onToggle(column.id)} className="size-4 accent-[var(--brand-strong)]" />
+            <input
+              type="checkbox"
+              checked={visible.includes(column.id)}
+              disabled={column.locked}
+              onChange={() => onToggle(column.id)}
+              className="size-4 accent-[var(--brand-strong)]"
+            />
             {column.label}
           </label>
         ))}

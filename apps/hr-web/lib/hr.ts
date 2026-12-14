@@ -83,12 +83,29 @@ export type EmployeeField = keyof EmployeeForm;
 export type EmployeeErrors = Partial<Record<EmployeeField, string>>;
 
 export const EMPTY_EMPLOYEE_FORM = (now: Date = new Date()): EmployeeForm => ({
-  matricule: '', lastName: '', firstName: '', jobTitle: '', department: '', managerEmployeeId: '', userId: '', workEmail: '', workPhone: '', hiredOn: todayIso(now),
+  matricule: '',
+  lastName: '',
+  firstName: '',
+  jobTitle: '',
+  department: '',
+  managerEmployeeId: '',
+  userId: '',
+  workEmail: '',
+  workPhone: '',
+  hiredOn: todayIso(now),
 });
 
 export const formFromEmployee = (e: Employee): EmployeeForm => ({
-  matricule: e.matricule ?? '', lastName: e.lastName, firstName: e.firstName, jobTitle: e.jobTitle, department: e.department, managerEmployeeId: e.managerEmployeeId ?? '',
-  userId: e.userId ?? '', workEmail: e.workEmail ?? '', workPhone: e.workPhone ?? '', hiredOn: e.hiredOn,
+  matricule: e.matricule ?? '',
+  lastName: e.lastName,
+  firstName: e.firstName,
+  jobTitle: e.jobTitle,
+  department: e.department,
+  managerEmployeeId: e.managerEmployeeId ?? '',
+  userId: e.userId ?? '',
+  workEmail: e.workEmail ?? '',
+  workPhone: e.workPhone ?? '',
+  hiredOn: e.hiredOn,
 });
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -104,7 +121,12 @@ export function validateEmployeeFields(form: EmployeeForm): EmployeeErrors {
   const errors: EmployeeErrors = {};
   const matricule = form.matricule.trim().toUpperCase();
   if (matricule && !MATRICULE.test(matricule)) errors.matricule = 'Le matricule comporte des lettres, des chiffres et . - / _ (30 caractères au plus).';
-  const required: [EmployeeField, string, number][] = [['lastName', 'Le nom', 100], ['firstName', 'Le prénom', 100], ['jobTitle', 'Le poste', 150], ['department', 'Le service', 100]];
+  const required: [EmployeeField, string, number][] = [
+    ['lastName', 'Le nom', 100],
+    ['firstName', 'Le prénom', 100],
+    ['jobTitle', 'Le poste', 150],
+    ['department', 'Le service', 100],
+  ];
   for (const [field, label, max] of required) {
     const value = form[field].trim();
     if (!value) errors[field] = `${label} est obligatoire.`;

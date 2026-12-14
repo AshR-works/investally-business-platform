@@ -85,34 +85,73 @@ export interface RhythmView extends Rhythm {
 }
 
 export const toProgramView = (p: Program, activeTrainings = 0): ProgramView => ({
-  id: p.id, name: p.name, description: p.description, audience: p.audience, status: p.status, activeTrainings, version: p.version, createdAt: p.createdAt.toISOString(),
+  id: p.id,
+  name: p.name,
+  description: p.description,
+  audience: p.audience,
+  status: p.status,
+  activeTrainings,
+  version: p.version,
+  createdAt: p.createdAt.toISOString(),
 });
 
 export const toModuleView = (m: CourseModule): ModuleView => ({
-  id: m.id, title: m.title, description: m.description, requiresWorkstations: m.requiresWorkstations, status: m.status, version: m.version, createdAt: m.createdAt.toISOString(),
+  id: m.id,
+  title: m.title,
+  description: m.description,
+  requiresWorkstations: m.requiresWorkstations,
+  status: m.status,
+  version: m.version,
+  createdAt: m.createdAt.toISOString(),
 });
 
 /** Les modules d'un certificat dans l'ordre de ce dernier ; un module introuvable (jamais en pratique : clé étrangère) est omis. */
 export function toTrainingView(t: Training, programName: string, modules: readonly CourseModule[]): TrainingView {
   const byId = new Map(modules.map((m) => [m.id, m]));
   return {
-    id: t.id, programId: t.programId, programName, title: t.title, objectives: t.objectives, prerequisites: t.prerequisites, pricing: t.pricing,
+    id: t.id,
+    programId: t.programId,
+    programName,
+    title: t.title,
+    objectives: t.objectives,
+    prerequisites: t.prerequisites,
+    pricing: t.pricing,
     modules: t.moduleIds.flatMap((id, index) => {
       const m = byId.get(id);
       return m ? [{ id, title: m.title, position: index + 1, status: m.status }] : [];
     }),
-    status: t.status, version: t.version, createdAt: t.createdAt.toISOString(),
+    status: t.status,
+    version: t.version,
+    createdAt: t.createdAt.toISOString(),
   };
 }
 
 export const toRoomView = (r: Room): RoomView => ({
-  id: r.id, name: r.name, kind: r.kind, learnerSeats: r.learnerSeats, unavailableSeats: r.unavailableSeats, trainerSeats: r.trainerSeats, usableSeats: r.usableSeats,
-  equipment: r.equipment, status: r.status, version: r.version, createdAt: r.createdAt.toISOString(),
+  id: r.id,
+  name: r.name,
+  kind: r.kind,
+  learnerSeats: r.learnerSeats,
+  unavailableSeats: r.unavailableSeats,
+  trainerSeats: r.trainerSeats,
+  usableSeats: r.usableSeats,
+  equipment: r.equipment,
+  status: r.status,
+  version: r.version,
+  createdAt: r.createdAt.toISOString(),
 });
 
 export const toTrainerView = (t: Trainer): TrainerView => ({
-  id: t.id, lastName: t.lastName, firstName: t.firstName, specialties: t.specialties, email: t.email, phone: t.phone, userId: t.userId,
-  internal: t.userId !== null, status: t.status, version: t.version, createdAt: t.createdAt.toISOString(),
+  id: t.id,
+  lastName: t.lastName,
+  firstName: t.firstName,
+  specialties: t.specialties,
+  email: t.email,
+  phone: t.phone,
+  userId: t.userId,
+  internal: t.userId !== null,
+  status: t.status,
+  version: t.version,
+  createdAt: t.createdAt.toISOString(),
 });
 
 export const toRhythmView = (r: Rhythm): RhythmView => ({ ...r, totalHours: totalHours(r) });

@@ -59,8 +59,16 @@ export class Training extends AggregateRoot {
   }
 
   static create(input: {
-    id: string; programId: string; title: string; objectives?: string | null; prerequisites?: string | null;
-    priceAmount?: string | number | null; modulePriceAmount?: string | number | null; priceCurrency?: string | null; moduleIds?: readonly string[]; now: Date;
+    id: string;
+    programId: string;
+    title: string;
+    objectives?: string | null;
+    prerequisites?: string | null;
+    priceAmount?: string | number | null;
+    modulePriceAmount?: string | number | null;
+    priceCurrency?: string | null;
+    moduleIds?: readonly string[];
+    now: Date;
   }): Training {
     return new Training({
       id: input.id,
@@ -85,8 +93,13 @@ export class Training extends AggregateRoot {
    * Le programme ne change pas.
    */
   update(changes: {
-    title?: string; objectives?: string | null; prerequisites?: string | null; priceAmount?: string | number | null; modulePriceAmount?: string | number | null;
-    priceCurrency?: string | null; moduleIds?: readonly string[];
+    title?: string;
+    objectives?: string | null;
+    prerequisites?: string | null;
+    priceAmount?: string | number | null;
+    modulePriceAmount?: string | number | null;
+    priceCurrency?: string | null;
+    moduleIds?: readonly string[];
   }): void {
     assertActive(this.props.status, 'Le certificat');
     const next = { ...this.props };
@@ -95,8 +108,8 @@ export class Training extends AggregateRoot {
     if (changes.prerequisites !== undefined) next.prerequisites = optionalText(changes.prerequisites, 'Les prérequis', 1000);
     if (changes.priceAmount !== undefined || changes.modulePriceAmount !== undefined || changes.priceCurrency !== undefined) {
       const current = this.props.pricing;
-      const full = changes.priceAmount !== undefined ? amountOf(changes.priceAmount, 'Le prix complet') : current?.full ?? null;
-      const perModule = changes.modulePriceAmount !== undefined ? amountOf(changes.modulePriceAmount, 'Le prix par module') : current?.perModule ?? null;
+      const full = changes.priceAmount !== undefined ? amountOf(changes.priceAmount, 'Le prix complet') : (current?.full ?? null);
+      const perModule = changes.modulePriceAmount !== undefined ? amountOf(changes.modulePriceAmount, 'Le prix par module') : (current?.perModule ?? null);
       // Retirer le dernier prix retire aussi la devise ; seule une devise donnée EXPRESSÉMENT sans montant est refusée.
       const currency = changes.priceCurrency !== undefined ? changes.priceCurrency : full === null && perModule === null ? null : current?.currency;
       next.pricing = pricingOf(full, perModule, currency);
@@ -115,15 +128,37 @@ export class Training extends AggregateRoot {
     this.props = { ...this.props, status: 'ACTIVE' };
   }
 
-  get id(): string { return this.props.id; }
-  get programId(): string { return this.props.programId; }
-  get title(): string { return this.props.title; }
-  get titleKey(): string { return keyOf(this.props.title); }
-  get objectives(): string | null { return this.props.objectives; }
-  get prerequisites(): string | null { return this.props.prerequisites; }
-  get pricing(): Pricing | null { return this.props.pricing; }
-  get moduleIds(): readonly string[] { return this.props.moduleIds; }
-  get status(): CatalogueStatus { return this.props.status; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get programId(): string {
+    return this.props.programId;
+  }
+  get title(): string {
+    return this.props.title;
+  }
+  get titleKey(): string {
+    return keyOf(this.props.title);
+  }
+  get objectives(): string | null {
+    return this.props.objectives;
+  }
+  get prerequisites(): string | null {
+    return this.props.prerequisites;
+  }
+  get pricing(): Pricing | null {
+    return this.props.pricing;
+  }
+  get moduleIds(): readonly string[] {
+    return this.props.moduleIds;
+  }
+  get status(): CatalogueStatus {
+    return this.props.status;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

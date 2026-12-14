@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { compact } from './support/source';
 import { AMBASSADOR_STATE_FILTERS, ambassadorActions, archiveReasonProblem, isArchived } from '../lib/ambassadors';
 import { entityHref } from '../lib/entity-links';
 
@@ -35,7 +36,7 @@ describe('archivage réversible des ambassadeurs (N5)', () => {
     expect(dialog).toContain('version: ambassador.version');
     expect(dialog).toContain('archiving && reason.trim()');
     expect(dialog).toContain('vous pourrez le réactiver');
-    expect(dialog).toContain('Rien n’est supprimé');
+    expect(compact(dialog)).toContain('Rien n’est supprimé');
   });
 });
 
@@ -63,7 +64,7 @@ describe('ambassadeurs : page, filtre d’entreprise et fiche', () => {
   });
 });
 
-describe('N5 : clonage d\'offre et fiche apprenant', () => {
+describe("N5 : clonage d'offre et fiche apprenant", () => {
   it('cloner est proposé avec le droit de créer, pour tout état ; jamais sans', async () => {
     const { availableActions, OFFER_ACTION_LABEL } = await import('../lib/offers');
     const rights = { update: true, withdraw: true };
@@ -78,13 +79,13 @@ describe('N5 : clonage d\'offre et fiche apprenant', () => {
     const dialogs = read('components/offers/offer-dialogs.tsx');
     expect(dialogs).toContain('/offers/${offer.id}/clone');
     expect(dialogs).toContain('router.push(`/offers/${created.id}`)');
-    expect(dialogs).toContain('même objet, même montant');
-    expect(dialogs).toContain('l’offre d’origine ne change pas');
+    expect(compact(dialogs)).toContain('même objet, même montant');
+    expect(compact(dialogs)).toContain('l’offre d’origine ne change pas');
     const sheet = read('app/(app)/offers/[id]/page.tsx');
     expect(sheet).toContain("can(profile, 'bd.offer.create')");
     expect(sheet).toContain("kind: 'clone'");
   });
-  it('la fiche apprenant lit l\'apprenant et ses inscriptions (si le droit existe) ; la liste y mène', () => {
+  it("la fiche apprenant lit l'apprenant et ses inscriptions (si le droit existe) ; la liste y mène", () => {
     expect(entityHref('learner', 'x')).toBe('/training/learners/x');
     const sheet = read('app/(app)/training/learners/[id]/page.tsx');
     expect(sheet).toContain("useEntity<Learner>('learners')");

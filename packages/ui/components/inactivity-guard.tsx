@@ -3,7 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { refreshAccessToken } from '../lib/api';
 import {
-  ACTIVITY_WRITE_MS, activityKey, effectiveLimitMs, formatRemaining, idleState, isRealGesture, LOGOUT_REASON_KEY, needsKeepAlive, readStamp, refreshKey, remainingSeconds, shouldAnnounce, TRIAL_MINUTES_KEY,
+  ACTIVITY_WRITE_MS,
+  activityKey,
+  effectiveLimitMs,
+  formatRemaining,
+  idleState,
+  isRealGesture,
+  LOGOUT_REASON_KEY,
+  needsKeepAlive,
+  readStamp,
+  refreshKey,
+  remainingSeconds,
+  shouldAnnounce,
+  TRIAL_MINUTES_KEY,
 } from '../lib/inactivity';
 
 const GESTURES = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'mousemove', 'scroll'] as const;
@@ -49,19 +61,25 @@ export function InactivityGuard({ platform, limitMs: platformLimitMs, onExpire }
   const expire = useRef(onExpire);
   expire.current = onExpire;
 
-  const markActivity = useCallback((now = Date.now()) => {
-    memory.current.activity = now;
-    if (now - memory.current.written >= ACTIVITY_WRITE_MS) {
-      memory.current.written = now;
-      store(activity, now);
-    }
-  }, [activity]);
+  const markActivity = useCallback(
+    (now = Date.now()) => {
+      memory.current.activity = now;
+      if (now - memory.current.written >= ACTIVITY_WRITE_MS) {
+        memory.current.written = now;
+        store(activity, now);
+      }
+    },
+    [activity],
+  );
 
-  const keepAlive = useCallback(async (now = Date.now()) => {
-    memory.current.refresh = now;
-    store(refreshed, now);
-    await refreshAccessToken();
-  }, [refreshed]);
+  const keepAlive = useCallback(
+    async (now = Date.now()) => {
+      memory.current.refresh = now;
+      store(refreshed, now);
+      await refreshAccessToken();
+    },
+    [refreshed],
+  );
 
   const stay = useCallback(() => {
     const now = Date.now();
@@ -154,7 +172,9 @@ export function InactivityGuard({ platform, limitMs: platformLimitMs, onExpire }
 
   return (
     <>
-      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </p>
       {remaining !== null && (
         <div className="overlay" role="presentation">
           <div
@@ -179,11 +199,23 @@ export function InactivityGuard({ platform, limitMs: platformLimitMs, onExpire }
             </div>
             <div className="dialog-body">
               <p id="inactivite-texte">
-                Sans activité de votre part, vous serez déconnecté dans <strong>{formatRemaining(remaining)}</strong>. Vos saisies non enregistrées seraient perdues.
+                Sans activité de votre part, vous serez déconnecté dans <strong>{formatRemaining(remaining)}</strong>. Vos saisies non enregistrées seraient
+                perdues.
               </p>
               <div className="row end mb-4">
-                <button type="button" className="secondary" onClick={() => { expiring.current = true; void expire.current(); }}>Se déconnecter</button>
-                <button type="button" ref={stayButton} onClick={stay}>Rester connecté</button>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    expiring.current = true;
+                    void expire.current();
+                  }}
+                >
+                  Se déconnecter
+                </button>
+                <button type="button" ref={stayButton} onClick={stay}>
+                  Rester connecté
+                </button>
               </div>
             </div>
           </div>

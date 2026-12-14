@@ -13,8 +13,18 @@ export class PrismaCompanyOverviewReader implements CompanyOverviewReader {
     const scope = companyWhere({ ownerIds: query.ownerIds });
     const [grouped, countries, sectors] = await Promise.all([
       this.prisma.db.company.groupBy({ by: ['status'], where: companyWhere(query), _count: { _all: true } }),
-      this.prisma.db.company.findMany({ where: { ...scope, country: { not: null } }, select: { country: true }, distinct: ['country'], orderBy: { country: 'asc' } }),
-      this.prisma.db.company.findMany({ where: { ...scope, sector: { not: null } }, select: { sector: true }, distinct: ['sector'], orderBy: { sector: 'asc' } }),
+      this.prisma.db.company.findMany({
+        where: { ...scope, country: { not: null } },
+        select: { country: true },
+        distinct: ['country'],
+        orderBy: { country: 'asc' },
+      }),
+      this.prisma.db.company.findMany({
+        where: { ...scope, sector: { not: null } },
+        select: { sector: true },
+        distinct: ['sector'],
+        orderBy: { sector: 'asc' },
+      }),
     ]);
     const statusCounts = Object.fromEntries(Object.values(CompanyStatus).map((s) => [s, 0])) as Record<string, number>;
     for (const row of grouped) statusCounts[row.status] = row._count._all;

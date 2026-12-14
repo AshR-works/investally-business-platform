@@ -176,7 +176,8 @@ export class User extends AggregateRoot {
   /** Réactive un compte désactivé (jamais un compte qui n'a pas encore choisi de mot de passe). */
   enable(): void {
     if (this.props.status !== UserStatus.Disabled) throw new DomainError('CONFLICT', "Ce compte n'est pas désactivé");
-    if (this.props.passwordHash === null) throw new DomainError('INVARIANT_VIOLATION', "Ce compte n'a pas encore choisi de mot de passe : renvoyez l'invitation");
+    if (this.props.passwordHash === null)
+      throw new DomainError('INVARIANT_VIOLATION', "Ce compte n'a pas encore choisi de mot de passe : renvoyez l'invitation");
     this.props.status = UserStatus.Active;
   }
 
@@ -198,19 +199,49 @@ export class User extends AggregateRoot {
     this.props.status = UserStatus.Disabled;
   }
 
-  get id(): string { return this.props.id; }
-  get email(): Email { return this.props.email; }
-  get displayName(): string { return this.props.displayName; }
-  get status(): UserStatus { return this.props.status; }
-  get passwordHash(): string | null { return this.props.passwordHash; }
-  get passwordChangedAt(): Date | null { return this.props.passwordChangedAt; }
-  get failedLoginCount(): number { return this.props.failedLoginCount; }
-  get lockedUntil(): Date | null { return this.props.lockedUntil; }
-  get mfaEnabled(): boolean { return this.props.mfaEnabled; }
-  get mfaSecretEnc(): string | null { return this.props.mfaSecretEnc; }
-  get mfaLastUsedStep(): number | null { return this.props.mfaLastUsedStep; }
-  get managerId(): string | null { return this.props.managerId; }
-  get lastLoginAt(): Date | null { return this.props.lastLoginAt; }
-  get version(): number { return this.props.version; }
-  get createdAt(): Date { return this.props.createdAt; }
+  get id(): string {
+    return this.props.id;
+  }
+  get email(): Email {
+    return this.props.email;
+  }
+  get displayName(): string {
+    return this.props.displayName;
+  }
+  get status(): UserStatus {
+    return this.props.status;
+  }
+  get passwordHash(): string | null {
+    return this.props.passwordHash;
+  }
+  get passwordChangedAt(): Date | null {
+    return this.props.passwordChangedAt;
+  }
+  get failedLoginCount(): number {
+    return this.props.failedLoginCount;
+  }
+  get lockedUntil(): Date | null {
+    return this.props.lockedUntil;
+  }
+  get mfaEnabled(): boolean {
+    return this.props.mfaEnabled;
+  }
+  get mfaSecretEnc(): string | null {
+    return this.props.mfaSecretEnc;
+  }
+  get mfaLastUsedStep(): number | null {
+    return this.props.mfaLastUsedStep;
+  }
+  get managerId(): string | null {
+    return this.props.managerId;
+  }
+  get lastLoginAt(): Date | null {
+    return this.props.lastLoginAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
 }

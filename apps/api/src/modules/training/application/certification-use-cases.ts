@@ -7,7 +7,12 @@ import { visibilityFor } from '../../iam';
 import type { AccessContext } from '../../iam';
 import { ATTENDANCE_REPOSITORY, AttendanceRepository } from '../domain/attendance-repositories';
 import { AmbassadorSuggestion } from '../domain/ambassador-suggestion';
-import { AMBASSADOR_SUGGESTION_REPOSITORY, AmbassadorSuggestionRepository, CERTIFICATION_REPOSITORY, CertificationRepository } from '../domain/certification-repositories';
+import {
+  AMBASSADOR_SUGGESTION_REPOSITORY,
+  AmbassadorSuggestionRepository,
+  CERTIFICATION_REPOSITORY,
+  CertificationRepository,
+} from '../domain/certification-repositories';
 import { Certification } from '../domain/certification';
 import { computeEligibility } from '../domain/evaluation';
 import { EVALUATION_REPOSITORY, EvaluationRepository, TRAINING_THRESHOLDS_REPOSITORY, TrainingThresholdsRepository } from '../domain/evaluation-repositories';
@@ -58,16 +63,16 @@ export class IssueCertificationUseCase {
     return this.unitOfWork.run(async () => {
       const session = await this.sessions.findById(command.sessionId);
       if (!session) throw new DomainError('NOT_FOUND', SESSION_NOT_FOUND);
-      if (session.status !== 'CLOSED') throw new DomainError('INVARIANT_VIOLATION', 'La session doit être clôturée avant de délivrer un certificat ou une attestation');
+      if (session.status !== 'CLOSED')
+        throw new DomainError('INVARIANT_VIOLATION', 'La session doit être clôturée avant de délivrer un certificat ou une attestation');
       const enrollment = await this.enrollments.findById(command.enrollmentId);
       if (!enrollment || enrollment.sessionId !== session.id) throw new DomainError('NOT_FOUND', ENROLLMENT_NOT_FOUND);
-      if (enrollment.status !== 'CONFIRMED') throw new DomainError('INVARIANT_VIOLATION', 'Seuls les inscrits confirmés peuvent recevoir un certificat ou une attestation');
-      if (await this.certifications.find(enrollment.id)) throw new DomainError('INVARIANT_VIOLATION', 'Une délivrance existe déjà pour cette inscription (la révoquer avant d’en délivrer une autre)');
+      if (enrollment.status !== 'CONFIRMED')
+        throw new DomainError('INVARIANT_VIOLATION', 'Seuls les inscrits confirmés peuvent recevoir un certificat ou une attestation');
+      if (await this.certifications.find(enrollment.id))
+        throw new DomainError('INVARIANT_VIOLATION', 'Une délivrance existe déjà pour cette inscription (la révoquer avant d’en délivrer une autre)');
 
-      const [evaluation, attendanceEntries] = await Promise.all([
-        this.evaluations.find(enrollment.id),
-        this.attendances.bySession([enrollment.id]),
-      ]);
+      const [evaluation, attendanceEntries] = await Promise.all([this.evaluations.find(enrollment.id), this.attendances.bySession([enrollment.id])]);
       const totalDays = workingDaysBetween(session.startDate, session.endDate).length;
       const attendanceRatePercent = attendanceRateOf(attendanceEntries, totalDays);
       const eligibility = computeEligibility({ attendanceRatePercent, score: evaluation?.score ?? null, thresholds: await this.thresholds.get() });
@@ -77,20 +82,46 @@ export class IssueCertificationUseCase {
 
       const now = this.clock.now();
       const created = Certification.issue({
-        id: this.ids.next(), enrollmentId: enrollment.id, kind: command.kind, referenceNumber: await this.certifications.nextReferenceNumber(), issuedByUserId: command.access.actorId, now,
+        id: this.ids.next(),
+        enrollmentId: enrollment.id,
+        kind: command.kind,
+        referenceNumber: await this.certifications.nextReferenceNumber(),
+        issuedByUserId: command.access.actorId,
+        now,
       });
       await this.certifications.save(created);
       const view = toCertificationView(created);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Certification', entityId: created.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Certification',
+        entityId: created.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
 
       if (enrollment.companyId) {
         const company = await this.directory.company(enrollment.companyId);
         if (company?.ownerUserId) {
-          const suggestion = AmbassadorSuggestion.create({ id: this.ids.next(), enrollmentId: enrollment.id, learnerId: enrollment.learnerId, companyId: enrollment.companyId, ownerUserId: company.ownerUserId, now });
+          const suggestion = AmbassadorSuggestion.create({
+            id: this.ids.next(),
+            enrollmentId: enrollment.id,
+            learnerId: enrollment.learnerId,
+            companyId: enrollment.companyId,
+            ownerUserId: company.ownerUserId,
+            now,
+          });
           await this.suggestions.save(suggestion);
           const names = await this.learners.namesOf([enrollment.learnerId]);
           const suggestionView = toAmbassadorSuggestionView(suggestion, names.get(enrollment.learnerId) ?? '', company.name);
-          await this.audit.record({ actor: command.actor, module: 'training', entityType: 'AmbassadorSuggestion', entityId: suggestion.id, action: AuditAction.Create, newValue: { ...suggestionView } });
+          await this.audit.record({
+            actor: command.actor,
+            module: 'training',
+            entityType: 'AmbassadorSuggestion',
+            entityId: suggestion.id,
+            action: AuditAction.Create,
+            newValue: { ...suggestionView },
+          });
         }
       }
       return view;
@@ -124,7 +155,15 @@ export class RevokeCertificationUseCase {
       certification.revoke({ reason: command.reason, by: command.access.actorId, now: this.clock.now() });
       await this.certifications.save(certification);
       const after = toCertificationView(certification);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Certification', entityId: certification.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Certification',
+        entityId: certification.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -169,8 +208,13 @@ export class GetCertificationSheetHandler {
     const certifications = await this.certifications.bySession(confirmed.map((e) => e.id));
 
     const rows = confirmed.map((enrollment) => ({
-      enrollmentId: enrollment.id, learnerId: enrollment.learnerId, learnerName: names.get(enrollment.learnerId) ?? '',
-      certification: (() => { const c = certifications.find((x) => x.enrollmentId === enrollment.id); return c ? toCertificationView(c) : null; })(),
+      enrollmentId: enrollment.id,
+      learnerId: enrollment.learnerId,
+      learnerName: names.get(enrollment.learnerId) ?? '',
+      certification: (() => {
+        const c = certifications.find((x) => x.enrollmentId === enrollment.id);
+        return c ? toCertificationView(c) : null;
+      })(),
     }));
     rows.sort((a, b) => a.learnerName.localeCompare(b.learnerName, 'fr') || a.enrollmentId.localeCompare(b.enrollmentId));
 
@@ -189,7 +233,8 @@ export class GetAmbassadorSuggestionsHandler {
 
   async execute(query: { access: AccessContext }): Promise<AmbassadorSuggestionView[]> {
     const visibility = visibilityFor(query.access, 'bd.ambassador.read');
-    if (!visibility.unrestricted && visibility.ownerIds.length === 0) throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de voir les suggestions d'ambassadeur");
+    if (!visibility.unrestricted && visibility.ownerIds.length === 0)
+      throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de voir les suggestions d'ambassadeur");
     const rows = await this.suggestions.forOwners(visibility.unrestricted ? 'all' : visibility.ownerIds);
     const names = await this.learners.namesOf(rows.map((s) => s.learnerId));
     const companyNames = new Map<string, string>();

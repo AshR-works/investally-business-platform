@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  ApiError, api, describeProblem, hasAccessToken, resetApiClient, setAccessToken, setSessionLostHandler, setStepUpHandler,
-} from '../lib/api';
+import { ApiError, api, describeProblem, hasAccessToken, resetApiClient, setAccessToken, setSessionLostHandler, setStepUpHandler } from '../lib/api';
 
 type Handler = (url: string, init: RequestInit) => Response | Promise<Response>;
 
@@ -15,10 +13,13 @@ let calls: { url: string; init: RequestInit }[];
 
 function mockFetch(handler: Handler) {
   calls = [];
-  vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
-    calls.push({ url, init });
-    return handler(url, init);
-  }));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      return handler(url, init);
+    }),
+  );
 }
 const authHeader = (call: { init: RequestInit }) => (call.init.headers as Record<string, string>).Authorization;
 
@@ -26,7 +27,7 @@ beforeEach(() => resetApiClient());
 afterEach(() => vi.unstubAllGlobals());
 
 describe('describeProblem', () => {
-  it('utilise le détail texte de l\'API et son code', () => {
+  it("utilise le détail texte de l'API et son code", () => {
     expect(describeProblem(400, { title: 'VALIDATION', detail: 'Au moins 12 caractères' })).toEqual({ code: 'VALIDATION', message: 'Au moins 12 caractères' });
   });
   it('assemble les messages de validation de la liste', () => {
@@ -35,14 +36,14 @@ describe('describeProblem', () => {
   it('message dédié pour la limitation de débit', () => {
     expect(describeProblem(429, null).code).toBe('RATE_LIMITED');
   });
-  it('n\'affiche jamais un détail inattendu (objet, nombre)', () => {
+  it("n'affiche jamais un détail inattendu (objet, nombre)", () => {
     expect(describeProblem(500, { title: 'X', detail: { stack: 'secret' } }).message).toBe('Une erreur est survenue. Réessayez.');
     expect(describeProblem(500, { detail: 42 }).message).toBe('Une erreur est survenue. Réessayez.');
   });
 });
 
 describe('api()', () => {
-  it('envoie le jeton en mémoire et jamais dans l\'URL', async () => {
+  it("envoie le jeton en mémoire et jamais dans l'URL", async () => {
     mockFetch(() => json(200, { ok: true }));
     setAccessToken('tok-1');
     await api('/auth/me');
@@ -74,7 +75,10 @@ describe('api()', () => {
     let first = true;
     mockFetch((url) => {
       if (url === '/api/v1/auth/refresh') return json(200, { accessToken: 'tok-2' });
-      if (first) { first = false; return json(401, { title: 'UNAUTHENTICATED', detail: 'x' }, TOKEN_REJECTED); }
+      if (first) {
+        first = false;
+        return json(401, { title: 'UNAUTHENTICATED', detail: 'x' }, TOKEN_REJECTED);
+      }
       return json(200, { value: 1 });
     });
     setAccessToken('tok-1');
@@ -86,7 +90,10 @@ describe('api()', () => {
   it('plusieurs 401 simultanés partagent UN SEUL rafraîchissement', async () => {
     const seen = new Map<string, number>();
     mockFetch(async (url, init) => {
-      if (url === '/api/v1/auth/refresh') { await new Promise((r) => setTimeout(r, 20)); return json(200, { accessToken: 'tok-2' }); }
+      if (url === '/api/v1/auth/refresh') {
+        await new Promise((r) => setTimeout(r, 20));
+        return json(200, { accessToken: 'tok-2' });
+      }
       const token = (init.headers as Record<string, string>).Authorization;
       seen.set(url, (seen.get(url) ?? 0) + 1);
       return token === 'Bearer tok-2' ? json(200, {}) : json(401, { title: 'UNAUTHENTICATED', detail: 'x' }, TOKEN_REJECTED);
@@ -97,7 +104,11 @@ describe('api()', () => {
   });
 
   it('rafraîchissement refusé : session perdue signalée, jeton effacé, erreur remontée, pas de boucle', async () => {
-    mockFetch((url) => (url === '/api/v1/auth/refresh' ? json(401, { title: 'UNAUTHENTICATED', detail: 'x' }) : json(401, { title: 'UNAUTHENTICATED', detail: 'Authentification requise' }, TOKEN_REJECTED)));
+    mockFetch((url) =>
+      url === '/api/v1/auth/refresh'
+        ? json(401, { title: 'UNAUTHENTICATED', detail: 'x' })
+        : json(401, { title: 'UNAUTHENTICATED', detail: 'Authentification requise' }, TOKEN_REJECTED),
+    );
     const lost = vi.fn();
     setSessionLostHandler(lost);
     setAccessToken('tok-1');
@@ -107,12 +118,15 @@ describe('api()', () => {
     expect(calls).toHaveLength(2);
   });
 
-  it('step-up : demande un code, puis rejoue la requête UNE fois ; sans code, l\'erreur est remontée', async () => {
+  it("step-up : demande un code, puis rejoue la requête UNE fois ; sans code, l'erreur est remontée", async () => {
     let allowed = false;
     mockFetch(() => (allowed ? json(200, { done: true }) : json(403, { title: 'MFA_STEP_UP_REQUIRED', detail: 'Une vérification MFA récente est requise' })));
     setAccessToken('tok-1');
 
-    setStepUpHandler(async () => { allowed = true; return true; });
+    setStepUpHandler(async () => {
+      allowed = true;
+      return true;
+    });
     await expect(api('/admin/users', { method: 'POST', body: {} })).resolves.toEqual({ done: true });
     expect(calls).toHaveLength(2);
 
@@ -121,10 +135,14 @@ describe('api()', () => {
     await expect(api('/admin/users', { method: 'POST', body: {} })).rejects.toMatchObject({ status: 403, code: 'MFA_STEP_UP_REQUIRED' });
   });
 
-  it('plusieurs actions sensibles simultanées ne posent qu\'UNE question à l\'utilisateur', async () => {
+  it("plusieurs actions sensibles simultanées ne posent qu'UNE question à l'utilisateur", async () => {
     let allowed = false;
     mockFetch(() => (allowed ? json(200, {}) : json(403, { title: 'MFA_STEP_UP_REQUIRED', detail: 'x' })));
-    const handler = vi.fn(async () => { await new Promise((r) => setTimeout(r, 10)); allowed = true; return true; });
+    const handler = vi.fn(async () => {
+      await new Promise((r) => setTimeout(r, 10));
+      allowed = true;
+      return true;
+    });
     setStepUpHandler(handler);
     setAccessToken('tok-1');
     await Promise.all([api('/a', { method: 'POST' }), api('/b', { method: 'POST' })]);
@@ -145,7 +163,7 @@ describe('api()', () => {
     await expect(api('/auth/logout', { method: 'POST' })).resolves.toBeUndefined();
   });
 
-  it('n\'écrit le jeton ni dans localStorage ni dans sessionStorage', async () => {
+  it("n'écrit le jeton ni dans localStorage ni dans sessionStorage", async () => {
     const store = { setItem: vi.fn(), getItem: vi.fn(), removeItem: vi.fn() };
     vi.stubGlobal('localStorage', store);
     vi.stubGlobal('sessionStorage', store);

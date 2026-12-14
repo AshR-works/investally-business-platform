@@ -2,7 +2,12 @@ import { currencyLabel, esc, formatAmount, kv, longDate, renderCharterDocument }
 import { OfferView } from './offer-view';
 
 const STATUS: Record<string, string> = {
-  DRAFT: 'Brouillon', SUBMITTED: 'Déposée', RECEIPT_RECEIVED: 'Décharge reçue', ACCEPTED: 'Acceptée', REFUSED: 'Refusée', WITHDRAWN: 'Retirée',
+  DRAFT: 'Brouillon',
+  SUBMITTED: 'Déposée',
+  RECEIPT_RECEIVED: 'Décharge reçue',
+  ACCEPTED: 'Acceptée',
+  REFUSED: 'Refusée',
+  WITHDRAWN: 'Retirée',
 };
 
 /**

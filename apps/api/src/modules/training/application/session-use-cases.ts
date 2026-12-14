@@ -4,7 +4,15 @@ import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import { visibilityFor } from '../../iam';
 import type { AccessContext } from '../../iam';
 import {
-  MODULE_REPOSITORY, ModuleRepository, PROGRAM_REPOSITORY, ProgramRepository, ROOM_REPOSITORY, RoomRepository, TRAINER_REPOSITORY, TrainerRepository, TRAINING_REPOSITORY,
+  MODULE_REPOSITORY,
+  ModuleRepository,
+  PROGRAM_REPOSITORY,
+  ProgramRepository,
+  ROOM_REPOSITORY,
+  RoomRepository,
+  TRAINER_REPOSITORY,
+  TrainerRepository,
+  TRAINING_REPOSITORY,
   TrainingRepository,
 } from '../domain/catalogue-repositories';
 import { ENROLLMENT_REPOSITORY, EnrollmentRepository } from '../domain/enrollment-repositories';
@@ -55,7 +63,9 @@ export class SessionViews {
     const roomOf = (id: string) => {
       let found = roomContext.get(id);
       if (!found) {
-        found = this.rooms.findById(id).then((room) => ({ roomName: room?.name ?? '', roomKind: room?.kind ?? 'WORKSTATIONS' as const, roomUsableSeats: room?.usableSeats ?? 0 }));
+        found = this.rooms
+          .findById(id)
+          .then((room) => ({ roomName: room?.name ?? '', roomKind: room?.kind ?? ('WORKSTATIONS' as const), roomUsableSeats: room?.usableSeats ?? 0 }));
         roomContext.set(id, found);
       }
       return found;
@@ -110,40 +120,58 @@ export class SessionRules {
   async check(session: TrainingSession, changes: Changes): Promise<void> {
     const training = await this.trainings.findById(session.trainingId);
     if (!training) throw new DomainError('NOT_FOUND', 'Certificat introuvable');
-    if (changes.created && training.status === 'ARCHIVED') throw new DomainError('INVARIANT_VIOLATION', 'Le certificat est archivé : on ne peut pas y planifier de session');
+    if (changes.created && training.status === 'ARCHIVED')
+      throw new DomainError('INVARIANT_VIOLATION', 'Le certificat est archivé : on ne peut pas y planifier de session');
 
     const room = await this.rooms.findById(session.roomId);
     if (!room) throw new DomainError('NOT_FOUND', 'Salle introuvable');
-    if ((changes.created || changes.room) && room.status === 'ARCHIVED') throw new DomainError('INVARIANT_VIOLATION', 'La salle est désactivée : choisissez une salle active');
+    if ((changes.created || changes.room) && room.status === 'ARCHIVED')
+      throw new DomainError('INVARIANT_VIOLATION', 'La salle est désactivée : choisissez une salle active');
 
     const trainer = await this.trainers.findById(session.trainerId);
     if (!trainer) throw new DomainError('NOT_FOUND', 'Formateur introuvable');
-    if ((changes.created || changes.trainer) && trainer.status === 'ARCHIVED') throw new DomainError('INVARIANT_VIOLATION', 'Le formateur est désactivé : choisissez un formateur actif');
+    if ((changes.created || changes.trainer) && trainer.status === 'ARCHIVED')
+      throw new DomainError('INVARIANT_VIOLATION', 'Le formateur est désactivé : choisissez un formateur actif');
 
     if ((changes.created || changes.capacity || changes.room) && session.capacity > room.usableSeats) {
-      throw new DomainError('INVARIANT_VIOLATION', `La capacité (${session.capacity}) dépasse les places utiles de la salle « ${room.name} » (${room.usableSeats})`);
+      throw new DomainError(
+        'INVARIANT_VIOLATION',
+        `La capacité (${session.capacity}) dépasse les places utiles de la salle « ${room.name} » (${room.usableSeats})`,
+      );
     }
     if (changes.capacity) {
       const taken = await this.enrollments.countSeats(session.id);
-      if (session.capacity < taken) throw new DomainError('INVARIANT_VIOLATION', `La capacité (${session.capacity}) est inférieure au nombre d'inscrits (${taken})`);
+      if (session.capacity < taken)
+        throw new DomainError('INVARIANT_VIOLATION', `La capacité (${session.capacity}) est inférieure au nombre d'inscrits (${taken})`);
     }
     if (changes.created || changes.room) {
       const modules = await this.modules.findByIds(training.moduleIds);
       if (modules.some((m) => m.requiresWorkstations) && room.kind !== 'WORKSTATIONS') {
-        throw new DomainError('INVARIANT_VIOLATION', `Ce certificat contient un module pratique sur poste de travail : la salle « ${room.name} » n'a pas de postes de travail`);
+        throw new DomainError(
+          'INVARIANT_VIOLATION',
+          `Ce certificat contient un module pratique sur poste de travail : la salle « ${room.name} » n'a pas de postes de travail`,
+        );
       }
     }
     if (changes.dates) {
       // Les inscrits sont conservés par un report : aucun ne doit se retrouver inscrit à deux sessions qui se recouvrent.
       for (const learnerId of await this.enrollments.seatLearnerIds(session.id)) {
         const overlap = await this.enrollments.findOverlap({ learnerId, start: session.startDate, end: session.endDate, excludeSessionId: session.id });
-        if (overlap) throw new DomainError('CONFLICT', `Un apprenant inscrit à cette session est déjà inscrit à une autre session du ${overlap.sessionStart} au ${overlap.sessionEnd}, qui recouvre les nouvelles dates`);
+        if (overlap)
+          throw new DomainError(
+            'CONFLICT',
+            `Un apprenant inscrit à cette session est déjà inscrit à une autre session du ${overlap.sessionStart} au ${overlap.sessionEnd}, qui recouvre les nouvelles dates`,
+          );
       }
     }
     if (changes.created || changes.room || changes.trainer || changes.dates) {
       await this.sessions.lockResources(session.roomId, session.trainerId);
       const conflicts = await this.sessions.findConflicts({
-        roomId: session.roomId, trainerId: session.trainerId, start: session.startDate, end: session.endDate, excludeId: session.id,
+        roomId: session.roomId,
+        trainerId: session.trainerId,
+        start: session.startDate,
+        end: session.endDate,
+        excludeId: session.id,
       });
       const first = conflicts[0];
       if (first) {
@@ -162,11 +190,41 @@ const today = (clock: Clock): IsoDate => toIsoDate(clock.now());
 
 // ───────────────────────────── Écritures ─────────────────────────────
 
-export interface PlanSessionCommand { trainingId: string; rhythm: string; startDate: string; roomId: string; trainerId: string; capacity: number; actor: ActorContext }
-export interface UpdateSessionCommand { id: string; version: number; roomId?: string; trainerId?: string; capacity?: number; actor: ActorContext }
-export interface OpenSessionCommand { id: string; version: number; actor: ActorContext }
-export interface PostponeSessionCommand { id: string; version: number; startDate: string; reason: string; actor: ActorContext }
-export interface CancelSessionCommand { id: string; version: number; reason: string; actor: ActorContext }
+export interface PlanSessionCommand {
+  trainingId: string;
+  rhythm: string;
+  startDate: string;
+  roomId: string;
+  trainerId: string;
+  capacity: number;
+  actor: ActorContext;
+}
+export interface UpdateSessionCommand {
+  id: string;
+  version: number;
+  roomId?: string;
+  trainerId?: string;
+  capacity?: number;
+  actor: ActorContext;
+}
+export interface OpenSessionCommand {
+  id: string;
+  version: number;
+  actor: ActorContext;
+}
+export interface PostponeSessionCommand {
+  id: string;
+  version: number;
+  startDate: string;
+  reason: string;
+  actor: ActorContext;
+}
+export interface CancelSessionCommand {
+  id: string;
+  version: number;
+  reason: string;
+  actor: ActorContext;
+}
 
 @Injectable()
 export class PlanSessionUseCase {
@@ -186,7 +244,14 @@ export class PlanSessionUseCase {
       await this.rules.check(session, { created: true });
       await this.sessions.save(session);
       const view = await this.views.of(session);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'TrainingSession', entityId: session.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'TrainingSession',
+        entityId: session.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -222,7 +287,15 @@ export class UpdateSessionUseCase {
       await this.rules.check(session, { room, trainer, capacity });
       await this.sessions.save(session);
       const after = await this.views.of((await this.sessions.findById(session.id)) ?? session);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'TrainingSession', entityId: session.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'TrainingSession',
+        entityId: session.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -244,7 +317,15 @@ export class OpenSessionUseCase {
       session.open();
       await this.sessions.save(session);
       const after = await this.views.of((await this.sessions.findById(session.id)) ?? session);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'TrainingSession', entityId: session.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'TrainingSession',
+        entityId: session.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -270,8 +351,13 @@ export class PostponeSessionUseCase {
       await this.sessions.save(session);
       const after = await this.views.of((await this.sessions.findById(session.id)) ?? session);
       await this.audit.record({
-        actor: command.actor, module: 'training', entityType: 'TrainingSession', entityId: session.id, action: AuditAction.Update,
-        oldValue: { ...before }, newValue: { ...after, postponeReason: command.reason.trim() },
+        actor: command.actor,
+        module: 'training',
+        entityType: 'TrainingSession',
+        entityId: session.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after, postponeReason: command.reason.trim() },
       });
       return after;
     });
@@ -302,19 +388,41 @@ export class CancelSessionUseCase {
         enrollment.markToReplace();
         await this.enrollments.save(enrollment);
         await this.audit.record({
-          actor: command.actor, module: 'training', entityType: 'Enrollment', entityId: enrollment.id, action: AuditAction.Update,
-          oldValue: { status: previous }, newValue: { status: 'TO_REPLACE', reason: 'Session annulée' },
+          actor: command.actor,
+          module: 'training',
+          entityType: 'Enrollment',
+          entityId: enrollment.id,
+          action: AuditAction.Update,
+          oldValue: { status: previous },
+          newValue: { status: 'TO_REPLACE', reason: 'Session annulée' },
         });
       }
       const after = await this.views.of((await this.sessions.findById(session.id)) ?? session);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'TrainingSession', entityId: session.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'TrainingSession',
+        entityId: session.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
 }
 
-export interface CloseSessionCommand { id: string; version: number; actor: ActorContext }
-export interface ReopenSessionCommand { id: string; version: number; reason: string; actor: ActorContext }
+export interface CloseSessionCommand {
+  id: string;
+  version: number;
+  actor: ActorContext;
+}
+export interface ReopenSessionCommand {
+  id: string;
+  version: number;
+  reason: string;
+  actor: ActorContext;
+}
 
 /** Clôture la session (S5.3a) : les présences sont alors figées (`RecordAttendanceUseCase` les refuse tant qu'elle n'est pas rouverte). */
 @Injectable()
@@ -333,7 +441,15 @@ export class CloseSessionUseCase {
       session.close();
       await this.sessions.save(session);
       const after = await this.views.of((await this.sessions.findById(session.id)) ?? session);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'TrainingSession', entityId: session.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'TrainingSession',
+        entityId: session.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -357,8 +473,13 @@ export class ReopenSessionUseCase {
       await this.sessions.save(session);
       const after = await this.views.of((await this.sessions.findById(session.id)) ?? session);
       await this.audit.record({
-        actor: command.actor, module: 'training', entityType: 'TrainingSession', entityId: session.id, action: AuditAction.Update,
-        oldValue: { ...before }, newValue: { ...after, reopenReason: command.reason.trim() },
+        actor: command.actor,
+        module: 'training',
+        entityType: 'TrainingSession',
+        entityId: session.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after, reopenReason: command.reason.trim() },
       });
       return after;
     });
@@ -405,15 +526,23 @@ export interface ListSessionsQuery {
 
 @Injectable()
 export class ListSessionsHandler {
-  constructor(@Inject(SESSION_REPOSITORY) private readonly sessions: SessionRepository, private readonly views: SessionViews) {}
+  constructor(
+    @Inject(SESSION_REPOSITORY) private readonly sessions: SessionRepository,
+    private readonly views: SessionViews,
+  ) {}
 
   async execute(query: ListSessionsQuery): Promise<Page<SessionView>> {
     const visibility = visibilityFor(query.access, 'training.session.read');
     const from = query.from ? parseIsoDate(query.from, 'La date de début de période') : undefined;
     const to = query.to ? parseIsoDate(query.to, 'La date de fin de période') : undefined;
-    if (from && to && from > to) throw new DomainError('VALIDATION', 'La période est à l\'envers : la fin précède le début');
+    if (from && to && from > to) throw new DomainError('VALIDATION', "La période est à l'envers : la fin précède le début");
     const result = await this.sessions.list({
-      status: query.status, roomId: query.roomId, trainerId: query.trainerId, trainingId: query.trainingId, from, to,
+      status: query.status,
+      roomId: query.roomId,
+      trainerId: query.trainerId,
+      trainingId: query.trainingId,
+      from,
+      to,
       ...normalizePage(query),
       visibleToUserIds: visibility.unrestricted ? undefined : visibility.ownerIds,
     });

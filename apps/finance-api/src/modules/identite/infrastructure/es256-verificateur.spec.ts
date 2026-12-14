@@ -26,7 +26,12 @@ describe('Vérification des jetons dans l’API Finance (clé publique seule)', 
   });
 
   it('jeton Finance valide : identité, méthodes et droits', async () => {
-    expect(await verificateur.verifier(await signer({}), NOW)).toEqual({ sub: 'u1', sid: 's1', amr: ['pwd', 'otp'], droits: { 'finance.workspace.read': Scope.All } });
+    expect(await verificateur.verifier(await signer({}), NOW)).toEqual({
+      sub: 'u1',
+      sid: 's1',
+      amr: ['pwd', 'otp'],
+      droits: { 'finance.workspace.read': Scope.All },
+    });
   });
 
   it('refuse l’audience d’une autre plateforme, une audience multiple, un autre émetteur, une autre clé, un jeton expiré', async () => {
@@ -47,7 +52,18 @@ describe('Vérification des jetons dans l’API Finance (clé publique seule)', 
   });
 
   it('ne retient que les droits de la Finance et les droits transverses', async () => {
-    const res = await verificateur.verifier(await signer({ droits: { 'finance.workspace.read': Scope.All, 'iam.session.read': Scope.Own, 'iam.user.read': Scope.All, 'hr.leave.read': Scope.All, 'bd.company.read': Scope.All } }), NOW);
+    const res = await verificateur.verifier(
+      await signer({
+        droits: {
+          'finance.workspace.read': Scope.All,
+          'iam.session.read': Scope.Own,
+          'iam.user.read': Scope.All,
+          'hr.leave.read': Scope.All,
+          'bd.company.read': Scope.All,
+        },
+      }),
+      NOW,
+    );
     expect(res?.droits).toEqual({ 'finance.workspace.read': Scope.All, 'iam.session.read': Scope.Own });
   });
 

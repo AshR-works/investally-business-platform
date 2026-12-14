@@ -19,13 +19,16 @@ export class AttendanceController {
     private readonly sheet: GetAttendanceSheetHandler,
   ) {}
 
-  @Get() @Protected('training.attendance.read')
+  @Get()
+  @Protected('training.attendance.read')
   get(@Param('sessionId', ParseUUIDPipe) sessionId: string) {
     return this.sheet.execute({ sessionId });
   }
 
   /** Saisit ou corrige la présence d'un inscrit confirmé pour un jour (idempotent : la même valeur ne réécrit rien). */
-  @Put(':enrollmentId/:day') @HttpCode(200) @Protected('training.attendance.record')
+  @Put(':enrollmentId/:day')
+  @HttpCode(200)
+  @Protected('training.attendance.record')
   put(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @Param('enrollmentId', ParseUUIDPipe) enrollmentId: string,

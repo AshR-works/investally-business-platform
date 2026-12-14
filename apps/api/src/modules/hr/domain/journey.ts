@@ -12,7 +12,12 @@ export const JOURNEY_KIND_LABEL: Record<JourneyKind, string> = { ONBOARDING: 'In
 
 export const TASK_OWNERS = ['HR', 'MANAGER', 'EMPLOYEE', 'IT'] as const;
 export type JourneyTaskOwner = (typeof TASK_OWNERS)[number];
-export const TASK_OWNER_LABEL: Record<JourneyTaskOwner, string> = { HR: 'Ressources humaines', MANAGER: 'Responsable', EMPLOYEE: 'Employé', IT: 'Informatique' };
+export const TASK_OWNER_LABEL: Record<JourneyTaskOwner, string> = {
+  HR: 'Ressources humaines',
+  MANAGER: 'Responsable',
+  EMPLOYEE: 'Employé',
+  IT: 'Informatique',
+};
 
 export type JourneyStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
 
@@ -44,7 +49,8 @@ export function validateTemplateTasks(input: readonly { title?: string; owner?: 
     const t = title(raw.title);
     if (!TASK_OWNERS.includes(raw.owner as JourneyTaskOwner)) throw new DomainError('VALIDATION', 'Choisissez le responsable de la tâche dans la liste');
     const offset = raw.dueOffsetDays;
-    if (!Number.isInteger(offset) || Math.abs(offset as number) > MAX_OFFSET_DAYS) throw new DomainError('VALIDATION', `L’échéance est un nombre entier de jours entre -${MAX_OFFSET_DAYS} et ${MAX_OFFSET_DAYS}`);
+    if (!Number.isInteger(offset) || Math.abs(offset as number) > MAX_OFFSET_DAYS)
+      throw new DomainError('VALIDATION', `L’échéance est un nombre entier de jours entre -${MAX_OFFSET_DAYS} et ${MAX_OFFSET_DAYS}`);
     const key = t.toLocaleLowerCase('fr');
     if (seen.has(key)) throw new DomainError('VALIDATION', `La tâche « ${t} » figure deux fois`);
     seen.add(key);
@@ -65,10 +71,18 @@ export class JourneyTemplate {
     this.props = { ...this.props, tasks: validateTemplateTasks(input) };
   }
 
-  get id(): string { return this.props.id; }
-  get kind(): JourneyKind { return this.props.kind; }
-  get tasks(): readonly TemplateTask[] { return this.props.tasks; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get kind(): JourneyKind {
+    return this.props.kind;
+  }
+  get tasks(): readonly TemplateTask[] {
+    return this.props.tasks;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }
 
 export interface JourneyTaskProps {
@@ -100,14 +114,39 @@ export class Journey extends AggregateRoot {
   }
 
   /** Lance un parcours : copie les tâches du modèle, échéance = date de référence + décalage. */
-  static launch(input: { id: string; employeeId: string; kind: JourneyKind; referenceDate: string; launchedByUserId: string; template: readonly TemplateTask[]; newId: () => string; now: Date }): Journey {
+  static launch(input: {
+    id: string;
+    employeeId: string;
+    kind: JourneyKind;
+    referenceDate: string;
+    launchedByUserId: string;
+    template: readonly TemplateTask[];
+    newId: () => string;
+    now: Date;
+  }): Journey {
     if (!JOURNEY_KINDS.includes(input.kind)) throw new DomainError('VALIDATION', 'Nature de parcours inconnue');
     if (!isIsoDate(input.referenceDate)) throw new DomainError('VALIDATION', 'La date de référence doit être une date valide (AAAA-MM-JJ)');
     if (input.template.length === 0) throw new DomainError('CONFLICT', 'Le modèle ne comporte aucune tâche');
-    const tasks = input.template.map((t) => ({ id: input.newId(), title: t.title, owner: t.owner, dueOn: addDays(input.referenceDate, t.dueOffsetDays), doneAt: null, doneByUserId: null }));
+    const tasks = input.template.map((t) => ({
+      id: input.newId(),
+      title: t.title,
+      owner: t.owner,
+      dueOn: addDays(input.referenceDate, t.dueOffsetDays),
+      doneAt: null,
+      doneByUserId: null,
+    }));
     return new Journey({
-      id: input.id, employeeId: input.employeeId, kind: input.kind, referenceDate: input.referenceDate, status: 'ACTIVE', launchedByUserId: input.launchedByUserId,
-      tasks, completedAt: null, cancelledAt: null, version: 1, createdAt: input.now,
+      id: input.id,
+      employeeId: input.employeeId,
+      kind: input.kind,
+      referenceDate: input.referenceDate,
+      status: 'ACTIVE',
+      launchedByUserId: input.launchedByUserId,
+      tasks,
+      completedAt: null,
+      cancelledAt: null,
+      version: 1,
+      createdAt: input.now,
     });
   }
 
@@ -123,7 +162,11 @@ export class Journey extends AggregateRoot {
 
   /** Coche une tâche (date et auteur gardés). Quand la dernière est cochée, le parcours est terminé. */
   complete(taskId: string, by: string, now: Date): void {
-    if (this.props.status !== 'ACTIVE') throw new DomainError('CONFLICT', this.props.status === 'CANCELLED' ? 'Le parcours est annulé' : 'Le parcours est terminé : rouvrez une tâche pour le reprendre');
+    if (this.props.status !== 'ACTIVE')
+      throw new DomainError(
+        'CONFLICT',
+        this.props.status === 'CANCELLED' ? 'Le parcours est annulé' : 'Le parcours est terminé : rouvrez une tâche pour le reprendre',
+      );
     const task = this.task(taskId);
     if (task.doneAt) throw new DomainError('CONFLICT', 'La tâche est déjà cochée');
     task.doneAt = now;
@@ -147,16 +190,40 @@ export class Journey extends AggregateRoot {
     this.props = { ...this.props, status: 'CANCELLED', cancelledAt: now };
   }
 
-  get id(): string { return this.props.id; }
-  get employeeId(): string { return this.props.employeeId; }
-  get kind(): JourneyKind { return this.props.kind; }
-  get referenceDate(): string { return this.props.referenceDate; }
-  get status(): JourneyStatus { return this.props.status; }
-  get launchedByUserId(): string { return this.props.launchedByUserId; }
-  get tasks(): readonly JourneyTaskProps[] { return this.props.tasks; }
-  get completedAt(): Date | null { return this.props.completedAt; }
-  get cancelledAt(): Date | null { return this.props.cancelledAt; }
-  get version(): number { return this.props.version; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get isActive(): boolean { return this.props.status === 'ACTIVE'; }
+  get id(): string {
+    return this.props.id;
+  }
+  get employeeId(): string {
+    return this.props.employeeId;
+  }
+  get kind(): JourneyKind {
+    return this.props.kind;
+  }
+  get referenceDate(): string {
+    return this.props.referenceDate;
+  }
+  get status(): JourneyStatus {
+    return this.props.status;
+  }
+  get launchedByUserId(): string {
+    return this.props.launchedByUserId;
+  }
+  get tasks(): readonly JourneyTaskProps[] {
+    return this.props.tasks;
+  }
+  get completedAt(): Date | null {
+    return this.props.completedAt;
+  }
+  get cancelledAt(): Date | null {
+    return this.props.cancelledAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get isActive(): boolean {
+    return this.props.status === 'ACTIVE';
+  }
 }

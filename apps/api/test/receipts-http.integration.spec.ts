@@ -65,7 +65,11 @@ describeDb('Décharges (HTTP + PostgreSQL)', () => {
     expect(r.status).toBe(201);
     expect(r.body).toMatchObject({ status: 'VALID', receivedBy: 'Alain Fotso', version: 1 });
     expect(await status(am, o.id)).toBe('RECEIPT_RECEIVED');
-    const upload = await api.call('POST', `/api/v1/documents?ownerType=receipt&ownerId=${r.body.id}&title=D%C3%A9charge&category=DECHARGE&fileName=decharge.pdf`, { ...am, raw: { type: 'application/octet-stream', data: pdf() } });
+    const upload = await api.call(
+      'POST',
+      `/api/v1/documents?ownerType=receipt&ownerId=${r.body.id}&title=D%C3%A9charge&category=DECHARGE&fileName=decharge.pdf`,
+      { ...am, raw: { type: 'application/octet-stream', data: pdf() } },
+    );
     expect(upload.status).toBe(201);
     expect((await api.call('GET', `/api/v1/documents?ownerType=receipt&ownerId=${r.body.id}`, am)).body).toHaveLength(1);
     const cancelled = await api.call('POST', `/api/v1/receipts/${r.body.id}/cancel`, { ...am, body: { version: 1, reason: 'Mauvais fichier' } });
@@ -122,11 +126,24 @@ describeDb('Décharges (HTTP + PostgreSQL)', () => {
     const { am, other, companyId } = await team();
     const o = await offer(am, companyId);
     const r = await register(am, o.id);
-    const asOffer = await api.call('POST', `/api/v1/documents?ownerType=offer&ownerId=${o.id}&title=Offre&category=AUTRE&fileName=offre.pdf`, { ...am, raw: { type: 'application/octet-stream', data: pdf() } });
+    const asOffer = await api.call('POST', `/api/v1/documents?ownerType=offer&ownerId=${o.id}&title=Offre&category=AUTRE&fileName=offre.pdf`, {
+      ...am,
+      raw: { type: 'application/octet-stream', data: pdf() },
+    });
     expect(asOffer.status).toBe(201);
-    for (const [type, id] of [['receipt', r.body.id], ['offer', o.id]]) {
-      const attempt = await api.call('POST', `/api/v1/documents?ownerType=${type}&ownerId=${id}&title=Piege&fileName=piege.pdf`, { ...other, raw: { type: 'application/octet-stream', data: pdf() } });
-      const missing = await api.call('POST', `/api/v1/documents?ownerType=${type}&ownerId=00000000-0000-7000-8000-000000000000&title=Piege&fileName=piege.pdf`, { ...other, raw: { type: 'application/octet-stream', data: pdf() } });
+    for (const [type, id] of [
+      ['receipt', r.body.id],
+      ['offer', o.id],
+    ]) {
+      const attempt = await api.call('POST', `/api/v1/documents?ownerType=${type}&ownerId=${id}&title=Piege&fileName=piege.pdf`, {
+        ...other,
+        raw: { type: 'application/octet-stream', data: pdf() },
+      });
+      const missing = await api.call(
+        'POST',
+        `/api/v1/documents?ownerType=${type}&ownerId=00000000-0000-7000-8000-000000000000&title=Piege&fileName=piege.pdf`,
+        { ...other, raw: { type: 'application/octet-stream', data: pdf() } },
+      );
       expect([type, attempt.status, attempt.body]).toEqual([type, missing.status, missing.body]);
       expect((await api.call('GET', `/api/v1/documents?ownerType=${type}&ownerId=${id}`, other)).status).toBe(404);
     }

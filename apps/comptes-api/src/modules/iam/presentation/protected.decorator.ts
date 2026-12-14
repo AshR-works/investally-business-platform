@@ -1,6 +1,4 @@
-import {
-  CanActivate, ExecutionContext, Injectable, SetMetadata, UseGuards, applyDecorators, createParamDecorator,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable, SetMetadata, UseGuards, applyDecorators, createParamDecorator } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Plateforme } from '@investally/acces';
@@ -70,12 +68,7 @@ export class PermissionGuard implements CanActivate {
  */
 export function Protected(permission: string, options: { stepUp?: boolean; minScope?: ScopeName } = {}) {
   const guards = [AccessTokenGuard, RequireMfaGuard, PermissionGuard, ...(options.stepUp ? [RequireRecentMfaGuard] : [])];
-  return applyDecorators(
-    SetMetadata(PERMISSION_KEY, permission),
-    SetMetadata(MIN_SCOPE_KEY, options.minScope),
-    UseGuards(...guards),
-    ApiBearerAuth(),
-  );
+  return applyDecorators(SetMetadata(PERMISSION_KEY, permission), SetMetadata(MIN_SCOPE_KEY, options.minScope), UseGuards(...guards), ApiBearerAuth());
 }
 
 /** Contexte d'accès de l'appelant (droits, équipe) — à utiliser derrière `@Protected`. */

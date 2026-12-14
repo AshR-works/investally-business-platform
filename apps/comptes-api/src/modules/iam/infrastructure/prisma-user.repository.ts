@@ -108,7 +108,7 @@ export class PrismaUserRepository implements UserRepository {
       });
       if (updated.count === 1) return;
       if ((await this.prisma.db.user.count({ where: { id: user.id } })) > 0) {
-        throw new DomainError('CONFLICT', "Le compte a été modifié par une autre opération");
+        throw new DomainError('CONFLICT', 'Le compte a été modifié par une autre opération');
       }
       await this.prisma.db.user.create({ data: { id: user.id, ...data, version: user.version, createdAt: user.createdAt } });
     } catch (error) {

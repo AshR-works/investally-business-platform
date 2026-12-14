@@ -3,9 +3,21 @@ import { AuditModule } from '../audit/audit.module';
 import { DocumentsModule } from '../documents/documents.module';
 import { IamModule } from '../iam/iam.module';
 import { CompanyDocumentOwnerResolver } from './application/company-document-owner';
-import { GetAppointmentHandler, ListAppointmentsHandler, PlanAppointmentUseCase, TransitionAppointmentUseCase, UpdateAppointmentUseCase } from './application/appointment-use-cases';
 import {
-  AdvanceOpportunityUseCase, CloseOpportunityUseCase, CreateOpportunityUseCase, GetOpportunityHandler, GrantWaiverUseCase, ListOpportunitiesHandler, UpdateOpportunityUseCase,
+  GetAppointmentHandler,
+  ListAppointmentsHandler,
+  PlanAppointmentUseCase,
+  TransitionAppointmentUseCase,
+  UpdateAppointmentUseCase,
+} from './application/appointment-use-cases';
+import {
+  AdvanceOpportunityUseCase,
+  CloseOpportunityUseCase,
+  CreateOpportunityUseCase,
+  GetOpportunityHandler,
+  GrantWaiverUseCase,
+  ListOpportunitiesHandler,
+  UpdateOpportunityUseCase,
 } from './application/opportunity-use-cases';
 import { PlannedFollowupsCloser } from './application/followup-closer';
 import { CloseFollowupUseCase, GetFollowupHandler, ListFollowupsHandler, PlanFollowupUseCase, UpdateFollowupUseCase } from './application/followup-use-cases';
@@ -18,7 +30,14 @@ import { GetFacilitatorHandler, ListFacilitatorsHandler } from './application/fa
 import { GetCompanyHandler } from './application/get-company.query';
 import { GetCompanyOverviewHandler } from './application/get-company-overview.query';
 import { ListCompaniesHandler } from './application/list-companies.query';
-import { ChangeOfferStatusUseCase, CloneOfferUseCase, GetOfferHandler, ListOffersHandler, RegisterOfferUseCase, UpdateOfferUseCase } from './application/offer-use-cases';
+import {
+  ChangeOfferStatusUseCase,
+  CloneOfferUseCase,
+  GetOfferHandler,
+  ListOffersHandler,
+  RegisterOfferUseCase,
+  UpdateOfferUseCase,
+} from './application/offer-use-cases';
 import { CancelReceiptUseCase, GetReceiptHandler, ListReceiptsHandler, RegisterReceiptUseCase } from './application/receipt-use-cases';
 import { RegisterCompanyUseCase } from './application/register-company.use-case';
 import { RegisterFacilitatorUseCase } from './application/register-facilitator.use-case';
@@ -32,11 +51,23 @@ import { OPPORTUNITY_TOTALS } from './domain/opportunity-totals';
 import { APPROVAL_REPOSITORY } from './domain/approval-repository';
 import { AMBASSADOR_REPOSITORY } from './domain/ambassador-repository';
 import { PrismaAmbassadorRepository } from './infrastructure/prisma-ambassador.repository';
-import { GetAmbassadorHandler, ListAmbassadorsHandler, RegisterAmbassadorUseCase, SetAmbassadorStatusUseCase, UpdateAmbassadorUseCase } from './application/ambassador-use-cases';
+import {
+  GetAmbassadorHandler,
+  ListAmbassadorsHandler,
+  RegisterAmbassadorUseCase,
+  SetAmbassadorStatusUseCase,
+  UpdateAmbassadorUseCase,
+} from './application/ambassador-use-cases';
 import { AmbassadorsController } from './presentation/ambassadors.controller';
 import { PrismaApprovalRepository } from './infrastructure/prisma-approval.repository';
 import { ApprovalDocumentOwnerResolver } from './application/approval-document-owners';
-import { CloseApprovalUseCase, GetApprovalHandler, ListApprovalsHandler, ReceiveApprovalUseCase, RegisterApprovalUseCase } from './application/approval-use-cases';
+import {
+  CloseApprovalUseCase,
+  GetApprovalHandler,
+  ListApprovalsHandler,
+  ReceiveApprovalUseCase,
+  RegisterApprovalUseCase,
+} from './application/approval-use-cases';
 import { ApprovalsController } from './presentation/approvals.controller';
 import { COMMISSION_PAYOUT_REPOSITORY } from './domain/commission-payout-repository';
 import { PrismaCommissionPayoutRepository } from './infrastructure/prisma-commission-payout.repository';
@@ -74,13 +105,26 @@ import { ReceiptsController } from './presentation/receipts.controller';
 /** Composition root du module Business Development. */
 @Module({
   imports: [AuditModule, IamModule, DocumentsModule],
-  controllers: [CompaniesController, FacilitatorsController, ContactsController, OffersController, ReceiptsController, FollowupsController, AppointmentsController, OpportunitiesController, ApprovalsController, AmbassadorsController, CommissionPayoutsController],
+  controllers: [
+    CompaniesController,
+    FacilitatorsController,
+    ContactsController,
+    OffersController,
+    ReceiptsController,
+    FollowupsController,
+    AppointmentsController,
+    OpportunitiesController,
+    ApprovalsController,
+    AmbassadorsController,
+    CommissionPayoutsController,
+  ],
   providers: [
     RegisterCompanyUseCase,
     RegisterFacilitatorUseCase,
     FacilitationResolver,
     UpdateCompanyUseCase,
-    RegisterApprovalUseCase, ReceiveApprovalUseCase,
+    RegisterApprovalUseCase,
+    ReceiveApprovalUseCase,
     RegisterAmbassadorUseCase,
     UpdateAmbassadorUseCase,
     SetAmbassadorStatusUseCase,
@@ -90,7 +134,11 @@ import { ReceiptsController } from './presentation/receipts.controller';
     GetApprovalHandler,
     ListApprovalsHandler,
     ApprovalDocumentOwnerResolver,
-    RegisterCommissionDue, ChangePayoutUseCase, GetPayoutHandler, ListPayoutsHandler, PayoutDocumentOwnerResolver,
+    RegisterCommissionDue,
+    ChangePayoutUseCase,
+    GetPayoutHandler,
+    ListPayoutsHandler,
+    PayoutDocumentOwnerResolver,
     { provide: COMMISSION_PAYOUT_REPOSITORY, useClass: PrismaCommissionPayoutRepository },
     ChangeCompanyStatusUseCase,
     ReassignCompanyUseCase,

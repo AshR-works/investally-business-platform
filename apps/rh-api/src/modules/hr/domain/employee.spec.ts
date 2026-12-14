@@ -11,8 +11,25 @@ const refuses = (fn: () => unknown, pattern: RegExp) => {
 
 describe('Employee — création', () => {
   it('crée un employé actif : champs nettoyés, matricule en majuscules, e-mail en minuscules, téléphone normalisé, version 1', () => {
-    const e = make({ lastName: '  Ndzana  ', firstName: ' Claire   Marie ', matricule: ' inv-0042 ', workEmail: 'Claire.Ndzana@Investally.TEST', workPhone: '+237 699 00 11 22' });
-    expect(e).toMatchObject({ lastName: 'Ndzana', firstName: 'Claire Marie', matricule: 'INV-0042', workEmail: 'claire.ndzana@investally.test', workPhone: '+237699001122', status: 'ACTIVE', leftOn: null, version: 1, managerEmployeeId: null, userId: null });
+    const e = make({
+      lastName: '  Ndzana  ',
+      firstName: ' Claire   Marie ',
+      matricule: ' inv-0042 ',
+      workEmail: 'Claire.Ndzana@Investally.TEST',
+      workPhone: '+237 699 00 11 22',
+    });
+    expect(e).toMatchObject({
+      lastName: 'Ndzana',
+      firstName: 'Claire Marie',
+      matricule: 'INV-0042',
+      workEmail: 'claire.ndzana@investally.test',
+      workPhone: '+237699001122',
+      status: 'ACTIVE',
+      leftOn: null,
+      version: 1,
+      managerEmployeeId: null,
+      userId: null,
+    });
     expect(e.fullName).toBe('Claire Marie Ndzana');
   });
 
@@ -48,7 +65,8 @@ describe('Employee — création', () => {
 
   it('ne porte aucune donnée sensible : l’entité n’a ni salaire, ni adresse personnelle, ni date de naissance (D57)', () => {
     const keys = Object.getOwnPropertyNames(Object.getPrototypeOf(make())).join(' ').toLowerCase();
-    for (const sensitive of ['salary', 'salaire', 'birth', 'naissance', 'address', 'adresse', 'passport', 'identity', 'health']) expect(keys).not.toContain(sensitive);
+    for (const sensitive of ['salary', 'salaire', 'birth', 'naissance', 'address', 'adresse', 'passport', 'identity', 'health'])
+      expect(keys).not.toContain(sensitive);
   });
 });
 

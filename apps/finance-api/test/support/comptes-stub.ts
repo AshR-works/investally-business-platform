@@ -3,8 +3,19 @@ import { AddressInfo } from 'node:net';
 import { randomUUID } from 'node:crypto';
 import { RoleCode } from '@investally/acces';
 
-export interface CompteStub { id: string; nom: string; email: string; statut: string; roles: RoleCode[] }
-export interface SessionStub { id: string; userId: string; plateforme: string; active: boolean }
+export interface CompteStub {
+  id: string;
+  nom: string;
+  email: string;
+  statut: string;
+  roles: RoleCode[];
+}
+export interface SessionStub {
+  id: string;
+  userId: string;
+  plateforme: string;
+  active: boolean;
+}
 
 /**
  * Faux service des comptes : son interface interne (`/interne/v1`) telle que l'API Finance la consomme, avec un jeton de
@@ -20,7 +31,9 @@ export class ComptesStub {
 
   constructor(readonly jetonDeService: string) {}
 
-  get url(): string { return `http://127.0.0.1:${this.port}`; }
+  get url(): string {
+    return `http://127.0.0.1:${this.port}`;
+  }
 
   async demarrer(): Promise<void> {
     if (this.server) return;
@@ -38,7 +51,13 @@ export class ComptesStub {
   }
 
   creerCompte(roles: RoleCode[], options: { nom?: string; email?: string; statut?: string } = {}): CompteStub {
-    const compte: CompteStub = { id: randomUUID(), nom: options.nom ?? 'Utilisateur Test', email: options.email ?? `${randomUUID()}@investally.test`, statut: options.statut ?? 'ACTIVE', roles };
+    const compte: CompteStub = {
+      id: randomUUID(),
+      nom: options.nom ?? 'Utilisateur Test',
+      email: options.email ?? `${randomUUID()}@investally.test`,
+      statut: options.statut ?? 'ACTIVE',
+      roles,
+    };
     this.comptes.set(compte.id, compte);
     return compte;
   }
@@ -71,11 +90,20 @@ export class ComptesStub {
       return envoyer(200, { active: true, utilisateur: s.userId, plateforme: s.plateforme });
     }
     if (url.pathname === '/interne/v1/comptes/assignables') {
-      return envoyer(200, [...this.comptes.values()].filter((c) => c.statut === 'ACTIVE' || c.statut === 'PENDING').sort((a, b) => a.nom.localeCompare(b.nom)).map(vue));
+      return envoyer(
+        200,
+        [...this.comptes.values()]
+          .filter((c) => c.statut === 'ACTIVE' || c.statut === 'PENDING')
+          .sort((a, b) => a.nom.localeCompare(b.nom))
+          .map(vue),
+      );
     }
     if (url.pathname === '/interne/v1/comptes/lot') {
       const ids = (url.searchParams.get('ids') ?? '').split(',').filter(Boolean);
-      return envoyer(200, ids.flatMap((id) => (this.comptes.has(id) ? [vue(this.comptes.get(id)!)] : [])));
+      return envoyer(
+        200,
+        ids.flatMap((id) => (this.comptes.has(id) ? [vue(this.comptes.get(id)!)] : [])),
+      );
     }
     if ((m = /^\/interne\/v1\/comptes\/([^/]+)$/.exec(url.pathname))) {
       const c = this.comptes.get(m[1]);

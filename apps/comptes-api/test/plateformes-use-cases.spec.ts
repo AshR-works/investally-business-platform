@@ -45,11 +45,16 @@ describe('Sessions par plateforme (CPT-1)', () => {
     await w.createDefaultUser([RoleCode.AccountsAdmin], 'admin@investally.test');
     w.audit.length = 0;
     // La Direction détient `audit.log.read` (droit de l'Administration) mais n'est pas un compte d'administration.
-    await expect(connecte(w, 'direction@investally.test', Plateforme.Administration)).rejects.toMatchObject({ code: 'UNAUTHENTICATED', message: 'Identifiants invalides' });
+    await expect(connecte(w, 'direction@investally.test', Plateforme.Administration)).rejects.toMatchObject({
+      code: 'UNAUTHENTICATED',
+      message: 'Identifiants invalides',
+    });
     for (const plateforme of [Plateforme.Rh, Plateforme.Crm, Plateforme.Finance, Plateforme.Assets]) {
       await expect(connecte(w, 'admin@investally.test', plateforme)).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
     }
-    expect(w.audit.filter((a) => a.action === AuditAction.LoginFailed).map((a) => (a.newValue as { reason: string }).reason)).toEqual(Array(5).fill('PLATFORM_NOT_GRANTED'));
+    expect(w.audit.filter((a) => a.action === AuditAction.LoginFailed).map((a) => (a.newValue as { reason: string }).reason)).toEqual(
+      Array(5).fill('PLATFORM_NOT_GRANTED'),
+    );
     expect(w.sessions.items.size).toBe(0);
   });
 
@@ -57,7 +62,10 @@ describe('Sessions par plateforme (CPT-1)', () => {
     const w = buildIamWorld();
     const { id } = await w.createDefaultUser([RoleCode.AccountManager]);
     w.audit.length = 0;
-    await expect(connecte(w, 'marie@investally.test', Plateforme.Administration)).rejects.toMatchObject({ code: 'UNAUTHENTICATED', message: 'Identifiants invalides' });
+    await expect(connecte(w, 'marie@investally.test', Plateforme.Administration)).rejects.toMatchObject({
+      code: 'UNAUTHENTICATED',
+      message: 'Identifiants invalides',
+    });
     await expect(connecte(w, 'marie@investally.test', Plateforme.Finance)).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
     expect(w.users.items.get(id)!.failedLoginCount).toBe(0);
     expect(w.sessions.items.size).toBe(0);
@@ -69,12 +77,16 @@ describe('Sessions par plateforme (CPT-1)', () => {
     await expect(connecte(w, 'marie@investally.test', Plateforme.Rh)).resolves.toMatchObject({ mfaRequired: true });
   });
 
-  it("un jeton de rafraîchissement ne sert que sur la plateforme de sa session (présenté ailleurs : refus, et il est consommé)", async () => {
+  it('un jeton de rafraîchissement ne sert que sur la plateforme de sa session (présenté ailleurs : refus, et il est consommé)', async () => {
     const w = buildIamWorld();
     await w.createDefaultUser([RoleCode.Direction], 'direction@investally.test');
     const rh = await connecte(w, 'direction@investally.test', Plateforme.Rh);
-    await expect(w.refresh.execute({ refreshToken: rh.refreshToken, plateforme: Plateforme.Crm, actor: actor() })).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
-    await expect(w.refresh.execute({ refreshToken: rh.refreshToken, plateforme: Plateforme.Rh, actor: actor() })).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    await expect(w.refresh.execute({ refreshToken: rh.refreshToken, plateforme: Plateforme.Crm, actor: actor() })).rejects.toMatchObject({
+      code: 'UNAUTHENTICATED',
+    });
+    await expect(w.refresh.execute({ refreshToken: rh.refreshToken, plateforme: Plateforme.Rh, actor: actor() })).rejects.toMatchObject({
+      code: 'UNAUTHENTICATED',
+    });
   });
 
   it('le rafraîchissement relit les droits : accès retiré à la plateforme → la session de cette plateforme est révoquée', async () => {
@@ -82,12 +94,14 @@ describe('Sessions par plateforme (CPT-1)', () => {
     const { id } = await w.createDefaultUser([RoleCode.AccountsAdmin], 'admin@investally.test');
     const admin = await connecte(w, 'admin@investally.test', Plateforme.Administration);
     w.users.roles.set(id, [RoleCode.AccountManager]);
-    await expect(w.refresh.execute({ refreshToken: admin.refreshToken, plateforme: Plateforme.Administration, actor: actor() })).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    await expect(w.refresh.execute({ refreshToken: admin.refreshToken, plateforme: Plateforme.Administration, actor: actor() })).rejects.toMatchObject({
+      code: 'UNAUTHENTICATED',
+    });
     const session = w.sessions.items.get(admin.sessionId)!;
     expect(session.revokedReason).toBe('Accès retiré à la plateforme');
   });
 
-  it("un rafraîchissement porte les droits du moment (changement de rôle pris en compte au jeton suivant, LC-2)", async () => {
+  it('un rafraîchissement porte les droits du moment (changement de rôle pris en compte au jeton suivant, LC-2)', async () => {
     const w = buildIamWorld();
     const { id } = await w.createDefaultUser([RoleCode.AccountManager]);
     const rh = await connecte(w, 'marie@investally.test', Plateforme.Rh);
@@ -103,7 +117,11 @@ describe('Sessions par plateforme (CPT-1)', () => {
     const rh = await connecte(w, 'direction@investally.test', Plateforme.Rh);
     expect(await w.authenticate.execute(rh.accessToken)).toMatchObject({ plateforme: Plateforme.Rh });
     // Jeton correctement signé mais dont l'audience (Administration) ne correspond pas à la session (RH).
-    const detourne = await w.accessTokens.issue({ sub: rh.userId, sid: rh.sessionId, amr: ['pwd'], plateforme: Plateforme.Administration, droits: {} }, 15 * 60_000, w.clock.now());
+    const detourne = await w.accessTokens.issue(
+      { sub: rh.userId, sid: rh.sessionId, amr: ['pwd'], plateforme: Plateforme.Administration, droits: {} },
+      15 * 60_000,
+      w.clock.now(),
+    );
     expect(await w.authenticate.execute(detourne.token)).toBeNull();
   });
 
@@ -117,15 +135,20 @@ describe('Sessions par plateforme (CPT-1)', () => {
     expect(await w.authenticate.execute(next.accessToken)).toBeNull(); // jeton de 15 min expiré, mais la session est encore là
     const again = await w.refresh.execute({ refreshToken: next.refreshToken, plateforme: Plateforme.Rh, actor: actor() });
     w.clock.advance(3 * HOUR);
-    await expect(w.refresh.execute({ refreshToken: again.refreshToken, plateforme: Plateforme.Rh, actor: actor() })).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    await expect(w.refresh.execute({ refreshToken: again.refreshToken, plateforme: Plateforme.Rh, actor: actor() })).rejects.toMatchObject({
+      code: 'UNAUTHENTICATED',
+    });
     expect(w.sessions.items.get(s.sessionId)!.isActive(w.clock.now())).toBe(false);
   });
 
-  it('IW-3 : une session Finance se ferme après 1 h sans activité (droit Finance simulé : le catalogue n\'en a pas encore)', async () => {
+  it("IW-3 : une session Finance se ferme après 1 h sans activité (droit Finance simulé : le catalogue n'en a pas encore)", async () => {
     const w = buildIamWorld();
     const { id } = await w.createDefaultUser();
     const reel = w.grantReader.grantsOf.bind(w.grantReader);
-    w.grantReader.grantsOf = async (userId: string) => [...(await reel(userId)), ...(userId === id ? [{ permission: 'finance.budget.read', scope: Scope.Own }] : [])];
+    w.grantReader.grantsOf = async (userId: string) => [
+      ...(await reel(userId)),
+      ...(userId === id ? [{ permission: 'finance.budget.read', scope: Scope.Own }] : []),
+    ];
     const s = await connecte(w, 'marie@investally.test', Plateforme.Finance);
     const session = w.sessions.items.get(s.sessionId)!;
     expect(session.plateforme).toBe(Plateforme.Finance);
@@ -135,7 +158,7 @@ describe('Sessions par plateforme (CPT-1)', () => {
     expect(Object.keys(claims.droits).some((p) => p.startsWith('hr.'))).toBe(false);
   });
 
-  it('IW-4 : un administrateur coupe les sessions d\'une seule plateforme, ou de toutes ; chaque révocation est auditée', async () => {
+  it("IW-4 : un administrateur coupe les sessions d'une seule plateforme, ou de toutes ; chaque révocation est auditée", async () => {
     const w = buildIamWorld();
     const boss = await w.createDefaultUser([RoleCode.AccountsAdmin], 'boss@investally.test');
     await w.createDefaultUser([RoleCode.Direction], 'cible@investally.test');
@@ -144,10 +167,15 @@ describe('Sessions par plateforme (CPT-1)', () => {
     const access = await w.authorization.contextFor(boss.id);
     w.audit.length = 0;
 
-    await expect(w.revokeUserSessions.execute({ targetUserId: rh.userId, plateforme: Plateforme.Rh, access, actor: actor({ userId: boss.id }) })).resolves.toEqual({ revoked: 1 });
+    await expect(
+      w.revokeUserSessions.execute({ targetUserId: rh.userId, plateforme: Plateforme.Rh, access, actor: actor({ userId: boss.id }) }),
+    ).resolves.toEqual({ revoked: 1 });
     expect(w.sessions.items.get(rh.sessionId)!.revokedAt).not.toBeNull();
     expect(w.sessions.items.get(admin.sessionId)!.revokedAt).toBeNull();
-    expect(w.audit.at(-1)).toMatchObject({ action: AuditAction.SessionRevoke, newValue: { event: 'platform_sessions_revoked', plateforme: Plateforme.Rh, count: 1 } });
+    expect(w.audit.at(-1)).toMatchObject({
+      action: AuditAction.SessionRevoke,
+      newValue: { event: 'platform_sessions_revoked', plateforme: Plateforme.Rh, count: 1 },
+    });
 
     await expect(w.revokeUserSessions.execute({ targetUserId: rh.userId, access, actor: actor({ userId: boss.id }) })).resolves.toEqual({ revoked: 1 });
     expect(w.sessions.items.get(admin.sessionId)!.revokedAt).not.toBeNull();
@@ -161,7 +189,9 @@ describe('Sessions par plateforme (CPT-1)', () => {
     await expect(w.authorization.assertPlateforme('iam.user.read', Plateforme.Administration, actor())).resolves.toBeUndefined();
     await expect(w.authorization.assertPlateforme('iam.session.read', Plateforme.Rh, actor())).resolves.toBeUndefined();
     // Route d'administration qui utilise une permission transverse : la plateforme imposée l'emporte.
-    await expect(w.authorization.assertPlateforme('iam.session.revoke', Plateforme.Rh, actor(), Plateforme.Administration)).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(w.authorization.assertPlateforme('iam.session.revoke', Plateforme.Rh, actor(), Plateforme.Administration)).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    });
     expect(w.audit.map((a) => [a.action, a.newValue])).toEqual([
       [AuditAction.AccessDenied, { permission: 'iam.user.read', plateforme: Plateforme.Rh, plateformeRequise: Plateforme.Administration }],
       [AuditAction.AccessDenied, { permission: 'iam.session.revoke', plateforme: Plateforme.Rh, plateformeRequise: Plateforme.Administration }],

@@ -20,14 +20,30 @@ describe('règles de congés', () => {
 });
 
 describe('type d’absence', () => {
-  const make = (extra: Record<string, unknown> = {}) => LeaveType.create({ id: 't1', code: 'study', label: '  Congé   formation ', now, ...extra } as Parameters<typeof LeaveType.create>[0]);
+  const make = (extra: Record<string, unknown> = {}) =>
+    LeaveType.create({ id: 't1', code: 'study', label: '  Congé   formation ', now, ...extra } as Parameters<typeof LeaveType.create>[0]);
 
   it('crée un type actif, code en majuscules, libellé nettoyé, valeurs de départ prudentes', () => {
-    expect(make()).toMatchObject({ code: 'STUDY', label: 'Congé formation', deductsBalance: false, requiresApproval: true, maxDaysPerRequest: null, active: true, sortOrder: 100, version: 1, createdAt: now });
+    expect(make()).toMatchObject({
+      code: 'STUDY',
+      label: 'Congé formation',
+      deductsBalance: false,
+      requiresApproval: true,
+      maxDaysPerRequest: null,
+      active: true,
+      sortOrder: 100,
+      version: 1,
+      createdAt: now,
+    });
   });
 
   it('lit les options données', () => {
-    expect(make({ deductsBalance: true, requiresApproval: false, maxDaysPerRequest: 3, sortOrder: 5 })).toMatchObject({ deductsBalance: true, requiresApproval: false, maxDaysPerRequest: 3, sortOrder: 5 });
+    expect(make({ deductsBalance: true, requiresApproval: false, maxDaysPerRequest: 3, sortOrder: 5 })).toMatchObject({
+      deductsBalance: true,
+      requiresApproval: false,
+      maxDaysPerRequest: 3,
+      sortOrder: 5,
+    });
   });
 
   it('refuse un code mal formé', () => {
@@ -52,7 +68,15 @@ describe('type d’absence', () => {
   it('se modifie champ par champ, le code ne change jamais, `null` retire le plafond', () => {
     const t = make({ maxDaysPerRequest: 3 });
     t.update({ label: 'Formation', deductsBalance: true, requiresApproval: false, active: false, sortOrder: 7 });
-    expect(t).toMatchObject({ code: 'STUDY', label: 'Formation', deductsBalance: true, requiresApproval: false, active: false, sortOrder: 7, maxDaysPerRequest: 3 });
+    expect(t).toMatchObject({
+      code: 'STUDY',
+      label: 'Formation',
+      deductsBalance: true,
+      requiresApproval: false,
+      active: false,
+      sortOrder: 7,
+      maxDaysPerRequest: 3,
+    });
     t.update({ maxDaysPerRequest: null });
     expect(t.maxDaysPerRequest).toBeNull();
     t.update({});
@@ -69,7 +93,18 @@ describe('type d’absence', () => {
   });
 
   it('se reconstitue depuis la persistance', () => {
-    const t = LeaveType.rehydrate({ id: 'x', code: 'ANNUAL', label: 'Congé annuel', deductsBalance: true, requiresApproval: true, maxDaysPerRequest: null, active: true, sortOrder: 10, version: 4, createdAt: now });
+    const t = LeaveType.rehydrate({
+      id: 'x',
+      code: 'ANNUAL',
+      label: 'Congé annuel',
+      deductsBalance: true,
+      requiresApproval: true,
+      maxDaysPerRequest: null,
+      active: true,
+      sortOrder: 10,
+      version: 4,
+      createdAt: now,
+    });
     expect(t).toMatchObject({ code: 'ANNUAL', version: 4, deductsBalance: true });
   });
 });
@@ -101,7 +136,8 @@ describe('ajustement de solde', () => {
   });
 
   it('refuse zéro, plus de 60 jours, ou pas par demi-journée', () => {
-    for (const days of [0, 60.5, -60.5, 61, 0.3, 1.25, Number.NaN, Number.POSITIVE_INFINITY]) expect(() => validateAdjustment({ year: 2026, days, reason: 'x' })).toThrow(/jours/);
+    for (const days of [0, 60.5, -60.5, 61, 0.3, 1.25, Number.NaN, Number.POSITIVE_INFINITY])
+      expect(() => validateAdjustment({ year: 2026, days, reason: 'x' })).toThrow(/jours/);
   });
 
   it('exige un motif de 500 caractères au plus', () => {

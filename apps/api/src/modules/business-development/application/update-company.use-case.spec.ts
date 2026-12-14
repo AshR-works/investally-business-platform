@@ -38,7 +38,11 @@ function build() {
   let seq = 0;
   const clock = { now: () => new Date('2026-10-30T10:00:00Z') };
   const ids = { next: () => `id-${++seq}` };
-  const recorder = { record: async (r: AuditRecord) => { audit.push(r); } };
+  const recorder = {
+    record: async (r: AuditRecord) => {
+      audit.push(r);
+    },
+  };
   const unitOfWork = { run: <T>(work: () => Promise<T>) => work() };
   const resolver = new FacilitationResolver(facilitators, new RegisterFacilitatorUseCase(facilitators, recorder, unitOfWork, clock, ids));
   const register = new RegisterCompanyUseCase(companies, resolver, recorder, unitOfWork, clock, ids);
@@ -51,7 +55,12 @@ async function setup(withFacilitation = false) {
   const w = build();
   const am1 = as(RoleCode.AccountManager, 'am1');
   const created = await w.register.execute({
-    name: 'Acme', ownerUserId: 'am1', sector: 'Banque', phone: '+237 222 33 44 55', access: am1, actor,
+    name: 'Acme',
+    ownerUserId: 'am1',
+    sector: 'Banque',
+    phone: '+237 222 33 44 55',
+    access: am1,
+    actor,
     ...(withFacilitation ? { facilitation: { newFacilitator, contactMethod: 'PHONE_CALL', isCompanyEmployee: true } } : {}),
   });
   w.audit.length = 0;
@@ -64,7 +73,13 @@ describe('UpdateCompanyUseCase — modifier une fiche', () => {
     const view = await update.execute({ id, version, sector: 'Assurance', country: 'Cameroun', email: ' Contact@Acme.CM ', access: am1, actor });
     expect(view).toMatchObject({ name: 'Acme', sector: 'Assurance', country: 'Cameroun', email: 'contact@acme.cm', phone: '+237222334455' });
     expect(audit).toHaveLength(1);
-    expect(audit[0]).toMatchObject({ action: AuditAction.Update, entityType: 'Company', entityId: id, oldValue: { sector: 'Banque', country: null }, newValue: { sector: 'Assurance', country: 'Cameroun' } });
+    expect(audit[0]).toMatchObject({
+      action: AuditAction.Update,
+      entityType: 'Company',
+      entityId: id,
+      oldValue: { sector: 'Banque', country: null },
+      newValue: { sector: 'Assurance', country: 'Cameroun' },
+    });
   });
 
   it('une chaîne vide efface un champ facultatif ; absent = inchangé', async () => {
@@ -73,7 +88,7 @@ describe('UpdateCompanyUseCase — modifier une fiche', () => {
     expect(view).toMatchObject({ phone: null, sector: 'Banque' });
   });
 
-  it('numéro de version périmé : conflit, et rien n\'est modifié ni tracé', async () => {
+  it("numéro de version périmé : conflit, et rien n'est modifié ni tracé", async () => {
     const { update, id, version, am1, audit, companies } = await setup();
     await expect(update.execute({ id, version: version + 1, sector: 'X', access: am1, actor })).rejects.toMatchObject({ code: 'CONFLICT' });
     expect(companies.items[0].sector).toBe('Banque');
@@ -106,8 +121,12 @@ describe('UpdateCompanyUseCase — modifier une fiche', () => {
 
   it("le Responsable commercial modifie l'entreprise d'un subordonné direct (portée Équipe), pas celle d'un étranger à son équipe", async () => {
     const { update, id, version } = await setup();
-    await expect(update.execute({ id, version, sector: 'Énergie', access: as(RoleCode.HeadOfSales, 'chef', ['am1']), actor })).resolves.toMatchObject({ sector: 'Énergie' });
-    await expect(update.execute({ id, version, sector: 'X', access: as(RoleCode.HeadOfSales, 'autre-chef', ['am2']), actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(update.execute({ id, version, sector: 'Énergie', access: as(RoleCode.HeadOfSales, 'chef', ['am1']), actor })).resolves.toMatchObject({
+      sector: 'Énergie',
+    });
+    await expect(update.execute({ id, version, sector: 'X', access: as(RoleCode.HeadOfSales, 'autre-chef', ['am2']), actor })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
   });
 
   it("sans droit de modification (Finance, Support), l'entreprise reste « introuvable »", async () => {
@@ -124,14 +143,14 @@ describe('UpdateCompanyUseCase — modifier une fiche', () => {
   });
 
   describe('facilitateur et commission', () => {
-    it('ajoute un facilitateur à une entreprise qui n\'en avait pas', async () => {
+    it("ajoute un facilitateur à une entreprise qui n'en avait pas", async () => {
       const { update, id, version, am1, facilitators } = await setup();
       const view = await update.execute({ id, version, facilitation: { newFacilitator, contactMethod: 'WHATSAPP_MESSAGE' }, access: am1, actor });
       expect(facilitators.items).toHaveLength(1);
       expect(view.facilitation).toMatchObject({ contactMethod: 'WHATSAPP_MESSAGE', isCompanyEmployee: false, facilitator: { lastName: 'Mbarga' } });
     });
 
-    it('change la méthode et l\'appartenance sans changer de facilitateur (aucun nouveau facilitateur)', async () => {
+    it("change la méthode et l'appartenance sans changer de facilitateur (aucun nouveau facilitateur)", async () => {
       const { update, id, version, am1, facilitators } = await setup(true);
       const view = await update.execute({ id, version, facilitation: { contactMethod: 'EMAIL', isCompanyEmployee: false }, access: am1, actor });
       expect(facilitators.items).toHaveLength(1);
@@ -143,20 +162,35 @@ describe('UpdateCompanyUseCase — modifier une fiche', () => {
       const chef = as(RoleCode.HeadOfSales, 'chef', ['am1']);
       const withCommission = await update.execute({ id, version, facilitation: { commission: { type: 'PERCENT', value: 7.5 } }, access: chef, actor });
       expect(withCommission.facilitation?.commission).toEqual({ type: 'PERCENT', value: '7.50', currency: null });
-      const edited = await update.execute({ id, version: withCommission.version, phone: '+237 600 00 00 09', facilitation: { contactMethod: 'MEETING' }, access: am1, actor });
+      const edited = await update.execute({
+        id,
+        version: withCommission.version,
+        phone: '+237 600 00 00 09',
+        facilitation: { contactMethod: 'MEETING' },
+        access: am1,
+        actor,
+      });
       expect(edited.phone).toBe('+237600000009');
       expect(edited.facilitation?.commission).toEqual({ type: 'PERCENT', value: '7.50', currency: null });
     });
 
     it('le chargé de compte ne peut ni définir, ni modifier, ni retirer une commission', async () => {
       const { update, id, version, am1 } = await setup(true);
-      await expect(update.execute({ id, version, facilitation: { commission: { type: 'PERCENT', value: 5 } }, access: am1, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      await expect(update.execute({ id, version, facilitation: { commission: { type: 'PERCENT', value: 5 } }, access: am1, actor })).rejects.toMatchObject({
+        code: 'FORBIDDEN',
+      });
       const chef = as(RoleCode.HeadOfSales, 'chef', ['am1']);
       const withCommission = await update.execute({ id, version, facilitation: { commission: { type: 'FIXED', value: 250000 } }, access: chef, actor });
       expect(withCommission.facilitation?.commission).toEqual({ type: 'FIXED', value: '250000.00', currency: 'XAF' });
-      await expect(update.execute({ id, version: withCommission.version, facilitation: { commission: { type: 'PERCENT', value: 1 } }, access: am1, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
-      await expect(update.execute({ id, version: withCommission.version, facilitation: { commission: null }, access: am1, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
-      await expect(update.execute({ id, version: withCommission.version, facilitation: null, access: am1, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      await expect(
+        update.execute({ id, version: withCommission.version, facilitation: { commission: { type: 'PERCENT', value: 1 } }, access: am1, actor }),
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      await expect(update.execute({ id, version: withCommission.version, facilitation: { commission: null }, access: am1, actor })).rejects.toMatchObject({
+        code: 'FORBIDDEN',
+      });
+      await expect(update.execute({ id, version: withCommission.version, facilitation: null, access: am1, actor })).rejects.toMatchObject({
+        code: 'FORBIDDEN',
+      });
     });
 
     it('le Responsable commercial peut retirer la commission, puis le facilitateur', async () => {
@@ -169,7 +203,7 @@ describe('UpdateCompanyUseCase — modifier une fiche', () => {
       expect(c.facilitation).toBeNull();
     });
 
-    it('l\'audit garde l\'ancienne et la nouvelle commission, même invisibles pour l\'appelant', async () => {
+    it("l'audit garde l'ancienne et la nouvelle commission, même invisibles pour l'appelant", async () => {
       const { update, id, version, audit } = await setup(true);
       const chef = as(RoleCode.HeadOfSales, 'chef', ['am1']);
       await update.execute({ id, version, facilitation: { commission: { type: 'PERCENT', value: 5 } }, access: chef, actor });
@@ -177,10 +211,16 @@ describe('UpdateCompanyUseCase — modifier une fiche', () => {
       expect(JSON.stringify(audit.at(-1)?.oldValue)).not.toContain('"PERCENT"');
     });
 
-    it('remplacer par le facilitateur d\'un collègue : « introuvable », rien n\'est modifié', async () => {
+    it("remplacer par le facilitateur d'un collègue : « introuvable », rien n'est modifié", async () => {
       const { update, register, facilitators, id, version, am1, companies } = await setup(true);
       const am2 = as(RoleCode.AccountManager, 'am2');
-      await register.execute({ name: 'Gamma', ownerUserId: 'am2', access: am2, actor, facilitation: { newFacilitator: { ...newFacilitator, lastName: 'Secret' }, contactMethod: 'EMAIL' } });
+      await register.execute({
+        name: 'Gamma',
+        ownerUserId: 'am2',
+        access: am2,
+        actor,
+        facilitation: { newFacilitator: { ...newFacilitator, lastName: 'Secret' }, contactMethod: 'EMAIL' },
+      });
       const foreign = facilitators.items.find((f) => f.lastName === 'Secret')!.id;
       await expect(update.execute({ id, version, facilitation: { facilitatorId: foreign }, access: am1, actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
       expect(companies.items.find((c) => c.id === id)?.facilitation?.facilitatorId).not.toBe(foreign);
@@ -188,11 +228,13 @@ describe('UpdateCompanyUseCase — modifier une fiche', () => {
 
     it('une méthode inconnue est refusée avant toute création de facilitateur', async () => {
       const { update, id, version, am1, facilitators } = await setup();
-      await expect(update.execute({ id, version, facilitation: { newFacilitator, contactMethod: 'PIGEON' }, access: am1, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
+      await expect(update.execute({ id, version, facilitation: { newFacilitator, contactMethod: 'PIGEON' }, access: am1, actor })).rejects.toMatchObject({
+        code: 'VALIDATION',
+      });
       expect(facilitators.items).toHaveLength(0);
     });
 
-    it('lier un facilitateur sans méthode de contact, quand il n\'y en avait pas, est refusé', async () => {
+    it("lier un facilitateur sans méthode de contact, quand il n'y en avait pas, est refusé", async () => {
       const { update, id, version, am1 } = await setup();
       await expect(update.execute({ id, version, facilitation: { newFacilitator }, access: am1, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
     });

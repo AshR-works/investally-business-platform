@@ -44,7 +44,7 @@ describe('Évaluation', () => {
   });
 });
 
-describe('Seuils d\'éligibilité', () => {
+describe("Seuils d'éligibilité", () => {
   it('valeurs de départ : 80 % de présence, 10 sur 20', () => {
     expect(DEFAULT_TRAINING_THRESHOLDS).toMatchObject({ attendanceThresholdPercent: 80, scoreThreshold: 10 });
   });
@@ -55,7 +55,7 @@ describe('Seuils d\'éligibilité', () => {
   });
 });
 
-describe('Calcul d\'éligibilité (CU-I-60)', () => {
+describe("Calcul d'éligibilité (CU-I-60)", () => {
   const thresholds = DEFAULT_TRAINING_THRESHOLDS; // 80 %, 10/20
 
   it('certificat : les deux seuils atteints', () => {
@@ -66,7 +66,7 @@ describe('Calcul d\'éligibilité (CU-I-60)', () => {
     expect(computeEligibility({ attendanceRatePercent: 80, score: null, thresholds })).toBe('ATTESTATION');
     expect(computeEligibility({ attendanceRatePercent: 90, score: 9.99, thresholds })).toBe('ATTESTATION');
   });
-  it('aucune suggestion : la présence n\'est pas atteinte, même avec une bonne note', () => {
+  it("aucune suggestion : la présence n'est pas atteinte, même avec une bonne note", () => {
     expect(computeEligibility({ attendanceRatePercent: 79.99, score: 20, thresholds })).toBe('NONE');
     expect(computeEligibility({ attendanceRatePercent: 0, score: null, thresholds })).toBe('NONE');
   });

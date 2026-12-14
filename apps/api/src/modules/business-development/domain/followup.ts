@@ -80,8 +80,16 @@ export class Followup extends AggregateRoot {
     const dueOn = isoDate(input.dueOn);
     if (dueOn < today(input.now)) throw new DomainError('VALIDATION', "L'échéance ne peut pas être dans le passé");
     return new Followup({
-      id: input.id, offerId: input.offerId, dueOn, channel: channelOf(input.channel), note: noteOf(input.note),
-      status: FollowupStatus.Planned, resultNote: null, closedAt: null, createdAt: input.now, version: 1,
+      id: input.id,
+      offerId: input.offerId,
+      dueOn,
+      channel: channelOf(input.channel),
+      note: noteOf(input.note),
+      status: FollowupStatus.Planned,
+      resultNote: null,
+      closedAt: null,
+      createdAt: input.now,
+      version: 1,
     });
   }
 
@@ -91,7 +99,10 @@ export class Followup extends AggregateRoot {
 
   private assertPlanned(action: string): void {
     if (this.props.status !== FollowupStatus.Planned) {
-      throw new DomainError('INVARIANT_VIOLATION', `Une relance ${this.props.status === FollowupStatus.Done ? 'terminée' : 'annulée'} ne peut plus être ${action}`);
+      throw new DomainError(
+        'INVARIANT_VIOLATION',
+        `Une relance ${this.props.status === FollowupStatus.Done ? 'terminée' : 'annulée'} ne peut plus être ${action}`,
+      );
     }
   }
 
@@ -130,14 +141,34 @@ export class Followup extends AggregateRoot {
     return this.props.status === FollowupStatus.Planned && this.props.dueOn < today(now);
   }
 
-  get id(): string { return this.props.id; }
-  get offerId(): string { return this.props.offerId; }
-  get dueOn(): string { return this.props.dueOn; }
-  get channel(): FollowupChannel { return this.props.channel; }
-  get note(): string | null { return this.props.note; }
-  get status(): FollowupStatus { return this.props.status; }
-  get resultNote(): string | null { return this.props.resultNote; }
-  get closedAt(): Date | null { return this.props.closedAt; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get offerId(): string {
+    return this.props.offerId;
+  }
+  get dueOn(): string {
+    return this.props.dueOn;
+  }
+  get channel(): FollowupChannel {
+    return this.props.channel;
+  }
+  get note(): string | null {
+    return this.props.note;
+  }
+  get status(): FollowupStatus {
+    return this.props.status;
+  }
+  get resultNote(): string | null {
+    return this.props.resultNote;
+  }
+  get closedAt(): Date | null {
+    return this.props.closedAt;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

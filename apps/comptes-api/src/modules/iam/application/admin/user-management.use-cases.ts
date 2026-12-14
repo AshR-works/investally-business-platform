@@ -2,7 +2,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ActorContext, CLOCK, Clock, DomainError, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../../audit';
 import {
-  REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository, SESSION_REPOSITORY, SessionRepository, USER_REPOSITORY, UserRepository,
+  REFRESH_TOKEN_REPOSITORY,
+  RefreshTokenRepository,
+  SESSION_REPOSITORY,
+  SessionRepository,
+  USER_REPOSITORY,
+  UserRepository,
 } from '../../domain/auth-repositories';
 import { MAX_HIERARCHY_DEPTH, createsCycle } from '../../domain/hierarchy';
 import { porteUnRoleAdministrateur, porteUnRoleDAdministration } from '@investally/acces';
@@ -19,7 +24,6 @@ async function assertNotLastAdministrator(users: UserRepository): Promise<void> 
     throw new DomainError('INVARIANT_VIOLATION', 'Opération refusée : il doit toujours rester au moins un administrateur des comptes actif');
   }
 }
-
 
 /** Modification d'un utilisateur : nom et/ou responsable (`null` retire le responsable, absent laisse inchangé). */
 export interface UpdateUserCommand {
@@ -63,8 +67,13 @@ export class UpdateUserUseCase {
       }
       await this.users.save(user);
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.Update,
-        oldValue: before, newValue: { displayName: user.displayName, managerId: user.managerId },
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: user.id,
+        action: AuditAction.Update,
+        oldValue: before,
+        newValue: { displayName: user.displayName, managerId: user.managerId },
       });
       return toUserView(user, await this.users.roleCodesOf(user.id));
     });
@@ -116,8 +125,13 @@ export class SetUserStatusUseCase {
       }
       await this.users.save(user);
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.Update,
-        oldValue: { status: before }, newValue: { status: user.status, sessionsRevoked, ...(command.viaRequest ? { requestId: command.viaRequest.id } : {}) },
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: user.id,
+        action: AuditAction.Update,
+        oldValue: { status: before },
+        newValue: { status: user.status, sessionsRevoked, ...(command.viaRequest ? { requestId: command.viaRequest.id } : {}) },
       });
       return toUserView(user, roles);
     });
@@ -159,12 +173,22 @@ export class AssignRolesUseCase {
 
       const unchanged = before.length === roles.length && before.every((role) => roles.includes(role));
       if (!unchanged && (porteUnRoleDAdministration(before) || porteUnRoleDAdministration(roles)) && !command.viaRequest) {
-        return this.gate.submit({ kind: AdminRequestKind.RoleChange, subjectKey: user.id, targetUserId: user.id, payload: { roles: [...roles].sort() }, actor: command.actor });
+        return this.gate.submit({
+          kind: AdminRequestKind.RoleChange,
+          subjectKey: user.id,
+          targetUserId: user.id,
+          payload: { roles: [...roles].sort() },
+          actor: command.actor,
+        });
       }
 
       await this.users.replaceRoles(user.id, roles, command.actor.userId);
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.RoleChange,
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: user.id,
+        action: AuditAction.RoleChange,
         oldValue: { roles: [...before].sort() },
         newValue: {
           roles: [...roles].sort(),

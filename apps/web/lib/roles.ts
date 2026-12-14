@@ -9,18 +9,41 @@ export const SCOPE_LABEL: Record<ScopeCode, string> = { OWN: 'Propres', TEAM: '�
 export const SENSITIVE_ROLES: readonly string[] = ['SUPER_ADMIN', 'ACCOUNTS_ADMIN', 'EMERGENCY_ADMIN'];
 
 /** Familles de rôles, dans l'ordre d'affichage. Un rôle absent de cette liste tombe dans « Autres rôles ». */
-export interface RoleGroup { id: string; label: string; description: string; roles: readonly string[] }
+export interface RoleGroup {
+  id: string;
+  label: string;
+  description: string;
+  roles: readonly string[];
+}
 export const ROLE_GROUPS: readonly RoleGroup[] = [
   { id: 'pilotage', label: 'Pilotage', description: 'Supervision et tableaux de bord de direction.', roles: ['DIRECTION'] },
   { id: 'commercial', label: 'Commercial', description: 'Entreprises, offres, relances et pipeline.', roles: ['HEAD_OF_SALES', 'ACCOUNT_MANAGER'] },
   { id: 'investudy', label: 'Investudy (formation)', description: 'Programmes, sessions, formateurs et apprenants.', roles: ['TRAINING_MANAGER', 'TRAINER'] },
-  { id: 'fonctions', label: 'Support et fonctions support', description: 'Assistance et préparation de la gestion.', roles: ['SUPPORT', 'FINANCE', 'HR', 'TEAM_MANAGER', 'TAX'] },
-  { id: 'finance', label: 'Plateforme Finance', description: "Fonctions comptables et financières (D98) : elles s'ajoutent au rôle métier de la personne et n'ouvrent que la plateforme Finance.", roles: ['FIN_VIEWER', 'FIN_REQUESTER', 'FIN_APPROVER', 'FIN_CLERK', 'FIN_ACCOUNTANT', 'FIN_MANAGER', 'FIN_SIGNATORY', 'FIN_CONTROLLER'] },
-  { id: 'administration', label: 'Administration', description: 'Accès complet au système.', roles: ['SUPER_ADMIN', 'ACCOUNTS_ADMIN', 'SUPERVISOR', 'EMERGENCY_ADMIN'] },
+  {
+    id: 'fonctions',
+    label: 'Support et fonctions support',
+    description: 'Assistance et préparation de la gestion.',
+    roles: ['SUPPORT', 'FINANCE', 'HR', 'TEAM_MANAGER', 'TAX'],
+  },
+  {
+    id: 'finance',
+    label: 'Plateforme Finance',
+    description: "Fonctions comptables et financières (D98) : elles s'ajoutent au rôle métier de la personne et n'ouvrent que la plateforme Finance.",
+    roles: ['FIN_VIEWER', 'FIN_REQUESTER', 'FIN_APPROVER', 'FIN_CLERK', 'FIN_ACCOUNTANT', 'FIN_MANAGER', 'FIN_SIGNATORY', 'FIN_CONTROLLER'],
+  },
+  {
+    id: 'administration',
+    label: 'Administration',
+    description: 'Accès complet au système.',
+    roles: ['SUPER_ADMIN', 'ACCOUNTS_ADMIN', 'SUPERVISOR', 'EMERGENCY_ADMIN'],
+  },
 ];
 const OTHERS: RoleGroup = { id: 'autres', label: 'Autres rôles', description: 'Rôles hors des familles connues.', roles: [] };
 
-export interface GroupedRoles { group: RoleGroup; roles: RoleView[] }
+export interface GroupedRoles {
+  group: RoleGroup;
+  roles: RoleView[];
+}
 
 /** Range les rôles de l'API par famille ; un rôle inconnu va dans « Autres rôles », un rôle absent de l'API est ignoré. */
 export function groupRoles(roles: readonly RoleView[]): GroupedRoles[] {
@@ -28,10 +51,12 @@ export function groupRoles(roles: readonly RoleView[]): GroupedRoles[] {
   const used = new Set<string>();
   const result: GroupedRoles[] = ROLE_GROUPS.map((group) => ({
     group,
-    roles: group.roles.map((code) => byCode.get(code)).filter((r): r is RoleView => {
-      if (r) used.add(r.code);
-      return r !== undefined;
-    }),
+    roles: group.roles
+      .map((code) => byCode.get(code))
+      .filter((r): r is RoleView => {
+        if (r) used.add(r.code);
+        return r !== undefined;
+      }),
   })).filter((g) => g.roles.length > 0);
   const rest = roles.filter((r) => !used.has(r.code));
   if (rest.length > 0) result.push({ group: OTHERS, roles: [...rest] });
@@ -53,27 +78,86 @@ export const MODULE_LABELS: Record<string, string> = {
 
 /** Libellés des ressources (clé `module.ressource`), identiques à ceux du catalogue du serveur (un test le vérifie). */
 export const RESOURCE_LABELS: Record<string, string> = {
-  'iam.user': 'Utilisateurs', 'iam.role': 'Rôles et permissions', 'iam.session': 'Sessions', 'iam.export': 'Exports d’administration',
+  'iam.user': 'Utilisateurs',
+  'iam.role': 'Rôles et permissions',
+  'iam.session': 'Sessions',
+  'iam.export': 'Exports d’administration',
   'audit.log': "Journal d'audit",
   'docs.document': 'Documents',
-  'bd.company': 'Entreprises', 'bd.contact': 'Contacts', 'bd.offer': 'Offres', 'bd.receipt': 'Décharges', 'bd.followup': 'Relances',
-  'bd.appointment': 'Rendez-vous', 'bd.visit': 'Visites Investally', 'bd.opportunity': 'Opportunités', 'bd.approval': 'Agréments', 'bd.ambassador': 'Ambassadeurs',
-  'bd.facilitator': 'Facilitateurs', 'bd.commission': 'Commissions des facilitateurs',
-  'training.program': 'Programmes', 'training.training': 'Formations', 'training.session': 'Sessions', 'training.room': 'Salles',
-  'training.trainer': 'Formateurs', 'training.learner': 'Apprenants', 'training.enrollment': 'Inscriptions', 'training.attendance': 'Présences',
-  'training.evaluation': 'Évaluations', 'training.certification': 'Certifications et attestations',
-  'hr.employee': 'Personnel', 'hr.directory': 'Annuaire du personnel', 'hr.leave': 'Absences et congés', 'hr.contract': 'Contrats du personnel', 'hr.journey': 'Parcours d’intégration et de départ', 'hr.presence': 'Présences déclaratives du personnel',
-  'finance.workspace': 'Plateforme Finance', 'finance.integrity': 'Contrôle d’intégrité des écritures',
-  'reporting.dashboard': 'Tableaux de bord', 'reporting.kpi': 'Indicateurs', 'reporting.report': 'Rapports',
+  'bd.company': 'Entreprises',
+  'bd.contact': 'Contacts',
+  'bd.offer': 'Offres',
+  'bd.receipt': 'Décharges',
+  'bd.followup': 'Relances',
+  'bd.appointment': 'Rendez-vous',
+  'bd.visit': 'Visites Investally',
+  'bd.opportunity': 'Opportunités',
+  'bd.approval': 'Agréments',
+  'bd.ambassador': 'Ambassadeurs',
+  'bd.facilitator': 'Facilitateurs',
+  'bd.commission': 'Commissions des facilitateurs',
+  'training.program': 'Programmes',
+  'training.training': 'Formations',
+  'training.session': 'Sessions',
+  'training.room': 'Salles',
+  'training.trainer': 'Formateurs',
+  'training.learner': 'Apprenants',
+  'training.enrollment': 'Inscriptions',
+  'training.attendance': 'Présences',
+  'training.evaluation': 'Évaluations',
+  'training.certification': 'Certifications et attestations',
+  'hr.employee': 'Personnel',
+  'hr.directory': 'Annuaire du personnel',
+  'hr.leave': 'Absences et congés',
+  'hr.contract': 'Contrats du personnel',
+  'hr.journey': 'Parcours d’intégration et de départ',
+  'hr.presence': 'Présences déclaratives du personnel',
+  'finance.workspace': 'Plateforme Finance',
+  'finance.integrity': 'Contrôle d’intégrité des écritures',
+  'reporting.dashboard': 'Tableaux de bord',
+  'reporting.kpi': 'Indicateurs',
+  'reporting.report': 'Rapports',
 };
 
 /** Libellés des actions. Une action inconnue garde son code (jamais d'erreur d'affichage). */
 export const ACTION_LABELS: Record<string, string> = {
-  read: 'Consulter', run: 'Lancer', create: 'Créer', update: 'Modifier', delete: 'Supprimer', archive: 'Archiver', export: 'Exporter',
-  disable: 'Désactiver', assign_role: 'Attribuer des rôles', reset_mfa: 'Réinitialiser le MFA', reset_password: 'Réinitialiser le mot de passe',
-  approve: 'Valider', manage: 'Gérer', declare: 'Déclarer', revoke: 'Révoquer', download: 'Télécharger', withdraw: 'Retirer', complete: 'Terminer', cancel: 'Annuler',
-  advance: 'Faire avancer', close: 'Clore', close_lost: 'Clore : perdue', close_won: 'Clore : gagnée', reopen: 'Rouvrir', reassign: 'Changer de responsable', honor: 'Honorer', release: 'Débloquer les fonds', pay: 'Constater le versement', override: 'Accorder une dérogation', record: 'Enregistrer', issue: 'Délivrer',
-  account_manager: 'Chargé de compte', head_of_sales: 'Responsable commercial', training: 'Formation', direction: 'Direction', security: 'Sécurité', admin: 'Administration',
+  read: 'Consulter',
+  run: 'Lancer',
+  create: 'Créer',
+  update: 'Modifier',
+  delete: 'Supprimer',
+  archive: 'Archiver',
+  export: 'Exporter',
+  disable: 'Désactiver',
+  assign_role: 'Attribuer des rôles',
+  reset_mfa: 'Réinitialiser le MFA',
+  reset_password: 'Réinitialiser le mot de passe',
+  approve: 'Valider',
+  manage: 'Gérer',
+  declare: 'Déclarer',
+  revoke: 'Révoquer',
+  download: 'Télécharger',
+  withdraw: 'Retirer',
+  complete: 'Terminer',
+  cancel: 'Annuler',
+  advance: 'Faire avancer',
+  close: 'Clore',
+  close_lost: 'Clore : perdue',
+  close_won: 'Clore : gagnée',
+  reopen: 'Rouvrir',
+  reassign: 'Changer de responsable',
+  honor: 'Honorer',
+  release: 'Débloquer les fonds',
+  pay: 'Constater le versement',
+  override: 'Accorder une dérogation',
+  record: 'Enregistrer',
+  issue: 'Délivrer',
+  account_manager: 'Chargé de compte',
+  head_of_sales: 'Responsable commercial',
+  training: 'Formation',
+  direction: 'Direction',
+  security: 'Sécurité',
+  admin: 'Administration',
 };
 export const actionLabel = (action: string): string => ACTION_LABELS[action] ?? action;
 export const moduleLabel = (module: string): string => MODULE_LABELS[module] ?? module;
@@ -97,10 +181,26 @@ export function mergeGrants(roles: readonly RoleView[], selected: readonly strin
   return merged;
 }
 
-export interface RightAction { action: string; label: string; scope: ScopeCode }
-export interface RightResource { key: string; label: string; actions: RightAction[] }
-export interface RightModule { module: string; label: string; permissionCount: number; resources: RightResource[] }
-export interface EffectiveRights { modules: RightModule[]; permissionCount: number }
+export interface RightAction {
+  action: string;
+  label: string;
+  scope: ScopeCode;
+}
+export interface RightResource {
+  key: string;
+  label: string;
+  actions: RightAction[];
+}
+export interface RightModule {
+  module: string;
+  label: string;
+  permissionCount: number;
+  resources: RightResource[];
+}
+export interface EffectiveRights {
+  modules: RightModule[];
+  permissionCount: number;
+}
 
 /** Droits effectifs regroupés par module puis par ressource, pour l'aperçu en lecture seule. */
 export function effectiveRights(roles: readonly RoleView[], selected: readonly string[]): EffectiveRights {
@@ -115,17 +215,24 @@ export function effectiveRights(roles: readonly RoleView[], selected: readonly s
     resources.set(resource, list);
     modules.set(module, resources);
   }
-  const order = (m: string) => { const i = (MODULE_ORDER as readonly string[]).indexOf(m); return i === -1 ? MODULE_ORDER.length : i; };
-  const result: RightModule[] = [...modules].sort(([a], [b]) => order(a) - order(b) || a.localeCompare(b)).map(([module, resources]) => ({
-    module,
-    label: moduleLabel(module),
-    permissionCount: [...resources.values()].reduce((n, list) => n + list.length, 0),
-    resources: [...resources].map(([resource, actions]) => ({
-      key: `${module}.${resource}`,
-      label: resourceLabel(module, resource),
-      actions: actions.sort((a, b) => a.label.localeCompare(b.label, 'fr')),
-    })).sort((a, b) => a.label.localeCompare(b.label, 'fr')),
-  }));
+  const order = (m: string) => {
+    const i = (MODULE_ORDER as readonly string[]).indexOf(m);
+    return i === -1 ? MODULE_ORDER.length : i;
+  };
+  const result: RightModule[] = [...modules]
+    .sort(([a], [b]) => order(a) - order(b) || a.localeCompare(b))
+    .map(([module, resources]) => ({
+      module,
+      label: moduleLabel(module),
+      permissionCount: [...resources.values()].reduce((n, list) => n + list.length, 0),
+      resources: [...resources]
+        .map(([resource, actions]) => ({
+          key: `${module}.${resource}`,
+          label: resourceLabel(module, resource),
+          actions: actions.sort((a, b) => a.label.localeCompare(b.label, 'fr')),
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label, 'fr')),
+    }));
   return { modules: result, permissionCount: merged.size };
 }
 

@@ -13,8 +13,13 @@ export interface PresenceView {
 
 export function toPresenceView(declaration: PresenceDeclaration, employee: { name: string; userId: string | null }): PresenceView {
   return {
-    id: declaration.id, employeeId: declaration.employeeId, employeeName: employee.name, day: declaration.day, mode: declaration.mode,
-    enteredByOther: employee.userId === null || declaration.declaredByUserId !== employee.userId, updatedAt: declaration.updatedAt.toISOString(),
+    id: declaration.id,
+    employeeId: declaration.employeeId,
+    employeeName: employee.name,
+    day: declaration.day,
+    mode: declaration.mode,
+    enteredByOther: employee.userId === null || declaration.declaredByUserId !== employee.userId,
+    updatedAt: declaration.updatedAt.toISOString(),
   };
 }
 

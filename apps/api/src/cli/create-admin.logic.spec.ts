@@ -6,7 +6,7 @@ describe('parseAdminArgs', () => {
     expect(parseAdminArgs(['--email=a@b.test', '--name=Marie Kamga'])).toEqual({ email: 'a@b.test', name: 'Marie Kamga' });
   });
 
-  it("REFUSE le mot de passe en argument (historique du shell, liste des processus)", () => {
+  it('REFUSE le mot de passe en argument (historique du shell, liste des processus)', () => {
     expect(() => parseAdminArgs(['--email', 'a@b.test', '--name', 'M', '--password', 'secret'])).toThrow(/jamais le mot de passe/);
     expect(() => parseAdminArgs(['--email', 'a@b.test', '--name', 'M', '--password=secret'])).toThrow(/jamais le mot de passe/);
   });

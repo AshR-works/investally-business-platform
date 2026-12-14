@@ -83,7 +83,10 @@ const titleOf = (raw: string | undefined): string => {
 };
 
 const amountOf = (raw: string | number | undefined): string => {
-  const text = String(raw ?? '').trim().replace(/\s/g, '').replace(',', '.');
+  const text = String(raw ?? '')
+    .trim()
+    .replace(/\s/g, '')
+    .replace(',', '.');
   if (!/^\d{1,12}(\.\d{1,2})?$/.test(text) || Number(text) <= 0) {
     throw new DomainError('VALIDATION', 'Le montant estimé doit être un nombre positif (deux décimales au plus)');
   }
@@ -118,9 +121,7 @@ export class Opportunity extends AggregateRoot {
   }
 
   /** Crée une opportunité : elle commence à « Qualification ». */
-  static create(input: {
-    id: string; companyId: string; title: string; amount: string | number; currency?: string; source: string; now: Date;
-  }): Opportunity {
+  static create(input: { id: string; companyId: string; title: string; amount: string | number; currency?: string; source: string; now: Date }): Opportunity {
     if (!input.companyId) throw new DomainError('VALIDATION', 'Une opportunité concerne une entreprise');
     return new Opportunity({
       id: input.id,
@@ -131,8 +132,15 @@ export class Opportunity extends AggregateRoot {
       source: enumOf<OpportunitySource>(Object.values(OpportunitySource), input.source, "La source de l'opportunité est inconnue"),
       stage: OpportunityStage.Qualification,
       status: OpportunityStatus.Open,
-      lossReason: null, closingNote: null, closedAt: null, waiverReason: null, waivedAt: null,
-      stageChangedAt: input.now, createdAt: input.now, updatedAt: input.now, version: 1,
+      lossReason: null,
+      closingNote: null,
+      closedAt: null,
+      waiverReason: null,
+      waivedAt: null,
+      stageChangedAt: input.now,
+      createdAt: input.now,
+      updatedAt: input.now,
+      version: 1,
     });
   }
 
@@ -151,7 +159,8 @@ export class Opportunity extends AggregateRoot {
     if (changes.title !== undefined) next.title = titleOf(changes.title);
     if (changes.amount !== undefined) next.amount = amountOf(changes.amount);
     if (changes.currency !== undefined) next.currency = currencyOf(changes.currency);
-    if (changes.source !== undefined) next.source = enumOf<OpportunitySource>(Object.values(OpportunitySource), changes.source, "La source de l'opportunité est inconnue");
+    if (changes.source !== undefined)
+      next.source = enumOf<OpportunitySource>(Object.values(OpportunitySource), changes.source, "La source de l'opportunité est inconnue");
     this.props = next;
   }
 
@@ -169,7 +178,10 @@ export class Opportunity extends AggregateRoot {
     const next = this.nextStage;
     if (!next) throw new DomainError('INVARIANT_VIOLATION', "L'opportunité est à la dernière étape");
     if (next === OpportunityStage.AgreementInPrinciple && !context.decisionMakerMeetingHeld && !this.props.waivedAt) {
-      throw new DomainError('INVARIANT_VIOLATION', "Aucun rendez-vous décideur tenu : l'accord de principe exige un rendez-vous tenu avec le décideur, ou une dérogation du Responsable commercial");
+      throw new DomainError(
+        'INVARIANT_VIOLATION',
+        "Aucun rendez-vous décideur tenu : l'accord de principe exige un rendez-vous tenu avec le décideur, ou une dérogation du Responsable commercial",
+      );
     }
     this.props = { ...this.props, stage: next, stageChangedAt: now };
   }
@@ -204,22 +216,58 @@ export class Opportunity extends AggregateRoot {
     this.props = { ...this.props, status: OpportunityStatus.Won, closedAt: now };
   }
 
-  get id(): string { return this.props.id; }
-  get companyId(): string { return this.props.companyId; }
-  get title(): string { return this.props.title; }
-  get amount(): string { return this.props.amount; }
-  get currency(): string { return this.props.currency; }
-  get source(): OpportunitySource { return this.props.source; }
-  get stage(): OpportunityStage { return this.props.stage; }
-  get status(): OpportunityStatus { return this.props.status; }
-  get lossReason(): LossReason | null { return this.props.lossReason; }
-  get closingNote(): string | null { return this.props.closingNote; }
-  get closedAt(): Date | null { return this.props.closedAt; }
-  get waiverReason(): string | null { return this.props.waiverReason; }
-  get waivedAt(): Date | null { return this.props.waivedAt; }
-  get stageChangedAt(): Date { return this.props.stageChangedAt; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get updatedAt(): Date { return this.props.updatedAt; }
-  get version(): number { return this.props.version; }
-  get isOpen(): boolean { return this.props.status === OpportunityStatus.Open; }
+  get id(): string {
+    return this.props.id;
+  }
+  get companyId(): string {
+    return this.props.companyId;
+  }
+  get title(): string {
+    return this.props.title;
+  }
+  get amount(): string {
+    return this.props.amount;
+  }
+  get currency(): string {
+    return this.props.currency;
+  }
+  get source(): OpportunitySource {
+    return this.props.source;
+  }
+  get stage(): OpportunityStage {
+    return this.props.stage;
+  }
+  get status(): OpportunityStatus {
+    return this.props.status;
+  }
+  get lossReason(): LossReason | null {
+    return this.props.lossReason;
+  }
+  get closingNote(): string | null {
+    return this.props.closingNote;
+  }
+  get closedAt(): Date | null {
+    return this.props.closedAt;
+  }
+  get waiverReason(): string | null {
+    return this.props.waiverReason;
+  }
+  get waivedAt(): Date | null {
+    return this.props.waivedAt;
+  }
+  get stageChangedAt(): Date {
+    return this.props.stageChangedAt;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get updatedAt(): Date {
+    return this.props.updatedAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
+  get isOpen(): boolean {
+    return this.props.status === OpportunityStatus.Open;
+  }
 }

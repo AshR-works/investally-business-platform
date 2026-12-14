@@ -47,9 +47,13 @@ function ForgotPasswordForm() {
   if (message) {
     return (
       <AuthLayout title="Vérifiez votre boîte de réception" documentTitle="Mot de passe oublié : e-mail envoyé" footer={back}>
-        <AuthNotice tone="ok" role="status">{message}</AuthNotice>
+        <AuthNotice tone="ok" role="status">
+          {message}
+        </AuthNotice>
         <ul className="m-0 flex list-none flex-col gap-2 p-0 text-ink-2">
-          <li>Le lien est valable <strong>60 minutes</strong> et ne sert <strong>qu’une fois</strong>.</li>
+          <li>
+            Le lien est valable <strong>60 minutes</strong> et ne sert <strong>qu’une fois</strong>.
+          </li>
           <li>Pensez à vérifier vos courriers indésirables.</li>
           <li>Vous pouvez fermer cette page.</li>
         </ul>
@@ -64,12 +68,18 @@ function ForgotPasswordForm() {
       footer={back}
     >
       <form onSubmit={submit}>
-        {error && <AuthNotice tone="bad" role="alert">{error}</AuthNotice>}
+        {error && (
+          <AuthNotice tone="bad" role="alert">
+            {error}
+          </AuthNotice>
+        )}
         <label>
           Adresse e-mail
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" maxLength={254} required autoFocus />
         </label>
-        <button type="submit" disabled={busy || email.trim().length === 0} className="w-full">Envoyer le lien</button>
+        <button type="submit" disabled={busy || email.trim().length === 0} className="w-full">
+          Envoyer le lien
+        </button>
       </form>
     </AuthLayout>
   );

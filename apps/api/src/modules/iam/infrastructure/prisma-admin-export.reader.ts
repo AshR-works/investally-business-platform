@@ -16,14 +16,27 @@ export class PrismaAdminExportReader implements AdminExportReader {
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       take: limit + 1,
       select: {
-        id: true, email: true, displayName: true, status: true, mfaEnabled: true, lastLoginAt: true, createdAt: true,
+        id: true,
+        email: true,
+        displayName: true,
+        status: true,
+        mfaEnabled: true,
+        lastLoginAt: true,
+        createdAt: true,
         manager: { select: { email: true } },
         roles: { select: { role: { select: { code: true } } } },
       },
     });
     return rows.map((r) => ({
-      id: r.id, email: r.email, displayName: r.displayName, status: r.status, roles: r.roles.map((x) => x.role.code), managerEmail: r.manager?.email ?? null,
-      mfaEnabled: r.mfaEnabled, lastLoginAt: r.lastLoginAt, createdAt: r.createdAt,
+      id: r.id,
+      email: r.email,
+      displayName: r.displayName,
+      status: r.status,
+      roles: r.roles.map((x) => x.role.code),
+      managerEmail: r.manager?.email ?? null,
+      mfaEnabled: r.mfaEnabled,
+      lastLoginAt: r.lastLoginAt,
+      createdAt: r.createdAt,
     }));
   }
 
@@ -33,14 +46,36 @@ export class PrismaAdminExportReader implements AdminExportReader {
       orderBy: [{ loggedInAt: 'desc' }, { id: 'asc' }],
       take: limit + 1,
       select: {
-        id: true, loggedInAt: true, lastSeenAt: true, expiresAt: true, absoluteExpiresAt: true, loggedOutAt: true, revokedAt: true, revokedReason: true,
-        ipAddress: true, device: true, riskLevel: true, mfaVerified: true,
+        id: true,
+        loggedInAt: true,
+        lastSeenAt: true,
+        expiresAt: true,
+        absoluteExpiresAt: true,
+        loggedOutAt: true,
+        revokedAt: true,
+        revokedReason: true,
+        ipAddress: true,
+        device: true,
+        riskLevel: true,
+        mfaVerified: true,
         user: { select: { email: true, displayName: true } },
       },
     });
     return rows.map((r) => ({
-      id: r.id, userEmail: r.user.email, userName: r.user.displayName, loggedInAt: r.loggedInAt, lastSeenAt: r.lastSeenAt, expiresAt: r.expiresAt, absoluteExpiresAt: r.absoluteExpiresAt,
-      loggedOutAt: r.loggedOutAt, revokedAt: r.revokedAt, revokedReason: r.revokedReason, ipAddress: r.ipAddress, device: r.device, riskLevel: r.riskLevel, mfaVerified: r.mfaVerified,
+      id: r.id,
+      userEmail: r.user.email,
+      userName: r.user.displayName,
+      loggedInAt: r.loggedInAt,
+      lastSeenAt: r.lastSeenAt,
+      expiresAt: r.expiresAt,
+      absoluteExpiresAt: r.absoluteExpiresAt,
+      loggedOutAt: r.loggedOutAt,
+      revokedAt: r.revokedAt,
+      revokedReason: r.revokedReason,
+      ipAddress: r.ipAddress,
+      device: r.device,
+      riskLevel: r.riskLevel,
+      mfaVerified: r.mfaVerified,
     }));
   }
 }

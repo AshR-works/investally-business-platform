@@ -6,14 +6,14 @@ import { allSelected, setMany, someSelected, toggleId } from '../lib/selection';
 import { COMPANY_STATUS, USER_STATUS, statusStyle } from '../lib/status';
 
 describe('sélection persistante (EXD-02)', () => {
-  it('bascule un identifiant sans modifier l\'ensemble d\'origine', () => {
+  it("bascule un identifiant sans modifier l'ensemble d'origine", () => {
     const base = new Set(['a']);
     const added = toggleId(base, 'b');
     expect([...added].sort()).toEqual(['a', 'b']);
     expect([...base]).toEqual(['a']);
     expect([...toggleId(added, 'a')]).toEqual(['b']);
   });
-  it('la case d\'en-tête : tout, rien ou partiel', () => {
+  it("la case d'en-tête : tout, rien ou partiel", () => {
     const ids = ['a', 'b', 'c'];
     expect(allSelected(new Set(), ids)).toBe(false);
     expect(allSelected(new Set(ids), ids)).toBe(true);
@@ -88,4 +88,3 @@ describe('envoi de documents : tailles et contrôle de confort', () => {
     expect(precheckFile({ name: 'A.PDF', size: rules.maxBytes }, rules)).toBeNull();
   });
 });
-

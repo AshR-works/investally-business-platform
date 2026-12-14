@@ -42,7 +42,12 @@ export class ExportCompanySheetHandler {
       entityId: company.id,
       action: AuditAction.Export,
       // On trace ce qui a été remis, jamais les données elles-mêmes.
-      newValue: { document: 'fiche-entreprise', reference: sheetReference(view), includesFacilitator: canSeeFacilitator, includesCommission: canReadCommission && link !== null },
+      newValue: {
+        document: 'fiche-entreprise',
+        reference: sheetReference(view),
+        includesFacilitator: canSeeFacilitator,
+        includesCommission: canReadCommission && link !== null,
+      },
     });
     return { html: renderCompanySheet(view, this.clock.now()), fileName: `${sheetReference(view)}.html` };
   }

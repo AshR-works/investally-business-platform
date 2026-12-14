@@ -13,13 +13,25 @@ import { DocumentsPanel } from '../documents/documents-panel';
 
 /** Fenêtre ouverte sur une offre ou pour en créer une. */
 export type OfferDialogState =
-  | { kind: 'create'; company?: { id: string; name: string } }
-  | { kind: Exclude<OfferAction, 'followups' | 'appointment'>; offer: Offer };
+  { kind: 'create'; company?: { id: string; name: string } } | { kind: Exclude<OfferAction, 'followups' | 'appointment'>; offer: Offer };
 
-const SENTENCE: Record<Exclude<OfferAction, 'edit' | 'withdraw' | 'clone' | 'receipt' | 'documents' | 'followups' | 'appointment'>, { title: string; confirm: string; text: string; path: string }> = {
+const SENTENCE: Record<
+  Exclude<OfferAction, 'edit' | 'withdraw' | 'clone' | 'receipt' | 'documents' | 'followups' | 'appointment'>,
+  { title: string; confirm: string; text: string; path: string }
+> = {
   submit: { title: 'Déposer l’offre', confirm: 'Déposer', text: 'sera déposée chez l’entreprise : elle ne pourra plus être modifiée.', path: 'submit' },
-  accept: { title: 'Enregistrer l’acceptation', confirm: 'Enregistrer l’acceptation', text: 'sera marquée comme acceptée par l’entreprise. Cet état est définitif.', path: 'accept' },
-  refuse: { title: 'Enregistrer le refus', confirm: 'Enregistrer le refus', text: 'sera marquée comme refusée par l’entreprise. Cet état est définitif.', path: 'refuse' },
+  accept: {
+    title: 'Enregistrer l’acceptation',
+    confirm: 'Enregistrer l’acceptation',
+    text: 'sera marquée comme acceptée par l’entreprise. Cet état est définitif.',
+    path: 'accept',
+  },
+  refuse: {
+    title: 'Enregistrer le refus',
+    confirm: 'Enregistrer le refus',
+    text: 'sera marquée comme refusée par l’entreprise. Cet état est définitif.',
+    path: 'refuse',
+  },
 };
 
 /**
@@ -27,7 +39,12 @@ const SENTENCE: Record<Exclude<OfferAction, 'edit' | 'withdraw' | 'clone' | 'rec
  * hôte, hors des lignes d'un tableau (un clic dans une fenêtre ne doit pas basculer la sélection d'une ligne). Les changements
  * d'état sont confirmés à l'écran ; le retrait demande un motif.
  */
-export function OfferDialogs({ dialog, onClose, onDone, onRefresh }: {
+export function OfferDialogs({
+  dialog,
+  onClose,
+  onDone,
+  onRefresh,
+}: {
   dialog: OfferDialogState | null;
   onClose: () => void;
   /** Après une action terminée : l'écran hôte ferme la fenêtre et recharge. */
@@ -45,7 +62,17 @@ export function OfferDialogs({ dialog, onClose, onDone, onRefresh }: {
   return <TransitionDialog offer={dialog.offer} action={dialog.kind} onClose={onClose} onDone={onDone} />;
 }
 
-function TransitionDialog({ offer, action, onClose, onDone }: { offer: Offer; action: Exclude<OfferAction, 'edit' | 'withdraw' | 'clone' | 'receipt' | 'documents' | 'followups' | 'appointment'>; onClose: () => void; onDone: () => Promise<void> }) {
+function TransitionDialog({
+  offer,
+  action,
+  onClose,
+  onDone,
+}: {
+  offer: Offer;
+  action: Exclude<OfferAction, 'edit' | 'withdraw' | 'clone' | 'receipt' | 'documents' | 'followups' | 'appointment'>;
+  onClose: () => void;
+  onDone: () => Promise<void>;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sentence = SENTENCE[action];
@@ -62,8 +89,15 @@ function TransitionDialog({ offer, action, onClose, onDone }: { offer: Offer; ac
   }
   return (
     <ConfirmDialog title={sentence.title} confirmLabel={sentence.confirm} busy={busy} onConfirm={() => void confirm()} onCancel={onClose}>
-      <p className="m-0">L’offre <strong>{offer.reference}</strong> ({formatAmount(offer.amount, offer.currency)}, {offer.companyName}) {sentence.text} Cette action est enregistrée dans l’audit.</p>
-      {error && <p role="alert" className="error mt-3">{error}</p>}
+      <p className="m-0">
+        L’offre <strong>{offer.reference}</strong> ({formatAmount(offer.amount, offer.currency)}, {offer.companyName}) {sentence.text} Cette action est
+        enregistrée dans l’audit.
+      </p>
+      {error && (
+        <p role="alert" className="error mt-3">
+          {error}
+        </p>
+      )}
     </ConfirmDialog>
   );
 }
@@ -86,11 +120,23 @@ function CloneDialog({ offer, onClose }: { offer: Offer; onClose: () => void }) 
   }
   return (
     <Modal title="Cloner l’offre" onClose={onClose}>
-      <p className="m-0 mb-3">Un nouveau <strong>brouillon</strong> sera créé pour {offer.companyName} à partir de l’offre <strong>{offer.reference}</strong> : même objet, même montant ({formatAmount(offer.amount, offer.currency)}) et même note. L’état, les dates, la décharge et les relances ne sont pas repris ; l’offre d’origine ne change pas.</p>
-      {error && <p role="alert" className="error">{error}</p>}
+      <p className="m-0 mb-3">
+        Un nouveau <strong>brouillon</strong> sera créé pour {offer.companyName} à partir de l’offre <strong>{offer.reference}</strong> : même objet, même
+        montant ({formatAmount(offer.amount, offer.currency)}) et même note. L’état, les dates, la décharge et les relances ne sont pas repris ; l’offre
+        d’origine ne change pas.
+      </p>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <div className="row end">
-        <button type="button" className="secondary" onClick={onClose}>Retour</button>
-        <button type="button" disabled={busy} onClick={() => void confirm()}>Créer le brouillon</button>
+        <button type="button" className="secondary" onClick={onClose}>
+          Retour
+        </button>
+        <button type="button" disabled={busy} onClick={() => void confirm()}>
+          Créer le brouillon
+        </button>
       </div>
     </Modal>
   );
@@ -121,7 +167,9 @@ function WithdrawDialog({ offer, onClose, onDone }: { offer: Offer; onClose: () 
   const showError = tried && invalid;
   return (
     <Modal title="Retirer l’offre" onClose={onClose}>
-      <p className="m-0 mb-3">Retirer l’offre <strong>{offer.reference}</strong> ({offer.companyName}) ? Le retrait est définitif et enregistré dans l’audit.</p>
+      <p className="m-0 mb-3">
+        Retirer l’offre <strong>{offer.reference}</strong> ({offer.companyName}) ? Le retrait est définitif et enregistré dans l’audit.
+      </p>
       <div className="field">
         <label htmlFor="offer-withdraw-reason">Motif du retrait</label>
         <textarea
@@ -135,12 +183,24 @@ function WithdrawDialog({ offer, onClose, onDone }: { offer: Offer; onClose: () 
           aria-invalid={showError ? true : undefined}
           aria-describedby={showError ? 'offer-withdraw-reason-error' : undefined}
         />
-        {showError && <p id="offer-withdraw-reason-error" className="field-error">Le motif du retrait est obligatoire (3 caractères au moins).</p>}
+        {showError && (
+          <p id="offer-withdraw-reason-error" className="field-error">
+            Le motif du retrait est obligatoire (3 caractères au moins).
+          </p>
+        )}
       </div>
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <div className="row end">
-        <button type="button" className="secondary" onClick={onClose}>Annuler</button>
-        <button type="button" className="danger" disabled={busy} onClick={() => void confirm()}>Retirer l’offre</button>
+        <button type="button" className="secondary" onClick={onClose}>
+          Annuler
+        </button>
+        <button type="button" className="danger" disabled={busy} onClick={() => void confirm()}>
+          Retirer l’offre
+        </button>
       </div>
     </Modal>
   );
@@ -150,7 +210,9 @@ function WithdrawDialog({ offer, onClose, onDone }: { offer: Offer; onClose: () 
 function OfferDocumentsDialog({ offer, onClose }: { offer: Offer; onClose: () => void }) {
   return (
     <Modal title={`Documents de l’offre ${offer.reference}`} onClose={onClose} size="wide">
-      <p className="m-0 mb-3 text-ink-2">{offer.companyName} · {offer.subject}</p>
+      <p className="m-0 mb-3 text-ink-2">
+        {offer.companyName} · {offer.subject}
+      </p>
       <DocumentsPanel ownerType="offer" ownerId={offer.id} />
     </Modal>
   );

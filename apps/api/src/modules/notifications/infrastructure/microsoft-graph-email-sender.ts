@@ -102,7 +102,7 @@ export class MicrosoftGraphEmailSender implements EmailSender {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
     } catch {
-      this.logger.warn("Obtention du jeton Microsoft impossible (réseau ou délai dépassé)");
+      this.logger.warn('Obtention du jeton Microsoft impossible (réseau ou délai dépassé)');
       return null;
     }
     if (!response.ok) {

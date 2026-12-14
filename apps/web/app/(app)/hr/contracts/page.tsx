@@ -59,41 +59,109 @@ export default function ContractsPage() {
       setLoading(false);
     }
   }, [canRead, page, state]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-  const loadTypes = useCallback(() => (canRead ? api<ContractType[]>(`/hr/contracts/types${canManage ? '?includeInactive=true' : ''}`).then(setTypes).catch(() => setTypes([])) : Promise.resolve()), [canRead, canManage]);
-  useEffect(() => { void loadTypes(); }, [loadTypes]);
+  const loadTypes = useCallback(
+    () =>
+      canRead
+        ? api<ContractType[]>(`/hr/contracts/types${canManage ? '?includeInactive=true' : ''}`)
+            .then(setTypes)
+            .catch(() => setTypes([]))
+        : Promise.resolve(),
+    [canRead, canManage],
+  );
+  useEffect(() => {
+    void loadTypes();
+  }, [loadTypes]);
 
-  const columns = useMemo<Column<Contract>[]>(() => [
-    ...(seesAll ? [{ id: 'employee', weight: 3, header: 'Employé', cell: (c: Contract) => <EntityLink kind="employee" id={c.employeeId} label={c.employeeName}>{c.employeeName}</EntityLink> }] : []),
-    { id: 'type', weight: 2.6, header: 'Type', cell: (c) => c.contractTypeLabel },
-    { id: 'start', weight: 1.6, header: 'Début', cell: (c) => day(c.start) },
-    { id: 'end', weight: 1.6, header: 'Fin', cell: (c) => (c.endedOn ? day(c.endedOn) : c.fixedTerm ? day(c.end) : <span className="text-ink-2">Durée indéterminée</span>) },
-    { id: 'probation', weight: 1.8, header: 'Fin d’essai', cell: (c) => day(c.probationEnd) },
-    { id: 'status', weight: 1.6, header: 'État', cell: (c) => <Badge tone={statusTone(c.status)}>{statusLabel(c.status)}</Badge> },
-    { id: 'reason', weight: 2.4, header: 'Motif de fin', cell: (c) => c.endReasonLabel ?? dash },
-    {
-      id: 'actions', weight: 0.8, header: 'Actions', srOnlyHeader: true, align: 'right',
-      cell: (c) => {
-        const actions = contractActions(c, canManage);
-        if (actions.length === 0) return <span className="sr-only">Aucune action</span>;
-        return (
-          <RowActions label={`Actions pour le contrat de ${c.employeeName}`}>
-            {actions.map((a) => a === 'adjust'
-              ? <RowAction key={a} onClick={() => setDialog({ kind: 'adjust', contract: c })}>Ajuster (fin, essai)</RowAction>
-              : <RowAction key={a} danger onClick={() => setDialog({ kind: 'end', contract: c })}>Mettre fin au contrat</RowAction>)}
-          </RowActions>
-        );
+  const columns = useMemo<Column<Contract>[]>(
+    () => [
+      ...(seesAll
+        ? [
+            {
+              id: 'employee',
+              weight: 3,
+              header: 'Employé',
+              cell: (c: Contract) => (
+                <EntityLink kind="employee" id={c.employeeId} label={c.employeeName}>
+                  {c.employeeName}
+                </EntityLink>
+              ),
+            },
+          ]
+        : []),
+      { id: 'type', weight: 2.6, header: 'Type', cell: (c) => c.contractTypeLabel },
+      { id: 'start', weight: 1.6, header: 'Début', cell: (c) => day(c.start) },
+      {
+        id: 'end',
+        weight: 1.6,
+        header: 'Fin',
+        cell: (c) => (c.endedOn ? day(c.endedOn) : c.fixedTerm ? day(c.end) : <span className="text-ink-2">Durée indéterminée</span>),
       },
-    },
-  ], [seesAll, canManage]);
+      { id: 'probation', weight: 1.8, header: 'Fin d’essai', cell: (c) => day(c.probationEnd) },
+      { id: 'status', weight: 1.6, header: 'État', cell: (c) => <Badge tone={statusTone(c.status)}>{statusLabel(c.status)}</Badge> },
+      { id: 'reason', weight: 2.4, header: 'Motif de fin', cell: (c) => c.endReasonLabel ?? dash },
+      {
+        id: 'actions',
+        weight: 0.8,
+        header: 'Actions',
+        srOnlyHeader: true,
+        align: 'right',
+        cell: (c) => {
+          const actions = contractActions(c, canManage);
+          if (actions.length === 0) return <span className="sr-only">Aucune action</span>;
+          return (
+            <RowActions label={`Actions pour le contrat de ${c.employeeName}`}>
+              {actions.map((a) =>
+                a === 'adjust' ? (
+                  <RowAction key={a} onClick={() => setDialog({ kind: 'adjust', contract: c })}>
+                    Ajuster (fin, essai)
+                  </RowAction>
+                ) : (
+                  <RowAction key={a} danger onClick={() => setDialog({ kind: 'end', contract: c })}>
+                    Mettre fin au contrat
+                  </RowAction>
+                ),
+              )}
+            </RowActions>
+          );
+        },
+      },
+    ],
+    [seesAll, canManage],
+  );
 
-  const typeColumns = useMemo<Column<ContractType>[]>(() => [
-    { id: 'label', weight: 3, header: 'Type', cell: (t) => <><strong>{t.label}</strong> <span className="text-ink-2">({t.code})</span></> },
-    { id: 'term', weight: 2, header: 'Durée', cell: (t) => (t.fixedTerm ? 'Déterminée (fin obligatoire)' : 'Indéterminée') },
-    { id: 'active', weight: 1.4, header: 'État', cell: (t) => (t.active ? <Badge tone="ok">Actif</Badge> : <Badge tone="neutral">Désactivé</Badge>) },
-    { id: 'actions', weight: 0.8, header: 'Actions', srOnlyHeader: true, align: 'right', cell: (t) => <RowActions label={`Actions pour ${t.label}`}><RowAction onClick={() => setTypeDialog({ type: t })}>Modifier</RowAction></RowActions> },
-  ], []);
+  const typeColumns = useMemo<Column<ContractType>[]>(
+    () => [
+      {
+        id: 'label',
+        weight: 3,
+        header: 'Type',
+        cell: (t) => (
+          <>
+            <strong>{t.label}</strong> <span className="text-ink-2">({t.code})</span>
+          </>
+        ),
+      },
+      { id: 'term', weight: 2, header: 'Durée', cell: (t) => (t.fixedTerm ? 'Déterminée (fin obligatoire)' : 'Indéterminée') },
+      { id: 'active', weight: 1.4, header: 'État', cell: (t) => (t.active ? <Badge tone="ok">Actif</Badge> : <Badge tone="neutral">Désactivé</Badge>) },
+      {
+        id: 'actions',
+        weight: 0.8,
+        header: 'Actions',
+        srOnlyHeader: true,
+        align: 'right',
+        cell: (t) => (
+          <RowActions label={`Actions pour ${t.label}`}>
+            <RowAction onClick={() => setTypeDialog({ type: t })}>Modifier</RowAction>
+          </RowActions>
+        ),
+      },
+    ],
+    [],
+  );
 
   if (!canRead) {
     return (
@@ -104,27 +172,56 @@ export default function ContractsPage() {
     );
   }
 
-  const done = async (message: string) => { setDialog(null); setNotice(message); await load(); };
+  const done = async (message: string) => {
+    setDialog(null);
+    setNotice(message);
+    await load();
+  };
 
   return (
     <>
       <PageHeader
         eyebrow="Ressources humaines"
         title={seesAll ? 'Contrats' : 'Mon contrat'}
-        description={seesAll
-          ? 'Les contrats du personnel : type, dates, fin de période d’essai et motif de fin. Un seul contrat est en cours par employé ; un contrat terminé est conservé. Ni salaire ni document.'
-          : 'Votre contrat : son type, ses dates et la fin de votre période d’essai. Pour toute question, adressez-vous à la RH.'}
-        actions={canManage && (
-          <button type="button" onClick={() => setDialog({ kind: 'new' })} className="inline-flex items-center gap-2"><Icon name="plus" className="size-4" />Nouveau contrat</button>
-        )}
+        description={
+          seesAll
+            ? 'Les contrats du personnel : type, dates, fin de période d’essai et motif de fin. Un seul contrat est en cours par employé ; un contrat terminé est conservé. Ni salaire ni document.'
+            : 'Votre contrat : son type, ses dates et la fin de votre période d’essai. Pour toute question, adressez-vous à la RH.'
+        }
+        actions={
+          canManage && (
+            <button type="button" onClick={() => setDialog({ kind: 'new' })} className="inline-flex items-center gap-2">
+              <Icon name="plus" className="size-4" />
+              Nouveau contrat
+            </button>
+          )
+        }
       />
       <PageTabs label="Contrats" pages={CONTRACT_PAGES} current="contracts" />
-      {notice && <p role="status" className="mb-4 rounded-panel bg-ok-bg px-4 py-2 text-ok">{notice}</p>}
-      {loadError && <p role="alert" className="error">{loadError}</p>}
+      {notice && (
+        <p role="status" className="mb-4 rounded-panel bg-ok-bg px-4 py-2 text-ok">
+          {notice}
+        </p>
+      )}
+      {loadError && (
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+      )}
       <Card className="mb-8">
         <Toolbar>
-          <QuickFilters label="Filtrer par état" value={state} options={[...CONTRACT_STATE_FILTERS]} onChange={(value) => { setPage(1); setState(value); }} />
-          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">{loading ? 'Chargement…' : `${data.total} contrat${data.total > 1 ? 's' : ''}`}</p>
+          <QuickFilters
+            label="Filtrer par état"
+            value={state}
+            options={[...CONTRACT_STATE_FILTERS]}
+            onChange={(value) => {
+              setPage(1);
+              setState(value);
+            }}
+          />
+          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+            {loading ? 'Chargement…' : `${data.total} contrat${data.total > 1 ? 's' : ''}`}
+          </p>
         </Toolbar>
         <DataTable
           caption="Contrats"
@@ -142,18 +239,42 @@ export default function ContractsPage() {
         <>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
             <h2 className="m-0">Types de contrat</h2>
-            <button type="button" onClick={() => setTypeDialog({})} className="inline-flex items-center gap-2"><Icon name="plus" className="size-4" />Nouveau type</button>
+            <button type="button" onClick={() => setTypeDialog({})} className="inline-flex items-center gap-2">
+              <Icon name="plus" className="size-4" />
+              Nouveau type
+            </button>
           </div>
           <Card className="mb-8">
-            <DataTable caption="Types de contrat" columns={typeColumns} rows={types} rowId={(t) => t.id} rowLabel={(t) => t.label} empty="Aucun type de contrat." />
+            <DataTable
+              caption="Types de contrat"
+              columns={typeColumns}
+              rows={types}
+              rowId={(t) => t.id}
+              rowLabel={(t) => t.label}
+              empty="Aucun type de contrat."
+            />
           </Card>
         </>
       )}
 
       {dialog?.kind === 'new' && <ContractDialog types={types} onClose={() => setDialog(null)} onDone={() => done('Le contrat est enregistré.')} />}
-      {dialog?.kind === 'adjust' && <AdjustContractDialog contract={dialog.contract} onClose={() => setDialog(null)} onDone={() => done('Le contrat est ajusté.')} />}
-      {dialog?.kind === 'end' && <EndContractDialog contract={dialog.contract} onClose={() => setDialog(null)} onDone={() => done('Le contrat est terminé.')} />}
-      {typeDialog && <ContractTypeDialog type={typeDialog.type} onClose={() => setTypeDialog(null)} onDone={async () => { setTypeDialog(null); setNotice('Le type de contrat est enregistré.'); await loadTypes(); }} />}
+      {dialog?.kind === 'adjust' && (
+        <AdjustContractDialog contract={dialog.contract} onClose={() => setDialog(null)} onDone={() => done('Le contrat est ajusté.')} />
+      )}
+      {dialog?.kind === 'end' && (
+        <EndContractDialog contract={dialog.contract} onClose={() => setDialog(null)} onDone={() => done('Le contrat est terminé.')} />
+      )}
+      {typeDialog && (
+        <ContractTypeDialog
+          type={typeDialog.type}
+          onClose={() => setTypeDialog(null)}
+          onDone={async () => {
+            setTypeDialog(null);
+            setNotice('Le type de contrat est enregistré.');
+            await loadTypes();
+          }}
+        />
+      )}
     </>
   );
 }

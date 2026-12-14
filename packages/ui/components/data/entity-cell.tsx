@@ -1,6 +1,14 @@
 /** Initiales (deux lettres au plus) d'un nom, pour l'étiquette graphique d'une ligne. */
 export function initialsOf(name: string): string {
-  return name.split(/\s+/).filter(Boolean).map((part) => part[0]).slice(0, 2).join('').toUpperCase() || '?';
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => part[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase() || '?'
+  );
 }
 
 /**
@@ -10,7 +18,10 @@ export function initialsOf(name: string): string {
 export function EntityCell({ name, subtitle, round = false }: { name: string; subtitle?: string | null; round?: boolean }) {
   return (
     <div className="flex items-center gap-3">
-      <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center bg-brand-soft text-xs font-bold text-brand-strong ${round ? 'rounded-full' : 'rounded-control'}`}>
+      <span
+        aria-hidden="true"
+        className={`grid size-9 shrink-0 place-items-center bg-brand-soft text-xs font-bold text-brand-strong ${round ? 'rounded-full' : 'rounded-control'}`}
+      >
         {initialsOf(name)}
       </span>
       <div className="min-w-0 leading-tight">

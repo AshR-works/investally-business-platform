@@ -79,17 +79,55 @@ export default function LearnersPage() {
       <RowActions label={`Actions pour ${l.firstName} ${l.lastName}`}>
         {canEnroll && <RowAction onClick={() => setDialog({ kind: 'enroll', learner: l })}>Inscrire à une session</RowAction>}
         {canEdit && <RowAction onClick={() => setDialog({ kind: 'learner', learner: l })}>Modifier</RowAction>}
-        {canDelete && <RowAction danger onClick={() => setDialog({ kind: 'delete-learner', learner: l })}>Supprimer l’apprenant</RowAction>}
+        {canDelete && (
+          <RowAction danger onClick={() => setDialog({ kind: 'delete-learner', learner: l })}>
+            Supprimer l’apprenant
+          </RowAction>
+        )}
       </RowActions>
     );
   };
   const columns: Column<Learner>[] = [
-    { id: 'name', weight: 3, header: 'Apprenant', cell: (l) => <EntityLink kind="learner" id={l.id} label={`${l.firstName} ${l.lastName}`}><strong>{l.firstName} {l.lastName}</strong></EntityLink> },
     {
-      id: 'company', weight: 3, header: 'Entreprise',
-      cell: (l) => (isIndividual(l) || !l.companyId ? <Badge tone="info">{LEARNER_KIND_LABEL[l.kind]}</Badge> : <EntityLink kind="company" id={l.companyId} label={l.companyName}>{l.companyName}</EntityLink>),
+      id: 'name',
+      weight: 3,
+      header: 'Apprenant',
+      cell: (l) => (
+        <EntityLink kind="learner" id={l.id} label={`${l.firstName} ${l.lastName}`}>
+          <strong>
+            {l.firstName} {l.lastName}
+          </strong>
+        </EntityLink>
+      ),
     },
-    { id: 'contact', weight: 3.4, header: 'Contact', cell: (l) => (l.email || l.phone ? <>{l.email ? <MailLink email={l.email} /> : null}{l.email && l.phone ? <br /> : null}{l.phone}</> : dash) },
+    {
+      id: 'company',
+      weight: 3,
+      header: 'Entreprise',
+      cell: (l) =>
+        isIndividual(l) || !l.companyId ? (
+          <Badge tone="info">{LEARNER_KIND_LABEL[l.kind]}</Badge>
+        ) : (
+          <EntityLink kind="company" id={l.companyId} label={l.companyName}>
+            {l.companyName}
+          </EntityLink>
+        ),
+    },
+    {
+      id: 'contact',
+      weight: 3.4,
+      header: 'Contact',
+      cell: (l) =>
+        l.email || l.phone ? (
+          <>
+            {l.email ? <MailLink email={l.email} /> : null}
+            {l.email && l.phone ? <br /> : null}
+            {l.phone}
+          </>
+        ) : (
+          dash
+        ),
+    },
     { id: 'actions', weight: 1, header: 'Actions', srOnlyHeader: true, align: 'right', cell: actionsFor },
   ];
 
@@ -99,17 +137,45 @@ export default function LearnersPage() {
         eyebrow="Investudy"
         title="Apprenants"
         description="Les personnes que vous inscrivez aux formations : pour une entreprise, ou sans entreprise (étudiant, particulier). Un apprenant n’a pas accès à la plateforme et n’est pas forcément un contact de l’entreprise. Il se supprime logiquement : ses inscriptions passées restent lisibles."
-        actions={canCreate ? <button type="button" onClick={() => setDialog({ kind: 'learner' })}>Nouvel apprenant</button> : undefined}
+        actions={
+          canCreate ? (
+            <button type="button" onClick={() => setDialog({ kind: 'learner' })}>
+              Nouvel apprenant
+            </button>
+          ) : undefined
+        }
       />
-      <p className="m-0 mb-3"><Link href="/training/enrollments">Inscriptions →</Link></p>
-      {loadError && <p role="alert" className="error">{loadError}</p>}
+      <p className="m-0 mb-3">
+        <Link href="/training/enrollments">Inscriptions →</Link>
+      </p>
+      {loadError && (
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+      )}
       <Card>
         <Toolbar>
-          <QuickFilters label="Filtrer par nature" value={kind} options={[...LEARNER_KIND_FILTERS]} onChange={(value) => { setPage(1); setKind(value); }} />
+          <QuickFilters
+            label="Filtrer par nature"
+            value={kind}
+            options={[...LEARNER_KIND_FILTERS]}
+            onChange={(value) => {
+              setPage(1);
+              setKind(value);
+            }}
+          />
         </Toolbar>
         <Toolbar>
-          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">{loading ? 'Chargement…' : `${data.total} apprenant${data.total > 1 ? 's' : ''}`}</p>
-          <SearchField label="Rechercher un apprenant" onSearch={(v) => { setPage(1); setSearch(v); }} />
+          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+            {loading ? 'Chargement…' : `${data.total} apprenant${data.total > 1 ? 's' : ''}`}
+          </p>
+          <SearchField
+            label="Rechercher un apprenant"
+            onSearch={(v) => {
+              setPage(1);
+              setSearch(v);
+            }}
+          />
         </Toolbar>
         <DataTable
           caption="Apprenants"
@@ -122,7 +188,14 @@ export default function LearnersPage() {
         />
         <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onPage={setPage} />
       </Card>
-      <EnrollmentDialogs dialog={dialog} onClose={() => setDialog(null)} onDone={async () => { setDialog(null); await load(); }} />
+      <EnrollmentDialogs
+        dialog={dialog}
+        onClose={() => setDialog(null)}
+        onDone={async () => {
+          setDialog(null);
+          await load();
+        }}
+      />
     </>
   );
 }

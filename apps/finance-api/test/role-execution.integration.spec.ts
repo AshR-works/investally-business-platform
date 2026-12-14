@@ -43,11 +43,24 @@ describeDb('Rôle d’exécution de l’API (D220)', () => {
     expect(await attributs()).toEqual(SANS_PRIVILEGE);
     await jouerLeScript(proprietaire);
     expect(await attributs()).toEqual(SANS_PRIVILEGE);
-    const { rows: [moi] } = await api.query('SELECT current_user AS u');
+    const {
+      rows: [moi],
+    } = await api.query('SELECT current_user AS u');
     expect(moi.u).toBe(nom);
   });
 
-  const SANS_PRIVILEGE = [{ rolsuper: false, rolcreatedb: false, rolcreaterole: false, rolreplication: false, rolbypassrls: false, rolinherit: false, rolcanlogin: true, appartenances: 0 }];
+  const SANS_PRIVILEGE = [
+    {
+      rolsuper: false,
+      rolcreatedb: false,
+      rolcreaterole: false,
+      rolreplication: false,
+      rolbypassrls: false,
+      rolinherit: false,
+      rolcanlogin: true,
+      appartenances: 0,
+    },
+  ];
   async function attributs(): Promise<unknown[]> {
     const { rows } = await proprietaire.query(
       `SELECT rolsuper, rolcreatedb, rolcreaterole, rolreplication, rolbypassrls, rolinherit, rolcanlogin,
@@ -61,26 +74,43 @@ describeDb('Rôle d’exécution de l’API (D220)', () => {
   it('refuse un nom invalide, un mot de passe court, et le propriétaire lui-même', async () => {
     await expect(jouerLeScript(proprietaire, 'Finance-API')).rejects.toThrow(/nom invalide/);
     await expect(jouerLeScript(proprietaire, nom, 'court')).rejects.toThrow(/trop court/);
-    const { rows: [moi] } = await proprietaire.query('SELECT current_user AS u');
+    const {
+      rows: [moi],
+    } = await proprietaire.query('SELECT current_user AS u');
     await expect(jouerLeScript(proprietaire, moi.u)).rejects.toThrow(/différer du propriétaire/);
   });
 
   it('fait le travail de l’API : paramétrage, pièce validée (numéro, chaîne), audit', async () => {
     const q = async (sql: string, params: unknown[] = []) => (await api.query(sql, params)).rows;
-    const [{ id: dossier }] = await q(`INSERT INTO comptabilite.dossier (raison_sociale, pays, zone, devise, longueur_comptes) VALUES ('Essai rôle', 'CM', 'CEMAC', 'XAF', 6) RETURNING id`);
-    const [{ id: exercice }] = await q(`INSERT INTO comptabilite.exercice (dossier_id, debut, fin) VALUES ($1, '2027-01-01', '2027-12-31') RETURNING id`, [dossier]);
+    const [{ id: dossier }] = await q(
+      `INSERT INTO comptabilite.dossier (raison_sociale, pays, zone, devise, longueur_comptes) VALUES ('Essai rôle', 'CM', 'CEMAC', 'XAF', 6) RETURNING id`,
+    );
+    const [{ id: exercice }] = await q(`INSERT INTO comptabilite.exercice (dossier_id, debut, fin) VALUES ($1, '2027-01-01', '2027-12-31') RETURNING id`, [
+      dossier,
+    ]);
     const [{ id: achat }] = await q(`INSERT INTO comptabilite.compte (dossier_id, numero, libelle) VALUES ($1, '601000', 'Achats') RETURNING id`, [dossier]);
     const [{ id: banque }] = await q(`INSERT INTO comptabilite.compte (dossier_id, numero, libelle) VALUES ($1, '521000', 'Banque') RETURNING id`, [dossier]);
-    const [{ id: journal }] = await q(`INSERT INTO comptabilite.journal (dossier_id, code, libelle, type) VALUES ($1, 'OD', 'OD', 'OD') RETURNING id`, [dossier]);
-    const [{ id: piece }] = await q(`INSERT INTO comptabilite.piece (dossier_id, journal_id, exercice_id, date_piece, libelle, cree_par) VALUES ($1, $2, $3, '2027-02-01', 'Essai', $4) RETURNING id`, [dossier, journal, exercice, randomUUID()]);
+    const [{ id: journal }] = await q(`INSERT INTO comptabilite.journal (dossier_id, code, libelle, type) VALUES ($1, 'OD', 'OD', 'OD') RETURNING id`, [
+      dossier,
+    ]);
+    const [{ id: piece }] = await q(
+      `INSERT INTO comptabilite.piece (dossier_id, journal_id, exercice_id, date_piece, libelle, cree_par) VALUES ($1, $2, $3, '2027-02-01', 'Essai', $4) RETURNING id`,
+      [dossier, journal, exercice, randomUUID()],
+    );
     await q(`INSERT INTO comptabilite.ligne (piece_id, rang, compte_id, debit) VALUES ($1, 1, $2, 500)`, [piece, achat]);
     await q(`INSERT INTO comptabilite.ligne (piece_id, rang, compte_id, credit) VALUES ($1, 2, $2, 500)`, [piece, banque]);
     await q(`UPDATE comptabilite.piece SET statut = 'VALIDEE', valide_par = $2 WHERE id = $1`, [piece, randomUUID()]);
     expect(await q(`SELECT numero, rang_chaine FROM comptabilite.piece WHERE id = $1`, [piece])).toEqual([{ numero: '1', rang_chaine: '1' }]);
     expect(await q(`SELECT * FROM comptabilite.verifier_chaine($1)`, [dossier])).toEqual([]);
-    await q(`INSERT INTO audit.audit_logs (id, module, entity_type, entity_id, action, ip_address, device) VALUES ($1, 'finance', 'piece', $2, 'CREATE', '127.0.0.1', 'essai')`, [randomUUID(), piece]);
+    await q(
+      `INSERT INTO audit.audit_logs (id, module, entity_type, entity_id, action, ip_address, device) VALUES ($1, 'finance', 'piece', $2, 'CREATE', '127.0.0.1', 'essai')`,
+      [randomUUID(), piece],
+    );
     // Un brouillon se supprime toujours (droit DELETE accordé ; les déclencheurs protègent ce qui est validé).
-    const [{ id: brouillon }] = await q(`INSERT INTO comptabilite.piece (dossier_id, journal_id, exercice_id, date_piece, libelle, cree_par) VALUES ($1, $2, $3, '2027-02-02', 'Jeté', $4) RETURNING id`, [dossier, journal, exercice, randomUUID()]);
+    const [{ id: brouillon }] = await q(
+      `INSERT INTO comptabilite.piece (dossier_id, journal_id, exercice_id, date_piece, libelle, cree_par) VALUES ($1, $2, $3, '2027-02-02', 'Jeté', $4) RETURNING id`,
+      [dossier, journal, exercice, randomUUID()],
+    );
     await q(`DELETE FROM comptabilite.piece WHERE id = $1`, [brouillon]);
 
     // Les garanties tiennent face au rôle : pièce validée intangible, audit en ajout seul.
@@ -99,7 +129,9 @@ describeDb('Rôle d’exécution de l’API (D220)', () => {
       await api.query('DELETE FROM essai_d220.t');
       await expect(api.query('TRUNCATE essai_d220.t')).rejects.toThrow(/permission denied|droit refusé/i);
       await expect(api.query('CREATE TABLE essai_d220.u (id int)')).rejects.toThrow(/permission denied|droit refusé/i);
-      await expect(api.query('CREATE TRIGGER x BEFORE INSERT ON essai_d220.t FOR EACH ROW EXECUTE FUNCTION comptabilite.garde_piece()')).rejects.toThrow(/permission denied|must be owner|droit refusé|propriétaire/i);
+      await expect(api.query('CREATE TRIGGER x BEFORE INSERT ON essai_d220.t FOR EACH ROW EXECUTE FUNCTION comptabilite.garde_piece()')).rejects.toThrow(
+        /permission denied|must be owner|droit refusé|propriétaire/i,
+      );
     } finally {
       await proprietaire.query('DROP SCHEMA essai_d220 CASCADE');
     }
@@ -111,7 +143,10 @@ describeDb('Rôle d’exécution de l’API (D220)', () => {
       ['ALTER TABLE comptabilite.piece DISABLE TRIGGER piece_garde', /must be owner|doit être le propriétaire/i],
       ['ALTER TABLE audit.audit_logs DISABLE TRIGGER ALL', /must be owner|doit être le propriétaire/i],
       ['DROP TRIGGER piece_garde ON comptabilite.piece', /must be owner|doit être le propriétaire/i],
-      ['CREATE OR REPLACE FUNCTION comptabilite.garde_piece() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$', /must be owner|permission denied|droit refusé|doit être le propriétaire/i],
+      [
+        'CREATE OR REPLACE FUNCTION comptabilite.garde_piece() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$',
+        /must be owner|permission denied|droit refusé|doit être le propriétaire/i,
+      ],
       ['TRUNCATE comptabilite.compte', /permission denied|droit refusé/i],
       ['TRUNCATE audit.audit_logs', /permission denied|droit refusé/i],
       ['CREATE TABLE comptabilite.intrus (id int)', /permission denied|droit refusé/i],
@@ -120,10 +155,19 @@ describeDb('Rôle d’exécution de l’API (D220)', () => {
       ['ALTER TABLE comptabilite.ligne DROP CONSTRAINT ligne_debit_ou_credit', /must be owner|doit être le propriétaire/i],
       [`ALTER ROLE ${nom} SUPERUSER`, /permission denied|droit refusé|must be superuser/i],
       ['SET ROLE postgres', /permission denied|droit refusé|does not exist/i],
-      ['CREATE TRIGGER intrus BEFORE UPDATE ON comptabilite.piece FOR EACH ROW EXECUTE FUNCTION comptabilite.garde_piece()', /must be owner|permission denied|droit refusé|doit être le propriétaire/i],
+      [
+        'CREATE TRIGGER intrus BEFORE UPDATE ON comptabilite.piece FOR EACH ROW EXECUTE FUNCTION comptabilite.garde_piece()',
+        /must be owner|permission denied|droit refusé|doit être le propriétaire/i,
+      ],
     ];
     for (const [sql, attendu] of refus) {
-      await expect([sql, await api.query(sql).then(() => 'ACCEPTÉ', (e: Error) => e.message)]).toEqual([sql, expect.stringMatching(attendu)]);
+      await expect([
+        sql,
+        await api.query(sql).then(
+          () => 'ACCEPTÉ',
+          (e: Error) => e.message,
+        ),
+      ]).toEqual([sql, expect.stringMatching(attendu)]);
     }
   });
 });

@@ -4,13 +4,36 @@ const EMP = '00000000-0000-4000-8000-000000000001';
 const TYPE = '00000000-0000-4000-8000-0000000000a1';
 const now = new Date('2026-11-10T09:00:00Z');
 const later = new Date('2026-11-11T09:00:00Z');
-const base = { id: 'r1', employeeId: EMP, leaveTypeId: TYPE, start: '2026-12-14', end: '2026-12-18', startHalf: false, endHalf: false, days: 5, requestedByUserId: 'u1', now };
+const base = {
+  id: 'r1',
+  employeeId: EMP,
+  leaveTypeId: TYPE,
+  start: '2026-12-14',
+  end: '2026-12-18',
+  startHalf: false,
+  endHalf: false,
+  days: 5,
+  requestedByUserId: 'u1',
+  now,
+};
 const make = (extra: Record<string, unknown> = {}) => LeaveRequest.create({ ...base, ...extra } as Parameters<typeof LeaveRequest.create>[0]);
 
 describe('demande d’absence — création', () => {
   it('commence en attente, version 1, sans décision ni annulation', () => {
     const r = make({ note: '  Voyage  ' });
-    expect(r).toMatchObject({ status: LeaveStatus.Pending, version: 1, days: 5, note: 'Voyage', decidedByUserId: null, decidedAt: null, decisionNote: null, cancelledAt: null, cancelReason: null, year: 2026, isActive: true });
+    expect(r).toMatchObject({
+      status: LeaveStatus.Pending,
+      version: 1,
+      days: 5,
+      note: 'Voyage',
+      decidedByUserId: null,
+      decidedAt: null,
+      decisionNote: null,
+      cancelledAt: null,
+      cancelReason: null,
+      year: 2026,
+      isActive: true,
+    });
     expect(r.period).toEqual({ start: '2026-12-14', end: '2026-12-18', startHalf: false, endHalf: false });
     expect(r.createdAt).toBe(now);
   });
@@ -115,8 +138,21 @@ describe('demande d’absence — reconstitution', () => {
   it('rend ce qui a été persisté', () => {
     const r = make();
     const copy = LeaveRequest.rehydrate({
-      id: r.id, employeeId: r.employeeId, leaveTypeId: r.leaveTypeId, ...r.period, days: r.days, status: r.status, note: r.note, requestedByUserId: r.requestedByUserId,
-      decidedByUserId: null, decidedAt: null, decisionNote: null, cancelledAt: null, cancelReason: null, createdAt: r.createdAt, version: 7,
+      id: r.id,
+      employeeId: r.employeeId,
+      leaveTypeId: r.leaveTypeId,
+      ...r.period,
+      days: r.days,
+      status: r.status,
+      note: r.note,
+      requestedByUserId: r.requestedByUserId,
+      decidedByUserId: null,
+      decidedAt: null,
+      decisionNote: null,
+      cancelledAt: null,
+      cancelReason: null,
+      createdAt: r.createdAt,
+      version: 7,
     });
     expect(copy).toMatchObject({ id: 'r1', version: 7, status: LeaveStatus.Pending, requestedByUserId: 'u1' });
   });

@@ -21,33 +21,42 @@ export default function HubPage() {
     <>
       <div className="mb-6">
         <p className="m-0 text-xs font-semibold uppercase tracking-[0.14em] text-ink-2">Vue d’ensemble</p>
-        <PageHeading title="Vue d’ensemble">{`Bonjour ${profile?.displayName ?? ""}`.trim()}</PageHeading>
+        <PageHeading title="Vue d’ensemble">{`Bonjour ${profile?.displayName ?? ''}`.trim()}</PageHeading>
         <p className="m-0 max-w-prose text-ink-2">Recherchez une entreprise ou un utilisateur, ou ouvrez un module.</p>
       </div>
 
       <GlobalSearch />
 
       <section aria-labelledby="modules-disponibles" className="mt-10">
-        <h2 id="modules-disponibles" className="mb-3 text-lg">Vos modules</h2>
+        <h2 id="modules-disponibles" className="mb-3 text-lg">
+          Vos modules
+        </h2>
         {available.length === 0 ? (
           <p className="text-ink-2">Votre profil n’a accès à aucun module pour le moment.</p>
         ) : (
           <div className="flex flex-col gap-8">
             {byDomain(available).map(({ domain, items }) => (
               <section key={domain} aria-labelledby={`domaine-${domain}`}>
-                <h3 id={`domaine-${domain}`} className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-ink-2">{domain}</h3>
+                <h3 id={`domaine-${domain}`} className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-ink-2">
+                  {domain}
+                </h3>
                 <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4 p-0">
-            {items.map((m) => (
-              <li key={m.id}>
-                <Link href={m.href!} className="flex h-full items-start gap-4 rounded-panel border border-line-strong bg-surface p-5 text-ink no-underline shadow-[var(--shadow-1)] hover:bg-surface-2">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-control bg-brand-soft text-brand-strong"><Icon name={m.icon} /></span>
-                  <span>
-                    <span className="block font-semibold">{m.label}</span>
-                    <span className="block text-xs text-ink-2">{m.description}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
+                  {items.map((m) => (
+                    <li key={m.id}>
+                      <Link
+                        href={m.href!}
+                        className="flex h-full items-start gap-4 rounded-panel border border-line-strong bg-surface p-5 text-ink no-underline shadow-[var(--shadow-1)] hover:bg-surface-2"
+                      >
+                        <span className="grid size-11 shrink-0 place-items-center rounded-control bg-brand-soft text-brand-strong">
+                          <Icon name={m.icon} />
+                        </span>
+                        <span>
+                          <span className="block font-semibold">{m.label}</span>
+                          <span className="block text-xs text-ink-2">{m.description}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </section>
             ))}
@@ -56,11 +65,15 @@ export default function HubPage() {
       </section>
 
       <section aria-labelledby="modules-a-venir" className="mt-10">
-        <h2 id="modules-a-venir" className="mb-3 text-lg">À venir</h2>
+        <h2 id="modules-a-venir" className="mb-3 text-lg">
+          À venir
+        </h2>
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4 p-0">
           {upcoming.map((m) => (
             <li key={m.id} className="flex items-start gap-4 rounded-panel border border-dashed border-line-strong bg-transparent p-5 text-ink-2">
-              <span className="grid size-11 shrink-0 place-items-center rounded-control bg-surface-2 text-ink-2"><Icon name={m.icon} /></span>
+              <span className="grid size-11 shrink-0 place-items-center rounded-control bg-surface-2 text-ink-2">
+                <Icon name={m.icon} />
+              </span>
               <span>
                 <span className="block font-semibold">{m.label}</span>
                 <span className="block text-xs">{m.description}</span>
