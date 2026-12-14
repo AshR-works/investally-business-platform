@@ -66,7 +66,8 @@ export function AppointmentsPanel({ company }: { company: { id: string; name: st
         )}
         {items?.length === 0 && <p className="m-0 text-ink-2">Aucun rendez-vous dans les 60 derniers ni les 60 prochains jours.</p>}
         {items && items.length > 0 && (
-          <div className="table-wrap">
+          // La zone défile horizontalement : elle doit être atteignable au clavier et nommée (WCAG 2.1.1, axe scrollable-region-focusable, D208).
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={`Rendez-vous avec ${company.name}, défilement horizontal`}>
             <table>
               <caption className="sr-only">Rendez-vous avec {company.name}, des 60 derniers aux 60 prochains jours</caption>
               <thead>

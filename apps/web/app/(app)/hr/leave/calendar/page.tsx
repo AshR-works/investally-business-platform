@@ -129,7 +129,8 @@ export default function LeaveCalendarPage() {
             </label>
           )}
         </div>
-        <div className="overflow-x-auto">
+        {/* La zone défile horizontalement : elle doit être atteignable au clavier et nommée (WCAG 2.1.1, axe scrollable-region-focusable, D208). */}
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`Calendrier des absences de ${monthTitle}, défilement horizontal`}>
           <table className="w-full border-collapse text-[length:var(--text-sm)]">
             <caption className="sr-only">Absences de {monthTitle}</caption>
             <thead>

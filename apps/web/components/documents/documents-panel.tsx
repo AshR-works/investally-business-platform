@@ -396,7 +396,8 @@ function HistoryDialog({
       {!detail ? (
         <p role="status">Chargement…</p>
       ) : (
-        <div className="overflow-x-auto">
+        // La zone défile horizontalement : elle doit être atteignable au clavier et nommée (WCAG 2.1.1, axe scrollable-region-focusable, D208).
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Versions du document, défilement horizontal">
           <table>
             <caption className="sr-only">Versions du document</caption>
             <thead>
