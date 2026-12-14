@@ -71,6 +71,7 @@ Les documents sont rangés dans un dossier par thème (sections ci-dessous, dans
 | — | **Note au responsable des affaires financières** : décisions prises sur ses documents, harmonisations H1 à H7, pièces P1 à P11, profils proposés | [FINANCE-10-NOTE-AU-RAF-HARMONISATIONS-ET-PIECES.md](finance/FINANCE-10-NOTE-AU-RAF-HARMONISATIONS-ET-PIECES.md) | À envoyer par la Direction produit (2026-12-11) |
 | — | **Finance** : contrôle du plan de comptes reçu le 2026-12-11 (candidat à la pièce P1) : 16 écarts sur 38 comptes indispensables, pas de rubriques | [FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md](finance/FINANCE-11-CONTROLE-DU-PLAN-DE-COMPTES-RECU.md) | Constat (2026-12-11) ; P1 à redemander |
 | — | **Finance** : état des contradictions entre les documents du RAF, nos décisions et nos propres documents (5 + 7 + 6 points) | [FINANCE-12-ETAT-DES-CONTRADICTIONS.md](finance/FINANCE-12-ETAT-DES-CONTRADICTIONS.md) | Constat (2026-12-11) ; B1 et B2 à soumettre au RAF |
+| — | **Finance** : fiche au RAF, six règles déjà en place à confirmer (périodes et exercices, numérotation, protection des écritures validées, contrôle de nuit, bandeau d'alerte ; D101, D103, D104) | [FINANCE-13-FICHE-RAF-VALEURS-A-CONFIRMER.md](finance/FINANCE-13-FICHE-RAF-VALEURS-A-CONFIRMER.md) | À remettre au RAF (2026-12-14) ; points 4 à 6 aussi au RCCI |
 
 ## CRM et Investudy (`crm-et-investudy/`)
 
