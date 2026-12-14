@@ -20,9 +20,16 @@
     "build:packages": "pnpm --filter @investally/noyau --filter @investally/acces --filter @investally/audit build",
     "comptes-api": "pnpm --filter @investally/comptes-api",
     "rh-api": "pnpm --filter @investally/rh-api",
-    "finance-api": "pnpm --filter @investally/finance-api"
+    "finance-api": "pnpm --filter @investally/finance-api",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "dependency-cruiser": "latest"
+    "@eslint/js": "10.0.1",
+    "dependency-cruiser": "latest",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.10.2",
+    "typescript-eslint": "8.75.0"
   }
 }

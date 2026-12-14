@@ -1,0 +1,16 @@
+# Code et styles seulement : la documentation (Markdown, HTML générés) et les données gardent leur mise en forme.
+*.md
+*.html
+*.json
+*.yml
+*.yaml
+*.sql
+*.prisma
+pnpm-lock.yaml
+**/generated/**
+**/dist/**
+**/.next*/**
+**/node_modules/**
+**/coverage/**
+docs/**
+deploy/**/*.env*
