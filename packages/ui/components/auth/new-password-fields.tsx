@@ -7,7 +7,12 @@ import { PasswordField } from './password-field';
  * « à respecter » aux lecteurs d'écran) et l'alerte de non-concordance. Partagés par l'activation d'un compte invité et
  * la réinitialisation du mot de passe.
  */
-export function NewPasswordFields({ password, confirmation, onPassword, onConfirmation }: {
+export function NewPasswordFields({
+  password,
+  confirmation,
+  onPassword,
+  onConfirmation,
+}: {
   password: string;
   confirmation: string;
   onPassword: (value: string) => void;
@@ -22,12 +27,19 @@ export function NewPasswordFields({ password, confirmation, onPassword, onConfir
         {rules.map((rule) => (
           <li key={rule.label} className={`flex items-center gap-2 ${rule.met ? 'text-ok' : 'text-ink-2'}`}>
             <Icon name={rule.met ? 'shield' : 'close'} className="size-4" />
-            <span>{rule.label}<span className="sr-only"> : {rule.met ? 'respectée' : 'à respecter'}</span></span>
+            <span>
+              {rule.label}
+              <span className="sr-only"> : {rule.met ? 'respectée' : 'à respecter'}</span>
+            </span>
           </li>
         ))}
       </ul>
       <PasswordField label="Confirmez le mot de passe" value={confirmation} onChange={onConfirmation} autoComplete="new-password" invalid={mismatch} />
-      {mismatch && <p role="alert" className="mb-4 mt-0 text-[length:var(--text-sm)] text-bad">Les deux mots de passe sont différents.</p>}
+      {mismatch && (
+        <p role="alert" className="mb-4 mt-0 text-[length:var(--text-sm)] text-bad">
+          Les deux mots de passe sont différents.
+        </p>
+      )}
     </>
   );
 }

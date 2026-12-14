@@ -42,7 +42,10 @@ export default function CompanyPage() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   const load = useCallback(
-    () => api<Company>(`/companies/${id}`).then(setCompany).catch((e) => setError(e instanceof ApiError ? e.message : 'Chargement impossible')),
+    () =>
+      api<Company>(`/companies/${id}`)
+        .then(setCompany)
+        .catch((e) => setError(e instanceof ApiError ? e.message : 'Chargement impossible')),
     [id],
   );
   useEffect(() => {
@@ -63,7 +66,9 @@ export default function CompanyPage() {
     return (
       <>
         <PageHeading title="Entreprise introuvable">Entreprise introuvable</PageHeading>
-        <p role="alert" className="error">{error}</p>
+        <p role="alert" className="error">
+          {error}
+        </p>
       </>
     );
   }
@@ -80,32 +85,45 @@ export default function CompanyPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" className="secondary inline-flex items-center gap-2" onClick={() => void exportSheet()}>
-              <Icon name="doc" className="size-4" />Exporter la fiche
+              <Icon name="doc" className="size-4" />
+              Exporter la fiche
             </button>
             {can(profile, 'bd.appointment.create') && company.status !== 'ARCHIVED' && (
               <button type="button" className="secondary inline-flex items-center gap-2" onClick={() => router.push(`/agenda?plan=1&companyId=${company.id}`)}>
-                <Icon name="cal" className="size-4" />Planifier un rendez-vous
+                <Icon name="cal" className="size-4" />
+                Planifier un rendez-vous
               </button>
             )}
             {can(profile, 'bd.opportunity.create') && company.status !== 'ARCHIVED' && (
-              <button type="button" className="secondary inline-flex items-center gap-2" onClick={() => router.push(`/opportunities?new=1&companyId=${company.id}`)}>
-                <Icon name="target" className="size-4" />Nouvelle opportunité
+              <button
+                type="button"
+                className="secondary inline-flex items-center gap-2"
+                onClick={() => router.push(`/opportunities?new=1&companyId=${company.id}`)}
+              >
+                <Icon name="target" className="size-4" />
+                Nouvelle opportunité
               </button>
             )}
             {can(profile, 'bd.company.reassign') && company.status !== 'ARCHIVED' && (
               <button type="button" className="secondary inline-flex items-center gap-2" onClick={() => setChangingOwner(true)}>
-                <Icon name="users" className="size-4" />Changer de responsable
+                <Icon name="users" className="size-4" />
+                Changer de responsable
               </button>
             )}
             {can(profile, 'bd.company.update') && (
               <button type="button" className="inline-flex items-center gap-2" onClick={() => setEditing(true)}>
-                <Icon name="gear" className="size-4" />Modifier
+                <Icon name="gear" className="size-4" />
+                Modifier
               </button>
             )}
           </div>
         }
       />
-      {actionError && <p role="alert" className="error">{actionError}</p>}
+      {actionError && (
+        <p role="alert" className="error">
+          {actionError}
+        </p>
+      )}
       {editing && (
         <CompanyDialog
           company={company}
@@ -116,22 +134,70 @@ export default function CompanyPage() {
           }}
         />
       )}
-      {statusAction && <CompanyStatusDialog company={company} action={statusAction} onClose={() => setStatusAction(null)} onDone={async () => { setStatusAction(null); await load(); }} />}
-      {changingOwner && <CompanyOwnerDialog company={company} onClose={() => setChangingOwner(false)} onDone={async () => { setChangingOwner(false); await load(); }} />}
+      {statusAction && (
+        <CompanyStatusDialog
+          company={company}
+          action={statusAction}
+          onClose={() => setStatusAction(null)}
+          onDone={async () => {
+            setStatusAction(null);
+            await load();
+          }}
+        />
+      )}
+      {changingOwner && (
+        <CompanyOwnerDialog
+          company={company}
+          onClose={() => setChangingOwner(false)}
+          onDone={async () => {
+            setChangingOwner(false);
+            await load();
+          }}
+        />
+      )}
       <Card className="mb-8">
         <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-6 p-5">
-          <div><dt className="text-xs font-semibold text-ink-2">Statut</dt><dd className="m-0 mt-1"><Badge tone={status.tone}>{status.label}</Badge></dd></div>
-          <div><dt className="text-xs font-semibold text-ink-2">Responsable</dt><dd className="m-0 mt-1">{company.ownerName ?? '—'}</dd></div>
-          <div><dt className="text-xs font-semibold text-ink-2">Secteur</dt><dd className="m-0 mt-1">{company.sector ?? '—'}</dd></div>
-          <div><dt className="text-xs font-semibold text-ink-2">Pays</dt><dd className="m-0 mt-1">{company.country ?? '—'}</dd></div>
-          <div><dt className="text-xs font-semibold text-ink-2">E-mail</dt><dd className="m-0 mt-1"><MailLink email={company.email} /></dd></div>
-          <div><dt className="text-xs font-semibold text-ink-2">Téléphone</dt><dd className="m-0 mt-1">{company.phone ?? '—'}</dd></div>
-          <div><dt className="text-xs font-semibold text-ink-2">Créée le</dt><dd className="m-0 mt-1">{formatDate(company.createdAt)}</dd></div>
+          <div>
+            <dt className="text-xs font-semibold text-ink-2">Statut</dt>
+            <dd className="m-0 mt-1">
+              <Badge tone={status.tone}>{status.label}</Badge>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold text-ink-2">Responsable</dt>
+            <dd className="m-0 mt-1">{company.ownerName ?? '—'}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold text-ink-2">Secteur</dt>
+            <dd className="m-0 mt-1">{company.sector ?? '—'}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold text-ink-2">Pays</dt>
+            <dd className="m-0 mt-1">{company.country ?? '—'}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold text-ink-2">E-mail</dt>
+            <dd className="m-0 mt-1">
+              <MailLink email={company.email} />
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold text-ink-2">Téléphone</dt>
+            <dd className="m-0 mt-1">{company.phone ?? '—'}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold text-ink-2">Créée le</dt>
+            <dd className="m-0 mt-1">{formatDate(company.createdAt)}</dd>
+          </div>
         </dl>
         {/* Changements de statut : alignés à droite, sur le bord des boutons des autres blocs (nouvelle offre, enregistrer un agrément…). */}
         {can(profile, 'bd.company.update') && statusActions(company.status).length > 0 && (
           <div className="flex flex-wrap justify-end gap-2 px-5 pb-5">
-            {statusActions(company.status).map((a) => <button key={a.to} type="button" className="secondary" onClick={() => setStatusAction(a)}>{a.label}</button>)}
+            {statusActions(company.status).map((a) => (
+              <button key={a.to} type="button" className="secondary" onClick={() => setStatusAction(a)}>
+                {a.label}
+              </button>
+            ))}
           </div>
         )}
       </Card>
@@ -139,7 +205,9 @@ export default function CompanyPage() {
       {can(profile, 'bd.contact.read') && <ContactsPanel company={{ id: company.id, name: company.name }} />}
       {can(profile, 'bd.offer.read') && <OffersPanel company={{ id: company.id, name: company.name }} archived={company.status === 'ARCHIVED'} />}
       {can(profile, 'bd.opportunity.read') && <OpportunitiesPanel company={{ id: company.id, name: company.name }} />}
-      {can(profile, 'bd.approval.read') && <ApprovalsPanel company={{ id: company.id, name: company.name }} archived={company.status === 'ARCHIVED'} onChanged={load} />}
+      {can(profile, 'bd.approval.read') && (
+        <ApprovalsPanel company={{ id: company.id, name: company.name }} archived={company.status === 'ARCHIVED'} onChanged={load} />
+      )}
       {can(profile, 'bd.appointment.read') && <AppointmentsPanel company={{ id: company.id, name: company.name }} />}
       {can(profile, 'docs.document.read') && <DocumentsPanel ownerType="company" ownerId={company.id} />}
     </>

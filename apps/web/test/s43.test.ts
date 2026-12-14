@@ -1,22 +1,49 @@
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // Cohérence interface ↔ serveur : le domaine RÉEL du contact valide les mêmes saisies.
 import { Contact, ContactRole } from '../../api/src/modules/business-development/domain/contact';
-import { buildContactBody, CONTACT_ROLES, contactRoleLabel, EMPTY_CONTACT_FORM, formFromContact, isDuplicateConflict, validateContactFields, type ContactForm } from '../lib/contacts';
+import {
+  buildContactBody,
+  CONTACT_ROLES,
+  contactRoleLabel,
+  EMPTY_CONTACT_FORM,
+  formFromContact,
+  isDuplicateConflict,
+  validateContactFields,
+  type ContactForm,
+} from '../lib/contacts';
 import { MODULES, availableModules } from '../lib/modules';
 import type { Contact as ContactView, Profile } from '../lib/types';
-import { readSource } from './support/source';
+import { readSource, compact } from './support/source';
 
 const root = join(__dirname, '..');
 const read = (path: string) => readSource(join(root, path));
 const form = (patch: Partial<ContactForm> = {}): ContactForm => ({ ...EMPTY_CONTACT_FORM, companyId: 'c-1', lastName: 'Fotso', firstName: 'Alain', ...patch });
 const view = (patch: Partial<ContactView> = {}): ContactView => ({
-  id: 'k-1', companyId: 'c-1', companyName: 'Atlas', lastName: 'Fotso', firstName: 'Alain', role: 'FINANCE_DIRECTOR', email: 'a@atlas.cm', phone: '+237 699 00 11 22', createdAt: '2026-10-30T09:00:00.000Z', version: 4, ...patch,
+  id: 'k-1',
+  companyId: 'c-1',
+  companyName: 'Atlas',
+  lastName: 'Fotso',
+  firstName: 'Alain',
+  role: 'FINANCE_DIRECTOR',
+  email: 'a@atlas.cm',
+  phone: '+237 699 00 11 22',
+  createdAt: '2026-10-30T09:00:00.000Z',
+  version: 4,
+  ...patch,
 });
 const serverAccepts = (f: ContactForm): boolean => {
   try {
-    Contact.register({ id: 'x', companyId: f.companyId, lastName: f.lastName, firstName: f.firstName, role: f.role, email: f.email, phone: f.phone, now: new Date() });
+    Contact.register({
+      id: 'x',
+      companyId: f.companyId,
+      lastName: f.lastName,
+      firstName: f.firstName,
+      role: f.role,
+      email: f.email,
+      phone: f.phone,
+      now: new Date(),
+    });
     return true;
   } catch {
     return false;
@@ -34,8 +61,16 @@ describe('contacts — fonctions', () => {
 
 describe('contacts — contrôles de saisie identiques à ceux du serveur', () => {
   it.each([
-    [{}, true], [{ lastName: '' }, false], [{ firstName: '   ' }, false], [{ email: 'pas-un-mail' }, false], [{ email: 'a@b.cm' }, true],
-    [{ phone: 'abc' }, false], [{ phone: '12' }, false], [{ phone: '+237 699 00 11 22' }, true], [{ role: 'PATRON' }, false], [{ lastName: 'x'.repeat(101) }, false],
+    [{}, true],
+    [{ lastName: '' }, false],
+    [{ firstName: '   ' }, false],
+    [{ email: 'pas-un-mail' }, false],
+    [{ email: 'a@b.cm' }, true],
+    [{ phone: 'abc' }, false],
+    [{ phone: '12' }, false],
+    [{ phone: '+237 699 00 11 22' }, true],
+    [{ role: 'PATRON' }, false],
+    [{ lastName: 'x'.repeat(101) }, false],
   ] as const)('%j → valide : %s', (patch, valid) => {
     const f = form(patch);
     // « PATRON » : le formulaire n'a qu'une liste fermée, seul le serveur le refuse ; les autres règles sont les mêmes des deux côtés.
@@ -49,7 +84,12 @@ describe('contacts — contrôles de saisie identiques à ceux du serveur', () =
 
 describe('contacts — corps des requêtes', () => {
   it('création : entreprise incluse, champs facultatifs vides omis, espaces retirés', () => {
-    expect(buildContactBody(form({ lastName: ' Fotso ', email: '', phone: ' ' }))).toEqual({ companyId: 'c-1', lastName: 'Fotso', firstName: 'Alain', role: 'OTHER' });
+    expect(buildContactBody(form({ lastName: ' Fotso ', email: '', phone: ' ' }))).toEqual({
+      companyId: 'c-1',
+      lastName: 'Fotso',
+      firstName: 'Alain',
+      role: 'OTHER',
+    });
   });
   it("modification : la version lue, jamais l'entreprise ; une zone vidée est envoyée vide pour être effacée", () => {
     const body = buildContactBody(formFromContact(view({ phone: null })), { version: 4 });
@@ -62,7 +102,14 @@ describe('contacts — corps des requêtes', () => {
     expect(JSON.stringify(buildContactBody(form(), { allowDuplicate: true }))).not.toMatch(/owner/i);
   });
   it('formulaire prérempli depuis le contact', () => {
-    expect(formFromContact(view({ email: null }))).toEqual({ companyId: 'c-1', lastName: 'Fotso', firstName: 'Alain', role: 'FINANCE_DIRECTOR', email: '', phone: '+237 699 00 11 22' });
+    expect(formFromContact(view({ email: null }))).toEqual({
+      companyId: 'c-1',
+      lastName: 'Fotso',
+      firstName: 'Alain',
+      role: 'FINANCE_DIRECTOR',
+      email: '',
+      phone: '+237 699 00 11 22',
+    });
   });
 });
 
@@ -75,7 +122,7 @@ describe('contacts — doublon ou modification concurrente ?', () => {
 });
 
 describe('contacts — navigation', () => {
-  const profile = (permissions: string[]): Profile => ({ permissions: permissions.map((code) => ({ code, scope: 'OWN' })) } as unknown as Profile);
+  const profile = (permissions: string[]): Profile => ({ permissions: permissions.map((code) => ({ code, scope: 'OWN' })) }) as unknown as Profile;
   it('le module « Contacts » apparaît pour qui peut lire les contacts, et pas pour les autres', () => {
     expect(MODULES.find((m) => m.id === 'contacts')).toMatchObject({ href: '/contacts', permission: 'bd.contact.read' });
     expect(availableModules(profile(['bd.contact.read'])).map((m) => m.id)).toContain('contacts');
@@ -92,7 +139,7 @@ describe('interface — fiche entreprise, fenêtre et page des contacts', () => 
     expect(company).toContain("can(profile, 'bd.contact.read')");
     expect(company).toContain('<ContactsPanel');
   });
-  it("chaque bouton suit sa permission ; la suppression est confirmée", () => {
+  it('chaque bouton suit sa permission ; la suppression est confirmée', () => {
     expect(panel).toContain("can(profile, 'bd.contact.create')");
     expect(panel).toContain("can(profile, 'bd.contact.update')");
     expect(panel).toContain("can(profile, 'bd.contact.delete')");
@@ -118,9 +165,9 @@ describe('interface — fiche entreprise, fenêtre et page des contacts', () => 
     expect(dialog).not.toMatch(/const FormField = /);
     expect(dialog).toContain("from '../form-field'");
   });
-  it('la fenêtre est large et propose Annuler à côté de l\'action principale', () => {
+  it("la fenêtre est large et propose Annuler à côté de l'action principale", () => {
     expect(dialog).toContain('size="wide"');
-    expect(dialog).toContain('>Annuler</button>');
+    expect(compact(dialog)).toContain('>Annuler</button>');
   });
   it('la page liste filtre par fonction, recherche, pagine et garde la sélection persistante', () => {
     expect(page).toContain('SearchField');

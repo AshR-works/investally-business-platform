@@ -7,14 +7,26 @@ import { Es256AccessTokenService } from './es256-access-token.service';
 import { Sha256RefreshTokenFactory } from './sha256-refresh-token-factory';
 
 const baseConfig = (over: Partial<AppConfig['jwt']> = {}, env: AppConfig['env'] = 'test'): AppConfig => ({
-  env, cookieSecure: false, allowedOrigins: [], trustProxy: null, releasedDomains: null, publicUrl: 'http://127.0.0.1:3000',
-  mfa: { encryptionKeyBase64: null }, email: { provider: 'log', microsoft365: null, googleRelay: null, logContent: false },
+  env,
+  cookieSecure: false,
+  allowedOrigins: [],
+  trustProxy: null,
+  releasedDomains: null,
+  publicUrl: 'http://127.0.0.1:3000',
+  mfa: { encryptionKeyBase64: null },
+  email: { provider: 'log', microsoft365: null, googleRelay: null, logContent: false },
   documents: { directory: '/tmp/docs' },
   jwt: { privateKeyPem: null, publicKeyPem: null, issuer: 'investally-crm', audience: 'investally-crm-api', ...over },
 });
 
 const b64 = (value: object | string) => Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)).toString('base64url');
-const claims: AccessTokenClaims = { sub: 'user-1', sid: 'session-1', amr: ['pwd'], plateforme: Plateforme.Rh, droits: { 'hr.leave.read': Scope.Own, 'hr.directory.read': Scope.All } };
+const claims: AccessTokenClaims = {
+  sub: 'user-1',
+  sid: 'session-1',
+  amr: ['pwd'],
+  plateforme: Plateforme.Rh,
+  droits: { 'hr.leave.read': Scope.Own, 'hr.directory.read': Scope.All },
+};
 const now = new Date('2026-10-20T10:00:00Z');
 const FIFTEEN_MIN = 15 * 60_000;
 
@@ -38,7 +50,7 @@ describe('Argon2PasswordHasher (C3)', () => {
     expect(await hasher.hash('parametres de test 12')).toContain('m=19456,t=2,p=1');
   });
 
-  it('refuse sans lever d\'exception un hachage corrompu ou vide', async () => {
+  it("refuse sans lever d'exception un hachage corrompu ou vide", async () => {
     expect(await hasher.verify('pas-un-hachage', 'x')).toBe(false);
     expect(await hasher.verify('', 'x')).toBe(false);
   });
@@ -80,7 +92,7 @@ describe('Es256AccessTokenService (C4)', () => {
     expect(payload).toMatchObject({ iss: 'investally-comptes', aud: 'investally:rh', droits: claims.droits, sid: 'session-1' });
   });
 
-  it('identifie la plateforme par l\'audience : un jeton Administration est lu comme tel, jamais comme un jeton RH', async () => {
+  it("identifie la plateforme par l'audience : un jeton Administration est lu comme tel, jamais comme un jeton RH", async () => {
     const admin = { ...claims, plateforme: Plateforme.Administration, droits: { 'iam.user.read': Scope.All } };
     const verified = await service.verify((await service.issue(admin, FIFTEEN_MIN, now)).token, now);
     expect(verified?.plateforme).toBe(Plateforme.Administration);
@@ -92,7 +104,7 @@ describe('Es256AccessTokenService (C4)', () => {
     expect(Object.keys(payload).sort()).toEqual(['amr', 'aud', 'droits', 'exp', 'iat', 'iss', 'jti', 'sid', 'sub']);
   });
 
-  it('refuse un jeton expiré (avec 5 s de tolérance d\'horloge)', async () => {
+  it("refuse un jeton expiré (avec 5 s de tolérance d'horloge)", async () => {
     const { token } = await service.issue(claims, FIFTEEN_MIN, now);
     expect(await service.verify(token, new Date(now.getTime() + FIFTEEN_MIN + 4_000))).not.toBeNull();
     expect(await service.verify(token, new Date(now.getTime() + FIFTEEN_MIN + 6_000))).toBeNull();
@@ -118,10 +130,14 @@ describe('Es256AccessTokenService (C4)', () => {
     expect(await service.verify(unsigned, now)).toBeNull();
   });
 
-  it('refuse la confusion d\'algorithme : HS256 signé avec un secret quelconque', async () => {
+  it("refuse la confusion d'algorithme : HS256 signé avec un secret quelconque", async () => {
     const hs = await new SignJWT({ sid: 's', amr: ['pwd'] })
-      .setProtectedHeader({ alg: 'HS256' }).setSubject('u').setIssuer('investally-crm').setAudience('investally-crm-api')
-      .setIssuedAt(Math.floor(now.getTime() / 1000)).setExpirationTime(Math.floor(now.getTime() / 1000) + 600)
+      .setProtectedHeader({ alg: 'HS256' })
+      .setSubject('u')
+      .setIssuer('investally-crm')
+      .setAudience('investally-crm-api')
+      .setIssuedAt(Math.floor(now.getTime() / 1000))
+      .setExpirationTime(Math.floor(now.getTime() / 1000) + 600)
       .sign(new TextEncoder().encode('secret-quelconque-de-32-caracteres!!'));
     expect(await service.verify(hs, now)).toBeNull();
   });
@@ -137,9 +153,14 @@ describe('Es256AccessTokenService (C4)', () => {
     const jwt = { privateKeyPem: await exportPKCS8(privateKey), publicKeyPem: await exportSPKI(publicKey) };
     const verifier = await Es256AccessTokenService.create(baseConfig(jwt));
     const sign = (over: { iss?: string; aud?: string | string[]; droits?: unknown }) =>
-      new SignJWT({ sid: 's', amr: ['pwd'], droits: 'droits' in over ? over.droits : {} }).setProtectedHeader({ alg: 'ES256' }).setSubject('u')
-        .setIssuer(over.iss ?? 'investally-comptes').setAudience(over.aud ?? 'investally:rh')
-        .setIssuedAt(Math.floor(now.getTime() / 1000)).setExpirationTime(Math.floor(now.getTime() / 1000) + 600).sign(privateKey);
+      new SignJWT({ sid: 's', amr: ['pwd'], droits: 'droits' in over ? over.droits : {} })
+        .setProtectedHeader({ alg: 'ES256' })
+        .setSubject('u')
+        .setIssuer(over.iss ?? 'investally-comptes')
+        .setAudience(over.aud ?? 'investally:rh')
+        .setIssuedAt(Math.floor(now.getTime() / 1000))
+        .setExpirationTime(Math.floor(now.getTime() / 1000) + 600)
+        .sign(privateKey);
 
     expect(await verifier.verify(await sign({}), now)).toMatchObject({ plateforme: Plateforme.Rh });
     expect(await verifier.verify(await sign({ iss: 'investally-crm' }), now)).toBeNull();
@@ -155,16 +176,28 @@ describe('Es256AccessTokenService (C4)', () => {
     const jwt = { privateKeyPem: await exportPKCS8(privateKey), publicKeyPem: await exportSPKI(publicKey) };
     const verifier = await Es256AccessTokenService.create(baseConfig(jwt));
     const sign = (extra: Record<string, unknown>) =>
-      new SignJWT({ droits: {}, ...extra }).setProtectedHeader({ alg: 'ES256' }).setSubject('u').setIssuer('investally-comptes').setAudience('investally:rh')
-        .setIssuedAt(Math.floor(now.getTime() / 1000)).setExpirationTime(Math.floor(now.getTime() / 1000) + 600).sign(privateKey);
+      new SignJWT({ droits: {}, ...extra })
+        .setProtectedHeader({ alg: 'ES256' })
+        .setSubject('u')
+        .setIssuer('investally-comptes')
+        .setAudience('investally:rh')
+        .setIssuedAt(Math.floor(now.getTime() / 1000))
+        .setExpirationTime(Math.floor(now.getTime() / 1000) + 600)
+        .sign(privateKey);
 
     expect(await verifier.verify(await sign({ amr: ['pwd'] }), now)).toBeNull();
     expect(await verifier.verify(await sign({ sid: 's', amr: 'pwd' }), now)).toBeNull();
     expect(await verifier.verify(await sign({ sid: 's', amr: [1] }), now)).toBeNull();
-    expect(await verifier.verify(await sign({ sid: 's', amr: ['pwd'] }), now)).toEqual({ sub: 'u', sid: 's', amr: ['pwd'], plateforme: Plateforme.Rh, droits: {} });
+    expect(await verifier.verify(await sign({ sid: 's', amr: ['pwd'] }), now)).toEqual({
+      sub: 'u',
+      sid: 's',
+      amr: ['pwd'],
+      plateforme: Plateforme.Rh,
+      droits: {},
+    });
   });
 
-  it('ne lève jamais d\'exception sur une entrée absurde', async () => {
+  it("ne lève jamais d'exception sur une entrée absurde", async () => {
     for (const garbage of ['', 'a', 'a.b', 'a.b.c', '....', '\u0000', 'x'.repeat(100_000)]) {
       expect(await service.verify(garbage, now)).toBeNull();
     }

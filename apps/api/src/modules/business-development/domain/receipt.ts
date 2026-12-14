@@ -59,8 +59,15 @@ export class Receipt extends AggregateRoot {
       throw new DomainError('VALIDATION', "La date de réception ne peut pas précéder le dépôt de l'offre");
     }
     return new Receipt({
-      id: input.id, offerId: input.offerId, receivedOn, receivedBy: personOf(input.receivedBy),
-      status: ReceiptStatus.Valid, cancelledReason: null, cancelledAt: null, createdAt: input.now, version: 1,
+      id: input.id,
+      offerId: input.offerId,
+      receivedOn,
+      receivedBy: personOf(input.receivedBy),
+      status: ReceiptStatus.Valid,
+      cancelledReason: null,
+      cancelledAt: null,
+      createdAt: input.now,
+      version: 1,
     });
   }
 
@@ -77,13 +84,31 @@ export class Receipt extends AggregateRoot {
     this.props = { ...this.props, status: ReceiptStatus.Cancelled, cancelledReason: text, cancelledAt: now };
   }
 
-  get id(): string { return this.props.id; }
-  get offerId(): string { return this.props.offerId; }
-  get receivedOn(): string { return this.props.receivedOn; }
-  get receivedBy(): string { return this.props.receivedBy; }
-  get status(): ReceiptStatus { return this.props.status; }
-  get cancelledReason(): string | null { return this.props.cancelledReason; }
-  get cancelledAt(): Date | null { return this.props.cancelledAt; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get offerId(): string {
+    return this.props.offerId;
+  }
+  get receivedOn(): string {
+    return this.props.receivedOn;
+  }
+  get receivedBy(): string {
+    return this.props.receivedBy;
+  }
+  get status(): ReceiptStatus {
+    return this.props.status;
+  }
+  get cancelledReason(): string | null {
+    return this.props.cancelledReason;
+  }
+  get cancelledAt(): Date | null {
+    return this.props.cancelledAt;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

@@ -14,7 +14,13 @@ import { RightsPreview } from './rights-preview';
  * (modification), les rôles ajoutés ou retirés sont signalés avant l'enregistrement.
  * `locked` (message) bloque la sélection : on ne modifie pas ses propres rôles (règle du serveur, rappelée ici).
  */
-export function RolePicker({ roles, selected, onChange, original, locked }: {
+export function RolePicker({
+  roles,
+  selected,
+  onChange,
+  original,
+  locked,
+}: {
   roles: RoleView[];
   selected: string[];
   onChange: (next: string[]) => void;
@@ -30,12 +36,18 @@ export function RolePicker({ roles, selected, onChange, original, locked }: {
     <div className="grid gap-5 lg:grid-cols-2">
       <div className="min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <p role="status" className="m-0 font-semibold">{selectionSummary(selected.length, permissionCount)}</p>
+          <p role="status" className="m-0 font-semibold">
+            {selectionSummary(selected.length, permissionCount)}
+          </p>
           <button type="button" className="secondary small" disabled={Boolean(locked) || selected.length === 0} onClick={() => onChange([])}>
             Tout désélectionner
           </button>
         </div>
-        {locked && <p role="note" className="mb-3 mt-0 rounded-control border border-line-strong bg-warn-bg p-2.5 text-sm text-ink">{locked}</p>}
+        {locked && (
+          <p role="note" className="mb-3 mt-0 rounded-control border border-line-strong bg-warn-bg p-2.5 text-sm text-ink">
+            {locked}
+          </p>
+        )}
 
         {groups.map(({ group, roles: groupRolesList }) => (
           <fieldset key={group.id} className="m-0 mb-4 border-0 p-0">
@@ -70,7 +82,9 @@ export function RolePicker({ roles, selected, onChange, original, locked }: {
                       {role.description} · {role.permissions.length} permission{role.permissions.length > 1 ? 's' : ''}
                     </span>
                     {sensitive && checked && (
-                      <span className="mt-1 block text-sm text-bad">Ce rôle remplace tout rôle métier. Un second administrateur doit approuver ; toutes les actions de ce compte sont auditées.</span>
+                      <span className="mt-1 block text-sm text-bad">
+                        Ce rôle remplace tout rôle métier. Un second administrateur doit approuver ; toutes les actions de ce compte sont auditées.
+                      </span>
                     )}
                   </span>
                 </label>

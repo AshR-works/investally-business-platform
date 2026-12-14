@@ -1,19 +1,28 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork,
-} from '@investally/noyau';
+import { ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import {
-  LOGIN_ATTEMPT_REPOSITORY, LoginAttemptRepository, LoginOutcome, SESSION_REPOSITORY, SessionRepository,
-  USER_REPOSITORY, UserRepository,
+  LOGIN_ATTEMPT_REPOSITORY,
+  LoginAttemptRepository,
+  LoginOutcome,
+  SESSION_REPOSITORY,
+  SessionRepository,
+  USER_REPOSITORY,
+  UserRepository,
 } from '../domain/auth-repositories';
 import { base32Decode } from '../domain/base32';
 import { RECOVERY_CODE_COUNT, formatRecoveryCode } from '../domain/recovery-codes';
 import { otpauthUri, verifyTotp } from '../domain/totp';
 import { User } from '../domain/user';
 import {
-  RECOVERY_CODE_GENERATOR, RECOVERY_CODE_REPOSITORY, RecoveryCodeGenerator, RecoveryCodeRepository, SECRET_CIPHER,
-  SecretCipher, TOTP_GENERATOR, TotpGenerator,
+  RECOVERY_CODE_GENERATOR,
+  RECOVERY_CODE_REPOSITORY,
+  RecoveryCodeGenerator,
+  RecoveryCodeRepository,
+  SECRET_CIPHER,
+  SecretCipher,
+  TOTP_GENERATOR,
+  TotpGenerator,
 } from './mfa-ports';
 import { sessionPolicyFor } from '../domain/session-policy';
 import { ACCESS_TOKEN_SERVICE, AccessTokenService, PASSWORD_HASHER, PasswordHasher } from './ports';
@@ -64,7 +73,11 @@ export class StartMfaEnrollmentUseCase {
       user.beginMfaEnrollment(this.cipher.encrypt(secret, user.id));
       await this.users.save(user);
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.MfaChange,
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: user.id,
+        action: AuditAction.MfaChange,
         // Jamais le secret : seulement l'événement.
         newValue: { event: 'enrollment_started', at: this.clock.now().toISOString() },
       });
@@ -143,7 +156,11 @@ export class ConfirmMfaEnrollmentUseCase {
     session.markMfaVerified(now);
     await this.sessions.save(session);
     await this.audit.record({
-      actor: command.actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.MfaChange,
+      actor: command.actor,
+      module: 'iam',
+      entityType: 'User',
+      entityId: user.id,
+      action: AuditAction.MfaChange,
       newValue: { event: 'enrollment_confirmed', recoveryCodes: RECOVERY_CODE_COUNT },
     });
     const roles = await this.users.roleCodesOf(user.id);
@@ -164,11 +181,19 @@ export class ConfirmMfaEnrollmentUseCase {
       await this.users.save(user);
     }
     await this.attempts.record({
-      id: this.ids.next(), emailKey: user.email.key, userId: user.id, ipAddress: command.actor.ipAddress,
-      outcome: LoginOutcome.MfaFailed, createdAt: now,
+      id: this.ids.next(),
+      emailKey: user.email.key,
+      userId: user.id,
+      ipAddress: command.actor.ipAddress,
+      outcome: LoginOutcome.MfaFailed,
+      createdAt: now,
     });
     await this.audit.record({
-      actor: command.actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.LoginFailed,
+      actor: command.actor,
+      module: 'iam',
+      entityType: 'User',
+      entityId: user.id,
+      action: AuditAction.LoginFailed,
       newValue: { reason: 'MFA_ENROLLMENT_' + reason },
     });
     return { ok: false };

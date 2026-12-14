@@ -52,7 +52,15 @@ export class TrainingSession extends AggregateRoot {
   }
 
   static create(input: {
-    id: string; trainingId: string; rhythm: string; startDate: string; roomId: string; trainerId: string; capacity: number; today: IsoDate; now: Date;
+    id: string;
+    trainingId: string;
+    rhythm: string;
+    startDate: string;
+    roomId: string;
+    trainerId: string;
+    capacity: number;
+    today: IsoDate;
+    now: Date;
   }): TrainingSession {
     const rhythm = rhythmOf(input.rhythm);
     if (!rhythm.open) throw new DomainError('INVARIANT_VIOLATION', `Le rythme « ${rhythm.label} » n'est pas encore ouvert aux nouvelles sessions`);
@@ -128,7 +136,7 @@ export class TrainingSession extends AggregateRoot {
 
   /** Rouvre une session clôturée (S7, permission dédiée) : motif obligatoire, pour corriger une présence après coup. Redevient « Ouverte ». */
   reopen(reason: string): void {
-    if (this.props.status !== 'CLOSED') throw new DomainError('INVARIANT_VIOLATION', "Seule une session clôturée peut être rouverte");
+    if (this.props.status !== 'CLOSED') throw new DomainError('INVARIANT_VIOLATION', 'Seule une session clôturée peut être rouverte');
     const motive = optionalText(reason, 'Le motif', 500);
     if (!motive) throw new DomainError('VALIDATION', 'Le motif de la réouverture est obligatoire');
     this.props = { ...this.props, status: 'OPEN' };
@@ -143,16 +151,40 @@ export class TrainingSession extends AggregateRoot {
     this.props = { ...this.props, status: 'CANCELLED', cancelReason: motive };
   }
 
-  get id(): string { return this.props.id; }
-  get trainingId(): string { return this.props.trainingId; }
-  get rhythm(): RhythmCode { return this.props.rhythm; }
-  get startDate(): IsoDate { return this.props.startDate; }
-  get endDate(): IsoDate { return this.props.endDate; }
-  get roomId(): string { return this.props.roomId; }
-  get trainerId(): string { return this.props.trainerId; }
-  get capacity(): number { return this.props.capacity; }
-  get status(): SessionStatus { return this.props.status; }
-  get cancelReason(): string | null { return this.props.cancelReason; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get trainingId(): string {
+    return this.props.trainingId;
+  }
+  get rhythm(): RhythmCode {
+    return this.props.rhythm;
+  }
+  get startDate(): IsoDate {
+    return this.props.startDate;
+  }
+  get endDate(): IsoDate {
+    return this.props.endDate;
+  }
+  get roomId(): string {
+    return this.props.roomId;
+  }
+  get trainerId(): string {
+    return this.props.trainerId;
+  }
+  get capacity(): number {
+    return this.props.capacity;
+  }
+  get status(): SessionStatus {
+    return this.props.status;
+  }
+  get cancelReason(): string | null {
+    return this.props.cancelReason;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

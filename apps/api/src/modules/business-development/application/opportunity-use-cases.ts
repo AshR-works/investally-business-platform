@@ -15,12 +15,17 @@ const NOT_FOUND = 'Opportunité introuvable';
 const STALE = "L'opportunité a été modifiée par un autre utilisateur : rechargez-la avant de la modifier";
 
 function assertWritable(company: Company): void {
-  if (company.status === CompanyStatus.Archived) throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses opportunités ne sont plus modifiables");
+  if (company.status === CompanyStatus.Archived)
+    throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses opportunités ne sont plus modifiables");
 }
 
 /** Opportunité et entreprise visibles de l'appelant (la visibilité d'une opportunité suit celle de son entreprise). */
 async function opportunityInScope(
-  opportunities: OpportunityRepository, companies: CompanyRepository, id: string, access: AccessContext, permission: string,
+  opportunities: OpportunityRepository,
+  companies: CompanyRepository,
+  id: string,
+  access: AccessContext,
+  permission: string,
 ): Promise<{ opportunity: Opportunity; company: Company }> {
   const opportunity = await opportunities.findById(id);
   const company = opportunity ? await companies.findById(opportunity.companyId) : null;
@@ -57,7 +62,14 @@ export class CreateOpportunityUseCase {
       const opportunity = Opportunity.create({ ...command, id: this.ids.next(), now: this.clock.now() });
       await this.opportunities.save(opportunity);
       const view = toOpportunityView(opportunity, company.name.value);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Opportunity', entityId: opportunity.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Opportunity',
+        entityId: opportunity.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -84,7 +96,15 @@ abstract class OpportunityChange<C extends { id: string; version: number; access
       await this.apply(opportunity, command, company);
       await this.opportunities.save(opportunity);
       const after = toOpportunityView((await this.opportunities.findById(opportunity.id)) ?? opportunity, company.name.value);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Opportunity', entityId: opportunity.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Opportunity',
+        entityId: opportunity.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -239,7 +259,15 @@ export class ListOpportunitiesHandler {
     @Inject(COMPANY_REPOSITORY) private readonly companies: CompanyRepository,
   ) {}
 
-  async execute(query: { page: number; pageSize: number; search?: string; companyId?: string; status?: string; stage?: string; access: AccessContext }): Promise<Page<OpportunityView>> {
+  async execute(query: {
+    page: number;
+    pageSize: number;
+    search?: string;
+    companyId?: string;
+    status?: string;
+    stage?: string;
+    access: AccessContext;
+  }): Promise<Page<OpportunityView>> {
     if (query.companyId) await companyInScope(this.companies, query.companyId, query.access, 'bd.opportunity.read');
     const visibility = visibilityFor(query.access, 'bd.opportunity.read');
     const search = query.search?.trim();

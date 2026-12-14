@@ -40,8 +40,7 @@ describeDb('Authentification (PostgreSQL)', () => {
     const { id } = await createUser.execute({ email, displayName: 'Utilisateur Test', password: TEST_PASSWORD, roles, actor: SYSTEM_ACTOR });
     return { id, email };
   }
-  const auditFor = (entityId: string) =>
-    t.prisma.db.auditLog.findMany({ where: { entityId }, orderBy: { createdAt: 'asc' } });
+  const auditFor = (entityId: string) => t.prisma.db.auditLog.findMany({ where: { entityId }, orderBy: { createdAt: 'asc' } });
 
   describe('création et connexion', () => {
     it("stocke un hachage argon2id (jamais le mot de passe) et n'écrit aucun secret dans l'audit", async () => {
@@ -82,7 +81,7 @@ describeDb('Authentification (PostgreSQL)', () => {
       expect(rows[0].tokenHash).toMatch(/^[0-9a-f]{64}$/);
     });
 
-    it("refuse e-mail inconnu, mauvais mot de passe et compte désactivé avec le MÊME message", async () => {
+    it('refuse e-mail inconnu, mauvais mot de passe et compte désactivé avec le MÊME message', async () => {
       const { id, email } = await newUser();
       const messages = new Set<string>();
       for (const attempt of [
@@ -99,7 +98,12 @@ describeDb('Authentification (PostgreSQL)', () => {
     it("note l'appareil et le réseau inconnus : risque plus élevé sur un rôle privilégié", async () => {
       const { email } = await newUser([RoleCode.Direction]);
       await login.execute({ plateforme: Plateforme.Rh, email, password: TEST_PASSWORD, actor: actor() });
-      const elsewhere = await login.execute({ plateforme: Plateforme.Rh, email, password: TEST_PASSWORD, actor: actor({ ipAddress: '203.0.113.7', device: 'Navigateur inconnu' }) });
+      const elsewhere = await login.execute({
+        plateforme: Plateforme.Rh,
+        email,
+        password: TEST_PASSWORD,
+        actor: actor({ ipAddress: '203.0.113.7', device: 'Navigateur inconnu' }),
+      });
       expect(elsewhere.riskLevel).toBe('HIGH');
       const stored = await t.prisma.db.userSession.findUniqueOrThrow({ where: { id: elsewhere.sessionId } });
       expect(stored.riskLevel).toBe('HIGH');
@@ -110,13 +114,17 @@ describeDb('Authentification (PostgreSQL)', () => {
     it('persiste les échecs, verrouille au 5e, refuse le bon mot de passe pendant le verrou', async () => {
       const { id, email } = await newUser();
       for (let i = 0; i < 5; i++) {
-        await expect(login.execute({ plateforme: Plateforme.Rh, email, password: 'mauvais', actor: actor() })).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+        await expect(login.execute({ plateforme: Plateforme.Rh, email, password: 'mauvais', actor: actor() })).rejects.toMatchObject({
+          code: 'UNAUTHENTICATED',
+        });
       }
       const row = await t.prisma.db.user.findUniqueOrThrow({ where: { id } });
       expect(row.failedLoginCount).toBe(5);
       expect(row.lockedUntil!.getTime()).toBeGreaterThan(Date.now());
 
-      await expect(login.execute({ plateforme: Plateforme.Rh, email, password: TEST_PASSWORD, actor: actor() })).rejects.toMatchObject({ message: 'Identifiants invalides' });
+      await expect(login.execute({ plateforme: Plateforme.Rh, email, password: TEST_PASSWORD, actor: actor() })).rejects.toMatchObject({
+        message: 'Identifiants invalides',
+      });
       expect(await t.prisma.db.loginAttempt.count({ where: { userId: id, outcome: 'LOCKED' } })).toBe(1);
       expect(await t.prisma.db.userSession.count({ where: { userId: id } })).toBe(0);
     });
@@ -162,7 +170,9 @@ describeDb('Authentification (PostgreSQL)', () => {
         where: { sessionId: session.sessionId, usedAt: { not: null } },
         data: { usedAt: new Date(Date.now() - REUSE_GRACE_MS - 5_000) },
       });
-      await expect(refresh.execute({ plateforme: Plateforme.Rh, refreshToken: session.refreshToken, actor: actor() })).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+      await expect(refresh.execute({ plateforme: Plateforme.Rh, refreshToken: session.refreshToken, actor: actor() })).rejects.toMatchObject({
+        code: 'UNAUTHENTICATED',
+      });
 
       const stored = await t.prisma.db.userSession.findUniqueOrThrow({ where: { id: session.sessionId } });
       expect(stored.revokedAt).not.toBeNull();
@@ -170,11 +180,13 @@ describeDb('Authentification (PostgreSQL)', () => {
       expect(await t.prisma.db.refreshToken.count({ where: { sessionId: session.sessionId, revokedAt: null } })).toBe(0);
       expect((await auditFor(session.sessionId)).some((row) => row.action === AuditAction.SessionRevoke)).toBe(true);
       // Le jeton légitime issu de la rotation est lui aussi mort : voleur et victime sont déconnectés.
-      await expect(refresh.execute({ plateforme: Plateforme.Rh, refreshToken: rotated.refreshToken, actor: actor() })).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+      await expect(refresh.execute({ plateforme: Plateforme.Rh, refreshToken: rotated.refreshToken, actor: actor() })).rejects.toMatchObject({
+        code: 'UNAUTHENTICATED',
+      });
       expect(await authenticate.execute(rotated.accessToken)).toBeNull();
     });
 
-    it("la session ne peut jamais dépasser son expiration absolue, même en se rafraîchissant sans cesse", async () => {
+    it('la session ne peut jamais dépasser son expiration absolue, même en se rafraîchissant sans cesse', async () => {
       const { email } = await newUser([RoleCode.Direction]); // rôle privilégié : 12 h
       const session = await login.execute({ plateforme: Plateforme.Rh, email, password: TEST_PASSWORD, actor: actor() });
       const row = await t.prisma.db.userSession.findUniqueOrThrow({ where: { id: session.sessionId } });
@@ -183,7 +195,7 @@ describeDb('Authentification (PostgreSQL)', () => {
     });
   });
 
-  describe('déconnexion et jeton d\'accès', () => {
+  describe("déconnexion et jeton d'accès", () => {
     it('refuse le jeton immédiatement après la déconnexion et audite LOGOUT', async () => {
       const { id, email } = await newUser();
       const session = await login.execute({ plateforme: Plateforme.Rh, email, password: TEST_PASSWORD, actor: actor() });
@@ -205,7 +217,7 @@ describeDb('Authentification (PostgreSQL)', () => {
   });
 
   describe('changement de mot de passe', () => {
-    it('applique la politique et l\'historique, révoque les autres sessions, audite PASSWORD_CHANGE', async () => {
+    it("applique la politique et l'historique, révoque les autres sessions, audite PASSWORD_CHANGE", async () => {
       const { id, email } = await newUser();
       const a = await login.execute({ plateforme: Plateforme.Rh, email, password: TEST_PASSWORD, actor: actor() });
       const b = await login.execute({ plateforme: Plateforme.Rh, email, password: TEST_PASSWORD, actor: actor({ device: 'Navigateur B' }) });
@@ -215,7 +227,11 @@ describeDb('Authentification (PostgreSQL)', () => {
       ).rejects.toMatchObject({ code: 'VALIDATION' });
 
       await changePassword.execute({
-        userId: id, sessionId: a.sessionId, currentPassword: TEST_PASSWORD, newPassword: 'un tout autre mot de passe 91', actor: actor(),
+        userId: id,
+        sessionId: a.sessionId,
+        currentPassword: TEST_PASSWORD,
+        newPassword: 'un tout autre mot de passe 91',
+        actor: actor(),
       });
 
       expect((await t.prisma.db.userSession.findUniqueOrThrow({ where: { id: a.sessionId } })).revokedAt).toBeNull();
@@ -233,14 +249,14 @@ describeDb('Authentification (PostgreSQL)', () => {
   });
 
   describe('intégrité', () => {
-    it('refuse deux comptes de même e-mail (index unique partiel) même à travers le cas d\'usage', async () => {
+    it("refuse deux comptes de même e-mail (index unique partiel) même à travers le cas d'usage", async () => {
       const { email } = await newUser();
       await expect(
         createUser.execute({ email: email.toUpperCase(), displayName: 'Doublon', password: TEST_PASSWORD, roles: [RoleCode.Trainer], actor: SYSTEM_ACTOR }),
       ).rejects.toMatchObject({ code: 'CONFLICT' });
     });
 
-    it('annule tout (utilisateur, historique, rôles) si le rôle demandé n\'existe pas', async () => {
+    it("annule tout (utilisateur, historique, rôles) si le rôle demandé n'existe pas", async () => {
       const email = uniqueEmail('rollback');
       await expect(
         createUser.execute({ email, displayName: 'X Y', password: TEST_PASSWORD, roles: ['ROLE_INEXISTANT' as RoleCode], actor: SYSTEM_ACTOR }),

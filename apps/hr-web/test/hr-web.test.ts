@@ -15,7 +15,12 @@ const files = (dir: string): string[] =>
   });
 const read = (path: string) => readFileSync(path, 'utf8');
 const profile = (grants: [string, 'OWN' | 'TEAM' | 'ALL'][], releasedDomains?: string[]): Profile => ({
-  userId: 'u1', email: 'a@e2e.test', displayName: 'A', roles: [], mfaEnrolled: true, releasedDomains,
+  userId: 'u1',
+  email: 'a@e2e.test',
+  displayName: 'A',
+  roles: [],
+  mfaEnrolled: true,
+  releasedDomains,
   permissions: grants.map(([code, scope]) => ({ code, scope })),
 });
 
@@ -24,20 +29,46 @@ describe('menu de l’application RH (V1, D81, D191 ; présences : D84)', () => 
     expect(HR_NAV.map((i) => i.id)).toEqual(['directory', 'employees', 'org-chart', 'leave', 'presences']);
   });
   it('ne reprend ni contrats ni parcours, et ne liste aucune autre plateforme', () => {
-    const source = files(app).filter((f) => !f.includes(`${sep}test${sep}`)).map(read).join('\n');
+    const source = files(app)
+      .filter((f) => !f.includes(`${sep}test${sep}`))
+      .map(read)
+      .join('\n');
     expect(source).not.toMatch(/\/hr\/(contracts|journeys)/);
     expect(source).not.toMatch(/(href|listHref)=["'`]\/(companies|offers|training|commissions|hr\/)/);
   });
   it('n’affiche que les entrées permises : un employé sans droit RH étendu ne voit pas « Personnel »', () => {
-    const employee = profile([['hr.directory.read', 'ALL'], ['hr.leave.read', 'OWN'], ['hr.employee.read', 'OWN'], ['hr.presence.read', 'OWN']]);
+    const employee = profile([
+      ['hr.directory.read', 'ALL'],
+      ['hr.leave.read', 'OWN'],
+      ['hr.employee.read', 'OWN'],
+      ['hr.presence.read', 'OWN'],
+    ]);
     expect(visibleNav(employee).map((i) => i.id)).toEqual(['directory', 'org-chart', 'leave', 'presences']);
-    const hr = profile([['hr.directory.read', 'ALL'], ['hr.leave.read', 'ALL'], ['hr.employee.read', 'ALL'], ['hr.presence.read', 'ALL']]);
+    const hr = profile([
+      ['hr.directory.read', 'ALL'],
+      ['hr.leave.read', 'ALL'],
+      ['hr.employee.read', 'ALL'],
+      ['hr.presence.read', 'ALL'],
+    ]);
     expect(visibleNav(hr).map((i) => i.id)).toEqual(['directory', 'employees', 'org-chart', 'leave', 'presences']);
-    const noPresence = profile([['hr.directory.read', 'ALL'], ['hr.leave.read', 'OWN']]);
+    const noPresence = profile([
+      ['hr.directory.read', 'ALL'],
+      ['hr.leave.read', 'OWN'],
+    ]);
     expect(visibleNav(noPresence).map((i) => i.id)).not.toContain('presences');
   });
   it('rien n’est proposé si le domaine RH n’est pas publié', () => {
-    expect(visibleNav(profile([['hr.directory.read', 'ALL'], ['hr.leave.read', 'ALL']], ['iam']))).toEqual([]);
+    expect(
+      visibleNav(
+        profile(
+          [
+            ['hr.directory.read', 'ALL'],
+            ['hr.leave.read', 'ALL'],
+          ],
+          ['iam'],
+        ),
+      ),
+    ).toEqual([]);
   });
   it('l’entrée active est la plus précise ; l’annuaire seulement à l’accueil', () => {
     expect(activeNav(HR_NAV, '/')?.id).toBe('directory');
@@ -91,7 +122,11 @@ describe('paquet partagé (packages/ui)', () => {
   });
   it('aucun écran métier : seuls les écrans de connexion sont dans screens/', () => {
     expect(readdirSync(join(ui, 'screens')).sort()).toEqual([
-      'forgot-password-screen.tsx', 'invitation-screen.tsx', 'login-screen.tsx', 'mfa-screen.tsx', 'reset-password-screen.tsx',
+      'forgot-password-screen.tsx',
+      'invitation-screen.tsx',
+      'login-screen.tsx',
+      'mfa-screen.tsx',
+      'reset-password-screen.tsx',
     ]);
   });
 });

@@ -33,8 +33,13 @@ export class Evaluation extends AggregateRoot {
 
   static record(input: { id: string; enrollmentId: string; score: number; recordedByUserId: string; now: Date }): Evaluation {
     return new Evaluation({
-      id: input.id, enrollmentId: input.enrollmentId, score: parseScore(input.score), recordedByUserId: input.recordedByUserId,
-      createdAt: input.now, updatedAt: input.now, version: 1,
+      id: input.id,
+      enrollmentId: input.enrollmentId,
+      score: parseScore(input.score),
+      recordedByUserId: input.recordedByUserId,
+      createdAt: input.now,
+      updatedAt: input.now,
+      version: 1,
     });
   }
 
@@ -47,13 +52,27 @@ export class Evaluation extends AggregateRoot {
     this.props = { ...this.props, score: parseScore(input.score), recordedByUserId: input.by, updatedAt: input.now };
   }
 
-  get id(): string { return this.props.id; }
-  get enrollmentId(): string { return this.props.enrollmentId; }
-  get score(): number { return this.props.score; }
-  get recordedByUserId(): string { return this.props.recordedByUserId; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get updatedAt(): Date { return this.props.updatedAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get enrollmentId(): string {
+    return this.props.enrollmentId;
+  }
+  get score(): number {
+    return this.props.score;
+  }
+  get recordedByUserId(): string {
+    return this.props.recordedByUserId;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get updatedAt(): Date {
+    return this.props.updatedAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }
 
 /** Suggestion calculée (S6, lot c) : ce lot (b) se limite au **calcul**, jamais à la délivrance. */
@@ -72,7 +91,12 @@ export const DEFAULT_TRAINING_THRESHOLDS: TrainingThresholds = { attendanceThres
 /** Règles de départ « à confirmer » (D31, S5) : taux de présence entre 0 et 100 ; note entre 0 et 20. */
 export function validateTrainingThresholds(input: { attendanceThresholdPercent: number; scoreThreshold: number }): void {
   const { attendanceThresholdPercent, scoreThreshold } = input;
-  if (typeof attendanceThresholdPercent !== 'number' || !Number.isFinite(attendanceThresholdPercent) || attendanceThresholdPercent < 0 || attendanceThresholdPercent > 100) {
+  if (
+    typeof attendanceThresholdPercent !== 'number' ||
+    !Number.isFinite(attendanceThresholdPercent) ||
+    attendanceThresholdPercent < 0 ||
+    attendanceThresholdPercent > 100
+  ) {
     throw new DomainError('VALIDATION', 'Le taux de présence minimal doit être un pourcentage entre 0 et 100');
   }
   parseScore(scoreThreshold);

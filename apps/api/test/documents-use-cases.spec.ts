@@ -1,6 +1,12 @@
 import {
-  AddDocumentVersionUseCase, ArchiveDocumentUseCase, DocumentOwnerGate, DownloadDocumentUseCase, GetDocumentHandler, ListDocumentsHandler,
-  UploadDocumentUseCase, sha256Of,
+  AddDocumentVersionUseCase,
+  ArchiveDocumentUseCase,
+  DocumentOwnerGate,
+  DownloadDocumentUseCase,
+  GetDocumentHandler,
+  ListDocumentsHandler,
+  UploadDocumentUseCase,
+  sha256Of,
 } from '../src/modules/documents/application/document-use-cases';
 import { DocumentOwnerResolver, InMemoryDocumentOwnerRegistry } from '../src/modules/documents/application/owner-registry';
 import { Document, DocumentVersion } from '../src/modules/documents/domain/document';
@@ -19,28 +25,53 @@ class InMemoryDocuments implements DocumentRepository {
   readonly versions: DocumentVersion[] = [];
   failNextCreate = false;
   async createWithVersion(document: Document, version: DocumentVersion) {
-    if (this.failNextCreate) { this.failNextCreate = false; throw new Error('panne de base'); }
+    if (this.failNextCreate) {
+      this.failNextCreate = false;
+      throw new Error('panne de base');
+    }
     this.documents.set(document.id, document);
     this.versions.push(version);
   }
-  async addVersion(document: Document, version: DocumentVersion) { this.documents.set(document.id, document); this.versions.push(version); }
-  async save(document: Document) { this.documents.set(document.id, document); }
-  async findById(id: string) { return this.documents.get(id) ?? null; }
-  async findVersion(documentId: string, n: number) { return this.versions.find((v) => v.documentId === documentId && v.versionNumber === n) ?? null; }
-  async listVersions(documentId: string) { return this.versions.filter((v) => v.documentId === documentId); }
+  async addVersion(document: Document, version: DocumentVersion) {
+    this.documents.set(document.id, document);
+    this.versions.push(version);
+  }
+  async save(document: Document) {
+    this.documents.set(document.id, document);
+  }
+  async findById(id: string) {
+    return this.documents.get(id) ?? null;
+  }
+  async findVersion(documentId: string, n: number) {
+    return this.versions.find((v) => v.documentId === documentId && v.versionNumber === n) ?? null;
+  }
+  async listVersions(documentId: string) {
+    return this.versions.filter((v) => v.documentId === documentId);
+  }
   async listByOwner(ownerType: string, ownerId: string, includeArchived: boolean) {
     return [...this.documents.values()].filter((d) => d.ownerType === ownerType && d.ownerId === ownerId && (includeArchived || !d.isArchived));
   }
   async currentVersions(ids: readonly string[]) {
-    return ids.flatMap((id) => { const d = this.documents.get(id)!; return this.versions.filter((v) => v.documentId === id && v.versionNumber === d.currentVersionNumber); });
+    return ids.flatMap((id) => {
+      const d = this.documents.get(id)!;
+      return this.versions.filter((v) => v.documentId === id && v.versionNumber === d.currentVersionNumber);
+    });
   }
 }
 
 class InMemoryStorage implements ObjectStorage {
   readonly objects = new Map<string, Buffer>();
-  async put(key: string, data: Buffer) { this.objects.set(key, data); }
-  async get(key: string) { const found = this.objects.get(key); if (!found) throw new Error('absent'); return found; }
-  async removeOrphan(key: string) { this.objects.delete(key); }
+  async put(key: string, data: Buffer) {
+    this.objects.set(key, data);
+  }
+  async get(key: string) {
+    const found = this.objects.get(key);
+    if (!found) throw new Error('absent');
+    return found;
+  }
+  async removeOrphan(key: string) {
+    this.objects.delete(key);
+  }
 }
 
 const access = (actorId: string, role: RoleCode, teamMemberIds: string[] = []): AccessContext => ({ actorId, grants: resolveGrants(role), teamMemberIds });
@@ -49,7 +80,10 @@ function build() {
   const repo = new InMemoryDocuments();
   const storage = new InMemoryStorage();
   const audit: AuditRecord[] = [];
-  const companies = new Map<string, string | null>([['co-marie', 'marie'], ['co-paul', 'paul']]);
+  const companies = new Map<string, string | null>([
+    ['co-marie', 'marie'],
+    ['co-paul', 'paul'],
+  ]);
   const registry = new InMemoryDocumentOwnerRegistry();
   const resolver: DocumentOwnerResolver = {
     async resolve(ownerId, ctx) {
@@ -63,10 +97,17 @@ function build() {
   const ids = { next: () => `id-${++n}` };
   const clock = { now: () => new Date('2026-10-22T09:00:00.000Z') };
   const uow = { run: <T>(work: () => Promise<T>) => work() };
-  const recorder = { record: async (r: AuditRecord) => { audit.push(r); } };
+  const recorder = {
+    record: async (r: AuditRecord) => {
+      audit.push(r);
+    },
+  };
   const gate = new DocumentOwnerGate(registry);
   return {
-    repo, storage, audit, registry,
+    repo,
+    storage,
+    audit,
+    registry,
     upload: new UploadDocumentUseCase(repo, storage, gate, recorder, uow, clock, ids),
     addVersion: new AddDocumentVersionUseCase(repo, storage, gate, recorder, uow, clock, ids),
     list: new ListDocumentsHandler(repo, gate),
@@ -83,53 +124,75 @@ const direction = access('dir', RoleCode.Direction);
 const sendBy = (a: AccessContext) => actor({ userId: a.actorId });
 const base = { ownerType: 'company', ownerId: 'co-marie', title: 'Décharge signée', category: 'DECHARGE', fileName: 'decharge.pdf' };
 
-describe('Envoi d\'un document', () => {
-  it('stocke le contenu sous une clé ALÉATOIRE, calcule le SHA-256, crée la version 1 et trace l\'envoi', async () => {
+describe("Envoi d'un document", () => {
+  it("stocke le contenu sous une clé ALÉATOIRE, calcule le SHA-256, crée la version 1 et trace l'envoi", async () => {
     const w = build();
     const bytes = pdf('contenu');
     const view = await w.upload.execute({ ...base, bytes, access: marie, actor: sendBy(marie) });
-    expect(view.current).toMatchObject({ number: 1, fileName: 'decharge.pdf', mimeType: 'application/pdf', sizeBytes: bytes.length, sha256: sha256Of(bytes), scanStatus: 'PENDING' });
+    expect(view.current).toMatchObject({
+      number: 1,
+      fileName: 'decharge.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: bytes.length,
+      sha256: sha256Of(bytes),
+      scanStatus: 'PENDING',
+    });
     const [key] = [...w.storage.objects.keys()];
     expect(key).toMatch(/^[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{48}$/);
     expect(key).not.toContain('decharge');
-    expect(w.audit.at(-1)).toMatchObject({ module: 'docs', action: 'CREATE', entityId: view.id, newValue: { sha256: sha256Of(bytes), version: 1, ownerType: 'company', ownerId: 'co-marie' } });
+    expect(w.audit.at(-1)).toMatchObject({
+      module: 'docs',
+      action: 'CREATE',
+      entityId: view.id,
+      newValue: { sha256: sha256Of(bytes), version: 1, ownerType: 'company', ownerId: 'co-marie' },
+    });
   });
-  it('la réponse n\'expose ni la clé de stockage ni l\'identifiant de l\'auteur', async () => {
+  it("la réponse n'expose ni la clé de stockage ni l'identifiant de l'auteur", async () => {
     const w = build();
     const view = await w.upload.execute({ ...base, bytes: pdf(), access: marie, actor: sendBy(marie) });
     const json = JSON.stringify(view);
     expect(json).not.toMatch(/storageKey|uploadedBy|createdBy/);
     expect(json).not.toContain([...w.storage.objects.keys()][0]);
   });
-  it('refus sur l\'entreprise d\'un autre (hors portée) : « introuvable », rien n\'est stocké', async () => {
+  it("refus sur l'entreprise d'un autre (hors portée) : « introuvable », rien n'est stocké", async () => {
     const w = build();
-    await expect(w.upload.execute({ ...base, ownerId: 'co-paul', bytes: pdf(), access: marie, actor: sendBy(marie) })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(w.upload.execute({ ...base, ownerId: 'co-paul', bytes: pdf(), access: marie, actor: sendBy(marie) })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
     expect(w.storage.objects.size).toBe(0);
     expect(w.audit).toHaveLength(0);
   });
-  it('le chef d\'équipe peut envoyer sur l\'entreprise de son équipe, pas sur celle d\'un étranger à l\'équipe', async () => {
+  it("le chef d'équipe peut envoyer sur l'entreprise de son équipe, pas sur celle d'un étranger à l'équipe", async () => {
     const w = build();
     await expect(w.upload.execute({ ...base, bytes: pdf(), access: chef, actor: sendBy(chef) })).resolves.toBeDefined();
-    await expect(w.upload.execute({ ...base, ownerId: 'co-paul', bytes: pdf(), access: chef, actor: sendBy(chef) })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(w.upload.execute({ ...base, ownerId: 'co-paul', bytes: pdf(), access: chef, actor: sendBy(chef) })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
   });
-  it('un rôle sans droit d\'envoi (Direction : lecture seule) est refusé', async () => {
+  it("un rôle sans droit d'envoi (Direction : lecture seule) est refusé", async () => {
     const w = build();
     await expect(w.upload.execute({ ...base, bytes: pdf(), access: direction, actor: sendBy(direction) })).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
-  it('type d\'objet inconnu ou objet inexistant : refus net, rien n\'est stocké', async () => {
+  it("type d'objet inconnu ou objet inexistant : refus net, rien n'est stocké", async () => {
     const w = build();
-    await expect(w.upload.execute({ ...base, ownerType: 'offre', bytes: pdf(), access: marie, actor: sendBy(marie) })).rejects.toMatchObject({ code: 'VALIDATION' });
-    await expect(w.upload.execute({ ...base, ownerId: 'inconnu', bytes: pdf(), access: marie, actor: sendBy(marie) })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(w.upload.execute({ ...base, ownerType: 'offre', bytes: pdf(), access: marie, actor: sendBy(marie) })).rejects.toMatchObject({
+      code: 'VALIDATION',
+    });
+    await expect(w.upload.execute({ ...base, ownerId: 'inconnu', bytes: pdf(), access: marie, actor: sendBy(marie) })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
     expect(w.storage.objects.size).toBe(0);
   });
   it('fichier invalide (contenu qui ne correspond pas, catégorie inconnue, titre vide) : refusé avant tout stockage', async () => {
     const w = build();
     await expect(w.upload.execute({ ...base, bytes: png(), access: marie, actor: sendBy(marie) })).rejects.toMatchObject({ code: 'VALIDATION' });
-    await expect(w.upload.execute({ ...base, category: 'PIRATE', bytes: pdf(), access: marie, actor: sendBy(marie) })).rejects.toMatchObject({ code: 'VALIDATION' });
+    await expect(w.upload.execute({ ...base, category: 'PIRATE', bytes: pdf(), access: marie, actor: sendBy(marie) })).rejects.toMatchObject({
+      code: 'VALIDATION',
+    });
     await expect(w.upload.execute({ ...base, title: '   ', bytes: pdf(), access: marie, actor: sendBy(marie) })).rejects.toMatchObject({ code: 'VALIDATION' });
     expect(w.storage.objects.size).toBe(0);
   });
-  it('si la base échoue après l\'écriture du fichier, l\'objet orphelin est retiré et aucune trace d\'audit ne reste', async () => {
+  it("si la base échoue après l'écriture du fichier, l'objet orphelin est retiré et aucune trace d'audit ne reste", async () => {
     const w = build();
     w.repo.failNextCreate = true;
     await expect(w.upload.execute({ ...base, bytes: pdf(), access: marie, actor: sendBy(marie) })).rejects.toThrow('panne de base');
@@ -153,27 +216,33 @@ describe('Versions', () => {
     const detail = await w.get.execute({ id: doc.id, access: marie });
     expect(detail.versions.map((v) => v.number)).toEqual([2, 1]);
   });
-  it('une version sur le document d\'un autre est « introuvable » ; sur un document archivé, refusée sans rien stocker', async () => {
+  it("une version sur le document d'un autre est « introuvable » ; sur un document archivé, refusée sans rien stocker", async () => {
     const w = build();
     const doc = await w.upload.execute({ ...base, bytes: pdf(), access: marie, actor: sendBy(marie) });
-    await expect(w.addVersion.execute({ documentId: doc.id, fileName: 'x.pdf', bytes: pdf('x'), access: paul, actor: sendBy(paul) })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(w.addVersion.execute({ documentId: doc.id, fileName: 'x.pdf', bytes: pdf('x'), access: paul, actor: sendBy(paul) })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
     await w.archive.execute({ id: doc.id, access: chef, actor: sendBy(chef) });
     const before = w.storage.objects.size;
-    await expect(w.addVersion.execute({ documentId: doc.id, fileName: 'x.pdf', bytes: pdf('x'), access: marie, actor: sendBy(marie) })).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(w.addVersion.execute({ documentId: doc.id, fileName: 'x.pdf', bytes: pdf('x'), access: marie, actor: sendBy(marie) })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
     expect(w.storage.objects.size).toBe(before);
   });
 });
 
 describe('Lecture et téléchargement', () => {
-  it('un document n\'est jamais plus accessible que son entreprise : liste, détail et téléchargement hors portée sont « introuvables »', async () => {
+  it("un document n'est jamais plus accessible que son entreprise : liste, détail et téléchargement hors portée sont « introuvables »", async () => {
     const w = build();
     const doc = await w.upload.execute({ ...base, bytes: pdf(), access: marie, actor: sendBy(marie) });
-    await expect(w.list.execute({ ownerType: 'company', ownerId: 'co-marie', includeArchived: false, access: paul })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(w.list.execute({ ownerType: 'company', ownerId: 'co-marie', includeArchived: false, access: paul })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
     await expect(w.get.execute({ id: doc.id, access: paul })).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(w.download.execute({ id: doc.id, access: paul, actor: sendBy(paul) })).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(w.get.execute({ id: 'inexistant', access: marie })).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
-  it('la Direction (portée Tous, lecture) lit et télécharge ; le chef d\'équipe aussi pour son équipe', async () => {
+  it("la Direction (portée Tous, lecture) lit et télécharge ; le chef d'équipe aussi pour son équipe", async () => {
     const w = build();
     const doc = await w.upload.execute({ ...base, bytes: pdf(), access: marie, actor: sendBy(marie) });
     await expect(w.download.execute({ id: doc.id, access: direction, actor: sendBy(direction) })).resolves.toBeDefined();
@@ -186,7 +255,7 @@ describe('Lecture et téléchargement', () => {
     await w.download.execute({ id: doc.id, access: marie, actor: sendBy(marie) });
     expect(w.audit.at(-1)).toMatchObject({ action: 'DOWNLOAD', entityId: doc.id, newValue: { version: 1, sha256: sha256Of(pdf('a')) } });
   });
-  it('contenu altéré ou perdu : empreinte différente → refus, incident audité, rien n\'est servi', async () => {
+  it("contenu altéré ou perdu : empreinte différente → refus, incident audité, rien n'est servi", async () => {
     const w = build();
     const doc = await w.upload.execute({ ...base, bytes: pdf('intact'), access: marie, actor: sendBy(marie) });
     const key = [...w.storage.objects.keys()][0];
@@ -214,14 +283,14 @@ describe('Archivage (suppression logique)', () => {
     await expect(w.download.execute({ id: doc.id, access: marie, actor: sendBy(marie) })).resolves.toBeDefined();
     expect(w.audit.find((r) => r.action === 'DELETE')).toMatchObject({ newValue: { event: 'archived' } });
   });
-  it('répéter l\'archivage est sans effet (une seule trace)', async () => {
+  it("répéter l'archivage est sans effet (une seule trace)", async () => {
     const w = build();
     const doc = await w.upload.execute({ ...base, bytes: pdf(), access: marie, actor: sendBy(marie) });
     await w.archive.execute({ id: doc.id, access: chef, actor: sendBy(chef) });
     await w.archive.execute({ id: doc.id, access: chef, actor: sendBy(chef) });
     expect(w.audit.filter((r) => r.action === 'DELETE')).toHaveLength(1);
   });
-  it('l\'archivage exige le droit de suppression (le chargé de compte n\'en a pas) et l\'accès à l\'entreprise', async () => {
+  it("l'archivage exige le droit de suppression (le chargé de compte n'en a pas) et l'accès à l'entreprise", async () => {
     const w = build();
     const doc = await w.upload.execute({ ...base, bytes: pdf(), access: marie, actor: sendBy(marie) });
     await expect(w.archive.execute({ id: doc.id, access: marie, actor: sendBy(marie) })).rejects.toMatchObject({ code: 'NOT_FOUND' });
@@ -231,7 +300,7 @@ describe('Archivage (suppression logique)', () => {
 });
 
 describe('Registre des objets propriétaires', () => {
-  it('un type ne peut être déclaré qu\'une fois (erreur de composition, pas un écrasement silencieux)', () => {
+  it("un type ne peut être déclaré qu'une fois (erreur de composition, pas un écrasement silencieux)", () => {
     const w = build();
     expect(() => w.registry.register('company', { resolve: async () => null })).toThrow(/déjà déclaré/);
     expect(w.registry.types()).toEqual(['company']);

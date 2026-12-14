@@ -8,9 +8,10 @@ describe('visibilityFor', () => {
     expect(visibilityFor(context([{ permission: 'bd.company.read', scope: Scope.All }]), 'bd.company.read')).toEqual({ unrestricted: true });
   });
 
-  it("Équipe : soi-même et les subordonnés DIRECTS seulement", () => {
+  it('Équipe : soi-même et les subordonnés DIRECTS seulement', () => {
     expect(visibilityFor(context([{ permission: 'bd.company.read', scope: Scope.Team }]), 'bd.company.read')).toEqual({
-      unrestricted: false, ownerIds: ['me', 'report-1', 'report-2'],
+      unrestricted: false,
+      ownerIds: ['me', 'report-1', 'report-2'],
     });
   });
 

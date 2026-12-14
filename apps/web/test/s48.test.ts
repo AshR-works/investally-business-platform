@@ -2,9 +2,31 @@ import { describe, expect, it } from 'vitest';
 // Cohérence interface ↔ serveur : le domaine RÉEL du rendez-vous valide les mêmes saisies.
 import { Appointment } from '../../api/src/modules/business-development/domain/appointment';
 import {
-  type AgendaRights, agendaParams, agendaTitle, agendaWindow, APPOINTMENT_ACTION_LABEL, APPOINTMENT_STATUS, APPOINTMENT_TYPES, appointmentActions, appointmentTypeLabel,
-  type AppointmentForm, buildAppointmentBody, canPlan, dayHeading, EMPTY_APPOINTMENT_FORM, formFromAppointment, groupByDay, localDay, localTime, mondayOf, plannableTypes,
-  shiftAnchor, startOfLocalDay, timeRange, toInstant, validateAppointmentFields,
+  type AgendaRights,
+  agendaParams,
+  agendaTitle,
+  agendaWindow,
+  APPOINTMENT_ACTION_LABEL,
+  APPOINTMENT_STATUS,
+  APPOINTMENT_TYPES,
+  appointmentActions,
+  appointmentTypeLabel,
+  type AppointmentForm,
+  buildAppointmentBody,
+  canPlan,
+  dayHeading,
+  EMPTY_APPOINTMENT_FORM,
+  formFromAppointment,
+  groupByDay,
+  localDay,
+  localTime,
+  mondayOf,
+  plannableTypes,
+  shiftAnchor,
+  startOfLocalDay,
+  timeRange,
+  toInstant,
+  validateAppointmentFields,
 } from '../lib/appointments';
 import { availableActions } from '../lib/offers';
 import { MODULES } from '../lib/modules';
@@ -12,13 +34,30 @@ import type { Appointment as AppointmentView } from '../lib/types';
 
 const now = new Date('2026-11-04T10:00:00Z');
 const form = (patch: Partial<AppointmentForm> = {}): AppointmentForm => ({
-  type: 'FINANCE_DIRECTOR', companyId: 'c1', contactId: '', offerId: '', opportunityId: '', date: '2026-11-20', time: '09:00', durationMinutes: '60', location: 'Siège', note: 'Présenter l’offre', ...patch,
+  type: 'FINANCE_DIRECTOR',
+  companyId: 'c1',
+  contactId: '',
+  offerId: '',
+  opportunityId: '',
+  date: '2026-11-20',
+  time: '09:00',
+  durationMinutes: '60',
+  location: 'Siège',
+  note: 'Présenter l’offre',
+  ...patch,
 });
 const serverAccepts = (f: AppointmentForm): boolean => {
   try {
     Appointment.plan({
-      id: 'x', type: f.type, companyId: f.companyId, organizerUserId: 'u1', startsAt: toInstant(f.date, f.time) ?? 'illisible', durationMinutes: Number(f.durationMinutes),
-      location: f.location, note: f.note, now,
+      id: 'x',
+      type: f.type,
+      companyId: f.companyId,
+      organizerUserId: 'u1',
+      startsAt: toInstant(f.date, f.time) ?? 'illisible',
+      durationMinutes: Number(f.durationMinutes),
+      location: f.location,
+      note: f.note,
+      now,
     });
     return true;
   } catch {
@@ -26,11 +65,40 @@ const serverAccepts = (f: AppointmentForm): boolean => {
   }
 };
 const view = (patch: Partial<AppointmentView> = {}): AppointmentView => ({
-  id: 'a1', type: 'FINANCE_DIRECTOR', companyId: 'c1', companyName: 'Atlas', contactId: 'k1', contactName: 'Marie Fotso', offerId: null, offerReference: null, opportunityId: null, opportunityTitle: null, organizerUserId: 'u1',
-  startsAt: new Date(2026, 10, 20, 9, 0).toISOString(), endsAt: new Date(2026, 10, 20, 10, 0).toISOString(), durationMinutes: 60, location: 'Siège', note: 'Présenter', status: 'PLANNED',
-  outcomeNote: null, closedAt: null, postponements: 0, lastPostponeReason: null, reportDue: false, createdAt: '2026-11-04T10:00:00Z', version: 2, ...patch,
+  id: 'a1',
+  type: 'FINANCE_DIRECTOR',
+  companyId: 'c1',
+  companyName: 'Atlas',
+  contactId: 'k1',
+  contactName: 'Marie Fotso',
+  offerId: null,
+  offerReference: null,
+  opportunityId: null,
+  opportunityTitle: null,
+  organizerUserId: 'u1',
+  startsAt: new Date(2026, 10, 20, 9, 0).toISOString(),
+  endsAt: new Date(2026, 10, 20, 10, 0).toISOString(),
+  durationMinutes: 60,
+  location: 'Siège',
+  note: 'Présenter',
+  status: 'PLANNED',
+  outcomeNote: null,
+  closedAt: null,
+  postponements: 0,
+  lastPostponeReason: null,
+  reportDue: false,
+  createdAt: '2026-11-04T10:00:00Z',
+  version: 2,
+  ...patch,
 });
-const rights = (patch: Partial<AgendaRights> = {}): AgendaRights => ({ create: true, update: true, cancel: true, visitCreate: true, visitUpdate: true, ...patch });
+const rights = (patch: Partial<AgendaRights> = {}): AgendaRights => ({
+  create: true,
+  update: true,
+  cancel: true,
+  visitCreate: true,
+  visitUpdate: true,
+  ...patch,
+});
 
 describe('agenda : libellés et types', () => {
   it('nomme les trois types et les trois états', () => {
@@ -56,7 +124,15 @@ describe('agenda : date et heure locales', () => {
     expect(localTime(instant)).toBe('09:30');
     expect(new Date(instant).getTime()).toBe(new Date(2026, 10, 20, 9, 30).getTime());
   });
-  it.each([['2026-02-31', '09:00'], ['demain', '09:00'], ['2026-11-20', '25:00'], ['2026-11-20', '9h'], ['2026-11-20', ''], ['', '09:00'], ['2026-11-20', '12:60']])('refuse %s à %s', (date, time) => {
+  it.each([
+    ['2026-02-31', '09:00'],
+    ['demain', '09:00'],
+    ['2026-11-20', '25:00'],
+    ['2026-11-20', '9h'],
+    ['2026-11-20', ''],
+    ['', '09:00'],
+    ['2026-11-20', '12:60'],
+  ])('refuse %s à %s', (date, time) => {
     expect(toInstant(date, time)).toBeNull();
   });
   it('affiche la plage horaire d’un rendez-vous', () => {
@@ -68,7 +144,18 @@ describe('agenda : date et heure locales', () => {
     expect(EMPTY_APPOINTMENT_FORM({ companyId: 'c9', type: 'VISIT' }, new Date(2026, 10, 4)).companyId).toBe('c9');
   });
   it('reconstitue le formulaire d’un rendez-vous existant', () => {
-    expect(formFromAppointment(view())).toEqual({ type: 'FINANCE_DIRECTOR', companyId: 'c1', contactId: 'k1', offerId: '', opportunityId: '', date: '2026-11-20', time: '09:00', durationMinutes: '60', location: 'Siège', note: 'Présenter' });
+    expect(formFromAppointment(view())).toEqual({
+      type: 'FINANCE_DIRECTOR',
+      companyId: 'c1',
+      contactId: 'k1',
+      offerId: '',
+      opportunityId: '',
+      date: '2026-11-20',
+      time: '09:00',
+      durationMinutes: '60',
+      location: 'Siège',
+      note: 'Présenter',
+    });
   });
 });
 
@@ -78,9 +165,19 @@ describe('agenda : contrôles de saisie', () => {
     expect(validateAppointmentFields(form(), ctx)).toEqual({});
   });
   it.each([
-    [{ type: 'GOUTER' }, 'type'], [{ companyId: '' }, 'companyId'], [{ date: '' }, 'date'], [{ date: '2026-02-31' }, 'date'], [{ time: '' }, 'time'], [{ time: '27:00' }, 'time'],
-    [{ date: '2026-11-03' }, 'time'], [{ durationMinutes: '' }, 'durationMinutes'], [{ durationMinutes: '14' }, 'durationMinutes'], [{ durationMinutes: '481' }, 'durationMinutes'],
-    [{ durationMinutes: '30,5' }, 'durationMinutes'], [{ location: 'x'.repeat(201) }, 'location'], [{ note: 'x'.repeat(501) }, 'note'],
+    [{ type: 'GOUTER' }, 'type'],
+    [{ companyId: '' }, 'companyId'],
+    [{ date: '' }, 'date'],
+    [{ date: '2026-02-31' }, 'date'],
+    [{ time: '' }, 'time'],
+    [{ time: '27:00' }, 'time'],
+    [{ date: '2026-11-03' }, 'time'],
+    [{ durationMinutes: '' }, 'durationMinutes'],
+    [{ durationMinutes: '14' }, 'durationMinutes'],
+    [{ durationMinutes: '481' }, 'durationMinutes'],
+    [{ durationMinutes: '30,5' }, 'durationMinutes'],
+    [{ location: 'x'.repeat(201) }, 'location'],
+    [{ note: 'x'.repeat(501) }, 'note'],
   ] as [Partial<AppointmentForm>, string][])('signale %j sur le champ %s', (patch, field) => {
     expect(Object.keys(validateAppointmentFields(form(patch), ctx))).toContain(field);
   });
@@ -94,9 +191,21 @@ describe('agenda : contrôles de saisie', () => {
   });
   it('le serveur réel accepte et refuse les mêmes saisies', () => {
     const cases: Partial<AppointmentForm>[] = [
-      {}, { type: 'VISIT' }, { type: 'DECISION_MAKER', durationMinutes: '15' }, { durationMinutes: '480' }, { location: '', note: '' },
-      { type: 'GOUTER' }, { companyId: '' }, { date: '2026-11-03' }, { date: '2026-02-31' }, { time: '27:00' }, { durationMinutes: '14' },
-      { durationMinutes: '481' }, { durationMinutes: '45,5' }, { location: 'x'.repeat(201) }, { note: 'x'.repeat(501) },
+      {},
+      { type: 'VISIT' },
+      { type: 'DECISION_MAKER', durationMinutes: '15' },
+      { durationMinutes: '480' },
+      { location: '', note: '' },
+      { type: 'GOUTER' },
+      { companyId: '' },
+      { date: '2026-11-03' },
+      { date: '2026-02-31' },
+      { time: '27:00' },
+      { durationMinutes: '14' },
+      { durationMinutes: '481' },
+      { durationMinutes: '45,5' },
+      { location: 'x'.repeat(201) },
+      { note: 'x'.repeat(501) },
     ];
     for (const patch of cases) {
       const f = form(patch);
@@ -109,7 +218,16 @@ describe('agenda : contrôles de saisie', () => {
 describe('agenda : corps des requêtes', () => {
   it('planification : type, entreprise, heure, durée ; contact, offre, lieu, note seulement s’ils existent', () => {
     const body = buildAppointmentBody(form({ contactId: 'k1', offerId: 'o1', location: ' Siège ', note: ' Note ' }));
-    expect(body).toEqual({ type: 'FINANCE_DIRECTOR', companyId: 'c1', startsAt: toInstant('2026-11-20', '09:00'), durationMinutes: 60, contactId: 'k1', offerId: 'o1', location: 'Siège', note: 'Note' });
+    expect(body).toEqual({
+      type: 'FINANCE_DIRECTOR',
+      companyId: 'c1',
+      startsAt: toInstant('2026-11-20', '09:00'),
+      durationMinutes: 60,
+      contactId: 'k1',
+      offerId: 'o1',
+      location: 'Siège',
+      note: 'Note',
+    });
     const minimal = buildAppointmentBody(form({ location: '  ', note: '' }));
     expect(minimal).toEqual({ type: 'FINANCE_DIRECTOR', companyId: 'c1', startsAt: toInstant('2026-11-20', '09:00'), durationMinutes: 60 });
   });
@@ -231,6 +349,7 @@ describe('agenda : points d’entrée', () => {
     expect(availableActions('SUBMITTED', { update: false, withdraw: false, appointmentCreate: true })).toEqual(['appointment']);
     expect(availableActions('RECEIPT_RECEIVED', { update: false, withdraw: false, appointmentCreate: true })).toEqual(['appointment']);
     expect(availableActions('SUBMITTED', { update: false, withdraw: false })).toEqual([]);
-    for (const status of ['DRAFT', 'ACCEPTED', 'REFUSED', 'WITHDRAWN']) expect(availableActions(status, { update: false, withdraw: false, appointmentCreate: true })).not.toContain('appointment');
+    for (const status of ['DRAFT', 'ACCEPTED', 'REFUSED', 'WITHDRAWN'])
+      expect(availableActions(status, { update: false, withdraw: false, appointmentCreate: true })).not.toContain('appointment');
   });
 });

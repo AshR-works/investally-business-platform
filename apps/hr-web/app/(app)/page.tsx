@@ -53,15 +53,20 @@ export default function DirectoryPage() {
   // Les services proposés au filtre : ceux de tous les employés en poste (l'organigramme les liste à plat).
   useEffect(() => {
     if (!canRead) return;
-    api<DirectoryEntry[]>('/hr/org-chart').then((all) => setDepartments(departmentsOf(all))).catch(() => setDepartments([]));
+    api<DirectoryEntry[]>('/hr/org-chart')
+      .then((all) => setDepartments(departmentsOf(all)))
+      .catch(() => setDepartments([]));
   }, [canRead]);
 
-  const columns = useMemo<Column<DirectoryEntry>[]>(() => [
-    { id: 'name', weight: 3, header: 'Nom', cell: (p) => <EntityCell name={fullName(p)} subtitle={p.jobTitle} round /> },
-    { id: 'department', weight: 2, header: 'Service', cell: (p) => p.department },
-    { id: 'email', weight: 3.2, header: 'E-mail professionnel', cell: (p) => <MailLink email={p.workEmail} /> },
-    { id: 'phone', weight: 2.4, header: 'Téléphone professionnel', cell: (p) => p.workPhone ?? dash },
-  ], []);
+  const columns = useMemo<Column<DirectoryEntry>[]>(
+    () => [
+      { id: 'name', weight: 3, header: 'Nom', cell: (p) => <EntityCell name={fullName(p)} subtitle={p.jobTitle} round /> },
+      { id: 'department', weight: 2, header: 'Service', cell: (p) => p.department },
+      { id: 'email', weight: 3.2, header: 'E-mail professionnel', cell: (p) => <MailLink email={p.workEmail} /> },
+      { id: 'phone', weight: 2.4, header: 'Téléphone professionnel', cell: (p) => p.workPhone ?? dash },
+    ],
+    [],
+  );
 
   if (!canRead) {
     return (
@@ -79,18 +84,41 @@ export default function DirectoryPage() {
         title="Annuaire"
         description="Le personnel d’Investally : poste, service et contacts professionnels. Seules les personnes en poste y figurent."
       />
-      {loadError && <p role="alert" className="error">{loadError}</p>}
+      {loadError && (
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+      )}
       <Card>
         <Toolbar>
-          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">{loading ? 'Chargement…' : `${data.total} personne${data.total > 1 ? 's' : ''}`}</p>
+          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+            {loading ? 'Chargement…' : `${data.total} personne${data.total > 1 ? 's' : ''}`}
+          </p>
           <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
             Service
-            <select value={department} onChange={(e) => { setPage(1); setDepartment(e.target.value); }} style={{ width: 'auto', marginTop: 0 }}>
+            <select
+              value={department}
+              onChange={(e) => {
+                setPage(1);
+                setDepartment(e.target.value);
+              }}
+              style={{ width: 'auto', marginTop: 0 }}
+            >
               <option value="">Tous</option>
-              {departments.map((d) => <option key={d} value={d}>{d}</option>)}
+              {departments.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
             </select>
           </label>
-          <SearchField label="Rechercher dans l’annuaire" onSearch={(value) => { setPage(1); setQuery(value); }} />
+          <SearchField
+            label="Rechercher dans l’annuaire"
+            onSearch={(value) => {
+              setPage(1);
+              setQuery(value);
+            }}
+          />
         </Toolbar>
         <DataTable
           caption="Annuaire du personnel"

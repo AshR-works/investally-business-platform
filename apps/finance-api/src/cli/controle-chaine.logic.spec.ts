@@ -2,8 +2,17 @@ import type { ControleChaine } from '../modules/integrite';
 import { codeDeSortie, lignesDuBilan } from './controle-chaine.logic';
 
 const controle = (resultat: 'CONFORME' | 'DEFAUT', autres: Partial<ControleChaine> = {}): ControleChaine => ({
-  id: 'c1', dossierId: 'd1', lanceLe: new Date(0), origine: 'PLANIFIE', lancePar: null, resultat, piecesControlees: 3,
-  pieceEnDefaut: null, rangEnDefaut: resultat === 'DEFAUT' ? 2 : null, anomalie: resultat === 'DEFAUT' ? 'contenu modifié' : null, ...autres,
+  id: 'c1',
+  dossierId: 'd1',
+  lanceLe: new Date(0),
+  origine: 'PLANIFIE',
+  lancePar: null,
+  resultat,
+  piecesControlees: 3,
+  pieceEnDefaut: null,
+  rangEnDefaut: resultat === 'DEFAUT' ? 2 : null,
+  anomalie: resultat === 'DEFAUT' ? 'contenu modifié' : null,
+  ...autres,
 });
 
 describe('Tâche de nuit du contrôle d’intégrité (D221)', () => {

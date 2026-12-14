@@ -45,32 +45,75 @@ export function OffersPanel({ company, archived }: { company: { id: string; name
     <Card className="mb-8">
       <section aria-labelledby="offers-title" className="p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="offers-title" className="m-0 text-[length:var(--text-md)]">Offres</h2>
+          <h2 id="offers-title" className="m-0 text-[length:var(--text-md)]">
+            Offres
+          </h2>
           <div className="flex flex-wrap items-center gap-3">
-            <Link href={`/offers?companyId=${company.id}`} className="text-ink">Ouvrir les offres de l’entreprise</Link>
-            {canCreate && <button type="button" className="secondary" onClick={() => setDialog({ kind: 'create', company })}>Nouvelle offre</button>}
+            <Link href={`/offers?companyId=${company.id}`} className="text-ink">
+              Ouvrir les offres de l’entreprise
+            </Link>
+            {canCreate && (
+              <button type="button" className="secondary" onClick={() => setDialog({ kind: 'create', company })}>
+                Nouvelle offre
+              </button>
+            )}
           </div>
         </div>
-        {error && <p role="alert" className="error">{error}</p>}
-        {offers === null && !error && <p role="status" className="m-0 text-ink-2">Chargement…</p>}
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
+        {offers === null && !error && (
+          <p role="status" className="m-0 text-ink-2">
+            Chargement…
+          </p>
+        )}
         {offers?.length === 0 && <p className="m-0 text-ink-2">Aucune offre pour cette entreprise{canCreate ? ' : préparez la première.' : '.'}</p>}
         {offers && offers.length > 0 && (
           <div className="table-wrap">
             <table>
               <caption className="sr-only">Offres faites à {company.name}</caption>
-              <thead><tr><th scope="col">Référence</th><th scope="col">Objet</th><th scope="col">Montant</th><th scope="col">État</th><th scope="col">Déposée le</th><th scope="col">Prochaine relance</th>{showActions && <th scope="col"><span className="sr-only">Actions</span></th>}</tr></thead>
+              <thead>
+                <tr>
+                  <th scope="col">Référence</th>
+                  <th scope="col">Objet</th>
+                  <th scope="col">Montant</th>
+                  <th scope="col">État</th>
+                  <th scope="col">Déposée le</th>
+                  <th scope="col">Prochaine relance</th>
+                  {showActions && (
+                    <th scope="col">
+                      <span className="sr-only">Actions</span>
+                    </th>
+                  )}
+                </tr>
+              </thead>
               <tbody>
                 {offers.map((o) => {
                   const style = statusStyle(OFFER_STATUS, o.status);
                   return (
                     <tr key={o.id}>
-                      <td><EntityLink kind="offer" id={o.id} label={o.reference}><strong>{o.reference}</strong></EntityLink></td>
-                      <td>{o.subject}{o.withdrawnReason && <span className="block text-[length:var(--text-sm)] text-ink-2">Motif du retrait : {o.withdrawnReason}</span>}</td>
+                      <td>
+                        <EntityLink kind="offer" id={o.id} label={o.reference}>
+                          <strong>{o.reference}</strong>
+                        </EntityLink>
+                      </td>
+                      <td>
+                        {o.subject}
+                        {o.withdrawnReason && <span className="block text-[length:var(--text-sm)] text-ink-2">Motif du retrait : {o.withdrawnReason}</span>}
+                      </td>
                       <td>{formatAmount(o.amount, o.currency)}</td>
-                      <td><Badge tone={style.tone}>{style.label}</Badge></td>
+                      <td>
+                        <Badge tone={style.tone}>{style.label}</Badge>
+                      </td>
                       <td>{formatDate(o.submittedAt)}</td>
                       <td>{o.nextFollowupOn ? formatDate(`${o.nextFollowupOn}T00:00:00Z`) : '—'}</td>
-                      {showActions && <td><OfferRowActions offer={o} rights={actionRights} onAction={(kind, offer) => setDialog({ kind, offer })} /></td>}
+                      {showActions && (
+                        <td>
+                          <OfferRowActions offer={o} rights={actionRights} onAction={(kind, offer) => setDialog({ kind, offer })} />
+                        </td>
+                      )}
                     </tr>
                   );
                 })}
@@ -79,7 +122,15 @@ export function OffersPanel({ company, archived }: { company: { id: string; name
           </div>
         )}
       </section>
-      <OfferDialogs dialog={dialog} onClose={() => setDialog(null)} onDone={async () => { setDialog(null); await load(); }} onRefresh={load} />
+      <OfferDialogs
+        dialog={dialog}
+        onClose={() => setDialog(null)}
+        onDone={async () => {
+          setDialog(null);
+          await load();
+        }}
+        onRefresh={load}
+      />
     </Card>
   );
 }

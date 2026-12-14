@@ -9,7 +9,8 @@ const t0 = new Date('2026-10-20T10:00:00Z');
 const plus = (ms: number) => new Date(t0.getTime() + ms);
 
 const newUser = () => User.create({ id: 'u1', email: Email.of('m@investally.test'), displayName: 'Marie', passwordHash: 'h', now: t0 });
-const newSession = () => UserSession.open({ id: 's1', userId: 'u1', ipAddress: '10.0.0.1', device: 'x', riskLevel: RiskLevel.Low, policy: PRIVILEGED_POLICY, now: t0 });
+const newSession = () =>
+  UserSession.open({ id: 's1', userId: 'u1', ipAddress: '10.0.0.1', device: 'x', riskLevel: RiskLevel.Low, policy: PRIVILEGED_POLICY, now: t0 });
 
 describe('User — MFA (A4)', () => {
   it("l'enrôlement est d'abord en attente : secret présent, MFA inactif", () => {
@@ -27,7 +28,7 @@ describe('User — MFA (A4)', () => {
     expect(user.mfaSecretEnc).toBe('second');
   });
 
-  it("la confirmation active le MFA et consomme le pas de temps (anti-rejeu)", () => {
+  it('la confirmation active le MFA et consomme le pas de temps (anti-rejeu)', () => {
     const user = newUser();
     user.beginMfaEnrollment('secret');
     user.confirmMfaEnrollment(57_000_000);
@@ -100,7 +101,7 @@ describe('UserSession — MFA (A5)', () => {
     expect(session.hasFreshMfa(plus(STEP_UP_MAX_AGE_MS + 1))).toBe(false);
   });
 
-  it('un horodatage dans le futur n\'est jamais considéré comme récent (horloge incohérente)', () => {
+  it("un horodatage dans le futur n'est jamais considéré comme récent (horloge incohérente)", () => {
     const session = newSession();
     session.markMfaVerified(plus(5_000));
     expect(session.hasFreshMfa(t0)).toBe(false);

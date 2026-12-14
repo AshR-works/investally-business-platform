@@ -65,10 +65,16 @@ export default function AmbassadorSuggestionsPage() {
         title="Suggestions d’ambassadeur"
         description="Apprenants certifiés d’une entreprise, à envisager comme ambassadeurs. Aucun accès à leur certification ici ; créer l’ambassadeur reste une décision manuelle."
       />
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <Card>
         {loading ? (
-          <p className="m-0 p-5" aria-live="polite">Chargement…</p>
+          <p className="m-0 p-5" aria-live="polite">
+            Chargement…
+          </p>
         ) : suggestions.length === 0 ? (
           <p className="m-0 p-5 text-ink-2">Aucune suggestion pour le moment.</p>
         ) : (
@@ -77,7 +83,9 @@ export default function AmbassadorSuggestionsPage() {
               <li key={s.id} className="flex items-center justify-between gap-3 border-b border-line px-5 py-3 last:border-0">
                 <span>
                   <strong>{s.learnerName}</strong> ·{' '}
-                  <EntityLink kind="company" id={s.companyId} label={s.companyName}>{s.companyName}</EntityLink>
+                  <EntityLink kind="company" id={s.companyId} label={s.companyName}>
+                    {s.companyName}
+                  </EntityLink>
                   <span className="text-ink-2"> · suggéré le {dateText(s.createdAt.slice(0, 10))}</span>
                 </span>
                 {canCreate && (
@@ -86,7 +94,10 @@ export default function AmbassadorSuggestionsPage() {
                     className="secondary"
                     onClick={() => {
                       const { firstName, lastName } = splitName(s.learnerName);
-                      setDialog({ initial: { origin: 'LEARNER', companyId: s.companyId, lastName, firstName, appointedOn: todayIso() }, companyName: s.companyName });
+                      setDialog({
+                        initial: { origin: 'LEARNER', companyId: s.companyId, lastName, firstName, appointedOn: todayIso() },
+                        companyName: s.companyName,
+                      });
                     }}
                   >
                     Créer un ambassadeur
@@ -102,7 +113,10 @@ export default function AmbassadorSuggestionsPage() {
           initial={dialog.initial}
           initialCompanyName={dialog.companyName}
           onClose={() => setDialog(null)}
-          onDone={async () => { setDialog(null); await load(); }}
+          onDone={async () => {
+            setDialog(null);
+            await load();
+          }}
         />
       )}
     </>

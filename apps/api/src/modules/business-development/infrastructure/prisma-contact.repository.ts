@@ -74,14 +74,27 @@ export class PrismaContactRepository implements ContactRepository {
     return rows.map(toDomain);
   }
 
-  async list(query: { page: number; pageSize: number; search?: string; companyId?: string; role?: ContactRole; ownerIds?: readonly string[] }): Promise<Page<ContactListItem>> {
+  async list(query: {
+    page: number;
+    pageSize: number;
+    search?: string;
+    companyId?: string;
+    role?: ContactRole;
+    ownerIds?: readonly string[];
+  }): Promise<Page<ContactListItem>> {
     const where: Prisma.ContactWhereInput = {
       deletedAt: null,
       company: { deletedAt: null, ...(query.ownerIds ? { ownerUserId: { in: [...query.ownerIds] } } : {}) },
       ...(query.companyId ? { companyId: query.companyId } : {}),
       ...(query.role ? { role: query.role } : {}),
       ...(query.search
-        ? { OR: [{ lastName: { contains: query.search, mode: 'insensitive' } }, { firstName: { contains: query.search, mode: 'insensitive' } }, { email: { contains: query.search, mode: 'insensitive' } }] }
+        ? {
+            OR: [
+              { lastName: { contains: query.search, mode: 'insensitive' } },
+              { firstName: { contains: query.search, mode: 'insensitive' } },
+              { email: { contains: query.search, mode: 'insensitive' } },
+            ],
+          }
         : {}),
     };
     const [rows, total] = await Promise.all([

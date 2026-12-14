@@ -4,12 +4,20 @@ import type { EtatDeSession, SourceEtatDeSession } from './ports';
 class SourceFactice implements SourceEtatDeSession {
   reponse: EtatDeSession = { active: true, utilisateur: 'u1', plateforme: 'FINANCE' };
   appels = 0;
-  async lire(): Promise<EtatDeSession> { this.appels += 1; return this.reponse; }
+  async lire(): Promise<EtatDeSession> {
+    this.appels += 1;
+    return this.reponse;
+  }
 }
 
 const build = () => {
   const source = new SourceFactice();
-  const clock = { t: 1_000_000, now() { return new Date(this.t); } };
+  const clock = {
+    t: 1_000_000,
+    now() {
+      return new Date(this.t);
+    },
+  };
   const service = new EtatDesSessionsService(source, { comptesUrl: 'http://x', jetonDeService: 'j', cacheSessionMs: 60_000, delaiComptesMs: 1000 }, clock);
   return { source, clock, service };
 };

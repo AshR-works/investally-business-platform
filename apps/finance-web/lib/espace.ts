@@ -17,7 +17,11 @@ export const lireEspace = (): Promise<Espace> => api<Espace>('/espace');
  * Aucune promesse de date : chaque étape attend les pièces du RAF ou les réponses du RCCI.
  */
 export const ETAPES: readonly { code: string; titre: string; contenu: string }[] = [
-  { code: 'R1', titre: 'Noyau comptable', contenu: 'Dossier, exercices, plan de comptes, taxes, journaux, saisie et validation des pièces, grand livre et balance.' },
+  {
+    code: 'R1',
+    titre: 'Noyau comptable',
+    contenu: 'Dossier, exercices, plan de comptes, taxes, journaux, saisie et validation des pièces, grand livre et balance.',
+  },
   { code: 'R2', titre: 'Tiers et facturation', contenu: 'Clients, fournisseurs, factures et avoirs, lettrage.' },
   { code: 'R3', titre: 'Dépenses et contrôle interne', contenu: "Demandes d'achat, approbations, réceptions, séparation des tâches." },
   { code: 'R4', titre: 'Trésorerie', contenu: 'Paiements, signatures, rapprochement bancaire.' },

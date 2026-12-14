@@ -44,7 +44,7 @@ export class RecordAttendanceUseCase {
       if (!session) throw new DomainError('NOT_FOUND', SESSION_NOT_FOUND);
       const enrollment = await this.enrollments.findById(command.enrollmentId);
       if (!enrollment || enrollment.sessionId !== session.id) throw new DomainError('NOT_FOUND', ENROLLMENT_NOT_FOUND);
-      if (enrollment.status !== 'CONFIRMED') throw new DomainError('INVARIANT_VIOLATION', "Seuls les inscrits confirmés ont une feuille de présence");
+      if (enrollment.status !== 'CONFIRMED') throw new DomainError('INVARIANT_VIOLATION', 'Seuls les inscrits confirmés ont une feuille de présence');
       if (session.status === 'CLOSED') throw new DomainError('INVARIANT_VIOLATION', 'La session est clôturée : les présences sont figées (il faut la rouvrir)');
       assertDayWithinSession(command.day, session.startDate, session.endDate);
 
@@ -56,13 +56,35 @@ export class RecordAttendanceUseCase {
         existing.change({ status: command.status, by: command.access.actorId, now });
         await this.attendances.save(existing);
         const after = toAttendanceView(existing);
-        await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Attendance', entityId: existing.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+        await this.audit.record({
+          actor: command.actor,
+          module: 'training',
+          entityType: 'Attendance',
+          entityId: existing.id,
+          action: AuditAction.Update,
+          oldValue: { ...before },
+          newValue: { ...after },
+        });
         return after;
       }
-      const created = Attendance.record({ id: this.ids.next(), enrollmentId: enrollment.id, day: command.day, status: command.status, recordedByUserId: command.access.actorId, now });
+      const created = Attendance.record({
+        id: this.ids.next(),
+        enrollmentId: enrollment.id,
+        day: command.day,
+        status: command.status,
+        recordedByUserId: command.access.actorId,
+        now,
+      });
       await this.attendances.save(created);
       const view = toAttendanceView(created);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Attendance', entityId: created.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Attendance',
+        entityId: created.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -96,6 +118,12 @@ export class GetAttendanceSheetHandler {
     }));
     rows.sort((a, b) => a.learnerName.localeCompare(b.learnerName, 'fr') || a.enrollmentId.localeCompare(b.enrollmentId));
 
-    return { sessionId: session.id, sessionStatus: session.status, days: workingDaysBetween(session.startDate, session.endDate), rows, canRecord: session.status !== 'CLOSED' };
+    return {
+      sessionId: session.id,
+      sessionStatus: session.status,
+      days: workingDaysBetween(session.startDate, session.endDate),
+      rows,
+      canRecord: session.status !== 'CLOSED',
+    };
   }
 }

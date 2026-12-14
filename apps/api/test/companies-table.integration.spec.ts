@@ -91,7 +91,7 @@ describeDb('Tableau des entreprises (HTTP + PostgreSQL)', () => {
     expect(second.body.total).toBe(3);
   }, 90_000);
 
-  it("la synthèse compte par statut selon recherche, pays et secteur, et liste les valeurs de filtre de la portée", async () => {
+  it('la synthèse compte par statut selon recherche, pays et secteur, et liste les valeurs de filtre de la portée', async () => {
     const { am, tag, country } = await world();
     const all = await api.call('GET', `/api/v1/companies/overview?search=${tag}`, am);
     expect(all.status).toBe(200);
@@ -103,7 +103,7 @@ describeDb('Tableau des entreprises (HTTP + PostgreSQL)', () => {
     expect(filtered.body.sectors).toEqual(expect.arrayContaining(['Banque', 'Assurance']));
   }, 90_000);
 
-  it("la synthèse ne fuit rien hors portée : ni le pays ni le secteur ni les effectifs du collègue", async () => {
+  it('la synthèse ne fuit rien hors portée : ni le pays ni le secteur ni les effectifs du collègue', async () => {
     const { am, other, tag, foreign } = await world();
     const mine = await api.call('GET', `/api/v1/companies/overview?search=${tag}`, am);
     const theirs = await api.call('GET', `/api/v1/companies/overview?search=${tag}`, other);

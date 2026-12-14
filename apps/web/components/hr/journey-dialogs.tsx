@@ -27,7 +27,9 @@ export function LaunchJourneyDialog({ onClose, onDone }: { onClose: () => void; 
   const shown = submitted ? problems : {};
 
   useEffect(() => {
-    api<{ items: Employee[] }>('/hr/employees?status=ACTIVE&pageSize=100').then((page) => setEmployees(page.items)).catch(() => setError('La liste du personnel est indisponible.'));
+    api<{ items: Employee[] }>('/hr/employees?status=ACTIVE&pageSize=100')
+      .then((page) => setEmployees(page.items))
+      .catch(() => setError('La liste du personnel est indisponible.'));
   }, []);
 
   async function send() {
@@ -46,26 +48,57 @@ export function LaunchJourneyDialog({ onClose, onDone }: { onClose: () => void; 
   return (
     <Modal title="Lancer un parcours" onClose={onClose}>
       <FormField prefix={LAUNCH} name="employeeId" label="Employé" error={shown.employeeId}>
-        <select {...fieldProps(LAUNCH, 'employeeId', shown.employeeId)} value={form.employeeId} onChange={(e) => setForm({ ...form, employeeId: e.target.value })} required aria-required="true">
+        <select
+          {...fieldProps(LAUNCH, 'employeeId', shown.employeeId)}
+          value={form.employeeId}
+          onChange={(e) => setForm({ ...form, employeeId: e.target.value })}
+          required
+          aria-required="true"
+        >
           <option value="">Choisir…</option>
-          {employees.map((e) => <option key={e.id} value={e.id}>{fullName(e)}</option>)}
+          {employees.map((e) => (
+            <option key={e.id} value={e.id}>
+              {fullName(e)}
+            </option>
+          ))}
         </select>
       </FormField>
       <FormField prefix={LAUNCH} name="kind" label="Nature" error={shown.kind}>
-        <select {...fieldProps(LAUNCH, 'kind', shown.kind)} value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value as LaunchForm['kind'] })} required aria-required="true">
+        <select
+          {...fieldProps(LAUNCH, 'kind', shown.kind)}
+          value={form.kind}
+          onChange={(e) => setForm({ ...form, kind: e.target.value as LaunchForm['kind'] })}
+          required
+          aria-required="true"
+        >
           <option value="">Choisir…</option>
           <option value="ONBOARDING">{KIND_LABEL.ONBOARDING}</option>
           <option value="OFFBOARDING">{KIND_LABEL.OFFBOARDING}</option>
         </select>
       </FormField>
       <FormField prefix={LAUNCH} name="referenceDate" label="Date de référence (facultatif)" error={shown.referenceDate}>
-        <input {...fieldProps(LAUNCH, 'referenceDate', shown.referenceDate)} type="date" value={form.referenceDate} onChange={(e) => setForm({ ...form, referenceDate: e.target.value })} />
+        <input
+          {...fieldProps(LAUNCH, 'referenceDate', shown.referenceDate)}
+          type="date"
+          value={form.referenceDate}
+          onChange={(e) => setForm({ ...form, referenceDate: e.target.value })}
+        />
       </FormField>
-      <p className="m-0 mb-3 text-ink-2">Les échéances des tâches se calculent à partir de cette date. Absente : la date d’entrée de l’employé (intégration) ou aujourd’hui (départ).</p>
-      {error && <p role="alert" className="error">{error}</p>}
+      <p className="m-0 mb-3 text-ink-2">
+        Les échéances des tâches se calculent à partir de cette date. Absente : la date d’entrée de l’employé (intégration) ou aujourd’hui (départ).
+      </p>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <div className="row end">
-        <button type="button" className="secondary" onClick={onClose}>Annuler</button>
-        <button type="button" disabled={busy} onClick={() => void send()}>Lancer le parcours</button>
+        <button type="button" className="secondary" onClick={onClose}>
+          Annuler
+        </button>
+        <button type="button" disabled={busy} onClick={() => void send()}>
+          Lancer le parcours
+        </button>
       </div>
     </Modal>
   );
@@ -89,11 +122,23 @@ export function CancelJourneyDialog({ journey, onClose, onDone }: { journey: Jou
   }
 
   return (
-    <ConfirmDialog title="Annuler le parcours" confirmLabel="Annuler le parcours" cancelLabel="Retour" busy={busy} onConfirm={() => void confirm()} onCancel={onClose}>
+    <ConfirmDialog
+      title="Annuler le parcours"
+      confirmLabel="Annuler le parcours"
+      cancelLabel="Retour"
+      busy={busy}
+      onConfirm={() => void confirm()}
+      onCancel={onClose}
+    >
       <p className="m-0">
-        Annuler le parcours « {journey.kindLabel} » de <strong>{journey.employeeName}</strong> ? Il est conservé avec ses tâches, mais elles ne pourront plus être cochées.
+        Annuler le parcours « {journey.kindLabel} » de <strong>{journey.employeeName}</strong> ? Il est conservé avec ses tâches, mais elles ne pourront plus
+        être cochées.
       </p>
-      {error && <p role="alert" className="error mt-3">{error}</p>}
+      {error && (
+        <p role="alert" className="error mt-3">
+          {error}
+        </p>
+      )}
     </ConfirmDialog>
   );
 }

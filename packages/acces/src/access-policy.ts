@@ -22,9 +22,7 @@ export interface AccessRequest {
   teamMemberIds: readonly string[];
 }
 
-export type AccessDecision =
-  | { allowed: true; scope: Scope }
-  | { allowed: false; reason: 'NO_PERMISSION' | 'OUT_OF_SCOPE' };
+export type AccessDecision = { allowed: true; scope: Scope } | { allowed: false; reason: 'NO_PERMISSION' | 'OUT_OF_SCOPE' };
 
 const RANK = { [Scope.Own]: 1, [Scope.Team]: 2, [Scope.All]: 3 };
 

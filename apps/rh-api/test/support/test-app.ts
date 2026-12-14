@@ -17,10 +17,20 @@ export const SYSTEM_ACTOR: ActorContext = { userId: null, sessionId: null, ipAdd
 /** Horloge de l'application de test : le temps réel, plus une avance réglable (cache des sessions de 60 s). */
 export class HorlogeReglable implements Clock {
   avance = 0;
-  now(): Date { return new Date(Date.now() + this.avance); }
+  now(): Date {
+    return new Date(Date.now() + this.avance);
+  }
 }
 
-export interface JetonDeTest { sub: string; sid: string; amr?: string[]; droits?: DroitsDePlateforme; audience?: string; expireDansS?: number; cle?: KeyLike }
+export interface JetonDeTest {
+  sub: string;
+  sid: string;
+  amr?: string[];
+  droits?: DroitsDePlateforme;
+  audience?: string;
+  expireDansS?: number;
+  cle?: KeyLike;
+}
 
 export interface TestApp {
   app: INestApplication;
@@ -79,7 +89,11 @@ export async function startTestApp(): Promise<TestApp> {
     comptes,
     horloge,
     signer,
-    droitsRh: (roles) => droitsPourPlateforme(roles.flatMap((role) => resolveGrants(role)), Plateforme.Rh),
+    droitsRh: (roles) =>
+      droitsPourPlateforme(
+        roles.flatMap((role) => resolveGrants(role)),
+        Plateforme.Rh,
+      ),
     get: (token) => app.get(token as never, { strict: false }),
     close: async () => {
       await app.close();

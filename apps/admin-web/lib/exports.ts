@@ -20,18 +20,28 @@ export interface ExportDefinition {
 
 export const EXPORTS: readonly ExportDefinition[] = [
   {
-    kind: 'users', title: 'Utilisateurs', slug: 'utilisateurs', hasPeriod: false,
+    kind: 'users',
+    title: 'Utilisateurs',
+    slug: 'utilisateurs',
+    hasPeriod: false,
     description: 'Tous les comptes : identité, statut, rôles, responsable, second facteur actif, dernière connexion, date de création.',
     columns: 'Identifiant, e-mail, nom, statut, rôles (codes et libellés), responsable, second facteur actif, dernière connexion, créé le.',
   },
   {
-    kind: 'rights', title: 'Droits', slug: 'droits', hasPeriod: false,
+    kind: 'rights',
+    title: 'Droits',
+    slug: 'droits',
+    hasPeriod: false,
     description: 'La matrice des droits telle qu’enregistrée en base : une ligne par rôle et par permission, avec sa portée (Propre, Équipe, Tous).',
     columns: 'Rôle, libellé, second facteur exigé, permission, module, ressource, action, portée.',
   },
   {
-    kind: 'sessions', title: 'Sessions', slug: 'sessions', hasPeriod: true,
-    description: 'Les connexions de tous les comptes sur la période : qui, quand, depuis quelle adresse et quel appareil, et comment la session s’est terminée.',
+    kind: 'sessions',
+    title: 'Sessions',
+    slug: 'sessions',
+    hasPeriod: true,
+    description:
+      'Les connexions de tous les comptes sur la période : qui, quand, depuis quelle adresse et quel appareil, et comment la session s’est terminée.',
     columns: 'Session, e-mail, nom, connexion, dernière activité, fin, état ou motif de fin, adresse IP, appareil, niveau de risque, second facteur vérifié.',
   },
 ];

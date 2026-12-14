@@ -2,7 +2,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ActorContext, CLOCK, Clock, DomainError, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../../audit';
 import {
-  REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository, SESSION_REPOSITORY, SessionRepository, USER_REPOSITORY, UserRepository,
+  REFRESH_TOKEN_REPOSITORY,
+  RefreshTokenRepository,
+  SESSION_REPOSITORY,
+  SessionRepository,
+  USER_REPOSITORY,
+  UserRepository,
 } from '../../domain/auth-repositories';
 import { MAX_HIERARCHY_DEPTH, createsCycle } from '../../domain/hierarchy';
 import { RoleCode } from '@investally/acces';
@@ -60,8 +65,13 @@ export class UpdateUserUseCase {
       }
       await this.users.save(user);
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.Update,
-        oldValue: before, newValue: { displayName: user.displayName, managerId: user.managerId },
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: user.id,
+        action: AuditAction.Update,
+        oldValue: before,
+        newValue: { displayName: user.displayName, managerId: user.managerId },
       });
       return toUserView(user, await this.users.roleCodesOf(user.id));
     });
@@ -107,8 +117,13 @@ export class SetUserStatusUseCase {
       }
       await this.users.save(user);
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.Update,
-        oldValue: { status: before }, newValue: { status: user.status, sessionsRevoked },
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: user.id,
+        action: AuditAction.Update,
+        oldValue: { status: before },
+        newValue: { status: user.status, sessionsRevoked },
       });
       return toUserView(user, await this.users.roleCodesOf(user.id));
     });
@@ -147,7 +162,11 @@ export class AssignRolesUseCase {
 
       await this.users.replaceRoles(user.id, roles, command.actor.userId);
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.RoleChange,
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: user.id,
+        action: AuditAction.RoleChange,
         oldValue: { roles: [...before].sort() },
         newValue: {
           roles: [...roles].sort(),

@@ -1,9 +1,8 @@
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildCompanyBody, EMPTY_COMPANY_FORM, type CompanyForm, validateCompanyFields, validateCompanyForm } from '../lib/facilitation';
 import { COUNTRY_SUGGESTIONS } from '../lib/countries';
-import { readSource } from './support/source';
+import { readSource, compact } from './support/source';
 
 const root = join(__dirname, '..');
 const read = (path: string) => readSource(join(root, path));
@@ -13,7 +12,7 @@ const rule = (selector: string) => css.slice(css.indexOf(selector), css.indexOf(
 
 describe('retours de tests S4.0 — fenêtres : une croix en haut à droite, plus de bouton « Fermer » en bas', () => {
   const modal = read('components/modal.tsx');
-  it('la fenêtre porte une croix nommée « Fermer la fenêtre », avec le pictogramme de croix, placée dans l\'en-tête', () => {
+  it("la fenêtre porte une croix nommée « Fermer la fenêtre », avec le pictogramme de croix, placée dans l'en-tête", () => {
     expect(modal).toContain('className="dialog-close"');
     expect(modal).toContain('aria-label="Fermer la fenêtre"');
     expect(modal).toContain('<Icon name="close"');
@@ -21,27 +20,34 @@ describe('retours de tests S4.0 — fenêtres : une croix en haut à droite, plu
     expect(closeAt).toBeGreaterThan(modal.indexOf('<h2>'));
     expect(closeAt).toBeLessThan(modal.indexOf('{children}'));
   });
-  it('la croix est à droite de l\'en-tête, et ne prend jamais le focus avant un champ', () => {
+  it("la croix est à droite de l'en-tête, et ne prend jamais le focus avant un champ", () => {
     expect(rule('.dialog-head {')).toMatch(/justify-content:\s*space-between/);
-    expect(modal).toContain("input, select, textarea");
+    expect(modal).toContain('input, select, textarea');
     expect(modal).toMatch(/button:not\(\.dialog-close\)/);
   });
   it('aucune fenêtre ne garde un bouton « Fermer » en bas', () => {
-    for (const file of ['components/documents/documents-panel.tsx', 'app/(app)/admin/users/page.tsx', 'components/companies/company-dialog.tsx', 'components/step-up-dialog.tsx', 'components/confirm-dialog.tsx', 'app/(app)/account/sessions/page.tsx']) {
+    for (const file of [
+      'components/documents/documents-panel.tsx',
+      'app/(app)/admin/users/page.tsx',
+      'components/companies/company-dialog.tsx',
+      'components/step-up-dialog.tsx',
+      'components/confirm-dialog.tsx',
+      'app/(app)/account/sessions/page.tsx',
+    ]) {
       expect(read(file), file).not.toMatch(/>\s*Fermer\s*<\/button>/);
     }
   });
-  it('« Annuler » reste à côté de l\'action principale des formulaires (choix explicite, pas une simple fermeture)', () => {
-    expect(read('components/companies/company-dialog.tsx')).toContain('>Annuler</button>');
+  it("« Annuler » reste à côté de l'action principale des formulaires (choix explicite, pas une simple fermeture)", () => {
+    expect(compact(read('components/companies/company-dialog.tsx'))).toContain('>Annuler</button>');
   });
-  it('largeur minimale : la fenêtre ne se tasse pas, et prend toute la largeur d\'un écran étroit', () => {
+  it("largeur minimale : la fenêtre ne se tasse pas, et prend toute la largeur d'un écran étroit", () => {
     expect(rule('.dialog { min-width')).toMatch(/min-width:\s*min\(26rem,\s*100%\)/);
     expect(rule('.dialog.wide { min-width')).toMatch(/min-width:\s*min\(46rem,\s*100%\)/);
   });
 });
 
 describe('retours de tests S4.0 — zones de commentaire à taille fixe', () => {
-  it('aucune zone de texte n\'est redimensionnable à la main, et elle défile au-delà', () => {
+  it("aucune zone de texte n'est redimensionnable à la main, et elle défile au-delà", () => {
     const textarea = rule('\ntextarea {');
     expect(textarea).toMatch(/resize:\s*none/);
     expect(textarea).toMatch(/overflow-y:\s*auto/);
@@ -58,8 +64,8 @@ describe('retours de tests S4.0 — zones de commentaire à taille fixe', () => 
   });
 });
 
-describe('retours de tests S4.0 — pays d\'affiliation', () => {
-  it('le pays est envoyé s\'il est saisi, omis sinon, et sans espaces', () => {
+describe("retours de tests S4.0 — pays d'affiliation", () => {
+  it("le pays est envoyé s'il est saisi, omis sinon, et sans espaces", () => {
     expect(buildCompanyBody(form({ country: '  Cameroun ' }))).toEqual({ name: 'Acme', country: 'Cameroun' });
     expect(buildCompanyBody(form({ country: '   ' }))).toEqual({ name: 'Acme' });
   });
@@ -95,7 +101,7 @@ describe('retours de tests S4.0 — champs non conformes en surbrillance', () =>
     expect(invalid).toMatch(/background:\s*var\(--bad-bg\)/);
     expect(invalid).toMatch(/box-shadow/);
   });
-  it('à l\'écran : état annoncé (aria-invalid), message relié (aria-describedby) et écrit sous le champ, avec pictogramme', () => {
+  it("à l'écran : état annoncé (aria-invalid), message relié (aria-describedby) et écrit sous le champ, avec pictogramme", () => {
     const dialog = read('components/companies/company-dialog.tsx');
     expect(dialog).toContain("'aria-invalid'");
     expect(dialog).toContain("'aria-describedby'");
@@ -103,7 +109,7 @@ describe('retours de tests S4.0 — champs non conformes en surbrillance', () =>
     expect(dialog).toContain('<Icon name="alert"');
     expect(dialog).toContain('Corrigez les champs en surbrillance');
   });
-  it('le premier champ en erreur reçoit le focus à l\'envoi', () => {
+  it("le premier champ en erreur reçoit le focus à l'envoi", () => {
     expect(read('components/companies/company-dialog.tsx')).toMatch(/getElementById\(`company-\$\{first\}`\)\?\.focus\(\)/);
   });
   it('le composant de champ est défini hors du rendu : sinon les champs seraient recréés (focus perdu) à chaque frappe', () => {
@@ -119,7 +125,14 @@ describe('retours de tests S4.0 — champs non conformes en surbrillance', () =>
 });
 
 function withBadCommission(): CompanyForm {
-  return form({ facilitatorMode: 'new', facilitatorLastName: 'A', facilitatorFirstName: 'B', facilitatorPhone: '+237 600 00 00 01', commissionType: 'PERCENT', commissionValue: '150' });
+  return form({
+    facilitatorMode: 'new',
+    facilitatorLastName: 'A',
+    facilitatorFirstName: 'B',
+    facilitatorPhone: '+237 600 00 00 01',
+    commissionType: 'PERCENT',
+    commissionValue: '150',
+  });
 }
 
 describe('retours de tests S4.0 — une fenêtre qui contient un tableau est large (pas de défilement horizontal)', () => {
@@ -127,7 +140,12 @@ describe('retours de tests S4.0 — une fenêtre qui contient un tableau est lar
     expect(read('components/documents/documents-panel.tsx')).toMatch(/<Modal title=\{`Versions de[^>]*size="wide"/);
   });
   it('toute fenêtre dont le contenu comporte un tableau est large', () => {
-    for (const file of ['components/documents/documents-panel.tsx', 'app/(app)/admin/users/page.tsx', 'app/(app)/account/sessions/page.tsx', 'components/confirm-dialog.tsx']) {
+    for (const file of [
+      'components/documents/documents-panel.tsx',
+      'app/(app)/admin/users/page.tsx',
+      'app/(app)/account/sessions/page.tsx',
+      'components/confirm-dialog.tsx',
+    ]) {
       const source = read(file);
       // Chaque <Modal ...> ... </Modal> qui contient « <table » doit porter size="wide".
       for (const block of source.split('<Modal ').slice(1)) {
@@ -137,4 +155,3 @@ describe('retours de tests S4.0 — une fenêtre qui contient un tableau est lar
     }
   });
 });
-

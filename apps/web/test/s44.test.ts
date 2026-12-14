@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
-  COMPANY_COLUMNS, DEFAULT_COLUMNS, DEFAULT_SORT, hasActiveFilters, listParams, nextSort, NO_FILTERS, overviewParams, parseStoredColumns, statusOptions, toggleColumn,
+  COMPANY_COLUMNS,
+  DEFAULT_COLUMNS,
+  DEFAULT_SORT,
+  hasActiveFilters,
+  listParams,
+  nextSort,
+  NO_FILTERS,
+  overviewParams,
+  parseStoredColumns,
+  statusOptions,
+  toggleColumn,
 } from '../lib/company-table';
 
 describe('tableau des entreprises : tri', () => {

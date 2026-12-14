@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // Test de cohérence interface ↔ serveur : on importe la matrice et la règle de décision RÉELLES du serveur (modules purs,
@@ -7,7 +6,16 @@ import { widestScope } from '../../../packages/acces/src/access-policy';
 import { PERMISSIONS, RESOURCES } from '../../../packages/acces/src/permission-catalog';
 import { ROLES, resolveGrants } from '../../../packages/acces/src/roles';
 import {
-  ACTION_LABELS, diffRoles, effectiveRights, groupRoles, MODULE_LABELS, mergeGrants, RESOURCE_LABELS, ROLE_GROUPS, sameRoles, selectionSummary,
+  ACTION_LABELS,
+  diffRoles,
+  effectiveRights,
+  groupRoles,
+  MODULE_LABELS,
+  mergeGrants,
+  RESOURCE_LABELS,
+  ROLE_GROUPS,
+  sameRoles,
+  selectionSummary,
   toggleRole,
 } from '../lib/roles';
 import type { RoleView } from '../lib/types';
@@ -18,12 +26,21 @@ const read = (path: string) => readSource(join(root, path));
 
 /** Les rôles tels que `GET /admin/roles` les expose, construits depuis la vraie matrice du serveur. */
 const serverRoles: RoleView[] = ROLES.map((r) => ({
-  code: r.code, label: r.label, description: r.description, mfaRequired: r.mfaRequired,
+  code: r.code,
+  label: r.label,
+  description: r.description,
+  mfaRequired: r.mfaRequired,
   permissions: resolveGrants(r.code).map((g) => ({ code: g.permission, scope: g.scope })),
 }));
-const roleView = (code: string, permissions: { code: string; scope: string }[] = []): RoleView => ({ code, label: code, description: '', mfaRequired: true, permissions });
+const roleView = (code: string, permissions: { code: string; scope: string }[] = []): RoleView => ({
+  code,
+  label: code,
+  description: '',
+  mfaRequired: true,
+  permissions,
+});
 
-describe('fusion des droits : l\'interface fait exactement comme le serveur', () => {
+describe("fusion des droits : l'interface fait exactement comme le serveur", () => {
   // Toutes les combinaisons des rôles hors Finance, puis toutes celles des rôles Finance (D100) ajoutées à un rôle métier : les rôles
   // Finance n'accordent aucun droit commun avec les autres hors `iam.session` (testé dans @investally/acces), et 2^22 combinaisons
   // ne tiennent pas dans le temps d'un test.
@@ -43,7 +60,7 @@ describe('fusion des droits : l\'interface fait exactement comme le serveur', ()
       expect([chosen.join('+'), [...client].sort()]).toEqual([chosen.join('+'), [...expected].sort()]);
     }
   }, 30_000);
-  it('la portée la plus large l\'emporte quand deux rôles accordent la même permission', () => {
+  it("la portée la plus large l'emporte quand deux rôles accordent la même permission", () => {
     const a = roleView('A', [{ code: 'bd.company.read', scope: 'OWN' }]);
     const b = roleView('B', [{ code: 'bd.company.read', scope: 'ALL' }]);
     const c = roleView('C', [{ code: 'bd.company.read', scope: 'TEAM' }]);
@@ -62,13 +79,15 @@ describe('aperçu des droits par module', () => {
     const rights = effectiveRights(serverRoles, ['SUPER_ADMIN']);
     expect(rights.permissionCount).toBe(resolveGrants(ROLES.find((r) => r.code === 'SUPER_ADMIN')!.code).length);
     expect(rights.modules.reduce((n, m) => n + m.permissionCount, 0)).toBe(rights.permissionCount);
-    expect(rights.modules.map((m) => m.module)).toEqual(['bd', 'training', 'hr', 'docs', 'reporting', 'audit', 'iam'].filter((m) => rights.modules.some((x) => x.module === m)));
+    expect(rights.modules.map((m) => m.module)).toEqual(
+      ['bd', 'training', 'hr', 'docs', 'reporting', 'audit', 'iam'].filter((m) => rights.modules.some((x) => x.module === m)),
+    );
   });
-  it('un rôle étroit ne voit pas les modules qu\'il n\'a pas', () => {
+  it("un rôle étroit ne voit pas les modules qu'il n'a pas", () => {
     const modules = effectiveRights(serverRoles, ['HR']).modules.map((m) => m.module);
     expect(modules).not.toContain('bd');
   });
-  it('libellés : tous les modules, ressources et actions du catalogue du serveur sont traduits (aucun code brut à l\'écran)', () => {
+  it("libellés : tous les modules, ressources et actions du catalogue du serveur sont traduits (aucun code brut à l'écran)", () => {
     for (const r of RESOURCES) {
       expect(MODULE_LABELS[r.module], `module ${r.module}`).toBeDefined();
       expect(RESOURCE_LABELS[`${r.module}.${r.resource}`], `ressource ${r.module}.${r.resource}`).toBe(r.label);
@@ -89,7 +108,7 @@ describe('familles de rôles', () => {
     expect(groups.at(-1)?.group.id).toBe('autres');
     expect(groups.at(-1)?.roles.map((r) => r.code)).toEqual(['NOUVEAU_ROLE']);
   });
-  it('un rôle absent de l\'API n\'est pas affiché ; l\'administration vient en dernier', () => {
+  it("un rôle absent de l'API n'est pas affiché ; l'administration vient en dernier", () => {
     const groups = groupRoles(serverRoles.filter((r) => r.code !== 'TAX'));
     expect(groups.flatMap((g) => g.roles.map((r) => r.code))).not.toContain('TAX');
     expect(groups.at(-1)?.group.id).toBe('administration');
@@ -98,13 +117,13 @@ describe('familles de rôles', () => {
 });
 
 describe('sélection et changements', () => {
-  it('ajouter, retirer, sans modifier la liste d\'origine', () => {
+  it("ajouter, retirer, sans modifier la liste d'origine", () => {
     const origin = ['A', 'B'];
     expect(toggleRole(origin, 'C')).toEqual(['A', 'B', 'C']);
     expect(toggleRole(origin, 'A')).toEqual(['B']);
     expect(origin).toEqual(['A', 'B']);
   });
-  it('différences par rapport à l\'état d\'origine, ordre indifférent pour « inchangé »', () => {
+  it("différences par rapport à l'état d'origine, ordre indifférent pour « inchangé »", () => {
     expect(diffRoles(['A', 'B'], ['B', 'C'])).toEqual({ added: ['C'], removed: ['A'] });
     expect(sameRoles(['A', 'B'], ['B', 'A'])).toBe(true);
     expect(sameRoles(['A'], ['A', 'B'])).toBe(false);
@@ -120,11 +139,11 @@ describe('interface : les deux fenêtres utilisent le sélecteur (UX-02)', () =>
   const page = read('app/(app)/admin/users/page.tsx');
   const picker = read('components/admin/role-picker.tsx');
   const preview = read('components/admin/rights-preview.tsx');
-  it('l\'ancienne liste de cases à cocher a disparu', () => {
+  it("l'ancienne liste de cases à cocher a disparu", () => {
     expect(page).not.toContain('RoleChoices');
     expect(page.match(/<RolePicker/g)?.length).toBe(2);
   });
-  it('les fenêtres sont larges et l\'invitation ne demande pas d\'aperçu séparé', () => {
+  it("les fenêtres sont larges et l'invitation ne demande pas d'aperçu séparé", () => {
     expect(page.match(/size="wide"/g)?.length).toBe(2);
     expect(read('components/modal.tsx')).toContain("size === 'wide'");
   });
@@ -158,7 +177,7 @@ describe('interface : les deux fenêtres utilisent le sélecteur (UX-02)', () =>
     expect(picker).toContain('lg:sticky');
     expect(picker).toContain('lg:self-start');
   });
-  it('l\'aperçu est en lecture seule : modules en <details>, tableau légendé, portée écrite en toutes lettres', () => {
+  it("l'aperçu est en lecture seule : modules en <details>, tableau légendé, portée écrite en toutes lettres", () => {
     expect(preview).toContain('<details');
     expect(preview).toContain('<caption');
     expect(preview).toContain('SCOPE_LABEL');

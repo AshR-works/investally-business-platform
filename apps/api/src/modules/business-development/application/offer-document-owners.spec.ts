@@ -12,10 +12,18 @@ import { OFFER_OWNER_TYPE, OfferDocumentOwnerResolver, RECEIPT_OWNER_TYPE, Recei
 
 class InMemoryCompanies implements CompanyRepository {
   readonly items: Company[] = [];
-  async save(company: Company) { if (!this.items.includes(company)) this.items.push(company); }
-  async findById(id: string) { return this.items.find((c) => c.id === id) ?? null; }
-  async existsByName(name: CompanyName) { return this.items.some((c) => c.name.normalized === name.normalized); }
-  async list(): Promise<Page<Company>> { return { items: this.items, total: this.items.length, page: 1, pageSize: 20 }; }
+  async save(company: Company) {
+    if (!this.items.includes(company)) this.items.push(company);
+  }
+  async findById(id: string) {
+    return this.items.find((c) => c.id === id) ?? null;
+  }
+  async existsByName(name: CompanyName) {
+    return this.items.some((c) => c.name.normalized === name.normalized);
+  }
+  async list(): Promise<Page<Company>> {
+    return { items: this.items, total: this.items.length, page: 1, pageSize: 20 };
+  }
 }
 
 const as = (role: RoleCode, actorId: string, teamMemberIds: string[] = []): AccessContext => ({ actorId, grants: resolveGrants(role), teamMemberIds });
@@ -32,7 +40,13 @@ function build() {
   const receipt = Receipt.register({ id: 'r1', offerId: 'o1', receivedOn: '2026-11-04', receivedBy: 'Alain', offerSubmittedAt: now, now });
   receipts.items.push(receipt);
   const registered: Record<string, unknown> = {};
-  const registry = { register: (type: string, resolver: unknown) => { registered[type] = resolver; }, resolver: () => null, types: () => [] };
+  const registry = {
+    register: (type: string, resolver: unknown) => {
+      registered[type] = resolver;
+    },
+    resolver: () => null,
+    types: () => [],
+  };
   const offerOwner = new OfferDocumentOwnerResolver(offers, companies, registry);
   const receiptOwner = new ReceiptDocumentOwnerResolver(receipts, offers, companies, registry);
   return { offerOwner, receiptOwner, registered };
@@ -54,7 +68,12 @@ describe('Propriétaires de documents : offres et décharges', () => {
   });
   it('ne résolvent rien hors de la portée, sans le droit de lecture, ou pour un objet inexistant', async () => {
     const w = build();
-    for (const access of [as(RoleCode.AccountManager, 'am2'), as(RoleCode.HeadOfSales, 'autre', ['am2']), as(RoleCode.Support, 'sup'), as(RoleCode.Finance, 'fin')]) {
+    for (const access of [
+      as(RoleCode.AccountManager, 'am2'),
+      as(RoleCode.HeadOfSales, 'autre', ['am2']),
+      as(RoleCode.Support, 'sup'),
+      as(RoleCode.Finance, 'fin'),
+    ]) {
       expect(await w.offerOwner.resolve('o1', access)).toBeNull();
       expect(await w.receiptOwner.resolve('r1', access)).toBeNull();
     }

@@ -12,9 +12,19 @@ type JourneyRow = Prisma.JourneyGetPayload<{ include: { tasks: true } }>;
 
 function toJourney(row: JourneyRow): Journey {
   return Journey.rehydrate({
-    id: row.id, employeeId: row.employeeId, kind: row.kind as JourneyKind, referenceDate: day(row.referenceDate), status: row.status as JourneyStatus, launchedByUserId: row.launchedByUserId,
-    tasks: [...row.tasks].sort((a, b) => a.sortOrder - b.sortOrder).map((t) => ({ id: t.id, title: t.title, owner: t.owner as JourneyTaskOwner, dueOn: day(t.dueOn), doneAt: t.doneAt, doneByUserId: t.doneByUserId })),
-    completedAt: row.completedAt, cancelledAt: row.cancelledAt, version: row.version, createdAt: row.createdAt,
+    id: row.id,
+    employeeId: row.employeeId,
+    kind: row.kind as JourneyKind,
+    referenceDate: day(row.referenceDate),
+    status: row.status as JourneyStatus,
+    launchedByUserId: row.launchedByUserId,
+    tasks: [...row.tasks]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((t) => ({ id: t.id, title: t.title, owner: t.owner as JourneyTaskOwner, dueOn: day(t.dueOn), doneAt: t.doneAt, doneByUserId: t.doneByUserId })),
+    completedAt: row.completedAt,
+    cancelledAt: row.cancelledAt,
+    version: row.version,
+    createdAt: row.createdAt,
   });
 }
 
@@ -26,21 +36,44 @@ export class PrismaJourneyRepository implements JourneyRepository {
   async save(journey: Journey): Promise<void> {
     const data = { status: journey.status, completedAt: journey.completedAt, cancelledAt: journey.cancelledAt };
     try {
-      const updated = await this.prisma.db.journey.updateMany({ where: { id: journey.id, version: journey.version }, data: { ...data, version: { increment: 1 } } });
+      const updated = await this.prisma.db.journey.updateMany({
+        where: { id: journey.id, version: journey.version },
+        data: { ...data, version: { increment: 1 } },
+      });
       if (updated.count === 1) {
-        for (const task of journey.tasks) await this.prisma.db.journeyTask.update({ where: { id: task.id }, data: { doneAt: task.doneAt, doneByUserId: task.doneByUserId } });
+        for (const task of journey.tasks)
+          await this.prisma.db.journeyTask.update({ where: { id: task.id }, data: { doneAt: task.doneAt, doneByUserId: task.doneByUserId } });
         return;
       }
-      if ((await this.prisma.db.journey.count({ where: { id: journey.id } })) > 0) throw new DomainError('CONFLICT', 'Le parcours a été modifié par un autre utilisateur : rechargez-le');
+      if ((await this.prisma.db.journey.count({ where: { id: journey.id } })) > 0)
+        throw new DomainError('CONFLICT', 'Le parcours a été modifié par un autre utilisateur : rechargez-le');
       await this.prisma.db.journey.create({
         data: {
-          id: journey.id, employeeId: journey.employeeId, kind: journey.kind, referenceDate: date(journey.referenceDate), launchedByUserId: journey.launchedByUserId, ...data, version: journey.version, createdAt: journey.createdAt,
-          tasks: { create: journey.tasks.map((t, index) => ({ id: t.id, title: t.title, owner: t.owner, dueOn: date(t.dueOn), sortOrder: (index + 1) * 10, doneAt: t.doneAt, doneByUserId: t.doneByUserId })) },
+          id: journey.id,
+          employeeId: journey.employeeId,
+          kind: journey.kind,
+          referenceDate: date(journey.referenceDate),
+          launchedByUserId: journey.launchedByUserId,
+          ...data,
+          version: journey.version,
+          createdAt: journey.createdAt,
+          tasks: {
+            create: journey.tasks.map((t, index) => ({
+              id: t.id,
+              title: t.title,
+              owner: t.owner,
+              dueOn: date(t.dueOn),
+              sortOrder: (index + 1) * 10,
+              doneAt: t.doneAt,
+              doneByUserId: t.doneByUserId,
+            })),
+          },
         },
       });
     } catch (e) {
       // Index unique partiel : un second parcours en cours pour le même employé et la même nature.
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw new DomainError('CONFLICT', 'Un parcours de cette nature est déjà en cours pour cet employé');
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')
+        throw new DomainError('CONFLICT', 'Un parcours de cette nature est déjà en cours pour cet employé');
       throw e;
     }
   }
@@ -62,7 +95,13 @@ export class PrismaJourneyRepository implements JourneyRepository {
       ...(query.status ? { status: query.status } : {}),
     };
     const [rows, total] = await Promise.all([
-      this.prisma.db.journey.findMany({ where, include: { tasks: true }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], skip: (query.page - 1) * query.pageSize, take: query.pageSize }),
+      this.prisma.db.journey.findMany({
+        where,
+        include: { tasks: true },
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+      }),
       this.prisma.db.journey.count({ where }),
     ]);
     return { items: rows.map(toJourney), total, page: query.page, pageSize: query.pageSize };
@@ -78,8 +117,12 @@ type TemplateRow = Prisma.JourneyTemplateGetPayload<{ include: { tasks: true } }
 
 const toTemplate = (row: TemplateRow): JourneyTemplate =>
   JourneyTemplate.rehydrate({
-    id: row.id, kind: row.kind as JourneyKind, version: row.version,
-    tasks: [...row.tasks].sort((a, b) => a.sortOrder - b.sortOrder).map((t) => ({ title: t.title, owner: t.owner as JourneyTaskOwner, dueOffsetDays: t.dueOffsetDays })),
+    id: row.id,
+    kind: row.kind as JourneyKind,
+    version: row.version,
+    tasks: [...row.tasks]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((t) => ({ title: t.title, owner: t.owner as JourneyTaskOwner, dueOffsetDays: t.dueOffsetDays })),
   });
 
 /** Persistance des modèles : les tâches sont remplacées en bloc, dans la transaction du cas d'usage. */
@@ -98,11 +141,21 @@ export class PrismaJourneyTemplateRepository implements JourneyTemplateRepositor
   }
 
   async save(template: JourneyTemplate): Promise<void> {
-    const updated = await this.prisma.db.journeyTemplate.updateMany({ where: { id: template.id, version: template.version }, data: { version: { increment: 1 } } });
+    const updated = await this.prisma.db.journeyTemplate.updateMany({
+      where: { id: template.id, version: template.version },
+      data: { version: { increment: 1 } },
+    });
     if (updated.count !== 1) throw new DomainError('CONFLICT', 'Le modèle a été modifié par un autre utilisateur : rechargez-le');
     await this.prisma.db.journeyTemplateTask.deleteMany({ where: { templateId: template.id } });
     await this.prisma.db.journeyTemplateTask.createMany({
-      data: template.tasks.map((t, index) => ({ id: crypto.randomUUID(), templateId: template.id, title: t.title, owner: t.owner, dueOffsetDays: t.dueOffsetDays, sortOrder: (index + 1) * 10 })),
+      data: template.tasks.map((t, index) => ({
+        id: crypto.randomUUID(),
+        templateId: template.id,
+        title: t.title,
+        owner: t.owner,
+        dueOffsetDays: t.dueOffsetDays,
+        sortOrder: (index + 1) * 10,
+      })),
     });
   }
 }

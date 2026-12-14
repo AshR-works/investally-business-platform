@@ -33,14 +33,17 @@ async function main() {
     let created = 0;
     for (const demo of DEMO_USERS) {
       const existing = await prisma.db.user.findFirst({ where: { emailKey: demo.email.toLowerCase(), deletedAt: null }, select: { id: true } });
-      if (existing) { ids.set(demo.email, existing.id); continue; }
+      if (existing) {
+        ids.set(demo.email, existing.id);
+        continue;
+      }
       const password = generateDemoPassword();
       const user = await create.execute({
         email: demo.email,
         displayName: demo.name,
         password,
         roles: [demo.role, ...(demo.extraRoles ?? [])],
-        managerId: demo.managerEmail ? ids.get(demo.managerEmail) ?? null : null,
+        managerId: demo.managerEmail ? (ids.get(demo.managerEmail) ?? null) : null,
         actor: { userId: null, sessionId: null, ipAddress: 'cli', device: 'cli:demo:users' },
       });
       ids.set(demo.email, user.id);
@@ -48,7 +51,11 @@ async function main() {
       created++;
     }
     writeFileSync(file, JSON.stringify(withDemoInfo(entries, urls), null, 2), { mode: 0o600 });
-    try { chmodSync(file, 0o600); } catch { /* droits POSIX sans effet sous Windows */ }
+    try {
+      chmodSync(file, 0o600);
+    } catch {
+      /* droits POSIX sans effet sous Windows */
+    }
     console.log(`Comptes de démonstration : ${created} créé(s), ${DEMO_USERS.length - created} déjà présent(s).`);
   } finally {
     await app.close();

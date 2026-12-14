@@ -48,7 +48,13 @@ export class EnrollmentViews {
           const session = await this.sessions.findById(id);
           if (!session) return { trainingTitle: '', sessionStart: '', sessionEnd: '', sessionStatus: '', roomName: '' };
           const [training, room] = await Promise.all([this.trainings.findById(session.trainingId), this.rooms.findById(session.roomId)]);
-          return { trainingTitle: training?.title ?? '', sessionStart: session.startDate, sessionEnd: session.endDate, sessionStatus: session.status, roomName: room?.name ?? '' };
+          return {
+            trainingTitle: training?.title ?? '',
+            sessionStart: session.startDate,
+            sessionEnd: session.endDate,
+            sessionStatus: session.status,
+            roomName: room?.name ?? '',
+          };
         })();
         sessionContext.set(id, found);
       }
@@ -67,7 +73,12 @@ export class EnrollmentViews {
       if (!found) {
         found = this.directory.approval(id).then((a) => {
           if (!a) return '';
-          const cover = [a.places !== null ? `${a.places} place${a.places > 1 ? 's' : ''}` : null, a.amount !== null ? `${amountLabel(toCents(a.amount))} ${a.currency}` : null].filter(Boolean).join(' et ');
+          const cover = [
+            a.places !== null ? `${a.places} place${a.places > 1 ? 's' : ''}` : null,
+            a.amount !== null ? `${amountLabel(toCents(a.amount))} ${a.currency}` : null,
+          ]
+            .filter(Boolean)
+            .join(' et ');
           return `Agrément ${a.receivedOn ? `du ${a.receivedOn}` : 'demandé'} : ${cover}`;
         });
         approvalLabels.set(id, found);
@@ -77,8 +88,20 @@ export class EnrollmentViews {
 
     const views: EnrollmentView[] = [];
     for (const e of enrollments) {
-      const [session, companyName, approvalLabel] = await Promise.all([sessionOf(e.sessionId), e.companyId ? companyOf(e.companyId) : Promise.resolve(''), e.approvalId ? approvalOf(e.approvalId) : Promise.resolve('')]);
-      views.push(toEnrollmentView(e, { ...session, learnerName: names.get(e.learnerId) ?? '', learnerKind: kinds.get(e.learnerId) ?? 'COMPANY', companyName, approvalLabel }));
+      const [session, companyName, approvalLabel] = await Promise.all([
+        sessionOf(e.sessionId),
+        e.companyId ? companyOf(e.companyId) : Promise.resolve(''),
+        e.approvalId ? approvalOf(e.approvalId) : Promise.resolve(''),
+      ]);
+      views.push(
+        toEnrollmentView(e, {
+          ...session,
+          learnerName: names.get(e.learnerId) ?? '',
+          learnerKind: kinds.get(e.learnerId) ?? 'COMPANY',
+          companyName,
+          approvalLabel,
+        }),
+      );
     }
     return views;
   }
@@ -115,17 +138,25 @@ export class EnrollmentRules {
     if (overlap) {
       const other = await this.sessions.findById(overlap.enrollment.sessionId);
       const training = other ? await this.trainings.findById(other.trainingId) : null;
-      throw new DomainError('CONFLICT', `${learner.fullName} est déjà inscrit(e) à « ${training?.title ?? 'une autre session'} » du ${overlap.sessionStart} au ${overlap.sessionEnd}, qui recouvre cette session`);
+      throw new DomainError(
+        'CONFLICT',
+        `${learner.fullName} est déjà inscrit(e) à « ${training?.title ?? 'une autre session'} » du ${overlap.sessionStart} au ${overlap.sessionEnd}, qui recouvre cette session`,
+      );
     }
 
     const taken = await this.enrollments.countSeats(session.id);
-    if (taken >= session.capacity) throw new DomainError('INVARIANT_VIOLATION', `La session est complète (${taken} place${taken > 1 ? 's' : ''} sur ${session.capacity})`);
+    if (taken >= session.capacity)
+      throw new DomainError('INVARIANT_VIOLATION', `La session est complète (${taken} place${taken > 1 ? 's' : ''} sur ${session.capacity})`);
 
     if (learner.isIndividual) {
-      if (approvalId !== null) throw new DomainError('VALIDATION', "Un étudiant ou un particulier ne s'inscrit pas sous un agrément : indiquez qui règle les frais");
+      if (approvalId !== null)
+        throw new DomainError('VALIDATION', "Un étudiant ou un particulier ne s'inscrit pas sous un agrément : indiquez qui règle les frais");
       const pricing = (await this.trainings.findById(session.trainingId))?.pricing ?? null;
       if (!pricing?.full || !pricing.currency) {
-        throw new DomainError('INVARIANT_VIOLATION', "Le certificat n'a pas de prix complet : renseignez-le dans le catalogue avant d'inscrire un étudiant ou un particulier (le montant dû serait inconnu)");
+        throw new DomainError(
+          'INVARIANT_VIOLATION',
+          "Le certificat n'a pas de prix complet : renseignez-le dans le catalogue avant d'inscrire un étudiant ou un particulier (le montant dû serait inconnu)",
+        );
       }
       return { chargedAmount: pricing.full };
     }
@@ -135,7 +166,12 @@ export class EnrollmentRules {
     await this.directory.lockApproval(approval.id);
     const training = await this.trainings.findById(session.trainingId);
     const pricing = training?.pricing ?? null;
-    return assertApprovalCovers(approval, session.startDate, { fullPrice: pricing?.full ?? null, currency: pricing?.currency ?? null }, await this.enrollments.consumptionOf(approval.id));
+    return assertApprovalCovers(
+      approval,
+      session.startDate,
+      { fullPrice: pricing?.full ?? null, currency: pricing?.currency ?? null },
+      await this.enrollments.consumptionOf(approval.id),
+    );
   }
 }
 
@@ -144,7 +180,11 @@ export class EnrollmentRules {
  * d'entreprise : elle n'est visible que de ceux dont le droit couvre tout (portée Tous).
  */
 async function enrollmentInScope(
-  enrollments: EnrollmentRepository, directory: CompanyDirectory, id: string, access: AccessContext, permission: string,
+  enrollments: EnrollmentRepository,
+  directory: CompanyDirectory,
+  id: string,
+  access: AccessContext,
+  permission: string,
 ): Promise<Enrollment> {
   const enrollment = await enrollments.findById(id);
   if (!enrollment) throw new DomainError('NOT_FOUND', NOT_FOUND_ENROLLMENT);
@@ -167,15 +207,38 @@ function payerFor(learner: Learner, input: { kind?: string; name?: string | null
 }
 
 export interface EnrollCommand {
-  sessionId: string; learnerId: string;
+  sessionId: string;
+  learnerId: string;
   /** Agrément de l'entreprise : exigé d'un apprenant d'une entreprise, interdit pour un étudiant ou un particulier. */
   approvalId?: string | null;
   /** Qui règle les frais : exigé d'un étudiant ou d'un particulier, interdit pour un apprenant d'une entreprise. */
   payer?: { kind?: string; name?: string | null; type?: string | null } | null;
-  comment?: string | null; access: AccessContext; actor: ActorContext }
-export interface ConfirmEnrollmentCommand { id: string; version: number; access: AccessContext; actor: ActorContext }
-export interface CancelEnrollmentCommand { id: string; version: number; reason: string; access: AccessContext; actor: ActorContext }
-export interface ReplaceEnrollmentCommand { id: string; version: number; sessionId: string; approvalId?: string | null; comment?: string | null; access: AccessContext; actor: ActorContext }
+  comment?: string | null;
+  access: AccessContext;
+  actor: ActorContext;
+}
+export interface ConfirmEnrollmentCommand {
+  id: string;
+  version: number;
+  access: AccessContext;
+  actor: ActorContext;
+}
+export interface CancelEnrollmentCommand {
+  id: string;
+  version: number;
+  reason: string;
+  access: AccessContext;
+  actor: ActorContext;
+}
+export interface ReplaceEnrollmentCommand {
+  id: string;
+  version: number;
+  sessionId: string;
+  approvalId?: string | null;
+  comment?: string | null;
+  access: AccessContext;
+  actor: ActorContext;
+}
 
 /** Inscrire un apprenant : portée de son entreprise (non archivée), session verrouillée puis contrôlée, agrément verrouillé puis contrôlé ; audit. */
 @Injectable()
@@ -204,11 +267,26 @@ export class EnrollLearnerUseCase {
       const approvalId = command.approvalId ?? null;
       const { chargedAmount } = await this.rules.admit(session, learner, approvalId);
       const enrollment = Enrollment.create({
-        id: this.ids.next(), sessionId: session.id, learnerId: learner.id, companyId: learner.companyId, approvalId, payer, chargedAmount, comment: command.comment, now: this.clock.now(),
+        id: this.ids.next(),
+        sessionId: session.id,
+        learnerId: learner.id,
+        companyId: learner.companyId,
+        approvalId,
+        payer,
+        chargedAmount,
+        comment: command.comment,
+        now: this.clock.now(),
       });
       await this.enrollments.save(enrollment);
       const view = await this.views.of(enrollment);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Enrollment', entityId: enrollment.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Enrollment',
+        entityId: enrollment.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -236,7 +314,7 @@ export class ConfirmEnrollmentUseCase {
       if (!session) throw new DomainError('NOT_FOUND', NOT_FOUND_SESSION);
       const before = await this.views.of(enrollment);
       enrollment.confirm(this.clock.now());
-      if (session.status !== 'OPEN') throw new DomainError('INVARIANT_VIOLATION', 'La session n\'est plus ouverte aux inscriptions');
+      if (session.status !== 'OPEN') throw new DomainError('INVARIANT_VIOLATION', "La session n'est plus ouverte aux inscriptions");
       if (enrollment.approvalId !== null) {
         const approval = await this.directory.approval(enrollment.approvalId);
         if (!approval) throw new DomainError('NOT_FOUND', 'Agrément introuvable');
@@ -244,7 +322,15 @@ export class ConfirmEnrollmentUseCase {
       }
       await this.enrollments.save(enrollment);
       const after = await this.views.of((await this.enrollments.findById(enrollment.id)) ?? enrollment);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Enrollment', entityId: enrollment.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Enrollment',
+        entityId: enrollment.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -272,7 +358,15 @@ export class CancelEnrollmentUseCase {
       enrollment.cancel(command.reason);
       await this.enrollments.save(enrollment);
       const after = await this.views.of((await this.enrollments.findById(enrollment.id)) ?? enrollment);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Enrollment', entityId: enrollment.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Enrollment',
+        entityId: enrollment.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -303,7 +397,7 @@ export class ReplaceEnrollmentUseCase {
       const old = await enrollmentInScope(this.enrollments, this.directory, command.id, command.access, 'training.enrollment.cancel');
       assertVersion(old.version, command.version, "L'inscription");
       if (old.status === 'CANCELLED') throw new DomainError('INVARIANT_VIOLATION', "L'inscription est annulée : inscrivez de nouveau l'apprenant");
-      if (command.sessionId === old.sessionId) throw new DomainError('VALIDATION', 'Choisissez une autre session que celle de l\'inscription actuelle');
+      if (command.sessionId === old.sessionId) throw new DomainError('VALIDATION', "Choisissez une autre session que celle de l'inscription actuelle");
       const learner = await this.learners.findById(old.learnerId);
       if (!learner) throw new DomainError('INVARIANT_VIOLATION', "L'apprenant est supprimé : on ne peut plus le replacer");
       const oldSession = await this.sessions.findById(old.sessionId);
@@ -316,10 +410,18 @@ export class ReplaceEnrollmentUseCase {
       old.cancel('Replacée sur une autre session');
       await this.enrollments.save(old);
       // Un étudiant ou un particulier garde son payeur ; un apprenant d'une entreprise garde l'agrément de l'inscription, sauf s'il en désigne un autre.
-      const approvalId = learner.isIndividual ? null : command.approvalId ?? old.approvalId;
+      const approvalId = learner.isIndividual ? null : (command.approvalId ?? old.approvalId);
       const { chargedAmount } = await this.rules.admit(target, learner, approvalId);
       const replacement = Enrollment.create({
-        id: this.ids.next(), sessionId: target.id, learnerId: learner.id, companyId: learner.companyId, approvalId, payer: old.payer, chargedAmount, comment: command.comment, now: this.clock.now(),
+        id: this.ids.next(),
+        sessionId: target.id,
+        learnerId: learner.id,
+        companyId: learner.companyId,
+        approvalId,
+        payer: old.payer,
+        chargedAmount,
+        comment: command.comment,
+        now: this.clock.now(),
       });
       await this.enrollments.save(replacement);
       const cancelled = (await this.enrollments.findById(old.id))!;
@@ -327,9 +429,24 @@ export class ReplaceEnrollmentUseCase {
       await this.enrollments.save(cancelled);
 
       const afterOld = await this.views.of((await this.enrollments.findById(old.id)) ?? cancelled);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Enrollment', entityId: old.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...afterOld } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Enrollment',
+        entityId: old.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...afterOld },
+      });
       const created = await this.views.of(replacement);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Enrollment', entityId: replacement.id, action: AuditAction.Create, newValue: { ...created, replaces: old.id } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Enrollment',
+        entityId: replacement.id,
+        action: AuditAction.Create,
+        newValue: { ...created, replaces: old.id },
+      });
       return created;
     });
   }
@@ -361,15 +478,34 @@ export class ListApprovalOptionsHandler {
     for (const approval of await this.directory.approvalsOf(learner.companyId)) {
       let reason: string | null = null;
       try {
-        assertApprovalCovers(approval, session.startDate, { fullPrice: pricing?.full ?? null, currency: pricing?.currency ?? null }, await this.enrollments.consumptionOf(approval.id));
+        assertApprovalCovers(
+          approval,
+          session.startDate,
+          { fullPrice: pricing?.full ?? null, currency: pricing?.currency ?? null },
+          await this.enrollments.consumptionOf(approval.id),
+        );
       } catch (error) {
         if (!(error instanceof DomainError)) throw error;
         reason = error.message;
       }
-      const cover = [approval.places !== null ? `${approval.places} place${approval.places > 1 ? 's' : ''}` : null, approval.amount !== null ? `${amountLabel(toCents(approval.amount))} ${approval.currency}` : null].filter(Boolean).join(' et ');
+      const cover = [
+        approval.places !== null ? `${approval.places} place${approval.places > 1 ? 's' : ''}` : null,
+        approval.amount !== null ? `${amountLabel(toCents(approval.amount))} ${approval.currency}` : null,
+      ]
+        .filter(Boolean)
+        .join(' et ');
       options.push({
-        id: approval.id, label: `Agrément ${approval.receivedOn ? `du ${approval.receivedOn}` : 'demandé'} : ${cover}`, status: approval.status, places: approval.places, amount: approval.amount,
-        currency: approval.currency, validUntil: approval.validUntil, receivedOn: approval.receivedOn, payerName: approval.payerName, eligible: reason === null, reason,
+        id: approval.id,
+        label: `Agrément ${approval.receivedOn ? `du ${approval.receivedOn}` : 'demandé'} : ${cover}`,
+        status: approval.status,
+        places: approval.places,
+        amount: approval.amount,
+        currency: approval.currency,
+        validUntil: approval.validUntil,
+        receivedOn: approval.receivedOn,
+        payerName: approval.payerName,
+        eligible: reason === null,
+        reason,
       });
     }
     return options;
@@ -390,7 +526,13 @@ export class GetEnrollmentHandler {
 }
 
 export interface ListEnrollmentsQuery {
-  page: number; pageSize: number; sessionId?: string; learnerId?: string; companyId?: string; status?: EnrollmentStatus; access: AccessContext;
+  page: number;
+  pageSize: number;
+  sessionId?: string;
+  learnerId?: string;
+  companyId?: string;
+  status?: EnrollmentStatus;
+  access: AccessContext;
 }
 
 /** Liste paginée des inscriptions visibles ; filtrer par entreprise ou par apprenant exige qu'ils soient dans la portée (sinon « introuvable »). */
@@ -406,12 +548,17 @@ export class ListEnrollmentsHandler {
   async execute(query: ListEnrollmentsQuery): Promise<Page<EnrollmentView>> {
     if (query.companyId) {
       const company = await this.directory.company(query.companyId);
-      if (!company || !decideFor(query.access, 'training.enrollment.read', company.ownerUserId).allowed) throw new DomainError('NOT_FOUND', 'Entreprise introuvable');
+      if (!company || !decideFor(query.access, 'training.enrollment.read', company.ownerUserId).allowed)
+        throw new DomainError('NOT_FOUND', 'Entreprise introuvable');
     }
     if (query.learnerId) await learnerInScope(this.learners, this.directory, query.learnerId, query.access, 'training.enrollment.read');
     const visibility = visibilityFor(query.access, 'training.enrollment.read');
     const result = await this.enrollments.list({
-      ...normalizePage(query), sessionId: query.sessionId, learnerId: query.learnerId, companyId: query.companyId, status: query.status,
+      ...normalizePage(query),
+      sessionId: query.sessionId,
+      learnerId: query.learnerId,
+      companyId: query.companyId,
+      status: query.status,
       companyIds: visibility.unrestricted ? undefined : await this.directory.companyIdsOwnedBy(visibility.ownerIds),
     });
     return { ...result, items: await this.views.many(result.items) };

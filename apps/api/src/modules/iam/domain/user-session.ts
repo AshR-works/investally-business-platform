@@ -31,15 +31,7 @@ export interface UserSessionProps {
 export class UserSession {
   private constructor(private props: UserSessionProps) {}
 
-  static open(input: {
-    id: string;
-    userId: string;
-    ipAddress: string;
-    device: string;
-    riskLevel: RiskLevel;
-    policy: SessionPolicy;
-    now: Date;
-  }): UserSession {
+  static open(input: { id: string; userId: string; ipAddress: string; device: string; riskLevel: RiskLevel; policy: SessionPolicy; now: Date }): UserSession {
     const absoluteExpiresAt = new Date(input.now.getTime() + input.policy.absoluteMs);
     const idleExpiry = new Date(input.now.getTime() + input.policy.idleMs);
     return new UserSession({
@@ -113,18 +105,46 @@ export class UserSession {
     this.props.riskLevel = level;
   }
 
-  get id(): string { return this.props.id; }
-  get userId(): string { return this.props.userId; }
-  get ipAddress(): string { return this.props.ipAddress; }
-  get device(): string { return this.props.device; }
-  get riskLevel(): RiskLevel { return this.props.riskLevel; }
-  get mfaVerified(): boolean { return this.props.mfaVerified; }
-  get mfaVerifiedAt(): Date | null { return this.props.mfaVerifiedAt; }
-  get loggedInAt(): Date { return this.props.loggedInAt; }
-  get lastSeenAt(): Date { return this.props.lastSeenAt; }
-  get expiresAt(): Date { return this.props.expiresAt; }
-  get absoluteExpiresAt(): Date { return this.props.absoluteExpiresAt; }
-  get loggedOutAt(): Date | null { return this.props.loggedOutAt; }
-  get revokedAt(): Date | null { return this.props.revokedAt; }
-  get revokedReason(): string | null { return this.props.revokedReason; }
+  get id(): string {
+    return this.props.id;
+  }
+  get userId(): string {
+    return this.props.userId;
+  }
+  get ipAddress(): string {
+    return this.props.ipAddress;
+  }
+  get device(): string {
+    return this.props.device;
+  }
+  get riskLevel(): RiskLevel {
+    return this.props.riskLevel;
+  }
+  get mfaVerified(): boolean {
+    return this.props.mfaVerified;
+  }
+  get mfaVerifiedAt(): Date | null {
+    return this.props.mfaVerifiedAt;
+  }
+  get loggedInAt(): Date {
+    return this.props.loggedInAt;
+  }
+  get lastSeenAt(): Date {
+    return this.props.lastSeenAt;
+  }
+  get expiresAt(): Date {
+    return this.props.expiresAt;
+  }
+  get absoluteExpiresAt(): Date {
+    return this.props.absoluteExpiresAt;
+  }
+  get loggedOutAt(): Date | null {
+    return this.props.loggedOutAt;
+  }
+  get revokedAt(): Date | null {
+    return this.props.revokedAt;
+  }
+  get revokedReason(): string | null {
+    return this.props.revokedReason;
+  }
 }

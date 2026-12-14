@@ -20,7 +20,7 @@ const port = Number(process.env.TEST_DB_PORT ?? 54331);
 const user = 'rh_test';
 const password = randomBytes(12).toString('hex');
 const database = 'rh_test';
-const dataDir = join(tmpdir(), `investally-rh-test-pg-${process.pid}-${randomBytes(4).toString("hex")}`);
+const dataDir = join(tmpdir(), `investally-rh-test-pg-${process.pid}-${randomBytes(4).toString('hex')}`);
 const url = `postgresql://${user}:${password}@127.0.0.1:${port}/${database}`;
 
 const server = new EmbeddedPostgres({
@@ -81,7 +81,8 @@ try {
   // Paquets communs consommés depuis leur dossier dist (D88, CPT-0) : compilés s'ils manquent (clone neuf), dans l'ordre des dépendances.
   const packagesDir = join(root, '..', '..', 'packages');
   for (const name of ['noyau', 'acces', 'audit']) {
-    if (!existsSync(join(packagesDir, name, 'dist', 'index.js'))) await run(`compilation du paquet ${name}`, [join(root, 'node_modules/typescript/bin/tsc'), '-p', join(packagesDir, name, 'tsconfig.build.json')]);
+    if (!existsSync(join(packagesDir, name, 'dist', 'index.js')))
+      await run(`compilation du paquet ${name}`, [join(root, 'node_modules/typescript/bin/tsc'), '-p', join(packagesDir, name, 'tsconfig.build.json')]);
   }
   console.log(`▶ Démarrage de PostgreSQL embarqué sur 127.0.0.1:${port}`);
   await server.initialise();
@@ -101,7 +102,7 @@ try {
     });
     await new Promise(() => {});
   } else {
-    await run('tests d\'intégration', [
+    await run("tests d'intégration", [
       join(root, 'node_modules/jest/bin/jest.js'),
       '--runInBand',
       // Les tests rendent la main, mais une connexion à la base laissée ouverte par une suite empêche Jest de quitter (la tâche tournait 22 h) : on le force à la fin (D164).
@@ -114,7 +115,7 @@ try {
       // Cibler un fichier : `node scripts/test-db.mjs --tests=rbac-http` (par défaut, toute la suite d'intégration).
       process.argv.find((a) => a.startsWith('--tests='))?.slice('--tests='.length) ?? 'integration',
     ]);
-    console.log('\n✔ Tests d\'intégration terminés');
+    console.log("\n✔ Tests d'intégration terminés");
   }
 } catch (error) {
   console.error(`\n✘ ${error.message}`);

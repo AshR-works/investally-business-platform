@@ -43,7 +43,13 @@ export class ContactsController {
 
   @Put(':id')
   @Protected('bd.contact.update')
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateContactDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateContactDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.updateContact.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 

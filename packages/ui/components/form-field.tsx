@@ -20,7 +20,12 @@ export function FormField({ prefix, name, label, error, children }: { prefix: st
     <div className="field">
       <label htmlFor={`${prefix}-${name}`}>{label}</label>
       {children}
-      {error && <p id={`${prefix}-${name}-error`} className="field-error"><Icon name="alert" className="size-4" />{error}</p>}
+      {error && (
+        <p id={`${prefix}-${name}-error`} className="field-error">
+          <Icon name="alert" className="size-4" />
+          {error}
+        </p>
+      )}
     </div>
   );
 }

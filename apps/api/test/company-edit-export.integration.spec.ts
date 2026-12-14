@@ -9,7 +9,7 @@ import { TestApp } from './support/test-app';
 const describeDb = process.env.DATABASE_URL && process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
 
 /** Modification et export de la fiche d'une entreprise : HTTP + PostgreSQL (droits, portée, version, audit, sécurité du document). */
-describeDb('Modifier et exporter une fiche d\'entreprise (HTTP + PostgreSQL)', () => {
+describeDb("Modifier et exporter une fiche d'entreprise (HTTP + PostgreSQL)", () => {
   const storageDir = mkdtempSync(join(tmpdir(), 'investally-edit-it-'));
   let t: TestApp;
   let api: Api;
@@ -43,7 +43,16 @@ describeDb('Modifier et exporter une fiche d\'entreprise (HTTP + PostgreSQL)', (
     const other = await login(otherUser);
     const support = await login(supportUser);
     const created = await api.call('POST', '/api/v1/companies', {
-      ...am, body: { name: `Société ${unique()}`, sector: 'Banque', country: 'Cameroun', facilitation: { newFacilitator: { lastName: 'Mbarga', firstName: 'Paul', phone: '+237 699 00 11 22', comment: 'Connaît le DAF' }, contactMethod: 'EMAIL' } },
+      ...am,
+      body: {
+        name: `Société ${unique()}`,
+        sector: 'Banque',
+        country: 'Cameroun',
+        facilitation: {
+          newFacilitator: { lastName: 'Mbarga', firstName: 'Paul', phone: '+237 699 00 11 22', comment: 'Connaît le DAF' },
+          contactMethod: 'EMAIL',
+        },
+      },
     });
     expect(created.status).toBe(201);
     return { chef, am, other, support, company: created.body, id: created.body.id as string };
@@ -51,14 +60,17 @@ describeDb('Modifier et exporter une fiche d\'entreprise (HTTP + PostgreSQL)', (
 
   it('le propriétaire modifie sa fiche : la version augmente et la lecture reflète le changement', async () => {
     const { am, id, company } = await team();
-    const res = await api.call('PUT', `/api/v1/companies/${id}`, { ...am, body: { version: company.version, sector: 'Assurance', phone: '+237 222 33 44 55', email: 'Contact@Acme.CM' } });
+    const res = await api.call('PUT', `/api/v1/companies/${id}`, {
+      ...am,
+      body: { version: company.version, sector: 'Assurance', phone: '+237 222 33 44 55', email: 'Contact@Acme.CM' },
+    });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ sector: 'Assurance', country: 'Cameroun', email: 'contact@acme.cm', version: company.version + 1 });
     const read = await api.call('GET', `/api/v1/companies/${id}`, am);
     expect(read.body).toMatchObject({ sector: 'Assurance', phone: '+237222334455', version: company.version + 1 });
   }, 90_000);
 
-  it('verrou optimiste : une version périmée est refusée (409) et rien n\'est modifié', async () => {
+  it("verrou optimiste : une version périmée est refusée (409) et rien n'est modifié", async () => {
     const { am, id, company } = await team();
     const first = await api.call('PUT', `/api/v1/companies/${id}`, { ...am, body: { version: company.version, sector: 'A' } });
     expect(first.status).toBe(200);
@@ -80,7 +92,7 @@ describeDb('Modifier et exporter une fiche d\'entreprise (HTTP + PostgreSQL)', (
     expect(unchanged).toMatchObject({ ownerUserId: company.ownerUserId, status: 'TARGET' });
   }, 90_000);
 
-  it('portée : l\'autre chargé de compte reçoit 404 (comme pour un identifiant inexistant) ; le Support 403 ; le chef d\'équipe peut modifier', async () => {
+  it("portée : l'autre chargé de compte reçoit 404 (comme pour un identifiant inexistant) ; le Support 403 ; le chef d'équipe peut modifier", async () => {
     const { am, chef, other, support, id, company } = await team();
     const foreign = await api.call('PUT', `/api/v1/companies/${id}`, { ...other, body: { version: company.version, sector: 'Piège' } });
     const missing = await api.call('PUT', '/api/v1/companies/00000000-0000-7000-8000-000000000000', { ...other, body: { version: 1, sector: 'Piège' } });
@@ -93,11 +105,17 @@ describeDb('Modifier et exporter une fiche d\'entreprise (HTTP + PostgreSQL)', (
 
   it('commission : seul le chef la définit ; une modification du chargé de compte la conserve ; lui ne peut ni la changer ni la retirer', async () => {
     const { am, chef, id, company } = await team();
-    const set = await api.call('PUT', `/api/v1/companies/${id}`, { ...chef, body: { version: company.version, facilitation: { commission: { type: 'PERCENT', value: '7.5' } } } });
+    const set = await api.call('PUT', `/api/v1/companies/${id}`, {
+      ...chef,
+      body: { version: company.version, facilitation: { commission: { type: 'PERCENT', value: '7.5' } } },
+    });
     expect(set.status).toBe(200);
     expect(set.body.facilitation.commission).toEqual({ type: 'PERCENT', value: '7.50', currency: null });
 
-    const edit = await api.call('PUT', `/api/v1/companies/${id}`, { ...am, body: { version: set.body.version, phone: '+237 600 00 00 09', facilitation: { contactMethod: 'MEETING' } } });
+    const edit = await api.call('PUT', `/api/v1/companies/${id}`, {
+      ...am,
+      body: { version: set.body.version, phone: '+237 600 00 00 09', facilitation: { contactMethod: 'MEETING' } },
+    });
     expect(edit.status).toBe(200);
     expect(edit.body.facilitation.commission).toEqual({ type: 'PERCENT', value: '7.50', currency: null });
     expect(edit.body.facilitation.contactMethod).toBe('MEETING');
@@ -116,13 +134,28 @@ describeDb('Modifier et exporter une fiche d\'entreprise (HTTP + PostgreSQL)', (
     expect(removed.status).toBe(200);
     expect(removed.body.facilitation).toBeNull();
     expect(await t.prisma.db.companyFacilitation.count({ where: { companyId: id } })).toBe(0);
-    const added = await api.call('PUT', `/api/v1/companies/${id}`, { ...chef, body: { version: removed.body.version, facilitation: { newFacilitator: { lastName: 'Eto', firstName: 'Anne', phone: '+237 677 00 11 22' }, contactMethod: 'WHATSAPP_MESSAGE', isCompanyEmployee: true, commission: { type: 'FIXED', value: '250000' } } } });
+    const added = await api.call('PUT', `/api/v1/companies/${id}`, {
+      ...chef,
+      body: {
+        version: removed.body.version,
+        facilitation: {
+          newFacilitator: { lastName: 'Eto', firstName: 'Anne', phone: '+237 677 00 11 22' },
+          contactMethod: 'WHATSAPP_MESSAGE',
+          isCompanyEmployee: true,
+          commission: { type: 'FIXED', value: '250000' },
+        },
+      },
+    });
     expect(added.status).toBe(200);
-    expect(added.body.facilitation).toMatchObject({ contactMethod: 'WHATSAPP_MESSAGE', isCompanyEmployee: true, commission: { type: 'FIXED', value: '250000.00', currency: 'XAF' } });
+    expect(added.body.facilitation).toMatchObject({
+      contactMethod: 'WHATSAPP_MESSAGE',
+      isCompanyEmployee: true,
+      commission: { type: 'FIXED', value: '250000.00', currency: 'XAF' },
+    });
     expect(await t.prisma.db.companyFacilitation.count({ where: { companyId: id } })).toBe(1);
   }, 120_000);
 
-  it('audit : la modification est tracée avec l\'ancienne et la nouvelle valeur', async () => {
+  it("audit : la modification est tracée avec l'ancienne et la nouvelle valeur", async () => {
     const { am, id, company } = await team();
     await api.call('PUT', `/api/v1/companies/${id}`, { ...am, body: { version: company.version, sector: 'Télécoms' } });
     const logs = await t.prisma.db.auditLog.findMany({ where: { entityId: id, action: 'UPDATE' } });
@@ -132,7 +165,7 @@ describeDb('Modifier et exporter une fiche d\'entreprise (HTTP + PostgreSQL)', (
   }, 90_000);
 
   describe('export de la fiche', () => {
-    it('le propriétaire reçoit un document HTML autonome, aux en-têtes sûrs, et l\'export est tracé avec sa session', async () => {
+    it("le propriétaire reçoit un document HTML autonome, aux en-têtes sûrs, et l'export est tracé avec sa session", async () => {
       const { am, id, company } = await team();
       const res = await api.call('GET', `/api/v1/companies/${id}/export`, am);
       expect(res.status).toBe(200);
@@ -153,7 +186,7 @@ describeDb('Modifier et exporter une fiche d\'entreprise (HTTP + PostgreSQL)', (
       expect(JSON.stringify(logs[0].newValue)).not.toContain('Mbarga');
     }, 90_000);
 
-    it('IDOR : le collègue reçoit la réponse d\'un identifiant inexistant, et aucune trace d\'export n\'est écrite', async () => {
+    it("IDOR : le collègue reçoit la réponse d'un identifiant inexistant, et aucune trace d'export n'est écrite", async () => {
       const { other, id } = await team();
       const foreign = await api.call('GET', `/api/v1/companies/${id}/export`, other);
       const missing = await api.call('GET', '/api/v1/companies/00000000-0000-7000-8000-000000000000/export', other);
@@ -164,7 +197,10 @@ describeDb('Modifier et exporter une fiche d\'entreprise (HTTP + PostgreSQL)', (
 
     it('le Support exporte la fiche (il peut la voir) mais le document ne contient ni facilitateur ni commission', async () => {
       const { chef, support, id, company } = await team();
-      await api.call('PUT', `/api/v1/companies/${id}`, { ...chef, body: { version: company.version, facilitation: { commission: { type: 'PERCENT', value: '7.5' } } } });
+      await api.call('PUT', `/api/v1/companies/${id}`, {
+        ...chef,
+        body: { version: company.version, facilitation: { commission: { type: 'PERCENT', value: '7.5' } } },
+      });
       const res = await api.call('GET', `/api/v1/companies/${id}/export`, support);
       expect(res.status).toBe(200);
       const html = res.bytes.toString('utf8');
@@ -173,7 +209,7 @@ describeDb('Modifier et exporter une fiche d\'entreprise (HTTP + PostgreSQL)', (
       expect(html).not.toContain('7,50');
     }, 90_000);
 
-    it('un nom d\'entreprise piégé est neutralisé dans le document', async () => {
+    it("un nom d'entreprise piégé est neutralisé dans le document", async () => {
       const { am } = await team();
       const evil = await api.call('POST', '/api/v1/companies', { ...am, body: { name: `<script>alert(1)</script> ${unique()}` } });
       expect(evil.status).toBe(201);

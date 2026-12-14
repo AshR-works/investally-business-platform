@@ -225,7 +225,15 @@ export interface LeaveForm {
   note: string;
 }
 
-export const EMPTY_LEAVE_FORM = (today: string): LeaveForm => ({ employeeId: '', leaveTypeId: '', start: today, end: today, startHalf: false, endHalf: false, note: '' });
+export const EMPTY_LEAVE_FORM = (today: string): LeaveForm => ({
+  employeeId: '',
+  leaveTypeId: '',
+  start: today,
+  end: today,
+  startHalf: false,
+  endHalf: false,
+  note: '',
+});
 
 export type LeaveFormErrors = Partial<Record<'leaveTypeId' | 'start' | 'end' | 'note' | 'half', string>>;
 
@@ -337,8 +345,12 @@ export interface TypeForm {
 export const EMPTY_TYPE_FORM: TypeForm = { code: '', label: '', deductsBalance: false, requiresApproval: true, maxDays: '', sortOrder: '100' };
 
 export const typeForm = (t: LeaveType): TypeForm => ({
-  code: t.code, label: t.label, deductsBalance: t.deductsBalance, requiresApproval: t.requiresApproval,
-  maxDays: t.maxDaysPerRequest === null ? '' : String(t.maxDaysPerRequest).replace('.', ','), sortOrder: String(t.sortOrder),
+  code: t.code,
+  label: t.label,
+  deductsBalance: t.deductsBalance,
+  requiresApproval: t.requiresApproval,
+  maxDays: t.maxDaysPerRequest === null ? '' : String(t.maxDaysPerRequest).replace('.', ','),
+  sortOrder: String(t.sortOrder),
 });
 
 /** Le code d'un type est fixé à la création (il identifie le type) ; le plafond est facultatif, au demi-jour. */

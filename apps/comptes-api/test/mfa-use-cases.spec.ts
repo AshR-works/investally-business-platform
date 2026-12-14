@@ -54,7 +54,7 @@ describe('Enrôlement (B1, B2)', () => {
     expect(w.audit.at(-1)).toMatchObject({ action: AuditAction.MfaChange, newValue: { event: 'enrollment_started' } });
   });
 
-  it("B2 — le bon code active le MFA, délivre 10 codes de secours et un jeton portant `otp`", async () => {
+  it('B2 — le bon code active le MFA, délivre 10 codes de secours et un jeton portant `otp`', async () => {
     const { w, id, ctx } = await loggedIn();
     const start = await w.startMfa.execute(ctx);
     w.clock.advance(1_000);
@@ -86,12 +86,12 @@ describe('Enrôlement (B1, B2)', () => {
     expect(w.audit.at(-1)).toMatchObject({ action: AuditAction.LoginFailed });
   });
 
-  it('exige de démarrer l\'enrôlement avant de le confirmer', async () => {
+  it("exige de démarrer l'enrôlement avant de le confirmer", async () => {
     const { w, ctx } = await loggedIn();
     await expect(w.confirmMfa.execute({ ...ctx, code: '123456' })).rejects.toMatchObject({ code: 'VALIDATION' });
   });
 
-  it("ne permet PAS de remplacer un MFA actif (une session détournée ne peut pas se réenrôler)", async () => {
+  it('ne permet PAS de remplacer un MFA actif (une session détournée ne peut pas se réenrôler)', async () => {
     const { w, ctx } = await enrolled();
     await expect(w.startMfa.execute(ctx)).rejects.toMatchObject({ code: 'CONFLICT' });
     await expect(w.confirmMfa.execute({ ...ctx, code: '123456' })).rejects.toMatchObject({ code: 'CONFLICT' });
@@ -187,7 +187,7 @@ describe('Codes de secours (B5)', () => {
     await expect(w.verifyMfa.execute({ ...again.ctx, code: recoveryCodes[1] })).resolves.toMatchObject({ recoveryCodesRemaining: 8 });
   });
 
-  it('refuse un code de secours inconnu ou mal formé, en comptant l\'échec', async () => {
+  it("refuse un code de secours inconnu ou mal formé, en comptant l'échec", async () => {
     const { w, id } = await enrolled();
     const { ctx } = await relogin(w, id);
     for (const code of ['AAAAA-AAAAA', 'ZZZZZ-ZZZZZ', 'ABCDE-FGH', 'pas un code !!']) {
@@ -222,7 +222,7 @@ describe('Step-up (B6)', () => {
     expect(await w.authenticate.execute(stepUp.accessToken)).toMatchObject({ mfaVerified: true, hasFreshMfa: true });
   });
 
-  it('frontière exacte : à 10 min pile le MFA est encore récent, à 10 min et 1 ms il ne l\'est plus', async () => {
+  it("frontière exacte : à 10 min pile le MFA est encore récent, à 10 min et 1 ms il ne l'est plus", async () => {
     const { w, ctx, confirmed } = await enrolled();
     const session = w.sessions.items.get(ctx.sessionId)!;
     const at = session.mfaVerifiedAt!;
@@ -282,7 +282,7 @@ describe('Réinitialisation par un administrateur (B8, B9)', () => {
     await expect(w.startMfa.execute(fresh.ctx)).resolves.toBeDefined();
   });
 
-  it('B9 — interdit l\'auto-réinitialisation : une session compromise ne peut pas désactiver son propre MFA', async () => {
+  it("B9 — interdit l'auto-réinitialisation : une session compromise ne peut pas désactiver son propre MFA", async () => {
     const { w, id } = await enrolled();
     await expect(w.resetMfa.execute({ targetUserId: id, actor: actor({ userId: id }) })).rejects.toMatchObject({ code: 'FORBIDDEN' });
     expect(w.users.items.get(id)!.mfaEnabled).toBe(true);

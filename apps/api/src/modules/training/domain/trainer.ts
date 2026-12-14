@@ -22,8 +22,14 @@ export class Trainer extends AggregateRoot {
   }
 
   static create(input: {
-    id: string; lastName: string; firstName: string; specialties?: string | null; email?: string | null; phone?: string | null;
-    userId?: string | null; now: Date;
+    id: string;
+    lastName: string;
+    firstName: string;
+    specialties?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    userId?: string | null;
+    now: Date;
   }): Trainer {
     return new Trainer({
       id: input.id,
@@ -44,7 +50,14 @@ export class Trainer extends AggregateRoot {
   }
 
   /** Champ absent = inchangé ; vide = effacé (spécialités, e-mail, téléphone) ; `userId` `null` = compte délié. */
-  update(changes: { lastName?: string; firstName?: string; specialties?: string | null; email?: string | null; phone?: string | null; userId?: string | null }): void {
+  update(changes: {
+    lastName?: string;
+    firstName?: string;
+    specialties?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    userId?: string | null;
+  }): void {
     assertActive(this.props.status, 'Le formateur');
     const next = { ...this.props };
     if (changes.lastName !== undefined) next.lastName = requiredText(changes.lastName, 'Le nom', 100);
@@ -66,14 +79,34 @@ export class Trainer extends AggregateRoot {
     this.props = { ...this.props, status: 'ACTIVE' };
   }
 
-  get id(): string { return this.props.id; }
-  get lastName(): string { return this.props.lastName; }
-  get firstName(): string { return this.props.firstName; }
-  get specialties(): string | null { return this.props.specialties; }
-  get email(): string | null { return this.props.email; }
-  get phone(): string | null { return this.props.phone; }
-  get userId(): string | null { return this.props.userId; }
-  get status(): CatalogueStatus { return this.props.status; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get lastName(): string {
+    return this.props.lastName;
+  }
+  get firstName(): string {
+    return this.props.firstName;
+  }
+  get specialties(): string | null {
+    return this.props.specialties;
+  }
+  get email(): string | null {
+    return this.props.email;
+  }
+  get phone(): string | null {
+    return this.props.phone;
+  }
+  get userId(): string | null {
+    return this.props.userId;
+  }
+  get status(): CatalogueStatus {
+    return this.props.status;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

@@ -154,7 +154,13 @@ export class PrismaCompanyRepository implements CompanyRepository {
 }
 
 /** Filtre commun à la liste et à la synthèse : suppression logique, portée, recherche, pays et secteur (statut en plus pour la liste). */
-export function companyWhere(query: { ownerIds?: readonly string[]; search?: string; status?: CompanyStatus; country?: string; sector?: string }): Prisma.CompanyWhereInput {
+export function companyWhere(query: {
+  ownerIds?: readonly string[];
+  search?: string;
+  status?: CompanyStatus;
+  country?: string;
+  sector?: string;
+}): Prisma.CompanyWhereInput {
   return {
     deletedAt: null,
     ...(query.ownerIds ? { ownerUserId: { in: [...query.ownerIds] } } : {}),

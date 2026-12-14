@@ -27,9 +27,38 @@ export default function ApprovalSheetPage() {
       listHref="/approvals"
       listLabel="Tous les agréments"
       facts={[
-        { label: 'État', value: <><Badge tone={status.tone}>{status.label}</Badge>{a.pastValidity && <> <Badge tone="warn">Validité dépassée</Badge></>}</> },
-        { label: 'Entreprise', value: <EntityLink kind="company" id={a.companyId} label={a.companyName}>{a.companyName}</EntityLink> },
-        { label: 'Opportunité', value: can(profile, 'bd.opportunity.read') ? <EntityLink kind="opportunity" id={a.opportunityId} label={a.opportunityTitle}>{a.opportunityTitle}</EntityLink> : a.opportunityTitle },
+        {
+          label: 'État',
+          value: (
+            <>
+              <Badge tone={status.tone}>{status.label}</Badge>
+              {a.pastValidity && (
+                <>
+                  {' '}
+                  <Badge tone="warn">Validité dépassée</Badge>
+                </>
+              )}
+            </>
+          ),
+        },
+        {
+          label: 'Entreprise',
+          value: (
+            <EntityLink kind="company" id={a.companyId} label={a.companyName}>
+              {a.companyName}
+            </EntityLink>
+          ),
+        },
+        {
+          label: 'Opportunité',
+          value: can(profile, 'bd.opportunity.read') ? (
+            <EntityLink kind="opportunity" id={a.opportunityId} label={a.opportunityTitle}>
+              {a.opportunityTitle}
+            </EntityLink>
+          ) : (
+            a.opportunityTitle
+          ),
+        },
         { label: 'Couvre', value: coverageText(a) },
         { label: 'Payeur', value: payerText(a) },
         { label: 'Reçu le', value: day(a.receivedOn) },

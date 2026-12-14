@@ -67,16 +67,57 @@ export default function OffersPage() {
     void load();
   }, [load]);
 
-  const columns = useMemo<Column<Offer>[]>(() => [
-    { id: 'reference', weight: 2, header: 'Référence', cell: (o) => <EntityLink kind="offer" id={o.id} label={o.reference}><strong>{o.reference}</strong></EntityLink> },
-    { id: 'subject', weight: 4, header: 'Objet', cell: (o) => o.subject },
-    { id: 'company', weight: 3, header: 'Entreprise', cell: (o) => <EntityLink kind="company" id={o.companyId} label={o.companyName}>{o.companyName}</EntityLink> },
-    { id: 'amount', weight: 2.4, header: 'Montant', align: 'right', cell: (o) => formatAmount(o.amount, o.currency) },
-    { id: 'status', weight: 1.8, header: 'État', cell: (o) => { const style = statusStyle(OFFER_STATUS, o.status); return <Badge tone={style.tone}>{style.label}</Badge>; } },
-    { id: 'submitted', weight: 2, header: 'Déposée le', cell: (o) => formatDate(o.submittedAt) },
-    { id: 'next', weight: 2.2, header: 'Prochaine relance', cell: (o) => (o.nextFollowupOn ? formatDate(`${o.nextFollowupOn}T00:00:00Z`) : <span className="text-ink-2">—</span>) },
-    { id: 'actions', weight: 0.8, header: 'Actions', srOnlyHeader: true, align: 'right', cell: (o) => <OfferRowActions offer={o} rights={rights} onAction={(kind, offer) => setDialog({ kind, offer })} /> },
-  ], [rights]);
+  const columns = useMemo<Column<Offer>[]>(
+    () => [
+      {
+        id: 'reference',
+        weight: 2,
+        header: 'Référence',
+        cell: (o) => (
+          <EntityLink kind="offer" id={o.id} label={o.reference}>
+            <strong>{o.reference}</strong>
+          </EntityLink>
+        ),
+      },
+      { id: 'subject', weight: 4, header: 'Objet', cell: (o) => o.subject },
+      {
+        id: 'company',
+        weight: 3,
+        header: 'Entreprise',
+        cell: (o) => (
+          <EntityLink kind="company" id={o.companyId} label={o.companyName}>
+            {o.companyName}
+          </EntityLink>
+        ),
+      },
+      { id: 'amount', weight: 2.4, header: 'Montant', align: 'right', cell: (o) => formatAmount(o.amount, o.currency) },
+      {
+        id: 'status',
+        weight: 1.8,
+        header: 'État',
+        cell: (o) => {
+          const style = statusStyle(OFFER_STATUS, o.status);
+          return <Badge tone={style.tone}>{style.label}</Badge>;
+        },
+      },
+      { id: 'submitted', weight: 2, header: 'Déposée le', cell: (o) => formatDate(o.submittedAt) },
+      {
+        id: 'next',
+        weight: 2.2,
+        header: 'Prochaine relance',
+        cell: (o) => (o.nextFollowupOn ? formatDate(`${o.nextFollowupOn}T00:00:00Z`) : <span className="text-ink-2">—</span>),
+      },
+      {
+        id: 'actions',
+        weight: 0.8,
+        header: 'Actions',
+        srOnlyHeader: true,
+        align: 'right',
+        cell: (o) => <OfferRowActions offer={o} rights={rights} onAction={(kind, offer) => setDialog({ kind, offer })} />,
+      },
+    ],
+    [rights],
+  );
 
   if (!canRead) {
     return (
@@ -93,22 +134,45 @@ export default function OffersPage() {
         eyebrow="Business Development"
         title="Offres"
         description="Les offres faites aux entreprises visibles selon votre périmètre."
-        actions={rights.create && (
-          <button type="button" onClick={() => setDialog({ kind: 'create' })} className="inline-flex items-center gap-2">
-            <Icon name="plus" className="size-4" />Nouvelle offre
-          </button>
-        )}
+        actions={
+          rights.create && (
+            <button type="button" onClick={() => setDialog({ kind: 'create' })} className="inline-flex items-center gap-2">
+              <Icon name="plus" className="size-4" />
+              Nouvelle offre
+            </button>
+          )
+        }
       />
       <SelectionBar count={selected.size} onClear={() => setSelected(new Set())} />
       <CompanyContextBar ctx={ctx} section="Offres" />
-      {loadError && <p role="alert" className="error">{loadError}</p>}
+      {loadError && (
+        <p role="alert" className="error">
+          {loadError}
+        </p>
+      )}
       <Card>
         <Toolbar>
-          <QuickFilters label="Filtrer par état" value={status} options={STATUS_OPTIONS} onChange={(value) => { setPage(1); setStatus(value); }} />
+          <QuickFilters
+            label="Filtrer par état"
+            value={status}
+            options={STATUS_OPTIONS}
+            onChange={(value) => {
+              setPage(1);
+              setStatus(value);
+            }}
+          />
         </Toolbar>
         <Toolbar>
-          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">{data.total} offre{data.total > 1 ? 's' : ''}</p>
-          <SearchField label="Rechercher une offre" onSearch={(value) => { setPage(1); setQuery(value); }} />
+          <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
+            {data.total} offre{data.total > 1 ? 's' : ''}
+          </p>
+          <SearchField
+            label="Rechercher une offre"
+            onSearch={(value) => {
+              setPage(1);
+              setQuery(value);
+            }}
+          />
         </Toolbar>
         <DataTable
           caption="Offres"
@@ -122,7 +186,16 @@ export default function OffersPage() {
         />
         <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onPage={setPage} />
       </Card>
-      <OfferDialogs dialog={dialog} onClose={() => setDialog(null)} onDone={async () => { setDialog(null); setPage(1); await load(); }} onRefresh={load} />
+      <OfferDialogs
+        dialog={dialog}
+        onClose={() => setDialog(null)}
+        onDone={async () => {
+          setDialog(null);
+          setPage(1);
+          await load();
+        }}
+        onRefresh={load}
+      />
     </>
   );
 }

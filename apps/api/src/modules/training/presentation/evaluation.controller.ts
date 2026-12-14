@@ -20,13 +20,16 @@ export class EvaluationController {
     private readonly sheet: GetEvaluationSheetHandler,
   ) {}
 
-  @Get() @Protected('training.evaluation.read')
+  @Get()
+  @Protected('training.evaluation.read')
   get(@Param('sessionId', ParseUUIDPipe) sessionId: string) {
     return this.sheet.execute({ sessionId });
   }
 
   /** Saisit ou corrige la note d'un inscrit confirmé (idempotent : la même valeur ne réécrit rien). */
-  @Put(':enrollmentId') @HttpCode(200) @Protected('training.evaluation.record')
+  @Put(':enrollmentId')
+  @HttpCode(200)
+  @Protected('training.evaluation.record')
   put(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @Param('enrollmentId', ParseUUIDPipe) enrollmentId: string,

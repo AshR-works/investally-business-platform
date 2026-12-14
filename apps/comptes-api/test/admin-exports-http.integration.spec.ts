@@ -35,11 +35,17 @@ describeDb('Exports d’administration (HTTP + PostgreSQL)', () => {
 
   it('le Super administrateur télécharge les trois exports en CSV : en-têtes sûrs, jamais mis en cache, nom de fichier daté', async () => {
     const admin = await login(RoleCode.AccountsAdmin);
-    for (const [kind, fragment] of [['users', 'utilisateurs'], ['rights', 'droits'], ['sessions', 'sessions']] as const) {
+    for (const [kind, fragment] of [
+      ['users', 'utilisateurs'],
+      ['rights', 'droits'],
+      ['sessions', 'sessions'],
+    ] as const) {
       const res = await exportOf(admin, kind);
       expect(res.status).toBe(200);
       expect(res.headers.get('content-type')).toBe('text/csv; charset=utf-8');
-      expect(res.headers.get('content-disposition')).toMatch(new RegExp(`^attachment; filename="investally-${fragment}-\\d{4}-\\d{2}-\\d{2}_\\d{2}h\\d{2}\\.csv"$`));
+      expect(res.headers.get('content-disposition')).toMatch(
+        new RegExp(`^attachment; filename="investally-${fragment}-\\d{4}-\\d{2}-\\d{2}_\\d{2}h\\d{2}\\.csv"$`),
+      );
       expect(res.headers.get('cache-control')).toBe('no-store');
       expect(res.headers.get('x-content-type-options')).toBe('nosniff');
       expect(res.headers.get('content-security-policy')).toContain("default-src 'none'");

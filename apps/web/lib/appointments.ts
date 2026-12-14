@@ -77,15 +77,32 @@ export const startOfLocalDay = (day: string): string => new Date(`${day}T00:00:0
 export const EMPTY_APPOINTMENT_FORM = (defaults: Partial<AppointmentForm> = {}, now: Date = new Date()): AppointmentForm => {
   const next = new Date(now.getTime() + 86400000);
   return {
-    type: 'FINANCE_DIRECTOR', companyId: '', contactId: '', offerId: '', opportunityId: '', date: localDay(next), time: '09:00',
-    durationMinutes: String(DEFAULT_APPOINTMENT_MINUTES), location: '', note: '', ...defaults,
+    type: 'FINANCE_DIRECTOR',
+    companyId: '',
+    contactId: '',
+    offerId: '',
+    opportunityId: '',
+    date: localDay(next),
+    time: '09:00',
+    durationMinutes: String(DEFAULT_APPOINTMENT_MINUTES),
+    location: '',
+    note: '',
+    ...defaults,
   };
 };
 
 export function formFromAppointment(a: Appointment): AppointmentForm {
   return {
-    type: a.type, companyId: a.companyId, contactId: a.contactId ?? '', offerId: a.offerId ?? '', opportunityId: a.opportunityId ?? '', date: localDay(a.startsAt), time: localTime(a.startsAt),
-    durationMinutes: String(a.durationMinutes), location: a.location ?? '', note: a.note ?? '',
+    type: a.type,
+    companyId: a.companyId,
+    contactId: a.contactId ?? '',
+    offerId: a.offerId ?? '',
+    opportunityId: a.opportunityId ?? '',
+    date: localDay(a.startsAt),
+    time: localTime(a.startsAt),
+    durationMinutes: String(a.durationMinutes),
+    location: a.location ?? '',
+    note: a.note ?? '',
   };
 }
 
@@ -139,14 +156,21 @@ export function buildAppointmentBody(form: AppointmentForm, options: { version?:
 
 export type AppointmentAction = 'edit' | 'postpone' | 'hold' | 'cancel';
 export const APPOINTMENT_ACTION_LABEL: Record<AppointmentAction, string> = {
-  edit: 'Modifier', postpone: 'Reporter', hold: 'Marquer comme tenu', cancel: 'Annuler le rendez-vous',
+  edit: 'Modifier',
+  postpone: 'Reporter',
+  hold: 'Marquer comme tenu',
+  cancel: 'Annuler le rendez-vous',
 };
 
 /**
  * Actions proposées : seulement sur un rendez-vous À VENIR, selon les droits de l'utilisateur pour ce type (une visite relève du droit
  * « visite », son annulation de la modification), et « tenu » seulement une fois l'heure de début venue (le serveur re-contrôle tout).
  */
-export function appointmentActions(appointment: Pick<Appointment, 'status' | 'type' | 'startsAt'>, rights: AgendaRights, now: Date = new Date()): AppointmentAction[] {
+export function appointmentActions(
+  appointment: Pick<Appointment, 'status' | 'type' | 'startsAt'>,
+  rights: AgendaRights,
+  now: Date = new Date(),
+): AppointmentAction[] {
   if (appointment.status !== 'PLANNED') return [];
   const visit = appointment.type === 'VISIT';
   const update = visit ? rights.visitUpdate : rights.update;

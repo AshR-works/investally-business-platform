@@ -16,9 +16,9 @@ export function phoneProblem(raw: string): string | null {
   const value = raw.replace(EXOTIC_SPACES, ' ').trim();
   if (/[^0-9+ ]/.test(value)) return 'Le numéro ne peut contenir que des chiffres, des espaces et un « + » au début.';
   const compact = value.replace(/ /g, '');
-  if (compact.indexOf('+', 1) !== -1) return 'Le « + » n\'est accepté qu\'au début du numéro, une seule fois.';
+  if (compact.indexOf('+', 1) !== -1) return "Le « + » n'est accepté qu'au début du numéro, une seule fois.";
   const digits = compact.startsWith('+') ? compact.slice(1) : compact;
-  if (digits.startsWith('0')) return 'Le numéro ne doit pas commencer par 0 : indiquez l\'indicatif du pays (ex. +237 699 12 34 56).';
+  if (digits.startsWith('0')) return "Le numéro ne doit pas commencer par 0 : indiquez l'indicatif du pays (ex. +237 699 12 34 56).";
   if (digits.length > PHONE_MAX_DIGITS) return `Le numéro ne peut pas dépasser ${PHONE_MAX_DIGITS} chiffres.`;
   if (digits.length < PHONE_MIN_DIGITS) return `Le numéro est trop court (${PHONE_MIN_DIGITS} chiffres au moins).`;
   return null;

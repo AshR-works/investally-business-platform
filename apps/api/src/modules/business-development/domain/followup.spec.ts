@@ -6,7 +6,15 @@ const make = (extra: Record<string, unknown> = {}) =>
 
 describe('Relance — planification', () => {
   it('est « à faire » dès la planification ; la note est nettoyée, la version vaut 1', () => {
-    expect(make()).toMatchObject({ status: FollowupStatus.Planned, dueOn: '2026-11-10', channel: FollowupChannel.Call, note: 'Rappeler le DAF', resultNote: null, closedAt: null, version: 1 });
+    expect(make()).toMatchObject({
+      status: FollowupStatus.Planned,
+      dueOn: '2026-11-10',
+      channel: FollowupChannel.Call,
+      note: 'Rappeler le DAF',
+      resultNote: null,
+      closedAt: null,
+      version: 1,
+    });
   });
   it('accepte l’échéance du jour ; une note vide devient « aucune »', () => {
     expect(make({ dueOn: '2026-11-04' }).dueOn).toBe('2026-11-04');
@@ -14,8 +22,14 @@ describe('Relance — planification', () => {
     expect(make({ note: undefined }).note).toBeNull();
   });
   it.each([
-    [{ dueOn: '2026-11-03' }], [{ dueOn: '2026-02-31' }], [{ dueOn: '10/11/2026' }], [{ dueOn: '' }],
-    [{ channel: 'PIGEON' }], [{ channel: '' }], [{ note: 'x'.repeat(501) }], [{ offerId: '' }],
+    [{ dueOn: '2026-11-03' }],
+    [{ dueOn: '2026-02-31' }],
+    [{ dueOn: '10/11/2026' }],
+    [{ dueOn: '' }],
+    [{ channel: 'PIGEON' }],
+    [{ channel: '' }],
+    [{ note: 'x'.repeat(501) }],
+    [{ offerId: '' }],
   ])('refuse %j', (patch) => {
     expect(() => make(patch)).toThrow(expect.objectContaining({ code: 'VALIDATION' }));
   });

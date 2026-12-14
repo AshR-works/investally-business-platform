@@ -35,7 +35,10 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const publicKeyPem = pem(env.JWT_PUBLIC_KEY_PEM);
   if (production && !publicKeyPem) throw new Error('JWT_PUBLIC_KEY_PEM (clé publique du service des comptes) est obligatoire en production');
 
-  const allowedOrigins = (env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean);
+  const allowedOrigins = (env.ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
   if (production && allowedOrigins.length === 0) throw new Error("ALLOWED_ORIGINS (l'adresse de l'application Finance) est obligatoire en production");
   for (const origine of allowedOrigins) {
     if (!/^https?:\/\/[^\s/]+$/.test(origine)) throw new Error(`ALLOWED_ORIGINS : origine invalide « ${origine} » (schéma et hôte, sans chemin)`);
@@ -60,7 +63,7 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
 export function loadFinanceConfig(env: NodeJS.ProcessEnv = process.env): FinanceConfig {
   const production = env.NODE_ENV === 'production';
   const url = (env.COMPTES_INTERNE_URL?.trim() || (production ? '' : 'http://127.0.0.1:3001')).replace(/\/+$/, '');
-  if (!url) throw new Error("COMPTES_INTERNE_URL (adresse interne du service des comptes) est obligatoire en production");
+  if (!url) throw new Error('COMPTES_INTERNE_URL (adresse interne du service des comptes) est obligatoire en production');
   if (!/^https?:\/\/[^\s/]+$/.test(url)) throw new Error(`COMPTES_INTERNE_URL invalide « ${url} » (schéma et hôte, sans chemin)`);
   const jeton = env.COMPTES_SERVICE_TOKEN?.trim() || null;
   if (production && !jeton) throw new Error('COMPTES_SERVICE_TOKEN (jeton de service de la Finance) est obligatoire en production');

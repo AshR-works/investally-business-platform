@@ -11,18 +11,33 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const arg = (name) => { const i = process.argv.indexOf(`--${name}`); return i > -1 ? process.argv[i + 1] : undefined; };
+const arg = (name) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > -1 ? process.argv[i + 1] : undefined;
+};
 const env = arg('env');
 if (!env) {
   console.error('Usage : node scripts/api-docs/run-newman.mjs --env <environnement.json> [--only 00,01,90] [--report <rapport.json>]');
   process.exit(2);
 }
-const only = (arg('only') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+const only = (arg('only') ?? '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
 const collectionPath = join(root, 'docs/api/postman/Investally-API.postman_collection.json');
 const collection = JSON.parse(readFileSync(collectionPath, 'utf8'));
 const folders = collection.item.map((f) => f.name).filter((name) => !/^(00b|91|98)/.test(name) && (only.length === 0 || only.some((o) => name.startsWith(o))));
 const quote = (s) => (process.platform === 'win32' ? `"${s}"` : s);
-const args = ['run', quote(collectionPath), '-e', quote(resolve(env)), '--timeout-request', '30000', ...(arg('report') ? ['--reporters', 'cli,json', '--reporter-json-export', quote(resolve(arg('report')))] : []), ...folders.flatMap((name) => ['--folder', quote(name)])];
+const args = [
+  'run',
+  quote(collectionPath),
+  '-e',
+  quote(resolve(env)),
+  '--timeout-request',
+  '30000',
+  ...(arg('report') ? ['--reporters', 'cli,json', '--reporter-json-export', quote(resolve(arg('report')))] : []),
+  ...folders.flatMap((name) => ['--folder', quote(name)]),
+];
 const result = spawnSync('newman', args, { stdio: 'inherit', shell: process.platform === 'win32' });
 if (result.error) {
   console.error('Newman est introuvable : installez-le avec « npm install -g newman ».');

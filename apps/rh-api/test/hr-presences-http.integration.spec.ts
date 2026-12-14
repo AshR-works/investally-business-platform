@@ -49,10 +49,26 @@ describeDb('Présences déclaratives (HTTP + PostgreSQL)', () => {
     const memberUser = await createUserWithRoles(t, [RoleCode.AccountManager]);
     const peerUser = await createUserWithRoles(t, [RoleCode.AccountManager]);
     const strangerUser = await createUserWithRoles(t, [RoleCode.Support]);
-    const [hr, dir, boss, member, peer, stranger] = [await login(hrUser), await login(dirUser), await login(bossUser), await login(memberUser), await login(peerUser), await login(strangerUser)];
+    const [hr, dir, boss, member, peer, stranger] = [
+      await login(hrUser),
+      await login(dirUser),
+      await login(bossUser),
+      await login(memberUser),
+      await login(peerUser),
+      await login(strangerUser),
+    ];
     const employee = async (name: string, userId: string | null, managerEmployeeId: string | null) => {
       const res = await api.call('POST', '/api/v1/hr/employees', {
-        ...hr, body: { lastName: `${name}-${unique()}`, firstName: name, jobTitle: 'Poste', department: 'Commercial', hiredOn: '2026-01-05', ...(userId ? { userId } : {}), ...(managerEmployeeId ? { managerEmployeeId } : {}) },
+        ...hr,
+        body: {
+          lastName: `${name}-${unique()}`,
+          firstName: name,
+          jobTitle: 'Poste',
+          department: 'Commercial',
+          hiredOn: '2026-01-05',
+          ...(userId ? { userId } : {}),
+          ...(managerEmployeeId ? { managerEmployeeId } : {}),
+        },
       });
       expect(res.status).toBe(201);
       return res.body as { id: string };
@@ -62,11 +78,13 @@ describeDb('Présences déclaratives (HTTP + PostgreSQL)', () => {
     const peerEmp = await employee('Paul', peerUser.id, null);
     return { hr, dir, boss, member, peer, stranger, bossEmp, memberEmp, peerEmp, hrUser, employee };
   }
-  type World = Awaited<ReturnType<typeof world>>;
 
-  const put = (as: As, day: string, mode: string, employeeId?: string) => api.call('PUT', `/api/v1/hr/presences/${day}${employeeId ? `?employeeId=${employeeId}` : ''}`, { ...as, body: { mode } });
-  const del = (as: As, day: string, employeeId?: string) => api.call('DELETE', `/api/v1/hr/presences/${day}${employeeId ? `?employeeId=${employeeId}` : ''}`, as);
-  const board = (as: As, from = addDays(today(), -3), to = addDays(today(), 3), extra = '') => api.call('GET', `/api/v1/hr/presences?from=${from}&to=${to}${extra}`, as);
+  const put = (as: As, day: string, mode: string, employeeId?: string) =>
+    api.call('PUT', `/api/v1/hr/presences/${day}${employeeId ? `?employeeId=${employeeId}` : ''}`, { ...as, body: { mode } });
+  const del = (as: As, day: string, employeeId?: string) =>
+    api.call('DELETE', `/api/v1/hr/presences/${day}${employeeId ? `?employeeId=${employeeId}` : ''}`, as);
+  const board = (as: As, from = addDays(today(), -3), to = addDays(today(), 3), extra = '') =>
+    api.call('GET', `/api/v1/hr/presences?from=${from}&to=${to}${extra}`, as);
 
   it('cycle complet : déclarer → changer → idempotent → retirer ; tout est audité, rien d’autre n’est stocké', async () => {
     const w = await world();
@@ -153,7 +171,10 @@ describeDb('Présences déclaratives (HTTP + PostgreSQL)', () => {
     if (request.body.status === 'PENDING') {
       expect((await put(w.member, day, 'REMOTE')).status).toBe(200);
       expect((await del(w.member, day)).status).toBe(204);
-      const decided = await api.call('POST', `/api/v1/hr/leave/requests/${request.body.id}/decision`, { ...w.boss, body: { decision: 'APPROVE', version: request.body.version } });
+      const decided = await api.call('POST', `/api/v1/hr/leave/requests/${request.body.id}/decision`, {
+        ...w.boss,
+        body: { decision: 'APPROVE', version: request.body.version },
+      });
       expect(decided.status).toBe(200);
     }
     const blocked = await put(w.member, day, 'REMOTE');
@@ -177,7 +198,9 @@ describeDb('Présences déclaratives (HTTP + PostgreSQL)', () => {
     expect(await names(w.member)).toEqual([w.memberEmp.id]);
     expect(await names(w.peer)).toEqual([w.peerEmp.id]);
     expect(await names(w.stranger)).toEqual([]);
-    const row = ((await board(w.boss, day, day)).body.rows as { employeeId: string; entries: { day: string; mode: string }[] }[]).find((r) => r.employeeId === w.memberEmp.id)!;
+    const row = ((await board(w.boss, day, day)).body.rows as { employeeId: string; entries: { day: string; mode: string }[] }[]).find(
+      (r) => r.employeeId === w.memberEmp.id,
+    )!;
     expect(row.entries).toEqual([{ day, mode: 'REMOTE' }]);
     expect((await board(w.boss, day, day)).body).toMatchObject({ viewerEmployeeId: w.bossEmp.id, canDeclareForAll: false, canDeclareForTeam: true });
     expect((await board(w.member, day, day)).body).toMatchObject({ canDeclareForAll: false, canDeclareForTeam: false });
@@ -207,7 +230,11 @@ describeDb('Présences déclaratives (HTTP + PostgreSQL)', () => {
     expect((await put(w.member, day, 'REMOTE')).status).toBe(200);
     expect((await put(w.member, addDays(day, 1), 'TRAVEL')).status).toBe(200);
     const row = ((await board(w.member, day, addDays(day, 2))).body.rows as { entries: { day: string; mode: string }[] }[])[0]!;
-    expect(row.entries).toEqual([{ day, mode: 'REMOTE' }, { day: addDays(day, 1), mode: 'TRAVEL' }, { day: addDays(day, 2), mode: 'ON_SITE' }]);
+    expect(row.entries).toEqual([
+      { day, mode: 'REMOTE' },
+      { day: addDays(day, 1), mode: 'TRAVEL' },
+      { day: addDays(day, 2), mode: 'ON_SITE' },
+    ]);
     // Retirer un jour ne touche pas aux autres.
     expect((await del(w.member, addDays(day, 1))).status).toBe(204);
     const left = await t.prisma.db.presenceDeclaration.findMany({ where: { employeeId: w.memberEmp.id }, orderBy: { day: 'asc' } });
@@ -223,16 +250,32 @@ describeDb('Présences déclaratives (HTTP + PostgreSQL)', () => {
   it('le dépôt refuse une seconde déclaration du même jour par un conflit, même sans passer par le cas d’usage', async () => {
     const w = await world();
     const repo = new PrismaPresenceRepository(t.prisma);
-    const first = PresenceDeclaration.declare({ id: crypto.randomUUID(), employeeId: w.memberEmp.id, day: '2030-03-04', mode: 'REMOTE', declaredByUserId: w.hrUser.id, now: new Date() });
+    const first = PresenceDeclaration.declare({
+      id: crypto.randomUUID(),
+      employeeId: w.memberEmp.id,
+      day: '2030-03-04',
+      mode: 'REMOTE',
+      declaredByUserId: w.hrUser.id,
+      now: new Date(),
+    });
     await repo.save(first);
-    const second = PresenceDeclaration.declare({ id: crypto.randomUUID(), employeeId: w.memberEmp.id, day: '2030-03-04', mode: 'TRAVEL', declaredByUserId: w.hrUser.id, now: new Date() });
+    const second = PresenceDeclaration.declare({
+      id: crypto.randomUUID(),
+      employeeId: w.memberEmp.id,
+      day: '2030-03-04',
+      mode: 'TRAVEL',
+      declaredByUserId: w.hrUser.id,
+      now: new Date(),
+    });
     await expect(repo.save(second)).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringMatching(/déjà déclarée/) });
     expect((await repo.find(w.memberEmp.id, '2030-03-04'))!.mode).toBe('REMOTE');
   });
 
   describe('règles garanties par la base, quoi que fasse l’application', () => {
     const insert = (employeeId: string, day: string, mode: string, extra = '') =>
-      t.prisma.db.$executeRawUnsafe(`INSERT INTO hr.presence_declarations (id, employee_id, day, mode, declared_by_user_id, updated_at${extra ? ', version' : ''}) VALUES (gen_random_uuid(), '${employeeId}'::uuid, '${day}', '${mode}'::"hr"."PresenceMode", gen_random_uuid(), now()${extra ? `, ${extra}` : ''})`);
+      t.prisma.db.$executeRawUnsafe(
+        `INSERT INTO hr.presence_declarations (id, employee_id, day, mode, declared_by_user_id, updated_at${extra ? ', version' : ''}) VALUES (gen_random_uuid(), '${employeeId}'::uuid, '${day}', '${mode}'::"hr"."PresenceMode", gen_random_uuid(), now()${extra ? `, ${extra}` : ''})`,
+      );
 
     it('une seule déclaration par employé et par jour', async () => {
       const w = await world();

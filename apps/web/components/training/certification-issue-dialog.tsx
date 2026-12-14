@@ -9,7 +9,13 @@ const KINDS: CertificationKind[] = ['CERTIFICATE', 'ATTESTATION'];
 const failure = (e: unknown, fallback: string): string => (e instanceof ApiError || e instanceof Error ? e.message : fallback);
 
 /** Délivrer un certificat ou une attestation à un inscrit confirmé (CU-I-60) : le type choisi doit être couvert par les seuils atteints. */
-export function CertificationIssueDialog({ sessionId, learnerName, enrollmentId, onClose, onDone }: {
+export function CertificationIssueDialog({
+  sessionId,
+  learnerName,
+  enrollmentId,
+  onClose,
+  onDone,
+}: {
   sessionId: string;
   learnerName: string;
   enrollmentId: string;
@@ -38,7 +44,9 @@ export function CertificationIssueDialog({ sessionId, learnerName, enrollmentId,
 
   return (
     <Modal title="Délivrer un certificat ou une attestation" onClose={onClose}>
-      <p className="m-0 mb-3"><strong>{learnerName}</strong></p>
+      <p className="m-0 mb-3">
+        <strong>{learnerName}</strong>
+      </p>
       <fieldset aria-describedby={missing ? 'certification-kind-error' : undefined} className="m-0 mb-3 border-0 p-0">
         <legend className="mb-2 p-0 font-semibold">Type délivré</legend>
         {KINDS.map((k) => (
@@ -49,11 +57,23 @@ export function CertificationIssueDialog({ sessionId, learnerName, enrollmentId,
         ))}
       </fieldset>
       <p className="m-0 mb-3 text-ink-2">Refusé si les seuils d’éligibilité ne couvrent pas le type choisi (voir la feuille d’évaluation).</p>
-      {missing && <p id="certification-kind-error" role="alert" className="error">Choisissez le certificat ou l’attestation.</p>}
-      {error && <p role="alert" className="error">{error}</p>}
+      {missing && (
+        <p id="certification-kind-error" role="alert" className="error">
+          Choisissez le certificat ou l’attestation.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <div className="row end">
-        <button type="button" className="secondary" onClick={onClose}>Annuler</button>
-        <button type="button" disabled={busy} onClick={() => void save()}>Délivrer</button>
+        <button type="button" className="secondary" onClick={onClose}>
+          Annuler
+        </button>
+        <button type="button" disabled={busy} onClick={() => void save()}>
+          Délivrer
+        </button>
       </div>
     </Modal>
   );

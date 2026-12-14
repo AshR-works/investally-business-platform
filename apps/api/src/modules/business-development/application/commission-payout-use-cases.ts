@@ -25,7 +25,8 @@ export const PAYOUT_OWNER_TYPE = 'commission';
 export const PROOF_CATEGORY = 'JUSTIFICATIF';
 
 function assertWritable(company: Company): void {
-  if (company.status === CompanyStatus.Archived) throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses commissions ne sont plus modifiables");
+  if (company.status === CompanyStatus.Archived)
+    throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses commissions ne sont plus modifiables");
 }
 
 /**
@@ -47,14 +48,29 @@ export class RegisterCommissionDue {
     if (!link?.commission) return null;
     if (await this.payouts.findByApproval(input.approval.id)) return null;
     const payout = CommissionPayout.due({
-      id: this.ids.next(), companyId: input.company.id, facilitatorId: link.facilitatorId, approvalId: input.approval.id,
+      id: this.ids.next(),
+      companyId: input.company.id,
+      facilitatorId: link.facilitatorId,
+      approvalId: input.approval.id,
       commission: { type: link.commission.type as CommissionType, value: link.commission.value, currency: link.commission.currency },
-      approvalAmount: input.approval.amount, approvalCurrency: input.approval.currency, now: this.clock.now(),
+      approvalAmount: input.approval.amount,
+      approvalCurrency: input.approval.currency,
+      now: this.clock.now(),
     });
     await this.payouts.save(payout);
     const facilitator = await this.facilitators.findById(link.facilitatorId);
-    const view = toPayoutView(payout, { companyName: input.company.name.value, facilitatorName: facilitator ? `${facilitator.firstName} ${facilitator.lastName}` : '—' });
-    await this.audit.record({ actor: input.actor, module: 'business-development', entityType: 'CommissionPayout', entityId: payout.id, action: AuditAction.Create, newValue: { ...view } });
+    const view = toPayoutView(payout, {
+      companyName: input.company.name.value,
+      facilitatorName: facilitator ? `${facilitator.firstName} ${facilitator.lastName}` : '—',
+    });
+    await this.audit.record({
+      actor: input.actor,
+      module: 'business-development',
+      entityType: 'CommissionPayout',
+      entityId: payout.id,
+      action: AuditAction.Create,
+      newValue: { ...view },
+    });
     return view;
   }
 }
@@ -62,7 +78,9 @@ export class RegisterCommissionDue {
 /** Le versement, son entreprise et le nom du facilitateur, dans la portée de l'appelant pour la permission demandée ; sinon « introuvable ». */
 async function payoutInScope(
   repos: { payouts: CommissionPayoutRepository; companies: CompanyRepository; facilitators: FacilitatorRepository },
-  id: string, access: AccessContext, permission: string,
+  id: string,
+  access: AccessContext,
+  permission: string,
 ): Promise<{ payout: CommissionPayout; company: Company; facilitatorName: string }> {
   const payout = await repos.payouts.findById(id);
   const company = payout ? await repos.companies.findById(payout.companyId) : null;
@@ -115,23 +133,44 @@ export class ChangePayoutUseCase {
   async execute(command: PayoutActionCommand): Promise<PayoutView> {
     return this.unitOfWork.run(async () => {
       const { payout, company, facilitatorName } = await payoutInScope(
-        { payouts: this.payouts, companies: this.companies, facilitators: this.facilitators }, command.id, command.access, PERMISSION[command.action],
+        { payouts: this.payouts, companies: this.companies, facilitators: this.facilitators },
+        command.id,
+        command.access,
+        PERMISSION[command.action],
       );
       assertWritable(company);
       if (payout.version !== command.version) throw new DomainError('CONFLICT', STALE);
       const context = { companyName: company.name.value, facilitatorName };
       const before = toPayoutView(payout, context);
       switch (command.action) {
-        case 'release': payout.release(); break;
-        case 'hold': payout.hold(command.reason); break;
-        case 'cancel': payout.cancel(command.reason); break;
-        case 'amount': payout.fixAmount(command.amount ?? ''); break;
-        case 'pay': payout.pay(command.paidOn ?? '', await this.documents.has(PAYOUT_OWNER_TYPE, payout.id, PROOF_CATEGORY), this.clock.now()); break;
+        case 'release':
+          payout.release();
+          break;
+        case 'hold':
+          payout.hold(command.reason);
+          break;
+        case 'cancel':
+          payout.cancel(command.reason);
+          break;
+        case 'amount':
+          payout.fixAmount(command.amount ?? '');
+          break;
+        case 'pay':
+          payout.pay(command.paidOn ?? '', await this.documents.has(PAYOUT_OWNER_TYPE, payout.id, PROOF_CATEGORY), this.clock.now());
+          break;
       }
       await this.payouts.save(payout);
       const saved = (await this.payouts.findById(payout.id)) ?? payout;
       const after = toPayoutView(saved, context);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'CommissionPayout', entityId: payout.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'CommissionPayout',
+        entityId: payout.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -147,7 +186,12 @@ export class GetPayoutHandler {
   ) {}
 
   async execute(query: { id: string; access: AccessContext }): Promise<PayoutView> {
-    const { payout, company, facilitatorName } = await payoutInScope({ payouts: this.payouts, companies: this.companies, facilitators: this.facilitators }, query.id, query.access, 'bd.commission.read');
+    const { payout, company, facilitatorName } = await payoutInScope(
+      { payouts: this.payouts, companies: this.companies, facilitators: this.facilitators },
+      query.id,
+      query.access,
+      'bd.commission.read',
+    );
     return toPayoutView(payout, { companyName: company.name.value, facilitatorName });
   }
 }

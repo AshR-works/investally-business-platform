@@ -48,7 +48,10 @@ describeDb('Rôle d’exécution de l’API V1 (D222)', () => {
     expect((await api.query(`SELECT count(*)::int AS n FROM iam.roles`)).rows[0].n).toBeGreaterThanOrEqual(0);
     await api.query(`SELECT nextval('training.certification_reference_seq')`);
     const id = randomUUID();
-    await api.query(`INSERT INTO audit.audit_logs (id, module, entity_type, entity_id, action, ip_address, device) VALUES ($1, 'iam', 'Essai', 'x', 'CREATE', '127.0.0.1', 'essai')`, [id]);
+    await api.query(
+      `INSERT INTO audit.audit_logs (id, module, entity_type, entity_id, action, ip_address, device) VALUES ($1, 'iam', 'Essai', 'x', 'CREATE', '127.0.0.1', 'essai')`,
+      [id],
+    );
     await expect(api.query(`DELETE FROM audit.audit_logs WHERE id = $1`, [id])).rejects.toThrow(/ajout seul/);
     await expect(api.query(`UPDATE audit.audit_logs SET module = 'x' WHERE id = $1`, [id])).rejects.toThrow(/ajout seul/);
   });
@@ -65,7 +68,13 @@ describeDb('Rôle d’exécution de l’API V1 (D222)', () => {
       [`ALTER ROLE ${nom} SUPERUSER`, /permission denied|droit refusé|must be superuser/i],
     ];
     for (const [sql, attendu] of refus) {
-      await expect([sql, await api.query(sql).then(() => 'ACCEPTÉ', (e: Error) => e.message)]).toEqual([sql, expect.stringMatching(attendu)]);
+      await expect([
+        sql,
+        await api.query(sql).then(
+          () => 'ACCEPTÉ',
+          (e: Error) => e.message,
+        ),
+      ]).toEqual([sql, expect.stringMatching(attendu)]);
     }
   });
 });

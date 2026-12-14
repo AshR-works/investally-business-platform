@@ -37,7 +37,12 @@ export function EvaluationSheetTable({ sessionId, refreshKey }: { sessionId: str
   }, [load, refreshKey]);
 
   if (!canRead) return null;
-  if (error) return <p role="alert" className="error">{error}</p>;
+  if (error)
+    return (
+      <p role="alert" className="error">
+        {error}
+      </p>
+    );
   if (!sheet) return <p aria-live="polite">Chargement…</p>;
 
   const editable = canRecord && sheet.canRecord;
@@ -53,24 +58,41 @@ export function EvaluationSheetTable({ sessionId, refreshKey }: { sessionId: str
             <caption className="sr-only">Évaluations des inscrits</caption>
             <thead>
               <tr>
-                <th scope="col" className="p-2 text-left">Apprenant</th>
-                <th scope="col" className="p-2 text-left">Note</th>
-                <th scope="col" className="p-2 text-left">Présence</th>
-                <th scope="col" className="p-2 text-left">Suggestion</th>
-                {editable && <th scope="col" className="p-2 text-right"><span className="sr-only">Actions</span></th>}
+                <th scope="col" className="p-2 text-left">
+                  Apprenant
+                </th>
+                <th scope="col" className="p-2 text-left">
+                  Note
+                </th>
+                <th scope="col" className="p-2 text-left">
+                  Présence
+                </th>
+                <th scope="col" className="p-2 text-left">
+                  Suggestion
+                </th>
+                {editable && (
+                  <th scope="col" className="p-2 text-right">
+                    <span className="sr-only">Actions</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
               {sheet.rows.map((row) => (
                 <tr key={row.enrollmentId} className="border-t border-line">
-                  <th scope="row" className="p-2 text-left font-semibold">{row.learnerName}</th>
+                  <th scope="row" className="p-2 text-left font-semibold">
+                    {row.learnerName}
+                  </th>
                   <td className="p-2">{scoreText(row.score)}</td>
                   <td className="p-2">{row.attendanceRatePercent} %</td>
-                  <td className="p-2"><Badge tone={SUGGESTION_TONE[row.suggestion]}>{SUGGESTION_LABEL[row.suggestion]}</Badge></td>
+                  <td className="p-2">
+                    <Badge tone={SUGGESTION_TONE[row.suggestion]}>{SUGGESTION_LABEL[row.suggestion]}</Badge>
+                  </td>
                   {editable && (
                     <td className="p-2 text-right">
                       <button type="button" className="secondary" onClick={() => setEditing(row)}>
-                        {row.score === null ? 'Saisir' : 'Corriger'}<span className="sr-only"> la note de {row.learnerName}</span>
+                        {row.score === null ? 'Saisir' : 'Corriger'}
+                        <span className="sr-only"> la note de {row.learnerName}</span>
                       </button>
                     </td>
                   )}
@@ -87,7 +109,10 @@ export function EvaluationSheetTable({ sessionId, refreshKey }: { sessionId: str
           enrollmentId={editing.enrollmentId}
           current={editing.score}
           onClose={() => setEditing(null)}
-          onDone={async () => { setEditing(null); await load(); }}
+          onDone={async () => {
+            setEditing(null);
+            await load();
+          }}
         />
       )}
     </>

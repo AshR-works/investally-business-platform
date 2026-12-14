@@ -14,10 +14,11 @@ describeDb('Historique des connexions et révocation des autres sessions (Postgr
   const history = (token: string, ip: string, query = '') => api.call('GET', `/api/v1/auth/sessions/history${query}`, { token, ip });
 
   describe('historique : toujours le MIEN', () => {
-    it('contient mes connexions réussies et échouées, et aucune de celles d\'un autre utilisateur', async () => {
+    it("contient mes connexions réussies et échouées, et aucune de celles d'un autre utilisateur", async () => {
       const alice = await createUserWithRoles(t, [RoleCode.AccountManager]);
       const bob = await createUserWithRoles(t, [RoleCode.AccountManager]);
-      for (let i = 0; i < 2; i++) await api.call('POST', '/api/v1/auth/login', { body: { email: alice.email, password: 'mauvais mot de passe' }, ip: '10.71.0.1' });
+      for (let i = 0; i < 2; i++)
+        await api.call('POST', '/api/v1/auth/login', { body: { email: alice.email, password: 'mauvais mot de passe' }, ip: '10.71.0.1' });
       await api.call('POST', '/api/v1/auth/login', { body: { email: bob.email, password: 'mauvais mot de passe' }, ip: '10.71.0.2' });
       await api.call('POST', '/api/v1/auth/login', { body: { email: 'inconnu@investally.test', password: 'mauvais mot de passe' }, ip: '10.71.0.3' });
       const a = await mfaSession(t, api, alice.email, '10.71.0.1');
@@ -50,7 +51,8 @@ describeDb('Historique des connexions et révocation des autres sessions (Postgr
 
     it('pagination par curseur : pages disjointes, dernière page sans curseur', async () => {
       const user = await createUserWithRoles(t, [RoleCode.Support]);
-      for (let i = 0; i < 3; i++) await api.call('POST', '/api/v1/auth/login', { body: { email: user.email, password: 'mauvais mot de passe' }, ip: '10.71.2.1' });
+      for (let i = 0; i < 3; i++)
+        await api.call('POST', '/api/v1/auth/login', { body: { email: user.email, password: 'mauvais mot de passe' }, ip: '10.71.2.1' });
       const s = await mfaSession(t, api, user.email, '10.71.2.1');
       const first = await history(s.token, '10.71.2.1', '?limit=2');
       expect(first.body.items).toHaveLength(2);
@@ -64,7 +66,7 @@ describeDb('Historique des connexions et révocation des autres sessions (Postgr
       expect(all.body.items).toHaveLength(4);
     }, 60_000);
 
-    it('paramètres invalides refusés (400) ; un identifiant d\'utilisateur dans la requête est refusé, jamais obéi', async () => {
+    it("paramètres invalides refusés (400) ; un identifiant d'utilisateur dans la requête est refusé, jamais obéi", async () => {
       const alice = await createUserWithRoles(t, [RoleCode.Support]);
       const bob = await createUserWithRoles(t, [RoleCode.Support]);
       const s = await mfaSession(t, api, alice.email, '10.71.3.1');
@@ -83,7 +85,7 @@ describeDb('Historique des connexions et révocation des autres sessions (Postgr
   });
 
   describe('révocation de mes autres sessions', () => {
-    it('coupe mes autres sessions, garde la courante, ne touche personne d\'autre, et trace l\'action', async () => {
+    it("coupe mes autres sessions, garde la courante, ne touche personne d'autre, et trace l'action", async () => {
       const alice = await createUserWithRoles(t, [RoleCode.AccountManager]);
       const bob = await createUserWithRoles(t, [RoleCode.AccountManager]);
       const a1 = await mfaSession(t, api, alice.email, '10.72.0.1');
@@ -111,7 +113,7 @@ describeDb('Historique des connexions et révocation des autres sessions (Postgr
       expect((await api.call('GET', '/api/v1/auth/me', { token: fresh.token, ip: '10.72.1.1' })).status).toBe(200);
     }, 60_000);
 
-    it('aucune cible dans la requête : un identifiant d\'un autre utilisateur est sans effet', async () => {
+    it("aucune cible dans la requête : un identifiant d'un autre utilisateur est sans effet", async () => {
       const alice = await createUserWithRoles(t, [RoleCode.AccountManager]);
       const bob = await createUserWithRoles(t, [RoleCode.AccountManager]);
       const a = await mfaSession(t, api, alice.email, '10.72.2.1');

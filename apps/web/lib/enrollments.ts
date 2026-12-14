@@ -9,7 +9,10 @@ import { cleanPhone, phoneProblem } from './phone';
 export type LearnerKind = 'COMPANY' | 'STUDENT' | 'INDIVIDUAL';
 export const LEARNER_KIND_LABEL: Record<LearnerKind, string> = { COMPANY: 'Entreprise', STUDENT: 'Étudiant', INDIVIDUAL: 'Particulier' };
 /** Les natures « sans entreprise » proposées à la saisie, dans l'ordre de la liste. */
-export const INDIVIDUAL_KINDS = [{ value: 'STUDENT', label: 'Étudiant' }, { value: 'INDIVIDUAL', label: 'Particulier' }] as const;
+export const INDIVIDUAL_KINDS = [
+  { value: 'STUDENT', label: 'Étudiant' },
+  { value: 'INDIVIDUAL', label: 'Particulier' },
+] as const;
 export const LEARNER_KIND_FILTERS = [
   { value: '', label: 'Tous' },
   { value: 'COMPANY', label: 'Entreprises' },
@@ -48,7 +51,11 @@ export const PAYER_TYPE_OPTIONS = [
 ] as const;
 
 /** Qui règle les frais d'un apprenant sans entreprise. */
-export interface Payer { kind: PayerKind; name: string | null; type: PayerType | null }
+export interface Payer {
+  kind: PayerKind;
+  name: string | null;
+  type: PayerType | null;
+}
 
 /** « Lui-même » ou « Famille Ndongo (famille ou proche) ». */
 export function payerText(payer: Payer | null): string {
@@ -129,10 +136,35 @@ export const ENROLLMENT_PERMISSIONS = {
 // ───────────────────────────── Apprenant ─────────────────────────────
 
 /** `withoutCompany` : la case « sans entreprise » (étudiant ou particulier) ; `kind` est alors la nature choisie dans la liste. */
-export interface LearnerForm { companyId: string; withoutCompany: boolean; kind: 'STUDENT' | 'INDIVIDUAL'; lastName: string; firstName: string; email: string; phone: string; contactId: string }
-export const EMPTY_LEARNER_FORM = (companyId = ''): LearnerForm => ({ companyId, withoutCompany: false, kind: 'STUDENT', lastName: '', firstName: '', email: '', phone: '', contactId: '' });
+export interface LearnerForm {
+  companyId: string;
+  withoutCompany: boolean;
+  kind: 'STUDENT' | 'INDIVIDUAL';
+  lastName: string;
+  firstName: string;
+  email: string;
+  phone: string;
+  contactId: string;
+}
+export const EMPTY_LEARNER_FORM = (companyId = ''): LearnerForm => ({
+  companyId,
+  withoutCompany: false,
+  kind: 'STUDENT',
+  lastName: '',
+  firstName: '',
+  email: '',
+  phone: '',
+  contactId: '',
+});
 export const formFromLearner = (l: Learner): LearnerForm => ({
-  companyId: l.companyId ?? '', withoutCompany: l.kind !== 'COMPANY', kind: l.kind === 'INDIVIDUAL' ? 'INDIVIDUAL' : 'STUDENT', lastName: l.lastName, firstName: l.firstName, email: l.email ?? '', phone: l.phone ?? '', contactId: l.contactId ?? '',
+  companyId: l.companyId ?? '',
+  withoutCompany: l.kind !== 'COMPANY',
+  kind: l.kind === 'INDIVIDUAL' ? 'INDIVIDUAL' : 'STUDENT',
+  lastName: l.lastName,
+  firstName: l.firstName,
+  email: l.email ?? '',
+  phone: l.phone ?? '',
+  contactId: l.contactId ?? '',
 });
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -157,7 +189,10 @@ export function validateLearner(form: LearnerForm, editing: boolean): Partial<Re
 
 export function learnerBody(form: LearnerForm, extra: { version?: number; allowDuplicate?: boolean } = {}) {
   const body: Record<string, unknown> = {
-    lastName: form.lastName.trim(), firstName: form.firstName.trim(), email: form.email.trim(), phone: form.phone.trim() ? cleanPhone(form.phone) : '',
+    lastName: form.lastName.trim(),
+    firstName: form.firstName.trim(),
+    email: form.email.trim(),
+    phone: form.phone.trim() ? cleanPhone(form.phone) : '',
   };
   // Un étudiant ou un particulier n'a ni entreprise ni contact : rien de tout cela n'est envoyé.
   if (!form.withoutCompany) body.contactId = form.contactId || null;
@@ -170,8 +205,24 @@ export function learnerBody(form: LearnerForm, extra: { version?: number; allowD
 
 // ───────────────────────────── Inscription ─────────────────────────────
 
-export interface EnrollForm { learnerId: string; sessionId: string; approvalId: string; payerKind: '' | PayerKind; payerName: string; payerType: '' | PayerType; comment: string }
-export const EMPTY_ENROLL_FORM = (learnerId = '', sessionId = ''): EnrollForm => ({ learnerId, sessionId, approvalId: '', payerKind: '', payerName: '', payerType: '', comment: '' });
+export interface EnrollForm {
+  learnerId: string;
+  sessionId: string;
+  approvalId: string;
+  payerKind: '' | PayerKind;
+  payerName: string;
+  payerType: '' | PayerType;
+  comment: string;
+}
+export const EMPTY_ENROLL_FORM = (learnerId = '', sessionId = ''): EnrollForm => ({
+  learnerId,
+  sessionId,
+  approvalId: '',
+  payerKind: '',
+  payerName: '',
+  payerType: '',
+  comment: '',
+});
 
 /**
  * Règles de saisie d'une inscription. Un apprenant d'une entreprise s'inscrit sous un **agrément** ; un étudiant ou un particulier (`individual`) n'en a pas :
@@ -201,12 +252,22 @@ export function validateEnroll(form: EnrollForm, options: readonly ApprovalOptio
 export function enrollBody(form: EnrollForm, individual = false) {
   const payer = form.payerKind === 'THIRD_PARTY' ? { kind: 'THIRD_PARTY', name: form.payerName.trim(), type: form.payerType } : { kind: 'SELF' };
   return {
-    learnerId: form.learnerId, sessionId: form.sessionId, ...(individual ? { payer } : { approvalId: form.approvalId }), ...(form.comment.trim() ? { comment: form.comment.trim() } : {}),
+    learnerId: form.learnerId,
+    sessionId: form.sessionId,
+    ...(individual ? { payer } : { approvalId: form.approvalId }),
+    ...(form.comment.trim() ? { comment: form.comment.trim() } : {}),
   };
 }
 
-export interface ReplaceForm { sessionId: string; approvalId: string }
-export function validateReplace(form: ReplaceForm, current: Pick<Enrollment, 'sessionId'>, options: readonly ApprovalOption[]): Partial<Record<keyof ReplaceForm, string>> {
+export interface ReplaceForm {
+  sessionId: string;
+  approvalId: string;
+}
+export function validateReplace(
+  form: ReplaceForm,
+  current: Pick<Enrollment, 'sessionId'>,
+  options: readonly ApprovalOption[],
+): Partial<Record<keyof ReplaceForm, string>> {
   const errors: Partial<Record<keyof ReplaceForm, string>> = {};
   if (!form.sessionId) errors.sessionId = 'Choisissez la nouvelle session';
   else if (form.sessionId === current.sessionId) errors.sessionId = "Choisissez une autre session que celle de l'inscription actuelle";
@@ -222,7 +283,11 @@ export function validateCancelEnrollment(reason: string): string | undefined {
   return undefined;
 }
 
-export interface EnrollmentActions { confirm: boolean; cancel: boolean; replace: boolean }
+export interface EnrollmentActions {
+  confirm: boolean;
+  cancel: boolean;
+  replace: boolean;
+}
 
 /** Actions possibles sur une inscription selon son état, l'état de sa session et les droits de l'utilisateur. */
 export function enrollmentActions(e: Pick<Enrollment, 'status' | 'sessionStatus'>, can: { confirm: boolean; cancel: boolean }): EnrollmentActions {

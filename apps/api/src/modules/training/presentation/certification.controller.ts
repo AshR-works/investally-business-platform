@@ -21,12 +21,15 @@ export class CertificationController {
     private readonly sheet: GetCertificationSheetHandler,
   ) {}
 
-  @Get() @Protected('training.certification.read')
+  @Get()
+  @Protected('training.certification.read')
   get(@Param('sessionId', ParseUUIDPipe) sessionId: string, @Access() access: AccessContext) {
     return this.sheet.execute({ sessionId, access });
   }
 
-  @Post(':enrollmentId') @HttpCode(201) @Protected('training.certification.issue')
+  @Post(':enrollmentId')
+  @HttpCode(201)
+  @Protected('training.certification.issue')
   post(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @Param('enrollmentId', ParseUUIDPipe) enrollmentId: string,
@@ -39,7 +42,9 @@ export class CertificationController {
   }
 
   /** Révoque la délivrance de cet inscrit, avec justification obligatoire. */
-  @Post(':enrollmentId/revoke') @HttpCode(200) @Protected('training.certification.revoke')
+  @Post(':enrollmentId/revoke')
+  @HttpCode(200)
+  @Protected('training.certification.revoke')
   postRevoke(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @Param('enrollmentId', ParseUUIDPipe) enrollmentId: string,

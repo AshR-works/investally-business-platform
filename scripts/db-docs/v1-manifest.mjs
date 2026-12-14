@@ -25,7 +25,14 @@ if (mode !== 'check' && mode !== 'write') {
 
 /** Tables dont le contenu est de la donnée de RÉFÉRENCE livrée avec la V1 (rôles, droits, types, modèles) : elles ne sont pas vides sur une base neuve. */
 const REFERENCE_TABLES = [
-  'iam.roles', 'iam.permissions', 'iam.role_permissions', 'hr.leave_types', 'hr.leave_settings', 'hr.contract_types', 'hr.journey_templates', 'hr.journey_template_tasks',
+  'iam.roles',
+  'iam.permissions',
+  'iam.role_permissions',
+  'hr.leave_types',
+  'hr.leave_settings',
+  'hr.contract_types',
+  'hr.journey_templates',
+  'hr.journey_template_tasks',
 ];
 
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -78,16 +85,22 @@ if (mode === 'write') {
   const others = [];
   for (const table of tables.filter((t) => !REFERENCE_TABLES.includes(t))) if ((await countOf(client, table)) > 0) others.push(table);
   if (others.length > 0) throw new Error(`La base n'est pas neuve : des données métier existent (${others.join(', ')}).`);
-  const applied = (await client.query('SELECT migration_name AS name, checksum FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL ORDER BY migration_name')).rows;
+  const applied = (
+    await client.query(
+      'SELECT migration_name AS name, checksum FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL ORDER BY migration_name',
+    )
+  ).rows;
   const disk = migrationsOnDisk();
-  if (applied.length !== disk.length || applied.some((a, i) => a.name !== disk[i].name)) throw new Error('Les migrations appliquées ne sont pas celles du dossier : migrez la base avant d\'écrire le manifeste.');
+  if (applied.length !== disk.length || applied.some((a, i) => a.name !== disk[i].name))
+    throw new Error("Les migrations appliquées ne sont pas celles du dossier : migrez la base avant d'écrire le manifeste.");
   // La somme de contrôle de Prisma est celle du fichier : si elle diffère de la nôtre, on le dit au lieu de se tromper en silence.
   const mismatch = applied.filter((a, i) => a.checksum !== disk[i].sha256).map((a) => a.name);
   if (mismatch.length > 0) throw new Error(`La somme de contrôle de Prisma diffère de celle du fichier pour : ${mismatch.join(', ')}`);
   await client.end();
   const manifest = {
     version: 'V1',
-    description: 'Base de données de production V1 : migrations figées (jamais modifiées) et données de référence d\'une base neuve (aucun compte, aucune donnée métier).',
+    description:
+      "Base de données de production V1 : migrations figées (jamais modifiées) et données de référence d'une base neuve (aucun compte, aucune donnée métier).",
     migrations: disk,
     referenceData: reference,
     tablesCount: tables.length,
@@ -120,7 +133,8 @@ if (afterV1.length > 0) note(`ℹ Migrations après la V1 (${afterV1.length}) : 
 const client = await connect();
 if (client) {
   note('\n▶ Base de données');
-  const applied = (await client.query('SELECT migration_name AS name, checksum, finished_at, rolled_back_at FROM _prisma_migrations ORDER BY migration_name')).rows;
+  const applied = (await client.query('SELECT migration_name AS name, checksum, finished_at, rolled_back_at FROM _prisma_migrations ORDER BY migration_name'))
+    .rows;
   const done = applied.filter((a) => a.finished_at && !a.rolled_back_at);
   const unfinished = applied.filter((a) => !a.finished_at || a.rolled_back_at);
   for (const a of unfinished) fail(`migration non terminée ou annulée dans la base : ${a.name}`);

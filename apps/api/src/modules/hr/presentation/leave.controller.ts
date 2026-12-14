@@ -5,14 +5,40 @@ import { actorContextFrom } from '@investally/noyau';
 import { Access, CurrentActor, Protected } from '../../iam';
 import type { AccessContext, AuthenticatedActor } from '../../iam';
 import {
-  AddHolidayUseCase, AdjustBalanceUseCase, CancelLeaveUseCase, CreateLeaveTypeUseCase, DecideLeaveUseCase, GetLeaveBalanceHandler, GetLeaveRequestHandler, GetLeaveSettingsHandler,
-  GetTeamCalendarHandler, ListAdjustmentsHandler, ListHolidaysHandler, ListLeaveRequestsHandler, ListLeaveTypesHandler, RemoveHolidayUseCase, RequestLeaveUseCase,
-  UpdateLeaveSettingsUseCase, UpdateLeaveTypeUseCase,
+  AddHolidayUseCase,
+  AdjustBalanceUseCase,
+  CancelLeaveUseCase,
+  CreateLeaveTypeUseCase,
+  DecideLeaveUseCase,
+  GetLeaveBalanceHandler,
+  GetLeaveRequestHandler,
+  GetLeaveSettingsHandler,
+  GetTeamCalendarHandler,
+  ListAdjustmentsHandler,
+  ListHolidaysHandler,
+  ListLeaveRequestsHandler,
+  ListLeaveTypesHandler,
+  RemoveHolidayUseCase,
+  RequestLeaveUseCase,
+  UpdateLeaveSettingsUseCase,
+  UpdateLeaveTypeUseCase,
 } from '../application/leave-use-cases';
 import type { ListLeaveRequestsQuery } from '../application/leave-use-cases';
 import {
-  AddHolidayDto, AdjustBalanceDto, CancelLeaveDto, CreateLeaveTypeDto, DecideLeaveDto, HolidaysQueryDto, LeaveBalanceDto, ListAdjustmentsDto, ListLeaveRequestsDto, ListLeaveTypesDto,
-  RequestLeaveDto, TeamCalendarDto, UpdateLeaveSettingsDto, UpdateLeaveTypeDto,
+  AddHolidayDto,
+  AdjustBalanceDto,
+  CancelLeaveDto,
+  CreateLeaveTypeDto,
+  DecideLeaveDto,
+  HolidaysQueryDto,
+  LeaveBalanceDto,
+  ListAdjustmentsDto,
+  ListLeaveRequestsDto,
+  ListLeaveTypesDto,
+  RequestLeaveDto,
+  TeamCalendarDto,
+  UpdateLeaveSettingsDto,
+  UpdateLeaveTypeDto,
 } from './dto/leave.dto';
 
 /**
@@ -67,14 +93,26 @@ export class LeaveController {
   @Post('requests/:id/decision')
   @HttpCode(200)
   @Protected('hr.leave.approve')
-  decision(@Param('id', ParseUUIDPipe) id: string, @Body() dto: DecideLeaveDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  decision(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DecideLeaveDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.decide.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 
   @Post('requests/:id/cancel')
   @HttpCode(200)
   @Protected('hr.leave.read')
-  cancelRequest(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CancelLeaveDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  cancelRequest(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CancelLeaveDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.cancel.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -107,7 +145,13 @@ export class LeaveController {
 
   @Put('types/:id')
   @Protected('hr.leave.manage')
-  editType(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateLeaveTypeDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  editType(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateLeaveTypeDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.updateType.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 

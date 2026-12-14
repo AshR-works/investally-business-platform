@@ -1,0 +1,3 @@
+# Commits de mise en forme seule, ignorés par « git blame » (git config blame.ignoreRevsFile .git-blame-ignore-revs ; GitHub les ignore d'office).
+# D209 : reformatage du code par Prettier.
+57e0f8baad1248f01a2b30d41aac40b683d5724a

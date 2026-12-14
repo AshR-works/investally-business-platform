@@ -8,7 +8,12 @@ import { dateText } from '../../lib/sessions';
 import { useAuth } from '../../lib/auth-context';
 import { AttendanceDialog } from './attendance-dialog';
 
-interface Editing { enrollmentId: string; learnerName: string; day: string; current: AttendanceStatus | null }
+interface Editing {
+  enrollmentId: string;
+  learnerName: string;
+  day: string;
+  current: AttendanceStatus | null;
+}
 
 const FR_WEEKDAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', timeZone: 'UTC' });
 const weekdayName = (iso: string): string => FR_WEEKDAY.format(new Date(`${iso}T00:00:00.000Z`));
@@ -39,7 +44,12 @@ export function AttendanceSheetTable({ sessionId, refreshKey }: { sessionId: str
   }, [load, refreshKey]);
 
   if (!canRead) return null;
-  if (error) return <p role="alert" className="error">{error}</p>;
+  if (error)
+    return (
+      <p role="alert" className="error">
+        {error}
+      </p>
+    );
   if (!sheet) return <p aria-live="polite">Chargement…</p>;
 
   const editable = canRecord && sheet.canRecord;
@@ -55,10 +65,16 @@ export function AttendanceSheetTable({ sessionId, refreshKey }: { sessionId: str
             <caption className="sr-only">Présences par séance</caption>
             <thead>
               <tr>
-                <th scope="col" className="sticky left-0 z-10 min-w-48 bg-surface p-2 text-left">Apprenant</th>
+                <th scope="col" className="sticky left-0 z-10 min-w-48 bg-surface p-2 text-left">
+                  Apprenant
+                </th>
                 {sheet.days.map((d) => (
                   <th key={d} scope="col" className="min-w-16 p-2 text-center text-xs font-semibold">
-                    <span aria-hidden="true">{weekdayName(d)}<br />{Number(d.slice(8))}</span>
+                    <span aria-hidden="true">
+                      {weekdayName(d)}
+                      <br />
+                      {Number(d.slice(8))}
+                    </span>
                     <span className="sr-only">{dateText(d)}</span>
                   </th>
                 ))}
@@ -67,7 +83,9 @@ export function AttendanceSheetTable({ sessionId, refreshKey }: { sessionId: str
             <tbody>
               {sheet.rows.map((row) => (
                 <tr key={row.enrollmentId} className="border-t border-line">
-                  <th scope="row" className="sticky left-0 z-10 bg-surface p-2 text-left font-semibold">{row.learnerName}</th>
+                  <th scope="row" className="sticky left-0 z-10 bg-surface p-2 text-left font-semibold">
+                    {row.learnerName}
+                  </th>
                   {sheet.days.map((d) => {
                     const status = entryOf(row, d);
                     const label = status ? statusLabel(status) : 'non saisi';
@@ -80,10 +98,17 @@ export function AttendanceSheetTable({ sessionId, refreshKey }: { sessionId: str
                             aria-label={`Présence de ${row.learnerName}, ${dateText(d)} : ${label}. Modifier`}
                             onClick={() => setEditing({ enrollmentId: row.enrollmentId, learnerName: row.learnerName, day: d, current: status })}
                           >
-                            <span aria-hidden="true" className="text-base">{status ? statusSymbol(status) : '+'}</span>
+                            <span aria-hidden="true" className="text-base">
+                              {status ? statusSymbol(status) : '+'}
+                            </span>
                           </button>
                         ) : (
-                          <span className="block p-2"><span aria-hidden="true" className="text-base">{status ? statusSymbol(status) : '·'}</span><span className="sr-only">{label}</span></span>
+                          <span className="block p-2">
+                            <span aria-hidden="true" className="text-base">
+                              {status ? statusSymbol(status) : '·'}
+                            </span>
+                            <span className="sr-only">{label}</span>
+                          </span>
                         )}
                       </td>
                     );
@@ -103,7 +128,10 @@ export function AttendanceSheetTable({ sessionId, refreshKey }: { sessionId: str
           day={editing.day}
           current={editing.current}
           onClose={() => setEditing(null)}
-          onDone={async () => { setEditing(null); await load(); }}
+          onDone={async () => {
+            setEditing(null);
+            await load();
+          }}
         />
       )}
     </>

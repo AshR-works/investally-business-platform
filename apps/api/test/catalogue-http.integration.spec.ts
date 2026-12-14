@@ -56,19 +56,38 @@ describeDb('Catalogue Investudy (HTTP + PostgreSQL)', () => {
 
     const modules = [] as { id: string; title: string }[];
     for (const title of ['Fondations économiques', 'Instruments financiers', 'Réglementation CEMAC']) {
-      const m = await api.call('POST', '/api/v1/modules', { ...w.manager, body: { title: `${title} ${unique()}`, requiresWorkstations: title.startsWith('Instruments') } });
+      const m = await api.call('POST', '/api/v1/modules', {
+        ...w.manager,
+        body: { title: `${title} ${unique()}`, requiresWorkstations: title.startsWith('Instruments') },
+      });
       expect(m.status).toBe(201);
       expect(m.body.requiresWorkstations).toBe(title.startsWith('Instruments'));
       created.modules.push(m.body.id);
       modules.push(m.body);
     }
-    const tr = await api.call('POST', '/api/v1/trainings', { ...w.manager, body: { programId: p.id, title: 'Certificat Expert', prerequisites: 'Aucun', priceAmount: '750000', modulePriceAmount: '125000', moduleIds: [modules[2]!.id, modules[0]!.id] } });
+    const tr = await api.call('POST', '/api/v1/trainings', {
+      ...w.manager,
+      body: {
+        programId: p.id,
+        title: 'Certificat Expert',
+        prerequisites: 'Aucun',
+        priceAmount: '750000',
+        modulePriceAmount: '125000',
+        moduleIds: [modules[2]!.id, modules[0]!.id],
+      },
+    });
     expect(tr.status).toBe(201);
     expect(tr.body).toMatchObject({ programName: p.name, pricing: { currency: 'XAF', full: '750000.00', perModule: '125000.00' }, status: 'ACTIVE' });
-    expect(tr.body.modules.map((m: { title: string; position: number }) => [m.position, m.title.split(' ')[0]])).toEqual([[1, 'Réglementation'], [2, 'Fondations']]);
+    expect(tr.body.modules.map((m: { title: string; position: number }) => [m.position, m.title.split(' ')[0]])).toEqual([
+      [1, 'Réglementation'],
+      [2, 'Fondations'],
+    ]);
     expect((await api.call('GET', `/api/v1/programs/${p.id}`, w.manager)).body.activeTrainings).toBe(1);
 
-    const edited = await api.call('PUT', `/api/v1/trainings/${tr.body.id}`, { ...w.manager, body: { version: 1, priceAmount: null, moduleIds: modules.map((m) => m.id) } });
+    const edited = await api.call('PUT', `/api/v1/trainings/${tr.body.id}`, {
+      ...w.manager,
+      body: { version: 1, priceAmount: null, moduleIds: modules.map((m) => m.id) },
+    });
     expect(edited.status).toBe(200);
     expect(edited.body).toMatchObject({ pricing: { currency: 'XAF', full: null, perModule: '125000.00' }, version: 2 });
     expect(edited.body.modules.map((m: { title: string }) => m.title.split(' ')[0])).toEqual(['Fondations', 'Instruments', 'Réglementation']);
@@ -79,13 +98,21 @@ describeDb('Catalogue Investudy (HTTP + PostgreSQL)', () => {
     expect(archived.body).toMatchObject({ status: 'ARCHIVED', version: 3 });
     expect((await api.call('GET', `/api/v1/programs/${p.id}`, w.manager)).body.activeTrainings).toBe(0);
     expect((await api.call('PUT', `/api/v1/trainings/${tr.body.id}`, { ...w.manager, body: { version: 3, title: 'Autre' } })).status).toBe(422);
-    expect((await api.call('POST', `/api/v1/trainings/${tr.body.id}/status`, { ...w.manager, body: { version: 3, action: 'reactivate' } })).body.status).toBe('ACTIVE');
+    expect((await api.call('POST', `/api/v1/trainings/${tr.body.id}/status`, { ...w.manager, body: { version: 3, action: 'reactivate' } })).body.status).toBe(
+      'ACTIVE',
+    );
 
-    const room = await api.call('POST', '/api/v1/rooms', { ...w.manager, body: { name: `Salle de marchés ${unique()}`, learnerSeats: 14, unavailableSeats: 1, trainerSeats: 1, equipment: 'Terminaux de marché' } });
+    const room = await api.call('POST', '/api/v1/rooms', {
+      ...w.manager,
+      body: { name: `Salle de marchés ${unique()}`, learnerSeats: 14, unavailableSeats: 1, trainerSeats: 1, equipment: 'Terminaux de marché' },
+    });
     expect(room.status).toBe(201);
     created.rooms.push(room.body.id);
     expect(room.body).toMatchObject({ kind: 'WORKSTATIONS', learnerSeats: 14, unavailableSeats: 1, trainerSeats: 1, usableSeats: 13 });
-    const meeting = await api.call('POST', '/api/v1/rooms', { ...w.manager, body: { name: `Salle de réunion ${unique()}`, kind: 'CLASSROOM', learnerSeats: 16, trainerSeats: 0, equipment: 'Écran 65 pouces' } });
+    const meeting = await api.call('POST', '/api/v1/rooms', {
+      ...w.manager,
+      body: { name: `Salle de réunion ${unique()}`, kind: 'CLASSROOM', learnerSeats: 16, trainerSeats: 0, equipment: 'Écran 65 pouces' },
+    });
     expect(meeting.status).toBe(201);
     created.rooms.push(meeting.body.id);
     expect(meeting.body).toMatchObject({ kind: 'CLASSROOM', usableSeats: 16, trainerSeats: 0 });
@@ -97,9 +124,15 @@ describeDb('Catalogue Investudy (HTTP + PostgreSQL)', () => {
     expect(toggled.body.requiresWorkstations).toBe(true);
     const rhythms = await api.call('GET', '/api/v1/rhythms', w.manager);
     expect(rhythms.status).toBe(200);
-    expect(rhythms.body.map((r: { code: string; open: boolean; totalHours: number }) => [r.code, r.open, r.totalHours])).toEqual([['DAY', true, 35], ['EVENING', false, 30]]);
+    expect(rhythms.body.map((r: { code: string; open: boolean; totalHours: number }) => [r.code, r.open, r.totalHours])).toEqual([
+      ['DAY', true, 35],
+      ['EVENING', false, 30],
+    ]);
     const user = await createUserWithRoles(t, [RoleCode.Trainer]);
-    const trainer = await api.call('POST', '/api/v1/trainers', { ...w.manager, body: { lastName: 'Mballa', firstName: 'Estelle', email: `Estelle.${unique()}@exemple.test`, phone: '+237 6 70 11 22 33', userId: user.id } });
+    const trainer = await api.call('POST', '/api/v1/trainers', {
+      ...w.manager,
+      body: { lastName: 'Mballa', firstName: 'Estelle', email: `Estelle.${unique()}@exemple.test`, phone: '+237 6 70 11 22 33', userId: user.id },
+    });
     expect(trainer.status).toBe(201);
     created.trainers.push(trainer.body.id);
     expect(trainer.body).toMatchObject({ internal: true, phone: '+237670112233' });
@@ -191,10 +224,16 @@ describeDb('Catalogue Investudy (HTTP + PostgreSQL)', () => {
   it('règles garanties par la base : durée, prix, capacité, téléphone, e-mail, unicité, version, programme existant', async () => {
     const w = await roles();
     const p = await program(w.manager);
-    const t1 = await api.call('POST', '/api/v1/trainings', { ...w.manager, body: { programId: p.id, title: 'Base', priceAmount: '1000', modulePriceAmount: '300' } });
+    const t1 = await api.call('POST', '/api/v1/trainings', {
+      ...w.manager,
+      body: { programId: p.id, title: 'Base', priceAmount: '1000', modulePriceAmount: '300' },
+    });
     const room = await api.call('POST', '/api/v1/rooms', { ...w.manager, body: { name: `Salle ${unique()}`, learnerSeats: 10 } });
     created.rooms.push(room.body.id);
-    const trainer = await api.call('POST', '/api/v1/trainers', { ...w.manager, body: { lastName: 'A', firstName: 'B', email: `base.${unique()}@exemple.test` } });
+    const trainer = await api.call('POST', '/api/v1/trainers', {
+      ...w.manager,
+      body: { lastName: 'A', firstName: 'B', email: `base.${unique()}@exemple.test` },
+    });
     created.trainers.push(trainer.body.id);
     const db = t.prisma.db;
     const sql = (q: string) => expect(db.$executeRawUnsafe(q)).rejects.toThrow();
@@ -205,7 +244,9 @@ describeDb('Catalogue Investudy (HTTP + PostgreSQL)', () => {
     const mod2 = await api.call('POST', '/api/v1/modules', { ...w.manager, body: { title: `Module ${unique()}` } });
     created.modules.push(mod2.body.id);
     await sql(`INSERT INTO training.training_modules (training_id, module_id, position) VALUES ('${t1.body.id}'::uuid, '${mod2.body.id}'::uuid, 1)`);
-    await sql(`INSERT INTO training.training_modules (training_id, module_id, position) VALUES ('${t1.body.id}'::uuid, '${'0'.repeat(8)}-0000-4000-8000-${'0'.repeat(12)}'::uuid, 2)`);
+    await sql(
+      `INSERT INTO training.training_modules (training_id, module_id, position) VALUES ('${t1.body.id}'::uuid, '${'0'.repeat(8)}-0000-4000-8000-${'0'.repeat(12)}'::uuid, 2)`,
+    );
     await sql(`DELETE FROM training.modules WHERE id = '${mod.body.id}'::uuid`);
     await sql(`UPDATE training.modules SET version = 0 WHERE id = '${mod.body.id}'::uuid`);
     await sql(`UPDATE training.trainings SET module_price_amount = 0 WHERE id = '${t1.body.id}'::uuid`);
@@ -214,7 +255,9 @@ describeDb('Catalogue Investudy (HTTP + PostgreSQL)', () => {
     await sql(`UPDATE training.trainings SET price_currency = NULL WHERE id = '${t1.body.id}'::uuid`);
     await sql(`UPDATE training.trainings SET version = 0 WHERE id = '${t1.body.id}'::uuid`);
     await sql(`UPDATE training.trainings SET program_id = '${'0'.repeat(8)}-0000-4000-8000-${'0'.repeat(12)}'::uuid WHERE id = '${t1.body.id}'::uuid`);
-    await sql(`INSERT INTO training.trainings (id, program_id, title, title_key, status, version, updated_at) VALUES (gen_random_uuid(), '${p.id}'::uuid, 'Base', 'base', 'ACTIVE', 1, now())`);
+    await sql(
+      `INSERT INTO training.trainings (id, program_id, title, title_key, status, version, updated_at) VALUES (gen_random_uuid(), '${p.id}'::uuid, 'Base', 'base', 'ACTIVE', 1, now())`,
+    );
     await sql(`UPDATE training.rooms SET learner_seats = 0 WHERE id = '${room.body.id}'::uuid`);
     await sql(`UPDATE training.rooms SET learner_seats = 1001 WHERE id = '${room.body.id}'::uuid`);
     await sql(`UPDATE training.rooms SET unavailable_seats = 11 WHERE id = '${room.body.id}'::uuid`);
@@ -222,7 +265,9 @@ describeDb('Catalogue Investudy (HTTP + PostgreSQL)', () => {
     await sql(`UPDATE training.rooms SET trainer_seats = 11 WHERE id = '${room.body.id}'::uuid`);
     await sql(`UPDATE training.trainers SET phone = '12' WHERE id = '${trainer.body.id}'::uuid`);
     await sql(`UPDATE training.trainers SET email = NULL WHERE id = '${trainer.body.id}'::uuid`);
-    await sql(`UPDATE training.programs SET name_key = (SELECT name_key FROM training.programs WHERE id <> '${p.id}'::uuid LIMIT 1) WHERE id = '${p.id}'::uuid`);
+    await sql(
+      `UPDATE training.programs SET name_key = (SELECT name_key FROM training.programs WHERE id <> '${p.id}'::uuid LIMIT 1) WHERE id = '${p.id}'::uuid`,
+    );
   }, 240_000);
 
   it('verrou optimiste AU NIVEAU DE LA BASE : deux modifications sur la même version, la seconde est refusée', async () => {

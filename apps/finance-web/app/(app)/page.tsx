@@ -25,9 +25,10 @@ export default function AccueilFinance() {
       .then((espace) => actif && setEtat({ kind: 'pret', espace }))
       .catch((error: unknown) => {
         if (!actif) return;
-        const message = error instanceof ApiError && error.status === 403
-          ? 'Votre compte n’a pas de droit sur la plateforme Finance. Demandez un rôle Finance à l’administrateur des comptes.'
-          : 'La plateforme Finance ne répond pas. Réessayez dans un instant.';
+        const message =
+          error instanceof ApiError && error.status === 403
+            ? 'Votre compte n’a pas de droit sur la plateforme Finance. Demandez un rôle Finance à l’administrateur des comptes.'
+            : 'La plateforme Finance ne répond pas. Réessayez dans un instant.';
         setEtat({ kind: 'erreur', message });
       });
     return () => {
@@ -46,11 +47,21 @@ export default function AccueilFinance() {
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
           <h2>Votre accès</h2>
-          {etat.kind === 'chargement' && <p role="status" className="hint">Vérification de votre accès…</p>}
-          {etat.kind === 'erreur' && <p role="alert" className="error">{etat.message}</p>}
+          {etat.kind === 'chargement' && (
+            <p role="status" className="hint">
+              Vérification de votre accès…
+            </p>
+          )}
+          {etat.kind === 'erreur' && (
+            <p role="alert" className="error">
+              {etat.message}
+            </p>
+          )}
           {etat.kind === 'pret' && (
             <>
-              <p role="status" className="notice">Accès confirmé par la plateforme Finance.</p>
+              <p role="status" className="notice">
+                Accès confirmé par la plateforme Finance.
+              </p>
               <dl className="m-0 grid gap-3">
                 <div>
                   <dt className="font-semibold">Personne connectée</dt>
@@ -64,7 +75,9 @@ export default function AccueilFinance() {
                   <dt className="font-semibold">Droits sur cette plateforme</dt>
                   <dd className="m-0">
                     <ul className="m-0 pl-5">
-                      {etat.espace.droits.map((droit) => <li key={droit}>{droitLisible(droit)}</li>)}
+                      {etat.espace.droits.map((droit) => (
+                        <li key={droit}>{droitLisible(droit)}</li>
+                      ))}
                     </ul>
                   </dd>
                 </div>
@@ -79,7 +92,9 @@ export default function AccueilFinance() {
           <ol className="m-0 grid gap-3 pl-5">
             {ETAPES.map((etape) => (
               <li key={etape.code}>
-                <strong>{etape.code} — {etape.titre}</strong>
+                <strong>
+                  {etape.code} — {etape.titre}
+                </strong>
                 <span className="block text-ink-2">{etape.contenu}</span>
               </li>
             ))}

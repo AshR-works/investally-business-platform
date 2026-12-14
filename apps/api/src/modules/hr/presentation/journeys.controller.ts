@@ -5,7 +5,13 @@ import { actorContextFrom } from '@investally/noyau';
 import { Access, CurrentActor, Protected } from '../../iam';
 import type { AccessContext, AuthenticatedActor } from '../../iam';
 import {
-  CancelJourneyUseCase, CompleteJourneyTaskUseCase, GetJourneyHandler, LaunchJourneyUseCase, ListJourneyTemplatesHandler, ListJourneysHandler, ReopenJourneyTaskUseCase,
+  CancelJourneyUseCase,
+  CompleteJourneyTaskUseCase,
+  GetJourneyHandler,
+  LaunchJourneyUseCase,
+  ListJourneyTemplatesHandler,
+  ListJourneysHandler,
+  ReopenJourneyTaskUseCase,
   UpdateJourneyTemplateUseCase,
 } from '../application/journey-use-cases';
 import { JourneyVersionDto, LaunchJourneyDto, ListJourneysDto, UpdateTemplateDto } from './dto/journey.dto';
@@ -38,7 +44,13 @@ export class JourneysController {
 
   @Put('templates/:kind')
   @Protected('hr.journey.manage')
-  editTemplate(@Param('kind') kind: string, @Body() dto: UpdateTemplateDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  editTemplate(
+    @Param('kind') kind: string,
+    @Body() dto: UpdateTemplateDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.updateTemplate.execute({ ...dto, kind, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -65,21 +77,41 @@ export class JourneysController {
   @Post(':id/tasks/:taskId/complete')
   @HttpCode(200)
   @Protected('hr.journey.manage')
-  check(@Param('id', ParseUUIDPipe) id: string, @Param('taskId', ParseUUIDPipe) taskId: string, @Body() dto: JourneyVersionDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  check(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('taskId', ParseUUIDPipe) taskId: string,
+    @Body() dto: JourneyVersionDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.complete.execute({ ...dto, id, taskId, access, actor: actorContextFrom(req, actor) });
   }
 
   @Post(':id/tasks/:taskId/reopen')
   @HttpCode(200)
   @Protected('hr.journey.manage')
-  uncheck(@Param('id', ParseUUIDPipe) id: string, @Param('taskId', ParseUUIDPipe) taskId: string, @Body() dto: JourneyVersionDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  uncheck(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('taskId', ParseUUIDPipe) taskId: string,
+    @Body() dto: JourneyVersionDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.reopen.execute({ ...dto, id, taskId, access, actor: actorContextFrom(req, actor) });
   }
 
   @Post(':id/cancel')
   @HttpCode(200)
   @Protected('hr.journey.manage')
-  stop(@Param('id', ParseUUIDPipe) id: string, @Body() dto: JourneyVersionDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  stop(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: JourneyVersionDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.cancel.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 }

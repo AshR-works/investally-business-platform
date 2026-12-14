@@ -5,9 +5,23 @@ import { actorContextFrom } from '@investally/noyau';
 import { Access, CurrentActor, Protected } from '../../iam';
 import type { AccessContext, AuthenticatedActor } from '../../iam';
 import {
-  AdvanceOpportunityUseCase, CloseOpportunityUseCase, CreateOpportunityUseCase, GetOpportunityHandler, GrantWaiverUseCase, ListOpportunitiesHandler, UpdateOpportunityUseCase,
+  AdvanceOpportunityUseCase,
+  CloseOpportunityUseCase,
+  CreateOpportunityUseCase,
+  GetOpportunityHandler,
+  GrantWaiverUseCase,
+  ListOpportunitiesHandler,
+  UpdateOpportunityUseCase,
 } from '../application/opportunity-use-cases';
-import { AdvanceOpportunityDto, CloseLostDto, CloseWonDto, CreateOpportunityDto, ListOpportunitiesDto, UpdateOpportunityDto, WaiverDto } from './dto/opportunity.dto';
+import {
+  AdvanceOpportunityDto,
+  CloseLostDto,
+  CloseWonDto,
+  CreateOpportunityDto,
+  ListOpportunitiesDto,
+  UpdateOpportunityDto,
+  WaiverDto,
+} from './dto/opportunity.dto';
 
 /**
  * Opportunités commerciales (pipeline). Chaque route est protégée (identité + MFA + permission) ; la PORTÉE est celle de
@@ -48,7 +62,13 @@ export class OpportunitiesController {
 
   @Put(':id')
   @Protected('bd.opportunity.update')
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateOpportunityDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateOpportunityDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.updateOpportunity.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -56,7 +76,13 @@ export class OpportunitiesController {
   @Post(':id/advance')
   @HttpCode(200)
   @Protected('bd.opportunity.advance')
-  advance(@Param('id', ParseUUIDPipe) id: string, @Body() dto: AdvanceOpportunityDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  advance(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AdvanceOpportunityDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.advanceOpportunity.execute({ id, version: dto.version, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -64,7 +90,13 @@ export class OpportunitiesController {
   @Post(':id/waiver')
   @HttpCode(200)
   @Protected('bd.opportunity.override')
-  waiver(@Param('id', ParseUUIDPipe) id: string, @Body() dto: WaiverDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  waiver(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: WaiverDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.grantWaiver.execute({ id, version: dto.version, reason: dto.reason, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -72,15 +104,35 @@ export class OpportunitiesController {
   @Post(':id/close-lost')
   @HttpCode(200)
   @Protected('bd.opportunity.close_lost')
-  closeLost(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CloseLostDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
-    return this.closeOpportunity.execute({ id, version: dto.version, outcome: 'lost', reason: dto.reason, note: dto.note, access, actor: actorContextFrom(req, actor) });
+  closeLost(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CloseLostDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
+    return this.closeOpportunity.execute({
+      id,
+      version: dto.version,
+      outcome: 'lost',
+      reason: dto.reason,
+      note: dto.note,
+      access,
+      actor: actorContextFrom(req, actor),
+    });
   }
 
   /** Clore « gagnée » (Responsable commercial seulement, après l'accord de principe). */
   @Post(':id/close-won')
   @HttpCode(200)
   @Protected('bd.opportunity.close_won')
-  closeWon(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CloseWonDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  closeWon(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CloseWonDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.closeOpportunity.execute({ id, version: dto.version, outcome: 'won', access, actor: actorContextFrom(req, actor) });
   }
 }

@@ -23,7 +23,7 @@ export function parseAttendanceStatus(raw: string): AttendanceStatus {
 /** Le jour doit être un jour de cours (lundi–vendredi) compris dans la période [start, end] de la session (bornes incluses). */
 export function assertDayWithinSession(day: string, start: string, end: string): void {
   if (day < start || day > end) throw new DomainError('VALIDATION', 'Ce jour est hors de la période de la session');
-  if (!isWorkingDay(day)) throw new DomainError('VALIDATION', 'Ce jour n\'est pas un jour de cours (du lundi au vendredi)');
+  if (!isWorkingDay(day)) throw new DomainError('VALIDATION', "Ce jour n'est pas un jour de cours (du lundi au vendredi)");
 }
 
 export interface AttendanceProps {
@@ -44,8 +44,14 @@ export class Attendance extends AggregateRoot {
 
   static record(input: { id: string; enrollmentId: string; day: string; status: string; recordedByUserId: string; now: Date }): Attendance {
     return new Attendance({
-      id: input.id, enrollmentId: input.enrollmentId, day: input.day, status: parseAttendanceStatus(input.status), recordedByUserId: input.recordedByUserId,
-      createdAt: input.now, updatedAt: input.now, version: 1,
+      id: input.id,
+      enrollmentId: input.enrollmentId,
+      day: input.day,
+      status: parseAttendanceStatus(input.status),
+      recordedByUserId: input.recordedByUserId,
+      createdAt: input.now,
+      updatedAt: input.now,
+      version: 1,
     });
   }
 
@@ -58,12 +64,28 @@ export class Attendance extends AggregateRoot {
     this.props = { ...this.props, status: parseAttendanceStatus(input.status), recordedByUserId: input.by, updatedAt: input.now };
   }
 
-  get id(): string { return this.props.id; }
-  get enrollmentId(): string { return this.props.enrollmentId; }
-  get day(): string { return this.props.day; }
-  get status(): AttendanceStatus { return this.props.status; }
-  get recordedByUserId(): string { return this.props.recordedByUserId; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get updatedAt(): Date { return this.props.updatedAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get enrollmentId(): string {
+    return this.props.enrollmentId;
+  }
+  get day(): string {
+    return this.props.day;
+  }
+  get status(): AttendanceStatus {
+    return this.props.status;
+  }
+  get recordedByUserId(): string {
+    return this.props.recordedByUserId;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get updatedAt(): Date {
+    return this.props.updatedAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

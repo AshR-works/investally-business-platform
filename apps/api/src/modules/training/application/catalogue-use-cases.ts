@@ -2,8 +2,17 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, Page, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import {
-  CatalogueListQuery, MODULE_REPOSITORY, ModuleRepository, PROGRAM_REPOSITORY, ProgramRepository, ROOM_REPOSITORY, RoomRepository, TRAINER_REPOSITORY, TrainerRepository,
-  TRAINING_REPOSITORY, TrainingRepository,
+  CatalogueListQuery,
+  MODULE_REPOSITORY,
+  ModuleRepository,
+  PROGRAM_REPOSITORY,
+  ProgramRepository,
+  ROOM_REPOSITORY,
+  RoomRepository,
+  TRAINER_REPOSITORY,
+  TrainerRepository,
+  TRAINING_REPOSITORY,
+  TrainingRepository,
 } from '../domain/catalogue-repositories';
 import { keyOf } from '../domain/catalogue-fields';
 import { CourseModule } from '../domain/course-module';
@@ -13,7 +22,18 @@ import { Room, RoomKind } from '../domain/room';
 import { Trainer } from '../domain/trainer';
 import { Training } from '../domain/training';
 import {
-  ModuleView, ProgramView, RhythmView, RoomView, toModuleView, toProgramView, toRhythmView, toRoomView, toTrainerView, toTrainingView, TrainerView, TrainingView,
+  ModuleView,
+  ProgramView,
+  RhythmView,
+  RoomView,
+  toModuleView,
+  toProgramView,
+  toRhythmView,
+  toRoomView,
+  toTrainerView,
+  toTrainingView,
+  TrainerView,
+  TrainingView,
 } from './catalogue-view';
 
 const MAX_PAGE_SIZE = 100;
@@ -32,9 +52,26 @@ export type StatusAction = 'archive' | 'reactivate';
 
 // ───────────────────────────── Programmes ─────────────────────────────
 
-export interface CreateProgramCommand { name: string; description?: string | null; audience?: string | null; actor: ActorContext }
-export interface UpdateProgramCommand { id: string; version: number; name?: string; description?: string | null; audience?: string | null; actor: ActorContext }
-export interface ChangeStatusCommand { id: string; version: number; action: StatusAction; actor: ActorContext }
+export interface CreateProgramCommand {
+  name: string;
+  description?: string | null;
+  audience?: string | null;
+  actor: ActorContext;
+}
+export interface UpdateProgramCommand {
+  id: string;
+  version: number;
+  name?: string;
+  description?: string | null;
+  audience?: string | null;
+  actor: ActorContext;
+}
+export interface ChangeStatusCommand {
+  id: string;
+  version: number;
+  action: StatusAction;
+  actor: ActorContext;
+}
 
 @Injectable()
 export class CreateProgramUseCase {
@@ -52,7 +89,14 @@ export class CreateProgramUseCase {
       if (await this.programs.existsByName(program.nameKey)) throw new DomainError('CONFLICT', `Un programme nommé « ${program.name} » existe déjà`);
       await this.programs.save(program);
       const view = toProgramView(program);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Program', entityId: program.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Program',
+        entityId: program.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -78,7 +122,15 @@ export class UpdateProgramUseCase {
       }
       await this.programs.save(program);
       const after = toProgramView((await this.programs.findById(program.id)) ?? program);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Program', entityId: program.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Program',
+        entityId: program.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -103,7 +155,15 @@ export class ChangeProgramStatusUseCase {
       await this.programs.save(program);
       const refreshed = (await this.programs.findById(program.id)) ?? program;
       const after = toProgramView(refreshed, (await this.programs.activeTrainingCounts([program.id])).get(program.id) ?? 0);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Program', entityId: program.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Program',
+        entityId: program.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -134,12 +194,27 @@ export class ListProgramsHandler {
 // ───────────────────────────── Certificats (formations) ─────────────────────────────
 
 export interface CreateTrainingCommand {
-  programId: string; title: string; objectives?: string | null; prerequisites?: string | null; priceAmount?: string | number | null;
-  modulePriceAmount?: string | number | null; priceCurrency?: string | null; moduleIds?: readonly string[]; actor: ActorContext;
+  programId: string;
+  title: string;
+  objectives?: string | null;
+  prerequisites?: string | null;
+  priceAmount?: string | number | null;
+  modulePriceAmount?: string | number | null;
+  priceCurrency?: string | null;
+  moduleIds?: readonly string[];
+  actor: ActorContext;
 }
 export interface UpdateTrainingCommand {
-  id: string; version: number; title?: string; objectives?: string | null; prerequisites?: string | null; priceAmount?: string | number | null;
-  modulePriceAmount?: string | number | null; priceCurrency?: string | null; moduleIds?: readonly string[]; actor: ActorContext;
+  id: string;
+  version: number;
+  title?: string;
+  objectives?: string | null;
+  prerequisites?: string | null;
+  priceAmount?: string | number | null;
+  modulePriceAmount?: string | number | null;
+  priceCurrency?: string | null;
+  moduleIds?: readonly string[];
+  actor: ActorContext;
 }
 
 /** Les modules demandés existent ; ceux qui s'ajoutent (absents de `already`) doivent de plus être actifs. */
@@ -149,7 +224,8 @@ async function assertModulesUsable(modules: ModuleRepository, ids: readonly stri
   for (const id of ids) {
     const module = found.get(id);
     if (!module) throw new DomainError('NOT_FOUND', 'Module introuvable');
-    if (module.status === 'ARCHIVED' && !already.includes(id)) throw new DomainError('INVARIANT_VIOLATION', `Le module « ${module.title} » est archivé : on ne peut pas l'ajouter à un certificat`);
+    if (module.status === 'ARCHIVED' && !already.includes(id))
+      throw new DomainError('INVARIANT_VIOLATION', `Le module « ${module.title} » est archivé : on ne peut pas l'ajouter à un certificat`);
   }
 }
 
@@ -191,7 +267,14 @@ export class CreateTrainingUseCase {
       await assertModulesUsable(this.modules, training.moduleIds);
       await this.trainings.save(training);
       const view = await this.views.of(training);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Training', entityId: training.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Training',
+        entityId: training.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -221,7 +304,15 @@ export class UpdateTrainingUseCase {
       await assertModulesUsable(this.modules, training.moduleIds, previousModules);
       await this.trainings.save(training);
       const after = await this.views.of((await this.trainings.findById(training.id)) ?? training);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Training', entityId: training.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Training',
+        entityId: training.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -251,7 +342,15 @@ export class ChangeTrainingStatusUseCase {
       else training.reactivate();
       await this.trainings.save(training);
       const after = await this.views.of((await this.trainings.findById(training.id)) ?? training);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Training', entityId: training.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Training',
+        entityId: training.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -259,7 +358,10 @@ export class ChangeTrainingStatusUseCase {
 
 @Injectable()
 export class GetTrainingHandler {
-  constructor(@Inject(TRAINING_REPOSITORY) private readonly trainings: TrainingRepository, private readonly views: TrainingViews) {}
+  constructor(
+    @Inject(TRAINING_REPOSITORY) private readonly trainings: TrainingRepository,
+    private readonly views: TrainingViews,
+  ) {}
 
   async execute(query: { id: string }): Promise<TrainingView> {
     const training = await this.trainings.findById(query.id);
@@ -284,8 +386,20 @@ export class ListTrainingsHandler {
 
 // ───────────────────────────── Modules ─────────────────────────────
 
-export interface CreateModuleCommand { title: string; description?: string | null; requiresWorkstations?: boolean; actor: ActorContext }
-export interface UpdateModuleCommand { id: string; version: number; title?: string; description?: string | null; requiresWorkstations?: boolean; actor: ActorContext }
+export interface CreateModuleCommand {
+  title: string;
+  description?: string | null;
+  requiresWorkstations?: boolean;
+  actor: ActorContext;
+}
+export interface UpdateModuleCommand {
+  id: string;
+  version: number;
+  title?: string;
+  description?: string | null;
+  requiresWorkstations?: boolean;
+  actor: ActorContext;
+}
 
 @Injectable()
 export class CreateModuleUseCase {
@@ -303,7 +417,14 @@ export class CreateModuleUseCase {
       if (await this.modules.existsByTitle(module.titleKey)) throw new DomainError('CONFLICT', `Un module intitulé « ${module.title} » existe déjà`);
       await this.modules.save(module);
       const view = toModuleView(module);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Module', entityId: module.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Module',
+        entityId: module.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -329,7 +450,15 @@ export class UpdateModuleUseCase {
       }
       await this.modules.save(module);
       const after = toModuleView((await this.modules.findById(module.id)) ?? module);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Module', entityId: module.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Module',
+        entityId: module.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -353,7 +482,15 @@ export class ChangeModuleStatusUseCase {
       else module.reactivate();
       await this.modules.save(module);
       const after = toModuleView((await this.modules.findById(module.id)) ?? module);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Module', entityId: module.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Module',
+        entityId: module.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -390,8 +527,26 @@ export class ListRhythmsHandler {
 
 // ───────────────────────────── Salles ─────────────────────────────
 
-export interface CreateRoomCommand { name: string; kind?: RoomKind; learnerSeats: number; unavailableSeats?: number; trainerSeats?: number; equipment?: string | null; actor: ActorContext }
-export interface UpdateRoomCommand { id: string; version: number; name?: string; kind?: RoomKind; learnerSeats?: number; unavailableSeats?: number; trainerSeats?: number; equipment?: string | null; actor: ActorContext }
+export interface CreateRoomCommand {
+  name: string;
+  kind?: RoomKind;
+  learnerSeats: number;
+  unavailableSeats?: number;
+  trainerSeats?: number;
+  equipment?: string | null;
+  actor: ActorContext;
+}
+export interface UpdateRoomCommand {
+  id: string;
+  version: number;
+  name?: string;
+  kind?: RoomKind;
+  learnerSeats?: number;
+  unavailableSeats?: number;
+  trainerSeats?: number;
+  equipment?: string | null;
+  actor: ActorContext;
+}
 
 @Injectable()
 export class CreateRoomUseCase {
@@ -409,7 +564,14 @@ export class CreateRoomUseCase {
       if (await this.rooms.existsByName(room.nameKey)) throw new DomainError('CONFLICT', `Une salle nommée « ${room.name} » existe déjà`);
       await this.rooms.save(room);
       const view = toRoomView(room);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Room', entityId: room.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Room',
+        entityId: room.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -435,7 +597,15 @@ export class UpdateRoomUseCase {
       }
       await this.rooms.save(room);
       const after = toRoomView((await this.rooms.findById(room.id)) ?? room);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Room', entityId: room.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Room',
+        entityId: room.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -459,7 +629,15 @@ export class ChangeRoomStatusUseCase {
       else room.reactivate();
       await this.rooms.save(room);
       const after = toRoomView((await this.rooms.findById(room.id)) ?? room);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Room', entityId: room.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Room',
+        entityId: room.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -489,11 +667,24 @@ export class ListRoomsHandler {
 // ───────────────────────────── Formateurs ─────────────────────────────
 
 export interface CreateTrainerCommand {
-  lastName: string; firstName: string; specialties?: string | null; email?: string | null; phone?: string | null; userId?: string | null; actor: ActorContext;
+  lastName: string;
+  firstName: string;
+  specialties?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  userId?: string | null;
+  actor: ActorContext;
 }
 export interface UpdateTrainerCommand {
-  id: string; version: number; lastName?: string; firstName?: string; specialties?: string | null; email?: string | null; phone?: string | null;
-  userId?: string | null; actor: ActorContext;
+  id: string;
+  version: number;
+  lastName?: string;
+  firstName?: string;
+  specialties?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  userId?: string | null;
+  actor: ActorContext;
 }
 
 /** Un e-mail et un compte utilisateur ne servent qu'à un seul formateur. */
@@ -523,7 +714,14 @@ export class CreateTrainerUseCase {
       await assertTrainerFree(this.trainers, trainer);
       await this.trainers.save(trainer);
       const view = toTrainerView(trainer);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Trainer', entityId: trainer.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Trainer',
+        entityId: trainer.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -547,7 +745,15 @@ export class UpdateTrainerUseCase {
       await assertTrainerFree(this.trainers, trainer);
       await this.trainers.save(trainer);
       const after = toTrainerView((await this.trainers.findById(trainer.id)) ?? trainer);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Trainer', entityId: trainer.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Trainer',
+        entityId: trainer.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -571,7 +777,15 @@ export class ChangeTrainerStatusUseCase {
       else trainer.reactivate();
       await this.trainers.save(trainer);
       const after = toTrainerView((await this.trainers.findById(trainer.id)) ?? trainer);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Trainer', entityId: trainer.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Trainer',
+        entityId: trainer.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }

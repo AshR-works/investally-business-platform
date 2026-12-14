@@ -100,7 +100,13 @@ export class AuthController {
     try {
       const result = await this.refreshUseCase.execute({ refreshToken: cookie, plateforme, actor: actorContextFrom(req) });
       this.setRefreshCookie(res, plateforme, result.refreshToken, result.refreshTokenExpiresAt);
-      return { accessToken: result.accessToken, accessTokenExpiresAt: result.accessTokenExpiresAt, userId: result.userId, sessionId: result.sessionId, plateforme };
+      return {
+        accessToken: result.accessToken,
+        accessTokenExpiresAt: result.accessTokenExpiresAt,
+        userId: result.userId,
+        sessionId: result.sessionId,
+        plateforme,
+      };
     } catch (error) {
       if (error instanceof DomainError && error.code === 'UNAUTHENTICATED') this.clearRefreshCookie(res, plateforme);
       throw error;
@@ -217,7 +223,12 @@ export class AuthController {
   @Post('change-password')
   @HttpCode(204)
   @UseGuards(AccessTokenGuard)
-  async changePassword(@Body() dto: ChangePasswordDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+  async changePassword(
+    @Body() dto: ChangePasswordDto,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
     this.assertAllowedOrigin(req);
     noStore(res);
     await this.changePasswordUseCase.execute({

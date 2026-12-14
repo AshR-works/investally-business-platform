@@ -27,7 +27,13 @@ export class Facilitator extends AggregateRoot {
   }
 
   static register(input: {
-    id: string; lastName: string; firstName: string; phone: string; comment?: string | null; ownerUserId: string; now: Date;
+    id: string;
+    lastName: string;
+    firstName: string;
+    phone: string;
+    comment?: string | null;
+    ownerUserId: string;
+    now: Date;
   }): Facilitator {
     if (!input.ownerUserId) throw new DomainError('VALIDATION', 'Un facilitateur doit avoir un propriétaire');
     const comment = (input.comment ?? '').trim();
@@ -49,12 +55,28 @@ export class Facilitator extends AggregateRoot {
     return new Facilitator(props);
   }
 
-  get id(): string { return this.props.id; }
-  get lastName(): string { return this.props.lastName; }
-  get firstName(): string { return this.props.firstName; }
-  get phone(): string { return this.props.phone; }
-  get comment(): string | null { return this.props.comment; }
-  get ownerUserId(): string { return this.props.ownerUserId; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get lastName(): string {
+    return this.props.lastName;
+  }
+  get firstName(): string {
+    return this.props.firstName;
+  }
+  get phone(): string {
+    return this.props.phone;
+  }
+  get comment(): string | null {
+    return this.props.comment;
+  }
+  get ownerUserId(): string {
+    return this.props.ownerUserId;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

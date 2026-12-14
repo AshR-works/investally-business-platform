@@ -45,7 +45,14 @@ export class Contact extends AggregateRoot {
   }
 
   static register(input: {
-    id: string; companyId: string; lastName: string; firstName: string; role?: string; email?: string | null; phone?: string | null; now: Date;
+    id: string;
+    companyId: string;
+    lastName: string;
+    firstName: string;
+    role?: string;
+    email?: string | null;
+    phone?: string | null;
+    now: Date;
   }): Contact {
     if (!input.companyId) throw new DomainError('VALIDATION', 'Un contact appartient à une entreprise');
     return new Contact({
@@ -77,15 +84,37 @@ export class Contact extends AggregateRoot {
     this.props = next;
   }
 
-  get id(): string { return this.props.id; }
-  get companyId(): string { return this.props.companyId; }
-  get lastName(): string { return this.props.lastName; }
-  get firstName(): string { return this.props.firstName; }
-  get role(): ContactRole { return this.props.role; }
-  get email(): string | null { return this.props.email; }
-  get phone(): string | null { return this.props.phone; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
-  get nameKey(): string { return contactNameKey(this.props.lastName, this.props.firstName); }
-  get emailKey(): string | null { return this.props.email; }
+  get id(): string {
+    return this.props.id;
+  }
+  get companyId(): string {
+    return this.props.companyId;
+  }
+  get lastName(): string {
+    return this.props.lastName;
+  }
+  get firstName(): string {
+    return this.props.firstName;
+  }
+  get role(): ContactRole {
+    return this.props.role;
+  }
+  get email(): string | null {
+    return this.props.email;
+  }
+  get phone(): string | null {
+    return this.props.phone;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
+  get nameKey(): string {
+    return contactNameKey(this.props.lastName, this.props.firstName);
+  }
+  get emailKey(): string | null {
+    return this.props.email;
+  }
 }

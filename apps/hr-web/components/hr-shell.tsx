@@ -20,7 +20,12 @@ export function HrShell({ children }: { children: ReactNode }) {
   const [drawer, setDrawer] = useState(false);
   const items = visibleNav(profile);
   const active = activeNav(items, pathname);
-  const initials = (profile?.displayName ?? '?').split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase();
+  const initials = (profile?.displayName ?? '?')
+    .split(/\s+/)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
 
   useEffect(() => setDrawer(false), [pathname]);
   useEffect(() => {
@@ -32,7 +37,10 @@ export function HrShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="grid min-h-screen bg-canvas p-3 text-ink max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:p-0 min-[901px]:grid-cols-[272px_minmax(0,1fr)] min-[901px]:gap-3">
-      <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:shadow-[var(--shadow-2)]">
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:shadow-[var(--shadow-2)]"
+      >
         Aller au contenu
       </a>
 
@@ -82,7 +90,9 @@ export function HrShell({ children }: { children: ReactNode }) {
           <div className="ml-auto flex items-center gap-3">
             <ThemeToggle />
             <div className="flex items-center gap-3 border-l border-line py-1 pl-4 pr-2">
-              <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-brand text-sm font-bold text-brand-ink">{initials}</span>
+              <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-brand text-sm font-bold text-brand-ink">
+                {initials}
+              </span>
               <div className="leading-tight max-[900px]:hidden">
                 <strong className="block text-sm">{profile?.displayName}</strong>
                 <span className="text-xs text-ink-2">{profile?.roles.map(roleLabel).join(', ')}</span>

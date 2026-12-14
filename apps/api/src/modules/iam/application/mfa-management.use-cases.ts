@@ -1,15 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork,
-} from '@investally/noyau';
+import { ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import {
-  REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository, SESSION_REPOSITORY, SessionRepository, USER_REPOSITORY, UserRepository,
+  REFRESH_TOKEN_REPOSITORY,
+  RefreshTokenRepository,
+  SESSION_REPOSITORY,
+  SessionRepository,
+  USER_REPOSITORY,
+  UserRepository,
 } from '../domain/auth-repositories';
 import { RECOVERY_CODE_COUNT, formatRecoveryCode } from '../domain/recovery-codes';
-import {
-  RECOVERY_CODE_GENERATOR, RECOVERY_CODE_REPOSITORY, RecoveryCodeGenerator, RecoveryCodeRepository,
-} from './mfa-ports';
+import { RECOVERY_CODE_GENERATOR, RECOVERY_CODE_REPOSITORY, RecoveryCodeGenerator, RecoveryCodeRepository } from './mfa-ports';
 import { PASSWORD_HASHER, PasswordHasher } from './ports';
 
 /** Régénère les 10 codes de secours (les anciens deviennent invalides). Exige un MFA RÉCENT (step-up). */
@@ -45,7 +46,11 @@ export class RegenerateRecoveryCodesUseCase {
     await this.unitOfWork.run(async () => {
       await this.recoveryCodes.replaceAll(user.id, hashes, now);
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.MfaChange,
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: user.id,
+        action: AuditAction.MfaChange,
         newValue: { event: 'recovery_codes_regenerated', recoveryCodes: RECOVERY_CODE_COUNT },
       });
     });
@@ -91,7 +96,11 @@ export class ResetMfaUseCase {
       for (const sessionId of revoked) await this.refreshTokens.revokeBySession(sessionId, now);
 
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.MfaChange,
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: user.id,
+        action: AuditAction.MfaChange,
         newValue: { event: 'reset_by_administrator', sessionsRevoked: revoked.length },
       });
     });

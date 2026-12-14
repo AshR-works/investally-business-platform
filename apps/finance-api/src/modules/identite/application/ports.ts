@@ -22,4 +22,3 @@ export interface SourceEtatDeSession {
   lire(sessionId: string): Promise<EtatDeSession>;
 }
 export const SOURCE_ETAT_DE_SESSION = Symbol('SourceEtatDeSession');
-

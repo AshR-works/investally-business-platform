@@ -25,8 +25,21 @@ describe('Stockage sur disque', () => {
     await storage.put(KEY, Buffer.from('x'));
     expect(await readdir(join(dir, 'ab', 'cd'))).toEqual([KEY.split('/')[2]]);
   });
-  it('refuse toute clé qui n\'a pas la forme attendue : aucune sortie du dossier possible', async () => {
-    const bad = ['../secret', '../../etc/passwd', '/etc/passwd', 'C:' + String.fromCharCode(92) + 'x', 'ab/cd/..', 'ab/cd/AB', 'ab/cd/xyz', `ab/cd/${'0'.repeat(47)}`, `ab/cd/${'0'.repeat(49)}`, `ab/../cd/${'0'.repeat(48)}`, '', `ab/cd/${'0'.repeat(48)}/extra`];
+  it("refuse toute clé qui n'a pas la forme attendue : aucune sortie du dossier possible", async () => {
+    const bad = [
+      '../secret',
+      '../../etc/passwd',
+      '/etc/passwd',
+      'C:' + String.fromCharCode(92) + 'x',
+      'ab/cd/..',
+      'ab/cd/AB',
+      'ab/cd/xyz',
+      `ab/cd/${'0'.repeat(47)}`,
+      `ab/cd/${'0'.repeat(49)}`,
+      `ab/../cd/${'0'.repeat(48)}`,
+      '',
+      `ab/cd/${'0'.repeat(48)}/extra`,
+    ];
     for (const key of bad) {
       await expect(storage.put(key, Buffer.from('x'))).rejects.toThrow('Clé de stockage invalide');
       await expect(storage.get(key)).rejects.toThrow('Clé de stockage invalide');
@@ -36,7 +49,7 @@ describe('Stockage sur disque', () => {
   it('lire une clé absente est une erreur (la base référence un fichier perdu)', async () => {
     await expect(storage.get(KEY)).rejects.toThrow();
   });
-  it('retirer un orphelin : retire le fichier, sans erreur s\'il n\'existe pas (idempotent)', async () => {
+  it("retirer un orphelin : retire le fichier, sans erreur s'il n'existe pas (idempotent)", async () => {
     await storage.put(KEY, Buffer.from('x'));
     await storage.removeOrphan(KEY);
     await expect(storage.get(KEY)).rejects.toThrow();

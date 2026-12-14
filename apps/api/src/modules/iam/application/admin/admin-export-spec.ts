@@ -13,7 +13,30 @@ export const MAX_SESSION_DAYS = 365;
 
 /** En-têtes des trois fichiers (lus par l'interface). */
 export const ADMIN_EXPORT_HEADERS: Record<AdminExportKind, readonly string[]> = {
-  users: ['Identifiant', 'E-mail', 'Nom', 'Statut', 'Rôles', 'Rôles (libellés)', 'Responsable (e-mail)', 'Second facteur actif', 'Dernière connexion', 'Créé le'],
+  users: [
+    'Identifiant',
+    'E-mail',
+    'Nom',
+    'Statut',
+    'Rôles',
+    'Rôles (libellés)',
+    'Responsable (e-mail)',
+    'Second facteur actif',
+    'Dernière connexion',
+    'Créé le',
+  ],
   rights: ['Rôle', 'Rôle (libellé)', 'Second facteur exigé', 'Permission', 'Module', 'Ressource', 'Ressource (libellé)', 'Action', 'Portée'],
-  sessions: ['Session', 'E-mail', 'Nom', 'Connexion', 'Dernière activité', 'Fin', 'État ou motif de fin', 'Adresse IP', 'Appareil', 'Niveau de risque', 'Second facteur vérifié'],
+  sessions: [
+    'Session',
+    'E-mail',
+    'Nom',
+    'Connexion',
+    'Dernière activité',
+    'Fin',
+    'État ou motif de fin',
+    'Adresse IP',
+    'Appareil',
+    'Niveau de risque',
+    'Second facteur vérifié',
+  ],
 };

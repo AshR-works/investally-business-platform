@@ -8,7 +8,9 @@ export class InMemoryAttendances implements AttendanceRepository {
   async save(attendance: Attendance) {
     if (!this.items.includes(attendance)) this.items.push(attendance);
   }
-  async find(enrollmentId: string, day: string) { return this.items.find((a) => a.enrollmentId === enrollmentId && a.day === day) ?? null; }
+  async find(enrollmentId: string, day: string) {
+    return this.items.find((a) => a.enrollmentId === enrollmentId && a.day === day) ?? null;
+  }
   async bySession(enrollmentIds: readonly string[]) {
     return this.items
       .filter((a) => enrollmentIds.includes(a.enrollmentId))

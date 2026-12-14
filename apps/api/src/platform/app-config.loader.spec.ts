@@ -3,7 +3,16 @@ import { loadAppConfig } from './app-config.loader';
 const KEYS = { JWT_PRIVATE_KEY_PEM: 'priv', JWT_PUBLIC_KEY_PEM: 'pub' };
 const MFA_KEY = Buffer.alloc(32, 7).toString('base64');
 const M365 = { EMAIL_PROVIDER: 'microsoft365', M365_TENANT_ID: 't', M365_CLIENT_ID: 'c', M365_CLIENT_SECRET: 's', M365_SENDER: 'crm@investally.test' };
-const PROD = { NODE_ENV: 'production', DOCUMENTS_DIR: '/var/lib/investally/documents', ...KEYS, ALLOWED_ORIGINS: 'https://crm.test', MFA_ENCRYPTION_KEY: MFA_KEY, APP_PUBLIC_URL: 'https://crm.test', RELEASED_DOMAINS: 'iam,hr', ...M365 };
+const PROD = {
+  NODE_ENV: 'production',
+  DOCUMENTS_DIR: '/var/lib/investally/documents',
+  ...KEYS,
+  ALLOWED_ORIGINS: 'https://crm.test',
+  MFA_ENCRYPTION_KEY: MFA_KEY,
+  APP_PUBLIC_URL: 'https://crm.test',
+  RELEASED_DOMAINS: 'iam,hr',
+  ...M365,
+};
 
 describe('loadAppConfig', () => {
   it('autorise le développement sans clé ni configuration (paire éphémère, cookie non sécurisé)', () => {
@@ -23,9 +32,7 @@ describe('loadAppConfig', () => {
   });
 
   it('refuse un cookie non sécurisé en production', () => {
-    expect(() =>
-      loadAppConfig({ NODE_ENV: 'production', ...KEYS, ALLOWED_ORIGINS: 'https://crm.test', COOKIE_SECURE: 'false' }),
-    ).toThrow(/COOKIE_SECURE/);
+    expect(() => loadAppConfig({ NODE_ENV: 'production', ...KEYS, ALLOWED_ORIGINS: 'https://crm.test', COOKIE_SECURE: 'false' })).toThrow(/COOKIE_SECURE/);
   });
 
   it('exige les deux clés ensemble', () => {
@@ -56,11 +63,11 @@ describe('loadAppConfig', () => {
     }
   });
 
-  it('refuse un fournisseur d\'e-mail inconnu', () => {
+  it("refuse un fournisseur d'e-mail inconnu", () => {
     expect(() => loadAppConfig({ EMAIL_PROVIDER: 'sendgrid' })).toThrow(/EMAIL_PROVIDER/);
   });
 
-  it("exige une adresse publique https en production (liens des e-mails) et accepte http en développement", () => {
+  it('exige une adresse publique https en production (liens des e-mails) et accepte http en développement', () => {
     const { APP_PUBLIC_URL, ...withoutUrl } = PROD;
     expect(APP_PUBLIC_URL).toBeTruthy();
     expect(() => loadAppConfig(withoutUrl)).toThrow(/APP_PUBLIC_URL/);
@@ -70,7 +77,7 @@ describe('loadAppConfig', () => {
     expect(loadAppConfig({ ...PROD, APP_PUBLIC_URL: 'https://crm.test///' }).publicUrl).toBe('https://crm.test');
   });
 
-  it("EMAIL_LOG_CONTENT : autorisé en développement, interdit en production, désactivé par défaut", () => {
+  it('EMAIL_LOG_CONTENT : autorisé en développement, interdit en production, désactivé par défaut', () => {
     expect(loadAppConfig({}).email.logContent).toBe(false);
     expect(loadAppConfig({ EMAIL_LOG_CONTENT: 'true' }).email.logContent).toBe(true);
     expect(loadAppConfig({ EMAIL_LOG_CONTENT: 'oui' }).email.logContent).toBe(false); // seule la valeur exacte « true » l'active
@@ -85,8 +92,11 @@ describe('loadAppConfig', () => {
 
   it('en production : cookie sécurisé par défaut, origines lues, retours à la ligne des PEM restaurés', () => {
     const config = loadAppConfig({
-      ...PROD, JWT_PRIVATE_KEY_PEM: 'a\\nb', JWT_PUBLIC_KEY_PEM: 'c\\nd',
-      ALLOWED_ORIGINS: 'https://crm.test, https://autre.test', TRUST_PROXY: 'loopback',
+      ...PROD,
+      JWT_PRIVATE_KEY_PEM: 'a\\nb',
+      JWT_PUBLIC_KEY_PEM: 'c\\nd',
+      ALLOWED_ORIGINS: 'https://crm.test, https://autre.test',
+      TRUST_PROXY: 'loopback',
     });
     expect(config.cookieSecure).toBe(true);
     expect(config.allowedOrigins).toEqual(['https://crm.test', 'https://autre.test']);
@@ -124,7 +134,11 @@ describe('loadAppConfig — relais SMTP de Google Workspace', () => {
   });
 
   it('lit le serveur, le port et le chiffrement quand ils sont donnés', () => {
-    expect(loadAppConfig({ ...PROD_RELAY, SMTP_HOST: 'relais.exemple.test', SMTP_PORT: '2525' }).email.googleRelay).toMatchObject({ host: 'relais.exemple.test', port: 2525, security: 'starttls' });
+    expect(loadAppConfig({ ...PROD_RELAY, SMTP_HOST: 'relais.exemple.test', SMTP_PORT: '2525' }).email.googleRelay).toMatchObject({
+      host: 'relais.exemple.test',
+      port: 2525,
+      security: 'starttls',
+    });
     expect(loadAppConfig({ ...RELAY, SMTP_SECURITY: 'none' }).email.googleRelay?.security).toBe('none');
   });
 

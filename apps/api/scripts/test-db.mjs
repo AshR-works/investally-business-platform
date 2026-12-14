@@ -20,7 +20,7 @@ const port = Number(process.env.TEST_DB_PORT ?? 54329);
 const user = 'investally_test';
 const password = randomBytes(12).toString('hex');
 const database = 'investally_test';
-const dataDir = join(tmpdir(), `investally-crm-test-pg-${process.pid}-${randomBytes(4).toString("hex")}`);
+const dataDir = join(tmpdir(), `investally-crm-test-pg-${process.pid}-${randomBytes(4).toString('hex')}`);
 const url = `postgresql://${user}:${password}@127.0.0.1:${port}/${database}`;
 
 const server = new EmbeddedPostgres({
@@ -100,7 +100,8 @@ try {
   // Paquets communs consommés depuis leur dossier dist (D88, CPT-0) : compilés s'ils manquent (clone neuf), dans l'ordre des dépendances.
   const packagesDir = join(root, '..', '..', 'packages');
   for (const name of ['noyau', 'acces', 'audit']) {
-    if (!existsSync(join(packagesDir, name, 'dist', 'index.js'))) await run(`compilation du paquet ${name}`, [join(root, 'node_modules/typescript/bin/tsc'), '-p', join(packagesDir, name, 'tsconfig.build.json')]);
+    if (!existsSync(join(packagesDir, name, 'dist', 'index.js')))
+      await run(`compilation du paquet ${name}`, [join(root, 'node_modules/typescript/bin/tsc'), '-p', join(packagesDir, name, 'tsconfig.build.json')]);
   }
   console.log(`▶ Démarrage de PostgreSQL embarqué sur 127.0.0.1:${port}`);
   await server.initialise();
@@ -113,7 +114,8 @@ try {
   await run('prisma migrate status', [prisma, 'migrate', 'status']);
   await seedGenericData();
   // Diagnostic facultatif (TEST_DB_DIAG=1) : un processus à part décrit toutes les 45 s les connexions actives (D149).
-  if (process.env.TEST_DB_DIAG === '1') diag = spawn(process.execPath, [join(root, 'scripts/pg-diag.mjs')], { cwd: root, stdio: 'inherit', env: { ...process.env, DATABASE_URL: url } });
+  if (process.env.TEST_DB_DIAG === '1')
+    diag = spawn(process.execPath, [join(root, 'scripts/pg-diag.mjs')], { cwd: root, stdio: 'inherit', env: { ...process.env, DATABASE_URL: url } });
 
   if (keep) {
     console.log(`\n✔ Base prête. DATABASE_URL=${url}\n  (Ctrl+C pour arrêter et tout supprimer)`);
@@ -123,7 +125,7 @@ try {
     });
     await new Promise(() => {});
   } else {
-    await run('tests d\'intégration', [
+    await run("tests d'intégration", [
       join(root, 'node_modules/jest/bin/jest.js'),
       '--runInBand',
       // Les tests rendent la main, mais une connexion à la base laissée ouverte par une suite empêche Jest de quitter (la tâche tournait 22 h) : on le force à la fin (D164).
@@ -136,7 +138,7 @@ try {
       // Cibler un fichier : `node scripts/test-db.mjs --tests=rbac-http` (par défaut, toute la suite d'intégration).
       process.argv.find((a) => a.startsWith('--tests='))?.slice('--tests='.length) ?? 'integration',
     ]);
-    console.log('\n✔ Tests d\'intégration terminés');
+    console.log("\n✔ Tests d'intégration terminés");
   }
 } catch (error) {
   console.error(`\n✘ ${error.message}`);

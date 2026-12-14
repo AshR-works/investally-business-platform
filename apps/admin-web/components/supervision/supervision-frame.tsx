@@ -13,7 +13,15 @@ import { SUPERVISION_VIEWS } from '../../lib/supervision';
  * Cadre commun des écrans de supervision (D93, CPT4-4) : titre, sous-menu des cinq vues (liens, la vue courante est
  * annoncée) et refus net si le profil n'a pas le droit de la vue. Lecture seule : aucun bouton d'action ici.
  */
-export function SupervisionFrame({ view, description, children }: { view: (typeof SUPERVISION_VIEWS)[number]['id']; description: string; children: ReactNode }) {
+export function SupervisionFrame({
+  view,
+  description,
+  children,
+}: {
+  view: (typeof SUPERVISION_VIEWS)[number]['id'];
+  description: string;
+  children: ReactNode;
+}) {
   const { profile } = useAuth();
   const pathname = usePathname();
   const current = SUPERVISION_VIEWS.find((v) => v.id === view)!;

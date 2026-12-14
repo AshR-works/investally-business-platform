@@ -17,7 +17,8 @@ describe('plan du jeu de données de démonstration', () => {
     expect(COMPANIES).toHaveLength(40);
     expect(new Set(COMPANIES.map((c) => c.name)).size).toBe(40);
     const text = COMPANIES.map((c) => c.sector).join(' | ');
-    for (const sector of ['Banque', 'Fintech', 'Assurance', 'Gestion de patrimoine', 'Société de bourse', 'Télécoms', 'Industrie', '(PME)']) expect(text).toContain(sector);
+    for (const sector of ['Banque', 'Fintech', 'Assurance', 'Gestion de patrimoine', 'Société de bourse', 'Télécoms', 'Industrie', '(PME)'])
+      expect(text).toContain(sector);
     expect(ofKind('company').length).toBeGreaterThanOrEqual(38);
   });
 
@@ -58,26 +59,87 @@ describe('plan du jeu de données de démonstration', () => {
     const need = (key: string, what: string) => expect([what, key, created.has(key)]).toEqual([what, key, true]);
     for (const { op } of plan) {
       switch (op.k) {
-        case 'company': created.add(op.key); if (op.facilitator) created.add(op.facilitator.key); break;
-        case 'companyFacilitator': need(op.key, 'entreprise'); need(op.facilitatorKey, 'facilitateur'); break;
-        case 'commission': case 'companyStatus': need(op.company, 'entreprise'); break;
-        case 'contact': need(op.company, 'entreprise'); created.add(op.key); break;
-        case 'offer': need(op.company, 'entreprise'); created.add(op.key); break;
-        case 'offerAction': case 'receipt': case 'receiptCancel': need(op.offer, 'offre'); break;
-        case 'reassign': need(op.company, 'entreprise'); break;
-        case 'payout': need(op.approval, 'agrément'); break;
-        case 'ambassadorUpdate': need(op.ambassador, 'ambassadeur'); break;
-        case 'followupPlan': need(op.offer, 'offre'); created.add(op.key); break;
-        case 'followupClose': need(op.followup, 'relance'); break;
-        case 'appointment': need(op.company, 'entreprise'); if (op.contact) need(op.contact, 'contact'); if (op.opportunity) need(op.opportunity, 'opportunité'); created.add(op.key); break;
-        case 'appointmentTransition': need(op.appointment, 'rendez-vous'); break;
-        case 'opportunity': need(op.company, 'entreprise'); created.add(op.key); break;
-        case 'advance': case 'waiver': case 'close': need(op.opportunity, 'opportunité'); break;
-        case 'approval': need(op.opportunity, 'opportunité'); created.add(op.key); break;
-        case 'approvalReceive': case 'approvalClose': need(op.approval, 'agrément'); break;
-        case 'ambassador': if (op.company) need(op.company, 'entreprise'); created.add(op.key); break;
-        case 'program': case 'module': case 'room': created.add(op.key); break;
-        case 'training': need(op.program, 'programme'); op.modules.forEach((m) => need(m, 'module')); created.add(op.key); break;
+        case 'company':
+          created.add(op.key);
+          if (op.facilitator) created.add(op.facilitator.key);
+          break;
+        case 'companyFacilitator':
+          need(op.key, 'entreprise');
+          need(op.facilitatorKey, 'facilitateur');
+          break;
+        case 'commission':
+        case 'companyStatus':
+          need(op.company, 'entreprise');
+          break;
+        case 'contact':
+          need(op.company, 'entreprise');
+          created.add(op.key);
+          break;
+        case 'offer':
+          need(op.company, 'entreprise');
+          created.add(op.key);
+          break;
+        case 'offerAction':
+        case 'receipt':
+        case 'receiptCancel':
+          need(op.offer, 'offre');
+          break;
+        case 'reassign':
+          need(op.company, 'entreprise');
+          break;
+        case 'payout':
+          need(op.approval, 'agrément');
+          break;
+        case 'ambassadorUpdate':
+          need(op.ambassador, 'ambassadeur');
+          break;
+        case 'followupPlan':
+          need(op.offer, 'offre');
+          created.add(op.key);
+          break;
+        case 'followupClose':
+          need(op.followup, 'relance');
+          break;
+        case 'appointment':
+          need(op.company, 'entreprise');
+          if (op.contact) need(op.contact, 'contact');
+          if (op.opportunity) need(op.opportunity, 'opportunité');
+          created.add(op.key);
+          break;
+        case 'appointmentTransition':
+          need(op.appointment, 'rendez-vous');
+          break;
+        case 'opportunity':
+          need(op.company, 'entreprise');
+          created.add(op.key);
+          break;
+        case 'advance':
+        case 'waiver':
+        case 'close':
+          need(op.opportunity, 'opportunité');
+          break;
+        case 'approval':
+          need(op.opportunity, 'opportunité');
+          created.add(op.key);
+          break;
+        case 'approvalReceive':
+        case 'approvalClose':
+          need(op.approval, 'agrément');
+          break;
+        case 'ambassador':
+          if (op.company) need(op.company, 'entreprise');
+          created.add(op.key);
+          break;
+        case 'program':
+        case 'module':
+        case 'room':
+          created.add(op.key);
+          break;
+        case 'training':
+          need(op.program, 'programme');
+          op.modules.forEach((m) => need(m, 'module'));
+          created.add(op.key);
+          break;
       }
     }
   });
@@ -149,8 +211,13 @@ describe('plan du jeu de données de démonstration', () => {
     const reassigned = plan.filter((e) => e.op.k === 'reassign');
     for (const event of reassigned) {
       const key = (event.op as { company: string }).company;
-      const later = plan.filter((e) => e.at.getTime() > event.at.getTime() && e.who !== 'commercial' && e.who !== 'finance'
-        && Object.values(e.op).some((v) => typeof v === 'string' && v.startsWith(`${key}`)));
+      const later = plan.filter(
+        (e) =>
+          e.at.getTime() > event.at.getTime() &&
+          e.who !== 'commercial' &&
+          e.who !== 'finance' &&
+          Object.values(e.op).some((v) => typeof v === 'string' && v.startsWith(`${key}`)),
+      );
       expect([key, later.length]).toEqual([key, 0]);
     }
   });
@@ -185,7 +252,11 @@ describe('plan du jeu de données de démonstration', () => {
     expect(ofKind('program')).toHaveLength(1);
     expect(ofKind('module')).toHaveLength(7);
     expect(certificates.map((c) => [c.key, c.modules.length, c.priceAmount, c.modulePriceAmount])).toEqual([
-      ['expert', 7, '750000', '125000'], ['etudiants', 5, '250000', '75000'], ['dirigeants', 5, '500000', '125000'], ['avocats', 4, '500000', '125000'], ['banque', 5, '500000', '125000'],
+      ['expert', 7, '750000', '125000'],
+      ['etudiants', 5, '250000', '75000'],
+      ['dirigeants', 5, '500000', '125000'],
+      ['avocats', 4, '500000', '125000'],
+      ['banque', 5, '500000', '125000'],
     ]);
     // Un module est partagé par plusieurs certificats ; aucun certificat n'en répète un.
     for (const c of certificates) expect(new Set(c.modules).size).toBe(c.modules.length);
@@ -193,7 +264,11 @@ describe('plan du jeu de données de démonstration', () => {
     const [room, meeting] = [ofKind('room')[0]!, ofKind('room')[1]!];
     expect([room.kind, room.learnerSeats, room.unavailableSeats, room.trainerSeats]).toEqual(['WORKSTATIONS', 14, 1, 1]);
     expect([meeting.kind, meeting.learnerSeats, meeting.trainerSeats]).toEqual(['CLASSROOM', 16, 0]);
-    expect(ofKind('module').filter((m) => m.requiresWorkstations).map((m) => m.key)).toEqual(['m4', 'm7']);
+    expect(
+      ofKind('module')
+        .filter((m) => m.requiresWorkstations)
+        .map((m) => m.key),
+    ).toEqual(['m4', 'm7']);
     expect(plan.filter((e) => ['program', 'module', 'training', 'room'].includes(e.op.k)).every((e) => e.at.getTime() < anchor.getTime())).toBe(true);
   });
 
@@ -247,13 +322,14 @@ describe('plan du jeu de données de démonstration', () => {
     // Aucune action n'a lieu avant la planification de sa session, et rien n'est daté dans le futur (jamais après la date de référence).
     const plannedAt = new Map(plan.filter((e) => e.op.k === 'session').map((e) => [(e.op as { key: string }).key, e.at.getTime()]));
     for (const e of plan) {
-      if (e.op.k === 'sessionOpen' || e.op.k === 'sessionPostpone' || e.op.k === 'sessionCancel') expect(e.at.getTime()).toBeGreaterThan(plannedAt.get(e.op.session)!);
+      if (e.op.k === 'sessionOpen' || e.op.k === 'sessionPostpone' || e.op.k === 'sessionCancel')
+        expect(e.at.getTime()).toBeGreaterThan(plannedAt.get(e.op.session)!);
     }
     const reported = ofKind('sessionPostpone')[0]!;
     expect(sessions.find((s) => s.key === reported.session)!.startDate < reported.startDate).toBe(true);
   });
 
-  it('apprenants et inscriptions : chaque inscription désigne un apprenant et une session du plan, et rien n\'est fait sur une inscription avant sa création', () => {
+  it("apprenants et inscriptions : chaque inscription désigne un apprenant et une session du plan, et rien n'est fait sur une inscription avant sa création", () => {
     const learners = ofKind('learner');
     expect(learners).toHaveLength(12);
     expect(new Set(learners.map((l) => l.email)).size).toBe(12);
@@ -269,7 +345,10 @@ describe('plan du jeu de données de démonstration', () => {
     for (const l of learners) expect(clients.some((c) => c.key === l.company)).toBe(true);
     const approvals = ofKind('approval').filter((a) => a.key.startsWith('client-formation-'));
     expect(approvals).toHaveLength(5);
-    const lastStart = ofKind('session').map((s) => s.startDate).sort().at(-1)!;
+    const lastStart = ofKind('session')
+      .map((s) => s.startDate)
+      .sort()
+      .at(-1)!;
     for (const a of approvals) expect([a.key, a.validUntil! > isoDayPlus(lastStart, 300)]).toEqual([a.key, true]);
     const sessionKeys = new Set(ofKind('session').map((s) => s.key));
     const enrollments = ofKind('enroll');
@@ -280,7 +359,8 @@ describe('plan du jeu de données de démonstration', () => {
     }
     const createdAt = new Map(plan.filter((e) => e.op.k === 'enroll').map((e) => [(e.op as { key: string }).key, e.at.getTime()]));
     for (const e of plan) {
-      if (e.op.k === 'enrollConfirm' || e.op.k === 'enrollCancel' || e.op.k === 'enrollReplace') expect(e.at.getTime()).toBeGreaterThan(createdAt.get(e.op.enrollment)!);
+      if (e.op.k === 'enrollConfirm' || e.op.k === 'enrollCancel' || e.op.k === 'enrollReplace')
+        expect(e.at.getTime()).toBeGreaterThan(createdAt.get(e.op.enrollment)!);
     }
     // Les apprenants ne sont inscrits qu'à des sessions qui ouvrent avant leur inscription, et jamais à une session qui n'est pas ouverte.
     const opened = new Map(plan.filter((e) => e.op.k === 'sessionOpen').map((e) => [(e.op as { session: string }).session, e.at.getTime()]));
@@ -298,7 +378,8 @@ describe('plan du jeu de données de démonstration', () => {
   });
 
   it('ne reprend aucune marque réelle connue du secteur', () => {
-    const banned = /(ecobank|afriland|orange|mtn|societe generale|sgbc|bicec|attijariwafa|nsia|sanlam|allianz|axa|oragroup|moov|airtel|vodacom|cimencam|total|shell)/i;
+    const banned =
+      /(ecobank|afriland|orange|mtn|societe generale|sgbc|bicec|attijariwafa|nsia|sanlam|allianz|axa|oragroup|moov|airtel|vodacom|cimencam|total|shell)/i;
     const text = COMPANIES.map((c) => c.name.normalize('NFD').replace(/[̀-ͯ]/g, '')).join(' ');
     expect(text).not.toMatch(banned);
   });
@@ -344,7 +425,6 @@ describe('plan de démonstration — bloc « rh »', () => {
   });
 });
 
-
 describe('plan de démonstration — bloc « conges »', () => {
   const plan = buildPlan({ anchor: new Date('2026-11-09T10:00:00Z') });
   const staff = plan.flatMap((e) => (e.op.k === 'employee' ? [e.op] : []));
@@ -379,7 +459,7 @@ describe('plan de démonstration — bloc « conges »', () => {
     expect(requests.some((r) => r.who === 'rh')).toBe(true);
   });
 
-  it('une décision vient après la demande et d\'un compte qui peut décider : le responsable de la fiche dans l\'organigramme', () => {
+  it("une décision vient après la demande et d'un compte qui peut décider : le responsable de la fiche dans l'organigramme", () => {
     for (const d of decisions) {
       const request = requests.find((r) => r.op.key === d.op.leave)!;
       expect(d.at.getTime()).toBeGreaterThan(request.at.getTime());
@@ -489,7 +569,9 @@ describe('plan de démonstration — blocs « contrats » et « parcours »', ()
   });
 
   it('montre l’écran des échéances : au moins trois dates dans les 30 jours, un contrat qui se termine plus tard', () => {
-    const soon = contracts.flatMap(({ op }) => [op.end, op.probationEnd].flatMap((d) => (d && day(d) >= anchorDay && day(d) - anchorDay <= 30 * 86_400_000 ? [d] : [])));
+    const soon = contracts.flatMap(({ op }) =>
+      [op.end, op.probationEnd].flatMap((d) => (d && day(d) >= anchorDay && day(d) - anchorDay <= 30 * 86_400_000 ? [d] : [])),
+    );
     expect(soon.length).toBeGreaterThanOrEqual(3);
     expect(contracts.some(({ op }) => op.end && day(op.end) - anchorDay > 60 * 86_400_000)).toBe(true);
   });
@@ -527,7 +609,11 @@ describe('plan de démonstration — blocs « contrats » et « parcours »', ()
     // Une seule déclaration par employé et par jour.
     expect(new Set(presences.map((p) => `${p.employee}|${p.day}`)).size).toBe(presences.length);
     // Des employés qui existent dans le bloc « rh », en poste (pas l'ancien chargé de compte).
-    const staff = new Map(plan.filter((e) => e.op.k === 'employee').map((e) => [(e.op as Extract<SeedOp, { k: 'employee' }>).key, (e.op as Extract<SeedOp, { k: 'employee' }>).account]));
+    const staff = new Map(
+      plan
+        .filter((e) => e.op.k === 'employee')
+        .map((e) => [(e.op as Extract<SeedOp, { k: 'employee' }>).key, (e.op as Extract<SeedOp, { k: 'employee' }>).account]),
+    );
     for (const p of presences) {
       expect(staff.has(p.employee)).toBe(true);
       expect(p.employee).not.toBe('personnel-ancien');

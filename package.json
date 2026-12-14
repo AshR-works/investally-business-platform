@@ -12,7 +12,7 @@
     "arch": "depcruise apps/api/src apps/comptes-api/src apps/rh-api/src apps/finance-api/src apps/web apps/hr-web apps/admin-web apps/finance-web packages --config .dependency-cruiser.cjs",
     "test": "pnpm build:packages && pnpm -r test",
     "typecheck": "pnpm build:packages && pnpm -r typecheck",
-    "ci": "pnpm typecheck && pnpm arch && pnpm test",
+    "ci": "pnpm typecheck && pnpm arch && pnpm format:check && pnpm lint && pnpm test",
     "local": "node scripts/local-stack.mjs",
     "report": "node scripts/daily-report.mjs",
     "report:close": "node scripts/daily-report.mjs close",
@@ -20,9 +20,17 @@
     "build:packages": "pnpm --filter @investally/noyau --filter @investally/acces --filter @investally/audit build",
     "comptes-api": "pnpm --filter @investally/comptes-api",
     "rh-api": "pnpm --filter @investally/rh-api",
-    "finance-api": "pnpm --filter @investally/finance-api"
+    "finance-api": "pnpm --filter @investally/finance-api",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint ."
   },
   "devDependencies": {
-    "dependency-cruiser": "latest"
+    "@eslint/js": "10.0.1",
+    "dependency-cruiser": "latest",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.10.2",
+    "typescript-eslint": "8.75.0"
   }
 }

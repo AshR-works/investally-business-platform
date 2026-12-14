@@ -91,8 +91,17 @@ export class Ambassador extends AggregateRoot {
   }
 
   static register(input: {
-    id: string; ownerUserId: string; lastName: string; firstName: string; origin: string; companyId?: string | null;
-    email?: string | null; phone?: string | null; appointedOn: string; note?: string | null; now: Date;
+    id: string;
+    ownerUserId: string;
+    lastName: string;
+    firstName: string;
+    origin: string;
+    companyId?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    appointedOn: string;
+    note?: string | null;
+    now: Date;
   }): Ambassador {
     if (!input.ownerUserId) throw new DomainError('VALIDATION', 'Un ambassadeur a un responsable');
     const origin = originOf(input.origin);
@@ -101,9 +110,21 @@ export class Ambassador extends AggregateRoot {
     const appointedOn = isoDate(input.appointedOn);
     if (appointedOn > input.now.toISOString().slice(0, 10)) throw new DomainError('VALIDATION', 'La date de début ne peut pas être dans le futur');
     return new Ambassador({
-      id: input.id, ownerUserId: input.ownerUserId, lastName: name(input.lastName, 'Le nom'), firstName: name(input.firstName, 'Le prénom'),
-      origin, companyId, email: normalizeEmail(input.email), phone: normalizePhone(input.phone, { required: false }),
-      appointedOn, note: noteOf(input.note), status: AmbassadorStatus.Active, archivedAt: null, archiveReason: null, createdAt: input.now, version: 1,
+      id: input.id,
+      ownerUserId: input.ownerUserId,
+      lastName: name(input.lastName, 'Le nom'),
+      firstName: name(input.firstName, 'Le prénom'),
+      origin,
+      companyId,
+      email: normalizeEmail(input.email),
+      phone: normalizePhone(input.phone, { required: false }),
+      appointedOn,
+      note: noteOf(input.note),
+      status: AmbassadorStatus.Active,
+      archivedAt: null,
+      archiveReason: null,
+      createdAt: input.now,
+      version: 1,
     });
   }
 
@@ -116,10 +137,18 @@ export class Ambassador extends AggregateRoot {
    * Modifie la fiche (absent = inchangé, chaîne vide = champ facultatif effacé ; `companyId: null` retire l'entreprise). Tout ou rien en
    * cas d'erreur. L'origine ne change pas : un client reste un client, un apprenant un apprenant.
    */
-  update(changes: {
-    lastName?: string; firstName?: string; companyId?: string | null; email?: string | null; phone?: string | null;
-    appointedOn?: string; note?: string | null;
-  }, now: Date): void {
+  update(
+    changes: {
+      lastName?: string;
+      firstName?: string;
+      companyId?: string | null;
+      email?: string | null;
+      phone?: string | null;
+      appointedOn?: string;
+      note?: string | null;
+    },
+    now: Date,
+  ): void {
     this.assertActive();
     const next = { ...this.props };
     if (changes.lastName !== undefined) next.lastName = name(changes.lastName, 'Le nom');
@@ -152,22 +181,56 @@ export class Ambassador extends AggregateRoot {
     if (this.isArchived) throw new DomainError('CONFLICT', "L'ambassadeur est archivé : réactivez-le avant de le modifier");
   }
 
-  get isArchived(): boolean { return this.props.status === AmbassadorStatus.Archived; }
-  get status(): AmbassadorStatus { return this.props.status; }
-  get archivedAt(): Date | null { return this.props.archivedAt; }
-  get archiveReason(): string | null { return this.props.archiveReason; }
-  get id(): string { return this.props.id; }
-  get ownerUserId(): string { return this.props.ownerUserId; }
-  get lastName(): string { return this.props.lastName; }
-  get firstName(): string { return this.props.firstName; }
-  get origin(): AmbassadorOrigin { return this.props.origin; }
-  get companyId(): string | null { return this.props.companyId; }
-  get email(): string | null { return this.props.email; }
-  get phone(): string | null { return this.props.phone; }
-  get appointedOn(): string { return this.props.appointedOn; }
-  get note(): string | null { return this.props.note; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get isArchived(): boolean {
+    return this.props.status === AmbassadorStatus.Archived;
+  }
+  get status(): AmbassadorStatus {
+    return this.props.status;
+  }
+  get archivedAt(): Date | null {
+    return this.props.archivedAt;
+  }
+  get archiveReason(): string | null {
+    return this.props.archiveReason;
+  }
+  get id(): string {
+    return this.props.id;
+  }
+  get ownerUserId(): string {
+    return this.props.ownerUserId;
+  }
+  get lastName(): string {
+    return this.props.lastName;
+  }
+  get firstName(): string {
+    return this.props.firstName;
+  }
+  get origin(): AmbassadorOrigin {
+    return this.props.origin;
+  }
+  get companyId(): string | null {
+    return this.props.companyId;
+  }
+  get email(): string | null {
+    return this.props.email;
+  }
+  get phone(): string | null {
+    return this.props.phone;
+  }
+  get appointedOn(): string {
+    return this.props.appointedOn;
+  }
+  get note(): string | null {
+    return this.props.note;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
   /** Clé d'unicité de l'e-mail (déjà en minuscules). */
-  get emailKey(): string | null { return this.props.email; }
+  get emailKey(): string | null {
+    return this.props.email;
+  }
 }

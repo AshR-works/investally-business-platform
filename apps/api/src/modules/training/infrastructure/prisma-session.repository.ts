@@ -12,8 +12,18 @@ const dateOf = (iso: IsoDate): Date => new Date(`${iso}T00:00:00.000Z`);
 
 const sessionOf = (r: SessionRow): TrainingSession =>
   TrainingSession.rehydrate({
-    id: r.id, trainingId: r.trainingId, rhythm: r.rhythm, startDate: toIsoDate(r.startDate), endDate: toIsoDate(r.endDate), roomId: r.roomId,
-    trainerId: r.trainerId, capacity: r.capacity, status: r.status, cancelReason: r.cancelReason, createdAt: r.createdAt, version: r.version,
+    id: r.id,
+    trainingId: r.trainingId,
+    rhythm: r.rhythm,
+    startDate: toIsoDate(r.startDate),
+    endDate: toIsoDate(r.endDate),
+    roomId: r.roomId,
+    trainerId: r.trainerId,
+    capacity: r.capacity,
+    status: r.status,
+    cancelReason: r.cancelReason,
+    createdAt: r.createdAt,
+    version: r.version,
   });
 
 @Injectable()
@@ -22,8 +32,15 @@ export class PrismaSessionRepository implements SessionRepository {
 
   async save(session: TrainingSession): Promise<void> {
     const data = {
-      trainingId: session.trainingId, roomId: session.roomId, trainerId: session.trainerId, rhythm: session.rhythm, startDate: dateOf(session.startDate),
-      endDate: dateOf(session.endDate), capacity: session.capacity, status: session.status, cancelReason: session.cancelReason,
+      trainingId: session.trainingId,
+      roomId: session.roomId,
+      trainerId: session.trainerId,
+      rhythm: session.rhythm,
+      startDate: dateOf(session.startDate),
+      endDate: dateOf(session.endDate),
+      capacity: session.capacity,
+      status: session.status,
+      cancelReason: session.cancelReason,
     };
     const db = this.prisma.db.trainingSession;
     if ((await db.updateMany({ where: { id: session.id, version: session.version }, data: { ...data, version: { increment: 1 } } })).count === 1) return;
@@ -67,7 +84,12 @@ export class PrismaSessionRepository implements SessionRepository {
       ...(query.visibleToUserIds ? { trainer: { userId: { in: [...query.visibleToUserIds] } } } : {}),
     };
     const [rows, total] = await Promise.all([
-      this.prisma.db.trainingSession.findMany({ where, orderBy: [{ startDate: 'desc' }, { id: 'asc' }], skip: (query.page - 1) * query.pageSize, take: query.pageSize }),
+      this.prisma.db.trainingSession.findMany({
+        where,
+        orderBy: [{ startDate: 'desc' }, { id: 'asc' }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+      }),
       this.prisma.db.trainingSession.count({ where }),
     ]);
     return { items: rows.map(sessionOf), total, page: query.page, pageSize: query.pageSize };

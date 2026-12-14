@@ -15,11 +15,18 @@ export const domainOfPermission = (permission: string): string => permission.spl
 export function parseReleasedDomains(raw: string | undefined, production: boolean): readonly string[] | null {
   const value = raw?.trim().toLowerCase();
   if (!value) {
-    if (production) throw new Error("RELEASED_DOMAINS est obligatoire en production (par exemple « iam,hr » pour la V1, ou « all » pour tout publier)");
+    if (production) throw new Error('RELEASED_DOMAINS est obligatoire en production (par exemple « iam,hr » pour la V1, ou « all » pour tout publier)');
     return null;
   }
   if (value === 'all') return null;
-  const domains = [...new Set(value.split(',').map((part) => part.trim()).filter(Boolean))];
+  const domains = [
+    ...new Set(
+      value
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean),
+    ),
+  ];
   for (const domain of domains) {
     if (!(KNOWN_DOMAINS as readonly string[]).includes(domain)) {
       throw new Error(`RELEASED_DOMAINS : domaine inconnu « ${domain} » (valeurs possibles : ${KNOWN_DOMAINS.join(', ')}, ou all)`);

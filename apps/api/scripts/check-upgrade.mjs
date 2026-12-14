@@ -12,7 +12,10 @@ import pg from 'pg';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const migrationsDir = join(root, 'prisma/migrations');
-const all = readdirSync(migrationsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+const all = readdirSync(migrationsDir, { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .map((d) => d.name)
+  .sort();
 const [previous = all[all.length - 2], next = all[all.length - 1]] = process.argv.slice(2);
 const sql = (name) => readFileSync(join(migrationsDir, name, 'migration.sql'), 'utf8');
 const upToPrevious = all.filter((name) => name <= previous);
@@ -21,9 +24,15 @@ const port = Number(process.env.TEST_DB_PORT ?? 54330);
 const password = randomBytes(12).toString('hex');
 const dataDir = join(tmpdir(), `investally-upgrade-check-${process.pid}`);
 const server = new EmbeddedPostgres({
-  databaseDir: dataDir, user: 'upgrade', password, port, persistent: false,
-  initdbFlags: ['--encoding=UTF8', '--locale=C'], postgresFlags: ['-c', 'timezone=Africa/Douala'],
-  onLog: () => {}, onError: () => {},
+  databaseDir: dataDir,
+  user: 'upgrade',
+  password,
+  port,
+  persistent: false,
+  initdbFlags: ['--encoding=UTF8', '--locale=C'],
+  postgresFlags: ['-c', 'timezone=Africa/Douala'],
+  onLog: () => {},
+  onError: () => {},
 });
 
 const fingerprint = async (client, query) => (await client.query(query)).rows[0];
@@ -83,7 +92,9 @@ try {
   if (inDefault !== 0) problems.push(`${inDefault} lignes dans la partition de secours`);
   if (companies !== 1) problems.push(`entreprises : ${companies} au lieu de 1`);
   if (problems.length > 0) throw new Error(problems.join(' ; '));
-  console.log(`✔ Mise à niveau ${previous} -> ${next} : ${after.audit.n} lignes d'audit${hasIam ? `, ${after.users.n} utilisateur(s), ${sessions} session(s)` : ''} conservés à l'identique`);
+  console.log(
+    `✔ Mise à niveau ${previous} -> ${next} : ${after.audit.n} lignes d'audit${hasIam ? `, ${after.users.n} utilisateur(s), ${sessions} session(s)` : ''} conservés à l'identique`,
+  );
 } catch (error) {
   console.error(`✘ ${error.message}`);
   process.exitCode = 1;

@@ -44,14 +44,23 @@ describeDb('Contrôle d’intégrité de la chaîne (D221)', () => {
 
   /** Dossier avec `n` pièces validées, chaînées. */
   async function dossierAvecPieces(n: number): Promise<{ dossier: string; pieces: string[] }> {
-    const [{ id: dossier }] = await q(`INSERT INTO comptabilite.dossier (raison_sociale, pays, zone, devise, longueur_comptes) VALUES ('Essai contrôle', 'CM', 'CEMAC', 'XAF', 6) RETURNING id`);
-    const [{ id: exercice }] = await q(`INSERT INTO comptabilite.exercice (dossier_id, debut, fin) VALUES ($1, '2027-01-01', '2027-12-31') RETURNING id`, [dossier]);
+    const [{ id: dossier }] = await q(
+      `INSERT INTO comptabilite.dossier (raison_sociale, pays, zone, devise, longueur_comptes) VALUES ('Essai contrôle', 'CM', 'CEMAC', 'XAF', 6) RETURNING id`,
+    );
+    const [{ id: exercice }] = await q(`INSERT INTO comptabilite.exercice (dossier_id, debut, fin) VALUES ($1, '2027-01-01', '2027-12-31') RETURNING id`, [
+      dossier,
+    ]);
     const [{ id: achat }] = await q(`INSERT INTO comptabilite.compte (dossier_id, numero, libelle) VALUES ($1, '601000', 'Achats') RETURNING id`, [dossier]);
     const [{ id: banque }] = await q(`INSERT INTO comptabilite.compte (dossier_id, numero, libelle) VALUES ($1, '521000', 'Banque') RETURNING id`, [dossier]);
-    const [{ id: journal }] = await q(`INSERT INTO comptabilite.journal (dossier_id, code, libelle, type) VALUES ($1, 'OD', 'OD', 'OD') RETURNING id`, [dossier]);
+    const [{ id: journal }] = await q(`INSERT INTO comptabilite.journal (dossier_id, code, libelle, type) VALUES ($1, 'OD', 'OD', 'OD') RETURNING id`, [
+      dossier,
+    ]);
     const pieces: string[] = [];
     for (let i = 0; i < n; i++) {
-      const [{ id }] = await q(`INSERT INTO comptabilite.piece (dossier_id, journal_id, exercice_id, date_piece, libelle, cree_par) VALUES ($1, $2, $3, '2027-02-01', $4, $5) RETURNING id`, [dossier, journal, exercice, `Pièce ${i}`, randomUUID()]);
+      const [{ id }] = await q(
+        `INSERT INTO comptabilite.piece (dossier_id, journal_id, exercice_id, date_piece, libelle, cree_par) VALUES ($1, $2, $3, '2027-02-01', $4, $5) RETURNING id`,
+        [dossier, journal, exercice, `Pièce ${i}`, randomUUID()],
+      );
       await q(`INSERT INTO comptabilite.ligne (piece_id, rang, compte_id, debit) VALUES ($1, 1, $2, $3)`, [id, achat, 100 + i]);
       await q(`INSERT INTO comptabilite.ligne (piece_id, rang, compte_id, credit) VALUES ($1, 2, $2, $3)`, [id, banque, 100 + i]);
       await q(`UPDATE comptabilite.piece SET statut = 'VALIDEE', valide_par = $2 WHERE id = $1`, [id, randomUUID()]);
@@ -68,14 +77,26 @@ describeDb('Contrôle d’intégrité de la chaîne (D221)', () => {
   const lister = (token: string, query = '') => api.call('GET', `${ROUTE}${query}`, { token, ip: ip() });
   /** Trace écrite directement, comme le ferait une application qui voudrait se déclarer « conforme ». */
   const tracer = (dossier: string, extra = `'CONFORME', 0`) =>
-    q(`INSERT INTO comptabilite.controle_chaine (dossier_id, origine, lance_par, resultat, pieces_controlees) VALUES ($1, 'PLANIFIE', NULL, ${extra}) RETURNING *`, [dossier]);
+    q(
+      `INSERT INTO comptabilite.controle_chaine (dossier_id, origine, lance_par, resultat, pieces_controlees) VALUES ($1, 'PLANIFIE', NULL, ${extra}) RETURNING *`,
+      [dossier],
+    );
 
   it('contrôleur : un dossier intact est conforme, avec le nombre de pièces ; trace et audit dans la même opération', async () => {
     const { dossier } = await dossierAvecPieces(3);
     const { token, userId } = await session([RoleCode.FinController]);
     const res = await lancer(token, dossier);
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ dossierId: dossier, origine: 'MANUEL', lancePar: userId, resultat: 'CONFORME', piecesControlees: 3, pieceEnDefaut: null, rangEnDefaut: null, anomalie: null });
+    expect(res.body).toMatchObject({
+      dossierId: dossier,
+      origine: 'MANUEL',
+      lancePar: userId,
+      resultat: 'CONFORME',
+      piecesControlees: 3,
+      pieceEnDefaut: null,
+      rangEnDefaut: null,
+      anomalie: null,
+    });
     const audit = await t.prisma.db.auditLog.findMany({ where: { entityType: 'ControleChaine', entityId: res.body.id } });
     expect(audit).toHaveLength(1);
     expect(audit[0]).toMatchObject({ module: 'finance', action: 'CREATE', userId });
@@ -99,7 +120,10 @@ describeDb('Contrôle d’intégrité de la chaîne (D221)', () => {
     const [intact] = await tracer((await dossierAvecPieces(1)).dossier, `'DEFAUT', 7`);
     expect(intact).toMatchObject({ resultat: 'CONFORME', anomalie: null, pieces_controlees: '1' });
     // La date aussi vient de la base, jamais de l'application.
-    const [date] = await q(`INSERT INTO comptabilite.controle_chaine (dossier_id, origine, resultat, pieces_controlees, lance_le) VALUES ($1, 'PLANIFIE', 'CONFORME', 0, '2000-01-01') RETURNING lance_le`, [dossier]);
+    const [date] = await q(
+      `INSERT INTO comptabilite.controle_chaine (dossier_id, origine, resultat, pieces_controlees, lance_le) VALUES ($1, 'PLANIFIE', 'CONFORME', 0, '2000-01-01') RETURNING lance_le`,
+      [dossier],
+    );
     expect(Math.abs(new Date(date.lance_le).getTime() - Date.now())).toBeLessThan(60_000);
   });
 
@@ -108,7 +132,9 @@ describeDb('Contrôle d’intégrité de la chaîne (D221)', () => {
     expect((await tracer(dossier))[0].resultat).toBe('CONFORME');
     await falsifier(`DELETE FROM comptabilite.ligne WHERE piece_id = $1`, [pieces[2]]);
     await falsifier(`DELETE FROM comptabilite.piece WHERE id = $1`, [pieces[2]]);
-    await falsifier(`UPDATE comptabilite.compteur_piece SET dernier_numero = 2 WHERE journal_id = (SELECT journal_id FROM comptabilite.piece WHERE id = $1)`, [pieces[0]]);
+    await falsifier(`UPDATE comptabilite.compteur_piece SET dernier_numero = 2 WHERE journal_id = (SELECT journal_id FROM comptabilite.piece WHERE id = $1)`, [
+      pieces[0],
+    ]);
     expect(await q(`SELECT * FROM comptabilite.verifier_chaine($1)`, [dossier])).toEqual([]);
     const [ligne] = await tracer(dossier);
     expect(ligne).toMatchObject({ resultat: 'DEFAUT', piece_en_defaut: null, rang_en_defaut: '3', pieces_controlees: '2' });
@@ -121,9 +147,20 @@ describeDb('Contrôle d’intégrité de la chaîne (D221)', () => {
     await expect(q(`UPDATE comptabilite.controle_chaine SET resultat = 'DEFAUT', anomalie = 'x' WHERE id = $1`, [ligne.id])).rejects.toThrow(/ajout seul/);
     await expect(q(`DELETE FROM comptabilite.controle_chaine WHERE id = $1`, [ligne.id])).rejects.toThrow(/ajout seul/);
     await expect(q(`TRUNCATE comptabilite.controle_chaine`)).rejects.toThrow(/ajout seul/);
-    await expect(q(`INSERT INTO comptabilite.controle_chaine (dossier_id, origine, lance_par, resultat, pieces_controlees) VALUES ($1, 'MANUEL', NULL, 'CONFORME', 0)`, [dossier])).rejects.toThrow(/controle_auteur_selon_origine/);
-    await expect(q(`INSERT INTO comptabilite.controle_chaine (dossier_id, origine, lance_par, resultat, pieces_controlees) VALUES ($1, 'PLANIFIE', $2, 'CONFORME', 0)`, [dossier, randomUUID()])).rejects.toThrow(/controle_auteur_selon_origine/);
-    await expect(q(`INSERT INTO comptabilite.controle_chaine (dossier_id, origine, resultat, pieces_controlees) VALUES ($1, 'AUTRE', 'CONFORME', 0)`, [dossier])).rejects.toThrow(/check/);
+    await expect(
+      q(`INSERT INTO comptabilite.controle_chaine (dossier_id, origine, lance_par, resultat, pieces_controlees) VALUES ($1, 'MANUEL', NULL, 'CONFORME', 0)`, [
+        dossier,
+      ]),
+    ).rejects.toThrow(/controle_auteur_selon_origine/);
+    await expect(
+      q(`INSERT INTO comptabilite.controle_chaine (dossier_id, origine, lance_par, resultat, pieces_controlees) VALUES ($1, 'PLANIFIE', $2, 'CONFORME', 0)`, [
+        dossier,
+        randomUUID(),
+      ]),
+    ).rejects.toThrow(/controle_auteur_selon_origine/);
+    await expect(
+      q(`INSERT INTO comptabilite.controle_chaine (dossier_id, origine, resultat, pieces_controlees) VALUES ($1, 'AUTRE', 'CONFORME', 0)`, [dossier]),
+    ).rejects.toThrow(/check/);
   });
 
   it('tâche de nuit : un contrôle par dossier, origine planifiée, sans auteur ; audit sans compte', async () => {
@@ -145,7 +182,18 @@ describeDb('Contrôle d’intégrité de la chaîne (D221)', () => {
       lancer: async (dossierId: string) => {
         vu.push(dossierId);
         if (dossierId === 'd2') throw new Error('base indisponible');
-        return { id: `c-${dossierId}`, dossierId, lanceLe: new Date(), origine: 'PLANIFIE' as const, lancePar: null, resultat: 'CONFORME' as const, piecesControlees: 0, pieceEnDefaut: null, rangEnDefaut: null, anomalie: null };
+        return {
+          id: `c-${dossierId}`,
+          dossierId,
+          lanceLe: new Date(),
+          origine: 'PLANIFIE' as const,
+          lancePar: null,
+          resultat: 'CONFORME' as const,
+          piecesControlees: 0,
+          pieceEnDefaut: null,
+          rangEnDefaut: null,
+          anomalie: null,
+        };
       },
       lister: async () => [],
       dossierExiste: async () => true,
@@ -169,14 +217,21 @@ describeDb('Contrôle d’intégrité de la chaîne (D221)', () => {
     expect(new Date(res.body[0].lanceLe).getTime()).toBeGreaterThanOrEqual(new Date(res.body[1].lanceLe).getTime());
     // Une chaîne inchangée reste conforme d'un contrôle à l'autre (le contrôle « chaîne raccourcie » ne compare qu'à la baisse).
     expect((await lister(token, `?dossierId=${dossier}`)).body.map((c: { resultat: string }) => c.resultat)).toEqual(['CONFORME', 'CONFORME', 'CONFORME']);
-    for (const mauvais of ['?limite=0', '?limite=201', '?limite=abc', '?dossierId=pas-un-uuid', '?autre=1']) expect([mauvais, (await lister(token, mauvais)).status]).toEqual([mauvais, 400]);
+    for (const mauvais of ['?limite=0', '?limite=201', '?limite=abc', '?dossierId=pas-un-uuid', '?autre=1'])
+      expect([mauvais, (await lister(token, mauvais)).status]).toEqual([mauvais, 400]);
   });
 
   it('droits (D103) : lancer réservé au contrôleur et au responsable comptable ; lire aussi au comptable ; les autres rôles, refusés', async () => {
     const { dossier } = await dossierAvecPieces(1);
     const attendus: Array<[RoleCode, number, number]> = [
-      [RoleCode.FinController, 201, 200], [RoleCode.FinManager, 201, 200], [RoleCode.FinAccountant, 403, 200],
-      [RoleCode.FinViewer, 403, 403], [RoleCode.FinRequester, 403, 403], [RoleCode.FinApprover, 403, 403], [RoleCode.FinClerk, 403, 403], [RoleCode.FinSignatory, 403, 403],
+      [RoleCode.FinController, 201, 200],
+      [RoleCode.FinManager, 201, 200],
+      [RoleCode.FinAccountant, 403, 200],
+      [RoleCode.FinViewer, 403, 403],
+      [RoleCode.FinRequester, 403, 403],
+      [RoleCode.FinApprover, 403, 403],
+      [RoleCode.FinClerk, 403, 403],
+      [RoleCode.FinSignatory, 403, 403],
     ];
     for (const [role, pourLancer, pourLire] of attendus) {
       const { token } = await session([role]);
@@ -188,14 +243,19 @@ describeDb('Contrôle d’intégrité de la chaîne (D221)', () => {
     const alertes = async (token: string) => api.call('GET', `${ROUTE}/alertes`, { token, ip: ip() });
     const { token } = await session([RoleCode.FinAccountant]);
     const { dossier, pieces } = await dossierAvecPieces(2);
-    const mienne = async () => ((await alertes(token)).body as Array<{ dossierId: string; raison: string; anomalie: string | null; rangEnDefaut: number | null }>).filter((a) => a.dossierId === dossier);
+    const mienne = async () =>
+      ((await alertes(token)).body as Array<{ dossierId: string; raison: string; anomalie: string | null; rangEnDefaut: number | null }>).filter(
+        (a) => a.dossierId === dossier,
+      );
     expect(await mienne()).toEqual([]);
     await tracer(dossier);
     expect(await mienne()).toEqual([]);
     await falsifier(`UPDATE comptabilite.piece SET libelle = 'Falsifié' WHERE id = $1`, [pieces[1]]);
     expect(await mienne()).toEqual([]);
     await tracer(dossier);
-    expect(await mienne()).toEqual([expect.objectContaining({ raison: 'DEFAUT', anomalie: 'contenu modifié', rangEnDefaut: 2, raisonSociale: 'Essai contrôle' })]);
+    expect(await mienne()).toEqual([
+      expect.objectContaining({ raison: 'DEFAUT', anomalie: 'contenu modifié', rangEnDefaut: 2, raisonSociale: 'Essai contrôle' }),
+    ]);
     await falsifier(`UPDATE comptabilite.piece SET libelle = 'Pièce 1' WHERE id = $1`, [pieces[1]]);
     await tracer(dossier);
     expect(await mienne()).toEqual([]);
@@ -205,7 +265,9 @@ describeDb('Contrôle d’intégrité de la chaîne (D221)', () => {
       const jeton = (await session([RoleCode.FinAccountant])).token;
       const res = await alertes(jeton);
       expect(res.status).toBe(200);
-      expect((res.body as Array<{ dossierId: string; raison: string }>).filter((a) => a.dossierId === dossier)).toEqual([expect.objectContaining({ raison: 'SANS_CONTROLE', anomalie: null })]);
+      expect((res.body as Array<{ dossierId: string; raison: string }>).filter((a) => a.dossierId === dossier)).toEqual([
+        expect.objectContaining({ raison: 'SANS_CONTROLE', anomalie: null }),
+      ]);
     } finally {
       t.horloge.avance = 0;
     }

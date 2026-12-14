@@ -36,11 +36,21 @@ describeDb('Personnel (HTTP + PostgreSQL)', () => {
     const amUser = await createUserWithRoles(t, [RoleCode.AccountManager], { managerId: chefUser.id });
     const otherUser = await createUserWithRoles(t, [RoleCode.AccountManager]);
     const supportUser = await createUserWithRoles(t, [RoleCode.Support]);
-    const [hr, dir, chef, am, other, support] = [await login(hrUser), await login(dirUser), await login(chefUser), await login(amUser), await login(otherUser), await login(supportUser)];
+    const [hr, dir, chef, am, other, support] = [
+      await login(hrUser),
+      await login(dirUser),
+      await login(chefUser),
+      await login(amUser),
+      await login(otherUser),
+      await login(supportUser),
+    ];
     return { hr, dir, chef, am, other, support, hrUser, chefUser, amUser, otherUser };
   }
   const create = (as: As, extra: Record<string, unknown> = {}) =>
-    api.call('POST', '/api/v1/hr/employees', { ...as, body: { lastName: `Ndzana${unique()}`, firstName: 'Claire', jobTitle: 'Chargée de compte', department: 'Commercial', hiredOn: '2026-03-02', ...extra } });
+    api.call('POST', '/api/v1/hr/employees', {
+      ...as,
+      body: { lastName: `Ndzana${unique()}`, firstName: 'Claire', jobTitle: 'Chargée de compte', department: 'Commercial', hiredOn: '2026-03-02', ...extra },
+    });
   const update = (as: As, id: string, body: Record<string, unknown>) => api.call('PUT', `/api/v1/hr/employees/${id}`, { ...as, body });
   const setStatus = (as: As, id: string, body: Record<string, unknown>) => api.call('POST', `/api/v1/hr/employees/${id}/status`, { ...as, body });
   const get = (as: As, id: string) => api.call('GET', `/api/v1/hr/employees/${id}`, as);
@@ -50,9 +60,23 @@ describeDb('Personnel (HTTP + PostgreSQL)', () => {
     const boss = await create(hr, { lastName: `Boss${unique()}` });
     expect(boss.status).toBe(201);
     const email = `Claire.${unique()}@Investally.TEST`;
-    const e = await create(hr, { matricule: ` inv-${unique()} `, workEmail: email, workPhone: '+237 699 00 11 22', managerEmployeeId: boss.body.id, userId: amUser.id });
+    const e = await create(hr, {
+      matricule: ` inv-${unique()} `,
+      workEmail: email,
+      workPhone: '+237 699 00 11 22',
+      managerEmployeeId: boss.body.id,
+      userId: amUser.id,
+    });
     expect(e.status).toBe(201);
-    expect(e.body).toMatchObject({ status: 'ACTIVE', version: 1, workEmail: email.toLowerCase(), workPhone: '+237699001122', managerEmployeeId: boss.body.id, userId: amUser.id, hiredOn: '2026-03-02' });
+    expect(e.body).toMatchObject({
+      status: 'ACTIVE',
+      version: 1,
+      workEmail: email.toLowerCase(),
+      workPhone: '+237699001122',
+      managerEmployeeId: boss.body.id,
+      userId: amUser.id,
+      hiredOn: '2026-03-02',
+    });
     expect(e.body.matricule).toBe(e.body.matricule.toUpperCase());
     expect(e.body.managerName).toContain('Boss');
     const edited = await update(hr, e.body.id, { version: 1, jobTitle: 'Responsable', workPhone: '', managerEmployeeId: null });
@@ -70,7 +94,8 @@ describeDb('Personnel (HTTP + PostgreSQL)', () => {
     const { hr, amUser } = await world();
     const a = await create(hr, { matricule: `M${unique()}`, workEmail: `a.${unique()}@investally.test`, userId: amUser.id });
     expect(a.status).toBe(201);
-    for (const sensitive of [{ salary: 1000000 }, { birthDate: '1990-01-01' }, { homeAddress: 'Rue 1' }, { nationalId: 'X' }]) expect((await create(hr, sensitive)).status).toBe(400);
+    for (const sensitive of [{ salary: 1000000 }, { birthDate: '1990-01-01' }, { homeAddress: 'Rue 1' }, { nationalId: 'X' }])
+      expect((await create(hr, sensitive)).status).toBe(400);
     expect((await create(hr, { hiredOn: '2026-02-31' })).status).toBe(400);
     expect((await create(hr, { hiredOn: 'hier' })).status).toBe(400);
     expect((await create(hr, { lastName: '' })).status).toBe(400);
@@ -119,7 +144,16 @@ describeDb('Personnel (HTTP + PostgreSQL)', () => {
     const dir = await api.call('GET', `/api/v1/hr/directory?search=Annuaire${tag}`, support);
     expect(dir.status).toBe(200);
     expect(dir.body.items.map((i: { id: string }) => i.id)).toEqual([kept.body.id]);
-    expect(Object.keys(dir.body.items[0]).sort()).toEqual(['department', 'firstName', 'id', 'jobTitle', 'lastName', 'managerEmployeeId', 'workEmail', 'workPhone']);
+    expect(Object.keys(dir.body.items[0]).sort()).toEqual([
+      'department',
+      'firstName',
+      'id',
+      'jobTitle',
+      'lastName',
+      'managerEmployeeId',
+      'workEmail',
+      'workPhone',
+    ]);
     expect(JSON.stringify(dir.body)).not.toContain('matricule');
     const chart = await api.call('GET', '/api/v1/hr/org-chart', support);
     expect(chart.status).toBe(200);

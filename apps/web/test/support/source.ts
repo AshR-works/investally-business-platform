@@ -15,7 +15,11 @@ const MOVED: Record<string, string> = { 'app/tokens.css': 'styles/tokens.css', '
 
 /** Vrai si le fichier ne fait que renvoyer vers le paquet partagé (lignes de commentaire mises à part). */
 const isForward = (text: string): boolean =>
-  text.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('//')).every((l) => /^export .* from '@investally\/ui\//.test(l));
+  text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('//'))
+    .every((l) => /^export .* from '@investally\/ui\//.test(l));
 
 /** Chemin réel d'un fichier source de l'interface (absolu, ou relatif à `apps/web`). */
 export function sourcePath(path: string): string {
@@ -32,3 +36,14 @@ export function sourcePath(path: string): string {
 
 /** Contenu du fichier source réel (suit les renvois vers `packages/ui`). */
 export const readSource = (path: string): string => readFileSync(sourcePath(path), 'utf8');
+
+/**
+ * Vue compacte d'un source, insensible à la mise en forme de Prettier (D209) : lignes jointes, espaces autour du texte JSX retirés,
+ * parenthèses d'un bloc JSX conditionnel retirées. Pour les tests qui cherchent un texte ou une balise, pas pour ceux qui lisent la mise en page.
+ */
+export const compact = (text: string): string =>
+  text
+    .replace(/\s*\n\s*/g, ' ')
+    .replace(/&& \(\s*</g, '&& <')
+    .replace(/>\s+(?=[^\s<{])/g, '>')
+    .replace(/(?<=[^\s>}])\s+<\//g, '</');

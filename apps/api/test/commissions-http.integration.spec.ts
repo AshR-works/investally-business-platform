@@ -34,15 +34,27 @@ describeDb('Commissions des facilitateurs (HTTP + PostgreSQL)', () => {
     const amUser = await createUserWithRoles(t, [RoleCode.AccountManager], { managerId: chefUser.id });
     const otherUser = await createUserWithRoles(t, [RoleCode.AccountManager]);
     const [chef, am, other, fin, dir] = [
-      await login(chefUser), await login(amUser), await login(otherUser),
-      await login(await createUserWithRoles(t, [RoleCode.Finance])), await login(await createUserWithRoles(t, [RoleCode.Direction])),
+      await login(chefUser),
+      await login(amUser),
+      await login(otherUser),
+      await login(await createUserWithRoles(t, [RoleCode.Finance])),
+      await login(await createUserWithRoles(t, [RoleCode.Direction])),
     ];
     return { chef, am, other, fin, dir };
   }
 
   /** Une entreprise du chargé de compte avec son facilitateur ; la commission est définie par le Responsable commercial. */
-  async function companyWithCommission(w: Awaited<ReturnType<typeof team>>, commission: Record<string, unknown> | null = { type: 'FIXED', value: '150000', currency: 'XAF' }) {
-    const company = await api.call('POST', '/api/v1/companies', { ...w.am, body: { name: `Société ${unique()}`, facilitation: { newFacilitator: { lastName: 'Mbarga', firstName: 'Paul', phone: '+237699001122' }, contactMethod: 'PHONE_CALL' } } });
+  async function companyWithCommission(
+    w: Awaited<ReturnType<typeof team>>,
+    commission: Record<string, unknown> | null = { type: 'FIXED', value: '150000', currency: 'XAF' },
+  ) {
+    const company = await api.call('POST', '/api/v1/companies', {
+      ...w.am,
+      body: {
+        name: `Société ${unique()}`,
+        facilitation: { newFacilitator: { lastName: 'Mbarga', firstName: 'Paul', phone: '+237699001122' }, contactMethod: 'PHONE_CALL' },
+      },
+    });
     expect(company.status).toBe(201);
     let version = company.body.version as number;
     if (commission) {
@@ -55,7 +67,10 @@ describeDb('Commissions des facilitateurs (HTTP + PostgreSQL)', () => {
 
   /** Une opportunité à l'accord de principe amenée en base (la règle du rendez-vous décideur est testée ailleurs). */
   async function agreedOpportunity(as: As, companyId: string) {
-    const o = await api.call('POST', '/api/v1/opportunities', { ...as, body: { companyId, title: `Formation ${unique()}`, amount: '8000000', source: 'REFERRAL' } });
+    const o = await api.call('POST', '/api/v1/opportunities', {
+      ...as,
+      body: { companyId, title: `Formation ${unique()}`, amount: '8000000', source: 'REFERRAL' },
+    });
     expect(o.status).toBe(201);
     await t.prisma.db.opportunity.update({ where: { id: o.body.id }, data: { stage: 'AGREEMENT_IN_PRINCIPLE' } });
     return o.body.id as string;
@@ -63,7 +78,10 @@ describeDb('Commissions des facilitateurs (HTTP + PostgreSQL)', () => {
 
   /** L'agrément reçu puis honoré par la Finance : la commission devient due. */
   async function honoredApproval(w: Awaited<ReturnType<typeof team>>, companyId: string, body: Record<string, unknown> = { amount: '12500000' }) {
-    const a = await api.call('POST', '/api/v1/approvals', { ...w.am, body: { opportunityId: await agreedOpportunity(w.am, companyId), receivedOn: today(), ...body } });
+    const a = await api.call('POST', '/api/v1/approvals', {
+      ...w.am,
+      body: { opportunityId: await agreedOpportunity(w.am, companyId), receivedOn: today(), ...body },
+    });
     expect(a.status).toBe(201);
     expect((await api.call('POST', `/api/v1/approvals/${a.body.id}/honor`, { ...w.fin, body: { version: 1 } })).status).toBe(200);
     return a.body.id as string;
@@ -76,7 +94,10 @@ describeDb('Commissions des facilitateurs (HTTP + PostgreSQL)', () => {
   }
   const act = (as: As, id: string, action: string, body: Record<string, unknown>) => api.call('POST', `/api/v1/commissions/${id}/${action}`, { ...as, body });
   const upload = (as: As, id: string, category = 'JUSTIFICATIF') =>
-    api.call('POST', `/api/v1/documents?ownerType=commission&ownerId=${id}&title=Re%C3%A7u&category=${category}&fileName=recu.pdf`, { ...as, raw: { type: 'application/octet-stream', data: pdf() } });
+    api.call('POST', `/api/v1/documents?ownerType=commission&ownerId=${id}&title=Re%C3%A7u&category=${category}&fileName=recu.pdf`, {
+      ...as,
+      raw: { type: 'application/octet-stream', data: pdf() },
+    });
 
   it('cycle : l’agrément honoré rend la commission due ; la Finance débloque ; le chargé de compte verse avec son justificatif', async () => {
     const w = await team();
@@ -121,7 +142,7 @@ describeDb('Commissions des facilitateurs (HTTP + PostgreSQL)', () => {
     const w = await team();
     const percentCompany = await companyWithCommission(w, { type: 'PERCENT', value: '5' });
     await honoredApproval(w, percentCompany);
-    expect((await duePayout(w, percentCompany))).toMatchObject({ amount: '625000.00', currency: 'XAF' });
+    expect(await duePayout(w, percentCompany)).toMatchObject({ amount: '625000.00', currency: 'XAF' });
     const noAmountCompany = await companyWithCommission(w, { type: 'PERCENT', value: '5' });
     await honoredApproval(w, noAmountCompany, { places: 8 });
     const due = await duePayout(w, noAmountCompany);

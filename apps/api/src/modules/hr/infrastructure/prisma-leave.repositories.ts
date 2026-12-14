@@ -14,9 +14,24 @@ type RequestRow = Prisma.LeaveRequestGetPayload<object>;
 
 function toRequest(row: RequestRow): LeaveRequest {
   return LeaveRequest.rehydrate({
-    id: row.id, employeeId: row.employeeId, leaveTypeId: row.leaveTypeId, start: day(row.startDate), end: day(row.endDate), startHalf: row.startHalf, endHalf: row.endHalf,
-    days: Number(row.days), status: row.status as LeaveStatus, note: row.note, requestedByUserId: row.requestedByUserId, decidedByUserId: row.decidedByUserId,
-    decidedAt: row.decidedAt, decisionNote: row.decisionNote, cancelledAt: row.cancelledAt, cancelReason: row.cancelReason, createdAt: row.createdAt, version: row.version,
+    id: row.id,
+    employeeId: row.employeeId,
+    leaveTypeId: row.leaveTypeId,
+    start: day(row.startDate),
+    end: day(row.endDate),
+    startHalf: row.startHalf,
+    endHalf: row.endHalf,
+    days: Number(row.days),
+    status: row.status as LeaveStatus,
+    note: row.note,
+    requestedByUserId: row.requestedByUserId,
+    decidedByUserId: row.decidedByUserId,
+    decidedAt: row.decidedAt,
+    decisionNote: row.decisionNote,
+    cancelledAt: row.cancelledAt,
+    cancelReason: row.cancelReason,
+    createdAt: row.createdAt,
+    version: row.version,
   });
 }
 
@@ -27,11 +42,27 @@ export class PrismaLeaveRequestRepository implements LeaveRequestRepository {
 
   async save(request: LeaveRequest): Promise<void> {
     const data = {
-      employeeId: request.employeeId, leaveTypeId: request.leaveTypeId, startDate: date(request.start), endDate: date(request.end), startHalf: request.startHalf, endHalf: request.endHalf,
-      days: request.days, leaveYear: request.year, status: request.status, note: request.note, requestedByUserId: request.requestedByUserId, decidedByUserId: request.decidedByUserId,
-      decidedAt: request.decidedAt, decisionNote: request.decisionNote, cancelledAt: request.cancelledAt, cancelReason: request.cancelReason,
+      employeeId: request.employeeId,
+      leaveTypeId: request.leaveTypeId,
+      startDate: date(request.start),
+      endDate: date(request.end),
+      startHalf: request.startHalf,
+      endHalf: request.endHalf,
+      days: request.days,
+      leaveYear: request.year,
+      status: request.status,
+      note: request.note,
+      requestedByUserId: request.requestedByUserId,
+      decidedByUserId: request.decidedByUserId,
+      decidedAt: request.decidedAt,
+      decisionNote: request.decisionNote,
+      cancelledAt: request.cancelledAt,
+      cancelReason: request.cancelReason,
     };
-    const updated = await this.prisma.db.leaveRequest.updateMany({ where: { id: request.id, version: request.version }, data: { ...data, version: { increment: 1 } } });
+    const updated = await this.prisma.db.leaveRequest.updateMany({
+      where: { id: request.id, version: request.version },
+      data: { ...data, version: { increment: 1 } },
+    });
     if (updated.count === 1) return;
     if ((await this.prisma.db.leaveRequest.count({ where: { id: request.id } })) > 0) {
       throw new DomainError('CONFLICT', 'La demande a été modifiée par un autre utilisateur : rechargez-la');
@@ -46,7 +77,13 @@ export class PrismaLeaveRequestRepository implements LeaveRequestRepository {
 
   async findActiveOverlapping(employeeId: string, from: string, to: string, excludeId?: string): Promise<LeaveRequest[]> {
     const rows = await this.prisma.db.leaveRequest.findMany({
-      where: { employeeId, status: { in: ACTIVE }, startDate: { lte: date(to) }, endDate: { gte: date(from) }, ...(excludeId ? { id: { not: excludeId } } : {}) },
+      where: {
+        employeeId,
+        status: { in: ACTIVE },
+        startDate: { lte: date(to) },
+        endDate: { gte: date(from) },
+        ...(excludeId ? { id: { not: excludeId } } : {}),
+      },
       orderBy: { startDate: 'asc' },
     });
     return rows.map(toRequest);
@@ -73,7 +110,12 @@ export class PrismaLeaveRequestRepository implements LeaveRequestRepository {
       ...(query.year ? { leaveYear: query.year } : {}),
     };
     const [rows, total] = await Promise.all([
-      this.prisma.db.leaveRequest.findMany({ where, orderBy: [{ startDate: 'desc' }, { id: 'asc' }], skip: (query.page - 1) * query.pageSize, take: query.pageSize }),
+      this.prisma.db.leaveRequest.findMany({
+        where,
+        orderBy: [{ startDate: 'desc' }, { id: 'asc' }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+      }),
       this.prisma.db.leaveRequest.count({ where }),
     ]);
     return { items: rows.map(toRequest), total, page: query.page, pageSize: query.pageSize };
@@ -81,7 +123,12 @@ export class PrismaLeaveRequestRepository implements LeaveRequestRepository {
 
   async approvedBetween(from: string, to: string, employeeIds?: readonly string[]): Promise<LeaveRequest[]> {
     const rows = await this.prisma.db.leaveRequest.findMany({
-      where: { status: LeaveStatus.Approved, startDate: { lte: date(to) }, endDate: { gte: date(from) }, ...(employeeIds ? { employeeId: { in: [...employeeIds] } } : {}) },
+      where: {
+        status: LeaveStatus.Approved,
+        startDate: { lte: date(to) },
+        endDate: { gte: date(from) },
+        ...(employeeIds ? { employeeId: { in: [...employeeIds] } } : {}),
+      },
       orderBy: [{ startDate: 'asc' }, { id: 'asc' }],
     });
     return rows.map(toRequest);
@@ -101,21 +148,41 @@ export class PrismaLeaveConfigRepository implements LeaveConfigRepository {
   async settings(): Promise<LeaveSettings> {
     const row = await this.prisma.db.leaveSettings.findUnique({ where: { id: 1 } });
     if (!row) return DEFAULT_LEAVE_SETTINGS;
-    return { accrualDaysPerMonth: Number(row.accrualDaysPerMonth), countsSaturday: row.countsSaturday, allowHalfDays: row.allowHalfDays, allowNegativeBalance: row.allowNegativeBalance, version: row.version };
+    return {
+      accrualDaysPerMonth: Number(row.accrualDaysPerMonth),
+      countsSaturday: row.countsSaturday,
+      allowHalfDays: row.allowHalfDays,
+      allowNegativeBalance: row.allowNegativeBalance,
+      version: row.version,
+    };
   }
 
   async saveSettings(settings: LeaveSettings): Promise<void> {
     const updated = await this.prisma.db.leaveSettings.updateMany({
       where: { id: 1, version: settings.version },
-      data: { accrualDaysPerMonth: settings.accrualDaysPerMonth, countsSaturday: settings.countsSaturday, allowHalfDays: settings.allowHalfDays, allowNegativeBalance: settings.allowNegativeBalance, version: { increment: 1 } },
+      data: {
+        accrualDaysPerMonth: settings.accrualDaysPerMonth,
+        countsSaturday: settings.countsSaturday,
+        allowHalfDays: settings.allowHalfDays,
+        allowNegativeBalance: settings.allowNegativeBalance,
+        version: { increment: 1 },
+      },
     });
     if (updated.count !== 1) throw new DomainError('CONFLICT', 'Les règles de congés ont été modifiées par un autre utilisateur : rechargez-les');
   }
 
   private toType(row: Prisma.LeaveTypeGetPayload<object>): LeaveType {
     return LeaveType.rehydrate({
-      id: row.id, code: row.code, label: row.label, deductsBalance: row.deductsBalance, requiresApproval: row.requiresApproval,
-      maxDaysPerRequest: row.maxDaysPerRequest === null ? null : Number(row.maxDaysPerRequest), active: row.active, sortOrder: row.sortOrder, version: row.version, createdAt: row.createdAt,
+      id: row.id,
+      code: row.code,
+      label: row.label,
+      deductsBalance: row.deductsBalance,
+      requiresApproval: row.requiresApproval,
+      maxDaysPerRequest: row.maxDaysPerRequest === null ? null : Number(row.maxDaysPerRequest),
+      active: row.active,
+      sortOrder: row.sortOrder,
+      version: row.version,
+      createdAt: row.createdAt,
     });
   }
 
@@ -136,12 +203,21 @@ export class PrismaLeaveConfigRepository implements LeaveConfigRepository {
 
   async saveType(type: LeaveType): Promise<void> {
     const data = {
-      label: type.label, deductsBalance: type.deductsBalance, requiresApproval: type.requiresApproval, maxDaysPerRequest: type.maxDaysPerRequest, active: type.active, sortOrder: type.sortOrder,
+      label: type.label,
+      deductsBalance: type.deductsBalance,
+      requiresApproval: type.requiresApproval,
+      maxDaysPerRequest: type.maxDaysPerRequest,
+      active: type.active,
+      sortOrder: type.sortOrder,
     };
     try {
-      const updated = await this.prisma.db.leaveType.updateMany({ where: { id: type.id, version: type.version }, data: { ...data, version: { increment: 1 } } });
+      const updated = await this.prisma.db.leaveType.updateMany({
+        where: { id: type.id, version: type.version },
+        data: { ...data, version: { increment: 1 } },
+      });
       if (updated.count === 1) return;
-      if ((await this.prisma.db.leaveType.count({ where: { id: type.id } })) > 0) throw new DomainError('CONFLICT', "Le type d'absence a été modifié par un autre utilisateur : rechargez-le");
+      if ((await this.prisma.db.leaveType.count({ where: { id: type.id } })) > 0)
+        throw new DomainError('CONFLICT', "Le type d'absence a été modifié par un autre utilisateur : rechargez-le");
       await this.prisma.db.leaveType.create({ data: { id: type.id, code: type.code, ...data, version: type.version, createdAt: type.createdAt } });
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw new DomainError('CONFLICT', `Le code ${type.code} existe déjà`);
@@ -185,13 +261,29 @@ export class PrismaLeaveAdjustmentRepository implements LeaveAdjustmentRepositor
 
   async add(adjustment: LeaveAdjustment): Promise<void> {
     await this.prisma.db.leaveAdjustment.create({
-      data: { id: adjustment.id, employeeId: adjustment.employeeId, year: adjustment.year, days: adjustment.days, reason: adjustment.reason, createdByUserId: adjustment.createdByUserId, createdAt: adjustment.createdAt },
+      data: {
+        id: adjustment.id,
+        employeeId: adjustment.employeeId,
+        year: adjustment.year,
+        days: adjustment.days,
+        reason: adjustment.reason,
+        createdByUserId: adjustment.createdByUserId,
+        createdAt: adjustment.createdAt,
+      },
     });
   }
 
   async forYear(employeeId: string, year: number): Promise<LeaveAdjustment[]> {
     const rows = await this.prisma.db.leaveAdjustment.findMany({ where: { employeeId, year }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
-    return rows.map((row) => ({ id: row.id, employeeId: row.employeeId, year: row.year, days: Number(row.days), reason: row.reason, createdByUserId: row.createdByUserId, createdAt: row.createdAt }));
+    return rows.map((row) => ({
+      id: row.id,
+      employeeId: row.employeeId,
+      year: row.year,
+      days: Number(row.days),
+      reason: row.reason,
+      createdByUserId: row.createdByUserId,
+      createdAt: row.createdAt,
+    }));
   }
 
   async total(employeeId: string, year: number): Promise<number> {

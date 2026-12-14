@@ -25,7 +25,11 @@ export async function companyInScope(directory: CompanyDirectory, id: string, ac
  * responsable commercial : il n'est visible que de ceux dont le droit couvre **tout** (portée Tous), sinon « introuvable » ; `company` est alors absente.
  */
 export async function learnerInScope(
-  learners: LearnerRepository, directory: CompanyDirectory, id: string, access: AccessContext, permission: string,
+  learners: LearnerRepository,
+  directory: CompanyDirectory,
+  id: string,
+  access: AccessContext,
+  permission: string,
 ): Promise<{ learner: Learner; company: CompanyRef | null }> {
   const learner = await learners.findById(id);
   if (!learner) throw new DomainError('NOT_FOUND', NOT_FOUND_LEARNER);
@@ -61,12 +65,28 @@ async function assertNoDuplicate(learners: LearnerRepository, learner: Learner, 
 
 export interface RegisterLearnerCommand {
   /** Absent : un apprenant d'une entreprise (`COMPANY`) ; `STUDENT` ou `INDIVIDUAL` : sans entreprise. */
-  kind?: LearnerKind; companyId?: string | null; lastName: string; firstName: string; email?: string | null; phone?: string | null; contactId?: string | null; allowDuplicate?: boolean;
-  access: AccessContext; actor: ActorContext;
+  kind?: LearnerKind;
+  companyId?: string | null;
+  lastName: string;
+  firstName: string;
+  email?: string | null;
+  phone?: string | null;
+  contactId?: string | null;
+  allowDuplicate?: boolean;
+  access: AccessContext;
+  actor: ActorContext;
 }
 export interface UpdateLearnerCommand {
-  id: string; version: number; lastName?: string; firstName?: string; email?: string | null; phone?: string | null; contactId?: string | null; allowDuplicate?: boolean;
-  access: AccessContext; actor: ActorContext;
+  id: string;
+  version: number;
+  lastName?: string;
+  firstName?: string;
+  email?: string | null;
+  phone?: string | null;
+  contactId?: string | null;
+  allowDuplicate?: boolean;
+  access: AccessContext;
+  actor: ActorContext;
 }
 
 /**
@@ -95,14 +115,21 @@ export class RegisterLearnerUseCase {
       } else if (command.companyId) {
         throw new DomainError('VALIDATION', "Un étudiant ou un particulier n'a pas d'entreprise");
       } else if (!decideFor(command.access, 'training.learner.create', null).allowed) {
-        throw new DomainError('FORBIDDEN', "Seuls les profils qui gèrent tous les apprenants peuvent inscrire un étudiant ou un particulier");
+        throw new DomainError('FORBIDDEN', 'Seuls les profils qui gèrent tous les apprenants peuvent inscrire un étudiant ou un particulier');
       }
       const learner = Learner.create({ ...command, kind, companyId: company?.id ?? null, id: this.ids.next(), now: this.clock.now() });
       if (company) await assertContactOfCompany(this.directory, learner.contactId, company.id);
       await assertNoDuplicate(this.learners, learner, command.allowDuplicate);
       await this.learners.save(learner);
       const view = toLearnerView(learner, company?.name ?? '');
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Learner', entityId: learner.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Learner',
+        entityId: learner.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -129,7 +156,15 @@ export class UpdateLearnerUseCase {
       await assertNoDuplicate(this.learners, learner, command.allowDuplicate, learner.id);
       await this.learners.save(learner);
       const after = toLearnerView((await this.learners.findById(learner.id)) ?? learner, company?.name ?? '');
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Learner', entityId: learner.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Learner',
+        entityId: learner.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -157,14 +192,24 @@ export class DeleteLearnerUseCase {
       const before = toLearnerView(learner, company?.name ?? '');
       learner.markDeleted(this.clock.now());
       await this.learners.save(learner);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Learner', entityId: learner.id, action: AuditAction.Delete, oldValue: { ...before } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Learner',
+        entityId: learner.id,
+        action: AuditAction.Delete,
+        oldValue: { ...before },
+      });
     });
   }
 }
 
 @Injectable()
 export class GetLearnerHandler {
-  constructor(@Inject(LEARNER_REPOSITORY) private readonly learners: LearnerRepository, @Inject(COMPANY_DIRECTORY) private readonly directory: CompanyDirectory) {}
+  constructor(
+    @Inject(LEARNER_REPOSITORY) private readonly learners: LearnerRepository,
+    @Inject(COMPANY_DIRECTORY) private readonly directory: CompanyDirectory,
+  ) {}
 
   async execute(query: { id: string; access: AccessContext }): Promise<LearnerView> {
     const { learner, company } = await learnerInScope(this.learners, this.directory, query.id, query.access, 'training.learner.read');
@@ -175,18 +220,32 @@ export class GetLearnerHandler {
 /** Liste paginée des apprenants visibles ; filtrer par entreprise exige que cette entreprise soit dans la portée (sinon « introuvable »). */
 @Injectable()
 export class ListLearnersHandler {
-  constructor(@Inject(LEARNER_REPOSITORY) private readonly learners: LearnerRepository, @Inject(COMPANY_DIRECTORY) private readonly directory: CompanyDirectory) {}
+  constructor(
+    @Inject(LEARNER_REPOSITORY) private readonly learners: LearnerRepository,
+    @Inject(COMPANY_DIRECTORY) private readonly directory: CompanyDirectory,
+  ) {}
 
-  async execute(query: { page: number; pageSize: number; search?: string; companyId?: string; kind?: LearnerKind; access: AccessContext }): Promise<Page<LearnerView>> {
+  async execute(query: {
+    page: number;
+    pageSize: number;
+    search?: string;
+    companyId?: string;
+    kind?: LearnerKind;
+    access: AccessContext;
+  }): Promise<Page<LearnerView>> {
     if (query.companyId) await companyInScope(this.directory, query.companyId, query.access, 'training.learner.read');
     const visibility = visibilityFor(query.access, 'training.learner.read');
     const result = await this.learners.list({
-      ...normalizePage(query), search: query.search?.trim() || undefined, companyId: query.companyId, kind: query.kind, companyIds: visibility.unrestricted ? undefined : await this.directory.companyIdsOwnedBy(visibility.ownerIds),
+      ...normalizePage(query),
+      search: query.search?.trim() || undefined,
+      companyId: query.companyId,
+      kind: query.kind,
+      companyIds: visibility.unrestricted ? undefined : await this.directory.companyIdsOwnedBy(visibility.ownerIds),
     });
     const names = new Map<string, string>();
     for (const learner of result.items) {
       if (learner.companyId && !names.has(learner.companyId)) names.set(learner.companyId, (await this.directory.company(learner.companyId))?.name ?? '');
     }
-    return { ...result, items: result.items.map((l) => toLearnerView(l, l.companyId ? names.get(l.companyId) ?? '' : '')) };
+    return { ...result, items: result.items.map((l) => toLearnerView(l, l.companyId ? (names.get(l.companyId) ?? '') : '')) };
   }
 }

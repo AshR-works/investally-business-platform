@@ -11,8 +11,7 @@ export function hotp(secret: Buffer, counter: number, digits = TOTP_DIGITS): str
   message.writeBigUInt64BE(BigInt(counter));
   const hmac = createHmac('sha1', secret).update(message).digest();
   const offset = hmac[hmac.length - 1] & 0x0f;
-  const binary =
-    ((hmac[offset] & 0x7f) << 24) | (hmac[offset + 1] << 16) | (hmac[offset + 2] << 8) | hmac[offset + 3];
+  const binary = ((hmac[offset] & 0x7f) << 24) | (hmac[offset + 1] << 16) | (hmac[offset + 2] << 8) | hmac[offset + 3];
   return String(binary % 10 ** digits).padStart(digits, '0');
 }
 
@@ -40,12 +39,7 @@ function equalCodes(a: string, b: string): boolean {
  * (ou antérieur) est rejeté (RFC 6238 §5.2). Toutes les comparaisons sont en temps constant et tous les
  * pas de la fenêtre sont évalués (pas de sortie anticipée qui révélerait lequel correspond).
  */
-export function verifyTotp(input: {
-  secret: Buffer;
-  code: string;
-  nowMs: number;
-  lastUsedStep: number | null;
-}): TotpVerification {
+export function verifyTotp(input: { secret: Buffer; code: string; nowMs: number; lastUsedStep: number | null }): TotpVerification {
   const code = (input.code ?? '').trim();
   if (!/^\d{6}$/.test(code)) return { ok: false };
 

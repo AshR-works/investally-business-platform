@@ -3,8 +3,22 @@
 import { FormEvent, ReactNode, useEffect, useState } from 'react';
 import { api, ApiError } from '../../lib/api';
 import {
-  type AgendaRights, APPOINTMENT_ACTION_LABEL, APPOINTMENT_STATUS, type AppointmentField, type AppointmentForm, appointmentActions, appointmentTypeLabel, buildAppointmentBody,
-  EMPTY_APPOINTMENT_FORM, formFromAppointment, localDay, localTime, plannableTypes, timeRange, toInstant, validateAppointmentFields,
+  type AgendaRights,
+  APPOINTMENT_ACTION_LABEL,
+  APPOINTMENT_STATUS,
+  type AppointmentField,
+  type AppointmentForm,
+  appointmentActions,
+  appointmentTypeLabel,
+  buildAppointmentBody,
+  EMPTY_APPOINTMENT_FORM,
+  formFromAppointment,
+  localDay,
+  localTime,
+  plannableTypes,
+  timeRange,
+  toInstant,
+  validateAppointmentFields,
 } from '../../lib/appointments';
 import { validateClosingText } from '../../lib/followups';
 import { statusStyle } from '../../lib/status';
@@ -42,7 +56,13 @@ const dateLong = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { we
  * Toutes les fenêtres du cycle d'un rendez-vous (fiche, planifier, modifier, reporter, tenir, annuler), rendues UNE fois par
  * l'écran hôte. Un enregistrement qui chevauche un autre rendez-vous de l'organisateur affiche l'avertissement avant de se fermer.
  */
-export function AppointmentDialogs({ dialog, rights, onOpen, onClose, onDone }: {
+export function AppointmentDialogs({
+  dialog,
+  rights,
+  onOpen,
+  onClose,
+  onDone,
+}: {
   dialog: AppointmentDialogState | null;
   rights: AgendaRights;
   onOpen: (dialog: AppointmentDialogState) => void;
@@ -50,7 +70,16 @@ export function AppointmentDialogs({ dialog, rights, onOpen, onClose, onDone }: 
   onDone: () => Promise<void>;
 }) {
   const [warning, setWarning] = useState<Appointment | null>(null);
-  if (warning) return <ConflictNotice appointment={warning} onClose={() => { setWarning(null); void onDone(); }} />;
+  if (warning)
+    return (
+      <ConflictNotice
+        appointment={warning}
+        onClose={() => {
+          setWarning(null);
+          void onDone();
+        }}
+      />
+    );
   if (!dialog) return null;
   const finish = async (saved?: Appointment) => {
     if (saved?.conflicts?.length) setWarning(saved);
@@ -72,26 +101,56 @@ function ConflictNotice({ appointment, onClose }: { appointment: Appointment; on
       </p>
       <ul className="m-0 mb-3 pl-5">
         {appointment.conflicts!.map((c) => (
-          <li key={c.id}>{appointmentTypeLabel(c.type)} · {c.companyName} · {dateLong(c.startsAt)}, {timeRange(c)}</li>
+          <li key={c.id}>
+            {appointmentTypeLabel(c.type)} · {c.companyName} · {dateLong(c.startsAt)}, {timeRange(c)}
+          </li>
         ))}
       </ul>
       <p className="m-0 mb-3 text-ink-2">Le rendez-vous reste enregistré ; vous pouvez le reporter ou l’annuler depuis l’agenda.</p>
-      <div className="row end"><button type="button" onClick={onClose}>Compris</button></div>
+      <div className="row end">
+        <button type="button" onClick={onClose}>
+          Compris
+        </button>
+      </div>
     </Modal>
   );
 }
 
 /** Fiche d'un rendez-vous : tous ses éléments, et les actions possibles selon son état et les droits. */
-function DetailDialog({ appointment: a, rights, onOpen, onClose }: { appointment: Appointment; rights: AgendaRights; onOpen: (d: AppointmentDialogState) => void; onClose: () => void }) {
+function DetailDialog({
+  appointment: a,
+  rights,
+  onOpen,
+  onClose,
+}: {
+  appointment: Appointment;
+  rights: AgendaRights;
+  onOpen: (d: AppointmentDialogState) => void;
+  onClose: () => void;
+}) {
   const allActions = appointmentActions(a, rights);
   // « Modifier » devient un pictogramme dans l'en-tête, avant la croix ; reporter, tenir et annuler restent en bas, sur une seule ligne.
   const canEdit = allActions.includes('edit');
   const actions = allActions.filter((x) => x !== 'edit');
   const status = statusStyle(APPOINTMENT_STATUS, a.status);
   const rows: [string, ReactNode][] = [
-    ['Entreprise', <EntityLink key="company" kind="company" id={a.companyId} label={a.companyName}>{a.companyName}</EntityLink>],
+    [
+      'Entreprise',
+      <EntityLink key="company" kind="company" id={a.companyId} label={a.companyName}>
+        {a.companyName}
+      </EntityLink>,
+    ],
     ['Contact', a.contactName],
-    ['Offre', a.offerId && a.offerReference ? <EntityLink key="offer" kind="offer" id={a.offerId} label={a.offerReference}>{a.offerReference}</EntityLink> : a.offerReference],
+    [
+      'Offre',
+      a.offerId && a.offerReference ? (
+        <EntityLink key="offer" kind="offer" id={a.offerId} label={a.offerReference}>
+          {a.offerReference}
+        </EntityLink>
+      ) : (
+        a.offerReference
+      ),
+    ],
     ['Opportunité', a.opportunityTitle],
     ['Quand', `${dateLong(a.startsAt)}, ${timeRange(a)} (${a.durationMinutes} min)`],
     ['Lieu ou lien', a.location],
@@ -100,20 +159,37 @@ function DetailDialog({ appointment: a, rights, onOpen, onClose }: { appointment
     [a.status === 'HELD' ? 'Compte rendu' : 'Motif d’annulation', a.outcomeNote],
   ];
   return (
-    <Modal title={appointmentTypeLabel(a.type)} onClose={onClose} size="medium" actions={canEdit ? <IconButton icon="edit" label="Modifier le rendez-vous" onClick={() => onOpen({ kind: 'edit', appointment: a })} /> : undefined}>
+    <Modal
+      title={appointmentTypeLabel(a.type)}
+      onClose={onClose}
+      size="medium"
+      actions={canEdit ? <IconButton icon="edit" label="Modifier le rendez-vous" onClick={() => onOpen({ kind: 'edit', appointment: a })} /> : undefined}
+    >
       <p className="m-0 mb-3 inline-flex flex-wrap items-center gap-2">
         <Badge tone={status.tone}>{status.label}</Badge>
         {a.reportDue && <Badge tone="warn">Compte rendu attendu</Badge>}
       </p>
       <dl className="m-0 mb-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
-        {rows.filter(([, value]) => value).map(([label, value]) => (
-          <div key={label} className="contents"><dt className="text-ink-2">{label}</dt><dd className="m-0">{value}</dd></div>
-        ))}
+        {rows
+          .filter(([, value]) => Boolean(value))
+          .map(([label, value]) => (
+            <div key={label} className="contents">
+              <dt className="text-ink-2">{label}</dt>
+              <dd className="m-0">{value}</dd>
+            </div>
+          ))}
       </dl>
       {actions.length > 0 && (
         <div className="actions-line">
           {actions.map((action) => (
-            <button key={action} type="button" className={action === 'cancel' ? 'danger' : 'secondary'} onClick={() => onOpen({ kind: action, appointment: a })}>{APPOINTMENT_ACTION_LABEL[action]}</button>
+            <button
+              key={action}
+              type="button"
+              className={action === 'cancel' ? 'danger' : 'secondary'}
+              onClick={() => onOpen({ kind: action, appointment: a })}
+            >
+              {APPOINTMENT_ACTION_LABEL[action]}
+            </button>
           ))}
         </div>
       )}
@@ -122,7 +198,13 @@ function DetailDialog({ appointment: a, rights, onOpen, onClose }: { appointment
 }
 
 /** Planification (entreprise imposée ou choisie dans la portée) et modification d'un rendez-vous à venir. */
-function AppointmentFormDialog({ appointment, defaults, rights, onClose, onDone }: {
+function AppointmentFormDialog({
+  appointment,
+  defaults,
+  rights,
+  onClose,
+  onDone,
+}: {
   appointment?: Appointment;
   defaults?: PlanDefaults;
   rights: AgendaRights;
@@ -133,7 +215,12 @@ function AppointmentFormDialog({ appointment, defaults, rights, onClose, onDone 
   const [form, setForm] = useState<AppointmentForm>(() =>
     appointment
       ? formFromAppointment(appointment)
-      : EMPTY_APPOINTMENT_FORM({ companyId: defaults?.companyId ?? '', offerId: defaults?.offerId ?? '', type: defaults?.type ?? types[0]?.value ?? 'FINANCE_DIRECTOR', ...(defaults?.date ? { date: defaults.date } : {}) }),
+      : EMPTY_APPOINTMENT_FORM({
+          companyId: defaults?.companyId ?? '',
+          offerId: defaults?.offerId ?? '',
+          type: defaults?.type ?? types[0]?.value ?? 'FINANCE_DIRECTOR',
+          ...(defaults?.date ? { date: defaults.date } : {}),
+        }),
   );
   const [companies, setCompanies] = useState<Company[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -151,7 +238,9 @@ function AppointmentFormDialog({ appointment, defaults, rights, onClose, onDone 
 
   useEffect(() => {
     if (fixedCompany) return;
-    api<Page<Company>>('/companies?pageSize=100').then((r) => setCompanies(r.items)).catch(() => setError('La liste des entreprises est indisponible.'));
+    api<Page<Company>>('/companies?pageSize=100')
+      .then((r) => setCompanies(r.items))
+      .catch(() => setError('La liste des entreprises est indisponible.'));
   }, [fixedCompany]);
   useEffect(() => {
     if (!form.companyId) {
@@ -160,9 +249,17 @@ function AppointmentFormDialog({ appointment, defaults, rights, onClose, onDone 
       setOpportunities([]);
       return;
     }
-    api<Page<Contact>>(`/contacts?companyId=${form.companyId}&pageSize=100`).then((r) => setContacts(r.items)).catch(() => setContacts([]));
-    if (!editing) api<Page<Offer>>(`/offers?companyId=${form.companyId}&pageSize=100`).then((r) => setOffers(r.items)).catch(() => setOffers([]));
-    if (!editing) api<Page<Opportunity>>(`/opportunities?companyId=${form.companyId}&status=OPEN&pageSize=100`).then((r) => setOpportunities(r.items)).catch(() => setOpportunities([]));
+    api<Page<Contact>>(`/contacts?companyId=${form.companyId}&pageSize=100`)
+      .then((r) => setContacts(r.items))
+      .catch(() => setContacts([]));
+    if (!editing)
+      api<Page<Offer>>(`/offers?companyId=${form.companyId}&pageSize=100`)
+        .then((r) => setOffers(r.items))
+        .catch(() => setOffers([]));
+    if (!editing)
+      api<Page<Opportunity>>(`/opportunities?companyId=${form.companyId}&status=OPEN&pageSize=100`)
+        .then((r) => setOpportunities(r.items))
+        .catch(() => setOpportunities([]));
   }, [form.companyId, editing]);
 
   async function submit(event: FormEvent) {
@@ -194,51 +291,104 @@ function AppointmentFormDialog({ appointment, defaults, rights, onClose, onDone 
         <fieldset>
           <legend>Le rendez-vous</legend>
           {editing ? (
-            <p className="m-0 mb-3 text-ink-2">{appointmentTypeLabel(appointment!.type)} · {dateLong(appointment!.startsAt)}, {timeRange(appointment!)}. Pour changer l’heure, utilisez « Reporter ».</p>
+            <p className="m-0 mb-3 text-ink-2">
+              {appointmentTypeLabel(appointment!.type)} · {dateLong(appointment!.startsAt)}, {timeRange(appointment!)}. Pour changer l’heure, utilisez «
+              Reporter ».
+            </p>
           ) : (
             <FormField prefix={PREFIX} name="type" label="Type" error={errors.type}>
               <select {...props('type')} value={form.type} onChange={(e) => set('type', e.target.value)}>
-                {types.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                {types.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
               </select>
             </FormField>
           )}
           {fixedCompany ? (
-            <p className="m-0 mb-3 text-ink-2">Entreprise : <strong>{companyName}</strong>{defaults?.offerReference ? <> · offre <strong>{defaults.offerReference}</strong></> : null}</p>
+            <p className="m-0 mb-3 text-ink-2">
+              Entreprise : <strong>{companyName}</strong>
+              {defaults?.offerReference ? (
+                <>
+                  {' '}
+                  · offre <strong>{defaults.offerReference}</strong>
+                </>
+              ) : null}
+            </p>
           ) : (
             <FormField prefix={PREFIX} name="companyId" label="Entreprise" error={errors.companyId}>
-              <select {...props('companyId')} value={form.companyId} onChange={(e) => setForm((f) => ({ ...f, companyId: e.target.value, contactId: '', offerId: '', opportunityId: '' }))} required aria-required="true">
+              <select
+                {...props('companyId')}
+                value={form.companyId}
+                onChange={(e) => setForm((f) => ({ ...f, companyId: e.target.value, contactId: '', offerId: '', opportunityId: '' }))}
+                required
+                aria-required="true"
+              >
                 <option value="">— Choisir —</option>
-                {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {companies.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
               </select>
             </FormField>
           )}
           <FormField prefix={PREFIX} name="contactId" label="Contact (facultatif)" error={errors.contactId}>
             <select {...props('contactId')} value={form.contactId} onChange={(e) => set('contactId', e.target.value)} disabled={!form.companyId}>
               <option value="">— Aucun —</option>
-              {contacts.map((c) => <option key={c.id} value={c.id}>{c.firstName} {c.lastName}</option>)}
+              {contacts.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.firstName} {c.lastName}
+                </option>
+              ))}
             </select>
           </FormField>
           {!editing && !defaults?.offerId && (
             <FormField prefix={PREFIX} name="offerId" label="Offre liée (facultatif)" error={errors.offerId}>
               <select {...props('offerId')} value={form.offerId} onChange={(e) => set('offerId', e.target.value)} disabled={!form.companyId}>
                 <option value="">— Aucune —</option>
-                {offers.map((o) => <option key={o.id} value={o.id}>{o.reference} · {o.subject}</option>)}
+                {offers.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.reference} · {o.subject}
+                  </option>
+                ))}
               </select>
             </FormField>
           )}
           {!editing && opportunities.length > 0 && (
             <FormField prefix={PREFIX} name="opportunityId" label="Opportunité liée (facultatif)" error={errors.opportunityId}>
-              <select {...props('opportunityId')} value={form.opportunityId} onChange={(e) => set('opportunityId', e.target.value)} disabled={!form.companyId} aria-describedby={`${PREFIX}-opportunityId-help`}>
+              <select
+                {...props('opportunityId')}
+                value={form.opportunityId}
+                onChange={(e) => set('opportunityId', e.target.value)}
+                disabled={!form.companyId}
+                aria-describedby={`${PREFIX}-opportunityId-help`}
+              >
                 <option value="">— Aucune —</option>
-                {opportunities.map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}
+                {opportunities.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.title}
+                  </option>
+                ))}
               </select>
-              <p id={`${PREFIX}-opportunityId-help`} className="m-0 mt-1 text-[length:var(--text-sm)] text-ink-2">Un rendez-vous décideur lié ne compte que pour cette opportunité.</p>
+              <p id={`${PREFIX}-opportunityId-help`} className="m-0 mt-1 text-[length:var(--text-sm)] text-ink-2">
+                Un rendez-vous décideur lié ne compte que pour cette opportunité.
+              </p>
             </FormField>
           )}
           {!editing && (
             <>
               <FormField prefix={PREFIX} name="date" label="Date" error={errors.date}>
-                <input {...props('date')} type="date" value={form.date} min={localDay(new Date())} onChange={(e) => set('date', e.target.value)} required aria-required="true" />
+                <input
+                  {...props('date')}
+                  type="date"
+                  value={form.date}
+                  min={localDay(new Date())}
+                  onChange={(e) => set('date', e.target.value)}
+                  required
+                  aria-required="true"
+                />
               </FormField>
               <FormField prefix={PREFIX} name="time" label="Heure de début" error={errors.time}>
                 <input {...props('time')} type="time" value={form.time} onChange={(e) => set('time', e.target.value)} required aria-required="true" />
@@ -246,25 +396,55 @@ function AppointmentFormDialog({ appointment, defaults, rights, onClose, onDone 
             </>
           )}
           <FormField prefix={PREFIX} name="durationMinutes" label="Durée (minutes)" error={errors.durationMinutes}>
-            <input {...props('durationMinutes')} type="number" inputMode="numeric" min={15} max={480} step={5} value={form.durationMinutes} onChange={(e) => set('durationMinutes', e.target.value)} required aria-required="true" />
+            <input
+              {...props('durationMinutes')}
+              type="number"
+              inputMode="numeric"
+              min={15}
+              max={480}
+              step={5}
+              value={form.durationMinutes}
+              onChange={(e) => set('durationMinutes', e.target.value)}
+              required
+              aria-required="true"
+            />
           </FormField>
           <FormField prefix={PREFIX} name="location" label="Lieu ou lien de visioconférence" error={errors.location}>
             <input {...props('location')} value={form.location} onChange={(e) => set('location', e.target.value)} maxLength={200} />
           </FormField>
           <FormField prefix={PREFIX} name="note" label="Note" error={errors.note}>
-            <textarea {...props('note')} value={form.note} onChange={(e) => set('note', e.target.value)} maxLength={500} rows={3} placeholder="Ordre du jour, points à aborder" />
+            <textarea
+              {...props('note')}
+              value={form.note}
+              onChange={(e) => set('note', e.target.value)}
+              maxLength={500}
+              rows={3}
+              placeholder="Ordre du jour, points à aborder"
+            />
           </FormField>
         </fieldset>
         {problems.length > 0 && (
           <div role="alert" className="error">
             <p className="m-0 font-semibold">Corrigez les champs en surbrillance avant d’enregistrer :</p>
-            <ul className="m-0 pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+            <ul className="m-0 pl-5">
+              {problems.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
           </div>
         )}
-        {error && <p role="alert" className="error">{error}</p>}
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
         <div className="row end">
-          <button type="button" className="secondary" onClick={onClose}>Annuler</button>
-          <button type="submit" disabled={busy}>Enregistrer</button>
+          <button type="button" className="secondary" onClick={onClose}>
+            Annuler
+          </button>
+          <button type="submit" disabled={busy}>
+            Enregistrer
+          </button>
         </div>
       </form>
     </Modal>
@@ -280,9 +460,13 @@ function PostponeDialog({ appointment, onClose, onDone }: { appointment: Appoint
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const instant = toInstant(date, time);
-  const whenProblem = !instant ? 'La date et l’heure doivent être valides.'
-    : new Date(instant).getTime() <= Date.now() ? 'La nouvelle heure ne peut pas être dans le passé.'
-    : instant === appointment.startsAt ? 'Choisissez une heure différente de l’heure actuelle.' : null;
+  const whenProblem = !instant
+    ? 'La date et l’heure doivent être valides.'
+    : new Date(instant).getTime() <= Date.now()
+      ? 'La nouvelle heure ne peut pas être dans le passé.'
+      : instant === appointment.startsAt
+        ? 'Choisissez une heure différente de l’heure actuelle.'
+        : null;
   const reasonProblem = validateClosingText(reason, 500);
   async function confirm() {
     setTried(true);
@@ -293,7 +477,10 @@ function PostponeDialog({ appointment, onClose, onDone }: { appointment: Appoint
     setBusy(true);
     setError(null);
     try {
-      const saved = await api<Appointment>(`/appointments/${appointment.id}/postpone`, { method: 'POST', body: { version: appointment.version, startsAt: instant, text: reason.trim() } });
+      const saved = await api<Appointment>(`/appointments/${appointment.id}/postpone`, {
+        method: 'POST',
+        body: { version: appointment.version, startsAt: instant, text: reason.trim() },
+      });
       await onDone(saved);
     } catch (e) {
       setBusy(false);
@@ -302,27 +489,64 @@ function PostponeDialog({ appointment, onClose, onDone }: { appointment: Appoint
   }
   return (
     <Modal title="Reporter le rendez-vous" onClose={onClose}>
-      <p className="m-0 mb-3">{appointmentTypeLabel(appointment.type)} avec <strong>{appointment.companyName}</strong>, actuellement le <strong>{dateLong(appointment.startsAt)}</strong>, {timeRange(appointment)}.</p>
+      <p className="m-0 mb-3">
+        {appointmentTypeLabel(appointment.type)} avec <strong>{appointment.companyName}</strong>, actuellement le{' '}
+        <strong>{dateLong(appointment.startsAt)}</strong>, {timeRange(appointment)}.
+      </p>
       <FormField prefix={PREFIX} name="postpone-date" label="Nouvelle date" error={tried && whenProblem ? whenProblem : undefined}>
-        <input {...fieldProps(PREFIX, 'postpone-date', tried && whenProblem ? whenProblem : undefined)} type="date" value={date} onChange={(e) => setDate(e.target.value)} required aria-required="true" />
+        <input
+          {...fieldProps(PREFIX, 'postpone-date', tried && whenProblem ? whenProblem : undefined)}
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          required
+          aria-required="true"
+        />
       </FormField>
       <FormField prefix={PREFIX} name="postpone-time" label="Nouvelle heure de début">
         <input id={`${PREFIX}-postpone-time`} type="time" value={time} onChange={(e) => setTime(e.target.value)} required aria-required="true" />
       </FormField>
       <FormField prefix={PREFIX} name="postpone-reason" label="Motif du report" error={tried && reasonProblem ? reasonProblem : undefined}>
-        <textarea {...fieldProps(PREFIX, 'postpone-reason', tried && reasonProblem ? reasonProblem : undefined)} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} rows={3} required aria-required="true" placeholder="Pourquoi le rendez-vous est décalé" />
+        <textarea
+          {...fieldProps(PREFIX, 'postpone-reason', tried && reasonProblem ? reasonProblem : undefined)}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          maxLength={500}
+          rows={3}
+          required
+          aria-required="true"
+          placeholder="Pourquoi le rendez-vous est décalé"
+        />
       </FormField>
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <div className="row end">
-        <button type="button" className="secondary" onClick={onClose}>Retour</button>
-        <button type="button" disabled={busy} onClick={() => void confirm()}>Reporter</button>
+        <button type="button" className="secondary" onClick={onClose}>
+          Retour
+        </button>
+        <button type="button" disabled={busy} onClick={() => void confirm()}>
+          Reporter
+        </button>
       </div>
     </Modal>
   );
 }
 
 /** Marquer tenu (compte rendu obligatoire) ou annuler (motif obligatoire) un rendez-vous à venir. */
-function ClosingDialog({ appointment, closing, onClose, onDone }: { appointment: Appointment; closing: 'hold' | 'cancel'; onClose: () => void; onDone: (saved?: Appointment) => Promise<void> }) {
+function ClosingDialog({
+  appointment,
+  closing,
+  onClose,
+  onDone,
+}: {
+  appointment: Appointment;
+  closing: 'hold' | 'cancel';
+  onClose: () => void;
+  onDone: (saved?: Appointment) => Promise<void>;
+}) {
   const [text, setText] = useState('');
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -348,7 +572,10 @@ function ClosingDialog({ appointment, closing, onClose, onDone }: { appointment:
   }
   return (
     <Modal title={hold ? 'Marquer le rendez-vous comme tenu' : 'Annuler le rendez-vous'} onClose={onClose}>
-      <p className="m-0 mb-3">{appointmentTypeLabel(appointment.type)} avec <strong>{appointment.companyName}</strong>, le <strong>{dateLong(appointment.startsAt)}</strong>, {timeRange(appointment)}. Cette action est définitive et enregistrée dans l’audit.</p>
+      <p className="m-0 mb-3">
+        {appointmentTypeLabel(appointment.type)} avec <strong>{appointment.companyName}</strong>, le <strong>{dateLong(appointment.startsAt)}</strong>,{' '}
+        {timeRange(appointment)}. Cette action est définitive et enregistrée dans l’audit.
+      </p>
       <div className="field">
         <label htmlFor={`${PREFIX}-closing-text`}>{hold ? 'Compte rendu' : 'Motif de l’annulation'}</label>
         <textarea
@@ -363,12 +590,24 @@ function ClosingDialog({ appointment, closing, onClose, onDone }: { appointment:
           aria-describedby={problem ? `${PREFIX}-closing-text-error` : undefined}
           placeholder={hold ? 'Ce qui s’est dit ou décidé' : 'Pourquoi le rendez-vous n’a plus lieu'}
         />
-        {problem && <p id={`${PREFIX}-closing-text-error`} className="field-error">{problem}</p>}
+        {problem && (
+          <p id={`${PREFIX}-closing-text-error`} className="field-error">
+            {problem}
+          </p>
+        )}
       </div>
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <div className="row end">
-        <button type="button" className="secondary" onClick={onClose}>Retour</button>
-        <button type="button" className={hold ? undefined : 'danger'} disabled={busy} onClick={() => void confirm()}>{hold ? 'Marquer comme tenu' : 'Annuler le rendez-vous'}</button>
+        <button type="button" className="secondary" onClick={onClose}>
+          Retour
+        </button>
+        <button type="button" className={hold ? undefined : 'danger'} disabled={busy} onClick={() => void confirm()}>
+          {hold ? 'Marquer comme tenu' : 'Annuler le rendez-vous'}
+        </button>
       </div>
     </Modal>
   );

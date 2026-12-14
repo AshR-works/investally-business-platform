@@ -5,10 +5,26 @@ import { actorContextFrom } from '@investally/noyau';
 import { Access, CurrentActor, Protected } from '../../iam';
 import type { AccessContext, AuthenticatedActor } from '../../iam';
 import {
-  AdjustContractUseCase, CreateContractTypeUseCase, CreateContractUseCase, EndContractUseCase, GetContractHandler, ListContractsHandler, ListContractTypesHandler, ListDeadlinesHandler,
+  AdjustContractUseCase,
+  CreateContractTypeUseCase,
+  CreateContractUseCase,
+  EndContractUseCase,
+  GetContractHandler,
+  ListContractsHandler,
+  ListContractTypesHandler,
+  ListDeadlinesHandler,
   UpdateContractTypeUseCase,
 } from '../application/contract-use-cases';
-import { AdjustContractDto, CreateContractDto, CreateContractTypeDto, DeadlinesQueryDto, EndContractDto, ListContractsDto, ListContractTypesDto, UpdateContractTypeDto } from './dto/contract.dto';
+import {
+  AdjustContractDto,
+  CreateContractDto,
+  CreateContractTypeDto,
+  DeadlinesQueryDto,
+  EndContractDto,
+  ListContractsDto,
+  ListContractTypesDto,
+  UpdateContractTypeDto,
+} from './dto/contract.dto';
 
 /**
  * Contrats du personnel (RH-3, D67). La RH et le Super administrateur gèrent tout ; la Direction lit tout ; un employé lit son propre contrat ; les responsables et les
@@ -45,7 +61,13 @@ export class ContractsController {
 
   @Put('types/:id')
   @Protected('hr.contract.manage')
-  editType(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateContractTypeDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  editType(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateContractTypeDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.updateType.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -78,14 +100,26 @@ export class ContractsController {
 
   @Put(':id')
   @Protected('hr.contract.manage')
-  edit(@Param('id', ParseUUIDPipe) id: string, @Body() dto: AdjustContractDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  edit(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AdjustContractDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.adjust.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 
   @Post(':id/end')
   @HttpCode(200)
   @Protected('hr.contract.manage')
-  finish(@Param('id', ParseUUIDPipe) id: string, @Body() dto: EndContractDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  finish(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: EndContractDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.end.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 }

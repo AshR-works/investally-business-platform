@@ -208,7 +208,12 @@ export class AuthController {
   @Post('change-password')
   @HttpCode(204)
   @UseGuards(AccessTokenGuard)
-  async changePassword(@Body() dto: ChangePasswordDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+  async changePassword(
+    @Body() dto: ChangePasswordDto,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
     this.assertAllowedOrigin(req);
     noStore(res);
     await this.changePasswordUseCase.execute({

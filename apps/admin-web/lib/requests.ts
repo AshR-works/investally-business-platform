@@ -9,7 +9,11 @@ import { roleLabel } from '@investally/ui/lib/permissions';
 export type AdminRequestKind = 'ROLE_CHANGE' | 'INVITATION' | 'MFA_RESET' | 'PASSWORD_RESET' | 'REACTIVATION';
 export type AdminRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED';
 
-export interface PersonLabel { id: string; displayName: string; email: string }
+export interface PersonLabel {
+  id: string;
+  displayName: string;
+  email: string;
+}
 
 export interface AdminRequestView {
   id: string;
@@ -31,7 +35,10 @@ export interface AdminRequestListItem extends AdminRequestView {
 }
 
 /** Réponse 202 du service des comptes : l'opération attend un second administrateur. */
-export interface PendingResult { pending: true; request: AdminRequestView }
+export interface PendingResult {
+  pending: true;
+  request: AdminRequestView;
+}
 export const isPendingResult = (value: unknown): value is PendingResult =>
   typeof value === 'object' && value !== null && (value as { pending?: unknown }).pending === true;
 
@@ -59,12 +66,18 @@ export function describeRequest(request: AdminRequestListItem): string {
   const who = request.target?.displayName ?? request.payload.displayName ?? request.payload.email ?? 'compte inconnu';
   const roles = (request.payload.roles ?? []).map(roleLabel).join(', ') || 'aucun rôle';
   switch (request.kind) {
-    case 'ROLE_CHANGE': return `${who} : rôles demandés ${roles}`;
-    case 'INVITATION': return `${who} (${request.payload.email ?? 'adresse inconnue'}) : invité avec ${roles}`;
-    case 'MFA_RESET': return `${who} : nouveau second facteur à configurer`;
-    case 'PASSWORD_RESET': return `${who} : lien de réinitialisation du mot de passe`;
-    case 'REACTIVATION': return `${who} : compte réactivé`;
-    default: return who;
+    case 'ROLE_CHANGE':
+      return `${who} : rôles demandés ${roles}`;
+    case 'INVITATION':
+      return `${who} (${request.payload.email ?? 'adresse inconnue'}) : invité avec ${roles}`;
+    case 'MFA_RESET':
+      return `${who} : nouveau second facteur à configurer`;
+    case 'PASSWORD_RESET':
+      return `${who} : lien de réinitialisation du mot de passe`;
+    case 'REACTIVATION':
+      return `${who} : compte réactivé`;
+    default:
+      return who;
   }
 }
 

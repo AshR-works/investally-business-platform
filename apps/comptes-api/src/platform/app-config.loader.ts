@@ -73,7 +73,8 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     if (!/^\d{1,5}$/.test(rawPort) || port < 1 || port > 65535) throw new Error('SMTP_PORT doit être un numéro de port entre 1 et 65535');
     const security = env.SMTP_SECURITY?.trim() || 'starttls';
     if (security !== 'starttls' && security !== 'none') throw new Error("SMTP_SECURITY doit valoir 'starttls' ou 'none'");
-    if (production && security === 'none') throw new Error("SMTP_SECURITY=none est interdit en production : les e-mails (liens d'activation) ne doivent jamais partir en clair");
+    if (production && security === 'none')
+      throw new Error("SMTP_SECURITY=none est interdit en production : les e-mails (liens d'activation) ne doivent jamais partir en clair");
     googleRelay = { host, port, sender, security };
   }
   if (production && provider === 'log') {
@@ -91,7 +92,7 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
 
   const logContent = env.EMAIL_LOG_CONTENT === 'true';
   if (logContent && production) {
-    throw new Error('EMAIL_LOG_CONTENT=true est interdit en production : il écrirait des liens d\'activation dans les journaux');
+    throw new Error("EMAIL_LOG_CONTENT=true est interdit en production : il écrirait des liens d'activation dans les journaux");
   }
 
   return {

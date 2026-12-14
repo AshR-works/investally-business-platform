@@ -7,8 +7,13 @@ import { EvaluationRepository } from '../domain/evaluation-repositories';
 
 const toEvaluation = (row: Prisma.EvaluationGetPayload<object>): Evaluation =>
   Evaluation.rehydrate({
-    id: row.id, enrollmentId: row.enrollmentId, score: Number(row.score), recordedByUserId: row.recordedByUserId,
-    createdAt: row.createdAt, updatedAt: row.updatedAt, version: row.version,
+    id: row.id,
+    enrollmentId: row.enrollmentId,
+    score: Number(row.score),
+    recordedByUserId: row.recordedByUserId,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    version: row.version,
   });
 
 /** Persistance PostgreSQL des évaluations : au plus un enregistrement par inscription (unicité garantie par la base). */
@@ -19,18 +24,24 @@ export class PrismaEvaluationRepository implements EvaluationRepository {
   async save(evaluation: Evaluation): Promise<void> {
     try {
       const updated = await this.prisma.db.evaluation.updateMany({
-        where: { id: evaluation.id }, data: { score: evaluation.score, recordedByUserId: evaluation.recordedByUserId, version: { increment: 1 } },
+        where: { id: evaluation.id },
+        data: { score: evaluation.score, recordedByUserId: evaluation.recordedByUserId, version: { increment: 1 } },
       });
       if (updated.count === 1) return;
       await this.prisma.db.evaluation.create({
         data: {
-          id: evaluation.id, enrollmentId: evaluation.enrollmentId, score: evaluation.score, recordedByUserId: evaluation.recordedByUserId,
-          version: evaluation.version, createdAt: evaluation.createdAt,
+          id: evaluation.id,
+          enrollmentId: evaluation.enrollmentId,
+          score: evaluation.score,
+          recordedByUserId: evaluation.recordedByUserId,
+          version: evaluation.version,
+          createdAt: evaluation.createdAt,
         },
       });
     } catch (e) {
       // Unicité (une évaluation par inscription) : deux saisies simultanées pour la même inscription.
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw new DomainError('CONFLICT', 'Une évaluation est déjà saisie pour cette inscription : rechargez la page');
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')
+        throw new DomainError('CONFLICT', 'Une évaluation est déjà saisie pour cette inscription : rechargez la page');
       throw e;
     }
   }

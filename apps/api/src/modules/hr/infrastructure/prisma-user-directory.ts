@@ -3,7 +3,12 @@ import { PrismaService } from '../../../platform/prisma.service';
 import { UserDirectory, UserRef } from '../domain/user-directory';
 
 const SELECT = { id: true, displayName: true, status: true, managerId: true } as const;
-const toRef = (r: { id: string; displayName: string; status: string; managerId: string | null }): UserRef => ({ id: r.id, displayName: r.displayName, status: r.status, managerUserId: r.managerId });
+const toRef = (r: { id: string; displayName: string; status: string; managerId: string | null }): UserRef => ({
+  id: r.id,
+  displayName: r.displayName,
+  status: r.status,
+  managerUserId: r.managerId,
+});
 
 /** Lecture seule des comptes pour le module RH : existence, nom, statut et responsable du compte (jamais d'e-mail ni de secret). */
 @Injectable()
@@ -16,7 +21,11 @@ export class PrismaUserDirectory implements UserDirectory {
   }
 
   async assignable(): Promise<UserRef[]> {
-    const rows = await this.prisma.db.user.findMany({ where: { status: { in: ['ACTIVE', 'PENDING'] } }, select: SELECT, orderBy: [{ displayName: 'asc' }, { id: 'asc' }] });
+    const rows = await this.prisma.db.user.findMany({
+      where: { status: { in: ['ACTIVE', 'PENDING'] } },
+      select: SELECT,
+      orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
+    });
     return rows.map(toRef);
   }
 

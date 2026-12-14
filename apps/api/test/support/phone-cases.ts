@@ -25,4 +25,3 @@ export const INVALID_PHONES: readonly (readonly [string, RegExp])[] = [
   ['+', /trop court/],
   ['+ ', /trop court/],
 ];
-

@@ -74,10 +74,21 @@ export class Employee extends AggregateRoot {
   }
 
   static register(input: {
-    id: string; matricule?: string | null; lastName: string; firstName: string; jobTitle: string; department: string; managerEmployeeId?: string | null;
-    userId?: string | null; workEmail?: string | null; workPhone?: string | null; hiredOn: string; now: Date;
+    id: string;
+    matricule?: string | null;
+    lastName: string;
+    firstName: string;
+    jobTitle: string;
+    department: string;
+    managerEmployeeId?: string | null;
+    userId?: string | null;
+    workEmail?: string | null;
+    workPhone?: string | null;
+    hiredOn: string;
+    now: Date;
   }): Employee {
-    if (input.managerEmployeeId && input.managerEmployeeId === input.id) throw new DomainError('VALIDATION', 'Un employé ne peut pas être son propre responsable');
+    if (input.managerEmployeeId && input.managerEmployeeId === input.id)
+      throw new DomainError('VALIDATION', 'Un employé ne peut pas être son propre responsable');
     return new Employee({
       id: input.id,
       matricule: matriculeOf(input.matricule),
@@ -89,7 +100,7 @@ export class Employee extends AggregateRoot {
       userId: input.userId || null,
       workEmail: normalizeEmail(input.workEmail),
       workPhone: normalizePhone(input.workPhone, { required: false }),
-      hiredOn: isoDate(input.hiredOn, 'La date d\'entrée'),
+      hiredOn: isoDate(input.hiredOn, "La date d'entrée"),
       leftOn: null,
       status: EmployeeStatus.Active,
       archivedAt: null,
@@ -109,8 +120,16 @@ export class Employee extends AggregateRoot {
    * d'erreur. Un employé archivé est gelé : il se réactive d'abord.
    */
   update(changes: {
-    matricule?: string | null; lastName?: string; firstName?: string; jobTitle?: string; department?: string; managerEmployeeId?: string | null;
-    userId?: string | null; workEmail?: string | null; workPhone?: string | null; hiredOn?: string;
+    matricule?: string | null;
+    lastName?: string;
+    firstName?: string;
+    jobTitle?: string;
+    department?: string;
+    managerEmployeeId?: string | null;
+    userId?: string | null;
+    workEmail?: string | null;
+    workPhone?: string | null;
+    hiredOn?: string;
   }): void {
     if (this.isArchived) throw new DomainError('CONFLICT', "L'employé est archivé : réactivez-le avant de le modifier");
     const next = { ...this.props };
@@ -126,7 +145,7 @@ export class Employee extends AggregateRoot {
     if (changes.userId !== undefined) next.userId = changes.userId || null;
     if (changes.workEmail !== undefined) next.workEmail = normalizeEmail(changes.workEmail);
     if (changes.workPhone !== undefined) next.workPhone = normalizePhone(changes.workPhone, { required: false });
-    if (changes.hiredOn !== undefined) next.hiredOn = isoDate(changes.hiredOn, 'La date d\'entrée');
+    if (changes.hiredOn !== undefined) next.hiredOn = isoDate(changes.hiredOn, "La date d'entrée");
     this.props = next;
   }
 
@@ -144,23 +163,61 @@ export class Employee extends AggregateRoot {
     this.props = { ...this.props, status: EmployeeStatus.Active, archivedAt: null, archiveReason: null, leftOn: null };
   }
 
-  get id(): string { return this.props.id; }
-  get matricule(): string | null { return this.props.matricule; }
-  get lastName(): string { return this.props.lastName; }
-  get firstName(): string { return this.props.firstName; }
-  get fullName(): string { return `${this.props.firstName} ${this.props.lastName}`; }
-  get jobTitle(): string { return this.props.jobTitle; }
-  get department(): string { return this.props.department; }
-  get managerEmployeeId(): string | null { return this.props.managerEmployeeId; }
-  get userId(): string | null { return this.props.userId; }
-  get workEmail(): string | null { return this.props.workEmail; }
-  get workPhone(): string | null { return this.props.workPhone; }
-  get hiredOn(): string { return this.props.hiredOn; }
-  get leftOn(): string | null { return this.props.leftOn; }
-  get status(): EmployeeStatus { return this.props.status; }
-  get isArchived(): boolean { return this.props.status === EmployeeStatus.Archived; }
-  get archivedAt(): Date | null { return this.props.archivedAt; }
-  get archiveReason(): string | null { return this.props.archiveReason; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get matricule(): string | null {
+    return this.props.matricule;
+  }
+  get lastName(): string {
+    return this.props.lastName;
+  }
+  get firstName(): string {
+    return this.props.firstName;
+  }
+  get fullName(): string {
+    return `${this.props.firstName} ${this.props.lastName}`;
+  }
+  get jobTitle(): string {
+    return this.props.jobTitle;
+  }
+  get department(): string {
+    return this.props.department;
+  }
+  get managerEmployeeId(): string | null {
+    return this.props.managerEmployeeId;
+  }
+  get userId(): string | null {
+    return this.props.userId;
+  }
+  get workEmail(): string | null {
+    return this.props.workEmail;
+  }
+  get workPhone(): string | null {
+    return this.props.workPhone;
+  }
+  get hiredOn(): string {
+    return this.props.hiredOn;
+  }
+  get leftOn(): string | null {
+    return this.props.leftOn;
+  }
+  get status(): EmployeeStatus {
+    return this.props.status;
+  }
+  get isArchived(): boolean {
+    return this.props.status === EmployeeStatus.Archived;
+  }
+  get archivedAt(): Date | null {
+    return this.props.archivedAt;
+  }
+  get archiveReason(): string | null {
+    return this.props.archiveReason;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

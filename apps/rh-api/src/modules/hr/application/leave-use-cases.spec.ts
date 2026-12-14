@@ -8,9 +8,23 @@ import { Employee } from '../domain/employee';
 import { LeaveType } from '../domain/leave-config';
 import { LeaveRequest, LeaveStatus } from '../domain/leave-request';
 import {
-  AddHolidayUseCase, AdjustBalanceUseCase, CancelLeaveUseCase, CreateLeaveTypeUseCase, DecideLeaveUseCase, GetLeaveBalanceHandler, GetLeaveRequestHandler, GetLeaveSettingsHandler,
-  GetTeamCalendarHandler, ListAdjustmentsHandler, ListHolidaysHandler, ListLeaveRequestsHandler, ListLeaveTypesHandler, RemoveHolidayUseCase, RequestLeaveUseCase,
-  UpdateLeaveSettingsUseCase, UpdateLeaveTypeUseCase,
+  AddHolidayUseCase,
+  AdjustBalanceUseCase,
+  CancelLeaveUseCase,
+  CreateLeaveTypeUseCase,
+  DecideLeaveUseCase,
+  GetLeaveBalanceHandler,
+  GetLeaveRequestHandler,
+  GetLeaveSettingsHandler,
+  GetTeamCalendarHandler,
+  ListAdjustmentsHandler,
+  ListHolidaysHandler,
+  ListLeaveRequestsHandler,
+  ListLeaveTypesHandler,
+  RemoveHolidayUseCase,
+  RequestLeaveUseCase,
+  UpdateLeaveSettingsUseCase,
+  UpdateLeaveTypeUseCase,
 } from './leave-use-cases';
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -20,7 +34,8 @@ const as = (role: RoleCode, actorId: string, teamMemberIds: string[] = []): Acce
 const RANK = { [Scope.Own]: 1, [Scope.Team]: 2, [Scope.All]: 3 };
 const withRoles = (actorId: string, ...roles: RoleCode[]): AccessContext => {
   const best = new Map<string, Scope>();
-  for (const grant of roles.flatMap((role) => resolveGrants(role))) if (!best.has(grant.permission) || RANK[grant.scope] > RANK[best.get(grant.permission)!]) best.set(grant.permission, grant.scope);
+  for (const grant of roles.flatMap((role) => resolveGrants(role)))
+    if (!best.has(grant.permission) || RANK[grant.scope] > RANK[best.get(grant.permission)!]) best.set(grant.permission, grant.scope);
   return { actorId, grants: [...best].map(([permission, scope]) => ({ permission, scope })), teamMemberIds: [] };
 };
 const now = new Date('2026-11-10T09:00:00Z'); // un mardi
@@ -50,13 +65,19 @@ function build() {
   const adjustments = new InMemoryLeaveAdjustments();
   const audit: AuditRecord[] = [];
   let seq = 0;
-  const recorder = { record: async (r: AuditRecord) => { audit.push(r); } };
+  const recorder = {
+    record: async (r: AuditRecord) => {
+      audit.push(r);
+    },
+  };
   const unitOfWork = { run: <T>(work: () => Promise<T>) => work() };
   const clock = { now: () => now };
   const ids = { next: () => uuid(900 + ++seq) };
 
   const person = (key: keyof typeof ID, firstName: string, department: string, user: string | null, manager: string | null, hiredOn = '2020-01-01') =>
-    employees.items.push(Employee.register({ id: ID[key], lastName: 'Test', firstName, jobTitle: 'Poste', department, managerEmployeeId: manager, userId: user, hiredOn, now }));
+    employees.items.push(
+      Employee.register({ id: ID[key], lastName: 'Test', firstName, jobTitle: 'Poste', department, managerEmployeeId: manager, userId: user, hiredOn, now }),
+    );
   person('boss', 'Bruno', 'Direction', 'u-boss', null);
   person('claire', 'Claire', 'Commercial', 'u-claire', ID.boss, '2026-03-02');
   person('paul', 'Paul', 'Commercial', 'u-paul', ID.boss);
@@ -65,7 +86,8 @@ function build() {
   person('hr', 'Hélène', 'RH', 'u-hr', null);
   person('ghost', 'Gaël', 'Commercial', null, ID.boss);
 
-  const type = (id: string, code: string, label: string, extra: Record<string, unknown> = {}) => config.typeList.push(LeaveType.create({ id, code, label, now, ...extra } as Parameters<typeof LeaveType.create>[0]));
+  const type = (id: string, code: string, label: string, extra: Record<string, unknown> = {}) =>
+    config.typeList.push(LeaveType.create({ id, code, label, now, ...extra } as Parameters<typeof LeaveType.create>[0]));
   type(TYPE.annual, 'ANNUAL', 'Congé annuel', { deductsBalance: true, sortOrder: 10 });
   type(TYPE.sick, 'SICK', 'Maladie', { sortOrder: 20 });
   type(TYPE.special, 'SPECIAL', 'Permission exceptionnelle', { maxDaysPerRequest: 3, sortOrder: 30 });
@@ -74,7 +96,12 @@ function build() {
   config.typeList[4]!.update({ active: false });
 
   return {
-    employees, requests, config, adjustments, audit, locks: () => requests.locks,
+    employees,
+    requests,
+    config,
+    adjustments,
+    audit,
+    locks: () => requests.locks,
     request: new RequestLeaveUseCase(employees, requests, config, adjustments, recorder, unitOfWork, clock, ids),
     decide: new DecideLeaveUseCase(employees, requests, config, adjustments, recorder, unitOfWork, clock),
     cancel: new CancelLeaveUseCase(employees, requests, config, recorder, unitOfWork, clock),
@@ -101,17 +128,34 @@ const ask = (w: World, access: AccessContext, extra: Record<string, unknown> = {
   w.request.execute({ leaveTypeId: TYPE.annual, ...week, access, actor, ...extra } as Parameters<RequestLeaveUseCase['execute']>[0]);
 const decide = (w: World, id: string, access: AccessContext, extra: Record<string, unknown> = {}) =>
   w.decide.execute({ id, decision: 'APPROVE', version: 1, access, actor, ...extra } as Parameters<DecideLeaveUseCase['execute']>[0]);
-const cancel = (w: World, id: string, access: AccessContext, extra: Record<string, unknown> = {}) => w.cancel.execute({ id, version: 1, access, actor, ...extra } as Parameters<CancelLeaveUseCase['execute']>[0]);
+const cancel = (w: World, id: string, access: AccessContext, extra: Record<string, unknown> = {}) =>
+  w.cancel.execute({ id, version: 1, access, actor, ...extra } as Parameters<CancelLeaveUseCase['execute']>[0]);
 const first = { page: 1, pageSize: 50 };
 
 describe('Absences — demander', () => {
   it('l’employé demande : en attente, jours décomptés, noms résolus, verrou de sa fiche, audit', async () => {
     const w = build();
     const view = await ask(w, claire, { note: 'Voyage' });
-    expect(view).toMatchObject({ employeeId: ID.claire, employeeName: 'Claire Test', leaveTypeLabel: 'Congé annuel', status: 'PENDING', days: 5, start: '2026-12-14', end: '2026-12-18', note: 'Voyage', version: 1 });
+    expect(view).toMatchObject({
+      employeeId: ID.claire,
+      employeeName: 'Claire Test',
+      leaveTypeLabel: 'Congé annuel',
+      status: 'PENDING',
+      days: 5,
+      start: '2026-12-14',
+      end: '2026-12-18',
+      note: 'Voyage',
+      version: 1,
+    });
     expect(w.locks()).toEqual([ID.claire]);
     expect(w.audit).toHaveLength(1);
-    expect(w.audit[0]).toMatchObject({ module: 'hr', action: AuditAction.Create, entityType: 'LeaveRequest', entityId: view.id, newValue: expect.objectContaining({ status: 'PENDING', days: 5, employeeId: ID.claire }) });
+    expect(w.audit[0]).toMatchObject({
+      module: 'hr',
+      action: AuditAction.Create,
+      entityType: 'LeaveRequest',
+      entityId: view.id,
+      newValue: expect.objectContaining({ status: 'PENDING', days: 5, employeeId: ID.claire }),
+    });
   });
 
   it('refuse sans le droit de demander', async () => {
@@ -122,7 +166,10 @@ describe('Absences — demander', () => {
 
   it('refuse quand aucune fiche employé n’est liée au compte', async () => {
     const w = build();
-    await expect(ask(w, as(RoleCode.Support, 'u-sans-fiche'))).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringContaining('liée à votre compte') });
+    await expect(ask(w, as(RoleCode.Support, 'u-sans-fiche'))).rejects.toMatchObject({
+      code: 'VALIDATION',
+      message: expect.stringContaining('liée à votre compte'),
+    });
   });
 
   it('un employé ne demande que pour lui : la fiche d’un autre est « introuvable », comme un identifiant inexistant', async () => {
@@ -167,7 +214,10 @@ describe('Absences — demander', () => {
 
   it('refuse une période qui ne contient que des week-ends ou des jours fériés', async () => {
     const w = build();
-    await expect(ask(w, claire, { start: '2026-12-19', end: '2026-12-20' })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringContaining('Aucun jour décompté') });
+    await expect(ask(w, claire, { start: '2026-12-19', end: '2026-12-20' })).rejects.toMatchObject({
+      code: 'VALIDATION',
+      message: expect.stringContaining('Aucun jour décompté'),
+    });
     await w.addHoliday.execute({ day: '2026-12-25', label: 'Noël', access: hr, actor });
     await expect(ask(w, claire, { start: '2026-12-25', end: '2026-12-25' })).rejects.toMatchObject({ code: 'VALIDATION' });
   });
@@ -176,14 +226,30 @@ describe('Absences — demander', () => {
     const w = build();
     await w.addHoliday.execute({ day: '2026-12-25', label: 'Noël', access: hr, actor });
     expect((await ask(w, paul, { start: '2026-12-24', end: '2026-12-28' })).days).toBe(2);
-    await w.updateSettings.execute({ version: 1, accrualDaysPerMonth: 1.5, countsSaturday: true, allowHalfDays: true, allowNegativeBalance: false, access: hr, actor });
+    await w.updateSettings.execute({
+      version: 1,
+      accrualDaysPerMonth: 1.5,
+      countsSaturday: true,
+      allowHalfDays: true,
+      allowNegativeBalance: false,
+      access: hr,
+      actor,
+    });
     expect((await ask(w, sam, { start: '2026-12-17', end: '2026-12-22' })).days).toBe(5);
   });
 
   it('gère les demi-journées, et les refuse quand la règle l’interdit', async () => {
     const w = build();
     expect((await ask(w, paul, { start: '2026-12-14', end: '2026-12-15', startHalf: true, endHalf: true })).days).toBe(1);
-    await w.updateSettings.execute({ version: 1, accrualDaysPerMonth: 1.5, countsSaturday: false, allowHalfDays: false, allowNegativeBalance: false, access: hr, actor });
+    await w.updateSettings.execute({
+      version: 1,
+      accrualDaysPerMonth: 1.5,
+      countsSaturday: false,
+      allowHalfDays: false,
+      allowNegativeBalance: false,
+      access: hr,
+      actor,
+    });
     await expect(ask(w, sam, { startHalf: true })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringContaining('demi-journées') });
     await expect(ask(w, sam, { endHalf: true })).rejects.toMatchObject({ code: 'VALIDATION' });
     expect((await ask(w, sam)).days).toBe(5);
@@ -196,20 +262,29 @@ describe('Absences — demander', () => {
 
   it('respecte le plafond du type (permission exceptionnelle : 3 jours)', async () => {
     const w = build();
-    await expect(ask(w, paul, { leaveTypeId: TYPE.special, end: '2026-12-17' })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringContaining('limité à 3') });
+    await expect(ask(w, paul, { leaveTypeId: TYPE.special, end: '2026-12-17' })).rejects.toMatchObject({
+      code: 'VALIDATION',
+      message: expect.stringContaining('limité à 3'),
+    });
     expect((await ask(w, paul, { leaveTypeId: TYPE.special, end: '2026-12-16' })).days).toBe(3);
   });
 
   it('refuse une demande dans le passé, sauf pour la RH ; aujourd’hui est permis', async () => {
     const w = build();
-    await expect(ask(w, paul, { start: '2026-11-09', end: '2026-11-09' })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringContaining('passé') });
+    await expect(ask(w, paul, { start: '2026-11-09', end: '2026-11-09' })).rejects.toMatchObject({
+      code: 'VALIDATION',
+      message: expect.stringContaining('passé'),
+    });
     expect((await ask(w, paul, { start: '2026-11-10', end: '2026-11-10' })).status).toBe('PENDING');
     expect((await ask(w, hr, { employeeId: ID.sam, start: '2026-11-09', end: '2026-11-09' })).status).toBe('APPROVED');
   });
 
   it('refuse une période qui commence avant l’entrée de l’employé', async () => {
     const w = build();
-    await expect(ask(w, hr, { employeeId: ID.claire, start: '2026-02-27', end: '2026-02-27' })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringContaining('entrée') });
+    await expect(ask(w, hr, { employeeId: ID.claire, start: '2026-02-27', end: '2026-02-27' })).rejects.toMatchObject({
+      code: 'VALIDATION',
+      message: expect.stringContaining('entrée'),
+    });
     expect((await ask(w, hr, { employeeId: ID.claire, start: '2026-03-02', end: '2026-03-02' })).status).toBe('APPROVED');
   });
 
@@ -243,7 +318,10 @@ describe('Absences — demander', () => {
     // Claire est entrée le 2 mars 2026 : 9 mois × 1,5 = 13,5 jours pour 2026.
     expect((await ask(w, claire)).days).toBe(5);
     expect((await ask(w, claire, { start: '2026-12-21', end: '2026-12-25' })).days).toBe(5);
-    await expect(ask(w, claire, { start: '2026-12-28', end: '2026-12-31' })).rejects.toMatchObject({ code: 'INVARIANT_VIOLATION', message: expect.stringContaining('Solde insuffisant : 3.5 jour(s) disponible(s), 4 demandé(s)') });
+    await expect(ask(w, claire, { start: '2026-12-28', end: '2026-12-31' })).rejects.toMatchObject({
+      code: 'INVARIANT_VIOLATION',
+      message: expect.stringContaining('Solde insuffisant : 3.5 jour(s) disponible(s), 4 demandé(s)'),
+    });
     expect((await ask(w, claire, { start: '2026-12-28', end: '2026-12-30' })).days).toBe(3);
   });
 
@@ -269,7 +347,15 @@ describe('Absences — demander', () => {
 
   it('la règle « solde négatif autorisé » lève la limite', async () => {
     const w = build();
-    await w.updateSettings.execute({ version: 1, accrualDaysPerMonth: 1.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: true, access: hr, actor });
+    await w.updateSettings.execute({
+      version: 1,
+      accrualDaysPerMonth: 1.5,
+      countsSaturday: false,
+      allowHalfDays: true,
+      allowNegativeBalance: true,
+      access: hr,
+      actor,
+    });
     await ask(w, claire);
     await ask(w, claire, { start: '2026-12-21', end: '2026-12-25' });
     expect((await ask(w, claire, { start: '2026-12-28', end: '2026-12-31' })).days).toBe(4);
@@ -305,7 +391,13 @@ describe('Absences — décider', () => {
     const view = await decide(w, asked.id, claire);
     expect(view).toMatchObject({ status: 'APPROVED', id: asked.id });
     expect(w.requests.items[0]).toMatchObject({ decidedByUserId: 'u-claire', status: LeaveStatus.Approved });
-    expect(w.audit.at(-1)).toMatchObject({ action: AuditAction.Update, entityType: 'LeaveRequest', entityId: asked.id, oldValue: expect.objectContaining({ status: 'PENDING' }), newValue: expect.objectContaining({ status: 'APPROVED' }) });
+    expect(w.audit.at(-1)).toMatchObject({
+      action: AuditAction.Update,
+      entityType: 'LeaveRequest',
+      entityId: asked.id,
+      oldValue: expect.objectContaining({ status: 'PENDING' }),
+      newValue: expect.objectContaining({ status: 'APPROVED' }),
+    });
   });
 
   it('la RH valide n’importe quelle demande, y compris celle d’un employé sans compte désigné par la RH', async () => {
@@ -369,7 +461,21 @@ describe('Absences — décider', () => {
     const w = build();
     const asked = await ask(w, paul);
     // Une absence validée qui croise la demande en attente existe maintenant en base (posée par un autre chemin que le contrôle de la demande).
-    await w.requests.save(LeaveRequest.create({ id: uuid(777), employeeId: ID.paul, leaveTypeId: TYPE.sick, start: '2026-12-16', end: '2026-12-16', startHalf: false, endHalf: false, days: 1, requestedByUserId: 'u-hr', now, approvedBy: 'u-hr' }));
+    await w.requests.save(
+      LeaveRequest.create({
+        id: uuid(777),
+        employeeId: ID.paul,
+        leaveTypeId: TYPE.sick,
+        start: '2026-12-16',
+        end: '2026-12-16',
+        startHalf: false,
+        endHalf: false,
+        days: 1,
+        requestedByUserId: 'u-hr',
+        now,
+        approvedBy: 'u-hr',
+      }),
+    );
     await expect(decide(w, asked.id, boss)).rejects.toMatchObject({ code: 'INVARIANT_VIOLATION', message: expect.stringContaining('chevauchement') });
     expect(w.requests.items.find((r) => r.id === asked.id)!.status).toBe(LeaveStatus.Pending);
     // Un refus reste possible.
@@ -442,7 +548,11 @@ describe('Absences — annuler', () => {
     const asked = await ask(w, paul);
     const view = await cancel(w, asked.id, paul);
     expect(view).toMatchObject({ status: 'CANCELLED', cancelReason: null });
-    expect(w.audit.at(-1)).toMatchObject({ action: AuditAction.Update, oldValue: expect.objectContaining({ status: 'PENDING' }), newValue: expect.objectContaining({ status: 'CANCELLED' }) });
+    expect(w.audit.at(-1)).toMatchObject({
+      action: AuditAction.Update,
+      oldValue: expect.objectContaining({ status: 'PENDING' }),
+      newValue: expect.objectContaining({ status: 'CANCELLED' }),
+    });
   });
 
   it('une demande validée et pas commencée s’annule avec un motif', async () => {
@@ -508,7 +618,7 @@ describe('Absences — annuler', () => {
     const w = build();
     const asked = await ask(w, claire);
     await cancel(w, asked.id, claire);
-    expect((await w.balance.execute({ access: claire, year: 2026 }))).toMatchObject({ taken: 0, pending: 0, available: 13.5 });
+    expect(await w.balance.execute({ access: claire, year: 2026 })).toMatchObject({ taken: 0, pending: 0, available: 13.5 });
     expect((await ask(w, claire)).status).toBe('PENDING');
   });
 });
@@ -566,7 +676,7 @@ describe('Absences — lire et lister', () => {
     expect(page.items).toHaveLength(1);
     // Taille de page bornée.
     expect((await w.list.execute({ page: 1, pageSize: 1000, view: 'all', access: hr })).pageSize).toBe(100);
-    expect((await w.list.execute({ page: 0, pageSize: 0, view: 'all', access: hr }))).toMatchObject({ page: 1, pageSize: 1 });
+    expect(await w.list.execute({ page: 0, pageSize: 0, view: 'all', access: hr })).toMatchObject({ page: 1, pageSize: 1 });
   });
 
   it('refuse l’accès sans le droit de lire', async () => {
@@ -583,7 +693,14 @@ describe('Absences — solde', () => {
     await ask(w, claire, { start: '2026-12-21', end: '2026-12-22' });
     await w.adjust.execute({ employeeId: ID.claire, year: 2026, days: 1, reason: 'Report', access: hr, actor });
     expect(await w.balance.execute({ access: claire, year: 2026 })).toEqual({
-      employeeId: ID.claire, employeeName: 'Claire Test', year: 2026, entitlement: 13.5, adjustments: 1, taken: 5, pending: 2, available: 7.5,
+      employeeId: ID.claire,
+      employeeName: 'Claire Test',
+      year: 2026,
+      entitlement: 13.5,
+      adjustments: 1,
+      taken: 5,
+      pending: 2,
+      available: 7.5,
     });
   });
 
@@ -607,7 +724,8 @@ describe('Absences — solde', () => {
   it('le responsable, la RH et la Direction voient celui d’un employé ; un tiers : « introuvable »', async () => {
     const w = build();
     for (const who of [claire, hr, boss]) expect((await w.balance.execute({ employeeId: ID.sam, year: 2026, access: who })).employeeId).toBe(ID.sam);
-    for (const who of [paul, ines]) await expect(w.balance.execute({ employeeId: ID.sam, year: 2026, access: who })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    for (const who of [paul, ines])
+      await expect(w.balance.execute({ employeeId: ID.sam, year: 2026, access: who })).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(w.balance.execute({ employeeId: uuid(999), access: hr })).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(w.balance.execute({ access: as(RoleCode.Support, 'u-sans-fiche') })).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
@@ -625,7 +743,15 @@ describe('Absences — solde', () => {
 
   it('suit la règle d’acquisition modifiée par la RH', async () => {
     const w = build();
-    await w.updateSettings.execute({ version: 1, accrualDaysPerMonth: 2.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false, access: hr, actor });
+    await w.updateSettings.execute({
+      version: 1,
+      accrualDaysPerMonth: 2.5,
+      countsSaturday: false,
+      allowHalfDays: true,
+      allowNegativeBalance: false,
+      access: hr,
+      actor,
+    });
     expect((await w.balance.execute({ access: paul, year: 2026 })).entitlement).toBe(30);
   });
 });
@@ -654,18 +780,26 @@ describe('Absences — calendrier d’équipe', () => {
     expect(asColleague.entries.find((e) => e.employeeName === 'Paul Test')!.leaveTypeLabel).toBe('Congé annuel');
     const asManager = await w.calendar.execute({ ...range, access: claire });
     expect(asManager.entries.find((e) => e.employeeName === 'Sam Test')!.leaveTypeLabel).toBe('Maladie');
-    for (const who of [hr, boss]) expect((await w.calendar.execute({ ...range, access: who })).entries.find((e) => e.employeeName === 'Sam Test')!.leaveTypeLabel).toBe('Maladie');
+    for (const who of [hr, boss])
+      expect((await w.calendar.execute({ ...range, access: who })).entries.find((e) => e.employeeName === 'Sam Test')!.leaveTypeLabel).toBe('Maladie');
   });
 
   it('seules les absences VALIDÉES apparaissent, triées par date puis par nom', async () => {
     const w = await populated();
     const entries = (await w.calendar.execute({ ...range, access: hr })).entries;
-    expect(entries.map((e) => [e.start, e.employeeName])).toEqual([['2026-12-14', 'Sam Test'], ['2026-12-16', 'Inès Test'], ['2026-12-21', 'Paul Test']]);
+    expect(entries.map((e) => [e.start, e.employeeName])).toEqual([
+      ['2026-12-14', 'Sam Test'],
+      ['2026-12-16', 'Inès Test'],
+      ['2026-12-21', 'Paul Test'],
+    ]);
   });
 
   it('hors portée Tous, on ne voit que le service de sa fiche ; la RH et la Direction choisissent', async () => {
     const w = await populated();
-    expect((await w.calendar.execute({ ...range, access: paul, department: 'Finance' })).entries.map((e) => e.department)).toEqual(['Commercial', 'Commercial']);
+    expect((await w.calendar.execute({ ...range, access: paul, department: 'Finance' })).entries.map((e) => e.department)).toEqual([
+      'Commercial',
+      'Commercial',
+    ]);
     expect((await w.calendar.execute({ ...range, access: hr, department: 'Finance' })).entries.map((e) => e.employeeName)).toEqual(['Inès Test']);
     expect((await w.calendar.execute({ ...range, access: boss, department: 'finance' })).entries.map((e) => e.employeeName)).toEqual(['Inès Test']);
     expect((await w.calendar.execute({ ...range, access: hr })).entries).toHaveLength(3);
@@ -698,7 +832,10 @@ describe('Absences — calendrier d’équipe', () => {
     await expect(w.calendar.execute({ from: '2026-13-01', to: '2026-14-01', access: hr })).rejects.toMatchObject({ code: 'VALIDATION' });
     await expect(w.calendar.execute({ from: '2026-02-30', to: '2026-03-02', access: hr })).rejects.toMatchObject({ code: 'VALIDATION' });
     await expect(w.calendar.execute({ from: 'demain', to: '2026-12-01', access: hr })).rejects.toMatchObject({ code: 'VALIDATION' });
-    await expect(w.calendar.execute({ from: '2026-12-01', to: '2027-03-04', access: hr })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringContaining('93') });
+    await expect(w.calendar.execute({ from: '2026-12-01', to: '2027-03-04', access: hr })).rejects.toMatchObject({
+      code: 'VALIDATION',
+      message: expect.stringContaining('93'),
+    });
     await expect(w.calendar.execute({ from: '2026-12-01', to: '2027-03-03', access: hr })).resolves.toBeDefined();
     await expect(w.calendar.execute({ ...range, access: nobody })).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
@@ -707,10 +844,19 @@ describe('Absences — calendrier d’équipe', () => {
 describe('Absences — paramétrage (RH)', () => {
   it('paramétrer exige la portée Tous : le droit de gestion en portée Propre ne suffit pas', async () => {
     const w = build();
-    const narrow: AccessContext = { actorId: 'u-etroit', grants: [{ permission: 'hr.leave.manage', scope: Scope.Own }, { permission: 'hr.leave.read', scope: Scope.Own }], teamMemberIds: [] };
+    const narrow: AccessContext = {
+      actorId: 'u-etroit',
+      grants: [
+        { permission: 'hr.leave.manage', scope: Scope.Own },
+        { permission: 'hr.leave.read', scope: Scope.Own },
+      ],
+      teamMemberIds: [],
+    };
     await expect(w.createType.execute({ code: 'NOPE', label: 'Non', access: narrow, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
     await expect(w.addHoliday.execute({ day: '2026-12-25', label: 'Non', access: narrow, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
-    await expect(w.adjust.execute({ employeeId: ID.paul, year: 2026, days: 1, reason: 'x', access: narrow, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(w.adjust.execute({ employeeId: ID.paul, year: 2026, days: 1, reason: 'x', access: narrow, actor })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    });
     // Même sort pour l'annulation d'une demande d'autrui.
     const asked = await ask(w, sam);
     await expect(cancel(w, asked.id, narrow)).rejects.toMatchObject({ code: 'NOT_FOUND' });
@@ -730,7 +876,8 @@ describe('Absences — paramétrage (RH)', () => {
     expect(view).toMatchObject({ code: 'STUDY', label: 'Formation', active: true, version: 1 });
     expect(w.audit.at(-1)).toMatchObject({ action: AuditAction.Create, entityType: 'LeaveType', entityId: view.id });
     await expect(w.createType.execute({ code: 'STUDY', label: 'Doublon', access: hr, actor })).rejects.toMatchObject({ code: 'CONFLICT' });
-    for (const who of [boss, claire, ines]) await expect(w.createType.execute({ code: 'NOPE', label: 'Non', access: who, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    for (const who of [boss, claire, ines])
+      await expect(w.createType.execute({ code: 'NOPE', label: 'Non', access: who, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
     expect((await w.createType.execute({ code: 'ROOT', label: 'Super', access: root, actor })).code).toBe('ROOT');
   });
 
@@ -738,7 +885,12 @@ describe('Absences — paramétrage (RH)', () => {
     const w = build();
     const view = await w.updateType.execute({ id: TYPE.special, version: 1, label: 'Permission', active: false, access: hr, actor });
     expect(view).toMatchObject({ label: 'Permission', active: false });
-    expect(w.audit.at(-1)).toMatchObject({ action: AuditAction.Update, entityType: 'LeaveType', oldValue: expect.objectContaining({ label: 'Permission exceptionnelle', active: true }), newValue: expect.objectContaining({ label: 'Permission', active: false }) });
+    expect(w.audit.at(-1)).toMatchObject({
+      action: AuditAction.Update,
+      entityType: 'LeaveType',
+      oldValue: expect.objectContaining({ label: 'Permission exceptionnelle', active: true }),
+      newValue: expect.objectContaining({ label: 'Permission', active: false }),
+    });
     await expect(ask(w, paul, { leaveTypeId: TYPE.special })).rejects.toMatchObject({ code: 'VALIDATION' });
     await expect(w.updateType.execute({ id: TYPE.special, version: 5, label: 'X', access: hr, actor })).rejects.toMatchObject({ code: 'CONFLICT' });
     await expect(w.updateType.execute({ id: uuid(999), version: 1, label: 'X', access: hr, actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
@@ -747,14 +899,63 @@ describe('Absences — paramétrage (RH)', () => {
 
   it('les règles se lisent par tous ceux qui demandent et se modifient par la RH, version contrôlée, audit avant et après', async () => {
     const w = build();
-    expect(await w.settings.execute({ access: paul })).toEqual({ accrualDaysPerMonth: 1.5, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false, version: 1 });
+    expect(await w.settings.execute({ access: paul })).toEqual({
+      accrualDaysPerMonth: 1.5,
+      countsSaturday: false,
+      allowHalfDays: true,
+      allowNegativeBalance: false,
+      version: 1,
+    });
     await expect(w.settings.execute({ access: nobody })).rejects.toMatchObject({ code: 'FORBIDDEN' });
-    const after = await w.updateSettings.execute({ version: 1, accrualDaysPerMonth: 2, countsSaturday: true, allowHalfDays: false, allowNegativeBalance: true, access: hr, actor });
+    const after = await w.updateSettings.execute({
+      version: 1,
+      accrualDaysPerMonth: 2,
+      countsSaturday: true,
+      allowHalfDays: false,
+      allowNegativeBalance: true,
+      access: hr,
+      actor,
+    });
     expect(after).toEqual({ accrualDaysPerMonth: 2, countsSaturday: true, allowHalfDays: false, allowNegativeBalance: true, version: 2 });
-    expect(w.audit.at(-1)).toMatchObject({ action: AuditAction.Update, entityType: 'LeaveSettings', oldValue: expect.objectContaining({ accrualDaysPerMonth: 1.5 }), newValue: expect.objectContaining({ accrualDaysPerMonth: 2, version: 2 }) });
-    await expect(w.updateSettings.execute({ version: 1, accrualDaysPerMonth: 3, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false, access: hr, actor })).rejects.toMatchObject({ code: 'CONFLICT' });
-    await expect(w.updateSettings.execute({ version: 2, accrualDaysPerMonth: 6, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false, access: hr, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
-    await expect(w.updateSettings.execute({ version: 2, accrualDaysPerMonth: 1, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false, access: boss, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    expect(w.audit.at(-1)).toMatchObject({
+      action: AuditAction.Update,
+      entityType: 'LeaveSettings',
+      oldValue: expect.objectContaining({ accrualDaysPerMonth: 1.5 }),
+      newValue: expect.objectContaining({ accrualDaysPerMonth: 2, version: 2 }),
+    });
+    await expect(
+      w.updateSettings.execute({
+        version: 1,
+        accrualDaysPerMonth: 3,
+        countsSaturday: false,
+        allowHalfDays: true,
+        allowNegativeBalance: false,
+        access: hr,
+        actor,
+      }),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(
+      w.updateSettings.execute({
+        version: 2,
+        accrualDaysPerMonth: 6,
+        countsSaturday: false,
+        allowHalfDays: true,
+        allowNegativeBalance: false,
+        access: hr,
+        actor,
+      }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+    await expect(
+      w.updateSettings.execute({
+        version: 2,
+        accrualDaysPerMonth: 1,
+        countsSaturday: false,
+        allowHalfDays: true,
+        allowNegativeBalance: false,
+        access: boss,
+        actor,
+      }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 
   it('les jours fériés : la RH les saisit (un par date) et les retire, tous les lisent ; audit', async () => {
@@ -793,7 +994,10 @@ describe('Absences — paramétrage (RH)', () => {
     await expect(w.adjust.execute({ employeeId: ID.paul, year: 2027, days: 0, reason: 'x', access: hr, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
     await expect(w.adjust.execute({ employeeId: ID.paul, year: 2027, days: 1, reason: ' ', access: hr, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
     await expect(w.adjust.execute({ employeeId: uuid(999), year: 2027, days: 1, reason: 'x', access: hr, actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    for (const who of [boss, claire, paul]) await expect(w.adjust.execute({ employeeId: ID.paul, year: 2027, days: 1, reason: 'x', access: who, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    for (const who of [boss, claire, paul])
+      await expect(w.adjust.execute({ employeeId: ID.paul, year: 2027, days: 1, reason: 'x', access: who, actor })).rejects.toMatchObject({
+        code: 'FORBIDDEN',
+      });
     expect((await w.listAdjustments.execute({ employeeId: ID.paul, year: 2027, access: hr })).map((a) => a.days)).toEqual([4]);
     expect(await w.listAdjustments.execute({ employeeId: ID.paul, year: 2026, access: hr })).toEqual([]);
     await expect(w.listAdjustments.execute({ employeeId: ID.paul, year: 2027, access: boss })).rejects.toMatchObject({ code: 'FORBIDDEN' });

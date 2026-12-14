@@ -15,8 +15,17 @@ const seatStatuses = [...SEAT_STATUSES];
 type LearnerRow = Prisma.LearnerGetPayload<object>;
 const learnerOf = (r: LearnerRow): Learner =>
   Learner.rehydrate({
-    id: r.id, kind: r.kind, companyId: r.companyId, contactId: r.contactId, lastName: r.lastName, firstName: r.firstName, email: r.email, phone: r.phone,
-    deletedAt: r.deletedAt, createdAt: r.createdAt, version: r.version,
+    id: r.id,
+    kind: r.kind,
+    companyId: r.companyId,
+    contactId: r.contactId,
+    lastName: r.lastName,
+    firstName: r.firstName,
+    email: r.email,
+    phone: r.phone,
+    deletedAt: r.deletedAt,
+    createdAt: r.createdAt,
+    version: r.version,
   });
 
 @Injectable()
@@ -25,8 +34,16 @@ export class PrismaLearnerRepository implements LearnerRepository {
 
   async save(learner: Learner): Promise<void> {
     const data = {
-      kind: learner.kind, companyId: learner.companyId, contactId: learner.contactId, lastName: learner.lastName, firstName: learner.firstName, nameKey: learner.nameKey, email: learner.email,
-      emailKey: learner.emailKey, phone: learner.phone, deletedAt: learner.deletedAt,
+      kind: learner.kind,
+      companyId: learner.companyId,
+      contactId: learner.contactId,
+      lastName: learner.lastName,
+      firstName: learner.firstName,
+      nameKey: learner.nameKey,
+      email: learner.email,
+      emailKey: learner.emailKey,
+      phone: learner.phone,
+      deletedAt: learner.deletedAt,
     };
     const db = this.prisma.db.learner;
     if ((await db.updateMany({ where: { id: learner.id, version: learner.version }, data: { ...data, version: { increment: 1 } } })).count === 1) return;
@@ -61,11 +78,22 @@ export class PrismaLearnerRepository implements LearnerRepository {
       ...(query.kind ? { kind: query.kind } : {}),
       ...(query.companyIds ? { companyId: { in: [...query.companyIds] } } : {}),
       ...(search
-        ? { OR: [{ lastName: { contains: search, mode: 'insensitive' } }, { firstName: { contains: search, mode: 'insensitive' } }, { email: { contains: search, mode: 'insensitive' } }] }
+        ? {
+            OR: [
+              { lastName: { contains: search, mode: 'insensitive' } },
+              { firstName: { contains: search, mode: 'insensitive' } },
+              { email: { contains: search, mode: 'insensitive' } },
+            ],
+          }
         : {}),
     };
     const [rows, total] = await Promise.all([
-      this.prisma.db.learner.findMany({ where, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }, { id: 'asc' }], skip: (query.page - 1) * query.pageSize, take: query.pageSize }),
+      this.prisma.db.learner.findMany({
+        where,
+        orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }, { id: 'asc' }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+      }),
       this.prisma.db.learner.count({ where }),
     ]);
     return { items: rows.map(learnerOf), total, page: query.page, pageSize: query.pageSize };
@@ -87,9 +115,21 @@ export class PrismaLearnerRepository implements LearnerRepository {
 type EnrollmentRow = Prisma.EnrollmentGetPayload<object>;
 const enrollmentOf = (r: EnrollmentRow): Enrollment =>
   Enrollment.rehydrate({
-    id: r.id, sessionId: r.sessionId, learnerId: r.learnerId, companyId: r.companyId, approvalId: r.approvalId,
-    payer: r.payerKind === 'SELF' ? { kind: 'SELF' } : r.payerKind === 'THIRD_PARTY' ? { kind: 'THIRD_PARTY', name: r.payerName ?? '', type: r.payerType! } : null, chargedAmount: r.chargedAmount === null ? null : r.chargedAmount.toFixed(2),
-    status: r.status, comment: r.comment, cancelReason: r.cancelReason, confirmedAt: r.confirmedAt, replacedById: r.replacedById, createdAt: r.createdAt, version: r.version,
+    id: r.id,
+    sessionId: r.sessionId,
+    learnerId: r.learnerId,
+    companyId: r.companyId,
+    approvalId: r.approvalId,
+    payer:
+      r.payerKind === 'SELF' ? { kind: 'SELF' } : r.payerKind === 'THIRD_PARTY' ? { kind: 'THIRD_PARTY', name: r.payerName ?? '', type: r.payerType! } : null,
+    chargedAmount: r.chargedAmount === null ? null : r.chargedAmount.toFixed(2),
+    status: r.status,
+    comment: r.comment,
+    cancelReason: r.cancelReason,
+    confirmedAt: r.confirmedAt,
+    replacedById: r.replacedById,
+    createdAt: r.createdAt,
+    version: r.version,
   });
 
 @Injectable()
@@ -98,19 +138,30 @@ export class PrismaEnrollmentRepository implements EnrollmentRepository {
 
   async save(enrollment: Enrollment): Promise<void> {
     const data = {
-      sessionId: enrollment.sessionId, learnerId: enrollment.learnerId, companyId: enrollment.companyId, approvalId: enrollment.approvalId,
-      payerKind: enrollment.payer?.kind ?? null, payerName: enrollment.payer?.kind === 'THIRD_PARTY' ? enrollment.payer.name : null,
-      payerType: enrollment.payer?.kind === 'THIRD_PARTY' ? enrollment.payer.type : null, chargedAmount: enrollment.chargedAmount,
-      status: enrollment.status, comment: enrollment.comment, cancelReason: enrollment.cancelReason, confirmedAt: enrollment.confirmedAt, replacedById: enrollment.replacedById,
+      sessionId: enrollment.sessionId,
+      learnerId: enrollment.learnerId,
+      companyId: enrollment.companyId,
+      approvalId: enrollment.approvalId,
+      payerKind: enrollment.payer?.kind ?? null,
+      payerName: enrollment.payer?.kind === 'THIRD_PARTY' ? enrollment.payer.name : null,
+      payerType: enrollment.payer?.kind === 'THIRD_PARTY' ? enrollment.payer.type : null,
+      chargedAmount: enrollment.chargedAmount,
+      status: enrollment.status,
+      comment: enrollment.comment,
+      cancelReason: enrollment.cancelReason,
+      confirmedAt: enrollment.confirmedAt,
+      replacedById: enrollment.replacedById,
     };
     const db = this.prisma.db.enrollment;
     try {
-      if ((await db.updateMany({ where: { id: enrollment.id, version: enrollment.version }, data: { ...data, version: { increment: 1 } } })).count === 1) return;
+      if ((await db.updateMany({ where: { id: enrollment.id, version: enrollment.version }, data: { ...data, version: { increment: 1 } } })).count === 1)
+        return;
       if ((await db.count({ where: { id: enrollment.id } })) > 0) throw new DomainError('CONFLICT', "L'inscription a été modifiée par un autre utilisateur");
       await db.create({ data: { id: enrollment.id, ...data, version: enrollment.version, createdAt: enrollment.createdAt } });
     } catch (error) {
       // Filet de sécurité : l'index unique « une inscription vivante par apprenant et par session » refuse un doublon que deux requêtes auraient laissé passer.
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw new DomainError('CONFLICT', "L'apprenant est déjà inscrit à cette session");
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
+        throw new DomainError('CONFLICT', "L'apprenant est déjà inscrit à cette session");
       throw error;
     }
   }
@@ -130,7 +181,11 @@ export class PrismaEnrollmentRepository implements EnrollmentRepository {
 
   async countSeatsBySession(sessionIds: readonly string[]): Promise<Map<string, number>> {
     if (sessionIds.length === 0) return new Map();
-    const rows = await this.prisma.db.enrollment.groupBy({ by: ['sessionId'], where: { sessionId: { in: [...sessionIds] }, status: { in: seatStatuses } }, _count: { _all: true } });
+    const rows = await this.prisma.db.enrollment.groupBy({
+      by: ['sessionId'],
+      where: { sessionId: { in: [...sessionIds] }, status: { in: seatStatuses } },
+      _count: { _all: true },
+    });
     return new Map(rows.map((r) => [r.sessionId, r._count._all]));
   }
 
@@ -164,7 +219,10 @@ export class PrismaEnrollmentRepository implements EnrollmentRepository {
   }
 
   async listSeats(sessionId: string): Promise<Enrollment[]> {
-    const rows = await this.prisma.db.enrollment.findMany({ where: { sessionId, status: { in: seatStatuses } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    const rows = await this.prisma.db.enrollment.findMany({
+      where: { sessionId, status: { in: seatStatuses } },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
     return rows.map(enrollmentOf);
   }
 
@@ -186,7 +244,12 @@ export class PrismaEnrollmentRepository implements EnrollmentRepository {
       ...(query.companyIds ? { companyId: { in: [...query.companyIds] } } : {}),
     };
     const [rows, total] = await Promise.all([
-      this.prisma.db.enrollment.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], skip: (query.page - 1) * query.pageSize, take: query.pageSize }),
+      this.prisma.db.enrollment.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+      }),
       this.prisma.db.enrollment.count({ where }),
     ]);
     return { items: rows.map(enrollmentOf), total, page: query.page, pageSize: query.pageSize };

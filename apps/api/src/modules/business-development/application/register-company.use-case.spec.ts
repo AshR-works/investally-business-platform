@@ -104,15 +104,19 @@ describe('RegisterCompanyUseCase', () => {
   });
 
   describe('facilitateur et commission', () => {
-    it('crée un NOUVEAU facilitateur lié à l\'entreprise, avec méthode de contact, et audite les deux', async () => {
+    it("crée un NOUVEAU facilitateur lié à l'entreprise, avec méthode de contact, et audite les deux", async () => {
       const { useCase, facilitators, audit } = build();
       const view = await useCase.execute({
-        name: 'Acme', ownerUserId: 'u1', access: as(RoleCode.AccountManager), actor,
+        name: 'Acme',
+        ownerUserId: 'u1',
+        access: as(RoleCode.AccountManager),
+        actor,
         facilitation: { newFacilitator, contactMethod: 'WHATSAPP_MESSAGE', isCompanyEmployee: true },
       });
       expect(facilitators.items).toHaveLength(1);
       expect(view.facilitation).toMatchObject({
-        contactMethod: 'WHATSAPP_MESSAGE', isCompanyEmployee: true,
+        contactMethod: 'WHATSAPP_MESSAGE',
+        isCompanyEmployee: true,
         facilitator: { firstName: 'Paul', lastName: 'Mbarga', phone: '+237699001122', comment: 'Ancien collègue du DAF' },
       });
       expect(audit.map((a) => a.entityType).sort()).toEqual(['Company', 'Facilitator']);
@@ -120,9 +124,18 @@ describe('RegisterCompanyUseCase', () => {
 
     it('réutilise un facilitateur existant de sa portée', async () => {
       const { useCase, facilitators } = build();
-      const first = await useCase.execute({ name: 'A', ownerUserId: 'u1', access: as(RoleCode.AccountManager), actor, facilitation: { newFacilitator, contactMethod: 'PHONE_CALL' } });
+      const first = await useCase.execute({
+        name: 'A',
+        ownerUserId: 'u1',
+        access: as(RoleCode.AccountManager),
+        actor,
+        facilitation: { newFacilitator, contactMethod: 'PHONE_CALL' },
+      });
       const second = await useCase.execute({
-        name: 'B', ownerUserId: 'u1', access: as(RoleCode.AccountManager), actor,
+        name: 'B',
+        ownerUserId: 'u1',
+        access: as(RoleCode.AccountManager),
+        actor,
         facilitation: { facilitatorId: first.facilitation!.facilitatorId, contactMethod: 'EMAIL' },
       });
       expect(facilitators.items).toHaveLength(1);
@@ -131,7 +144,13 @@ describe('RegisterCompanyUseCase', () => {
 
     it("IDOR : le facilitateur d'un collègue est « introuvable », comme un identifiant inexistant", async () => {
       const { useCase, facilitators, companies } = build();
-      await useCase.execute({ name: 'A', ownerUserId: 'u2', access: as(RoleCode.AccountManager, 'u2'), actor, facilitation: { newFacilitator, contactMethod: 'PHONE_CALL' } });
+      await useCase.execute({
+        name: 'A',
+        ownerUserId: 'u2',
+        access: as(RoleCode.AccountManager, 'u2'),
+        actor,
+        facilitation: { newFacilitator, contactMethod: 'PHONE_CALL' },
+      });
       const foreign = facilitators.items[0].id;
       const attempt = (facilitatorId: string) =>
         useCase.execute({ name: 'B', ownerUserId: 'u1', access: as(RoleCode.AccountManager), actor, facilitation: { facilitatorId, contactMethod: 'EMAIL' } });
@@ -146,15 +165,21 @@ describe('RegisterCompanyUseCase', () => {
       const { useCase } = build();
       const base = { name: 'Acme', ownerUserId: 'u1', access: as(RoleCode.AccountManager), actor };
       await expect(useCase.execute({ ...base, facilitation: { contactMethod: 'EMAIL' } })).rejects.toMatchObject({ code: 'VALIDATION' });
-      await expect(useCase.execute({ ...base, facilitation: { facilitatorId: 'x', newFacilitator, contactMethod: 'EMAIL' } })).rejects.toMatchObject({ code: 'VALIDATION' });
+      await expect(useCase.execute({ ...base, facilitation: { facilitatorId: 'x', newFacilitator, contactMethod: 'EMAIL' } })).rejects.toMatchObject({
+        code: 'VALIDATION',
+      });
     });
 
     it('refuse une méthode de contact inconnue et un facilitateur sans téléphone ni nom', async () => {
       const { useCase, facilitators } = build();
       const base = { name: 'Acme', ownerUserId: 'u1', access: as(RoleCode.AccountManager), actor };
       await expect(useCase.execute({ ...base, facilitation: { newFacilitator, contactMethod: 'PIGEON' } })).rejects.toMatchObject({ code: 'VALIDATION' });
-      await expect(useCase.execute({ ...base, facilitation: { newFacilitator: { ...newFacilitator, phone: '' }, contactMethod: 'EMAIL' } })).rejects.toMatchObject({ code: 'VALIDATION' });
-      await expect(useCase.execute({ ...base, facilitation: { newFacilitator: { ...newFacilitator, lastName: ' ' }, contactMethod: 'EMAIL' } })).rejects.toMatchObject({ code: 'VALIDATION' });
+      await expect(
+        useCase.execute({ ...base, facilitation: { newFacilitator: { ...newFacilitator, phone: '' }, contactMethod: 'EMAIL' } }),
+      ).rejects.toMatchObject({ code: 'VALIDATION' });
+      await expect(
+        useCase.execute({ ...base, facilitation: { newFacilitator: { ...newFacilitator, lastName: ' ' }, contactMethod: 'EMAIL' } }),
+      ).rejects.toMatchObject({ code: 'VALIDATION' });
       expect(facilitators.items).toHaveLength(0);
     });
 
@@ -165,17 +190,20 @@ describe('RegisterCompanyUseCase', () => {
       ).rejects.toMatchObject({ code: 'FORBIDDEN' });
     });
 
-    it('facilitateur fourni sans droits de l\'appelant : refusé (jamais de repli permissif)', async () => {
+    it("facilitateur fourni sans droits de l'appelant : refusé (jamais de repli permissif)", async () => {
       const { useCase } = build();
-      await expect(
-        useCase.execute({ name: 'Acme', ownerUserId: 'u1', actor, facilitation: { newFacilitator, contactMethod: 'EMAIL' } }),
-      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      await expect(useCase.execute({ name: 'Acme', ownerUserId: 'u1', actor, facilitation: { newFacilitator, contactMethod: 'EMAIL' } })).rejects.toMatchObject(
+        { code: 'FORBIDDEN' },
+      );
     });
 
     describe('commission', () => {
       const withCommission = (commission: { type: string; value: string | number; currency?: string }, role = RoleCode.HeadOfSales) =>
         build().useCase.execute({
-          name: 'Acme', ownerUserId: 'u1', access: as(role), actor,
+          name: 'Acme',
+          ownerUserId: 'u1',
+          access: as(role),
+          actor,
           facilitation: { newFacilitator, contactMethod: 'PHONE_CALL', commission },
         });
 
@@ -193,28 +221,43 @@ describe('RegisterCompanyUseCase', () => {
         expect(view.facilitation?.commission).toEqual({ type: 'PERCENT', value: '7.50', currency: null });
       });
       it.each([
-        [{ type: 'PERCENT', value: 0 }], [{ type: 'PERCENT', value: 100.01 }], [{ type: 'PERCENT', value: 5, currency: 'XAF' }],
-        [{ type: 'FIXED', value: 100, currency: 'FRANCS' }], [{ type: 'FIXED', value: 100, currency: 'X1' }], [{ type: 'FIXED', value: -5, currency: 'XAF' }],
-        [{ type: 'FIXED', value: 'abc', currency: 'XAF' }], [{ type: 'FIXED', value: '1.234', currency: 'XAF' }], [{ type: 'AUTRE', value: 5, currency: 'XAF' }],
+        [{ type: 'PERCENT', value: 0 }],
+        [{ type: 'PERCENT', value: 100.01 }],
+        [{ type: 'PERCENT', value: 5, currency: 'XAF' }],
+        [{ type: 'FIXED', value: 100, currency: 'FRANCS' }],
+        [{ type: 'FIXED', value: 100, currency: 'X1' }],
+        [{ type: 'FIXED', value: -5, currency: 'XAF' }],
+        [{ type: 'FIXED', value: 'abc', currency: 'XAF' }],
+        [{ type: 'FIXED', value: '1.234', currency: 'XAF' }],
+        [{ type: 'AUTRE', value: 5, currency: 'XAF' }],
       ])('refuse la commission invalide %j', async (commission) => {
         await expect(withCommission(commission)).rejects.toMatchObject({ code: 'VALIDATION' });
       });
       it('le chargé de compte ne peut PAS définir une commission (il voit le facilitateur, pas le montant)', async () => {
         await expect(withCommission({ type: 'PERCENT', value: 5 }, RoleCode.AccountManager)).rejects.toMatchObject({ code: 'FORBIDDEN' });
       });
-      it("le chargé de compte, qui verse la commission, la voit sur ses entreprises", async () => {
+      it('le chargé de compte, qui verse la commission, la voit sur ses entreprises', async () => {
         const { useCase } = build();
         const view = await useCase.execute({
-          name: 'Acme', ownerUserId: 'u1', access: as(RoleCode.AccountManager), actor,
+          name: 'Acme',
+          ownerUserId: 'u1',
+          access: as(RoleCode.AccountManager),
+          actor,
           facilitation: { newFacilitator, contactMethod: 'EMAIL' },
         });
         expect(view.facilitation).toHaveProperty('commission', null);
       });
-      it("sans la permission « Commissions », la réponse ne contient aucune commission (pas même une clé vide)", async () => {
+      it('sans la permission « Commissions », la réponse ne contient aucune commission (pas même une clé vide)', async () => {
         const { useCase } = build();
-        const withoutCommissionRight: AccessContext = { ...as(RoleCode.AccountManager), grants: as(RoleCode.AccountManager).grants.filter((g) => !g.permission.startsWith('bd.commission.')) };
+        const withoutCommissionRight: AccessContext = {
+          ...as(RoleCode.AccountManager),
+          grants: as(RoleCode.AccountManager).grants.filter((g) => !g.permission.startsWith('bd.commission.')),
+        };
         const view = await useCase.execute({
-          name: 'Acme', ownerUserId: 'u1', access: withoutCommissionRight, actor,
+          name: 'Acme',
+          ownerUserId: 'u1',
+          access: withoutCommissionRight,
+          actor,
           facilitation: { newFacilitator, contactMethod: 'EMAIL' },
         });
         expect(view.facilitation).not.toHaveProperty('commission');
@@ -222,7 +265,10 @@ describe('RegisterCompanyUseCase', () => {
       it("l'audit garde la commission même quand l'appelant ne peut pas la relire", async () => {
         const { useCase, audit } = build();
         await useCase.execute({
-          name: 'Acme', ownerUserId: 'u1', access: as(RoleCode.HeadOfSales), actor,
+          name: 'Acme',
+          ownerUserId: 'u1',
+          access: as(RoleCode.HeadOfSales),
+          actor,
           facilitation: { newFacilitator, contactMethod: 'EMAIL', commission: { type: 'PERCENT', value: 5 } },
         });
         const company = audit.find((a) => a.entityType === 'Company')!;
@@ -234,7 +280,13 @@ describe('RegisterCompanyUseCase', () => {
       const { useCase, facilitators } = build();
       await useCase.execute({ name: 'Acme', ownerUserId: 'u1', actor });
       await expect(
-        useCase.execute({ name: 'ACME', ownerUserId: 'u1', access: as(RoleCode.AccountManager), actor, facilitation: { newFacilitator, contactMethod: 'EMAIL' } }),
+        useCase.execute({
+          name: 'ACME',
+          ownerUserId: 'u1',
+          access: as(RoleCode.AccountManager),
+          actor,
+          facilitation: { newFacilitator, contactMethod: 'EMAIL' },
+        }),
       ).rejects.toMatchObject({ code: 'CONFLICT' });
       expect(facilitators.items).toHaveLength(0);
     });

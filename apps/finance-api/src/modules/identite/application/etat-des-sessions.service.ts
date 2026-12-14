@@ -4,7 +4,12 @@ import { Plateforme } from '@investally/acces';
 import { FINANCE_CONFIG, FinanceConfig } from './finance-config';
 import { SOURCE_ETAT_DE_SESSION, SourceEtatDeSession } from './ports';
 
-interface Memoire { active: boolean; utilisateur: string | null; plateforme: string | null; expire: number }
+interface Memoire {
+  active: boolean;
+  utilisateur: string | null;
+  plateforme: string | null;
+  expire: number;
+}
 
 /** Nombre maximal de sessions mémorisées (borne la mémoire ; au-delà, les plus anciennes sont oubliées). */
 const CAPACITE = 10_000;

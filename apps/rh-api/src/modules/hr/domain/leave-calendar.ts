@@ -54,9 +54,13 @@ export function assertPeriod(period: LeavePeriod): void {
   if (!isIsoDate(period.start)) throw new DomainError('VALIDATION', 'La date de début doit être une date valide (AAAA-MM-JJ)');
   if (!isIsoDate(period.end)) throw new DomainError('VALIDATION', 'La date de fin doit être une date valide (AAAA-MM-JJ)');
   if (period.end < period.start) throw new DomainError('VALIDATION', 'La date de fin ne peut pas précéder la date de début');
-  if (dayOrdinal(period.end) - dayOrdinal(period.start) + 1 > MAX_LEAVE_SPAN_DAYS) throw new DomainError('VALIDATION', `Une demande ne peut pas dépasser ${MAX_LEAVE_SPAN_DAYS} jours`);
+  if (dayOrdinal(period.end) - dayOrdinal(period.start) + 1 > MAX_LEAVE_SPAN_DAYS)
+    throw new DomainError('VALIDATION', `Une demande ne peut pas dépasser ${MAX_LEAVE_SPAN_DAYS} jours`);
   if (period.start === period.end && period.startHalf && period.endHalf) {
-    throw new DomainError('VALIDATION', "Une seule journée ne peut pas commencer l'après-midi et s'arrêter à midi : choisissez la matinée, l'après-midi ou la journée");
+    throw new DomainError(
+      'VALIDATION',
+      "Une seule journée ne peut pas commencer l'après-midi et s'arrêter à midi : choisissez la matinée, l'après-midi ou la journée",
+    );
   }
 }
 

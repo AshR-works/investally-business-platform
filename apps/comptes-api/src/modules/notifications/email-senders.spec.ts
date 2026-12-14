@@ -6,7 +6,10 @@ import { MicrosoftGraphEmailSender } from './infrastructure/microsoft-graph-emai
 const CREDENTIALS = { tenantId: 'tenant-1', clientId: 'client-1', clientSecret: 'SUPER-SECRET-CLIENT-VALUE', sender: 'crm@investally.test' };
 const MESSAGE: EmailMessage = { to: 'marie@investally.test', subject: 'Votre invitation', text: 'Bonjour, voici votre lien : https://crm.test/invite/abc' };
 
-interface Call { url: string; init: RequestInit }
+interface Call {
+  url: string;
+  init: RequestInit;
+}
 
 /** Faux Microsoft : jeton d'application + sendMail, avec réponses programmables. */
 function fakeMicrosoft() {
@@ -23,7 +26,8 @@ function fakeMicrosoft() {
     calls.push({ url, init });
     if (state.networkDown) throw new Error('ECONNREFUSED');
     if (url.includes('login.microsoftonline.com')) {
-      if (state.tokenStatus !== 200) return new Response(JSON.stringify({ error: 'invalid_client', detail: CREDENTIALS.clientSecret }), { status: state.tokenStatus });
+      if (state.tokenStatus !== 200)
+        return new Response(JSON.stringify({ error: 'invalid_client', detail: CREDENTIALS.clientSecret }), { status: state.tokenStatus });
       state.tokensIssued += 1;
       return new Response(JSON.stringify(state.tokenBody(state.tokensIssued)), { status: 200 });
     }
@@ -38,7 +42,9 @@ function fakeMicrosoft() {
 function captureLogs() {
   const lines: string[] = [];
   const spies = (['log', 'warn', 'error', 'debug', 'verbose'] as const).map((level) =>
-    jest.spyOn(Logger.prototype, level).mockImplementation((...args: unknown[]) => { lines.push(args.map(String).join(' ')); }),
+    jest.spyOn(Logger.prototype, level).mockImplementation((...args: unknown[]) => {
+      lines.push(args.map(String).join(' '));
+    }),
   );
   return { lines, restore: () => spies.forEach((s) => s.mockRestore()) };
 }
@@ -46,12 +52,15 @@ function captureLogs() {
 describe('MicrosoftGraphEmailSender (D1–D6) — contre un faux serveur', () => {
   let logs: ReturnType<typeof captureLogs>;
   let clock: { now: number };
-  beforeEach(() => { logs = captureLogs(); clock = { now: Date.parse('2026-10-20T10:00:00Z') }; });
+  beforeEach(() => {
+    logs = captureLogs();
+    clock = { now: Date.parse('2026-10-20T10:00:00Z') };
+  });
   afterEach(() => logs.restore());
 
   const sender = (fake: ReturnType<typeof fakeMicrosoft>) => new MicrosoftGraphEmailSender(CREDENTIALS, fake.fetchImpl, () => clock.now);
 
-  it('D1 — demande un jeton d\'application (client credentials) avec les bons paramètres', async () => {
+  it("D1 — demande un jeton d'application (client credentials) avec les bons paramètres", async () => {
     const fake = fakeMicrosoft();
     await sender(fake).send(MESSAGE);
 
@@ -59,7 +68,10 @@ describe('MicrosoftGraphEmailSender (D1–D6) — contre un faux serveur', () =>
     expect(token.url).toBe('https://login.microsoftonline.com/tenant-1/oauth2/v2.0/token');
     expect(token.init.method).toBe('POST');
     expect(Object.fromEntries(new URLSearchParams(String(token.init.body)))).toEqual({
-      client_id: 'client-1', client_secret: CREDENTIALS.clientSecret, scope: 'https://graph.microsoft.com/.default', grant_type: 'client_credentials',
+      client_id: 'client-1',
+      client_secret: CREDENTIALS.clientSecret,
+      scope: 'https://graph.microsoft.com/.default',
+      grant_type: 'client_credentials',
     });
   });
 
@@ -103,7 +115,7 @@ describe('MicrosoftGraphEmailSender (D1–D6) — contre un faux serveur', () =>
     expect(JSON.parse(String(fake.sends()[0].init.body)).message.body).toEqual({ contentType: 'HTML', content: '<p>Bonjour</p>' });
   });
 
-  it('D2 — tout statut autre que 202 n\'est pas un succès', async () => {
+  it("D2 — tout statut autre que 202 n'est pas un succès", async () => {
     for (const status of [200, 204]) {
       const fake = fakeMicrosoft();
       fake.state.sendDefault = status;
@@ -111,7 +123,7 @@ describe('MicrosoftGraphEmailSender (D1–D6) — contre un faux serveur', () =>
     }
   });
 
-  it('D3 — un jeton refusé (401) est renouvelé UNE fois puis l\'envoi reprend', async () => {
+  it("D3 — un jeton refusé (401) est renouvelé UNE fois puis l'envoi reprend", async () => {
     const fake = fakeMicrosoft();
     fake.state.sendStatuses = [401];
     expect(await sender(fake).send(MESSAGE)).toEqual({ ok: true });
@@ -119,7 +131,7 @@ describe('MicrosoftGraphEmailSender (D1–D6) — contre un faux serveur', () =>
     expect((fake.sends()[1].init.headers as Record<string, string>).authorization).toBe('Bearer TOKEN-2');
   });
 
-  it('D3 — un 401 persistant s\'arrête après UN seul nouvel essai (pas de boucle)', async () => {
+  it("D3 — un 401 persistant s'arrête après UN seul nouvel essai (pas de boucle)", async () => {
     const fake = fakeMicrosoft();
     fake.state.sendDefault = 401;
     expect(await sender(fake).send(MESSAGE)).toEqual({ ok: false, reason: 'REJECTED' });
@@ -127,7 +139,12 @@ describe('MicrosoftGraphEmailSender (D1–D6) — contre un faux serveur', () =>
   });
 
   it.each([
-    [429, 'UNAVAILABLE'], [500, 'UNAVAILABLE'], [503, 'UNAVAILABLE'], [400, 'REJECTED'], [403, 'REJECTED'], [404, 'REJECTED'],
+    [429, 'UNAVAILABLE'],
+    [500, 'UNAVAILABLE'],
+    [503, 'UNAVAILABLE'],
+    [400, 'REJECTED'],
+    [403, 'REJECTED'],
+    [404, 'REJECTED'],
   ])('classe la réponse %i en %s', async (status, reason) => {
     const fake = fakeMicrosoft();
     fake.state.sendDefault = status;
@@ -152,13 +169,23 @@ describe('MicrosoftGraphEmailSender (D1–D6) — contre un faux serveur', () =>
     expect(await sender(odd).send(MESSAGE)).toEqual({ ok: false, reason: 'UNAVAILABLE' });
   });
 
-  it('D4 — le secret client et le jeton n\'apparaissent JAMAIS dans les journaux, quel que soit l\'échec', async () => {
+  it("D4 — le secret client et le jeton n'apparaissent JAMAIS dans les journaux, quel que soit l'échec", async () => {
     const scenarios: ((f: ReturnType<typeof fakeMicrosoft>) => void)[] = [
-      (f) => { f.state.tokenStatus = 401; }, // la réponse du faux serveur cite le secret
-      (f) => { f.state.sendDefault = 500; },
-      (f) => { f.state.sendDefault = 403; },
-      (f) => { f.state.networkDown = true; },
-      (f) => { f.state.sendStatuses = [401, 401]; },
+      (f) => {
+        f.state.tokenStatus = 401;
+      }, // la réponse du faux serveur cite le secret
+      (f) => {
+        f.state.sendDefault = 500;
+      },
+      (f) => {
+        f.state.sendDefault = 403;
+      },
+      (f) => {
+        f.state.networkDown = true;
+      },
+      (f) => {
+        f.state.sendStatuses = [401, 401];
+      },
     ];
     for (const prepare of scenarios) {
       const fake = fakeMicrosoft();
@@ -172,7 +199,7 @@ describe('MicrosoftGraphEmailSender (D1–D6) — contre un faux serveur', () =>
     expect(everything.length).toBeGreaterThan(0); // les échecs sont bien journalisés (sans détail sensible)
   });
 
-  it('D5 — refuse l\'injection d\'en-têtes (CR/LF) dans l\'adresse et le sujet, sans aucun appel réseau', async () => {
+  it("D5 — refuse l'injection d'en-têtes (CR/LF) dans l'adresse et le sujet, sans aucun appel réseau", async () => {
     const fake = fakeMicrosoft();
     const s = sender(fake);
     for (const bad of [
@@ -202,11 +229,13 @@ describe('MicrosoftGraphEmailSender (D1–D6) — contre un faux serveur', () =>
   });
 
   it('D6 — un délai dépassé (AbortError) devient UNAVAILABLE', async () => {
-    const aborting = new MicrosoftGraphEmailSender(CREDENTIALS, async () => { throw new DOMException('timeout', 'TimeoutError'); });
+    const aborting = new MicrosoftGraphEmailSender(CREDENTIALS, async () => {
+      throw new DOMException('timeout', 'TimeoutError');
+    });
     expect(await aborting.send(MESSAGE)).toEqual({ ok: false, reason: 'UNAVAILABLE' });
   });
 
-  it('encode l\'expéditeur dans l\'URL (pas d\'injection de chemin)', async () => {
+  it("encode l'expéditeur dans l'URL (pas d'injection de chemin)", async () => {
     const fake = fakeMicrosoft();
     const s = new MicrosoftGraphEmailSender({ ...CREDENTIALS, sender: 'a/../../admin@evil.test' }, fake.fetchImpl, () => clock.now);
     await s.send(MESSAGE);
@@ -216,10 +245,12 @@ describe('MicrosoftGraphEmailSender (D1–D6) — contre un faux serveur', () =>
 
 describe('LogEmailSender (D7)', () => {
   let logs: ReturnType<typeof captureLogs>;
-  beforeEach(() => { logs = captureLogs(); });
+  beforeEach(() => {
+    logs = captureLogs();
+  });
   afterEach(() => logs.restore());
 
-  it('n\'envoie rien, conserve le message pour les tests et ne journalise jamais son contenu', async () => {
+  it("n'envoie rien, conserve le message pour les tests et ne journalise jamais son contenu", async () => {
     const sender = new LogEmailSender();
     const fetchSpy = jest.spyOn(globalThis, 'fetch');
     expect(await sender.send(MESSAGE)).toEqual({ ok: true });
@@ -243,7 +274,7 @@ describe('LogEmailSender (D7)', () => {
     expect(logs.lines.join('\n')).not.toContain('invite/abc');
   });
 
-  it('refuse les mêmes messages invalides que l\'adaptateur réel', async () => {
+  it("refuse les mêmes messages invalides que l'adaptateur réel", async () => {
     const sender = new LogEmailSender();
     expect(await sender.send({ ...MESSAGE, to: 'a@b.test\r\nBcc: x@y.test' })).toEqual({ ok: false, reason: 'INVALID' });
     expect(sender.sent).toHaveLength(0);

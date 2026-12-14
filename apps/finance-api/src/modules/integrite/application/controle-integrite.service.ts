@@ -65,8 +65,13 @@ export class ControleIntegriteService {
         entityId: controle.id,
         action: AuditAction.Create,
         newValue: {
-          dossierId, origine: controle.origine, resultat: controle.resultat, piecesControlees: controle.piecesControlees,
-          pieceEnDefaut: controle.pieceEnDefaut, rangEnDefaut: controle.rangEnDefaut, anomalie: controle.anomalie,
+          dossierId,
+          origine: controle.origine,
+          resultat: controle.resultat,
+          piecesControlees: controle.piecesControlees,
+          pieceEnDefaut: controle.pieceEnDefaut,
+          rangEnDefaut: controle.rangEnDefaut,
+          anomalie: controle.anomalie,
         },
       });
       return controle;

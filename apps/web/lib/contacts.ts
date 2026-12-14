@@ -45,7 +45,14 @@ export function validateContactFields(form: ContactForm): ContactErrors {
 
 /** Formulaire prérempli avec le contact à modifier. */
 export function formFromContact(contact: Contact): ContactForm {
-  return { companyId: contact.companyId, lastName: contact.lastName, firstName: contact.firstName, role: contact.role, email: contact.email ?? '', phone: contact.phone ?? '' };
+  return {
+    companyId: contact.companyId,
+    lastName: contact.lastName,
+    firstName: contact.firstName,
+    role: contact.role,
+    email: contact.email ?? '',
+    phone: contact.phone ?? '',
+  };
 }
 
 /**

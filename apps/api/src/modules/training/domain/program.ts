@@ -53,12 +53,28 @@ export class Program extends AggregateRoot {
     this.props = { ...this.props, status: 'ACTIVE' };
   }
 
-  get id(): string { return this.props.id; }
-  get name(): string { return this.props.name; }
-  get nameKey(): string { return keyOf(this.props.name); }
-  get description(): string | null { return this.props.description; }
-  get audience(): string | null { return this.props.audience; }
-  get status(): CatalogueStatus { return this.props.status; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get name(): string {
+    return this.props.name;
+  }
+  get nameKey(): string {
+    return keyOf(this.props.name);
+  }
+  get description(): string | null {
+    return this.props.description;
+  }
+  get audience(): string | null {
+    return this.props.audience;
+  }
+  get status(): CatalogueStatus {
+    return this.props.status;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

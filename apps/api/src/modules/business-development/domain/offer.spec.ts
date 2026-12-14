@@ -15,8 +15,18 @@ describe('Offre — création', () => {
     expect(draft({ currency: 'eur' }).currency).toBe('EUR');
   });
   it.each([
-    [{ subject: '' }], [{ subject: '   ' }], [{ subject: 'x'.repeat(201) }], [{ amount: '0' }], [{ amount: '-5' }], [{ amount: 'abc' }],
-    [{ amount: '1.234' }], [{ amount: '1234567890123' }], [{ currency: 'EURO' }], [{ currency: '12' }], [{ note: 'x'.repeat(1001) }], [{ companyId: '' }],
+    [{ subject: '' }],
+    [{ subject: '   ' }],
+    [{ subject: 'x'.repeat(201) }],
+    [{ amount: '0' }],
+    [{ amount: '-5' }],
+    [{ amount: 'abc' }],
+    [{ amount: '1.234' }],
+    [{ amount: '1234567890123' }],
+    [{ currency: 'EURO' }],
+    [{ currency: '12' }],
+    [{ note: 'x'.repeat(1001) }],
+    [{ companyId: '' }],
   ])('refuse %j', (patch) => {
     expect(() => draft(patch)).toThrow(expect.objectContaining({ code: 'VALIDATION' }));
   });
@@ -36,15 +46,31 @@ describe('Offre — modification', () => {
     expect(o.subject).toBe('Formation analyse financière');
   });
   it.each([OfferStatus.Submitted, OfferStatus.Accepted, OfferStatus.Refused, OfferStatus.Withdrawn])('une offre %s ne se modifie plus', (status) => {
-    const o = Offer.rehydrate({ ...snapshot(draft()), status, submittedAt: status === OfferStatus.Withdrawn ? null : now, withdrawnReason: status === OfferStatus.Withdrawn ? 'motif' : null });
+    const o = Offer.rehydrate({
+      ...snapshot(draft()),
+      status,
+      submittedAt: status === OfferStatus.Withdrawn ? null : now,
+      withdrawnReason: status === OfferStatus.Withdrawn ? 'motif' : null,
+    });
     expect(() => o.edit({ subject: 'Autre' })).toThrow(expect.objectContaining({ code: 'INVARIANT_VIOLATION' }));
   });
 });
 
 function snapshot(o: Offer) {
   return {
-    id: o.id, reference: o.reference, companyId: o.companyId, subject: o.subject, amount: o.amount, currency: o.currency, status: o.status,
-    note: o.note, submittedAt: o.submittedAt, decidedAt: o.decidedAt, withdrawnReason: o.withdrawnReason, createdAt: o.createdAt, version: o.version,
+    id: o.id,
+    reference: o.reference,
+    companyId: o.companyId,
+    subject: o.subject,
+    amount: o.amount,
+    currency: o.currency,
+    status: o.status,
+    note: o.note,
+    submittedAt: o.submittedAt,
+    decidedAt: o.decidedAt,
+    withdrawnReason: o.withdrawnReason,
+    createdAt: o.createdAt,
+    version: o.version,
   };
 }
 
@@ -76,7 +102,9 @@ describe('Offre — transitions', () => {
     expect(() => o.submit(now)).toThrow(expect.objectContaining({ code: 'INVARIANT_VIOLATION' }));
   });
   it('les états définitifs ne bougent plus', () => {
-    const accepted = draft(); accepted.submit(now); accepted.accept(now);
+    const accepted = draft();
+    accepted.submit(now);
+    accepted.accept(now);
     for (const act of [(o: Offer) => o.accept(now), (o: Offer) => o.refuse(now), (o: Offer) => o.withdraw('motif', now), (o: Offer) => o.submit(now)]) {
       expect(() => act(accepted)).toThrow(expect.objectContaining({ code: 'INVARIANT_VIOLATION' }));
     }
@@ -88,9 +116,14 @@ describe('Offre — transitions', () => {
     expect(() => a.withdraw('x'.repeat(501), now)).toThrow(expect.objectContaining({ code: 'VALIDATION' }));
     a.withdraw('  Client indisponible ', now);
     expect(a).toMatchObject({ status: OfferStatus.Withdrawn, withdrawnReason: 'Client indisponible', decidedAt: now });
-    const b = draft(); b.submit(now); b.receiptReceived(); b.withdraw('Offre remplacée', now);
+    const b = draft();
+    b.submit(now);
+    b.receiptReceived();
+    b.withdraw('Offre remplacée', now);
     expect(b.status).toBe(OfferStatus.Withdrawn);
-    const c = draft(); c.submit(now); c.refuse(now);
+    const c = draft();
+    c.submit(now);
+    c.refuse(now);
     expect(() => c.withdraw('trop tard', now)).toThrow(expect.objectContaining({ code: 'INVARIANT_VIOLATION' }));
   });
   it('un retrait refusé ne change rien à l’offre (motif invalide)', () => {

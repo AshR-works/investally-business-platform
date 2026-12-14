@@ -1,0 +1,46 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Correction D209 — Prettier et ESLint : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Correction D209 — Prettier et ESLint : recette</h1>
+<p><em>Branche <code>fix/d209-lint-format</code> · 2026-12-14 · option C (<a href="QUESTIONS-ET-DECISIONS.html">D106</a>) · dette <a href="TECH-DEBT.html">D209</a> soldée, nouvelle dette D225.</em></p>
+<p>Le standard commun impose ESLint et Prettier ; le dépôt n'avait ni l'un ni l'autre. Ils sont installés, réglés, appliqués à tout le code et bloquants dans <code>pnpm run ci</code> et la CI.</p>
+<h2>Ce qui change</h2>
+<div class="table-wrap"><table><thead><tr><th>Élément</th><th>Contenu</th></tr></thead><tbody>
+<tr><td>Dépendances de développement</td><td><code>prettier</code> 3.10.2, <code>eslint</code> 10.17.0, <code>@eslint/js</code> 10.0.1, <code>typescript-eslint</code> 8.75.0, <code>eslint-plugin-react-hooks</code> 7.1.1 (versions figées, racine du dépôt). <code>dependency-cruiser</code>, déclaré « latest », est passé de 18.9.0 à 18.9.1 à cette installation</td></tr>
+<tr><td>Prettier (<code>.prettierrc.json</code>, <code>.prettierignore</code>)</td><td>Guillemets simples, 160 colonnes, virgules finales, fins de ligne LF ; code TypeScript et JavaScript seulement. Documentation, données et <strong>feuilles de style</strong> écartées (jetons copiés du design, règles d'une ligne vérifiées par les tests)</td></tr>
+<tr><td>Reformatage</td><td>Un commit dédié (786 fichiers), déclaré dans <code>.git-blame-ignore-revs</code> : <code>git blame</code> et GitHub l'ignorent. Le style du dépôt (plusieurs propriétés par ligne) diffère de celui de Prettier (une par ligne) : le changement est large quelle que soit la largeur ; 160 colonnes est le réglage le moins intrusif essayé (140 : 844 fichiers, 180 : 752, mais lignes trop longues)</td></tr>
+<tr><td>ESLint (<code>eslint.config.mjs</code>)</td><td>Cinq règles, sur les fichiers TypeScript avec les informations de type : promesse non attendue, promesse mal employée, variable inutilisée ; pour les applications web et <code>packages/ui</code>, règles des hooks React et dépendances des effets. Directives de désactivation existantes conservées (elles documentent une intention)</td></tr>
+<tr><td>Existant</td><td>37 alertes relevées et corrigées : 32 variables ou imports inutilisés (dont <code>policy</code> dans le service des jetons, sans effet), 2 directives déplacées par Prettier remises à leur place, la minuterie d'inactivité (dépendance voulue sur l'état d'avertissement, rendue explicite et commentée), un filtre de la fiche de rendez-vous (<code>Boolean(value)</code>, même comportement). <strong>Aucune promesse non attendue</strong> dans le code</td></tr>
+<tr><td>Contrôles</td><td><code>pnpm format:check</code> et <code>pnpm lint</code> (tout le dépôt) dans <code>pnpm run ci</code> et dans la CI, après les règles d'architecture</td></tr>
+<tr><td>Tests</td><td>Onze assertions qui cherchaient un texte exact dans le code lisent une vue compacte du source (<code>compact</code>, <code>apps/web/test/support/source.ts</code>), insensible à la mise en forme ; leur intention est inchangée</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-14)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Types, architecture</td><td><code>pnpm run typecheck</code> sans erreur ; <code>pnpm arch</code> sans violation</td></tr>
+<tr><td>Mise en forme, ESLint</td><td><code>pnpm format:check</code> et <code>pnpm lint</code> : aucun écart, aucune alerte</td></tr>
+<tr><td>Unitaires (après reformatage et corrections)</td><td>API d'origine <strong>1 533</strong> (configuration Jest en ligne, voir les limites), service des comptes <strong>493</strong>, API RH <strong>249</strong>, API Finance <strong>37</strong>, <code>@investally/acces</code> <strong>56</strong>, CRM web <strong>857</strong>, RH web <strong>33</strong>, Administration <strong>26</strong>, Finance web <strong>12</strong> : mêmes nombres qu'avant</td></tr>
+<tr><td>Intégration (bases jetables neuves)</td><td>service des comptes <strong>187 / 187</strong>, API RH <strong>52 / 52</strong>, API Finance <strong>51 / 51</strong> ; API d'origine : jouée par la CI</td></tr>
+<tr><td><strong>Mutants</strong> (manuels)</td><td><strong>3 sur 3 tués</strong> : promesse lancée sans <code>await</code> dans le service d'intégrité (ESLint, code 1) ; hook appelé sous condition dans le bandeau d'intégrité (ESLint, code 1) ; ligne mal formée (Prettier, code 1)</td></tr>
+</tbody></table></div>
+<h2>Limites</h2>
+<ul><li>Les tests unitaires de <code>apps/api</code> ne se lancent pas par <code>pnpm</code> dans ce dossier de travail (chemin en <code>.claude</code>) : lancés avec une configuration Jest en ligne. Ses tests d'intégration ne sont joués que par la CI.</li><li>14 scripts de mutants des lots passés ne retrouvent plus leurs motifs après le reformatage (dette D225).</li><li>ESLint avec les informations de type prend environ une minute sur tout le dépôt.</li></ul></main></body></html>

@@ -15,9 +15,16 @@ export interface CertificationView {
 }
 
 export const toCertificationView = (c: Certification): CertificationView => ({
-  id: c.id, enrollmentId: c.enrollmentId, kind: c.kind, referenceNumber: c.referenceNumber, status: c.status,
-  issuedByUserId: c.issuedByUserId, issuedAt: c.issuedAt.toISOString(),
-  revokedByUserId: c.revokedByUserId, revokedAt: c.revokedAt?.toISOString() ?? null, revokeReason: c.revokeReason,
+  id: c.id,
+  enrollmentId: c.enrollmentId,
+  kind: c.kind,
+  referenceNumber: c.referenceNumber,
+  status: c.status,
+  issuedByUserId: c.issuedByUserId,
+  issuedAt: c.issuedAt.toISOString(),
+  revokedByUserId: c.revokedByUserId,
+  revokedAt: c.revokedAt?.toISOString() ?? null,
+  revokeReason: c.revokeReason,
 });
 
 /** Une ligne par inscrit confirmé : sa certification, si elle existe (jamais de suggestion ici, juste ce qui a été délivré). */
@@ -47,5 +54,10 @@ export interface AmbassadorSuggestionView {
 }
 
 export const toAmbassadorSuggestionView = (s: AmbassadorSuggestion, learnerName: string, companyName: string): AmbassadorSuggestionView => ({
-  id: s.id, learnerId: s.learnerId, learnerName, companyId: s.companyId, companyName, createdAt: s.createdAt.toISOString(),
+  id: s.id,
+  learnerId: s.learnerId,
+  learnerName,
+  companyId: s.companyId,
+  companyName,
+  createdAt: s.createdAt.toISOString(),
 });

@@ -15,10 +15,18 @@ import { RegisterFacilitatorUseCase } from './register-facilitator.use-case';
 
 class InMemoryCompanies implements CompanyRepository {
   readonly items: Company[] = [];
-  async save(company: Company) { if (!this.items.includes(company)) this.items.push(company); }
-  async findById(id: string) { return this.items.find((c) => c.id === id) ?? null; }
-  async existsByName(name: CompanyName) { return this.items.some((c) => c.name.normalized === name.normalized); }
-  async list(): Promise<Page<Company>> { return { items: this.items, total: this.items.length, page: 1, pageSize: 20 }; }
+  async save(company: Company) {
+    if (!this.items.includes(company)) this.items.push(company);
+  }
+  async findById(id: string) {
+    return this.items.find((c) => c.id === id) ?? null;
+  }
+  async existsByName(name: CompanyName) {
+    return this.items.some((c) => c.name.normalized === name.normalized);
+  }
+  async list(): Promise<Page<Company>> {
+    return { items: this.items, total: this.items.length, page: 1, pageSize: 20 };
+  }
 }
 
 const actor: ActorContext = { userId: 'u1', sessionId: 's-42', ipAddress: '10.0.0.9', device: 'jest' };
@@ -31,7 +39,11 @@ function build() {
   let seq = 0;
   const clock = { now: () => new Date('2026-10-30T10:00:00Z') };
   const ids = { next: () => `00000000-0000-7000-8000-${String(++seq).padStart(12, '0')}` };
-  const recorder = { record: async (r: AuditRecord) => { audit.push(r); } };
+  const recorder = {
+    record: async (r: AuditRecord) => {
+      audit.push(r);
+    },
+  };
   const unitOfWork = { run: <T>(work: () => Promise<T>) => work() };
   const resolver = new FacilitationResolver(facilitators, new RegisterFacilitatorUseCase(facilitators, recorder, unitOfWork, clock, ids));
   const register = new RegisterCompanyUseCase(companies, resolver, recorder, unitOfWork, clock, ids);
@@ -40,8 +52,17 @@ function build() {
 }
 
 const view = (patch: Partial<CompanyView> = {}): CompanyView => ({
-  id: '00000000-0000-7000-8000-00000000abcd', name: 'Acme', status: 'TARGET', ownerUserId: 'u1', sector: 'Banque', country: 'Cameroun',
-  email: 'a@acme.cm', phone: '+237 222 33 44 55', createdAt: '2026-10-28T09:00:00.000Z', version: 1, ...patch,
+  id: '00000000-0000-7000-8000-00000000abcd',
+  name: 'Acme',
+  status: 'TARGET',
+  ownerUserId: 'u1',
+  sector: 'Banque',
+  country: 'Cameroun',
+  email: 'a@acme.cm',
+  phone: '+237 222 33 44 55',
+  createdAt: '2026-10-28T09:00:00.000Z',
+  version: 1,
+  ...patch,
 });
 
 describe('fiche imprimable — contenu et sécurité', () => {
@@ -53,9 +74,25 @@ describe('fiche imprimable — contenu et sécurité', () => {
     expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
   });
   it('un commentaire de facilitateur piégé est neutralisé aussi', () => {
-    const html = renderCompanySheet(view({
-      facilitation: { facilitatorId: 'f', contactMethod: 'EMAIL', isCompanyEmployee: false, facilitator: { id: 'f', lastName: 'X', firstName: 'Y', phone: '+237 600 00 00 01', comment: '</dd><script>alert(2)</script>', ownerUserId: 'u1', createdAt: '2026-10-28T09:00:00.000Z' } },
-    }), new Date());
+    const html = renderCompanySheet(
+      view({
+        facilitation: {
+          facilitatorId: 'f',
+          contactMethod: 'EMAIL',
+          isCompanyEmployee: false,
+          facilitator: {
+            id: 'f',
+            lastName: 'X',
+            firstName: 'Y',
+            phone: '+237 600 00 00 01',
+            comment: '</dd><script>alert(2)</script>',
+            ownerUserId: 'u1',
+            createdAt: '2026-10-28T09:00:00.000Z',
+          },
+        },
+      }),
+      new Date(),
+    );
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;/dd&gt;&lt;script&gt;');
   });
@@ -88,8 +125,15 @@ describe('fiche imprimable — contenu et sécurité', () => {
   });
   it('commission : montant FCFA, pourcentage, ou « Aucune » ; absente de la vue = absente du document', () => {
     const base = { facilitatorId: 'f', contactMethod: 'PHONE_CALL', isCompanyEmployee: true, facilitator: null };
-    expect(renderCompanySheet(view({ facilitation: { ...base, commission: { type: 'FIXED', value: '250000.00', currency: 'XAF' } } }), new Date()).replace(/\s/g, ' ')).toContain('250 000,00 FCFA');
-    expect(renderCompanySheet(view({ facilitation: { ...base, commission: { type: 'PERCENT', value: '7.50', currency: null } } }), new Date()).replace(/\s/g, ' ')).toContain('7,50 %');
+    expect(
+      renderCompanySheet(view({ facilitation: { ...base, commission: { type: 'FIXED', value: '250000.00', currency: 'XAF' } } }), new Date()).replace(
+        /\s/g,
+        ' ',
+      ),
+    ).toContain('250 000,00 FCFA');
+    expect(
+      renderCompanySheet(view({ facilitation: { ...base, commission: { type: 'PERCENT', value: '7.50', currency: null } } }), new Date()).replace(/\s/g, ' '),
+    ).toContain('7,50 %');
     expect(renderCompanySheet(view({ facilitation: { ...base, commission: null } }), new Date())).toContain('Aucune');
     const hidden = renderCompanySheet(view({ facilitation: { ...base } }), new Date());
     expect(hidden).not.toContain('Commission');
@@ -102,14 +146,17 @@ describe('ExportCompanySheetHandler — qui voit exporte, et chaque export est t
     const w = build();
     const am1 = as(RoleCode.AccountManager, 'am1');
     const created = await w.register.execute({
-      name: 'Acme', ownerUserId: 'am1', access: am1, actor,
+      name: 'Acme',
+      ownerUserId: 'am1',
+      access: am1,
+      actor,
       facilitation: { newFacilitator: { lastName: 'Mbarga', firstName: 'Paul', phone: '+237 600 00 00 01' }, contactMethod: 'EMAIL' },
     });
     // La commission est définie par le Responsable commercial (équipe de am1).
     return { ...w, id: created.id, am1 };
   }
 
-  it('le propriétaire exporte sa fiche ; l\'export est tracé (qui, session, d\'où) sans recopier les données', async () => {
+  it("le propriétaire exporte sa fiche ; l'export est tracé (qui, session, d'où) sans recopier les données", async () => {
     const { exporter, id, am1, audit } = await setup();
     audit.length = 0;
     const out = await exporter.execute({ id, access: am1, actor });
@@ -121,7 +168,7 @@ describe('ExportCompanySheetHandler — qui voit exporte, et chaque export est t
     expect(audit[0].newValue).toMatchObject({ document: 'fiche-entreprise', includesFacilitator: true });
   });
 
-  it('IDOR : la fiche d\'un collègue est « introuvable » (même réponse qu\'un identifiant inexistant) et ne laisse aucune trace d\'export', async () => {
+  it("IDOR : la fiche d'un collègue est « introuvable » (même réponse qu'un identifiant inexistant) et ne laisse aucune trace d'export", async () => {
     const { exporter, id, audit } = await setup();
     audit.length = 0;
     const am2 = as(RoleCode.AccountManager, 'am2');
@@ -141,7 +188,7 @@ describe('ExportCompanySheetHandler — qui voit exporte, et chaque export est t
     await expect(exporter.execute({ id, access: as(RoleCode.Hr, 'rh'), actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 
-  it('le document ne contient que ce que l\'appelant voit : le Support n\'a ni facilitateur ni commission', async () => {
+  it("le document ne contient que ce que l'appelant voit : le Support n'a ni facilitateur ni commission", async () => {
     const { exporter, id } = await setup();
     const support = await exporter.execute({ id, access: as(RoleCode.Support, 'sup'), actor });
     expect(support.html).not.toContain('Mbarga');
@@ -151,12 +198,16 @@ describe('ExportCompanySheetHandler — qui voit exporte, et chaque export est t
     expect(owner.html).toContain('Paul Mbarga');
   });
 
-  it('si l\'audit échoue, rien n\'est remis', async () => {
+  it("si l'audit échoue, rien n'est remis", async () => {
     const w = await setup();
     const failing = new ExportCompanySheetHandler(
       (w.exporter as unknown as { companies: CompanyRepository }).companies,
       (w.exporter as unknown as { facilitators: InMemoryFacilitators }).facilitators,
-      { record: async () => { throw new Error('audit indisponible'); } },
+      {
+        record: async () => {
+          throw new Error('audit indisponible');
+        },
+      },
       { now: () => new Date() },
     );
     await expect(failing.execute({ id: w.id, access: w.am1, actor })).rejects.toThrow('audit indisponible');

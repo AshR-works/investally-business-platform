@@ -2,13 +2,37 @@ import type { RoleView } from '@investally/ui/lib/types';
 
 /** Libellés français des modules, ressources et actions du catalogue de permissions (`module.ressource.action`). Un code inconnu garde son texte brut. */
 export const MODULE_LABEL: Record<string, string> = {
-  iam: 'Administration', audit: 'Audit', docs: 'Documents', bd: 'CRM', training: 'Investudy', reporting: 'Reporting',
+  iam: 'Administration',
+  audit: 'Audit',
+  docs: 'Documents',
+  bd: 'CRM',
+  training: 'Investudy',
+  reporting: 'Reporting',
 };
 export const ACTION_LABEL: Record<string, string> = {
-  read: 'Lire', create: 'Créer', update: 'Modifier', delete: 'Supprimer', archive: 'Archiver', reassign: 'Réassigner', export: 'Exporter',
-  download: 'Télécharger', manage: 'Gérer', cancel: 'Annuler', honor: 'Honorer', withdraw: 'Retirer', complete: 'Terminer', advance: 'Avancer',
-  close_lost: 'Clore perdue', close_won: 'Clore gagnée', override: 'Déroger', pay: 'Verser', revoke: 'Révoquer', disable: 'Désactiver',
-  assign_role: 'Attribuer un rôle', reset_mfa: 'Réinitialiser la MFA', reset_password: 'Réinitialiser le mot de passe',
+  read: 'Lire',
+  create: 'Créer',
+  update: 'Modifier',
+  delete: 'Supprimer',
+  archive: 'Archiver',
+  reassign: 'Réassigner',
+  export: 'Exporter',
+  download: 'Télécharger',
+  manage: 'Gérer',
+  cancel: 'Annuler',
+  honor: 'Honorer',
+  withdraw: 'Retirer',
+  complete: 'Terminer',
+  advance: 'Avancer',
+  close_lost: 'Clore perdue',
+  close_won: 'Clore gagnée',
+  override: 'Déroger',
+  pay: 'Verser',
+  revoke: 'Révoquer',
+  disable: 'Désactiver',
+  assign_role: 'Attribuer un rôle',
+  reset_mfa: 'Réinitialiser la MFA',
+  reset_password: 'Réinitialiser le mot de passe',
 };
 export const SCOPE_LABEL: Record<string, string> = { OWN: 'Propre', TEAM: 'Équipe', ALL: 'Tous' };
 /** Explication de chaque portée, affichée en légende. */

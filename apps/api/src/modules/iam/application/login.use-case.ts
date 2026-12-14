@@ -1,11 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork,
-} from '@investally/noyau';
+import { ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import {
-  LOGIN_ATTEMPT_REPOSITORY, LoginAttemptRepository, LoginOutcome, SESSION_REPOSITORY, SessionRepository,
-  USER_REPOSITORY, UserRepository,
+  LOGIN_ATTEMPT_REPOSITORY,
+  LoginAttemptRepository,
+  LoginOutcome,
+  SESSION_REPOSITORY,
+  SessionRepository,
+  USER_REPOSITORY,
+  UserRepository,
 } from '../domain/auth-repositories';
 import { Email } from '../domain/email';
 import { deviceFingerprint, networkRangeOf } from '../domain/network';
@@ -121,8 +124,13 @@ export class LoginUseCase {
     });
 
     const session = UserSession.open({
-      id: this.ids.next(), userId: user.id, ipAddress: command.actor.ipAddress, device: command.actor.device,
-      riskLevel, policy, now,
+      id: this.ids.next(),
+      userId: user.id,
+      ipAddress: command.actor.ipAddress,
+      device: command.actor.device,
+      riskLevel,
+      policy,
+      now,
     });
     await this.sessions.save(session);
 
@@ -130,7 +138,14 @@ export class LoginUseCase {
 
     user.registerSuccessfulLogin(now);
     await this.users.save(user);
-    await this.attempts.record({ id: this.ids.next(), emailKey, userId: user.id, ipAddress: command.actor.ipAddress, outcome: LoginOutcome.Success, createdAt: now });
+    await this.attempts.record({
+      id: this.ids.next(),
+      emailKey,
+      userId: user.id,
+      ipAddress: command.actor.ipAddress,
+      outcome: LoginOutcome.Success,
+      createdAt: now,
+    });
     await this.audit.record({
       actor: { ...command.actor, userId: user.id, sessionId: session.id },
       module: 'iam',
@@ -155,7 +170,12 @@ export class LoginUseCase {
   }
 
   private async fail(
-    command: LoginCommand, emailKey: string, userId: string | null, reason: FailureReason, outcome: LoginOutcome, now: Date,
+    command: LoginCommand,
+    emailKey: string,
+    userId: string | null,
+    reason: FailureReason,
+    outcome: LoginOutcome,
+    now: Date,
   ): Promise<LoginOutcomeResult> {
     await this.attempts.record({ id: this.ids.next(), emailKey, userId, ipAddress: command.actor.ipAddress, outcome, createdAt: now });
     await this.audit.record({

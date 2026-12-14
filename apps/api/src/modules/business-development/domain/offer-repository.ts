@@ -19,7 +19,14 @@ export interface OfferRepository {
   findById(id: string): Promise<Offer | null>;
   /** Prochaine référence « OFF-2026-0001 » : compteur par année, sans trou ni doublon (transactionnel). */
   nextReference(year: number): Promise<string>;
-  list(query: { page: number; pageSize: number; search?: string; companyId?: string; status?: OfferStatus; ownerIds?: readonly string[] }): Promise<Page<OfferListItem>>;
+  list(query: {
+    page: number;
+    pageSize: number;
+    search?: string;
+    companyId?: string;
+    status?: OfferStatus;
+    ownerIds?: readonly string[];
+  }): Promise<Page<OfferListItem>>;
 }
 
 export const OFFER_REPOSITORY = Symbol('OfferRepository');

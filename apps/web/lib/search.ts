@@ -29,7 +29,13 @@ export async function searchAll(query: string, profile: Profile | null, signal?:
   if (can(profile, 'bd.company.read')) {
     tasks.push(
       api<Page<Company>>(`/companies?${params}`, { signal }).then((page) =>
-        page.items.map((c) => ({ type: 'Entreprises' as const, id: c.id, title: c.name, subtitle: [c.sector, c.status].filter(Boolean).join(' · '), href: '/companies' })),
+        page.items.map((c) => ({
+          type: 'Entreprises' as const,
+          id: c.id,
+          title: c.name,
+          subtitle: [c.sector, c.status].filter(Boolean).join(' · '),
+          href: '/companies',
+        })),
       ),
     );
   }

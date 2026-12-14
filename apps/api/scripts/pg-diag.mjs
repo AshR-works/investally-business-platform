@@ -13,7 +13,8 @@ for (;;) {
     const total = (await client.query(`SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database()`)).rows[0].n;
     const rows = (await client.query(SQL)).rows;
     console.log(`\n[diag ${new Date().toISOString()}] ${total} connexions, ${rows.length} actives ou en transaction`);
-    for (const r of rows) console.log(`[diag] pid=${r.pid} ${r.state} wait=${r.wt}/${r.we} xact=${r.xact_age} query=${r.query_age} bloqué_par=${r.blocked_by} :: ${r.query}`);
+    for (const r of rows)
+      console.log(`[diag] pid=${r.pid} ${r.state} wait=${r.wt}/${r.we} xact=${r.xact_age} query=${r.query_age} bloqué_par=${r.blocked_by} :: ${r.query}`);
   } catch (error) {
     console.log('[diag] erreur', String(error).slice(0, 200));
   }

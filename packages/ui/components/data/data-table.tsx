@@ -44,7 +44,15 @@ const INTERACTIVE = 'button, a, input, label, select, textarea, summary, [role="
  * de page. L'en-tête a sa propre case « tout sélectionner (page) », indéterminée si la sélection est partielle.
  */
 export function DataTable<T>({
-  caption, columns, rows, rowId, rowLabel, selection, sort, empty = 'Aucun résultat.', busy = false,
+  caption,
+  columns,
+  rows,
+  rowId,
+  rowLabel,
+  selection,
+  sort,
+  empty = 'Aucun résultat.',
+  busy = false,
 }: {
   /** Nom du tableau pour les lecteurs d'écran (non affiché). */
   caption: string;
@@ -100,7 +108,9 @@ export function DataTable<T>({
         <caption className="sr-only">{caption}</caption>
         <colgroup>
           {selection && <col style={{ width: '3rem' }} />}
-          {columns.map((column, index) => <col key={column.id} style={{ width: layout[index]!.width }} />)}
+          {columns.map((column, index) => (
+            <col key={column.id} style={{ width: layout[index]!.width }} />
+          ))}
         </colgroup>
         <thead>
           <tr>
@@ -174,14 +184,18 @@ export function DataTable<T>({
                   </td>
                 )}
                 {columns.map((column, index) => (
-                  <td key={column.id} className={`${cellFor(index)} ${column.align === 'right' ? 'text-right tabular-nums' : ''}`}>{column.cell(row)}</td>
+                  <td key={column.id} className={`${cellFor(index)} ${column.align === 'right' ? 'text-right tabular-nums' : ''}`}>
+                    {column.cell(row)}
+                  </td>
                 ))}
               </tr>
             );
           })}
           {rows.length === 0 && (
             <tr>
-              <td colSpan={cols} className="px-4 py-10 text-center text-ink-2">{busy ? 'Chargement…' : empty}</td>
+              <td colSpan={cols} className="px-4 py-10 text-center text-ink-2">
+                {busy ? 'Chargement…' : empty}
+              </td>
             </tr>
           )}
         </tbody>

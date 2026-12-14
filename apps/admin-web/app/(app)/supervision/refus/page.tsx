@@ -11,10 +11,23 @@ export default function DenialsPage() {
     { id: 'at', weight: 1.8, header: 'Date', cell: (e) => when(e.at) },
     { id: 'user', weight: 2.6, header: 'Compte', cell: (e) => personLabel(e.user) },
     { id: 'what', weight: 3.2, header: 'Droit refusé', cell: (e) => describeDenial(e) },
-    { id: 'origin', weight: 2, header: 'Provenance', cell: (e) => <>{e.ipAddress}<span className="block text-sm text-ink-2">{e.device}</span></> },
+    {
+      id: 'origin',
+      weight: 2,
+      header: 'Provenance',
+      cell: (e) => (
+        <>
+          {e.ipAddress}
+          <span className="block text-sm text-ink-2">{e.device}</span>
+        </>
+      ),
+    },
   ];
   return (
-    <SupervisionFrame view="denials" description="Chaque refus d’accès du service des comptes, sur les 90 derniers jours : droit absent, portée insuffisante ou mauvaise plateforme. Des refus répétés d’un même compte méritent d’être signalés.">
+    <SupervisionFrame
+      view="denials"
+      description="Chaque refus d’accès du service des comptes, sur les 90 derniers jours : droit absent, portée insuffisante ou mauvaise plateforme. Des refus répétés d’un même compte méritent d’être signalés."
+    >
       <EventList stream="denials" caption="Refus d’accès, les plus récents d’abord" columns={columns} empty="Aucun refus sur la période." />
     </SupervisionFrame>
   );

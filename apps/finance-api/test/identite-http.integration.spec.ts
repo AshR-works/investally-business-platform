@@ -41,7 +41,10 @@ describeDb('Identité de l’API Finance (HTTP + PostgreSQL + faux service des c
     const { user, token } = await compteFinance([RoleCode.FinManager, RoleCode.FinSignatory]);
     const res = await lire(token);
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ utilisateur: user.id, droits: ['finance.integrity.read', 'finance.integrity.run', 'finance.workspace.read', 'iam.session.read', 'iam.session.revoke'] });
+    expect(res.body).toEqual({
+      utilisateur: user.id,
+      droits: ['finance.integrity.read', 'finance.integrity.run', 'finance.workspace.read', 'iam.session.read', 'iam.session.revoke'],
+    });
     expect(JSON.stringify(res.body)).not.toContain('@');
   });
 
@@ -89,14 +92,22 @@ describeDb('Identité de l’API Finance (HTTP + PostgreSQL + faux service des c
     }
     const refus = await t.prisma.db.auditLog.findMany({ where: { userId: user.id, action: 'ACCESS_DENIED' } });
     expect(refus.length).toBeGreaterThan(0);
-    const permissions = new Set(discoverRoutes(t.app).map((r) => r.permission).filter(Boolean));
+    const permissions = new Set(
+      discoverRoutes(t.app)
+        .map((r) => r.permission)
+        .filter(Boolean),
+    );
     expect(refus.every((r) => r.module === 'finance' && permissions.has(r.entityId))).toBe(true);
     expect(new Set(refus.map((r) => r.entityId))).toEqual(permissions);
   });
 
   it('droits hors Finance glissés dans un jeton Finance : ignorés (seuls les droits de la plateforme et transverses comptent)', async () => {
     const { user, sessionId } = await compteFinance();
-    const jeton = await t.signer({ sub: user.id, sid: sessionId, droits: { 'iam.user.read': Scope.All, 'hr.employee.read': Scope.All, 'bd.company.read': Scope.All } });
+    const jeton = await t.signer({
+      sub: user.id,
+      sid: sessionId,
+      droits: { 'iam.user.read': Scope.All, 'hr.employee.read': Scope.All, 'bd.company.read': Scope.All },
+    });
     expect((await lire(jeton)).status).toBe(403);
   });
 

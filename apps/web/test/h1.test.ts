@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DOMAINS, MODULES, availableModules, upcomingModules } from '../lib/modules';
@@ -11,7 +10,11 @@ import { readTheme } from '../lib/theme';
 import { readSource } from './support/source';
 
 const profile = (codes: string[]): Profile => ({
-  userId: 'u1', email: 'a@e2e.test', displayName: 'A', roles: [], mfaEnrolled: true,
+  userId: 'u1',
+  email: 'a@e2e.test',
+  displayName: 'A',
+  roles: [],
+  mfaEnrolled: true,
   permissions: codes.map((code) => ({ code, scope: 'ALL' as const })),
 });
 
@@ -23,7 +26,7 @@ describe('jetons du design', () => {
       .map((line) => line.trim())
       .filter((line) => /^--[a-z0-9-]+:/.test(line));
 
-  it('l\'application reprend exactement les jetons du design validé', () => {
+  it("l'application reprend exactement les jetons du design validé", () => {
     const source = declarations('../../../docs/design/prototype/tokens.css');
     const copy = declarations('../app/tokens.css');
     expect(source.length).toBeGreaterThan(80);
@@ -36,13 +39,13 @@ describe('catalogue des modules', () => {
     expect(new Set(MODULES.map((m) => m.id)).size).toBe(MODULES.length);
     for (const m of MODULES) expect(DOMAINS).toContain(m.group);
   });
-  it('un module n\'apparaît dans la navigation que s\'il est livré ET autorisé', () => {
+  it("un module n'apparaît dans la navigation que s'il est livré ET autorisé", () => {
     expect(availableModules(profile([])).map((m) => m.id)).toEqual([]);
     expect(availableModules(profile(['bd.company.read'])).map((m) => m.id)).toEqual(['companies']);
     expect(availableModules(profile(['bd.company.read', 'iam.user.read'])).map((m) => m.id)).toEqual(['companies', 'users']);
     expect(availableModules(null)).toEqual([]);
   });
-  it('les modules à venir n\'ont aucun lien cliquable', () => {
+  it("les modules à venir n'ont aucun lien cliquable", () => {
     for (const m of upcomingModules()) expect(m.href).toBeUndefined();
   });
 });
@@ -50,11 +53,11 @@ describe('catalogue des modules', () => {
 describe('recherche globale', () => {
   afterEach(() => vi.mocked(api).mockReset());
 
-  it('n\'appelle pas le serveur sous le seuil de caractères', async () => {
+  it("n'appelle pas le serveur sous le seuil de caractères", async () => {
     expect(await searchAll('a'.repeat(MIN_QUERY_LENGTH - 1), profile(['bd.company.read']))).toEqual([]);
     expect(api).not.toHaveBeenCalled();
   });
-  it('n\'interroge que les types que le profil peut lire', async () => {
+  it("n'interroge que les types que le profil peut lire", async () => {
     vi.mocked(api).mockResolvedValue({ items: [], total: 0 });
     await searchAll('hor', profile([]));
     expect(api).not.toHaveBeenCalled();
@@ -68,7 +71,10 @@ describe('recherche globale', () => {
         : { items: [{ id: 'u1', displayName: 'Horace', email: 'h@e2e.test' }], total: 1 },
     );
     const hits = await searchAll(' hor ', profile(['bd.company.read', 'iam.user.read']));
-    expect(hits.map((h) => [h.type, h.title])).toEqual([['Entreprises', 'Société Horizon SA'], ['Utilisateurs', 'Horace']]);
+    expect(hits.map((h) => [h.type, h.title])).toEqual([
+      ['Entreprises', 'Société Horizon SA'],
+      ['Utilisateurs', 'Horace'],
+    ]);
     expect(String(vi.mocked(api).mock.calls[0][0])).toContain(`pageSize=${HITS_PER_TYPE}`);
     expect(String(vi.mocked(api).mock.calls[0][0])).toContain('search=hor');
   });
@@ -91,8 +97,12 @@ describe('recherche globale', () => {
 });
 
 describe('thème', () => {
-  it('retombe sur le réglage de l\'appareil si le stockage est indisponible', () => {
-    vi.stubGlobal('localStorage', { getItem: () => { throw new Error('bloqué'); } });
+  it("retombe sur le réglage de l'appareil si le stockage est indisponible", () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => {
+        throw new Error('bloqué');
+      },
+    });
     expect(readTheme()).toBe('system');
     vi.unstubAllGlobals();
   });

@@ -1,10 +1,19 @@
 import { AuditRecord } from '../../src/modules/audit';
 import { AcceptInvitationUseCase, InviteUserUseCase, ResendInvitationUseCase } from '../../src/modules/iam/application/admin/invitations.use-cases';
 import { IssuePasswordResetUseCase, RequestPasswordResetUseCase, ResetPasswordUseCase } from '../../src/modules/iam/application/admin/password-reset.use-cases';
-import { ListOwnSessionsHandler, RevokeOtherSessionsUseCase, RevokeSessionUseCase, RevokeUserSessionsUseCase } from '../../src/modules/iam/application/admin/session-management.use-cases';
+import {
+  ListOwnSessionsHandler,
+  RevokeOtherSessionsUseCase,
+  RevokeSessionUseCase,
+  RevokeUserSessionsUseCase,
+} from '../../src/modules/iam/application/admin/session-management.use-cases';
 import { AssignRolesUseCase, SetUserStatusUseCase, UpdateUserUseCase } from '../../src/modules/iam/application/admin/user-management.use-cases';
 import { AdminRequestGate, PendingRequestResult, isPending } from '../../src/modules/iam/application/admin/admin-request-gate';
-import { ApproveAdminRequestUseCase, CloseAdminRequestUseCase, ListAdminRequestsHandler } from '../../src/modules/iam/application/admin/admin-requests.use-cases';
+import {
+  ApproveAdminRequestUseCase,
+  CloseAdminRequestUseCase,
+  ListAdminRequestsHandler,
+} from '../../src/modules/iam/application/admin/admin-requests.use-cases';
 import { GetUserHandler, ListRolesHandler, ListUsersHandler } from '../../src/modules/iam/application/admin/user-queries';
 import { AuthorizationService } from '../../src/modules/iam/application/authorization.service';
 import { LogEmailSender } from '../../src/modules/notifications/infrastructure/log-email-sender';
@@ -25,11 +34,30 @@ import { RefreshCommand, RefreshSessionUseCase } from '../../src/modules/iam/app
 import { SessionTokenService } from '../../src/modules/iam/application/session-token.service';
 import { Plateforme, RoleCode } from '@investally/acces';
 import {
-  FakeAccessTokens, FakeHasher, FakeRefreshFactory, InMemoryAttempts, InMemoryHistory, InMemoryRefreshTokens,
-  FakeGrantReader, FakeRoleCatalog, InMemoryInvitations, InMemoryRecoveryCodes, InMemorySessions, InMemoryUsers, MutableClock,
-  InMemoryAdminRequests, InMemoryEmergencyAlerts, RecordingEmailSender, SequentialIds, actor,
+  FakeAccessTokens,
+  FakeHasher,
+  FakeRefreshFactory,
+  InMemoryAttempts,
+  InMemoryHistory,
+  InMemoryRefreshTokens,
+  FakeGrantReader,
+  FakeRoleCatalog,
+  InMemoryInvitations,
+  InMemoryRecoveryCodes,
+  InMemorySessions,
+  InMemoryUsers,
+  MutableClock,
+  InMemoryAdminRequests,
+  InMemoryEmergencyAlerts,
+  RecordingEmailSender,
+  SequentialIds,
+  actor,
 } from './iam-fakes';
-import { AcknowledgeEmergencyAlertUseCase, EmergencyAccessAlerter, ListOpenEmergencyAlertsHandler } from '../../src/modules/iam/application/admin/emergency-access.use-cases';
+import {
+  AcknowledgeEmergencyAlertUseCase,
+  EmergencyAccessAlerter,
+  ListOpenEmergencyAlertsHandler,
+} from '../../src/modules/iam/application/admin/emergency-access.use-cases';
 
 /** Résultat d'une opération qui a été APPLIQUÉE (échoue si elle a été mise en attente d'un second administrateur). */
 export function applied<T>(result: T | PendingRequestResult): T {
@@ -39,7 +67,7 @@ export function applied<T>(result: T | PendingRequestResult): T {
 
 /** Demande mise en attente (échoue si l'opération a été appliquée directement). */
 export function pending(result: unknown): PendingRequestResult {
-  if (!isPending(result)) throw new Error('Opération appliquée au lieu d\'être mise en attente d\'un second administrateur');
+  if (!isPending(result)) throw new Error("Opération appliquée au lieu d'être mise en attente d'un second administrateur");
   return result;
 }
 
@@ -60,7 +88,11 @@ export function buildIamWorld() {
   const clock = new MutableClock();
   const ids = new SequentialIds();
   const audit: AuditRecord[] = [];
-  const auditRecorder = { record: async (r: AuditRecord) => { audit.push(r); } };
+  const auditRecorder = {
+    record: async (r: AuditRecord) => {
+      audit.push(r);
+    },
+  };
   const unitOfWork = { run: <T>(work: () => Promise<T>) => work() };
 
   const grantReader = new FakeGrantReader(users);
@@ -75,13 +107,28 @@ export function buildIamWorld() {
   const refreshUseCase = new RefreshSessionUseCase(refreshTokens, sessions, users, refreshFactory, auditRecorder, unitOfWork, clock, tokens, grantReader);
   // Plateforme par défaut des tests hérités : la RH (tous les rôles métier y entrent). Les tests de plateforme la donnent explicitement.
   const login = { execute: (c: Omit<LoginCommand, 'plateforme'> & { plateforme?: Plateforme }) => loginUseCase.execute({ plateforme: Plateforme.Rh, ...c }) };
-  const refresh = { execute: (c: Omit<RefreshCommand, 'plateforme'> & { plateforme?: Plateforme }) => refreshUseCase.execute({ plateforme: Plateforme.Rh, ...c }) };
+  const refresh = {
+    execute: (c: Omit<RefreshCommand, 'plateforme'> & { plateforme?: Plateforme }) => refreshUseCase.execute({ plateforme: Plateforme.Rh, ...c }),
+  };
   const logout = new LogoutUseCase(sessions, refreshTokens, auditRecorder, unitOfWork, clock);
   const authenticate = new AuthenticateAccessTokenUseCase(accessTokens, sessions, users, clock);
   const changePassword = new ChangePasswordUseCase(users, history, sessions, refreshTokens, hasher, auditRecorder, unitOfWork, clock, ids);
 
   const startMfa = new StartMfaEnrollmentUseCase(users, totpGenerator, cipher, auditRecorder, unitOfWork, clock);
-  const confirmMfa = new ConfirmMfaEnrollmentUseCase(users, sessions, attempts, recoveryCodes, recoveryGenerator, cipher, hasher, tokens, auditRecorder, unitOfWork, clock, ids);
+  const confirmMfa = new ConfirmMfaEnrollmentUseCase(
+    users,
+    sessions,
+    attempts,
+    recoveryCodes,
+    recoveryGenerator,
+    cipher,
+    hasher,
+    tokens,
+    auditRecorder,
+    unitOfWork,
+    clock,
+    ids,
+  );
   const verifyMfa = new VerifyMfaUseCase(users, sessions, attempts, recoveryCodes, cipher, hasher, tokens, auditRecorder, unitOfWork, clock, ids);
   const regenerateCodes = new RegenerateRecoveryCodesUseCase(sessions, users, recoveryCodes, recoveryGenerator, hasher, auditRecorder, unitOfWork, clock, ids);
   const adminRequests = new InMemoryAdminRequests();
@@ -100,7 +147,20 @@ export function buildIamWorld() {
   const acceptInvitation = new AcceptInvitationUseCase(users, invitations, history, refreshFactory, hasher, auditRecorder, unitOfWork, clock, ids);
   const requestPasswordReset = new RequestPasswordResetUseCase(users, invitations, refreshFactory, email, auditRecorder, unitOfWork, clock, ids, config);
   const issuePasswordReset = new IssuePasswordResetUseCase(users, invitations, refreshFactory, email, auditRecorder, unitOfWork, clock, ids, config, gate);
-  const resetPassword = new ResetPasswordUseCase(users, invitations, history, sessions, refreshTokens, refreshFactory, hasher, email, auditRecorder, unitOfWork, clock, ids);
+  const resetPassword = new ResetPasswordUseCase(
+    users,
+    invitations,
+    history,
+    sessions,
+    refreshTokens,
+    refreshFactory,
+    hasher,
+    email,
+    auditRecorder,
+    unitOfWork,
+    clock,
+    ids,
+  );
   const updateUser = new UpdateUserUseCase(users, auditRecorder, unitOfWork);
   const setStatus = new SetUserStatusUseCase(users, sessions, refreshTokens, auditRecorder, unitOfWork, clock, gate);
   const assignRoles = new AssignRolesUseCase(users, auditRecorder, unitOfWork, gate);
@@ -121,13 +181,61 @@ export function buildIamWorld() {
   }
 
   return {
-    users, history, sessions, refreshTokens, attempts, hasher, clock, ids, audit, accessTokens, grantReader,
-    createUser, login, refresh, logout, authenticate, changePassword, createDefaultUser, PASSWORD,
-    recoveryCodes, cipher, startMfa, confirmMfa, verifyMfa, regenerateCodes, resetMfa, codeNow,
-    requestPasswordReset, issuePasswordReset, resetPassword,
-    invitations, email, authorization, inviteUser, resendInvitation, acceptInvitation, updateUser, setStatus, assignRoles,
-    listUsers, getUser, listRoles, listOwnSessions, revokeSession, revokeUserSessions, revokeOtherSessions, refreshFactory,
-    adminRequests, gate, listAdminRequests, approveRequest, closeRequest,
-    emergencyAlerts, alertEmails, listOpenAlerts, acknowledgeAlert,
+    users,
+    history,
+    sessions,
+    refreshTokens,
+    attempts,
+    hasher,
+    clock,
+    ids,
+    audit,
+    accessTokens,
+    grantReader,
+    createUser,
+    login,
+    refresh,
+    logout,
+    authenticate,
+    changePassword,
+    createDefaultUser,
+    PASSWORD,
+    recoveryCodes,
+    cipher,
+    startMfa,
+    confirmMfa,
+    verifyMfa,
+    regenerateCodes,
+    resetMfa,
+    codeNow,
+    requestPasswordReset,
+    issuePasswordReset,
+    resetPassword,
+    invitations,
+    email,
+    authorization,
+    inviteUser,
+    resendInvitation,
+    acceptInvitation,
+    updateUser,
+    setStatus,
+    assignRoles,
+    listUsers,
+    getUser,
+    listRoles,
+    listOwnSessions,
+    revokeSession,
+    revokeUserSessions,
+    revokeOtherSessions,
+    refreshFactory,
+    adminRequests,
+    gate,
+    listAdminRequests,
+    approveRequest,
+    closeRequest,
+    emergencyAlerts,
+    alertEmails,
+    listOpenAlerts,
+    acknowledgeAlert,
   };
 }

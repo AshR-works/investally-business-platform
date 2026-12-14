@@ -166,7 +166,10 @@ export async function api<T = unknown>(path: string, options: RequestOptions = {
   }
 
   if (res.status === 403 && options.auth !== false) {
-    const problem = (await res.clone().json().catch(() => null)) as ProblemBody | null;
+    const problem = (await res
+      .clone()
+      .json()
+      .catch(() => null)) as ProblemBody | null;
     if (problem?.title === 'MFA_STEP_UP_REQUIRED' && (await requestStepUp())) {
       res = await send(path, options);
     }

@@ -2,13 +2,32 @@ import { Appointment, AppointmentStatus, AppointmentType } from './appointment';
 
 const now = new Date('2026-11-04T10:00:00Z');
 const make = (extra: Record<string, unknown> = {}) =>
-  Appointment.plan({ id: 'a1', type: 'FINANCE_DIRECTOR', companyId: 'c1', organizerUserId: 'u1', startsAt: '2026-11-10T09:00:00Z', location: '  Siège  ', note: ' Présenter l’offre ', now, ...extra });
+  Appointment.plan({
+    id: 'a1',
+    type: 'FINANCE_DIRECTOR',
+    companyId: 'c1',
+    organizerUserId: 'u1',
+    startsAt: '2026-11-10T09:00:00Z',
+    location: '  Siège  ',
+    note: ' Présenter l’offre ',
+    now,
+    ...extra,
+  });
 
 describe('Rendez-vous — planification', () => {
   it('est « à venir » dès la planification ; durée de 60 minutes par défaut, textes nettoyés, version 1', () => {
     expect(make()).toMatchObject({
-      status: AppointmentStatus.Planned, type: AppointmentType.FinanceDirector, durationMinutes: 60, location: 'Siège', note: 'Présenter l’offre',
-      outcomeNote: null, closedAt: null, postponements: 0, contactId: null, offerId: null, version: 1,
+      status: AppointmentStatus.Planned,
+      type: AppointmentType.FinanceDirector,
+      durationMinutes: 60,
+      location: 'Siège',
+      note: 'Présenter l’offre',
+      outcomeNote: null,
+      closedAt: null,
+      postponements: 0,
+      contactId: null,
+      offerId: null,
+      version: 1,
     });
     expect(make().endsAt.toISOString()).toBe('2026-11-10T10:00:00.000Z');
   });
@@ -19,9 +38,18 @@ describe('Rendez-vous — planification', () => {
     expect(make({ location: '   ', note: undefined }).location).toBeNull();
   });
   it.each([
-    [{ type: 'GOUTER' }], [{ type: '' }], [{ startsAt: 'demain' }], [{ startsAt: '2026-11-04T10:00:00Z' }], [{ startsAt: '2026-11-03T09:00:00Z' }],
-    [{ durationMinutes: 14 }], [{ durationMinutes: 481 }], [{ durationMinutes: 30.5 }], [{ location: 'x'.repeat(201) }], [{ note: 'x'.repeat(501) }],
-    [{ companyId: '' }], [{ organizerUserId: '' }],
+    [{ type: 'GOUTER' }],
+    [{ type: '' }],
+    [{ startsAt: 'demain' }],
+    [{ startsAt: '2026-11-04T10:00:00Z' }],
+    [{ startsAt: '2026-11-03T09:00:00Z' }],
+    [{ durationMinutes: 14 }],
+    [{ durationMinutes: 481 }],
+    [{ durationMinutes: 30.5 }],
+    [{ location: 'x'.repeat(201) }],
+    [{ note: 'x'.repeat(501) }],
+    [{ companyId: '' }],
+    [{ organizerUserId: '' }],
   ] as [Record<string, unknown>][])('refuse %j', (patch) => {
     expect(() => make(patch)).toThrow(expect.objectContaining({ code: 'VALIDATION' }));
   });
@@ -52,8 +80,12 @@ describe('Rendez-vous — report', () => {
     expect(a.postponements).toBe(2);
   });
   it.each([
-    ['2026-11-12T09:00:00Z', ''], ['2026-11-12T09:00:00Z', 'ab'], ['2026-11-12T09:00:00Z', 'x'.repeat(501)],
-    ['2026-11-03T09:00:00Z', 'Motif valable'], ['n’importe quoi', 'Motif valable'], ['2026-11-10T09:00:00Z', 'Même heure'],
+    ['2026-11-12T09:00:00Z', ''],
+    ['2026-11-12T09:00:00Z', 'ab'],
+    ['2026-11-12T09:00:00Z', 'x'.repeat(501)],
+    ['2026-11-03T09:00:00Z', 'Motif valable'],
+    ['n’importe quoi', 'Motif valable'],
+    ['2026-11-10T09:00:00Z', 'Même heure'],
   ])('refuse le report à %s avec le motif « %s »', (startsAt, reason) => {
     const a = make();
     expect(() => a.postpone(startsAt, reason, now)).toThrow(expect.objectContaining({ code: 'VALIDATION' }));
@@ -71,7 +103,9 @@ describe('Rendez-vous — tenu et annulé', () => {
   const later = new Date('2026-11-10T11:00:00Z');
   it('tenu : compte rendu obligatoire, une fois l’heure venue, définitif', () => {
     const a = make();
-    expect(() => a.hold('Compte rendu', now)).toThrow(expect.objectContaining({ code: 'INVARIANT_VIOLATION', message: expect.stringContaining('avant son heure de début') }));
+    expect(() => a.hold('Compte rendu', now)).toThrow(
+      expect.objectContaining({ code: 'INVARIANT_VIOLATION', message: expect.stringContaining('avant son heure de début') }),
+    );
     expect(() => a.hold('  ', later)).toThrow(expect.objectContaining({ code: 'VALIDATION' }));
     expect(() => a.hold('x'.repeat(1001), later)).toThrow(expect.objectContaining({ code: 'VALIDATION' }));
     a.hold('  Le DAF veut une remise  ', later);

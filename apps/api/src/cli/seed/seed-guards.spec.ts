@@ -12,7 +12,11 @@ describe('garde-fous du jeu de données de démonstration', () => {
   });
 
   it('refuse une base distante ou partagée', () => {
-    for (const url of ['postgresql://u:p@db.investally.example:5432/investally', 'postgresql://u:p@10.0.0.12:5432/db', 'postgresql://u:p@prod-db.internal/db']) {
+    for (const url of [
+      'postgresql://u:p@db.investally.example:5432/investally',
+      'postgresql://u:p@10.0.0.12:5432/db',
+      'postgresql://u:p@prod-db.internal/db',
+    ]) {
       expect(() => assertLocalDatabase({ DATABASE_URL: url })).toThrow(/réservé aux bases locales/);
     }
   });

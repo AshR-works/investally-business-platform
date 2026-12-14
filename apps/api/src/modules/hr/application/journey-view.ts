@@ -59,7 +59,7 @@ export function toJourneyView(journey: Journey, names: { employee: string; users
     done: t.doneAt !== null,
     doneAt: t.doneAt ? t.doneAt.toISOString() : null,
     doneByUserId: t.doneByUserId,
-    doneByName: t.doneByUserId ? names.users.get(t.doneByUserId) ?? null : null,
+    doneByName: t.doneByUserId ? (names.users.get(t.doneByUserId) ?? null) : null,
     overdue: t.doneAt === null && journey.isActive && t.dueOn < today,
   }));
   return {

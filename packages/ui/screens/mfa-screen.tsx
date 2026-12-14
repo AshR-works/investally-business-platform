@@ -1,7 +1,7 @@
 'use client';
 
 import QRCode from 'qrcode';
-import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
+import { FormEvent, ReactNode, useRef, useState } from 'react';
 import { AuthLayout } from '../components/auth/auth-layout';
 import { AuthNotice } from '../components/auth/auth-notice';
 import { OtpInput } from '../components/auth/otp-input';
@@ -34,7 +34,9 @@ function AccountFooter() {
   return (
     <p className="m-0">
       Connecté en tant que {profile?.email}.{' '}
-      <button type="button" className="secondary small" onClick={() => void logout()}>Changer de compte</button>
+      <button type="button" className="secondary small" onClick={() => void logout()}>
+        Changer de compte
+      </button>
     </p>
   );
 }
@@ -76,7 +78,11 @@ function Verification() {
   return (
     <AuthLayout
       title={recovery ? 'Utiliser un code de secours' : 'Vérification en deux étapes'}
-      description={recovery ? 'Saisissez l’un de vos codes de secours (format XXXXX-XXXXX). Chaque code ne sert qu’une fois.' : 'Saisissez les 6 chiffres affichés par votre application d’authentification.'}
+      description={
+        recovery
+          ? 'Saisissez l’un de vos codes de secours (format XXXXX-XXXXX). Chaque code ne sert qu’une fois.'
+          : 'Saisissez les 6 chiffres affichés par votre application d’authentification.'
+      }
       step={{ current: 2, total: 2 }}
       footer={<AccountFooter />}
     >
@@ -89,14 +95,32 @@ function Verification() {
         {recovery ? (
           <label>
             Code de secours
-            <input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="one-time-code" maxLength={32} placeholder="XXXXX-XXXXX" required autoFocus />
+            <input
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              autoComplete="one-time-code"
+              maxLength={32}
+              placeholder="XXXXX-XXXXX"
+              required
+              autoFocus
+            />
           </label>
         ) : (
           <OtpInput label="Code de vérification" value={code} onChange={setCode} autoFocus />
         )}
-        <button type="submit" disabled={busy || waiting || (recovery ? code.trim().length === 0 : code.length < OTP_LENGTH)} className="w-full">{waiting ? `Patientez ${cooldown.remaining} s` : 'Vérifier'}</button>
+        <button type="submit" disabled={busy || waiting || (recovery ? code.trim().length === 0 : code.length < OTP_LENGTH)} className="w-full">
+          {waiting ? `Patientez ${cooldown.remaining} s` : 'Vérifier'}
+        </button>
         <p className="mb-0 mt-4 text-[length:var(--text-sm)]">
-          <button type="button" className="secondary small" onClick={() => { setRecovery(!recovery); setCode(''); setError(null); }}>
+          <button
+            type="button"
+            className="secondary small"
+            onClick={() => {
+              setRecovery(!recovery);
+              setCode('');
+              setError(null);
+            }}
+          >
             {recovery ? 'Utiliser mon application d’authentification' : 'Téléphone perdu ? Utiliser un code de secours'}
           </button>
         </p>
@@ -174,11 +198,18 @@ function Enrollment() {
       <AuthLayout
         title="Conservez vos codes de secours"
         step={{ current: 3, total: 3 }}
-        description={<>Chaque code ne sert qu’<strong>une fois</strong> si vous perdez votre téléphone. Ils ne seront <strong>plus jamais affichés</strong> : rangez-les dans un endroit sûr (gestionnaire de mots de passe), pas dans un e-mail.</>}
+        description={
+          <>
+            Chaque code ne sert qu’<strong>une fois</strong> si vous perdez votre téléphone. Ils ne seront <strong>plus jamais affichés</strong> : rangez-les
+            dans un endroit sûr (gestionnaire de mots de passe), pas dans un e-mail.
+          </>
+        }
         footer={<AccountFooter />}
       >
         <SecretCodesPanel codes={recoveryCodes} saved={saved} onSavedChange={setSaved} />
-        <button type="button" disabled={!saved} onClick={() => void refreshState()} className="w-full">Continuer</button>
+        <button type="button" disabled={!saved} onClick={() => void refreshState()} className="w-full">
+          Continuer
+        </button>
       </AuthLayout>
     );
   }
@@ -194,15 +225,21 @@ function Enrollment() {
         <ol className="m-0 mb-6 flex list-none flex-col gap-4 p-0">
           {ENROLL_STEPS.map((item, index) => (
             <li key={item.title} className="flex items-start gap-3">
-              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-control bg-brand-soft text-brand-strong"><Icon name={item.icon} /></span>
+              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-control bg-brand-soft text-brand-strong">
+                <Icon name={item.icon} />
+              </span>
               <span>
-                <strong className="block">{index + 1}. {item.title}</strong>
+                <strong className="block">
+                  {index + 1}. {item.title}
+                </strong>
                 <span className="text-[length:var(--text-sm)] text-ink-2">{item.text}</span>
               </span>
             </li>
           ))}
         </ol>
-        <button type="button" onClick={() => void begin()} className="w-full">Commencer</button>
+        <button type="button" onClick={() => void begin()} className="w-full">
+          Commencer
+        </button>
       </AuthLayout>
     );
   }
@@ -216,10 +253,20 @@ function Enrollment() {
     >
       <form onSubmit={confirm}>
         {qr ? <img className="qr" src={qr} alt="QR code à scanner avec votre application d'authentification" /> : !error && <p role="status">Préparation…</p>}
-        {secret && <p className="mb-5 text-center text-[length:var(--text-sm)]">Clé manuelle : <span className="secret">{groupSecret(secret)}</span></p>}
-        {error && <AuthNotice tone="bad" role="alert">{error}</AuthNotice>}
+        {secret && (
+          <p className="mb-5 text-center text-[length:var(--text-sm)]">
+            Clé manuelle : <span className="secret">{groupSecret(secret)}</span>
+          </p>
+        )}
+        {error && (
+          <AuthNotice tone="bad" role="alert">
+            {error}
+          </AuthNotice>
+        )}
         <OtpInput label="Code de vérification" value={code} onChange={setCode} disabled={!secret} />
-        <button type="submit" disabled={busy || !secret || code.length < OTP_LENGTH} className="w-full">Confirmer</button>
+        <button type="submit" disabled={busy || !secret || code.length < OTP_LENGTH} className="w-full">
+          Confirmer
+        </button>
       </form>
     </AuthLayout>
   );

@@ -3,9 +3,7 @@ import { ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNI
 import { Plateforme } from '@investally/acces';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../../audit';
 import { EMAIL_SENDER, EmailSender } from '../../../notifications';
-import {
-  EMERGENCY_ALERT_REPOSITORY, EmergencyAlert, EmergencyAlertRepository, OpenEmergencyAlert,
-} from '../../domain/emergency-alert';
+import { EMERGENCY_ALERT_REPOSITORY, EmergencyAlert, EmergencyAlertRepository, OpenEmergencyAlert } from '../../domain/emergency-alert';
 
 /** Le bandeau montre au plus 50 alertes en cours : au-delà, la situation est de toute façon à traiter. */
 const OPEN_ALERTS_LIMIT = 50;
@@ -69,16 +67,31 @@ export class EmergencyAccessAlerter {
   /** À appeler DANS la transaction de la connexion. */
   async raise(login: EmergencyLogin): Promise<RaisedAlert> {
     const alert = EmergencyAlert.raise({
-      id: this.ids.next(), userId: login.userId, sessionId: login.sessionId, plateforme: login.plateforme,
-      ipAddress: login.actor.ipAddress, device: login.actor.device, occurredAt: login.now,
+      id: this.ids.next(),
+      userId: login.userId,
+      sessionId: login.sessionId,
+      plateforme: login.plateforme,
+      ipAddress: login.actor.ipAddress,
+      device: login.actor.device,
+      occurredAt: login.now,
     });
     await this.alerts.save(alert);
     await this.audit.record({
       actor: { ...login.actor, userId: login.userId, sessionId: login.sessionId },
-      module: 'iam', entityType: 'EmergencyAlert', entityId: alert.id, action: AuditAction.Create,
+      module: 'iam',
+      entityType: 'EmergencyAlert',
+      entityId: alert.id,
+      action: AuditAction.Create,
       newValue: { event: 'emergency_login', sessionId: login.sessionId, plateforme: login.plateforme },
     });
-    return { id: alert.id, userId: login.userId, plateforme: login.plateforme, ipAddress: login.actor.ipAddress, device: login.actor.device, occurredAt: login.now };
+    return {
+      id: alert.id,
+      userId: login.userId,
+      plateforme: login.plateforme,
+      ipAddress: login.actor.ipAddress,
+      device: login.actor.device,
+      occurredAt: login.now,
+    };
   }
 
   /** À appeler APRÈS la transaction : un e-mail par destinataire ; le bilan est audité. Ne lève jamais d'exception. */
@@ -91,7 +104,11 @@ export class EmergencyAccessAlerter {
         if (result.ok) sent++;
       }
       await this.audit.record({
-        actor: { ...actor, userId: alert.userId }, module: 'iam', entityType: 'EmergencyAlert', entityId: alert.id, action: AuditAction.Update,
+        actor: { ...actor, userId: alert.userId },
+        module: 'iam',
+        entityType: 'EmergencyAlert',
+        entityId: alert.id,
+        action: AuditAction.Update,
         newValue: { event: 'emergency_alert_notified', recipients: recipients.length, sent, failed: recipients.length - sent },
       });
     } catch (error) {
@@ -129,7 +146,11 @@ export class AcknowledgeEmergencyAlertUseCase {
       alert.acknowledge(command.actor.userId, this.clock.now());
       await this.alerts.save(alert);
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'EmergencyAlert', entityId: alert.id, action: AuditAction.Update,
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'EmergencyAlert',
+        entityId: alert.id,
+        action: AuditAction.Update,
         newValue: { event: 'emergency_alert_acknowledged', emergencyUserId: alert.userId },
       });
     });

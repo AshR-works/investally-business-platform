@@ -4,7 +4,14 @@ import { Request } from 'express';
 import { actorContextFrom } from '@investally/noyau';
 import { Access, CurrentActor, Protected, visibilityFor } from '../../iam';
 import type { AccessContext, AuthenticatedActor } from '../../iam';
-import { CloseFollowupUseCase, FollowupClosing, GetFollowupHandler, ListFollowupsHandler, PlanFollowupUseCase, UpdateFollowupUseCase } from '../application/followup-use-cases';
+import {
+  CloseFollowupUseCase,
+  FollowupClosing,
+  GetFollowupHandler,
+  ListFollowupsHandler,
+  PlanFollowupUseCase,
+  UpdateFollowupUseCase,
+} from '../application/followup-use-cases';
 import { CloseFollowupDto, ListFollowupsDto, PlanFollowupDto, UpdateFollowupDto } from './dto/followup.dto';
 
 /**
@@ -44,7 +51,13 @@ export class FollowupsController {
 
   @Put(':id')
   @Protected('bd.followup.update')
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateFollowupDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateFollowupDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.updateFollowup.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -52,7 +65,13 @@ export class FollowupsController {
   @Post(':id/complete')
   @HttpCode(200)
   @Protected('bd.followup.complete')
-  complete(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CloseFollowupDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  complete(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CloseFollowupDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.close(id, dto, 'complete', access, actor, req);
   }
 
@@ -60,7 +79,13 @@ export class FollowupsController {
   @Post(':id/cancel')
   @HttpCode(200)
   @Protected('bd.followup.update')
-  cancel(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CloseFollowupDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  cancel(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CloseFollowupDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.close(id, dto, 'cancel', access, actor, req);
   }
 

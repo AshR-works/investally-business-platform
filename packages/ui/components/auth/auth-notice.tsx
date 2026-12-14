@@ -14,7 +14,17 @@ const STYLES: Record<Exclude<Tone, 'neutral'>, { box: string; icon: IconName }> 
  * immédiatement, `role="status"` pour une confirmation. Le sens est porté par le texte et le pictogramme, pas par la
  * couleur seule.
  */
-export function AuthNotice({ tone, role, title, children }: { tone: Exclude<Tone, 'neutral'>; role: 'alert' | 'status'; title?: string; children?: ReactNode }) {
+export function AuthNotice({
+  tone,
+  role,
+  title,
+  children,
+}: {
+  tone: Exclude<Tone, 'neutral'>;
+  role: 'alert' | 'status';
+  title?: string;
+  children?: ReactNode;
+}) {
   const style = STYLES[tone];
   return (
     <div role={role} className={`mb-4 flex gap-3 rounded-panel border px-4 py-3 ${style.box}`}>

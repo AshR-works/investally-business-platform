@@ -8,7 +8,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > -1 ? process.argv[i + 1] : fallback; };
+const arg = (name, fallback) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > -1 ? process.argv[i + 1] : fallback;
+};
 const root = path.resolve(__dirname, '..', '..');
 const dist = path.resolve(root, arg('dist', 'apps/api/dist-docs'));
 const out = path.resolve(root, arg('out', 'docs/api/openapi.json'));
@@ -36,7 +39,9 @@ const openApiPath = (p) => p.replace(/:([A-Za-z0-9_]+)/g, '{$1}').replace(/\/+/g
     new DocumentBuilder()
       .setTitle('Investally Business Platform')
       .setVersion('0.1.0')
-      .setDescription('API REST (JSON) du CRM Investally. Authentification : jeton d’accès Bearer (JWT) obtenu par POST /auth/login puis POST /auth/mfa/verify ; second facteur obligatoire sur les routes protégées.')
+      .setDescription(
+        'API REST (JSON) du CRM Investally. Authentification : jeton d’accès Bearer (JWT) obtenu par POST /auth/login puis POST /auth/mfa/verify ; second facteur obligatoire sur les routes protégées.',
+      )
       .addBearerAuth()
       .build(),
   );
@@ -83,7 +88,9 @@ const openApiPath = (p) => p.replace(/:([A-Za-z0-9_]+)/g, '{$1}').replace(/\/+/g
   const total = Object.values(document.paths).reduce((n, ops) => n + Object.keys(ops).length, 0);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(document, null, 2) + '\n', 'utf8');
-  console.log(`openapi : ${Object.keys(document.paths).length} chemins, ${total} opérations, ${matched} enrichies (permission, portée, step-up) -> ${path.relative(root, out)}`);
+  console.log(
+    `openapi : ${Object.keys(document.paths).length} chemins, ${total} opérations, ${matched} enrichies (permission, portée, step-up) -> ${path.relative(root, out)}`,
+  );
   await app.close();
   process.exit(0);
 })().catch((error) => {

@@ -1,11 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork,
-} from '@investally/noyau';
+import { ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
-import {
-  PASSWORD_HISTORY_REPOSITORY, PasswordHistoryRepository, USER_REPOSITORY, UserRepository,
-} from '../domain/auth-repositories';
+import { PASSWORD_HISTORY_REPOSITORY, PasswordHistoryRepository, USER_REPOSITORY, UserRepository } from '../domain/auth-repositories';
 import { Email } from '../domain/email';
 import { checkPasswordPolicy } from '../domain/password-policy';
 import { RoleCode, cumulInterdit } from '@investally/acces';
@@ -78,7 +74,12 @@ export class CreateUserUseCase {
       }
       const now = this.clock.now();
       const user = User.create({
-        id: this.ids.next(), email, displayName, passwordHash, managerId: command.managerId ?? null, now,
+        id: this.ids.next(),
+        email,
+        displayName,
+        passwordHash,
+        managerId: command.managerId ?? null,
+        now,
       });
       await this.users.save(user);
       await this.history.add({ id: this.ids.next(), userId: user.id, passwordHash, createdAt: now });

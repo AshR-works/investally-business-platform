@@ -47,7 +47,9 @@ export class PrismaReceiptRepository implements ReceiptRepository {
       throw new DomainError('CONFLICT', 'La décharge a été modifiée par un autre utilisateur : rechargez-la avant de la modifier');
     }
     try {
-      await this.prisma.db.receipt.create({ data: { id: receipt.id, offerId: receipt.offerId, ...data, version: receipt.version, createdAt: receipt.createdAt } });
+      await this.prisma.db.receipt.create({
+        data: { id: receipt.id, offerId: receipt.offerId, ...data, version: receipt.version, createdAt: receipt.createdAt },
+      });
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
         throw new DomainError('CONFLICT', 'Cette offre a déjà une décharge valide');

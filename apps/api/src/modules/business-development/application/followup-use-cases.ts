@@ -17,14 +17,20 @@ const NOT_FOUND = 'Relance introuvable';
 const STALE = 'La relance a été modifiée par un autre utilisateur : rechargez-la avant de la modifier';
 
 function assertWritable(company: Company): void {
-  if (company.status === CompanyStatus.Archived) throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses relances ne sont plus modifiables");
+  if (company.status === CompanyStatus.Archived)
+    throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses relances ne sont plus modifiables");
 }
 
 const context = (offer: Offer, company: Company) => ({ offerReference: offer.reference, companyId: company.id, companyName: company.name.value });
 
 /** Relance, offre et entreprise visibles de l'appelant : la visibilité d'une relance suit celle de l'entreprise de son offre. */
 async function followupInScope(
-  followups: FollowupRepository, offers: OfferRepository, companies: CompanyRepository, id: string, access: AccessContext, permission: string,
+  followups: FollowupRepository,
+  offers: OfferRepository,
+  companies: CompanyRepository,
+  id: string,
+  access: AccessContext,
+  permission: string,
 ): Promise<{ followup: Followup; offer: Offer; company: Company }> {
   const followup = await followups.findById(id);
   const offer = followup ? await offers.findById(followup.offerId) : null;
@@ -66,11 +72,21 @@ export class PlanFollowupUseCase {
       const now = this.clock.now();
       const followup = Followup.plan({ id: this.ids.next(), offerId: offer.id, dueOn: command.dueOn, channel: command.channel, note: command.note, now });
       if ((await this.followups.countActiveByOffer(offer.id)) >= MAX_FOLLOWUPS_PER_OFFER) {
-        throw new DomainError('INVARIANT_VIOLATION', `Une offre reçoit au plus ${MAX_FOLLOWUPS_PER_OFFER} relances : terminez ou annulez une relance existante`);
+        throw new DomainError(
+          'INVARIANT_VIOLATION',
+          `Une offre reçoit au plus ${MAX_FOLLOWUPS_PER_OFFER} relances : terminez ou annulez une relance existante`,
+        );
       }
       await this.followups.save(followup);
       const view = toFollowupView(followup, context(offer, company), now);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Followup', entityId: followup.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Followup',
+        entityId: followup.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -108,7 +124,15 @@ export class UpdateFollowupUseCase {
       followup.edit(command, now);
       await this.followups.save(followup);
       const after = toFollowupView((await this.followups.findById(followup.id)) ?? followup, context(offer, company), now);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Followup', entityId: followup.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Followup',
+        entityId: followup.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -153,7 +177,15 @@ export class CloseFollowupUseCase {
       else followup.cancel(command.text, now);
       await this.followups.save(followup);
       const after = toFollowupView((await this.followups.findById(followup.id)) ?? followup, context(offer, company), now);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Followup', entityId: followup.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Followup',
+        entityId: followup.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -191,7 +223,16 @@ export class ListFollowupsHandler {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  async execute(query: { page: number; pageSize: number; offerId?: string; companyId?: string; status?: string; due?: string; visibility: Visibility; access: AccessContext }): Promise<Page<FollowupView>> {
+  async execute(query: {
+    page: number;
+    pageSize: number;
+    offerId?: string;
+    companyId?: string;
+    status?: string;
+    due?: string;
+    visibility: Visibility;
+    access: AccessContext;
+  }): Promise<Page<FollowupView>> {
     if (query.offerId) await offerInScope(this.offers, this.companies, query.offerId, query.access, 'bd.followup.read');
     // Une entreprise hors de la portée de l'appelant est « introuvable », comme pour une offre.
     if (query.companyId) await companyInScope(this.companies, query.companyId, query.access, 'bd.followup.read');
@@ -208,6 +249,9 @@ export class ListFollowupsHandler {
       companyId: query.companyId,
       ownerIds: query.visibility.unrestricted ? undefined : query.visibility.ownerIds,
     });
-    return { ...result, items: result.items.map((i) => toFollowupView(i.followup, { offerReference: i.offerReference, companyId: i.companyId, companyName: i.companyName }, now)) };
+    return {
+      ...result,
+      items: result.items.map((i) => toFollowupView(i.followup, { offerReference: i.offerReference, companyId: i.companyId, companyName: i.companyName }, now)),
+    };
   }
 }

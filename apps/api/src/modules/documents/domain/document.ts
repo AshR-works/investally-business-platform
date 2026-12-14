@@ -61,8 +61,16 @@ export class Document {
       throw new DomainError('VALIDATION', `Le titre est obligatoire (${MAX_TITLE_LENGTH} caractères au plus)`);
     }
     return new Document({
-      id: input.id, ownerType: input.ownerType, ownerId: input.ownerId, title, category: input.category,
-      status: DocumentStatus.Active, currentVersionNumber: 1, createdBy: input.createdBy, version: 1, createdAt: input.now,
+      id: input.id,
+      ownerType: input.ownerType,
+      ownerId: input.ownerId,
+      title,
+      category: input.category,
+      status: DocumentStatus.Active,
+      currentVersionNumber: 1,
+      createdBy: input.createdBy,
+      version: 1,
+      createdAt: input.now,
     });
   }
 
@@ -71,16 +79,36 @@ export class Document {
     return new Document({ ...props });
   }
 
-  get id(): string { return this.props.id; }
-  get ownerType(): string { return this.props.ownerType; }
-  get ownerId(): string { return this.props.ownerId; }
-  get title(): string { return this.props.title; }
-  get category(): string | null { return this.props.category; }
-  get status(): DocumentStatus { return this.props.status; }
-  get currentVersionNumber(): number { return this.props.currentVersionNumber; }
-  get createdBy(): string { return this.props.createdBy; }
-  get version(): number { return this.props.version; }
-  get createdAt(): Date { return this.props.createdAt; }
+  get id(): string {
+    return this.props.id;
+  }
+  get ownerType(): string {
+    return this.props.ownerType;
+  }
+  get ownerId(): string {
+    return this.props.ownerId;
+  }
+  get title(): string {
+    return this.props.title;
+  }
+  get category(): string | null {
+    return this.props.category;
+  }
+  get status(): DocumentStatus {
+    return this.props.status;
+  }
+  get currentVersionNumber(): number {
+    return this.props.currentVersionNumber;
+  }
+  get createdBy(): string {
+    return this.props.createdBy;
+  }
+  get version(): number {
+    return this.props.version;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
 
   /** Vrai si le document est archivé (lecture seule : on n'y ajoute plus de version). */
   get isArchived(): boolean {

@@ -12,7 +12,7 @@ export class CompanyName {
   static of(raw: string): CompanyName {
     const value = (raw ?? '').trim().replace(/\s+/g, ' ');
     if (value.length === 0) {
-      throw new DomainError('VALIDATION', 'Le nom de l\'entreprise est obligatoire');
+      throw new DomainError('VALIDATION', "Le nom de l'entreprise est obligatoire");
     }
     if (value.length > MAX_LENGTH) {
       throw new DomainError('VALIDATION', `Le nom ne peut dépasser ${MAX_LENGTH} caractères`);

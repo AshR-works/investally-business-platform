@@ -24,8 +24,15 @@ export const ACTIONS_OF_STREAM: Readonly<Record<SupervisionStream, readonly Audi
   denials: [AuditAction.AccessDenied],
   // Actions sur les comptes : création, modification, rôles, coupures, réinitialisations, exports, alertes de secours.
   journal: [
-    AuditAction.Create, AuditAction.Update, AuditAction.Delete, AuditAction.RoleChange, AuditAction.SessionRevoke,
-    AuditAction.PasswordReset, AuditAction.PasswordChange, AuditAction.MfaChange, AuditAction.Export,
+    AuditAction.Create,
+    AuditAction.Update,
+    AuditAction.Delete,
+    AuditAction.RoleChange,
+    AuditAction.SessionRevoke,
+    AuditAction.PasswordReset,
+    AuditAction.PasswordChange,
+    AuditAction.MfaChange,
+    AuditAction.Export,
   ],
 };
 
@@ -84,11 +91,13 @@ export interface ServiceProbe {
 
 export const SERVICE_PROBE = Symbol('ServiceProbe');
 
-
 /** Sessions ouvertes de tous les comptes, sur toutes les plateformes, les plus récentes d'abord. */
 @Injectable()
 export class ListActiveSessionsHandler {
-  constructor(@Inject(SUPERVISION_READER) private readonly reader: SupervisionReader, @Inject(CLOCK) private readonly clock: Clock) {}
+  constructor(
+    @Inject(SUPERVISION_READER) private readonly reader: SupervisionReader,
+    @Inject(CLOCK) private readonly clock: Clock,
+  ) {}
 
   async execute() {
     const rows = await this.reader.activeSessions(this.clock.now(), ACTIVE_SESSIONS_LIMIT + 1);
@@ -103,7 +112,10 @@ export class ListActiveSessionsHandler {
 /** Une page d'un flux du journal, bornée à 90 jours, du plus récent au plus ancien ; `nextBefore` est le curseur suivant. */
 @Injectable()
 export class ListSupervisionEventsHandler {
-  constructor(@Inject(SUPERVISION_READER) private readonly reader: SupervisionReader, @Inject(CLOCK) private readonly clock: Clock) {}
+  constructor(
+    @Inject(SUPERVISION_READER) private readonly reader: SupervisionReader,
+    @Inject(CLOCK) private readonly clock: Clock,
+  ) {}
 
   async execute(query: { stream: SupervisionStream; before?: Date; limit?: number }) {
     const limit = Math.min(Math.max(query.limit ?? SUPERVISION_DEFAULT_LIMIT, 1), SUPERVISION_MAX_LIMIT);
@@ -121,7 +133,10 @@ export class ListSupervisionEventsHandler {
 /** État des services, vérifié à la demande. */
 @Injectable()
 export class CheckServicesHandler {
-  constructor(@Inject(SERVICE_PROBE) private readonly probe: ServiceProbe, @Inject(CLOCK) private readonly clock: Clock) {}
+  constructor(
+    @Inject(SERVICE_PROBE) private readonly probe: ServiceProbe,
+    @Inject(CLOCK) private readonly clock: Clock,
+  ) {}
 
   async execute() {
     const checkedAt = this.clock.now().toISOString();

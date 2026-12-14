@@ -20,12 +20,17 @@ const STALE = "L'agrément a été modifié par un autre utilisateur : rechargez
 export { ApprovalStatus };
 
 function assertWritable(company: Company): void {
-  if (company.status === CompanyStatus.Archived) throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses agréments ne sont plus modifiables");
+  if (company.status === CompanyStatus.Archived)
+    throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses agréments ne sont plus modifiables");
 }
 
 /** L'opportunité et son entreprise, dans la portée de l'appelant pour la permission demandée ; sinon « introuvable ». */
 async function opportunityInScope(
-  opportunities: OpportunityRepository, companies: CompanyRepository, id: string, access: AccessContext, permission: string,
+  opportunities: OpportunityRepository,
+  companies: CompanyRepository,
+  id: string,
+  access: AccessContext,
+  permission: string,
 ): Promise<{ opportunity: Opportunity; company: Company }> {
   const opportunity = await opportunities.findById(id);
   const company = opportunity ? await companies.findById(opportunity.companyId) : null;
@@ -36,7 +41,9 @@ async function opportunityInScope(
 /** L'agrément, son opportunité et son entreprise, dans la portée de l'appelant pour la permission demandée ; sinon « introuvable ». */
 async function approvalInScope(
   repos: { approvals: ApprovalRepository; opportunities: OpportunityRepository; companies: CompanyRepository },
-  id: string, access: AccessContext, permission: string,
+  id: string,
+  access: AccessContext,
+  permission: string,
 ): Promise<{ approval: Approval; opportunity: Opportunity; company: Company }> {
   const approval = await repos.approvals.findById(id);
   const opportunity = approval ? await repos.opportunities.findById(approval.opportunityId) : null;
@@ -54,7 +61,15 @@ async function promoteToClient(companies: CompanyRepository, audit: AuditRecorde
   company.becomeClient();
   await companies.save(company);
   const after = toCompanyView((await companies.findById(company.id)) ?? company);
-  await audit.record({ actor, module: 'business-development', entityType: 'Company', entityId: company.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+  await audit.record({
+    actor,
+    module: 'business-development',
+    entityType: 'Company',
+    entityId: company.id,
+    action: AuditAction.Update,
+    oldValue: { ...before },
+    newValue: { ...after },
+  });
 }
 
 export interface RegisterApprovalCommand {
@@ -94,23 +109,45 @@ export class RegisterApprovalUseCase {
 
   async execute(command: RegisterApprovalCommand): Promise<ApprovalView> {
     return this.unitOfWork.run(async () => {
-      const { opportunity, company } = await opportunityInScope(this.opportunities, this.companies, command.opportunityId, command.access, 'bd.approval.create');
+      const { opportunity, company } = await opportunityInScope(
+        this.opportunities,
+        this.companies,
+        command.opportunityId,
+        command.access,
+        'bd.approval.create',
+      );
       assertWritable(company);
-      if (opportunity.status === OpportunityStatus.Lost) throw new DomainError('INVARIANT_VIOLATION', "L'opportunité est perdue : on n'enregistre plus d'agrément pour elle");
+      if (opportunity.status === OpportunityStatus.Lost)
+        throw new DomainError('INVARIANT_VIOLATION', "L'opportunité est perdue : on n'enregistre plus d'agrément pour elle");
       if (STAGE_ORDER.indexOf(opportunity.stage) < STAGE_ORDER.indexOf(OpportunityStage.AgreementInPrinciple)) {
         throw new DomainError('INVARIANT_VIOLATION', "L'agrément exige l'accord de principe : faites d'abord avancer l'opportunité");
       }
       if (await this.approvals.findActiveByOpportunity(opportunity.id)) throw new DomainError('CONFLICT', 'Cette opportunité a déjà un agrément actif');
       const now = this.clock.now();
       const common = {
-        id: this.ids.next(), companyId: company.id, opportunityId: opportunity.id, amount: command.amount, places: command.places,
-        currency: command.currency, validUntil: command.validUntil, payerName: command.payerName, payerType: command.payerType, now,
+        id: this.ids.next(),
+        companyId: company.id,
+        opportunityId: opportunity.id,
+        amount: command.amount,
+        places: command.places,
+        currency: command.currency,
+        validUntil: command.validUntil,
+        payerName: command.payerName,
+        payerType: command.payerType,
+        now,
       };
       if (command.requested && command.receivedOn) throw new DomainError('VALIDATION', "Un agrément demandé n'a pas encore de date de réception");
       const approval = command.requested ? Approval.request(common) : Approval.register({ ...common, receivedOn: command.receivedOn ?? '' });
       await this.approvals.save(approval);
       const view = toApprovalView(approval, contextOf(company, opportunity), now);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Approval', entityId: approval.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Approval',
+        entityId: approval.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       if (approval.status === ApprovalStatus.Received) await promoteToClient(this.companies, this.audit, company, command.actor);
       return view;
     });
@@ -143,7 +180,10 @@ export class ReceiveApprovalUseCase {
   async execute(command: ReceiveApprovalCommand): Promise<ApprovalView> {
     return this.unitOfWork.run(async () => {
       const { approval, opportunity, company } = await approvalInScope(
-        { approvals: this.approvals, opportunities: this.opportunities, companies: this.companies }, command.id, command.access, 'bd.approval.create',
+        { approvals: this.approvals, opportunities: this.opportunities, companies: this.companies },
+        command.id,
+        command.access,
+        'bd.approval.create',
       );
       assertWritable(company);
       if (approval.version !== command.version) throw new DomainError('CONFLICT', STALE);
@@ -153,7 +193,15 @@ export class ReceiveApprovalUseCase {
       await this.approvals.save(approval);
       const saved = (await this.approvals.findById(approval.id)) ?? approval;
       const after = toApprovalView(saved, contextOf(company, opportunity), now);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Approval', entityId: approval.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Approval',
+        entityId: approval.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       await promoteToClient(this.companies, this.audit, company, command.actor);
       return after;
     });
@@ -192,7 +240,10 @@ export class CloseApprovalUseCase {
     return this.unitOfWork.run(async () => {
       const permission = command.action === 'honor' ? 'bd.approval.honor' : 'bd.approval.cancel';
       const { approval, opportunity, company } = await approvalInScope(
-        { approvals: this.approvals, opportunities: this.opportunities, companies: this.companies }, command.id, command.access, permission,
+        { approvals: this.approvals, opportunities: this.opportunities, companies: this.companies },
+        command.id,
+        command.access,
+        permission,
       );
       assertWritable(company);
       if (approval.version !== command.version) throw new DomainError('CONFLICT', STALE);
@@ -204,7 +255,15 @@ export class CloseApprovalUseCase {
       await this.approvals.save(approval);
       const saved = (await this.approvals.findById(approval.id)) ?? approval;
       const after = toApprovalView(saved, contextOf(company, opportunity), now);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Approval', entityId: approval.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Approval',
+        entityId: approval.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       // Le paiement constaté rend la commission du facilitateur due (D41, FD-1 B), dans la même transaction.
       if (command.action === 'honor') await this.commissionDue.execute({ approval: saved, company, actor: command.actor });
       return after;
@@ -224,7 +283,10 @@ export class GetApprovalHandler {
 
   async execute(query: { id: string; access: AccessContext }): Promise<ApprovalView> {
     const { approval, opportunity, company } = await approvalInScope(
-      { approvals: this.approvals, opportunities: this.opportunities, companies: this.companies }, query.id, query.access, 'bd.approval.read',
+      { approvals: this.approvals, opportunities: this.opportunities, companies: this.companies },
+      query.id,
+      query.access,
+      'bd.approval.read',
     );
     return toApprovalView(approval, contextOf(company, opportunity), this.clock.now());
   }

@@ -11,8 +11,12 @@ export class InMemoryJourneys implements JourneyRepository {
   async save(journey: Journey) {
     if (!this.items.includes(journey)) this.items.push(journey);
   }
-  async findById(id: string) { return this.items.find((j) => j.id === id) ?? null; }
-  async activeOf(employeeId: string, kind: JourneyKind) { return this.items.find((j) => j.employeeId === employeeId && j.kind === kind && j.isActive) ?? null; }
+  async findById(id: string) {
+    return this.items.find((j) => j.id === id) ?? null;
+  }
+  async activeOf(employeeId: string, kind: JourneyKind) {
+    return this.items.find((j) => j.employeeId === employeeId && j.kind === kind && j.isActive) ?? null;
+  }
   async list(q: JourneyListQuery): Promise<Page<Journey>> {
     const rows = this.items
       .filter((j) => !q.employeeIds || q.employeeIds.includes(j.employeeId))
@@ -21,12 +25,20 @@ export class InMemoryJourneys implements JourneyRepository {
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || a.id.localeCompare(b.id));
     return { items: rows.slice((q.page - 1) * q.pageSize, q.page * q.pageSize), total: rows.length, page: q.page, pageSize: q.pageSize };
   }
-  async lockEmployee(employeeId: string) { this.locks.push(employeeId); }
+  async lockEmployee(employeeId: string) {
+    this.locks.push(employeeId);
+  }
 }
 
 export class InMemoryJourneyTemplates implements JourneyTemplateRepository {
   readonly list: JourneyTemplate[] = [];
-  async all() { return [...this.list]; }
-  async get(kind: JourneyKind) { return this.list.find((t) => t.kind === kind) ?? null; }
-  async save(template: JourneyTemplate) { if (!this.list.includes(template)) this.list.push(template); }
+  async all() {
+    return [...this.list];
+  }
+  async get(kind: JourneyKind) {
+    return this.list.find((t) => t.kind === kind) ?? null;
+  }
+  async save(template: JourneyTemplate) {
+    if (!this.list.includes(template)) this.list.push(template);
+  }
 }

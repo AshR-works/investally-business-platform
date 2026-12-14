@@ -3,20 +3,69 @@ import { describe, expect, it } from 'vitest';
 import { LossReason, Opportunity, OpportunityStage } from '../../api/src/modules/business-development/domain/opportunity';
 import { MODULES } from '../lib/modules';
 import {
-  advanceLabel, buildOpportunityBody, EMPTY_OPPORTUNITY_FORM, formFromOpportunity, groupByStage, LOSS_REASONS, lossReasonLabel, OPPORTUNITY_FILTERS, OPPORTUNITY_SOURCES,
-  OPPORTUNITY_STAGES, OPPORTUNITY_STATUS, type OpportunityForm, opportunityActions, opportunityListParams, type OpportunityRights, sourceLabel, stageLabel, totalAmount,
-  validateLoss, validateOpportunityFields, validateRequiredText,
+  advanceLabel,
+  buildOpportunityBody,
+  EMPTY_OPPORTUNITY_FORM,
+  formFromOpportunity,
+  groupByStage,
+  LOSS_REASONS,
+  lossReasonLabel,
+  OPPORTUNITY_FILTERS,
+  OPPORTUNITY_SOURCES,
+  OPPORTUNITY_STAGES,
+  OPPORTUNITY_STATUS,
+  type OpportunityForm,
+  opportunityActions,
+  opportunityListParams,
+  type OpportunityRights,
+  sourceLabel,
+  stageLabel,
+  totalAmount,
+  validateLoss,
+  validateOpportunityFields,
+  validateRequiredText,
 } from '../lib/opportunities';
 import type { Opportunity as OpportunityView } from '../lib/types';
 
 const now = new Date('2026-11-05T10:00:00Z');
-const form = (patch: Partial<OpportunityForm> = {}): OpportunityForm => ({ companyId: 'c1', title: 'Formation fiscalité', amount: '12 500 000', currency: 'XAF', source: 'REFERRAL', ...patch });
-const view = (patch: Partial<OpportunityView> = {}): OpportunityView => ({
-  id: 'p1', companyId: 'c1', companyName: 'Atlas', title: 'Formation', amount: '1000.00', currency: 'XAF', source: 'REFERRAL', stage: 'QUALIFICATION', nextStage: 'PROPOSAL', status: 'OPEN',
-  lossReason: null, closingNote: null, closedAt: null, waiverReason: null, waivedAt: null, stageChangedAt: '2026-11-05T10:00:00Z', lastActivityAt: '2026-11-05T10:00:00Z',
-  createdAt: '2026-11-05T10:00:00Z', version: 1, ...patch,
+const form = (patch: Partial<OpportunityForm> = {}): OpportunityForm => ({
+  companyId: 'c1',
+  title: 'Formation fiscalité',
+  amount: '12 500 000',
+  currency: 'XAF',
+  source: 'REFERRAL',
+  ...patch,
 });
-const rights = (patch: Partial<OpportunityRights> = {}): OpportunityRights => ({ update: true, advance: true, override: false, closeLost: true, closeWon: false, ...patch });
+const view = (patch: Partial<OpportunityView> = {}): OpportunityView => ({
+  id: 'p1',
+  companyId: 'c1',
+  companyName: 'Atlas',
+  title: 'Formation',
+  amount: '1000.00',
+  currency: 'XAF',
+  source: 'REFERRAL',
+  stage: 'QUALIFICATION',
+  nextStage: 'PROPOSAL',
+  status: 'OPEN',
+  lossReason: null,
+  closingNote: null,
+  closedAt: null,
+  waiverReason: null,
+  waivedAt: null,
+  stageChangedAt: '2026-11-05T10:00:00Z',
+  lastActivityAt: '2026-11-05T10:00:00Z',
+  createdAt: '2026-11-05T10:00:00Z',
+  version: 1,
+  ...patch,
+});
+const rights = (patch: Partial<OpportunityRights> = {}): OpportunityRights => ({
+  update: true,
+  advance: true,
+  override: false,
+  closeLost: true,
+  closeWon: false,
+  ...patch,
+});
 const serverAccepts = (f: OpportunityForm): boolean => {
   try {
     Opportunity.create({ id: 'x', companyId: f.companyId, title: f.title, amount: f.amount, currency: f.currency, source: f.source, now });
@@ -56,8 +105,17 @@ describe('opportunités : contrôles de saisie', () => {
     expect(validateOpportunityFields(form(), ctx)).toEqual({});
   });
   it.each([
-    [{ companyId: '' }, 'companyId'], [{ title: '' }, 'title'], [{ title: '   ' }, 'title'], [{ title: 'x'.repeat(201) }, 'title'], [{ amount: '' }, 'amount'], [{ amount: '0' }, 'amount'],
-    [{ amount: '-5' }, 'amount'], [{ amount: 'beaucoup' }, 'amount'], [{ amount: '1.234' }, 'amount'], [{ currency: 'EURO' }, 'currency'], [{ source: 'PIGEON' }, 'source'],
+    [{ companyId: '' }, 'companyId'],
+    [{ title: '' }, 'title'],
+    [{ title: '   ' }, 'title'],
+    [{ title: 'x'.repeat(201) }, 'title'],
+    [{ amount: '' }, 'amount'],
+    [{ amount: '0' }, 'amount'],
+    [{ amount: '-5' }, 'amount'],
+    [{ amount: 'beaucoup' }, 'amount'],
+    [{ amount: '1.234' }, 'amount'],
+    [{ currency: 'EURO' }, 'currency'],
+    [{ source: 'PIGEON' }, 'source'],
   ] as [Partial<OpportunityForm>, string][])('signale %j sur le champ %s', (patch, field) => {
     expect(Object.keys(validateOpportunityFields(form(patch), ctx))).toContain(field);
   });
@@ -66,8 +124,25 @@ describe('opportunités : contrôles de saisie', () => {
   });
   it('le serveur réel accepte et refuse les mêmes saisies', () => {
     const cases: Partial<OpportunityForm>[] = [
-      {}, { amount: '12500000,5' }, { amount: '1' }, { currency: 'eur' }, { currency: 'FCFA' }, { currency: '' }, { source: 'EVENT' }, { title: 'x'.repeat(200) },
-      { title: '' }, { title: '  ' }, { title: 'x'.repeat(201) }, { amount: '0' }, { amount: '-5' }, { amount: 'x' }, { amount: '1.234' }, { amount: '' }, { currency: 'EURO' }, { source: 'PIGEON' }, { companyId: '' },
+      {},
+      { amount: '12500000,5' },
+      { amount: '1' },
+      { currency: 'eur' },
+      { currency: 'FCFA' },
+      { currency: '' },
+      { source: 'EVENT' },
+      { title: 'x'.repeat(200) },
+      { title: '' },
+      { title: '  ' },
+      { title: 'x'.repeat(201) },
+      { amount: '0' },
+      { amount: '-5' },
+      { amount: 'x' },
+      { amount: '1.234' },
+      { amount: '' },
+      { currency: 'EURO' },
+      { source: 'PIGEON' },
+      { companyId: '' },
     ];
     for (const patch of cases) {
       const f = form(patch);
@@ -90,10 +165,21 @@ describe('opportunités : contrôles de saisie', () => {
     expect(validateLoss('OTHER', 'ab').note).toBeDefined();
     expect(validateLoss('OTHER', 'Projet reporté')).toEqual({});
     expect(validateLoss('PRICE', 'x'.repeat(501)).note).toBeDefined();
-    for (const [reason, note] of [['PRICE', null], ['OTHER', null], ['OTHER', 'ab'], ['OTHER', 'Projet reporté'], ['RAISON', null], ['', null]] as const) {
+    for (const [reason, note] of [
+      ['PRICE', null],
+      ['OTHER', null],
+      ['OTHER', 'ab'],
+      ['OTHER', 'Projet reporté'],
+      ['RAISON', null],
+      ['', null],
+    ] as const) {
       const o = Opportunity.create({ id: 'x', companyId: 'c1', title: 'T', amount: '10', source: 'EVENT', now });
       let serverOk = true;
-      try { o.closeLost(reason, note, now); } catch { serverOk = false; }
+      try {
+        o.closeLost(reason, note, now);
+      } catch {
+        serverOk = false;
+      }
       const found = validateLoss(reason, note ?? '');
       expect([reason, note, !found.reason && !found.note]).toEqual([reason, note, serverOk]);
     }
@@ -102,7 +188,13 @@ describe('opportunités : contrôles de saisie', () => {
 
 describe('opportunités : corps des requêtes', () => {
   it('création : entreprise incluse, devise seulement si saisie', () => {
-    expect(buildOpportunityBody(form({ title: '  Titre  ', amount: ' 500 ' }))).toEqual({ title: 'Titre', amount: '500', source: 'REFERRAL', currency: 'XAF', companyId: 'c1' });
+    expect(buildOpportunityBody(form({ title: '  Titre  ', amount: ' 500 ' }))).toEqual({
+      title: 'Titre',
+      amount: '500',
+      source: 'REFERRAL',
+      currency: 'XAF',
+      companyId: 'c1',
+    });
     expect(buildOpportunityBody(form({ currency: '  ' }))).not.toHaveProperty('currency');
   });
   it('modification : la version lue, jamais l’entreprise', () => {
@@ -111,7 +203,13 @@ describe('opportunités : corps des requêtes', () => {
     expect(body).not.toHaveProperty('companyId');
   });
   it('formulaire d’une opportunité existante ; formulaire vide avec entreprise imposée', () => {
-    expect(formFromOpportunity(view({ amount: '1500.50' }))).toEqual({ companyId: 'c1', title: 'Formation', amount: '1500.50', currency: 'XAF', source: 'REFERRAL' });
+    expect(formFromOpportunity(view({ amount: '1500.50' }))).toEqual({
+      companyId: 'c1',
+      title: 'Formation',
+      amount: '1500.50',
+      currency: 'XAF',
+      source: 'REFERRAL',
+    });
     expect(EMPTY_OPPORTUNITY_FORM('c9')).toMatchObject({ companyId: 'c9', title: '', currency: 'XAF', source: 'PROSPECTING' });
   });
 });
@@ -123,7 +221,9 @@ describe('opportunités : actions selon l’état, l’étape et les droits', ()
   it('la dérogation : avant l’accord de principe, une seule fois, avec le droit', () => {
     const r = rights({ override: true });
     expect(opportunityActions(view({ stage: 'NEGOTIATION', nextStage: 'AGREEMENT_IN_PRINCIPLE' }), r)).toContain('waiver');
-    expect(opportunityActions(view({ stage: 'NEGOTIATION', nextStage: 'AGREEMENT_IN_PRINCIPLE', waivedAt: '2026-11-05T10:00:00Z' }), r)).not.toContain('waiver');
+    expect(opportunityActions(view({ stage: 'NEGOTIATION', nextStage: 'AGREEMENT_IN_PRINCIPLE', waivedAt: '2026-11-05T10:00:00Z' }), r)).not.toContain(
+      'waiver',
+    );
     expect(opportunityActions(view({ stage: 'AGREEMENT_IN_PRINCIPLE', nextStage: 'ACCREDITATION' }), r)).not.toContain('waiver');
     expect(opportunityActions(view({ stage: 'NEGOTIATION' }), rights())).not.toContain('waiver');
   });
@@ -152,7 +252,8 @@ describe('opportunités : actions selon l’état, l’étape et les droits', ()
 
 describe('opportunités : regroupement, totaux et requêtes', () => {
   const items = [
-    view({ id: 'a', stage: 'PROPOSAL', amount: '1000.50' }), view({ id: 'b', stage: 'QUALIFICATION', amount: '2000.25' }),
+    view({ id: 'a', stage: 'PROPOSAL', amount: '1000.50' }),
+    view({ id: 'b', stage: 'QUALIFICATION', amount: '2000.25' }),
     view({ id: 'c', stage: 'PROPOSAL', amount: '500.00' }),
   ];
   it('regroupe par étape dans l’ordre du pipeline, en gardant l’ordre reçu', () => {

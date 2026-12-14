@@ -12,13 +12,23 @@ export class InMemorySessions implements SessionRepository {
 
   constructor(private readonly trainers: InMemoryTrainers) {}
 
-  async save(session: TrainingSession) { if (!this.items.includes(session)) this.items.push(session); }
-  async findById(id: string) { return this.items.find((s) => s.id === id) ?? null; }
-  async lockResources() { this.locks += 1; }
+  async save(session: TrainingSession) {
+    if (!this.items.includes(session)) this.items.push(session);
+  }
+  async findById(id: string) {
+    return this.items.find((s) => s.id === id) ?? null;
+  }
+  async lockResources() {
+    this.locks += 1;
+  }
 
   async findConflicts(input: { roomId: string; trainerId: string; start: IsoDate; end: IsoDate; excludeId?: string }) {
     return this.items.filter(
-      (s) => s.status !== 'CANCELLED' && s.id !== input.excludeId && (s.roomId === input.roomId || s.trainerId === input.trainerId) && overlaps(s.startDate, s.endDate, input.start, input.end),
+      (s) =>
+        s.status !== 'CANCELLED' &&
+        s.id !== input.excludeId &&
+        (s.roomId === input.roomId || s.trainerId === input.trainerId) &&
+        overlaps(s.startDate, s.endDate, input.start, input.end),
     );
   }
 
@@ -36,6 +46,11 @@ export class InMemorySessions implements SessionRepository {
         return Boolean(trainer?.userId && query.visibleToUserIds.includes(trainer.userId));
       })
       .sort((a, b) => b.startDate.localeCompare(a.startDate));
-    return { items: rows.slice((query.page - 1) * query.pageSize, query.page * query.pageSize), total: rows.length, page: query.page, pageSize: query.pageSize };
+    return {
+      items: rows.slice((query.page - 1) * query.pageSize, query.page * query.pageSize),
+      total: rows.length,
+      page: query.page,
+      pageSize: query.pageSize,
+    };
   }
 }

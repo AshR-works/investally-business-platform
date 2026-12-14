@@ -48,7 +48,8 @@ describeDb('Relances (HTTP + PostgreSQL)', () => {
   };
   const plan = (as: As, offerId: string, extra: Record<string, unknown> = {}) =>
     api.call('POST', '/api/v1/followups', { ...as, body: { offerId, dueOn: inDays(3), channel: 'CALL', note: 'Rappeler le DAF', ...extra } });
-  const close = (as: As, id: string, action: 'complete' | 'cancel', body: Record<string, unknown>) => api.call('POST', `/api/v1/followups/${id}/${action}`, { ...as, body });
+  const close = (as: As, id: string, action: 'complete' | 'cancel', body: Record<string, unknown>) =>
+    api.call('POST', `/api/v1/followups/${id}/${action}`, { ...as, body });
 
   it('cycle : planifier, modifier, terminer avec son résultat ; la version et les états suivent', async () => {
     const { am, companyId } = await team();
@@ -72,7 +73,9 @@ describeDb('Relances (HTTP + PostgreSQL)', () => {
     expect([400, 422]).toContain((await plan(am, o.id, { dueOn: inDays(-2) })).status);
     expect(await plan(am, o.id, { dueOn: 'demain' })).toMatchObject({ status: 400 });
     expect((await plan(am, o.id, { channel: 'PIGEON' })).status).toBe(400);
-    expect((await api.call('POST', '/api/v1/followups', { ...am, body: { offerId: o.id, dueOn: inDays(2), channel: 'CALL', statut: 'DONE' } })).status).toBe(400);
+    expect((await api.call('POST', '/api/v1/followups', { ...am, body: { offerId: o.id, dueOn: inDays(2), channel: 'CALL', statut: 'DONE' } })).status).toBe(
+      400,
+    );
     const f = await plan(am, o.id);
     expect((await api.call('PUT', `/api/v1/followups/${f.body.id}`, { ...am, body: { version: 9, note: 'Autre' } })).status).toBe(409);
     const draft = await api.call('POST', '/api/v1/offers', { ...am, body: { companyId, subject: 'Brouillon', amount: '100' } });
@@ -103,7 +106,9 @@ describeDb('Relances (HTTP + PostgreSQL)', () => {
     const upcoming = await api.call('GET', `/api/v1/followups?due=upcoming&offerId=${o.id}`, am);
     expect(upcoming.body.items.map((x: { id: string }) => x.id)).toEqual([fresh.body.id]);
     // Une relance en retard peut être terminée, et modifiée sans changer son échéance passée.
-    expect((await api.call('PUT', `/api/v1/followups/${late.body.id}`, { ...am, body: { version: 1, note: 'Toujours à faire', dueOn: inDays(-3) } })).status).toBe(200);
+    expect(
+      (await api.call('PUT', `/api/v1/followups/${late.body.id}`, { ...am, body: { version: 1, note: 'Toujours à faire', dueOn: inDays(-3) } })).status,
+    ).toBe(200);
     expect((await api.call('PUT', `/api/v1/followups/${late.body.id}`, { ...am, body: { version: 2, dueOn: inDays(-1) } })).status).toBe(400);
   }, 120_000);
 
@@ -125,13 +130,21 @@ describeDb('Relances (HTTP + PostgreSQL)', () => {
     expect((await api.call('GET', '/api/v1/followups?companyId=pas-un-uuid', am)).status).toBe(400);
     const everything = await api.call('GET', '/api/v1/followups?status=PLANNED&pageSize=100', other);
     expect(ids(everything)).not.toContain(sooner.body.id);
-    const offers = await api.call('GET', `/api/v1/offers?search=${encodeURIComponent((await api.call('GET', `/api/v1/offers/${o.id}`, am)).body.reference)}`, am);
+    const offers = await api.call(
+      'GET',
+      `/api/v1/offers?search=${encodeURIComponent((await api.call('GET', `/api/v1/offers/${o.id}`, am)).body.reference)}`,
+      am,
+    );
     expect(offers.body.items[0]).toMatchObject({ id: o.id, nextFollowupOn: inDays(2) });
   }, 120_000);
 
   it('l’offre acceptée, refusée ou retirée annule ses relances à faire (motif écrit, tracé) et garde les terminées', async () => {
     const { am, companyId } = await team();
-    for (const [action, body, motif] of [['accept', {}, 'acceptée'], ['refuse', {}, 'refusée'], ['withdraw', { reason: 'Client indisponible' }, 'retirée']] as const) {
+    for (const [action, body, motif] of [
+      ['accept', {}, 'acceptée'],
+      ['refuse', {}, 'refusée'],
+      ['withdraw', { reason: 'Client indisponible' }, 'retirée'],
+    ] as const) {
       const o = await offer(am, companyId);
       const todo = await plan(am, o.id);
       const done = await plan(am, o.id);

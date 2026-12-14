@@ -13,7 +13,7 @@ describe('adresses des fiches (D-NAV-3)', () => {
     expect(entityHref('offer', 'abc')).toBe('/offers/abc');
     expect(entityHref('opportunity', 'abc')).toBe('/opportunities/abc');
   });
-  it('l\'identifiant est encodé et chaque entité a un libellé de phrase', () => {
+  it("l'identifiant est encodé et chaque entité a un libellé de phrase", () => {
     expect(entityHref('offer', 'a/b ?')).toBe('/offers/a%2Fb%20%3F');
     for (const kind of ['company', 'contact', 'offer', 'opportunity'] as EntityKind[]) expect(ENTITY_NOUN[kind]).toBeTruthy();
   });
@@ -25,7 +25,7 @@ describe('fiches détaillées', () => {
     ['offers', 'offers', 'offer'],
     ['opportunities', 'opportunities', 'opportunity'],
   ];
-  it.each(SHEETS)('la fiche %s existe, lit l\'API par identifiant et affiche « introuvable » via la coque commune', (dir, api, kind) => {
+  it.each(SHEETS)("la fiche %s existe, lit l'API par identifiant et affiche « introuvable » via la coque commune", (dir, api, kind) => {
     const path = `app/(app)/${dir}/[id]/page.tsx`;
     expect(existsSync(join(root, path))).toBe(true);
     const source = read(path);
@@ -44,19 +44,19 @@ describe('fiches détaillées', () => {
     expect(shell).toContain('← {listLabel}');
   });
 
-  it('le lien précise où il mène pour les lecteurs d\'écran', () => {
+  it("le lien précise où il mène pour les lecteurs d'écran", () => {
     const link = read('components/entity-link.tsx');
     expect(link).toContain('aria-label={`Ouvrir la fiche de ${ENTITY_NOUN[kind]} ${label}`}');
   });
 
-  it('la fiche d\'une offre n\'appelle les relances que si le droit de lecture existe', () => {
+  it("la fiche d'une offre n'appelle les relances que si le droit de lecture existe", () => {
     const source = read('app/(app)/offers/[id]/page.tsx');
     expect(source).toContain("can(profile, 'bd.followup.read')");
     expect(source).toContain('if (!offerId || !canFollowups) return;');
     expect(source).toContain('PLANNED');
   });
 
-  it('les liens vers d\'autres listes passent par le filtre d\'entreprise (D52)', () => {
+  it("les liens vers d'autres listes passent par le filtre d'entreprise (D52)", () => {
     for (const dir of ['contacts', 'offers', 'opportunities']) expect(read(`app/(app)/${dir}/[id]/page.tsx`)).toContain("listFor('/");
   });
 });
@@ -87,7 +87,7 @@ describe('N4 : agréments et nouvelle inscription', () => {
     expect(sheet).toContain('<EntityLink kind="company"');
     expect(sheet).toContain('<EntityLink kind="opportunity"');
   });
-  it('la liste filtre par état et par entreprise (adresse), propose le cycle selon l\'état et les droits', () => {
+  it("la liste filtre par état et par entreprise (adresse), propose le cycle selon l'état et les droits", () => {
     const list = read('app/(app)/approvals/page.tsx');
     expect(list).toContain("'bd.approval.read'");
     expect(list).toContain('useCompanyContext()');

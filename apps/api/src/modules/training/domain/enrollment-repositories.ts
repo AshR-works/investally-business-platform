@@ -53,7 +53,13 @@ export interface EnrollmentRepository {
   /** L'apprenant a-t-il déjà une inscription vivante (en attente, confirmée ou à replacer) à cette session ? */
   hasLive(sessionId: string, learnerId: string): Promise<boolean>;
   /** Inscription en attente ou confirmée de l'apprenant sur une autre session non annulée qui recouvre la période. */
-  findOverlap(input: { learnerId: string; start: IsoDate; end: IsoDate; excludeEnrollmentId?: string; excludeSessionId?: string }): Promise<{ enrollment: Enrollment; sessionStart: IsoDate; sessionEnd: IsoDate } | null>;
+  findOverlap(input: {
+    learnerId: string;
+    start: IsoDate;
+    end: IsoDate;
+    excludeEnrollmentId?: string;
+    excludeSessionId?: string;
+  }): Promise<{ enrollment: Enrollment; sessionStart: IsoDate; sessionEnd: IsoDate } | null>;
   /** Apprenants des inscriptions en attente ou confirmées d'une session (pour contrôler un report). */
   seatLearnerIds(sessionId: string): Promise<string[]>;
   /** Inscriptions en attente ou confirmées de la session (annulation de la session). */

@@ -6,7 +6,11 @@ export { esc };
 /** Libellés des statuts et des méthodes de contact (mêmes que l'interface). */
 const STATUS: Record<string, string> = { TARGET: 'Cible', CONTACTED: 'Contactée', QUALIFIED: 'Qualifiée', CLIENT: 'Cliente', ARCHIVED: 'Archivée' };
 const METHOD: Record<string, string> = {
-  WHATSAPP_MESSAGE: 'Message WhatsApp', PHONE_CALL: 'Appel téléphonique', EMAIL: 'E-mail', MEETING: 'Rencontre', OTHER: 'Autre',
+  WHATSAPP_MESSAGE: 'Message WhatsApp',
+  PHONE_CALL: 'Appel téléphonique',
+  EMAIL: 'E-mail',
+  MEETING: 'Rencontre',
+  OTHER: 'Autre',
 };
 
 const money = (value: string): string => new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value));

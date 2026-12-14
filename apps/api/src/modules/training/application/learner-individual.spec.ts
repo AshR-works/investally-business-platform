@@ -17,7 +17,10 @@ const support = as(RoleCode.Support, 'sup');
 const finance = as(RoleCode.Finance, 'fin');
 
 const rejects = async (promise: Promise<unknown>, code: string, message?: RegExp) => {
-  const error = await promise.then(() => null, (e: unknown) => e);
+  const error = await promise.then(
+    () => null,
+    (e: unknown) => e,
+  );
   expect(error).toBeInstanceOf(DomainError);
   expect((error as DomainError).code).toBe(code);
   if (message) expect((error as DomainError).message).toMatch(message);
@@ -26,11 +29,31 @@ const rejects = async (promise: Promise<unknown>, code: string, message?: RegExp
 async function setup() {
   const w = await buildTrainingWorld({ now: () => new Date('2026-11-06T09:00:00Z') });
   w.directory.companies.set('c1', { id: 'c1', name: 'Banque Test', ownerUserId: 'am1', archived: false });
-  w.directory.approvals.set('ap1', { id: 'ap1', companyId: 'c1', status: 'RECEIVED', amount: null, places: 10, currency: 'XAF', validUntil: null, receivedOn: '2026-10-12', payerName: null } as never);
-  const student = (lastName: string, firstName: string, access = inv, kind: 'STUDENT' | 'INDIVIDUAL' = 'STUDENT') => w.registerLearner.execute({ kind, lastName, firstName, access, actor });
+  w.directory.approvals.set('ap1', {
+    id: 'ap1',
+    companyId: 'c1',
+    status: 'RECEIVED',
+    amount: null,
+    places: 10,
+    currency: 'XAF',
+    validUntil: null,
+    receivedOn: '2026-10-12',
+    payerName: null,
+  } as never);
+  const student = (lastName: string, firstName: string, access = inv, kind: 'STUDENT' | 'INDIVIDUAL' = 'STUDENT') =>
+    w.registerLearner.execute({ kind, lastName, firstName, access, actor });
   const company = (lastName: string, firstName: string) => w.registerLearner.execute({ companyId: 'c1', lastName, firstName, access: am, actor });
   const session = async (over: Record<string, unknown> = {}) => {
-    const planned = await w.plan.execute({ trainingId: w.certTrading.id, rhythm: 'DAY', startDate: '2026-11-16', roomId: w.salleMarches.id, trainerId: w.interne.id, capacity: 2, actor, ...over } as never);
+    const planned = await w.plan.execute({
+      trainingId: w.certTrading.id,
+      rhythm: 'DAY',
+      startDate: '2026-11-16',
+      roomId: w.salleMarches.id,
+      trainerId: w.interne.id,
+      capacity: 2,
+      actor,
+      ...over,
+    } as never);
     return w.open.execute({ id: planned.id, version: planned.version, actor });
   };
   return { w, student, company, session };
@@ -47,9 +70,21 @@ describe('Étudiant ou particulier — la fiche', () => {
 
   it('refuse les incohérences : une entreprise ou un contact pour un étudiant, aucune entreprise pour un apprenant d’entreprise', async () => {
     const { w } = await setup();
-    await rejects(w.registerLearner.execute({ kind: 'STUDENT', companyId: 'c1', lastName: 'A', firstName: 'B', access: inv, actor }), 'VALIDATION', /n'a pas d'entreprise/);
-    await rejects(w.registerLearner.execute({ kind: 'INDIVIDUAL', contactId: 'k1', lastName: 'A', firstName: 'B', access: inv, actor }), 'VALIDATION', /pas de contact/);
-    await rejects(w.registerLearner.execute({ kind: 'COMPANY', lastName: 'A', firstName: 'B', access: inv, actor }), 'VALIDATION', /entreprise de l'apprenant est obligatoire/);
+    await rejects(
+      w.registerLearner.execute({ kind: 'STUDENT', companyId: 'c1', lastName: 'A', firstName: 'B', access: inv, actor }),
+      'VALIDATION',
+      /n'a pas d'entreprise/,
+    );
+    await rejects(
+      w.registerLearner.execute({ kind: 'INDIVIDUAL', contactId: 'k1', lastName: 'A', firstName: 'B', access: inv, actor }),
+      'VALIDATION',
+      /pas de contact/,
+    );
+    await rejects(
+      w.registerLearner.execute({ kind: 'COMPANY', lastName: 'A', firstName: 'B', access: inv, actor }),
+      'VALIDATION',
+      /entreprise de l'apprenant est obligatoire/,
+    );
     await rejects(w.registerLearner.execute({ lastName: 'A', firstName: 'B', access: inv, actor }), 'VALIDATION', /entreprise de l'apprenant est obligatoire/);
   });
 
@@ -75,7 +110,8 @@ describe('Étudiant ou particulier — la fiche', () => {
     await student('Essomba', 'Léa');
     await student('Ndongo', 'Marc', inv, 'INDIVIDUAL');
     await company('Mbarga', 'Aïcha');
-    const names = async (kind?: 'COMPANY' | 'STUDENT' | 'INDIVIDUAL') => (await w.listLearners.execute({ page: 1, pageSize: 20, kind, access: inv })).items.map((l) => l.lastName).sort();
+    const names = async (kind?: 'COMPANY' | 'STUDENT' | 'INDIVIDUAL') =>
+      (await w.listLearners.execute({ page: 1, pageSize: 20, kind, access: inv })).items.map((l) => l.lastName).sort();
     expect(await names()).toEqual(['Essomba', 'Mbarga', 'Ndongo']);
     expect(await names('STUDENT')).toEqual(['Essomba']);
     expect(await names('INDIVIDUAL')).toEqual(['Ndongo']);
@@ -88,7 +124,9 @@ describe('Étudiant ou particulier — la fiche', () => {
     await company('Nkomo', 'Brice');
     await rejects(student('ESSOMBA', 'léa', inv, 'INDIVIDUAL'), 'CONFLICT', /parmi les étudiants et les particuliers/);
     await expect(student('Nkomo', 'Brice')).resolves.toMatchObject({ kind: 'STUDENT' }); // même nom qu'un apprenant d'entreprise : pas un doublon
-    await expect(w.registerLearner.execute({ kind: 'STUDENT', lastName: 'Essomba', firstName: 'Léa', allowDuplicate: true, access: inv, actor })).resolves.toBeDefined();
+    await expect(
+      w.registerLearner.execute({ kind: 'STUDENT', lastName: 'Essomba', firstName: 'Léa', allowDuplicate: true, access: inv, actor }),
+    ).resolves.toBeDefined();
   });
 
   it('se modifie, sans jamais gagner un contact, et se supprime logiquement', async () => {
@@ -110,8 +148,21 @@ describe('Étudiant ou particulier — l’inscription et son payeur', () => {
     const s = await session();
     const learner = await student('Essomba', 'Léa');
     const view = await w.enroll.execute({ sessionId: s.id, learnerId: learner.id, payer: { kind: 'SELF' }, access: inv, actor });
-    expect(view).toMatchObject({ status: 'PENDING', companyId: null, approvalId: null, approvalLabel: '', companyName: '', learnerKind: 'STUDENT', chargedAmount: '750000.00', payer: { kind: 'SELF', name: null, type: null } });
-    expect(w.audit.at(-1)).toMatchObject({ action: AuditAction.Create, entityType: 'Enrollment', newValue: { payer: { kind: 'SELF' }, chargedAmount: '750000.00' } });
+    expect(view).toMatchObject({
+      status: 'PENDING',
+      companyId: null,
+      approvalId: null,
+      approvalLabel: '',
+      companyName: '',
+      learnerKind: 'STUDENT',
+      chargedAmount: '750000.00',
+      payer: { kind: 'SELF', name: null, type: null },
+    });
+    expect(w.audit.at(-1)).toMatchObject({
+      action: AuditAction.Create,
+      entityType: 'Enrollment',
+      newValue: { payer: { kind: 'SELF' }, chargedAmount: '750000.00' },
+    });
   });
 
   it('désigne un tiers avec son nom et sa nature (employeur, organisme, bailleur, famille ou proche)', async () => {
@@ -119,7 +170,13 @@ describe('Étudiant ou particulier — l’inscription et son payeur', () => {
     const s = await session({ capacity: 5 });
     for (const [i, type] of (['EMPLOYER', 'ORGANISM', 'LANDLORD', 'FAMILY'] as const).entries()) {
       const learner = await student(`Nom${i}`, `Prénom${i}`, inv, i % 2 ? 'INDIVIDUAL' : 'STUDENT');
-      const view = await w.enroll.execute({ sessionId: s.id, learnerId: learner.id, payer: { kind: 'THIRD_PARTY', name: '  Fondation Avenir ', type }, access: inv, actor });
+      const view = await w.enroll.execute({
+        sessionId: s.id,
+        learnerId: learner.id,
+        payer: { kind: 'THIRD_PARTY', name: '  Fondation Avenir ', type },
+        access: inv,
+        actor,
+      });
       expect(view.payer).toEqual({ kind: 'THIRD_PARTY', name: 'Fondation Avenir', type });
       if (i === 3) break;
       if (i === 1) await w.cancelEnrollment.execute({ id: view.id, version: 1, reason: 'Libérer une place', access: inv, actor });
@@ -145,7 +202,11 @@ describe('Étudiant ou particulier — l’inscription et son payeur', () => {
     const { w, company, session } = await setup();
     const s = await session();
     const learner = await company('Mbarga', 'Aïcha');
-    await rejects(w.enroll.execute({ sessionId: s.id, learnerId: learner.id, approvalId: 'ap1', payer: { kind: 'SELF' }, access: am, actor }), 'VALIDATION', /agrément en tient lieu/);
+    await rejects(
+      w.enroll.execute({ sessionId: s.id, learnerId: learner.id, approvalId: 'ap1', payer: { kind: 'SELF' }, access: am, actor }),
+      'VALIDATION',
+      /agrément en tient lieu/,
+    );
     await rejects(w.enroll.execute({ sessionId: s.id, learnerId: learner.id, access: am, actor }), 'VALIDATION', /Choisissez l'agrément/);
     const ok = await w.enroll.execute({ sessionId: s.id, learnerId: learner.id, approvalId: 'ap1', access: am, actor });
     expect(ok).toMatchObject({ companyId: 'c1', approvalId: 'ap1', payer: null, learnerKind: 'COMPANY' });
@@ -153,11 +214,28 @@ describe('Étudiant ou particulier — l’inscription et son payeur', () => {
 
   it('refuse un certificat sans prix : le montant dû serait inconnu', async () => {
     const { w, student } = await setup();
-    const free = await w.createTraining.execute({ programId: w.program.id, title: 'Certificat sans prix', moduleIds: w.certTheory.modules.map((m: { id: string }) => m.id), actor });
-    const planned = await w.plan.execute({ trainingId: free.id, rhythm: 'DAY', startDate: '2026-11-23', roomId: w.salleMarches.id, trainerId: w.interne.id, capacity: 2, actor } as never);
+    const free = await w.createTraining.execute({
+      programId: w.program.id,
+      title: 'Certificat sans prix',
+      moduleIds: w.certTheory.modules.map((m: { id: string }) => m.id),
+      actor,
+    });
+    const planned = await w.plan.execute({
+      trainingId: free.id,
+      rhythm: 'DAY',
+      startDate: '2026-11-23',
+      roomId: w.salleMarches.id,
+      trainerId: w.interne.id,
+      capacity: 2,
+      actor,
+    } as never);
     const s = await w.open.execute({ id: planned.id, version: planned.version, actor });
     const learner = await student('Essomba', 'Léa');
-    await rejects(w.enroll.execute({ sessionId: s.id, learnerId: learner.id, payer: { kind: 'SELF' }, access: inv, actor }), 'INVARIANT_VIOLATION', /pas de prix complet/);
+    await rejects(
+      w.enroll.execute({ sessionId: s.id, learnerId: learner.id, payer: { kind: 'SELF' }, access: inv, actor }),
+      'INVARIANT_VIOLATION',
+      /pas de prix complet/,
+    );
   });
 
   it('garde les règles communes : une place, pas deux fois la même session, pas de session qui recouvre', async () => {
@@ -181,7 +259,13 @@ describe('Étudiant ou particulier — l’inscription et son payeur', () => {
     const enrolled = await w.enroll.execute({ sessionId: first.id, learnerId: learner.id, payer, access: inv, actor });
     expect((await w.confirm.execute({ id: enrolled.id, version: 1, access: inv, actor })).status).toBe('CONFIRMED');
     const replaced = await w.replace.execute({ id: enrolled.id, version: 1, sessionId: second.id, access: inv, actor });
-    expect(replaced).toMatchObject({ status: 'PENDING', approvalId: null, companyId: null, chargedAmount: '750000.00', payer: { kind: 'THIRD_PARTY', name: 'Mairie de Douala', type: 'ORGANISM' } });
+    expect(replaced).toMatchObject({
+      status: 'PENDING',
+      approvalId: null,
+      companyId: null,
+      chargedAmount: '750000.00',
+      payer: { kind: 'THIRD_PARTY', name: 'Mairie de Douala', type: 'ORGANISM' },
+    });
     expect((await w.getEnrollment.execute({ id: enrolled.id, access: inv })).status).toBe('CANCELLED');
     await rejects(w.cancelEnrollment.execute({ id: replaced.id, version: 1, reason: ' ', access: inv, actor }), 'VALIDATION', /motif/);
   });
@@ -198,11 +282,16 @@ describe('Étudiant ou particulier — l’inscription et son payeur', () => {
     const s = await session();
     const learner = await student('Essomba', 'Léa');
     const enrolled = await w.enroll.execute({ sessionId: s.id, learnerId: learner.id, payer: { kind: 'SELF' }, access: inv, actor });
-    for (const who of [inv, direction, support, finance]) await expect(w.getEnrollment.execute({ id: enrolled.id, access: who })).resolves.toMatchObject({ learnerKind: 'STUDENT' });
+    for (const who of [inv, direction, support, finance])
+      await expect(w.getEnrollment.execute({ id: enrolled.id, access: who })).resolves.toMatchObject({ learnerKind: 'STUDENT' });
     for (const who of [am, chef]) {
       await rejects(w.getEnrollment.execute({ id: enrolled.id, access: who }), 'NOT_FOUND', /Inscription introuvable/);
       await rejects(w.cancelEnrollment.execute({ id: enrolled.id, version: 1, reason: 'x', access: who, actor }), 'NOT_FOUND', /Inscription introuvable/);
-      await rejects(w.enroll.execute({ sessionId: s.id, learnerId: learner.id, payer: { kind: 'SELF' }, access: who, actor }), 'NOT_FOUND', /Apprenant introuvable/);
+      await rejects(
+        w.enroll.execute({ sessionId: s.id, learnerId: learner.id, payer: { kind: 'SELF' }, access: who, actor }),
+        'NOT_FOUND',
+        /Apprenant introuvable/,
+      );
       expect((await w.listEnrollments.execute({ page: 1, pageSize: 20, access: who })).total).toBe(0);
     }
     expect((await w.listEnrollments.execute({ page: 1, pageSize: 20, access: inv })).total).toBe(1);

@@ -3,8 +3,23 @@ import { describe, expect, it } from 'vitest';
 import { normalizePayer } from '../../api/src/modules/training/domain/enrollment';
 import { Learner as ServerLearner } from '../../api/src/modules/training/domain/learner';
 import {
-  EMPTY_ENROLL_FORM, EMPTY_LEARNER_FORM, enrollBody, type EnrollForm, formFromLearner, INDIVIDUAL_KINDS, isIndividual, LEARNER_KIND_FILTERS, LEARNER_KIND_LABEL, learnerBody, learnerOrigin,
-  type Learner, type LearnerForm, PAYER_TYPE_OPTIONS, payerText, validateEnroll, validateLearner,
+  EMPTY_ENROLL_FORM,
+  EMPTY_LEARNER_FORM,
+  enrollBody,
+  type EnrollForm,
+  formFromLearner,
+  INDIVIDUAL_KINDS,
+  isIndividual,
+  LEARNER_KIND_FILTERS,
+  LEARNER_KIND_LABEL,
+  learnerBody,
+  learnerOrigin,
+  type Learner,
+  type LearnerForm,
+  PAYER_TYPE_OPTIONS,
+  payerText,
+  validateEnroll,
+  validateLearner,
 } from '../lib/enrollments';
 
 const NOW = new Date('2026-11-06T09:00:00Z');
@@ -19,7 +34,18 @@ const serverAccepts = (build: () => unknown) => {
 };
 const form = (over: Partial<LearnerForm> = {}): LearnerForm => ({ ...EMPTY_LEARNER_FORM(), lastName: 'Essomba', firstName: 'Léa', ...over });
 const learner = (over: Partial<Learner> = {}): Learner => ({
-  id: 'l1', kind: 'STUDENT', companyId: null, companyName: '', contactId: null, lastName: 'Essomba', firstName: 'Léa', email: null, phone: null, version: 1, createdAt: '2026-11-06T09:00:00.000Z', ...over,
+  id: 'l1',
+  kind: 'STUDENT',
+  companyId: null,
+  companyName: '',
+  contactId: null,
+  lastName: 'Essomba',
+  firstName: 'Léa',
+  email: null,
+  phone: null,
+  version: 1,
+  createdAt: '2026-11-06T09:00:00.000Z',
+  ...over,
 });
 
 describe('apprenant sans entreprise : saisie', () => {
@@ -30,7 +56,13 @@ describe('apprenant sans entreprise : saisie', () => {
   });
 
   it('envoie la nature et ni entreprise ni contact pour un étudiant ou un particulier', () => {
-    expect(learnerBody(form({ withoutCompany: true, kind: 'INDIVIDUAL', companyId: 'c1', contactId: 'k1' }))).toEqual({ lastName: 'Essomba', firstName: 'Léa', email: '', phone: '', kind: 'INDIVIDUAL' });
+    expect(learnerBody(form({ withoutCompany: true, kind: 'INDIVIDUAL', companyId: 'c1', contactId: 'k1' }))).toEqual({
+      lastName: 'Essomba',
+      firstName: 'Léa',
+      email: '',
+      phone: '',
+      kind: 'INDIVIDUAL',
+    });
     expect(learnerBody(form({ withoutCompany: true, kind: 'STUDENT' }))).toMatchObject({ kind: 'STUDENT' });
     expect(learnerBody(form({ companyId: 'c1', contactId: 'k1' }))).toMatchObject({ companyId: 'c1', contactId: 'k1' });
     expect(learnerBody(form({ companyId: 'c1', contactId: 'k1' }))).not.toHaveProperty('kind');
@@ -57,7 +89,10 @@ describe('apprenant sans entreprise : saisie', () => {
 
   it('dit la nature, propose Étudiant et Particulier, et filtre dans l’ordre de la liste', () => {
     expect(LEARNER_KIND_LABEL).toEqual({ COMPANY: 'Entreprise', STUDENT: 'Étudiant', INDIVIDUAL: 'Particulier' });
-    expect(INDIVIDUAL_KINDS.map((k) => [k.value, k.label])).toEqual([['STUDENT', 'Étudiant'], ['INDIVIDUAL', 'Particulier']]);
+    expect(INDIVIDUAL_KINDS.map((k) => [k.value, k.label])).toEqual([
+      ['STUDENT', 'Étudiant'],
+      ['INDIVIDUAL', 'Particulier'],
+    ]);
     expect(LEARNER_KIND_FILTERS.map((k) => k.value)).toEqual(['', 'COMPANY', 'STUDENT', 'INDIVIDUAL']);
     expect(isIndividual({ kind: 'STUDENT' })).toBe(true);
     expect(isIndividual({ kind: 'INDIVIDUAL' })).toBe(true);
@@ -79,7 +114,10 @@ describe('inscription d’un étudiant ou d’un particulier : le payeur', () =>
   });
 
   it('un tiers a un nom (200 au plus) et une nature', () => {
-    expect(validateEnroll(enroll({ payerKind: 'THIRD_PARTY' }), [], true)).toMatchObject({ payerName: expect.stringMatching(/nom du payeur/), payerType: expect.stringMatching(/nature/) });
+    expect(validateEnroll(enroll({ payerKind: 'THIRD_PARTY' }), [], true)).toMatchObject({
+      payerName: expect.stringMatching(/nom du payeur/),
+      payerType: expect.stringMatching(/nature/),
+    });
     expect(validateEnroll(enroll({ payerKind: 'THIRD_PARTY', payerName: 'Famille Ndongo', payerType: 'FAMILY' }), [], true)).toEqual({});
     expect(validateEnroll(enroll({ payerKind: 'THIRD_PARTY', payerName: 'x'.repeat(200), payerType: 'FAMILY' }), [], true)).toEqual({});
     expect(validateEnroll(enroll({ payerKind: 'THIRD_PARTY', payerName: 'x'.repeat(201), payerType: 'FAMILY' }), [], true).payerName).toMatch(/200/);
@@ -89,7 +127,10 @@ describe('inscription d’un étudiant ou d’un particulier : le payeur', () =>
   it('prépare le corps de la requête : le payeur pour un étudiant, l’agrément pour un apprenant d’entreprise', () => {
     expect(enrollBody(enroll({ payerKind: 'SELF' }), true)).toEqual({ learnerId: 'l1', sessionId: 's1', payer: { kind: 'SELF' } });
     expect(enrollBody(enroll({ payerKind: 'THIRD_PARTY', payerName: ' Fondation ', payerType: 'ORGANISM', comment: ' ok ' }), true)).toEqual({
-      learnerId: 'l1', sessionId: 's1', payer: { kind: 'THIRD_PARTY', name: 'Fondation', type: 'ORGANISM' }, comment: 'ok',
+      learnerId: 'l1',
+      sessionId: 's1',
+      payer: { kind: 'THIRD_PARTY', name: 'Fondation', type: 'ORGANISM' },
+      comment: 'ok',
     });
     expect(enrollBody(enroll({ approvalId: 'a1' }), false)).toEqual({ learnerId: 'l1', sessionId: 's1', approvalId: 'a1' });
     expect(enrollBody(enroll({ approvalId: 'a1' }))).not.toHaveProperty('payer');
@@ -98,10 +139,22 @@ describe('inscription d’un étudiant ou d’un particulier : le payeur', () =>
   it('suit le domaine réel du serveur sur le payeur', () => {
     const cases: Array<[Partial<EnrollForm>, { kind?: string; name?: string; type?: string }]> = [
       [{ payerKind: 'SELF' }, { kind: 'SELF' }],
-      [{ payerKind: 'THIRD_PARTY', payerName: 'Oncle Paul', payerType: 'FAMILY' }, { kind: 'THIRD_PARTY', name: 'Oncle Paul', type: 'FAMILY' }],
-      [{ payerKind: 'THIRD_PARTY', payerName: '', payerType: 'FAMILY' }, { kind: 'THIRD_PARTY', name: '', type: 'FAMILY' }],
-      [{ payerKind: 'THIRD_PARTY', payerName: 'Oncle Paul', payerType: '' }, { kind: 'THIRD_PARTY', name: 'Oncle Paul', type: '' }],
-      [{ payerKind: 'THIRD_PARTY', payerName: 'x'.repeat(201), payerType: 'EMPLOYER' }, { kind: 'THIRD_PARTY', name: 'x'.repeat(201), type: 'EMPLOYER' }],
+      [
+        { payerKind: 'THIRD_PARTY', payerName: 'Oncle Paul', payerType: 'FAMILY' },
+        { kind: 'THIRD_PARTY', name: 'Oncle Paul', type: 'FAMILY' },
+      ],
+      [
+        { payerKind: 'THIRD_PARTY', payerName: '', payerType: 'FAMILY' },
+        { kind: 'THIRD_PARTY', name: '', type: 'FAMILY' },
+      ],
+      [
+        { payerKind: 'THIRD_PARTY', payerName: 'Oncle Paul', payerType: '' },
+        { kind: 'THIRD_PARTY', name: 'Oncle Paul', type: '' },
+      ],
+      [
+        { payerKind: 'THIRD_PARTY', payerName: 'x'.repeat(201), payerType: 'EMPLOYER' },
+        { kind: 'THIRD_PARTY', name: 'x'.repeat(201), type: 'EMPLOYER' },
+      ],
       [{ payerKind: '' }, {}],
     ];
     for (const [input, server] of cases) {

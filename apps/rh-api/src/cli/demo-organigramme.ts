@@ -30,7 +30,10 @@ async function main() {
     for (const e of DEMO_ORGANIGRAMME) {
       const workEmail = workEmailOf(e);
       const existing = await prisma.db.employee.findFirst({ where: { workEmail }, select: { id: true } });
-      if (existing) { ids.set(e.key, existing.id); continue; }
+      if (existing) {
+        ids.set(e.key, existing.id);
+        continue;
+      }
       let userId: string | null = null;
       if (e.account) {
         const found = await comptes.lire(`/interne/v1/comptes?recherche=${encodeURIComponent(e.account)}&limite=5`);
@@ -39,8 +42,16 @@ async function main() {
         if (!userId) console.warn(`Compte de démonstration absent : ${e.account} (fiche créée sans compte)`);
       }
       const view = await register.execute({
-        lastName: e.lastName, firstName: e.firstName, jobTitle: e.jobTitle, department: e.department, hiredOn: e.hiredOn, workEmail,
-        managerEmployeeId: e.manager ? ids.get(e.manager) ?? null : null, userId, access: ACCESS, actor: ACTOR,
+        lastName: e.lastName,
+        firstName: e.firstName,
+        jobTitle: e.jobTitle,
+        department: e.department,
+        hiredOn: e.hiredOn,
+        workEmail,
+        managerEmployeeId: e.manager ? (ids.get(e.manager) ?? null) : null,
+        userId,
+        access: ACCESS,
+        actor: ACTOR,
       });
       ids.set(e.key, view.id);
       created += 1;

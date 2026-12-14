@@ -22,10 +22,17 @@ export class AdminExportsController {
   constructor(private readonly exporter: ExportAdminDataHandler) {}
 
   @Get(':kind')
-  @ApiOperation({ summary: 'Télécharger un export d\u2019administration (CSV)', description: 'Utilisateurs, droits ou sessions, pour les audits. Administrateurs des comptes seulement ; second facteur récent exigé ; l\u2019export est tracé dans l\u2019audit ; aucun secret dans le fichier.' })
+  @ApiOperation({
+    summary: 'Télécharger un export d\u2019administration (CSV)',
+    description:
+      'Utilisateurs, droits ou sessions, pour les audits. Administrateurs des comptes seulement ; second facteur récent exigé ; l\u2019export est tracé dans l\u2019audit ; aucun secret dans le fichier.',
+  })
   @ApiParam({ name: 'kind', enum: ADMIN_EXPORT_KINDS, description: 'Nature de l\u2019export' })
   @ApiProduces('text/csv')
-  @ApiOkResponse({ description: 'Fichier CSV (UTF-8 avec marque d\u2019ordre des octets, séparateur « ; »), remis en téléchargement', content: { 'text/csv': { schema: { type: 'string', format: 'binary' } } } })
+  @ApiOkResponse({
+    description: 'Fichier CSV (UTF-8 avec marque d\u2019ordre des octets, séparateur « ; »), remis en téléchargement',
+    content: { 'text/csv': { schema: { type: 'string', format: 'binary' } } },
+  })
   @Protected('iam.export.read', { stepUp: true, minScope: 'ALL' })
   async download(
     @Param('kind', new ParseEnumPipe(ADMIN_EXPORT_KINDS)) kind: AdminExportKind,

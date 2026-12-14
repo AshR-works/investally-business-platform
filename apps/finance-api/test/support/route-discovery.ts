@@ -4,7 +4,12 @@ import { GUARDS_METADATA, METHOD_METADATA, PATH_METADATA } from '@nestjs/common/
 import { ModulesContainer } from '@nestjs/core';
 import { MIN_SCOPE_KEY, PERMISSION_KEY } from '../../src/modules/identite/presentation/protected.decorator';
 
-export interface Route { key: string; guards: string[]; permission: string | undefined; minScope: string | undefined }
+export interface Route {
+  key: string;
+  guards: string[];
+  permission: string | undefined;
+  minScope: string | undefined;
+}
 
 /**
  * Parcourt TOUTES les routes réellement montées par l'application. Une nouvelle route doit être soit protégée par

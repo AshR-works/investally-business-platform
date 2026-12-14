@@ -10,10 +10,18 @@ import { DeleteContactUseCase, GetContactHandler, ListContactsHandler, RegisterC
 
 class InMemoryCompanies implements CompanyRepository {
   readonly items: Company[] = [];
-  async save(company: Company) { if (!this.items.includes(company)) this.items.push(company); }
-  async findById(id: string) { return this.items.find((c) => c.id === id) ?? null; }
-  async existsByName(name: CompanyName) { return this.items.some((c) => c.name.normalized === name.normalized); }
-  async list(): Promise<Page<Company>> { return { items: this.items, total: this.items.length, page: 1, pageSize: 20 }; }
+  async save(company: Company) {
+    if (!this.items.includes(company)) this.items.push(company);
+  }
+  async findById(id: string) {
+    return this.items.find((c) => c.id === id) ?? null;
+  }
+  async existsByName(name: CompanyName) {
+    return this.items.some((c) => c.name.normalized === name.normalized);
+  }
+  async list(): Promise<Page<Company>> {
+    return { items: this.items, total: this.items.length, page: 1, pageSize: 20 };
+  }
 }
 
 const actor: ActorContext = { userId: 'u1', sessionId: 's1', ipAddress: '10.0.0.1', device: 'jest' };
@@ -25,7 +33,11 @@ function build() {
   const contacts = new InMemoryContacts(companies);
   const audit: AuditRecord[] = [];
   let seq = 0;
-  const recorder = { record: async (r: AuditRecord) => { audit.push(r); } };
+  const recorder = {
+    record: async (r: AuditRecord) => {
+      audit.push(r);
+    },
+  };
   const unitOfWork = { run: <T>(work: () => Promise<T>) => work() };
   const clock = { now: () => now };
   const ids = { next: () => `ct-${++seq}` };
@@ -35,7 +47,10 @@ function build() {
     return c;
   };
   return {
-    companies, contacts, audit, company,
+    companies,
+    contacts,
+    audit,
+    company,
     register: new RegisterContactUseCase(contacts, companies, recorder, unitOfWork, clock, ids),
     update: new UpdateContactUseCase(contacts, companies, recorder, unitOfWork),
     remove: new DeleteContactUseCase(contacts, companies, recorder, unitOfWork),
@@ -48,19 +63,34 @@ const am1 = as(RoleCode.AccountManager, 'am1');
 const base = { lastName: 'Fotso', firstName: 'Alain', role: 'FINANCE_DIRECTOR', email: ' A.Fotso@Atlas.CM ', phone: '+237 6 99 00 11 22' };
 
 describe('Contacts — création', () => {
-  it("crée un contact pour une entreprise de sa portée : e-mail normalisé, fonction conservée, audit", async () => {
-    const w = build(); w.company('c1', 'am1');
+  it('crée un contact pour une entreprise de sa portée : e-mail normalisé, fonction conservée, audit', async () => {
+    const w = build();
+    w.company('c1', 'am1');
     const view = await w.register.execute({ companyId: 'c1', ...base, access: am1, actor });
-    expect(view).toMatchObject({ companyId: 'c1', companyName: 'Société c1', lastName: 'Fotso', firstName: 'Alain', role: 'FINANCE_DIRECTOR', email: 'a.fotso@atlas.cm', version: 1 });
+    expect(view).toMatchObject({
+      companyId: 'c1',
+      companyName: 'Société c1',
+      lastName: 'Fotso',
+      firstName: 'Alain',
+      role: 'FINANCE_DIRECTOR',
+      email: 'a.fotso@atlas.cm',
+      version: 1,
+    });
     expect(w.audit).toHaveLength(1);
     expect(w.audit[0]).toMatchObject({ action: AuditAction.Create, entityType: 'Contact', entityId: view.id });
   });
   it('fonction par défaut : « Autre » ; e-mail et téléphone facultatifs', async () => {
-    const w = build(); w.company('c1', 'am1');
-    expect(await w.register.execute({ companyId: 'c1', lastName: 'Eto', firstName: 'Marc', access: am1, actor })).toMatchObject({ role: 'OTHER', email: null, phone: null });
+    const w = build();
+    w.company('c1', 'am1');
+    expect(await w.register.execute({ companyId: 'c1', lastName: 'Eto', firstName: 'Marc', access: am1, actor })).toMatchObject({
+      role: 'OTHER',
+      email: null,
+      phone: null,
+    });
   });
   it("IDOR : l'entreprise d'un collègue est « introuvable », comme un identifiant inexistant, et rien n'est créé", async () => {
-    const w = build(); w.company('c1', 'am1');
+    const w = build();
+    w.company('c1', 'am1');
     const am2 = as(RoleCode.AccountManager, 'am2');
     const real = await w.register.execute({ companyId: 'c1', ...base, access: am2, actor }).catch((e) => e);
     const missing = await w.register.execute({ companyId: 'inconnue', ...base, access: am2, actor }).catch((e) => e);
@@ -70,37 +100,53 @@ describe('Contacts — création', () => {
     expect(w.audit).toHaveLength(0);
   });
   it("le Responsable commercial crée pour un subordonné direct (Équipe), pas pour une autre équipe ; Finance et Support n'ont pas le droit", async () => {
-    const w = build(); w.company('c1', 'am1');
+    const w = build();
+    w.company('c1', 'am1');
     await expect(w.register.execute({ companyId: 'c1', ...base, access: as(RoleCode.HeadOfSales, 'chef', ['am1']), actor })).resolves.toBeDefined();
-    await expect(w.register.execute({ companyId: 'c1', lastName: 'Autre', firstName: 'X', access: as(RoleCode.HeadOfSales, 'autre', ['am2']), actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      w.register.execute({ companyId: 'c1', lastName: 'Autre', firstName: 'X', access: as(RoleCode.HeadOfSales, 'autre', ['am2']), actor }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
     for (const role of [RoleCode.Finance, RoleCode.Support, RoleCode.Direction]) {
-      await expect(w.register.execute({ companyId: 'c1', lastName: 'Y', firstName: 'Z', access: as(role, 'x'), actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+      await expect(w.register.execute({ companyId: 'c1', lastName: 'Y', firstName: 'Z', access: as(role, 'x'), actor })).rejects.toMatchObject({
+        code: 'NOT_FOUND',
+      });
     }
   });
   it('une entreprise archivée n’accepte plus de contact', async () => {
-    const w = build(); w.company('c1', 'am1').archive();
+    const w = build();
+    w.company('c1', 'am1').archive();
     await expect(w.register.execute({ companyId: 'c1', ...base, access: am1, actor })).rejects.toMatchObject({ code: 'INVARIANT_VIOLATION' });
   });
-  it.each([
-    [{ lastName: '' }], [{ firstName: '   ' }], [{ email: 'pas-un-mail' }], [{ phone: 'abc' }], [{ role: 'PATRON' }], [{ lastName: 'x'.repeat(101) }],
-  ])('refuse la saisie invalide %j, sans rien créer', async (patch) => {
-    const w = build(); w.company('c1', 'am1');
-    await expect(w.register.execute({ companyId: 'c1', ...base, ...patch, access: am1, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
-    expect(w.contacts.items).toHaveLength(0);
-  });
+  it.each([[{ lastName: '' }], [{ firstName: '   ' }], [{ email: 'pas-un-mail' }], [{ phone: 'abc' }], [{ role: 'PATRON' }], [{ lastName: 'x'.repeat(101) }]])(
+    'refuse la saisie invalide %j, sans rien créer',
+    async (patch) => {
+      const w = build();
+      w.company('c1', 'am1');
+      await expect(w.register.execute({ companyId: 'c1', ...base, ...patch, access: am1, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
+      expect(w.contacts.items).toHaveLength(0);
+    },
+  );
   describe('doublons', () => {
     it('même nom (sans tenir compte de la casse ni des espaces) dans la même entreprise : conflit', async () => {
-      const w = build(); w.company('c1', 'am1');
+      const w = build();
+      w.company('c1', 'am1');
       await w.register.execute({ companyId: 'c1', ...base, access: am1, actor });
-      await expect(w.register.execute({ companyId: 'c1', lastName: ' FOTSO ', firstName: 'alain', access: am1, actor })).rejects.toMatchObject({ code: 'CONFLICT' });
+      await expect(w.register.execute({ companyId: 'c1', lastName: ' FOTSO ', firstName: 'alain', access: am1, actor })).rejects.toMatchObject({
+        code: 'CONFLICT',
+      });
     });
     it('même e-mail dans la même entreprise : conflit, même avec un autre nom', async () => {
-      const w = build(); w.company('c1', 'am1');
+      const w = build();
+      w.company('c1', 'am1');
       await w.register.execute({ companyId: 'c1', ...base, access: am1, actor });
-      await expect(w.register.execute({ companyId: 'c1', lastName: 'Autre', firstName: 'Nom', email: 'a.fotso@atlas.cm', access: am1, actor })).rejects.toMatchObject({ code: 'CONFLICT' });
+      await expect(
+        w.register.execute({ companyId: 'c1', lastName: 'Autre', firstName: 'Nom', email: 'a.fotso@atlas.cm', access: am1, actor }),
+      ).rejects.toMatchObject({ code: 'CONFLICT' });
     });
-    it('« créer quand même » après avertissement ; une autre entreprise n\'est jamais un doublon', async () => {
-      const w = build(); w.company('c1', 'am1'); w.company('c2', 'am1');
+    it("« créer quand même » après avertissement ; une autre entreprise n'est jamais un doublon", async () => {
+      const w = build();
+      w.company('c1', 'am1');
+      w.company('c2', 'am1');
       await w.register.execute({ companyId: 'c1', ...base, access: am1, actor });
       await expect(w.register.execute({ companyId: 'c1', ...base, allowDuplicate: true, access: am1, actor })).resolves.toBeDefined();
       await expect(w.register.execute({ companyId: 'c2', ...base, access: am1, actor })).resolves.toBeDefined();
@@ -110,7 +156,8 @@ describe('Contacts — création', () => {
 
 describe('Contacts — modification', () => {
   async function setup() {
-    const w = build(); w.company('c1', 'am1');
+    const w = build();
+    w.company('c1', 'am1');
     const created = await w.register.execute({ companyId: 'c1', ...base, access: am1, actor });
     w.audit.length = 0;
     return { ...w, id: created.id, version: created.version };
@@ -121,7 +168,7 @@ describe('Contacts — modification', () => {
     expect(view).toMatchObject({ role: 'DECISION_MAKER', phone: null, lastName: 'Fotso' });
     expect(w.audit[0]).toMatchObject({ action: AuditAction.Update, oldValue: { role: 'FINANCE_DIRECTOR' }, newValue: { role: 'DECISION_MAKER' } });
   });
-  it('version périmée : conflit, rien n\'est modifié ni tracé', async () => {
+  it("version périmée : conflit, rien n'est modifié ni tracé", async () => {
     const w = await setup();
     await expect(w.update.execute({ id: w.id, version: w.version + 1, role: 'OTHER', access: am1, actor })).rejects.toMatchObject({ code: 'CONFLICT' });
     expect(w.contacts.items[0].role).toBe('FINANCE_DIRECTOR');
@@ -129,13 +176,17 @@ describe('Contacts — modification', () => {
   });
   it('une validation qui échoue ne laisse aucune modification partielle', async () => {
     const w = await setup();
-    await expect(w.update.execute({ id: w.id, version: w.version, role: 'OTHER', email: 'pas-un-mail', access: am1, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
+    await expect(w.update.execute({ id: w.id, version: w.version, role: 'OTHER', email: 'pas-un-mail', access: am1, actor })).rejects.toMatchObject({
+      code: 'VALIDATION',
+    });
     expect(w.contacts.items[0].role).toBe('FINANCE_DIRECTOR');
   });
-  it('renommer vers le nom d\'un AUTRE contact : conflit ; garder son propre nom : permis', async () => {
+  it("renommer vers le nom d'un AUTRE contact : conflit ; garder son propre nom : permis", async () => {
     const w = await setup();
     await w.register.execute({ companyId: 'c1', lastName: 'Ndzana', firstName: 'Claire', access: am1, actor });
-    await expect(w.update.execute({ id: w.id, version: w.version, lastName: 'Ndzana', firstName: 'Claire', access: am1, actor })).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(w.update.execute({ id: w.id, version: w.version, lastName: 'Ndzana', firstName: 'Claire', access: am1, actor })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
     await expect(w.update.execute({ id: w.id, version: w.version, lastName: 'FOTSO', access: am1, actor })).resolves.toMatchObject({ lastName: 'FOTSO' });
   });
   it("IDOR : le contact d'un collègue est « introuvable » et reste intact ; Finance et Support ne modifient pas", async () => {
@@ -146,7 +197,9 @@ describe('Contacts — modification', () => {
     expect(real).toMatchObject({ code: 'NOT_FOUND' });
     expect(real.message).toBe(missing.message);
     for (const role of [RoleCode.Finance, RoleCode.Support]) {
-      await expect(w.update.execute({ id: w.id, version: w.version, role: 'OTHER', access: as(role, 'x'), actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+      await expect(w.update.execute({ id: w.id, version: w.version, role: 'OTHER', access: as(role, 'x'), actor })).rejects.toMatchObject({
+        code: 'NOT_FOUND',
+      });
     }
     expect(w.contacts.items[0].role).toBe('FINANCE_DIRECTOR');
   });
@@ -159,7 +212,8 @@ describe('Contacts — modification', () => {
 
 describe('Contacts — suppression', () => {
   async function setup() {
-    const w = build(); w.company('c1', 'am1');
+    const w = build();
+    w.company('c1', 'am1');
     const created = await w.register.execute({ companyId: 'c1', ...base, access: am1, actor });
     w.audit.length = 0;
     return { ...w, id: created.id };
@@ -185,7 +239,9 @@ describe('Contacts — suppression', () => {
 
 describe('Contacts — lecture et liste', () => {
   async function setup() {
-    const w = build(); w.company('c1', 'am1'); w.company('c2', 'am2');
+    const w = build();
+    w.company('c1', 'am1');
+    w.company('c2', 'am2');
     await w.register.execute({ companyId: 'c1', lastName: 'Fotso', firstName: 'Alain', role: 'FINANCE_DIRECTOR', email: 'a@x.cm', access: am1, actor });
     await w.register.execute({ companyId: 'c1', lastName: 'Ndzana', firstName: 'Claire', role: 'DECISION_MAKER', access: am1, actor });
     await w.register.execute({ companyId: 'c2', lastName: 'Eto', firstName: 'Marc', access: as(RoleCode.AccountManager, 'am2'), actor });

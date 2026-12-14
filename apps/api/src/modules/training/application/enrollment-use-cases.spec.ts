@@ -14,7 +14,10 @@ const inv = as(RoleCode.TrainingManager, 'inv');
 const direction = as(RoleCode.Direction, 'dir');
 
 const rejects = async (promise: Promise<unknown>, code: string, message?: RegExp) => {
-  const error = await promise.then(() => null, (e: unknown) => e);
+  const error = await promise.then(
+    () => null,
+    (e: unknown) => e,
+  );
   expect(error).toBeInstanceOf(DomainError);
   expect((error as DomainError).code).toBe(code);
   if (message) expect((error as DomainError).message).toMatch(message);
@@ -25,21 +28,42 @@ async function setup() {
   w.directory.companies.set('c1', { id: 'c1', name: 'Banque Test', ownerUserId: 'am1', archived: false });
   w.directory.companies.set('c2', { id: 'c2', name: 'Assurance Test', ownerUserId: 'am2', archived: false });
   const approval = (id: string, companyId: string, over: Record<string, unknown> = {}) =>
-    w.directory.approvals.set(id, { id, companyId, status: 'RECEIVED', amount: null, places: 10, currency: 'XAF', validUntil: null, receivedOn: '2026-10-12', payerName: null, ...over } as never);
+    w.directory.approvals.set(id, {
+      id,
+      companyId,
+      status: 'RECEIVED',
+      amount: null,
+      places: 10,
+      currency: 'XAF',
+      validUntil: null,
+      receivedOn: '2026-10-12',
+      payerName: null,
+      ...over,
+    } as never);
   approval('ap-places', 'c1'); // 10 places
   approval('ap-sum', 'c1', { places: null, amount: '1500000.00' }); // deux certificats trading exactement
   approval('ap-c2', 'c2');
-  const learner = (lastName: string, firstName: string, companyId = 'c1', access = am) => w.registerLearner.execute({ companyId, lastName, firstName, access, actor });
+  const learner = (lastName: string, firstName: string, companyId = 'c1', access = am) =>
+    w.registerLearner.execute({ companyId, lastName, firstName, access, actor });
   const session = async (over: Record<string, unknown> = {}, open = true) => {
     const planned = await w.plan.execute({
-      trainingId: w.certTrading.id, rhythm: 'DAY', startDate: '2026-11-16', roomId: w.salleMarches.id, trainerId: w.interne.id, capacity: 2, actor, ...over,
+      trainingId: w.certTrading.id,
+      rhythm: 'DAY',
+      startDate: '2026-11-16',
+      roomId: w.salleMarches.id,
+      trainerId: w.interne.id,
+      capacity: 2,
+      actor,
+      ...over,
     } as never);
     return open ? w.open.execute({ id: planned.id, version: planned.version, actor }) : planned;
   };
   return { w, approval, learner, session };
 }
 
-beforeEach(() => { currentNow = new Date('2026-11-06T09:00:00Z'); });
+beforeEach(() => {
+  currentNow = new Date('2026-11-06T09:00:00Z');
+});
 
 describe('Apprenants', () => {
   it('crée un apprenant dans la portée du chargé de compte, trace la création, refuse une entreprise hors portée ou archivée', async () => {
@@ -53,24 +77,36 @@ describe('Apprenants', () => {
     await rejects(learner('Fotso', 'Paul'), 'INVARIANT_VIOLATION', /archivée/);
   });
 
-  it('rattache un contact seulement s\'il appartient à la même entreprise', async () => {
+  it("rattache un contact seulement s'il appartient à la même entreprise", async () => {
     const { w } = await setup();
     w.directory.contacts.set('k1', 'c1');
     w.directory.contacts.set('k2', 'c2');
-    await expect(w.registerLearner.execute({ companyId: 'c1', lastName: 'Mbarga', firstName: 'Aïcha', contactId: 'k1', access: am, actor })).resolves.toMatchObject({ contactId: 'k1' });
-    await rejects(w.registerLearner.execute({ companyId: 'c1', lastName: 'Nkomo', firstName: 'Brice', contactId: 'k2', access: am, actor }), 'VALIDATION', /contact/);
+    await expect(
+      w.registerLearner.execute({ companyId: 'c1', lastName: 'Mbarga', firstName: 'Aïcha', contactId: 'k1', access: am, actor }),
+    ).resolves.toMatchObject({ contactId: 'k1' });
+    await rejects(
+      w.registerLearner.execute({ companyId: 'c1', lastName: 'Nkomo', firstName: 'Brice', contactId: 'k2', access: am, actor }),
+      'VALIDATION',
+      /contact/,
+    );
   });
 
-  it('signale un doublon probable (même nom ou même e-mail dans l\'entreprise) et permet de créer quand même', async () => {
+  it("signale un doublon probable (même nom ou même e-mail dans l'entreprise) et permet de créer quand même", async () => {
     const { w, learner } = await setup();
     await w.registerLearner.execute({ companyId: 'c1', lastName: 'Mbarga', firstName: 'Aïcha', email: 'aicha@exemple.test', access: am, actor });
     await rejects(learner('MBARGA', 'aïcha'), 'CONFLICT', /existe déjà/);
-    await rejects(w.registerLearner.execute({ companyId: 'c1', lastName: 'Autre', firstName: 'Nom', email: 'AICHA@exemple.test', access: am, actor }), 'CONFLICT', /même nom ou même e-mail/);
-    await expect(w.registerLearner.execute({ companyId: 'c1', lastName: 'Mbarga', firstName: 'Aïcha', allowDuplicate: true, access: am, actor })).resolves.toBeDefined();
+    await rejects(
+      w.registerLearner.execute({ companyId: 'c1', lastName: 'Autre', firstName: 'Nom', email: 'AICHA@exemple.test', access: am, actor }),
+      'CONFLICT',
+      /même nom ou même e-mail/,
+    );
+    await expect(
+      w.registerLearner.execute({ companyId: 'c1', lastName: 'Mbarga', firstName: 'Aïcha', allowDuplicate: true, access: am, actor }),
+    ).resolves.toBeDefined();
     await expect(learner('Mbarga', 'Aïcha', 'c2', otherAm)).resolves.toMatchObject({ companyId: 'c2' }); // même nom dans une autre entreprise : pas un doublon
   });
 
-  it('modifie un apprenant (l\'entreprise ne change pas), contrôle la version, la portée et les doublons', async () => {
+  it("modifie un apprenant (l'entreprise ne change pas), contrôle la version, la portée et les doublons", async () => {
     const { w, learner } = await setup();
     const a = await learner('Mbarga', 'Aïcha');
     await learner('Nkomo', 'Brice');
@@ -82,7 +118,7 @@ describe('Apprenants', () => {
     await rejects(w.updateLearner.execute({ id: a.id, version: 1, firstName: 'X', access: otherAm, actor }), 'NOT_FOUND', /Apprenant introuvable/);
   });
 
-  it('supprime logiquement (Investudy seulement), refuse avec une inscription confirmée, et l\'apprenant disparaît des lectures', async () => {
+  it("supprime logiquement (Investudy seulement), refuse avec une inscription confirmée, et l'apprenant disparaît des lectures", async () => {
     const { w, learner, session } = await setup();
     const a = await learner('Mbarga', 'Aïcha');
     const s = await session();
@@ -110,7 +146,11 @@ describe('Apprenants', () => {
     expect((await total(inv)).sort()).toEqual(['Fotso', 'Mbarga']);
     expect((await total(direction)).sort()).toEqual(['Fotso', 'Mbarga']);
     await rejects(w.listLearners.execute({ page: 1, pageSize: 20, companyId: 'c2', access: am }), 'NOT_FOUND', /Entreprise introuvable/);
-    await rejects(w.getLearner.execute({ id: (await w.listLearners.execute({ page: 1, pageSize: 20, access: inv })).items[0].id, access: otherAm }), 'NOT_FOUND', /Apprenant introuvable/);
+    await rejects(
+      w.getLearner.execute({ id: (await w.listLearners.execute({ page: 1, pageSize: 20, access: inv })).items[0].id, access: otherAm }),
+      'NOT_FOUND',
+      /Apprenant introuvable/,
+    );
   });
 });
 
@@ -119,9 +159,23 @@ describe('Inscriptions — admission', () => {
     const { w, learner, session } = await setup();
     const a = await learner('Mbarga', 'Aïcha');
     const s = await session();
-    const free = await w.enroll.execute({ sessionId: s.id, learnerId: a.id, approvalId: 'ap-places', comment: ' Prise en charge employeur ', access: am, actor });
+    const free = await w.enroll.execute({
+      sessionId: s.id,
+      learnerId: a.id,
+      approvalId: 'ap-places',
+      comment: ' Prise en charge employeur ',
+      access: am,
+      actor,
+    });
     expect(free).toMatchObject({
-      status: 'PENDING', chargedAmount: null, comment: 'Prise en charge employeur', learnerName: 'Aïcha Mbarga', companyName: 'Banque Test', trainingTitle: 'Certificat trading', sessionStart: '2026-11-16', version: 1,
+      status: 'PENDING',
+      chargedAmount: null,
+      comment: 'Prise en charge employeur',
+      learnerName: 'Aïcha Mbarga',
+      companyName: 'Banque Test',
+      trainingTitle: 'Certificat trading',
+      sessionStart: '2026-11-16',
+      version: 1,
     });
     expect(w.audit.at(-1)).toMatchObject({ action: AuditAction.Create, entityType: 'Enrollment' });
     expect((await w.get.execute({ id: s.id, access: inv })).enrolled).toBe(1);
@@ -138,16 +192,32 @@ describe('Inscriptions — admission', () => {
     const b = await learner('Nkomo', 'Brice');
     const c = await learner('Kamga', 'Carine');
     const planned = await session({}, false);
-    await rejects(w.enroll.execute({ sessionId: planned.id, learnerId: a.id, approvalId: 'ap-places', access: am, actor }), 'INVARIANT_VIOLATION', /pas encore ouverte/);
+    await rejects(
+      w.enroll.execute({ sessionId: planned.id, learnerId: a.id, approvalId: 'ap-places', access: am, actor }),
+      'INVARIANT_VIOLATION',
+      /pas encore ouverte/,
+    );
     await rejects(w.enroll.execute({ sessionId: 'inconnue', learnerId: a.id, approvalId: 'ap-places', access: am, actor }), 'NOT_FOUND', /Session introuvable/);
     const open = await w.open.execute({ id: planned.id, version: 1, actor });
     await w.enroll.execute({ sessionId: open.id, learnerId: a.id, approvalId: 'ap-places', access: am, actor });
-    await rejects(w.enroll.execute({ sessionId: open.id, learnerId: a.id, approvalId: 'ap-places', access: am, actor }), 'CONFLICT', /est déjà inscrit\(e\) à cette session/);
+    await rejects(
+      w.enroll.execute({ sessionId: open.id, learnerId: a.id, approvalId: 'ap-places', access: am, actor }),
+      'CONFLICT',
+      /est déjà inscrit\(e\) à cette session/,
+    );
     await w.enroll.execute({ sessionId: open.id, learnerId: b.id, approvalId: 'ap-places', access: am, actor });
-    await rejects(w.enroll.execute({ sessionId: open.id, learnerId: c.id, approvalId: 'ap-places', access: am, actor }), 'INVARIANT_VIOLATION', /La session est complète \(2 places sur 2\)/);
+    await rejects(
+      w.enroll.execute({ sessionId: open.id, learnerId: c.id, approvalId: 'ap-places', access: am, actor }),
+      'INVARIANT_VIOLATION',
+      /La session est complète \(2 places sur 2\)/,
+    );
     // Une autre session aux mêmes dates (autre salle, autre formateur) : Aïcha y est déjà occupée.
     const parallel = await session({ trainingId: w.certTheory.id, roomId: w.salleCours.id, trainerId: w.externe.id, capacity: 5 });
-    await rejects(w.enroll.execute({ sessionId: parallel.id, learnerId: a.id, approvalId: 'ap-places', access: am, actor }), 'CONFLICT', /déjà inscrit\(e\) à « Certificat trading ».*recouvre/);
+    await rejects(
+      w.enroll.execute({ sessionId: parallel.id, learnerId: a.id, approvalId: 'ap-places', access: am, actor }),
+      'CONFLICT',
+      /déjà inscrit\(e\) à « Certificat trading ».*recouvre/,
+    );
     await expect(w.enroll.execute({ sessionId: parallel.id, learnerId: c.id, approvalId: 'ap-places', access: am, actor })).resolves.toBeDefined();
   });
 
@@ -159,7 +229,7 @@ describe('Inscriptions — admission', () => {
     await rejects(w.enroll.execute({ sessionId: s.id, learnerId: a.id, approvalId: 'ap-places', access: am, actor }), 'INVARIANT_VIOLATION', /annulée/);
   });
 
-  it('n\'accepte que les agréments Reçu ou Honoré, valides à la date de début, de la même entreprise', async () => {
+  it("n'accepte que les agréments Reçu ou Honoré, valides à la date de début, de la même entreprise", async () => {
     const { w, approval, learner, session } = await setup();
     const a = await learner('Mbarga', 'Aïcha');
     const s = await session();
@@ -178,7 +248,7 @@ describe('Inscriptions — admission', () => {
     await expect(enroll('ap-edge')).resolves.toMatchObject({ approvalId: 'ap-edge' });
   });
 
-  it('plafonne la consommation de l\'agrément : places, somme, prix manquant, devise', async () => {
+  it("plafonne la consommation de l'agrément : places, somme, prix manquant, devise", async () => {
     const { w, approval, learner, session } = await setup();
     const [a, b] = [await learner('Mbarga', 'Aïcha'), await learner('Nkomo', 'Brice')];
     const s = await session({ capacity: 5 });
@@ -189,7 +259,11 @@ describe('Inscriptions — admission', () => {
     await enroll(a.id, 'ap-one');
     await rejects(enroll(b.id, 'ap-one'), 'INVARIANT_VIOLATION', /n'a plus de place \(1 utilisée sur 1\)/);
     await enroll(a.id, 'ap-1m', (await session({ startDate: '2026-11-23', capacity: 5 })).id);
-    await rejects(enroll(b.id, 'ap-1m', (await session({ startDate: '2026-11-30', capacity: 5 })).id), 'INVARIANT_VIOLATION', /montant restant.*250 000.*750 000/);
+    await rejects(
+      enroll(b.id, 'ap-1m', (await session({ startDate: '2026-11-30', capacity: 5 })).id),
+      'INVARIANT_VIOLATION',
+      /montant restant.*250 000.*750 000/,
+    );
     await rejects(enroll(b.id, 'ap-eur'), 'INVARIANT_VIOLATION', /EUR.*XAF|aucune conversion/);
     const unpriced = await w.createTraining.execute({ programId: w.program.id, title: 'Certificat sans prix', actor });
     const noPrice = await session({ trainingId: unpriced.id, roomId: w.salleCours.id, trainerId: w.externe.id, startDate: '2026-12-07', capacity: 5 });
@@ -198,18 +272,22 @@ describe('Inscriptions — admission', () => {
     await expect(enroll(b.id, 'ap-places', noPrice.id)).resolves.toMatchObject({ chargedAmount: null }); // un agrément en places couvre un certificat sans prix
   });
 
-  it('refuse un apprenant hors de la portée de l\'appelant et une entreprise archivée', async () => {
+  it("refuse un apprenant hors de la portée de l'appelant et une entreprise archivée", async () => {
     const { w, learner, session } = await setup();
     const a = await learner('Mbarga', 'Aïcha');
     const s = await session();
-    await rejects(w.enroll.execute({ sessionId: s.id, learnerId: a.id, approvalId: 'ap-places', access: otherAm, actor }), 'NOT_FOUND', /Apprenant introuvable/);
+    await rejects(
+      w.enroll.execute({ sessionId: s.id, learnerId: a.id, approvalId: 'ap-places', access: otherAm, actor }),
+      'NOT_FOUND',
+      /Apprenant introuvable/,
+    );
     w.directory.companies.set('c1', { id: 'c1', name: 'Banque Test', ownerUserId: 'am1', archived: true });
     await rejects(w.enroll.execute({ sessionId: s.id, learnerId: a.id, approvalId: 'ap-places', access: am, actor }), 'INVARIANT_VIOLATION', /archivée/);
   });
 });
 
 describe('Inscriptions — confirmer, annuler, replacer', () => {
-  it('seul le Responsable Investudy confirme, une seule fois, version contrôlée ; l\'agrément doit rester valide', async () => {
+  it("seul le Responsable Investudy confirme, une seule fois, version contrôlée ; l'agrément doit rester valide", async () => {
     const { w, approval, learner, session } = await setup();
     const a = await learner('Mbarga', 'Aïcha');
     const b = await learner('Nkomo', 'Brice');
@@ -226,7 +304,7 @@ describe('Inscriptions — confirmer, annuler, replacer', () => {
     await rejects(w.confirm.execute({ id: e2.id, version: 1, access: inv, actor }), 'INVARIANT_VIOLATION', /annulé/);
   });
 
-  it('annule avec un motif, libère la place et l\'agrément, et le chargé de compte n\'a pas ce droit', async () => {
+  it("annule avec un motif, libère la place et l'agrément, et le chargé de compte n'a pas ce droit", async () => {
     const { w, approval, learner, session } = await setup();
     const a = await learner('Mbarga', 'Aïcha');
     const b = await learner('Nkomo', 'Brice');
@@ -243,7 +321,7 @@ describe('Inscriptions — confirmer, annuler, replacer', () => {
     await expect(w.enroll.execute({ sessionId: s.id, learnerId: b.id, approvalId: 'ap-one', access: am, actor })).resolves.toMatchObject({ status: 'PENDING' });
   });
 
-  it('replace une inscription sur une autre session : l\'ancienne est annulée et liée à la nouvelle, les contrôles s\'appliquent', async () => {
+  it("replace une inscription sur une autre session : l'ancienne est annulée et liée à la nouvelle, les contrôles s'appliquent", async () => {
     const { w, learner, session } = await setup();
     const a = await learner('Mbarga', 'Aïcha');
     const b = await learner('Nkomo', 'Brice');
@@ -298,18 +376,32 @@ describe('Inscriptions — choix de l’agrément et session clôturée', () => 
     // La clôture arrive en S5.3 : on la simule en remplaçant la session par sa version clôturée.
     const stored = (await w.sessions.findById(s.id))!;
     w.sessions.items[w.sessions.items.indexOf(stored)] = TrainingSession.rehydrate({
-      id: s.id, trainingId: stored.trainingId, rhythm: 'DAY', startDate: stored.startDate, endDate: stored.endDate, roomId: stored.roomId, trainerId: stored.trainerId,
-      capacity: stored.capacity, status: 'CLOSED', cancelReason: null, createdAt: currentNow, version: 1,
+      id: s.id,
+      trainingId: stored.trainingId,
+      rhythm: 'DAY',
+      startDate: stored.startDate,
+      endDate: stored.endDate,
+      roomId: stored.roomId,
+      trainerId: stored.trainerId,
+      capacity: stored.capacity,
+      status: 'CLOSED',
+      cancelReason: null,
+      createdAt: currentNow,
+      version: 1,
     });
     await rejects(w.confirm.execute({ id: e.id, version: 1, access: inv, actor }), 'INVARIANT_VIOLATION', /plus ouverte/);
     await rejects(w.cancelEnrollment.execute({ id: e.id, version: 1, reason: 'x', access: inv, actor }), 'INVARIANT_VIOLATION', /clôturée/);
     await rejects(w.replace.execute({ id: e.id, version: 1, sessionId: other.id, access: inv, actor }), 'INVARIANT_VIOLATION', /clôturée/);
-    await rejects(w.enroll.execute({ sessionId: s.id, learnerId: (await learner('Autre', 'Paul')).id, approvalId: 'ap-places', access: am, actor }), 'INVARIANT_VIOLATION', /clôturée/);
+    await rejects(
+      w.enroll.execute({ sessionId: s.id, learnerId: (await learner('Autre', 'Paul')).id, approvalId: 'ap-places', access: am, actor }),
+      'INVARIANT_VIOLATION',
+      /clôturée/,
+    );
   });
 });
 
 describe('Inscriptions — liens avec les sessions', () => {
-  it('annuler une session place ses inscriptions « à replacer » sans les supprimer, libère l\'agrément et trace chacune', async () => {
+  it("annuler une session place ses inscriptions « à replacer » sans les supprimer, libère l'agrément et trace chacune", async () => {
     const { w, learner, session } = await setup();
     const a = await learner('Mbarga', 'Aïcha');
     const b = await learner('Nkomo', 'Brice');
@@ -317,19 +409,26 @@ describe('Inscriptions — liens avec les sessions', () => {
     const e1 = await w.enroll.execute({ sessionId: s.id, learnerId: a.id, approvalId: 'ap-sum', access: am, actor });
     const e2 = await w.enroll.execute({ sessionId: s.id, learnerId: b.id, approvalId: 'ap-sum', access: am, actor });
     await w.confirm.execute({ id: e2.id, version: 1, access: inv, actor });
-    const cancelled = await w.cancel.execute({ id: s.id, version: 1, reason: 'Pas assez d\'inscrits', actor });
+    const cancelled = await w.cancel.execute({ id: s.id, version: 1, reason: "Pas assez d'inscrits", actor });
     expect(cancelled.enrolled).toBe(0);
     expect(w.enrollments.locks).toBeGreaterThanOrEqual(3);
     expect((await w.getEnrollment.execute({ id: e1.id, access: inv })).status).toBe('TO_REPLACE');
     expect((await w.getEnrollment.execute({ id: e2.id, access: inv })).status).toBe('TO_REPLACE');
-    expect(w.audit.filter((r) => r.entityType === 'Enrollment' && r.action === AuditAction.Update && (r.newValue as { status?: string } | undefined)?.status === 'TO_REPLACE')).toHaveLength(2);
+    expect(
+      w.audit.filter(
+        (r) => r.entityType === 'Enrollment' && r.action === AuditAction.Update && (r.newValue as { status?: string } | undefined)?.status === 'TO_REPLACE',
+      ),
+    ).toHaveLength(2);
     // L'agrément est libéré : il couvre de nouveau deux certificats ; un « à replacer » se replace sur une autre session.
     const next = await session({ startDate: '2026-11-23' });
-    await expect(w.replace.execute({ id: e1.id, version: 1, sessionId: next.id, access: inv, actor })).resolves.toMatchObject({ status: 'PENDING', sessionId: next.id });
+    await expect(w.replace.execute({ id: e1.id, version: 1, sessionId: next.id, access: inv, actor })).resolves.toMatchObject({
+      status: 'PENDING',
+      sessionId: next.id,
+    });
     await rejects(w.confirm.execute({ id: e2.id, version: 1, access: inv, actor }), 'INVARIANT_VIOLATION', /Seule une inscription en attente/);
   });
 
-  it('la capacité d\'une session ne descend pas sous le nombre d\'inscrits', async () => {
+  it("la capacité d'une session ne descend pas sous le nombre d'inscrits", async () => {
     const { w, learner, session } = await setup();
     const [a, b] = [await learner('Mbarga', 'Aïcha'), await learner('Nkomo', 'Brice')];
     const s = await session({ capacity: 5 });
@@ -339,26 +438,31 @@ describe('Inscriptions — liens avec les sessions', () => {
     await expect(w.update.execute({ id: s.id, version: 1, capacity: 2, actor })).resolves.toMatchObject({ capacity: 2, enrolled: 2 });
   });
 
-  it('reporter une session conserve les inscrits, sauf si l\'un d\'eux serait inscrit à deux sessions qui se recouvrent', async () => {
+  it("reporter une session conserve les inscrits, sauf si l'un d'eux serait inscrit à deux sessions qui se recouvrent", async () => {
     const { w, learner, session } = await setup();
     const a = await learner('Mbarga', 'Aïcha');
     const s = await session();
     const other = await session({ trainingId: w.certTheory.id, roomId: w.salleCours.id, trainerId: w.externe.id, startDate: '2026-11-23', capacity: 5 });
     await w.enroll.execute({ sessionId: s.id, learnerId: a.id, approvalId: 'ap-places', access: am, actor });
     await w.enroll.execute({ sessionId: other.id, learnerId: a.id, approvalId: 'ap-places', access: am, actor });
-    await rejects(w.postpone.execute({ id: s.id, version: 1, startDate: '2026-11-23', reason: 'Salle indisponible', actor }), 'CONFLICT', /déjà inscrit à une autre session/);
+    await rejects(
+      w.postpone.execute({ id: s.id, version: 1, startDate: '2026-11-23', reason: 'Salle indisponible', actor }),
+      'CONFLICT',
+      /déjà inscrit à une autre session/,
+    );
     const moved = await w.postpone.execute({ id: s.id, version: 1, startDate: '2026-11-30', reason: 'Formateur indisponible', actor });
     expect(moved).toMatchObject({ startDate: '2026-11-30', enrolled: 1 });
   });
 
-  it('liste et lit les inscriptions selon la portée de l\'entreprise ; filtre par état', async () => {
+  it("liste et lit les inscriptions selon la portée de l'entreprise ; filtre par état", async () => {
     const { w, learner, session } = await setup();
     const a = await learner('Mbarga', 'Aïcha');
     const c2learner = await learner('Fotso', 'Paul', 'c2', otherAm);
     const s = await session({ capacity: 5 });
     const mine = await w.enroll.execute({ sessionId: s.id, learnerId: a.id, approvalId: 'ap-places', access: am, actor });
     const theirs = await w.enroll.execute({ sessionId: s.id, learnerId: c2learner.id, approvalId: 'ap-c2', access: otherAm, actor });
-    const ids = async (access: AccessContext, extra: Record<string, unknown> = {}) => (await w.listEnrollments.execute({ page: 1, pageSize: 20, access, ...extra })).items.map((e) => e.id).sort();
+    const ids = async (access: AccessContext, extra: Record<string, unknown> = {}) =>
+      (await w.listEnrollments.execute({ page: 1, pageSize: 20, access, ...extra })).items.map((e) => e.id).sort();
     expect(await ids(am)).toEqual([mine.id]);
     expect(await ids(otherAm)).toEqual([theirs.id]);
     expect(await ids(chef)).toEqual([mine.id]);

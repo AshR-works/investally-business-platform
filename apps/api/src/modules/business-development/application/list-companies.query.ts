@@ -62,7 +62,8 @@ export class ListCompaniesHandler {
     });
     const names = await this.owners.names(result.items.flatMap((c) => (c.ownerUserId ? [c.ownerUserId] : [])));
     // La valeur des opportunités suit la portée de lecture des opportunités : hors de cette portée, la colonne reste vide.
-    const sees = (ownerId: string | null) => query.opportunityVisibility.unrestricted || (ownerId !== null && query.opportunityVisibility.ownerIds.includes(ownerId));
+    const sees = (ownerId: string | null) =>
+      query.opportunityVisibility.unrestricted || (ownerId !== null && query.opportunityVisibility.ownerIds.includes(ownerId));
     const visible = result.items.filter((c) => sees(c.ownerUserId)).map((c) => c.id);
     const open = await this.totals.openByCompany(visible);
     return {

@@ -12,7 +12,10 @@ export const PAYOUT_STATUS: Record<string, { label: string; tone: 'neutral' | 'i
 };
 
 /** Filtre par état proposé dans la liste. */
-export const PAYOUT_STATUS_OPTIONS: readonly { value: string; label: string }[] = Object.entries(PAYOUT_STATUS).map(([value, s]) => ({ value, label: s.label }));
+export const PAYOUT_STATUS_OPTIONS: readonly { value: string; label: string }[] = Object.entries(PAYOUT_STATUS).map(([value, s]) => ({
+  value,
+  label: s.label,
+}));
 
 /** Le montant à verser, ou « À fixer » tant qu'un pourcentage n'a pas de montant d'agrément. */
 export function payoutAmountText(p: Pick<Payout, 'amount' | 'currency'>): string {

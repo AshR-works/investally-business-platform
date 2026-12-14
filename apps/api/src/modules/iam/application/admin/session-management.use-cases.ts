@@ -3,7 +3,12 @@ import { ActorContext, CLOCK, Clock, DomainError, UNIT_OF_WORK, UnitOfWork } fro
 import { AUDIT_READER, AUDIT_RECORDER, AuditAction, AuditReader, AuditRecorder, LoginHistoryPage } from '../../../audit';
 import { AccessContext, decideFor } from '@investally/acces';
 import {
-  REFRESH_TOKEN_REPOSITORY, RefreshTokenRepository, SESSION_REPOSITORY, SessionRepository, USER_REPOSITORY, UserRepository,
+  REFRESH_TOKEN_REPOSITORY,
+  RefreshTokenRepository,
+  SESSION_REPOSITORY,
+  SessionRepository,
+  USER_REPOSITORY,
+  UserRepository,
 } from '../../domain/auth-repositories';
 
 /**
@@ -79,7 +84,11 @@ export class RevokeSessionUseCase {
       await this.sessions.save(session);
       await this.refreshTokens.revokeBySession(session.id, now);
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'UserSession', entityId: session.id, action: AuditAction.SessionRevoke,
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'UserSession',
+        entityId: session.id,
+        action: AuditAction.SessionRevoke,
         newValue: { userId: session.userId, byOwner: session.userId === command.access.actorId },
       });
     });
@@ -109,7 +118,11 @@ export class RevokeUserSessionsUseCase {
       const revoked = await this.sessions.revokeAllOfUserExcept(command.targetUserId, null, now, 'Toutes les sessions révoquées par un administrateur');
       for (const sessionId of revoked) await this.refreshTokens.revokeBySession(sessionId, now);
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: command.targetUserId, action: AuditAction.SessionRevoke,
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: command.targetUserId,
+        action: AuditAction.SessionRevoke,
         newValue: { event: 'all_sessions_revoked', count: revoked.length },
       });
       return { revoked: revoked.length };
@@ -139,7 +152,11 @@ export class RevokeOtherSessionsUseCase {
       const revoked = await this.sessions.revokeAllOfUserExcept(command.userId, command.sessionId, now, 'Autres sessions révoquées par leur propriétaire');
       for (const sessionId of revoked) await this.refreshTokens.revokeBySession(sessionId, now);
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: command.userId, action: AuditAction.SessionRevoke,
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: command.userId,
+        action: AuditAction.SessionRevoke,
         newValue: { event: 'other_sessions_revoked', count: revoked.length, byOwner: true },
       });
       return { revoked: revoked.length };

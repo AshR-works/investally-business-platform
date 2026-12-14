@@ -44,7 +44,16 @@ export type ApprovalField = keyof ApprovalForm;
 export type ApprovalErrors = Partial<Record<ApprovalField, string>>;
 
 export const EMPTY_APPROVAL_FORM = (defaults: Partial<ApprovalForm> = {}, now: Date = new Date()): ApprovalForm => ({
-  opportunityId: '', amount: '', places: '', currency: 'XAF', receivedOn: todayIso(now), validUntil: '', requested: false, payerName: '', payerType: '', ...defaults,
+  opportunityId: '',
+  amount: '',
+  places: '',
+  currency: 'XAF',
+  receivedOn: todayIso(now),
+  validUntil: '',
+  requested: false,
+  payerName: '',
+  payerType: '',
+  ...defaults,
 });
 
 /**
@@ -57,8 +66,10 @@ export function validateApprovalFields(form: ApprovalForm, context: { today: str
   if (!form.opportunityId) errors.opportunityId = 'Choisissez l’opportunité.';
   const amount = form.amount.trim().replace(/\s/g, '').replace(',', '.');
   const places = form.places.trim();
-  if (amount && (!/^\d{1,12}(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0)) errors.amount = 'Le montant doit être un nombre positif (deux décimales au plus).';
-  if (places && (!/^\d{1,6}$/.test(places) || Number(places) < 1 || Number(places) > 100000)) errors.places = 'Le nombre de places doit être un entier positif.';
+  if (amount && (!/^\d{1,12}(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0))
+    errors.amount = 'Le montant doit être un nombre positif (deux décimales au plus).';
+  if (places && (!/^\d{1,6}$/.test(places) || Number(places) < 1 || Number(places) > 100000))
+    errors.places = 'Le nombre de places doit être un entier positif.';
   if (!amount && !places) {
     errors.amount = 'Indiquez le montant couvert, le nombre de places, ou les deux.';
   }
@@ -92,7 +103,9 @@ export function validateReceivedOn(received: string, context: { today: string; v
 
 /** Corps de l'enregistrement d'un agrément : seuls les champs renseignés partent. */
 export function buildApprovalBody(form: ApprovalForm): Record<string, unknown> {
-  const body: Record<string, unknown> = form.requested ? { opportunityId: form.opportunityId, requested: true } : { opportunityId: form.opportunityId, receivedOn: form.receivedOn.trim() };
+  const body: Record<string, unknown> = form.requested
+    ? { opportunityId: form.opportunityId, requested: true }
+    : { opportunityId: form.opportunityId, receivedOn: form.receivedOn.trim() };
   const amount = form.amount.trim();
   if (amount) body.amount = amount;
   const places = form.places.trim();
@@ -120,7 +133,12 @@ export function coverageText(a: Pick<Approval, 'amount' | 'currency' | 'places'>
 export type ApprovalAction = 'honor' | 'expire' | 'cancel';
 /** Les actions du panneau : clôturer un agrément, ou déclarer reçu un agrément demandé. */
 export type ApprovalPanelAction = ApprovalAction | 'receive';
-export const APPROVAL_ACTION_LABEL: Record<ApprovalPanelAction, string> = { receive: 'Déclarer reçu', honor: 'Honorer', expire: 'Déclarer expiré', cancel: 'Annuler l’agrément' };
+export const APPROVAL_ACTION_LABEL: Record<ApprovalPanelAction, string> = {
+  receive: 'Déclarer reçu',
+  honor: 'Honorer',
+  expire: 'Déclarer expiré',
+  cancel: 'Annuler l’agrément',
+};
 
 export interface ApprovalRights {
   honor: boolean;

@@ -15,7 +15,9 @@ export function CompanyContextBar({ ctx, section }: { ctx: CompanyContext; secti
     return (
       <div role="alert" className="error mb-4">
         <p className="m-0">{ctx.problem}</p>
-        <button type="button" className="secondary mt-2" onClick={ctx.clear}>Voir toutes les entreprises</button>
+        <button type="button" className="secondary mt-2" onClick={ctx.clear}>
+          Voir toutes les entreprises
+        </button>
       </div>
     );
   }
@@ -24,15 +26,34 @@ export function CompanyContextBar({ ctx, section }: { ctx: CompanyContext; secti
     <div className="mb-4 flex flex-col gap-2">
       <nav aria-label="Fil d’Ariane">
         <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0 text-[length:var(--text-sm)] text-ink-2">
-          <li><Link href="/companies" className="text-ink-2">Entreprises</Link></li>
+          <li>
+            <Link href="/companies" className="text-ink-2">
+              Entreprises
+            </Link>
+          </li>
           <li aria-hidden="true">›</li>
-          <li>{ctx.name ? <Link href={`/companies/${ctx.companyId}`} className="text-ink-2">{ctx.name}</Link> : '…'}</li>
+          <li>
+            {ctx.name ? (
+              <Link href={`/companies/${ctx.companyId}`} className="text-ink-2">
+                {ctx.name}
+              </Link>
+            ) : (
+              '…'
+            )}
+          </li>
           <li aria-hidden="true">›</li>
-          <li aria-current="page" className="font-semibold text-ink">{section}</li>
+          <li aria-current="page" className="font-semibold text-ink">
+            {section}
+          </li>
         </ol>
       </nav>
-      <div role="status" className="inline-flex w-fit max-w-full items-center gap-2 rounded-full border border-line-strong bg-surface px-3 py-1 text-[length:var(--text-sm)]">
-        <span className="truncate">Entreprise : <strong>{ctx.name ?? '…'}</strong></span>
+      <div
+        role="status"
+        className="inline-flex w-fit max-w-full items-center gap-2 rounded-full border border-line-strong bg-surface px-3 py-1 text-[length:var(--text-sm)]"
+      >
+        <span className="truncate">
+          Entreprise : <strong>{ctx.name ?? '…'}</strong>
+        </span>
         <button
           type="button"
           onClick={ctx.clear}

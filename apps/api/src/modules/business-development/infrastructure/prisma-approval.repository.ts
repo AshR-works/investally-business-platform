@@ -56,11 +56,18 @@ export class PrismaApprovalRepository implements ApprovalRepository {
     try {
       await this.prisma.db.approval.create({
         data: {
-          id: approval.id, companyId: approval.companyId, opportunityId: approval.opportunityId,
-          amount: approval.amount, currency: approval.currency, places: approval.places,
-          payerName: approval.payerName, payerType: approval.payerType,
+          id: approval.id,
+          companyId: approval.companyId,
+          opportunityId: approval.opportunityId,
+          amount: approval.amount,
+          currency: approval.currency,
+          places: approval.places,
+          payerName: approval.payerName,
+          payerType: approval.payerType,
           validUntil: approval.validUntil ? new Date(`${approval.validUntil}T00:00:00Z`) : null,
-          ...data, version: approval.version, createdAt: approval.createdAt,
+          ...data,
+          version: approval.version,
+          createdAt: approval.createdAt,
         },
       });
     } catch (e) {
@@ -100,7 +107,9 @@ export class PrismaApprovalRepository implements ApprovalRepository {
     ]);
     return {
       items: rows.map((r) => ({ approval: toDomain(r), companyName: r.company.name, opportunityTitle: r.opportunity.title })),
-      total, page: query.page, pageSize: query.pageSize,
+      total,
+      page: query.page,
+      pageSize: query.pageSize,
     };
   }
 }

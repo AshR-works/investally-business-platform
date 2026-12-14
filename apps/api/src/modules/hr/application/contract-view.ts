@@ -11,7 +11,15 @@ export interface ContractTypeView {
   version: number;
 }
 
-export const toContractTypeView = (t: ContractType): ContractTypeView => ({ id: t.id, code: t.code, label: t.label, fixedTerm: t.fixedTerm, active: t.active, sortOrder: t.sortOrder, version: t.version });
+export const toContractTypeView = (t: ContractType): ContractTypeView => ({
+  id: t.id,
+  code: t.code,
+  label: t.label,
+  fixedTerm: t.fixedTerm,
+  active: t.active,
+  sortOrder: t.sortOrder,
+  version: t.version,
+});
 
 /** Contrat tel que l'API l'expose : jamais de salaire, de pièce ni de motif libre. */
 export interface ContractView {

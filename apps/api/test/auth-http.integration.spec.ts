@@ -11,7 +11,9 @@ const JSON_HEADERS = { 'content-type': 'application/json', 'user-agent': 'recett
 /** Parcours HTTP complet sur l'application réelle (cookie, jetons, en-têtes, limitation de débit). */
 describeDb('Authentification HTTP (PostgreSQL)', () => {
   let t: TestApp;
-  beforeAll(async () => { t = await startTestApp(); }, 60_000);
+  beforeAll(async () => {
+    t = await startTestApp();
+  }, 60_000);
   afterAll(() => t.close());
 
   async function newUser(roles: RoleCode[] = [RoleCode.AccountManager]) {
@@ -36,7 +38,7 @@ describeDb('Authentification HTTP (PostgreSQL)', () => {
   }
 
   describe('D1 — connexion', () => {
-    it('renvoie le jeton d\'accès dans le corps et le refresh token UNIQUEMENT dans un cookie HttpOnly SameSite=Strict', async () => {
+    it("renvoie le jeton d'accès dans le corps et le refresh token UNIQUEMENT dans un cookie HttpOnly SameSite=Strict", async () => {
       const email = await newUser();
       const { res, body, cookie } = await loginAs(email);
 
@@ -156,7 +158,7 @@ describeDb('Authentification HTTP (PostgreSQL)', () => {
   });
 
   describe('D4 — déconnexion', () => {
-    it('204, puis le jeton d\'accès ET le cookie sont refusés immédiatement', async () => {
+    it("204, puis le jeton d'accès ET le cookie sont refusés immédiatement", async () => {
       const { body, cookie } = await loginAs(await newUser());
       const auth = { authorization: `Bearer ${body.accessToken}` };
 
@@ -210,7 +212,7 @@ describeDb('Authentification HTTP (PostgreSQL)', () => {
   });
 
   describe('D7 — erreurs', () => {
-    it("ne laisse fuiter ni trace ni détail technique, y compris sur route inconnue ou corps JSON cassé", async () => {
+    it('ne laisse fuiter ni trace ni détail technique, y compris sur route inconnue ou corps JSON cassé', async () => {
       const unknown = await get('/api/v1/n-existe-pas');
       expect(unknown.status).toBe(404);
       const broken = await fetch(`${t.baseUrl}/api/v1/auth/login`, { method: 'POST', headers: JSON_HEADERS, body: '{"email": ' });
@@ -221,8 +223,8 @@ describeDb('Authentification HTTP (PostgreSQL)', () => {
     });
   });
 
-  describe('CSRF — contrôle de l\'origine', () => {
-    it('refuse une origine inconnue (403) et accepte une origine autorisée ou l\'absence d\'Origin (client non navigateur)', async () => {
+  describe("CSRF — contrôle de l'origine", () => {
+    it("refuse une origine inconnue (403) et accepte une origine autorisée ou l'absence d'Origin (client non navigateur)", async () => {
       const { cookie } = await loginAs(await newUser());
       expect((await post('/api/v1/auth/refresh', undefined, { cookie, origin: 'https://evil.test' })).status).toBe(403);
       expect((await post('/api/v1/auth/login', { email: 'a@b.test', password: 'x' }, { origin: 'https://evil.test' })).status).toBe(403);
@@ -231,7 +233,7 @@ describeDb('Authentification HTTP (PostgreSQL)', () => {
   });
 
   describe('changement de mot de passe', () => {
-    it('204 ; l\'ancien mot de passe ne fonctionne plus ; une politique violée donne 400 ; sans jeton 401', async () => {
+    it("204 ; l'ancien mot de passe ne fonctionne plus ; une politique violée donne 400 ; sans jeton 401", async () => {
       const email = await newUser();
       const { body } = await loginAs(email);
       const auth = { authorization: `Bearer ${body.accessToken}` };
@@ -247,7 +249,7 @@ describeDb('Authentification HTTP (PostgreSQL)', () => {
     }, 60_000);
   });
 
-  it("expose Swagger hors production", async () => {
+  it('expose Swagger hors production', async () => {
     expect((await get('/api/docs')).status).toBe(200);
   });
 });

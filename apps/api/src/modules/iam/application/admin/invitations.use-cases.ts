@@ -1,11 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  APP_CONFIG, ActorContext, AppConfig, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork,
-} from '@investally/noyau';
+import { APP_CONFIG, ActorContext, AppConfig, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../../audit';
 import { EMAIL_SENDER, EmailSender } from '../../../notifications';
 import {
-  INVITATION_REPOSITORY, InvitationRepository, PASSWORD_HISTORY_REPOSITORY, PasswordHistoryRepository, USER_REPOSITORY,
+  INVITATION_REPOSITORY,
+  InvitationRepository,
+  PASSWORD_HISTORY_REPOSITORY,
+  PasswordHistoryRepository,
+  USER_REPOSITORY,
   UserRepository,
 } from '../../domain/auth-repositories';
 import { widestScope } from '@investally/acces';
@@ -99,7 +101,7 @@ export class InviteUserUseCase {
     // Défense en profondeur : même si la route est ouverte à un autre rôle un jour, créer un compte avec des rôles
     // exige le droit d'attribuer des rôles (sinon une session détournée pourrait inviter un SuperAdmin).
     if (widestScope(command.access.grants, 'iam.user.assign_role') === null) {
-      throw new DomainError('FORBIDDEN', 'Inviter un utilisateur avec des rôles exige le droit d\'attribuer des rôles');
+      throw new DomainError('FORBIDDEN', "Inviter un utilisateur avec des rôles exige le droit d'attribuer des rôles");
     }
     const email = Email.of(command.email);
     const roles = parseRoles(command.roles);
@@ -118,13 +120,31 @@ export class InviteUserUseCase {
 
       const expiresAt = new Date(now.getTime() + INVITATION_TTL_MS);
       await this.invitations.save({
-        id: this.ids.next(), userId: user.id, tokenHash: issued.hash, purpose: InvitationPurpose.Invitation, createdBy: command.actor.userId,
-        createdAt: now, expiresAt, usedAt: null, revokedAt: null,
+        id: this.ids.next(),
+        userId: user.id,
+        tokenHash: issued.hash,
+        purpose: InvitationPurpose.Invitation,
+        createdBy: command.actor.userId,
+        createdAt: now,
+        expiresAt,
+        usedAt: null,
+        revokedAt: null,
       });
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.Create,
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: user.id,
+        action: AuditAction.Create,
         // Jamais le jeton : seulement l'événement et l'échéance.
-        newValue: { email: email.value, displayName, roles, managerId: command.managerId ?? null, status: UserStatus.Pending, invitationExpiresAt: expiresAt.toISOString() },
+        newValue: {
+          email: email.value,
+          displayName,
+          roles,
+          managerId: command.managerId ?? null,
+          status: UserStatus.Pending,
+          invitationExpiresAt: expiresAt.toISOString(),
+        },
       });
       return { user, expiresAt };
     });
@@ -140,7 +160,11 @@ export class InviteUserUseCase {
     const result = await this.email.send({ to: user.email.value, ...message });
     if (!result.ok) {
       await this.audit.record({
-        actor, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.Update,
+        actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: user.id,
+        action: AuditAction.Update,
         newValue: { event: 'invitation_email_failed', reason: result.reason },
       });
     }
@@ -174,11 +198,22 @@ export class ResendInvitationUseCase {
       const now = this.clock.now();
       await this.invitations.revokeAllOfUser(found.id, now);
       await this.invitations.save({
-        id: this.ids.next(), userId: found.id, tokenHash: issued.hash, purpose: InvitationPurpose.Invitation, createdBy: command.actor.userId,
-        createdAt: now, expiresAt: new Date(now.getTime() + INVITATION_TTL_MS), usedAt: null, revokedAt: null,
+        id: this.ids.next(),
+        userId: found.id,
+        tokenHash: issued.hash,
+        purpose: InvitationPurpose.Invitation,
+        createdBy: command.actor.userId,
+        createdAt: now,
+        expiresAt: new Date(now.getTime() + INVITATION_TTL_MS),
+        usedAt: null,
+        revokedAt: null,
       });
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'User', entityId: found.id, action: AuditAction.Update,
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'User',
+        entityId: found.id,
+        action: AuditAction.Update,
         newValue: { event: 'invitation_resent' },
       });
       return found;
@@ -218,7 +253,11 @@ export class AcceptInvitationUseCase {
     const now = this.clock.now();
 
     if (!record || record.purpose !== InvitationPurpose.Invitation || evaluateInvitation(record, now) !== 'VALID') {
-      await this.deny(command.actor, record?.id ?? 'unknown', !record ? 'UNKNOWN' : record.purpose !== InvitationPurpose.Invitation ? 'WRONG_PURPOSE' : evaluateInvitation(record, now));
+      await this.deny(
+        command.actor,
+        record?.id ?? 'unknown',
+        !record ? 'UNKNOWN' : record.purpose !== InvitationPurpose.Invitation ? 'WRONG_PURPOSE' : evaluateInvitation(record, now),
+      );
       throw new DomainError('VALIDATION', INVALID_LINK);
     }
 
@@ -255,7 +294,11 @@ export class AcceptInvitationUseCase {
     await this.users.save(user);
     await this.history.add({ id: this.ids.next(), userId: user.id, passwordHash, createdAt: now });
     await this.audit.record({
-      actor: { ...actor, userId: user.id }, module: 'iam', entityType: 'User', entityId: user.id, action: AuditAction.Update,
+      actor: { ...actor, userId: user.id },
+      module: 'iam',
+      entityType: 'User',
+      entityId: user.id,
+      action: AuditAction.Update,
       newValue: { event: 'invitation_accepted', invitationId: recordId },
     });
     return { ok: true };
@@ -264,7 +307,11 @@ export class AcceptInvitationUseCase {
   /** Trace un lien refusé (motif interne : inconnu, expiré, utilisé, révoqué) sans jamais écrire le jeton. */
   private async deny(actor: ActorContext, entityId: string, reason: string): Promise<void> {
     await this.audit.record({
-      actor, module: 'iam', entityType: 'UserInvitation', entityId, action: AuditAction.AccessDenied,
+      actor,
+      module: 'iam',
+      entityType: 'UserInvitation',
+      entityId,
+      action: AuditAction.AccessDenied,
       newValue: { reason },
     });
   }

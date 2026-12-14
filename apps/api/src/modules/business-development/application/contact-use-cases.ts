@@ -1,7 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, Page, UNIT_OF_WORK, UnitOfWork,
-} from '@investally/noyau';
+import { ActorContext, CLOCK, Clock, DomainError, ID_GENERATOR, IdGenerator, Page, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import { decideFor } from '../../iam';
 import type { AccessContext, Visibility } from '../../iam';
@@ -24,7 +22,11 @@ async function companyInScope(companies: CompanyRepository, id: string, access: 
 
 /** Contact et entreprise visibles de l'appelant (la visibilité d'un contact suit celle de son entreprise). */
 async function contactInScope(
-  contacts: ContactRepository, companies: CompanyRepository, id: string, access: AccessContext, permission: string,
+  contacts: ContactRepository,
+  companies: CompanyRepository,
+  id: string,
+  access: AccessContext,
+  permission: string,
 ): Promise<{ contact: Contact; company: Company }> {
   const contact = await contacts.findById(id);
   const company = contact ? await companies.findById(contact.companyId) : null;
@@ -33,7 +35,8 @@ async function contactInScope(
 }
 
 function assertWritable(company: Company): void {
-  if (company.status === CompanyStatus.Archived) throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses contacts ne sont plus modifiables");
+  if (company.status === CompanyStatus.Archived)
+    throw new DomainError('INVARIANT_VIOLATION', "L'entreprise est archivée : ses contacts ne sont plus modifiables");
 }
 
 /**
@@ -81,7 +84,14 @@ export class RegisterContactUseCase {
       await assertNoDuplicate(this.contacts, contact, command.allowDuplicate);
       await this.contacts.save(contact);
       const view = toContactView(contact, company.name.value);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Contact', entityId: contact.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Contact',
+        entityId: contact.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -122,7 +132,15 @@ export class UpdateContactUseCase {
       await assertNoDuplicate(this.contacts, contact, command.allowDuplicate, contact.id);
       await this.contacts.save(contact);
       const after = toContactView((await this.contacts.findById(contact.id)) ?? contact, company.name.value);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Contact', entityId: contact.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Contact',
+        entityId: contact.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -143,7 +161,14 @@ export class DeleteContactUseCase {
       const { contact, company } = await contactInScope(this.contacts, this.companies, command.id, command.access, 'bd.contact.delete');
       assertWritable(company);
       await this.contacts.remove(contact.id);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Contact', entityId: contact.id, action: AuditAction.Delete, oldValue: { ...toContactView(contact, company.name.value) } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Contact',
+        entityId: contact.id,
+        action: AuditAction.Delete,
+        oldValue: { ...toContactView(contact, company.name.value) },
+      });
     });
   }
 }
@@ -172,7 +197,15 @@ export class ListContactsHandler {
     @Inject(COMPANY_REPOSITORY) private readonly companies: CompanyRepository,
   ) {}
 
-  async execute(query: { page: number; pageSize: number; search?: string; companyId?: string; role?: string; visibility: Visibility; access: AccessContext }): Promise<Page<ContactView>> {
+  async execute(query: {
+    page: number;
+    pageSize: number;
+    search?: string;
+    companyId?: string;
+    role?: string;
+    visibility: Visibility;
+    access: AccessContext;
+  }): Promise<Page<ContactView>> {
     if (query.companyId) await companyInScope(this.companies, query.companyId, query.access, 'bd.contact.read');
     const role = query.role && Object.values(ContactRole).includes(query.role as ContactRole) ? (query.role as ContactRole) : undefined;
     const result = await this.contacts.list({

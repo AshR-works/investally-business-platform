@@ -3,7 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { refreshAccessToken } from '../lib/api';
 import {
-  ACTIVITY_WRITE_MS, activityKey, effectiveLimitMs, formatRemaining, idleState, isRealGesture, LOGOUT_REASON_KEY, needsKeepAlive, readStamp, refreshKey, remainingSeconds, shouldAnnounce, TRIAL_MINUTES_KEY,
+  ACTIVITY_WRITE_MS,
+  activityKey,
+  effectiveLimitMs,
+  formatRemaining,
+  idleState,
+  isRealGesture,
+  LOGOUT_REASON_KEY,
+  needsKeepAlive,
+  readStamp,
+  refreshKey,
+  remainingSeconds,
+  shouldAnnounce,
+  TRIAL_MINUTES_KEY,
 } from '../lib/inactivity';
 
 const GESTURES = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'mousemove', 'scroll'] as const;
@@ -40,6 +52,7 @@ export function InactivityGuard({ platform, limitMs: platformLimitMs, onExpire }
   const refreshed = refreshKey(platform);
   const memory = useRef({ activity: Date.now(), refresh: Date.now(), written: 0 });
   const [remaining, setRemaining] = useState<number | null>(null);
+  const enAvertissement = remaining !== null;
   const [announcement, setAnnouncement] = useState('');
   const announced = useRef<number | null>(null);
   // Drapeau synchrone : l'avertissement est ouvert dès que l'horloge le décide, sans attendre que React ait réarmé les écouteurs.
@@ -49,19 +62,25 @@ export function InactivityGuard({ platform, limitMs: platformLimitMs, onExpire }
   const expire = useRef(onExpire);
   expire.current = onExpire;
 
-  const markActivity = useCallback((now = Date.now()) => {
-    memory.current.activity = now;
-    if (now - memory.current.written >= ACTIVITY_WRITE_MS) {
-      memory.current.written = now;
-      store(activity, now);
-    }
-  }, [activity]);
+  const markActivity = useCallback(
+    (now = Date.now()) => {
+      memory.current.activity = now;
+      if (now - memory.current.written >= ACTIVITY_WRITE_MS) {
+        memory.current.written = now;
+        store(activity, now);
+      }
+    },
+    [activity],
+  );
 
-  const keepAlive = useCallback(async (now = Date.now()) => {
-    memory.current.refresh = now;
-    store(refreshed, now);
-    await refreshAccessToken();
-  }, [refreshed]);
+  const keepAlive = useCallback(
+    async (now = Date.now()) => {
+      memory.current.refresh = now;
+      store(refreshed, now);
+      await refreshAccessToken();
+    },
+    [refreshed],
+  );
 
   const stay = useCallback(() => {
     const now = Date.now();
@@ -146,15 +165,20 @@ export function InactivityGuard({ platform, limitMs: platformLimitMs, onExpire }
       document.removeEventListener('visibilitychange', onReturn);
       window.removeEventListener('focus', onReturn);
     };
-  }, [activity, refreshed, limitMs, keepAlive, remaining === null]);
+    // Voulu : la minuterie ne se recrée qu'au passage en avertissement (une seconde) ou au retour à la normale (quinze secondes),
+    // pas à chaque seconde décomptée.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activity, refreshed, limitMs, keepAlive, enAvertissement]);
 
   useEffect(() => {
-    if (remaining !== null) stayButton.current?.focus();
-  }, [remaining !== null]);
+    if (enAvertissement) stayButton.current?.focus();
+  }, [enAvertissement]);
 
   return (
     <>
-      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </p>
       {remaining !== null && (
         <div className="overlay" role="presentation">
           <div
@@ -179,11 +203,23 @@ export function InactivityGuard({ platform, limitMs: platformLimitMs, onExpire }
             </div>
             <div className="dialog-body">
               <p id="inactivite-texte">
-                Sans activité de votre part, vous serez déconnecté dans <strong>{formatRemaining(remaining)}</strong>. Vos saisies non enregistrées seraient perdues.
+                Sans activité de votre part, vous serez déconnecté dans <strong>{formatRemaining(remaining)}</strong>. Vos saisies non enregistrées seraient
+                perdues.
               </p>
               <div className="row end mb-4">
-                <button type="button" className="secondary" onClick={() => { expiring.current = true; void expire.current(); }}>Se déconnecter</button>
-                <button type="button" ref={stayButton} onClick={stay}>Rester connecté</button>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    expiring.current = true;
+                    void expire.current();
+                  }}
+                >
+                  Se déconnecter
+                </button>
+                <button type="button" ref={stayButton} onClick={stay}>
+                  Rester connecté
+                </button>
               </div>
             </div>
           </div>

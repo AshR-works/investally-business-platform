@@ -1,6 +1,15 @@
 import { checkPasswordPolicy } from '../modules/iam/domain/password-policy';
 import { Plateforme, ROLES_FINANCE, RoleCode } from '@investally/acces';
-import { assertNotProduction, DEMO_USERS, demoAccountInfo, generateDemoPassword, parseApplicationUrls, PLATEFORME_NON_LANCEE, plateformesDe, withDemoInfo } from './demo-users.logic';
+import {
+  assertNotProduction,
+  DEMO_USERS,
+  demoAccountInfo,
+  generateDemoPassword,
+  parseApplicationUrls,
+  PLATEFORME_NON_LANCEE,
+  plateformesDe,
+  withDemoInfo,
+} from './demo-users.logic';
 
 describe('comptes de démonstration', () => {
   it("couvre tous les rôles sauf SuperAdmin (réservé à l'ancienne API, D93)", () => {
@@ -57,21 +66,35 @@ describe('champ « info » du fichier des comptes de démonstration', () => {
     const financeSeule = (u: (typeof DEMO_USERS)[number]) => [u.role, ...(u.extraRoles ?? [])].every((r) => ROLES_FINANCE.has(r));
     for (const user of DEMO_USERS.filter(financeSeule)) expect([user.email, plateformesDe(user)]).toEqual([user.email, [Plateforme.Finance]]);
     for (const user of DEMO_USERS.filter((u) => !financeSeule(u) && !['admin2', 'superviseur', 'secours'].some((p) => u.email.startsWith(`${p}@`)))) {
-      expect([user.email, plateformesDe(user).includes(Plateforme.Administration), plateformesDe(user).includes(Plateforme.Rh)]).toEqual([user.email, false, true]);
+      expect([user.email, plateformesDe(user).includes(Plateforme.Administration), plateformesDe(user).includes(Plateforme.Rh)]).toEqual([
+        user.email,
+        false,
+        true,
+      ]);
     }
   });
 
   it("donne l'adresse des applications lancées par la pile, et signale les autres", () => {
-    expect(demoAccountInfo(byEmail('admin2'), urls)).toEqual([{ application: 'Administration', adresse: 'http://127.0.0.1:3003', type_acces: expect.stringContaining('Administrateur des comptes') }]);
+    expect(demoAccountInfo(byEmail('admin2'), urls)).toEqual([
+      { application: 'Administration', adresse: 'http://127.0.0.1:3003', type_acces: expect.stringContaining('Administrateur des comptes') },
+    ]);
     const direction = demoAccountInfo(byEmail('direction'), urls);
-    expect(direction.map((i) => [i.application, i.adresse])).toEqual([['RH', 'http://127.0.0.1:3002'], ['CRM', PLATEFORME_NON_LANCEE]]);
+    expect(direction.map((i) => [i.application, i.adresse])).toEqual([
+      ['RH', 'http://127.0.0.1:3002'],
+      ['CRM', PLATEFORME_NON_LANCEE],
+    ]);
     expect(demoAccountInfo(byEmail('rh'), new Map())[0].adresse).toBe(PLATEFORME_NON_LANCEE);
   });
 
   it('recalcule « info » en tête sans toucher au mot de passe ; une ligne inconnue reste intacte', () => {
     const before = [
       { email: byEmail('rh').email, role: 'HR', password: 'secret-1' },
-      { info: [{ application: 'ancienne', adresse: 'x', type_acces: 'périmé' }], email: byEmail('superviseur').email, role: 'SUPERVISOR', password: 'secret-2' },
+      {
+        info: [{ application: 'ancienne', adresse: 'x', type_acces: 'périmé' }],
+        email: byEmail('superviseur').email,
+        role: 'SUPERVISOR',
+        password: 'secret-2',
+      },
       { email: 'autre@exemple.test', role: 'HR', password: 'secret-3' },
     ];
     const after = withDemoInfo(before, urls);
@@ -82,7 +105,7 @@ describe('champ « info » du fichier des comptes de démonstration', () => {
     expect(JSON.stringify(withDemoInfo(after, urls))).toBe(JSON.stringify(after));
   });
 
-  it('refuse une liste d\'adresses mal formée', () => {
+  it("refuse une liste d'adresses mal formée", () => {
     expect(parseApplicationUrls(undefined).size).toBe(0);
     expect(parseApplicationUrls(' rh=http://a , ').get(Plateforme.Rh)).toBe('http://a');
     expect(() => parseApplicationUrls('PAIE=http://a')).toThrow('plateforme inconnue');

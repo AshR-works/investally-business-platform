@@ -68,13 +68,27 @@ export class RegisterAmbassadorUseCase {
   async execute(command: RegisterAmbassadorCommand): Promise<AmbassadorView> {
     return this.unitOfWork.run(async () => {
       // Le créateur devient responsable : le droit de créer s'évalue donc sur lui-même.
-      if (!decideFor(command.access, 'bd.ambassador.create', command.access.actorId).allowed) throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de créer un ambassadeur");
+      if (!decideFor(command.access, 'bd.ambassador.create', command.access.actorId).allowed)
+        throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de créer un ambassadeur");
       const company = await companyVisible(this.companies, command.companyId, command.access);
-      const ambassador = Ambassador.register({ ...command, id: this.ids.next(), ownerUserId: command.access.actorId, companyId: company?.id ?? null, now: this.clock.now() });
+      const ambassador = Ambassador.register({
+        ...command,
+        id: this.ids.next(),
+        ownerUserId: command.access.actorId,
+        companyId: company?.id ?? null,
+        now: this.clock.now(),
+      });
       await assertEmailFree(this.ambassadors, ambassador);
       await this.ambassadors.save(ambassador);
       const view = toAmbassadorView(ambassador, company?.name.value ?? null);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Ambassador', entityId: ambassador.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Ambassador',
+        entityId: ambassador.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -119,7 +133,15 @@ export class UpdateAmbassadorUseCase {
       await this.ambassadors.save(ambassador);
       const saved = (await this.ambassadors.findById(ambassador.id)) ?? ambassador;
       const after = toAmbassadorView(saved, company?.name.value ?? null);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Ambassador', entityId: ambassador.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Ambassador',
+        entityId: ambassador.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -166,7 +188,15 @@ export class SetAmbassadorStatusUseCase {
       await this.ambassadors.save(ambassador);
       const saved = (await this.ambassadors.findById(ambassador.id)) ?? ambassador;
       const after = toAmbassadorView(saved, company?.name.value ?? null);
-      await this.audit.record({ actor: command.actor, module: 'business-development', entityType: 'Ambassador', entityId: ambassador.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'business-development',
+        entityType: 'Ambassador',
+        entityId: ambassador.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }

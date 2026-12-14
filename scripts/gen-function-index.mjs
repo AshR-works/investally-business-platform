@@ -27,12 +27,18 @@ function walk(dir) {
   return out.sort();
 }
 
-const DECLARATION = /^\s*(export\s+)?(default\s+)?(abstract\s+)?(async\s+)?(function\*?\s+\w+|class\s+\w+|interface\s+\w+|type\s+\w+|const\s+\w+\s*=|(?:public\s+|private\s+|protected\s+|static\s+)*(?:async\s+)?(?:get\s+|set\s+)?\w+\s*(?:<[^>]*>)?\s*\()/;
+const DECLARATION =
+  /^\s*(export\s+)?(default\s+)?(abstract\s+)?(async\s+)?(function\*?\s+\w+|class\s+\w+|interface\s+\w+|type\s+\w+|const\s+\w+\s*=|(?:public\s+|private\s+|protected\s+|static\s+)*(?:async\s+)?(?:get\s+|set\s+)?\w+\s*(?:<[^>]*>)?\s*\()/;
 
 /** Première phrase d'un bloc JSDoc, sur une ligne. */
 function summary(block) {
   const text = block
-    .map((line) => line.replace(/^\s*\/\*\*\s?/, '').replace(/\s*\*\/\s*$/, '').replace(/^\s*\*\s?/, ''))
+    .map((line) =>
+      line
+        .replace(/^\s*\/\*\*\s?/, '')
+        .replace(/\s*\*\/\s*$/, '')
+        .replace(/^\s*\*\s?/, ''),
+    )
     .filter((line) => line.trim() && !line.trim().startsWith('@'))
     .join(' ')
     .replace(/\s+/g, ' ')
@@ -65,7 +71,7 @@ for (const source of SOURCES) {
     const lines = readFileSync(file, 'utf8').split('\n');
     const rows = [];
     for (let i = 0; i < lines.length; i++) {
-      if (!lines[i].trim().endsWith('*/') || !lines[i].trim().startsWith('/**') && !lines[i].trim().startsWith('*')) continue;
+      if (!lines[i].trim().endsWith('*/') || (!lines[i].trim().startsWith('/**') && !lines[i].trim().startsWith('*'))) continue;
       // début du bloc
       let start = i;
       while (start > 0 && !lines[start].trim().startsWith('/**')) start--;

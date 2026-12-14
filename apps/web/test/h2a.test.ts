@@ -5,7 +5,7 @@ import { applyInput, backspaceOnEmpty, digitsOnly, nextFocus } from '../lib/otp'
 import { passwordRules } from '../lib/password';
 
 describe('règles du mot de passe affichées en direct', () => {
-  it('rien n\'est respecté tant que le champ est vide', () => {
+  it("rien n'est respecté tant que le champ est vide", () => {
     expect(passwordRules('')).toEqual([{ label: 'Au moins 12 caractères', met: false }]);
   });
   it('avec une adresse connue, aucune règle respectée sur un champ vide', () => {
@@ -15,7 +15,7 @@ describe('règles du mot de passe affichées en direct', () => {
     expect(passwordRules('court')[0].met).toBe(false);
     expect(passwordRules('Zebra-Lampe-Nuage')[0].met).toBe(true);
   });
-  it('la règle sur l\'identifiant e-mail n\'apparaît que si l\'adresse est connue et assez longue', () => {
+  it("la règle sur l'identifiant e-mail n'apparaît que si l'adresse est connue et assez longue", () => {
     expect(passwordRules('Zebra-Lampe-Nuage').map((r) => r.label)).toEqual(['Au moins 12 caractères']);
     const rules = passwordRules('prenom.nom-123456', 'prenom.nom@exemple.test');
     expect(rules.map((r) => r.label)).toContain('Ne contient pas votre identifiant e-mail');
@@ -23,13 +23,13 @@ describe('règles du mot de passe affichées en direct', () => {
   });
 });
 
-describe('erreurs d\'authentification', () => {
+describe("erreurs d'authentification", () => {
   it('reconnaît la limitation de débit (429) et elle seule', () => {
     expect(isRateLimited(new ApiError(429, 'TOO_MANY', 'x'))).toBe(true);
     expect(isRateLimited(new ApiError(401, 'UNAUTHENTICATED', 'x'))).toBe(false);
     expect(isRateLimited(new Error('réseau'))).toBe(false);
   });
-  it('garde le message du serveur tel quel (jamais enrichi : pas d\'énumération de comptes)', () => {
+  it("garde le message du serveur tel quel (jamais enrichi : pas d'énumération de comptes)", () => {
     expect(authErrorMessage(new ApiError(401, 'UNAUTHENTICATED', 'Identifiants invalides'), 'repli')).toBe('Identifiants invalides');
   });
   it('texte propre pour la limitation de débit, texte de repli pour une panne', () => {
@@ -75,4 +75,3 @@ describe('saisie du code en six cases', () => {
     expect(nextFocus('123456')).toBe(5);
   });
 });
-

@@ -124,12 +124,17 @@ export function validateLaunch(form: LaunchForm): LaunchErrors {
   if (form.kind !== 'ONBOARDING' && form.kind !== 'OFFBOARDING') errors.kind = 'Choisissez la nature du parcours.';
   if (form.referenceDate) {
     const date = new Date(`${form.referenceDate}T00:00:00Z`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.referenceDate) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== form.referenceDate) errors.referenceDate = 'Indiquez une date valide.';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.referenceDate) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== form.referenceDate)
+      errors.referenceDate = 'Indiquez une date valide.';
   }
   return errors;
 }
 
-export const launchBody = (form: LaunchForm): Record<string, unknown> => ({ employeeId: form.employeeId, kind: form.kind, ...(form.referenceDate ? { referenceDate: form.referenceDate } : {}) });
+export const launchBody = (form: LaunchForm): Record<string, unknown> => ({
+  employeeId: form.employeeId,
+  kind: form.kind,
+  ...(form.referenceDate ? { referenceDate: form.referenceDate } : {}),
+});
 
 // ─────────────────────────────── Modifier un modèle ───────────────────────────────
 
@@ -176,7 +181,8 @@ export function validateRows(rows: readonly TemplateRow[]): { rows: RowErrors[];
       seen.set(key, i);
     }
     const n = Number(row.offset);
-    if (!/^-?\d+$/.test(row.offset.trim()) || !Number.isInteger(n) || Math.abs(n) > MAX_OFFSET_DAYS) out[i].offset = `Un nombre entier de jours entre -${MAX_OFFSET_DAYS} et ${MAX_OFFSET_DAYS}.`;
+    if (!/^-?\d+$/.test(row.offset.trim()) || !Number.isInteger(n) || Math.abs(n) > MAX_OFFSET_DAYS)
+      out[i].offset = `Un nombre entier de jours entre -${MAX_OFFSET_DAYS} et ${MAX_OFFSET_DAYS}.`;
   });
   return { rows: out, list };
 }

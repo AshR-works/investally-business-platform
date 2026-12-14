@@ -1,6 +1,4 @@
-import {
-  Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req, Res, StreamableFile,
-} from '@nestjs/common';
+import { Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req, Res, StreamableFile } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
@@ -8,7 +6,12 @@ import { actorContextFrom } from '@investally/noyau';
 import { Access, CurrentActor, Protected } from '../../iam';
 import type { AccessContext, AuthenticatedActor } from '../../iam';
 import {
-  AddDocumentVersionUseCase, ArchiveDocumentUseCase, DownloadDocumentUseCase, GetDocumentHandler, ListDocumentsHandler, UploadDocumentUseCase,
+  AddDocumentVersionUseCase,
+  ArchiveDocumentUseCase,
+  DownloadDocumentUseCase,
+  GetDocumentHandler,
+  ListDocumentsHandler,
+  UploadDocumentUseCase,
 } from '../application/document-use-cases';
 import { MAX_UPLOAD_BYTES, uploadRules } from '../application/upload-rules';
 import { DownloadQueryDto, ListDocumentsQueryDto, NewVersionQueryDto, UploadDocumentQueryDto } from './dto/documents.dto';
@@ -75,7 +78,13 @@ export class DocumentsController {
   @HttpCode(201)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Protected('docs.document.create')
-  async newVersion(@Param('id', ParseUUIDPipe) id: string, @Query() query: NewVersionQueryDto, @Req() req: Request, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor) {
+  async newVersion(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: NewVersionQueryDto,
+    @Req() req: Request,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+  ) {
     const bytes = await readBinaryBody(req, MAX_UPLOAD_BYTES);
     return this.addVersion.execute({ documentId: id, fileName: query.fileName, bytes, access, actor: actorContextFrom(req, actor) });
   }
@@ -85,8 +94,12 @@ export class DocumentsController {
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Protected('docs.document.download')
   async downloadVersion(
-    @Param('id', ParseUUIDPipe) id: string, @Query() query: DownloadQueryDto, @Req() req: Request,
-    @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Res({ passthrough: true }) res: Response,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: DownloadQueryDto,
+    @Req() req: Request,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Res({ passthrough: true }) res: Response,
   ) {
     const file = await this.download.execute({ id, versionNumber: query.version, access, actor: actorContextFrom(req, actor) });
     noStore(res);
@@ -104,7 +117,12 @@ export class DocumentsController {
   @Post(':id/archive')
   @HttpCode(204)
   @Protected('docs.document.delete')
-  async archiveDocument(@Param('id', ParseUUIDPipe) id: string, @Req() req: Request, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor): Promise<void> {
+  async archiveDocument(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: Request,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+  ): Promise<void> {
     await this.archive.execute({ id, access, actor: actorContextFrom(req, actor) });
   }
 }

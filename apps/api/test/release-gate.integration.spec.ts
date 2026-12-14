@@ -53,7 +53,17 @@ describeDb('Publication de la V1 (HTTP + PostgreSQL)', () => {
 
   it('un domaine non publié répond « introuvable », même à qui a le droit', async () => {
     const direction = await as(RoleCode.Direction);
-    for (const path of ['/api/v1/companies', '/api/v1/contacts', '/api/v1/offers', '/api/v1/approvals', '/api/v1/commissions', '/api/v1/programs', '/api/v1/sessions', '/api/v1/enrollments', '/api/v1/learners']) {
+    for (const path of [
+      '/api/v1/companies',
+      '/api/v1/contacts',
+      '/api/v1/offers',
+      '/api/v1/approvals',
+      '/api/v1/commissions',
+      '/api/v1/programs',
+      '/api/v1/sessions',
+      '/api/v1/enrollments',
+      '/api/v1/learners',
+    ]) {
       const res = await api.call('GET', path, direction);
       expect([path, res.status]).toEqual([path, 404]);
       expect(JSON.stringify(res.body)).toMatch(/prochaine mise à jour/);
@@ -71,7 +81,10 @@ describeDb('Publication de la V1 (HTTP + PostgreSQL)', () => {
 
   it('les routes sans permission (santé, connexion, profil) restent ouvertes', async () => {
     expect((await api.call('GET', '/health/live')).status).toBe(200);
-    const login = await api.call('POST', '/api/v1/auth/login', { body: { email: 'inconnu@exemple.test', password: 'mauvais mot de passe long 123' }, ip: ip() });
+    const login = await api.call('POST', '/api/v1/auth/login', {
+      body: { email: 'inconnu@exemple.test', password: 'mauvais mot de passe long 123' },
+      ip: ip(),
+    });
     expect([400, 401]).toContain(login.status);
   });
 

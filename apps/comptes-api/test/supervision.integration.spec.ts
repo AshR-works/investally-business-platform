@@ -16,7 +16,10 @@ describeDb('Supervision et compte de secours (PostgreSQL)', () => {
 
   beforeAll(async () => {
     // Une fausse API RH qui répond, et une sonde vers un port fermé : la supervision doit montrer l'une en marche, l'autre en panne.
-    rh = createServer((req, res) => { res.statusCode = req.url === '/health/ready' ? 200 : 404; res.end('{"status":"ok"}'); });
+    rh = createServer((req, res) => {
+      res.statusCode = req.url === '/health/ready' ? 200 : 404;
+      res.end('{"status":"ok"}');
+    });
     await new Promise<void>((resolve) => rh.listen(0, '127.0.0.1', resolve));
     const port = (rh.address() as AddressInfo).port;
     process.env.SERVICE_HEALTH_URLS = `RH=http://127.0.0.1:${port}/health/ready;FINANCE=http://127.0.0.1:1/health/ready`;
@@ -25,7 +28,8 @@ describeDb('Supervision et compte de secours (PostgreSQL)', () => {
   afterAll(async () => {
     await t.close();
     await new Promise<void>((resolve) => rh.close(() => resolve()));
-    if (previous === undefined) delete process.env.SERVICE_HEALTH_URLS; else process.env.SERVICE_HEALTH_URLS = previous;
+    if (previous === undefined) delete process.env.SERVICE_HEALTH_URLS;
+    else process.env.SERVICE_HEALTH_URLS = previous;
   });
 
   let ipCounter = 0;
@@ -49,11 +53,18 @@ describeDb('Supervision et compte de secours (PostgreSQL)', () => {
     }
     const target = await createUserWithRoles(t, [RoleCode.Support]);
     for (const [method, path] of [
-      ['GET', '/api/v1/admin/users'], ['GET', '/api/v1/admin/requests'], ['GET', '/api/v1/admin/exports/users'],
-      ['POST', `/api/v1/admin/users/${target.id}/disable`], ['POST', `/api/v1/admin/users/${target.id}/sessions/revoke`],
+      ['GET', '/api/v1/admin/users'],
+      ['GET', '/api/v1/admin/requests'],
+      ['GET', '/api/v1/admin/exports/users'],
+      ['POST', `/api/v1/admin/users/${target.id}/disable`],
+      ['POST', `/api/v1/admin/users/${target.id}/sessions/revoke`],
       ['PUT', `/api/v1/admin/users/${target.id}/roles`],
     ] as const) {
-      const res = await api.call(method, path, { token: supervisor.session.token, ip: supervisor.ip, body: method === 'PUT' ? { roles: ['SUPPORT'] } : method === 'POST' ? {} : undefined });
+      const res = await api.call(method, path, {
+        token: supervisor.session.token,
+        ip: supervisor.ip,
+        body: method === 'PUT' ? { roles: ['SUPPORT'] } : method === 'POST' ? {} : undefined,
+      });
       expect([method, path, res.status]).toEqual([method, path, 403]);
     }
   });
@@ -81,11 +92,15 @@ describeDb('Supervision et compte de secours (PostgreSQL)', () => {
     expect(after.body.items.some((s: { id: string }) => s.id === hr.session.sessionId)).toBe(false);
   });
 
-  it("connexions, refus et journal : chaque flux ne montre que ses actions, du plus récent au plus ancien, avec un curseur", async () => {
+  it('connexions, refus et journal : chaque flux ne montre que ses actions, du plus récent au plus ancien, avec un curseur', async () => {
     const supervisor = await sessionOf([RoleCode.Supervisor]);
     const hr = await sessionOf([RoleCode.Hr], Plateforme.Rh);
     // Un échec de connexion, un refus d'accès (le compte RH sur une route d'administration) et une action sur un compte.
-    await api.call('POST', '/api/v1/auth/login', { body: { email: hr.email, password: 'mauvais mot de passe 42' }, ip: hr.ip, headers: { origin: ORIGINES[Plateforme.Rh] } });
+    await api.call('POST', '/api/v1/auth/login', {
+      body: { email: hr.email, password: 'mauvais mot de passe 42' },
+      ip: hr.ip,
+      headers: { origin: ORIGINES[Plateforme.Rh] },
+    });
     expect((await get(hr, '/api/v1/admin/users')).status).toBe(403);
     const admin = await sessionOf([RoleCode.AccountsAdmin]);
     const target = await createUserWithRoles(t, [RoleCode.Support]);
@@ -93,7 +108,9 @@ describeDb('Supervision et compte de secours (PostgreSQL)', () => {
 
     const logins = await get(supervisor, '/api/v1/admin/supervision/logins?limit=100');
     expect(new Set(logins.body.items.map((e: { action: string }) => e.action))).toEqual(new Set(['LOGIN', 'LOGIN_FAILED']));
-    expect(logins.body.items.find((e: { action: string; user: { id: string } | null }) => e.action === 'LOGIN_FAILED' && e.user?.id === hr.id)).toMatchObject({ ipAddress: hr.ip });
+    expect(logins.body.items.find((e: { action: string; user: { id: string } | null }) => e.action === 'LOGIN_FAILED' && e.user?.id === hr.id)).toMatchObject({
+      ipAddress: hr.ip,
+    });
     const times = logins.body.items.map((e: { at: string }) => e.at);
     expect([...times].sort().reverse()).toEqual(times);
 
@@ -117,7 +134,11 @@ describeDb('Supervision et compte de secours (PostgreSQL)', () => {
   it('état des services : le service des comptes et la RH en marche, un service injoignable en panne ; aucun corps de sonde renvoyé', async () => {
     const supervisor = await sessionOf([RoleCode.Supervisor]);
     const res = await get(supervisor, '/api/v1/admin/supervision/services');
-    expect(res.body.services.map((s: { service: string; status: string }) => [s.service, s.status])).toEqual([['COMPTES', 'UP'], ['RH', 'UP'], ['FINANCE', 'DOWN']]);
+    expect(res.body.services.map((s: { service: string; status: string }) => [s.service, s.status])).toEqual([
+      ['COMPTES', 'UP'],
+      ['RH', 'UP'],
+      ['FINANCE', 'DOWN'],
+    ]);
     expect(res.body.checkedAt).toEqual(expect.any(String));
     expect(JSON.stringify(res.body)).not.toContain('"ok"');
   });
@@ -132,26 +153,35 @@ describeDb('Supervision et compte de secours (PostgreSQL)', () => {
     expect(row).toMatchObject({ userId: emergency.id, plateforme: 'ADMINISTRATION', ipAddress: emergency.ip, acknowledgedAt: null });
     const audits = await t.prisma.db.auditLog.findMany({ where: { entityType: 'EmergencyAlert', entityId: row.id }, orderBy: { createdAt: 'asc' } });
     expect(audits.map((a) => (a.newValue as { event: string }).event)).toEqual(['emergency_login', 'emergency_alert_notified']);
-    const expected = await t.prisma.db.user.count({ where: { id: { not: emergency.id }, deletedAt: null, status: 'ACTIVE', roles: { some: { role: { code: { in: [...ROLES_D_ADMINISTRATION] } } } } } });
+    const expected = await t.prisma.db.user.count({
+      where: { id: { not: emergency.id }, deletedAt: null, status: 'ACTIVE', roles: { some: { role: { code: { in: [...ROLES_D_ADMINISTRATION] } } } } },
+    });
     expect((audits[1].newValue as { recipients: number }).recipients).toBe(expected);
 
     const listed = await get(supervisor, '/api/v1/admin/alerts');
     expect(listed.status).toBe(200);
     expect(listed.body.items.find((a: { id: string }) => a.id === row.id)).toMatchObject({ user: { id: emergency.id }, ipAddress: emergency.ip });
 
-    const ack = (who: { session: { token: string }; ip: string }) => api.call('POST', `/api/v1/admin/alerts/${row.id}/acknowledge`, { token: who.session.token, ip: who.ip });
+    const ack = (who: { session: { token: string }; ip: string }) =>
+      api.call('POST', `/api/v1/admin/alerts/${row.id}/acknowledge`, { token: who.session.token, ip: who.ip });
     expect((await ack(supervisor)).status).toBe(403);
     expect((await ack(emergency)).status).toBe(403);
     expect((await ack(admin)).status).toBe(204);
     expect((await ack(admin)).status).toBe(409);
     expect(await t.prisma.db.emergencyAlert.findUniqueOrThrow({ where: { id: row.id } })).toMatchObject({ acknowledgedBy: admin.id });
     expect((await get(supervisor, '/api/v1/admin/alerts')).body.items.some((a: { id: string }) => a.id === row.id)).toBe(false);
-    expect((await api.call('POST', '/api/v1/admin/alerts/00000000-0000-7000-8000-0000000000ab/acknowledge', { token: admin.session.token, ip: admin.ip })).status).toBe(404);
+    expect(
+      (await api.call('POST', '/api/v1/admin/alerts/00000000-0000-7000-8000-0000000000ab/acknowledge', { token: admin.session.token, ip: admin.ip })).status,
+    ).toBe(404);
   });
 
   it("le compte de secours n'entre sur aucune plateforme métier ; une connexion refusée ne crée pas d'alerte", async () => {
     const emergency = await createUserWithRoles(t, [RoleCode.EmergencyAdmin]);
-    const res = await api.call('POST', '/api/v1/auth/login', { body: { email: emergency.email, password: TEST_PASSWORD }, ip: nextIp(), headers: { origin: ORIGINES[Plateforme.Rh] } });
+    const res = await api.call('POST', '/api/v1/auth/login', {
+      body: { email: emergency.email, password: TEST_PASSWORD },
+      ip: nextIp(),
+      headers: { origin: ORIGINES[Plateforme.Rh] },
+    });
     expect(res.status).toBe(401);
     expect(await t.prisma.db.emergencyAlert.count({ where: { userId: emergency.id } })).toBe(0);
   });
@@ -159,7 +189,9 @@ describeDb('Supervision et compte de secours (PostgreSQL)', () => {
   it("la base refuse qu'une alerte soit acquittée par le compte de secours lui-même, même par une écriture directe", async () => {
     const emergency = await sessionOf([RoleCode.EmergencyAdmin]);
     const row = await t.prisma.db.emergencyAlert.findFirstOrThrow({ where: { sessionId: emergency.session.sessionId } });
-    await expect(t.prisma.db.emergencyAlert.update({ where: { id: row.id }, data: { acknowledgedBy: emergency.id, acknowledgedAt: new Date() } })).rejects.toThrow();
+    await expect(
+      t.prisma.db.emergencyAlert.update({ where: { id: row.id }, data: { acknowledgedBy: emergency.id, acknowledgedAt: new Date() } }),
+    ).rejects.toThrow();
   });
 
   it("le rôle de secours ne s'attribue pas par l'API (400) ; le superviseur s'attribue par une demande à deux (202)", async () => {

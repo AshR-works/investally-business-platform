@@ -49,7 +49,9 @@ export function ReceiptDialog({ offer, onClose, onChanged }: { offer: Offer; onC
     void load();
   }, [load]);
   useEffect(() => {
-    api<UploadRules>('/documents/meta').then(setRules).catch(() => setRules(null));
+    api<UploadRules>('/documents/meta')
+      .then(setRules)
+      .catch(() => setRules(null));
   }, []);
 
   const valid = receipts?.find((r) => r.status === 'VALID') ?? null;
@@ -81,11 +83,19 @@ export function ReceiptDialog({ offer, onClose, onChanged }: { offer: Offer; onC
       return;
     }
     try {
-      const params = new URLSearchParams({ ownerType: 'receipt', ownerId: created.id, title: `Décharge ${offer.reference}`, category: 'DECHARGE', fileName: file.name });
+      const params = new URLSearchParams({
+        ownerType: 'receipt',
+        ownerId: created.id,
+        title: `Décharge ${offer.reference}`,
+        category: 'DECHARGE',
+        fileName: file.name,
+      });
       await api(`/documents?${params}`, { method: 'POST', raw: { type: 'application/octet-stream', data: file } });
       setNotice('Décharge enregistrée et fichier joint.');
     } catch (e) {
-      setError(`La décharge est enregistrée, mais le fichier n’a pas été envoyé (${e instanceof ApiError ? e.message : 'échec de l’envoi'}). Ajoutez-le depuis la liste des documents ci-dessous.`);
+      setError(
+        `La décharge est enregistrée, mais le fichier n’a pas été envoyé (${e instanceof ApiError ? e.message : 'échec de l’envoi'}). Ajoutez-le depuis la liste des documents ci-dessous.`,
+      );
     }
     setBusy(false);
     await load();
@@ -120,18 +130,40 @@ export function ReceiptDialog({ offer, onClose, onChanged }: { offer: Offer; onC
   const problems = Object.values(errors);
   return (
     <Modal title={`Décharge de l’offre ${offer.reference}`} onClose={onClose} size="wide">
-      <p className="m-0 mb-3 text-ink-2">{offer.companyName} · {offer.subject}</p>
-      {notice && <p role="status" className="m-0 mb-3 text-ok">{notice}</p>}
-      {error && <p role="alert" className="error">{error}</p>}
-      {receipts === null && !error && <p role="status" className="m-0 text-ink-2">Chargement…</p>}
+      <p className="m-0 mb-3 text-ink-2">
+        {offer.companyName} · {offer.subject}
+      </p>
+      {notice && (
+        <p role="status" className="m-0 mb-3 text-ok">
+          {notice}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      {receipts === null && !error && (
+        <p role="status" className="m-0 text-ink-2">
+          Chargement…
+        </p>
+      )}
 
       {valid && (
         <section aria-labelledby="receipt-valid-title" className="mb-4">
-          <h3 id="receipt-valid-title" className="mt-0 flex items-center gap-2 text-[length:var(--text-md)]">Décharge reçue <Badge tone="ok">Valide</Badge></h3>
-          <p className="m-0">Reçue le <strong>{formatDate(valid.receivedOn)}</strong> · remise par <strong>{valid.receivedBy}</strong></p>
+          <h3 id="receipt-valid-title" className="mt-0 flex items-center gap-2 text-[length:var(--text-md)]">
+            Décharge reçue <Badge tone="ok">Valide</Badge>
+          </h3>
+          <p className="m-0">
+            Reçue le <strong>{formatDate(valid.receivedOn)}</strong> · remise par <strong>{valid.receivedBy}</strong>
+          </p>
           <DocumentsPanel ownerType="receipt" ownerId={valid.id} />
           {canCancel && state.status === 'RECEIPT_RECEIVED' && !cancelling && (
-            <div className="row end"><button type="button" className="secondary" onClick={() => setCancelling(true)}>Annuler la décharge</button></div>
+            <div className="row end">
+              <button type="button" className="secondary" onClick={() => setCancelling(true)}>
+                Annuler la décharge
+              </button>
+            </div>
           )}
           {cancelling && (
             <div className="field">
@@ -147,10 +179,25 @@ export function ReceiptDialog({ offer, onClose, onChanged }: { offer: Offer; onC
                 aria-invalid={reasonInvalid ? true : undefined}
                 aria-describedby={reasonInvalid ? `${PREFIX}-cancel-reason-error` : undefined}
               />
-              {reasonInvalid && <p id={`${PREFIX}-cancel-reason-error`} className="field-error">Le motif de l’annulation est obligatoire (3 caractères au moins).</p>}
+              {reasonInvalid && (
+                <p id={`${PREFIX}-cancel-reason-error`} className="field-error">
+                  Le motif de l’annulation est obligatoire (3 caractères au moins).
+                </p>
+              )}
               <div className="row end">
-                <button type="button" className="secondary" onClick={() => { setCancelling(false); setReasonTried(false); }}>Garder la décharge</button>
-                <button type="button" className="danger" disabled={busy} onClick={() => void cancel()}>Annuler la décharge</button>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    setCancelling(false);
+                    setReasonTried(false);
+                  }}
+                >
+                  Garder la décharge
+                </button>
+                <button type="button" className="danger" disabled={busy} onClick={() => void cancel()}>
+                  Annuler la décharge
+                </button>
               </div>
             </div>
           )}
@@ -162,36 +209,77 @@ export function ReceiptDialog({ offer, onClose, onChanged }: { offer: Offer; onC
           <fieldset>
             <legend>Enregistrer la décharge signée</legend>
             <FormField prefix={PREFIX} name="receivedOn" label="Date de réception" error={errors.receivedOn}>
-              <input {...props('receivedOn')} type="date" value={form.receivedOn} min={submittedOn ?? undefined} max={todayIso()} onChange={(e) => set('receivedOn', e.target.value)} required aria-required="true" />
+              <input
+                {...props('receivedOn')}
+                type="date"
+                value={form.receivedOn}
+                min={submittedOn ?? undefined}
+                max={todayIso()}
+                onChange={(e) => set('receivedOn', e.target.value)}
+                required
+                aria-required="true"
+              />
             </FormField>
             <FormField prefix={PREFIX} name="receivedBy" label="Remise par" error={errors.receivedBy}>
-              <input {...props('receivedBy')} value={form.receivedBy} onChange={(e) => set('receivedBy', e.target.value)} maxLength={150} required aria-required="true" autoComplete="off" placeholder="Nom de la personne de l’entreprise" />
+              <input
+                {...props('receivedBy')}
+                value={form.receivedBy}
+                onChange={(e) => set('receivedBy', e.target.value)}
+                maxLength={150}
+                required
+                aria-required="true"
+                autoComplete="off"
+                placeholder="Nom de la personne de l’entreprise"
+              />
             </FormField>
             <FormField prefix={PREFIX} name="file" label="Décharge signée (fichier)" error={fileProblem ?? undefined}>
-              <input id={`${PREFIX}-file`} type="file" aria-required="true" aria-invalid={fileProblem ? true : undefined} aria-describedby={fileProblem ? `${PREFIX}-file-error` : undefined} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              <input
+                id={`${PREFIX}-file`}
+                type="file"
+                aria-required="true"
+                aria-invalid={fileProblem ? true : undefined}
+                aria-describedby={fileProblem ? `${PREFIX}-file-error` : undefined}
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              />
             </FormField>
           </fieldset>
           {(problems.length > 0 || fileProblem) && (
             <div role="alert" className="error">
               <p className="m-0 font-semibold">Corrigez les champs en surbrillance avant d’enregistrer :</p>
-              <ul className="m-0 pl-5">{[...problems, ...(fileProblem ? [fileProblem] : [])].map((p) => <li key={p}>{p}</li>)}</ul>
+              <ul className="m-0 pl-5">
+                {[...problems, ...(fileProblem ? [fileProblem] : [])].map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
             </div>
           )}
           <div className="row end">
-            <button type="button" className="secondary" onClick={onClose}>Annuler</button>
-            <button type="submit" disabled={busy}>Enregistrer la décharge</button>
+            <button type="button" className="secondary" onClick={onClose}>
+              Annuler
+            </button>
+            <button type="submit" disabled={busy}>
+              Enregistrer la décharge
+            </button>
           </div>
         </form>
       )}
 
       {receipts !== null && !valid && state.status !== 'SUBMITTED' && <p className="m-0 text-ink-2">Aucune décharge valide pour cette offre.</p>}
-      {receipts !== null && !valid && state.status === 'SUBMITTED' && !canCreate && <p className="m-0 text-ink-2">Aucune décharge pour cette offre pour le moment.</p>}
+      {receipts !== null && !valid && state.status === 'SUBMITTED' && !canCreate && (
+        <p className="m-0 text-ink-2">Aucune décharge pour cette offre pour le moment.</p>
+      )}
 
       {history.length > 0 && (
         <section aria-labelledby="receipt-history-title" className="mt-4">
-          <h3 id="receipt-history-title" className="text-[length:var(--text-md)]">Décharges annulées</h3>
+          <h3 id="receipt-history-title" className="text-[length:var(--text-md)]">
+            Décharges annulées
+          </h3>
           <ul className="m-0 pl-5">
-            {history.map((r) => <li key={r.id}>Reçue le {formatDate(r.receivedOn)} (remise par {r.receivedBy}), annulée le {formatDate(r.cancelledAt)} : {r.cancelledReason}</li>)}
+            {history.map((r) => (
+              <li key={r.id}>
+                Reçue le {formatDate(r.receivedOn)} (remise par {r.receivedBy}), annulée le {formatDate(r.cancelledAt)} : {r.cancelledReason}
+              </li>
+            ))}
           </ul>
         </section>
       )}

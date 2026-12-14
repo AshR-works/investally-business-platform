@@ -6,7 +6,7 @@ import { configureApp } from '../src/app.setup';
 import { loadAppConfig } from '../src/platform/app-config.loader';
 
 /** Vérifie le câblage (DI, validation, format d'erreur) sans base de données. */
-describe('Démarrage de l\'application', () => {
+describe("Démarrage de l'application", () => {
   let app: INestApplication;
   let baseUrl: string;
 
@@ -31,7 +31,12 @@ describe('Démarrage de l\'application', () => {
   it('refuse sans identité : 401 problem+json, quelle que soit la route métier (la validation se teste avec un jeton)', async () => {
     for (const request of [
       () => fetch(`${baseUrl}/api/v1/companies`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: '' }) }),
-      () => fetch(`${baseUrl}/api/v1/companies`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Acme', isAdmin: true }) }),
+      () =>
+        fetch(`${baseUrl}/api/v1/companies`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ name: 'Acme', isAdmin: true }),
+        }),
       () => fetch(`${baseUrl}/api/v1/companies?pageSize=1000`),
       () => fetch(`${baseUrl}/api/v1/companies/00000000-0000-7000-8000-000000000001`),
       () => fetch(`${baseUrl}/api/v1/admin/users`),

@@ -37,7 +37,13 @@ export class CommissionPayoutsController {
   @Post(':id/release')
   @HttpCode(200)
   @Protected('bd.commission.release')
-  release(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ReleasePayoutDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  release(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ReleasePayoutDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.change.execute({ id, version: dto.version, action: 'release', access, actor: actorContextFrom(req, actor) });
   }
 
@@ -45,7 +51,13 @@ export class CommissionPayoutsController {
   @Post(':id/hold')
   @HttpCode(200)
   @Protected('bd.commission.release')
-  hold(@Param('id', ParseUUIDPipe) id: string, @Body() dto: PayoutReasonDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  hold(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: PayoutReasonDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.change.execute({ id, version: dto.version, action: 'hold', reason: dto.reason, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -53,7 +65,13 @@ export class CommissionPayoutsController {
   @Post(':id/pay')
   @HttpCode(200)
   @Protected('bd.commission.pay')
-  pay(@Param('id', ParseUUIDPipe) id: string, @Body() dto: PayPayoutDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  pay(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: PayPayoutDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.change.execute({ id, version: dto.version, action: 'pay', paidOn: dto.paidOn, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -61,7 +79,13 @@ export class CommissionPayoutsController {
   @Post(':id/cancel')
   @HttpCode(200)
   @Protected('bd.commission.manage')
-  cancel(@Param('id', ParseUUIDPipe) id: string, @Body() dto: PayoutReasonDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  cancel(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: PayoutReasonDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.change.execute({ id, version: dto.version, action: 'cancel', reason: dto.reason, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -69,7 +93,13 @@ export class CommissionPayoutsController {
   @Post(':id/amount')
   @HttpCode(200)
   @Protected('bd.commission.manage')
-  amount(@Param('id', ParseUUIDPipe) id: string, @Body() dto: FixPayoutAmountDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  amount(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: FixPayoutAmountDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.change.execute({ id, version: dto.version, action: 'amount', amount: dto.amount, access, actor: actorContextFrom(req, actor) });
   }
 }

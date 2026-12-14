@@ -64,8 +64,15 @@ export interface LeaveTypeView {
 }
 
 export const toLeaveTypeView = (t: LeaveType): LeaveTypeView => ({
-  id: t.id, code: t.code, label: t.label, deductsBalance: t.deductsBalance, requiresApproval: t.requiresApproval,
-  maxDaysPerRequest: t.maxDaysPerRequest, active: t.active, sortOrder: t.sortOrder, version: t.version,
+  id: t.id,
+  code: t.code,
+  label: t.label,
+  deductsBalance: t.deductsBalance,
+  requiresApproval: t.requiresApproval,
+  maxDaysPerRequest: t.maxDaysPerRequest,
+  active: t.active,
+  sortOrder: t.sortOrder,
+  version: t.version,
 });
 
 export interface LeaveSettingsView {
@@ -101,7 +108,12 @@ export interface AdjustmentView {
 }
 
 export const toAdjustmentView = (a: LeaveAdjustment): AdjustmentView => ({
-  id: a.id, employeeId: a.employeeId, year: a.year, days: a.days, reason: a.reason, createdAt: a.createdAt.toISOString(),
+  id: a.id,
+  employeeId: a.employeeId,
+  year: a.year,
+  days: a.days,
+  reason: a.reason,
+  createdAt: a.createdAt.toISOString(),
 });
 
 /** Une absence validée dans le calendrier d'équipe. Le type n'y figure que pour ceux qui ont le droit de le voir : un collègue voit seulement « absent ». */

@@ -11,27 +11,50 @@ type VersionRow = Prisma.DocumentVersionGetPayload<object>;
 /** Ligne de base → document du domaine. */
 function toDocument(row: DocumentRow): Document {
   return Document.rehydrate({
-    id: row.id, ownerType: row.ownerType, ownerId: row.ownerId, title: row.title, category: row.category,
-    status: row.status as DocumentStatus, currentVersionNumber: row.currentVersionNumber, createdBy: row.createdBy,
-    version: row.version, createdAt: row.createdAt,
+    id: row.id,
+    ownerType: row.ownerType,
+    ownerId: row.ownerId,
+    title: row.title,
+    category: row.category,
+    status: row.status as DocumentStatus,
+    currentVersionNumber: row.currentVersionNumber,
+    createdBy: row.createdBy,
+    version: row.version,
+    createdAt: row.createdAt,
   });
 }
 
 /** Ligne de base → version du domaine (la taille est un entier 64 bits en base, un nombre ≤ 10 Mo ici). */
 function toVersion(row: VersionRow): DocumentVersion {
   return {
-    id: row.id, documentId: row.documentId, versionNumber: row.versionNumber, storageKey: row.storageKey, fileName: row.fileName,
-    mimeType: row.mimeType, sizeBytes: Number(row.sizeBytes), sha256: row.sha256, scanStatus: row.scanStatus as ScanStatus,
-    uploadedBy: row.uploadedBy, createdAt: row.createdAt,
+    id: row.id,
+    documentId: row.documentId,
+    versionNumber: row.versionNumber,
+    storageKey: row.storageKey,
+    fileName: row.fileName,
+    mimeType: row.mimeType,
+    sizeBytes: Number(row.sizeBytes),
+    sha256: row.sha256,
+    scanStatus: row.scanStatus as ScanStatus,
+    uploadedBy: row.uploadedBy,
+    createdAt: row.createdAt,
   };
 }
 
 /** Données d'une version à écrire. */
 function versionData(version: DocumentVersion) {
   return {
-    id: version.id, documentId: version.documentId, versionNumber: version.versionNumber, storageKey: version.storageKey,
-    fileName: version.fileName, mimeType: version.mimeType, sizeBytes: BigInt(version.sizeBytes), sha256: version.sha256,
-    scanStatus: version.scanStatus, uploadedBy: version.uploadedBy, createdAt: version.createdAt,
+    id: version.id,
+    documentId: version.documentId,
+    versionNumber: version.versionNumber,
+    storageKey: version.storageKey,
+    fileName: version.fileName,
+    mimeType: version.mimeType,
+    sizeBytes: BigInt(version.sizeBytes),
+    sha256: version.sha256,
+    scanStatus: version.scanStatus,
+    uploadedBy: version.uploadedBy,
+    createdAt: version.createdAt,
   };
 }
 
@@ -47,9 +70,16 @@ export class PrismaDocumentRepository implements DocumentRepository {
   async createWithVersion(document: Document, version: DocumentVersion): Promise<void> {
     await this.prisma.db.document.create({
       data: {
-        id: document.id, ownerType: document.ownerType, ownerId: document.ownerId, title: document.title, category: document.category,
-        status: document.status, currentVersionNumber: document.currentVersionNumber, createdBy: document.createdBy,
-        version: document.version, createdAt: document.createdAt,
+        id: document.id,
+        ownerType: document.ownerType,
+        ownerId: document.ownerId,
+        title: document.title,
+        category: document.category,
+        status: document.status,
+        currentVersionNumber: document.currentVersionNumber,
+        createdBy: document.createdBy,
+        version: document.version,
+        createdAt: document.createdAt,
       },
     });
     await this.prisma.db.documentVersion.create({ data: versionData(version) });
@@ -66,7 +96,7 @@ export class PrismaDocumentRepository implements DocumentRepository {
       await this.prisma.db.documentVersion.create({ data: versionData(version) });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new DomainError('CONFLICT', 'Une autre version vient d\'être ajoutée : réessayez');
+        throw new DomainError('CONFLICT', "Une autre version vient d'être ajoutée : réessayez");
       }
       throw error;
     }
@@ -100,7 +130,9 @@ export class PrismaDocumentRepository implements DocumentRepository {
   async listByOwner(ownerType: string, ownerId: string, includeArchived: boolean): Promise<Document[]> {
     const rows = await this.prisma.db.document.findMany({
       where: {
-        ownerType, ownerId, deletedAt: null,
+        ownerType,
+        ownerId,
+        deletedAt: null,
         ...(includeArchived ? {} : { status: { in: [DocumentStatus.Draft, DocumentStatus.Active] } }),
       },
       orderBy: { createdAt: 'desc' },

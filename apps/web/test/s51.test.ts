@@ -19,7 +19,17 @@ describe('rendez-vous lié à une opportunité (D93)', () => {
     expect(buildAppointmentBody(filled({ opportunityId: 'op1' }), { version: 2 })).not.toHaveProperty('opportunityId');
   });
   it('reconstitue le lien d’un rendez-vous existant, ou vide', () => {
-    const base = { id: 'a1', type: 'DECISION_MAKER', companyId: 'c1', contactId: null, offerId: null, startsAt: '2026-11-20T09:00:00.000Z', durationMinutes: 60, location: null, note: null } as unknown as Appointment;
+    const base = {
+      id: 'a1',
+      type: 'DECISION_MAKER',
+      companyId: 'c1',
+      contactId: null,
+      offerId: null,
+      startsAt: '2026-11-20T09:00:00.000Z',
+      durationMinutes: 60,
+      location: null,
+      note: null,
+    } as unknown as Appointment;
     expect(formFromAppointment({ ...base, opportunityId: 'op1' }).opportunityId).toBe('op1');
     expect(formFromAppointment({ ...base, opportunityId: null }).opportunityId).toBe('');
   });
@@ -36,7 +46,13 @@ describe('colonne « Valeur » du tableau des entreprises (S4.3c)', () => {
     expect(text).toContain('FCFA');
   });
   it('écrit les devises l’une après l’autre sans les additionner', () => {
-    const text = openValueText({ count: 3, totals: [{ currency: 'EUR', amount: '300.25' }, { currency: 'XAF', amount: '1000' }] })!;
+    const text = openValueText({
+      count: 3,
+      totals: [
+        { currency: 'EUR', amount: '300.25' },
+        { currency: 'XAF', amount: '1000' },
+      ],
+    })!;
     expect(text.startsWith('3 · ')).toBe(true);
     expect(text).toContain(' + ');
   });

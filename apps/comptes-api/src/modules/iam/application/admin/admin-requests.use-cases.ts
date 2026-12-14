@@ -2,9 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ActorContext, CLOCK, Clock, DomainError, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { widestScope } from '@investally/acces';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../../audit';
-import {
-  ADMIN_REQUEST_REPOSITORY, AdminRequest, AdminRequestKind, AdminRequestRepository, PERMISSION_OF_KIND,
-} from '../../domain/admin-request';
+import { ADMIN_REQUEST_REPOSITORY, AdminRequest, AdminRequestKind, AdminRequestRepository, PERMISSION_OF_KIND } from '../../domain/admin-request';
 import { USER_REPOSITORY, UserRepository } from '../../domain/auth-repositories';
 import { ResetMfaUseCase } from '../mfa-management.use-cases';
 import type { AccessContext } from '../access-types';
@@ -56,8 +54,10 @@ export class ListAdminRequestsHandler {
       if (props.targetUserId) ids.add(props.targetUserId);
       if (props.decidedBy) ids.add(props.decidedBy);
     }
-    const people = new Map((await this.users.findManyByIds([...ids])).map((user) => [user.id, { id: user.id, displayName: user.displayName, email: user.email.value }]));
-    const label = (id: string | null): PersonLabel | null => (id ? people.get(id) ?? null : null);
+    const people = new Map(
+      (await this.users.findManyByIds([...ids])).map((user) => [user.id, { id: user.id, displayName: user.displayName, email: user.email.value }]),
+    );
+    const label = (id: string | null): PersonLabel | null => (id ? (people.get(id) ?? null) : null);
     return requests.map((request) => {
       const view = toAdminRequestView(request, now);
       return { ...view, requester: label(view.requestedBy), target: label(view.targetUserId), decider: label(view.decidedBy) };
@@ -105,8 +105,13 @@ export class ApproveAdminRequestUseCase {
         locked.approve(approverId, now);
         await this.requests.save(locked);
         await this.audit.record({
-          actor: command.actor, module: 'iam', entityType: 'AdminRequest', entityId: locked.id, action: AuditAction.Update,
-          oldValue: { status: 'PENDING' }, newValue: { status: 'APPROVED', kind: locked.kind, targetUserId: locked.targetUserId, requestedBy: locked.requestedBy },
+          actor: command.actor,
+          module: 'iam',
+          entityType: 'AdminRequest',
+          entityId: locked.id,
+          action: AuditAction.Update,
+          oldValue: { status: 'PENDING' },
+          newValue: { status: 'APPROVED', kind: locked.kind, targetUserId: locked.targetUserId, requestedBy: locked.requestedBy },
         });
         state.approved = locked;
       },
@@ -137,8 +142,13 @@ export class ApproveAdminRequestUseCase {
         return;
       case AdminRequestKind.Invitation:
         await this.inviteUser.execute({
-          email: payload.email as string, displayName: payload.displayName as string, roles: payload.roles as string[],
-          managerId: (payload.managerId as string | null) ?? null, access: command.access, actor: command.actor, viaRequest: via,
+          email: payload.email as string,
+          displayName: payload.displayName as string,
+          roles: payload.roles as string[],
+          managerId: (payload.managerId as string | null) ?? null,
+          access: command.access,
+          actor: command.actor,
+          viaRequest: via,
         });
         return;
     }
@@ -156,7 +166,12 @@ export class CloseAdminRequestUseCase {
   ) {}
 
   /** `reject` : par un autre administrateur que l'auteur ; `cancel` : par l'auteur seul. */
-  async execute(command: { requestId: string; decision: 'reject' | 'cancel'; access: AccessContext; actor: ActorContext }): Promise<{ request: AdminRequestView }> {
+  async execute(command: {
+    requestId: string;
+    decision: 'reject' | 'cancel';
+    access: AccessContext;
+    actor: ActorContext;
+  }): Promise<{ request: AdminRequestView }> {
     const actorId = command.actor.userId;
     if (actorId === null) throw new DomainError('FORBIDDEN', 'Cette action exige un administrateur identifié');
     return this.unitOfWork.run(async () => {
@@ -169,8 +184,13 @@ export class CloseAdminRequestUseCase {
       await this.requests.save(request);
       const status = request.statusAt(now);
       await this.audit.record({
-        actor: command.actor, module: 'iam', entityType: 'AdminRequest', entityId: request.id, action: AuditAction.Update,
-        oldValue: { status: 'PENDING' }, newValue: { status, kind: request.kind, targetUserId: request.targetUserId, requestedBy: request.requestedBy },
+        actor: command.actor,
+        module: 'iam',
+        entityType: 'AdminRequest',
+        entityId: request.id,
+        action: AuditAction.Update,
+        oldValue: { status: 'PENDING' },
+        newValue: { status, kind: request.kind, targetUserId: request.targetUserId, requestedBy: request.requestedBy },
       });
       return { request: toAdminRequestView(request, now) };
     });

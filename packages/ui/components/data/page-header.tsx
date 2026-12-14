@@ -10,7 +10,19 @@ import { PageHeading } from '../page-heading';
  * En-tête de page du design : fil d'Ariane (retour à l'accueil de la plateforme, absent sur l'accueil lui-même), domaine, titre (qui renseigne aussi le titre du
  * document), description et actions principales à droite.
  */
-export function PageHeader({ eyebrow, title, description, actions, stacked = false }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode; stacked?: boolean }) {
+export function PageHeader({
+  eyebrow,
+  title,
+  description,
+  actions,
+  stacked = false,
+}: {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+  stacked?: boolean;
+}) {
   const { homeLabel } = usePlatform();
   const atHome = usePathname() === '/';
   return (
@@ -19,7 +31,9 @@ export function PageHeader({ eyebrow, title, description, actions, stacked = fal
         <ol className="m-0 flex list-none items-center gap-3 p-0 text-xs text-ink-2">
           {!atHome && (
             <li>
-              <Link href="/" className="border-r border-line-strong pr-3 font-semibold text-brand-strong no-underline hover:underline">← {homeLabel}</Link>
+              <Link href="/" className="border-r border-line-strong pr-3 font-semibold text-brand-strong no-underline hover:underline">
+                ← {homeLabel}
+              </Link>
             </li>
           )}
           <li aria-current="page">{title}</li>

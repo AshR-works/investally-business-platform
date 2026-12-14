@@ -16,12 +16,14 @@ export class TrainingThresholdsController {
     private readonly updateThresholds: UpdateTrainingThresholdsUseCase,
   ) {}
 
-  @Get() @Protected('training.evaluation.read')
+  @Get()
+  @Protected('training.evaluation.read')
   get(@Access() access: AccessContext) {
     return this.getThresholds.execute({ access });
   }
 
-  @Put() @Protected('training.evaluation.manage')
+  @Put()
+  @Protected('training.evaluation.manage')
   edit(@Body() dto: UpdateTrainingThresholdsDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
     return this.updateThresholds.execute({ ...dto, access, actor: actorContextFrom(req, actor) });
   }

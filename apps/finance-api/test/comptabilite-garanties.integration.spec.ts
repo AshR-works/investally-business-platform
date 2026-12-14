@@ -40,24 +40,60 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
       [id],
     );
     const compte = async (numero: string, libelle: string, collectif = false) =>
-      (await un<{ id: string }>(`INSERT INTO comptabilite.compte (dossier_id, numero, libelle, collectif) VALUES ($1, $2, $3, $4) RETURNING id`, [id, numero, libelle, collectif])).id;
-    const comptes = { banque: await compte('521000', 'Banque'), achat: await compte('601000', 'Achats'), fournisseur: await compte('401000', 'Fournisseurs', true), capital: await compte('101000', 'Capital') };
+      (
+        await un<{ id: string }>(`INSERT INTO comptabilite.compte (dossier_id, numero, libelle, collectif) VALUES ($1, $2, $3, $4) RETURNING id`, [
+          id,
+          numero,
+          libelle,
+          collectif,
+        ])
+      ).id;
+    const comptes = {
+      banque: await compte('521000', 'Banque'),
+      achat: await compte('601000', 'Achats'),
+      fournisseur: await compte('401000', 'Fournisseurs', true),
+      capital: await compte('101000', 'Capital'),
+    };
     const journal = async (code: string, type: string, contrepartie: string | null = null) =>
-      (await un<{ id: string }>(`INSERT INTO comptabilite.journal (dossier_id, code, libelle, type, compte_contrepartie_id) VALUES ($1, $2, $2, $3, $4) RETURNING id`, [id, code, type, contrepartie])).id;
+      (
+        await un<{ id: string }>(
+          `INSERT INTO comptabilite.journal (dossier_id, code, libelle, type, compte_contrepartie_id) VALUES ($1, $2, $2, $3, $4) RETURNING id`,
+          [id, code, type, contrepartie],
+        )
+      ).id;
     const journaux = { od: await journal('OD', 'OD'), banque: await journal('BQ', 'BANQUE', comptes.banque), an: await journal('AN', 'A_NOUVEAUX') };
     return { id, exercice, comptes, journaux };
   }
 
   type LigneEssai = { compte: string; debit?: number | string; credit?: number | string; tiers?: string | null };
 
-  async function brouillon(d: Dossier, lignes: LigneEssai[], options: { journal?: string; date?: string; libelle?: string; origine?: string; exercice?: string } = {}): Promise<string> {
+  async function brouillon(
+    d: Dossier,
+    lignes: LigneEssai[],
+    options: { journal?: string; date?: string; libelle?: string; origine?: string; exercice?: string } = {},
+  ): Promise<string> {
     const { id } = await un<{ id: string }>(
       `INSERT INTO comptabilite.piece (dossier_id, journal_id, exercice_id, date_piece, libelle, origine, cree_par) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-      [d.id, options.journal ?? d.journaux.od, options.exercice ?? d.exercice, options.date ?? '2027-03-15', options.libelle ?? 'Essai', options.origine ?? 'SAISIE', AUTEUR],
+      [
+        d.id,
+        options.journal ?? d.journaux.od,
+        options.exercice ?? d.exercice,
+        options.date ?? '2027-03-15',
+        options.libelle ?? 'Essai',
+        options.origine ?? 'SAISIE',
+        AUTEUR,
+      ],
     );
     let rang = 1;
     for (const l of lignes) {
-      await q(`INSERT INTO comptabilite.ligne (piece_id, rang, compte_id, tiers_id, debit, credit) VALUES ($1, $2, $3, $4, $5, $6)`, [id, rang++, l.compte, l.tiers ?? null, l.debit ?? 0, l.credit ?? 0]);
+      await q(`INSERT INTO comptabilite.ligne (piece_id, rang, compte_id, tiers_id, debit, credit) VALUES ($1, $2, $3, $4, $5, $6)`, [
+        id,
+        rang++,
+        l.compte,
+        l.tiers ?? null,
+        l.debit ?? 0,
+        l.credit ?? 0,
+      ]);
     }
     return id;
   }
@@ -67,10 +103,22 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
     { compte: d.comptes.banque, credit: montant },
   ];
 
-  const valider = (piece: string, extra = '') => q(`UPDATE comptabilite.piece SET statut = 'VALIDEE', valide_par = $2 ${extra} WHERE id = $1`, [piece, VALIDEUR]);
+  const valider = (piece: string, extra = '') =>
+    q(`UPDATE comptabilite.piece SET statut = 'VALIDEE', valide_par = $2 ${extra} WHERE id = $1`, [piece, VALIDEUR]);
 
   const piece = (id: string) =>
-    un<{ statut: string; numero: string | null; rang_chaine: string | null; empreinte: Buffer | null; empreinte_precedente: Buffer | null; libelle: string; date_piece: string; journal_id: string; exercice_id: string; dossier_id: string }>(
+    un<{
+      statut: string;
+      numero: string | null;
+      rang_chaine: string | null;
+      empreinte: Buffer | null;
+      empreinte_precedente: Buffer | null;
+      libelle: string;
+      date_piece: string;
+      journal_id: string;
+      exercice_id: string;
+      dossier_id: string;
+    }>(
       `SELECT statut, numero, rang_chaine, empreinte, empreinte_precedente, libelle, to_char(date_piece, 'YYYY-MM-DD') AS date_piece, journal_id, exercice_id, dossier_id FROM comptabilite.piece WHERE id = $1`,
       [id],
     );
@@ -99,7 +147,17 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
     );
     expect(croisees).toEqual([]);
     const tables = await q<{ table_name: string }>(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'comptabilite' ORDER BY table_name`);
-    expect(tables.map((t) => t.table_name)).toEqual(['compte', 'compteur_piece', 'controle_chaine', 'dossier', 'exercice', 'journal', 'ligne', 'periode', 'piece']);
+    expect(tables.map((t) => t.table_name)).toEqual([
+      'compte',
+      'compteur_piece',
+      'controle_chaine',
+      'dossier',
+      'exercice',
+      'journal',
+      'ligne',
+      'periode',
+      'piece',
+    ]);
     expect(await q(`SELECT 1 FROM information_schema.schemata WHERE schema_name = 'parametrage'`)).toEqual([]);
   });
 
@@ -115,7 +173,10 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
     it('accepte les grands montants exacts (au-delà de 2^53 francs)', async () => {
       const d = await dossier();
       const grand = '9007199254740993';
-      const id = await brouillon(d, [{ compte: d.comptes.achat, debit: grand }, { compte: d.comptes.banque, credit: grand }]);
+      const id = await brouillon(d, [
+        { compte: d.comptes.achat, debit: grand },
+        { compte: d.comptes.banque, credit: grand },
+      ]);
       await valider(id);
       const { total } = await un<{ total: string }>(`SELECT sum(debit)::text AS total FROM comptabilite.ligne WHERE piece_id = $1`, [id]);
       expect(total).toBe(grand);
@@ -125,13 +186,20 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
   describe('G3 — équilibre et deux lignes', () => {
     it('refuse une pièce déséquilibrée ou d’une seule ligne, valide une pièce équilibrée', async () => {
       const d = await dossier();
-      const bancale = await brouillon(d, [{ compte: d.comptes.achat, debit: 100 }, { compte: d.comptes.banque, credit: 99 }]);
+      const bancale = await brouillon(d, [
+        { compte: d.comptes.achat, debit: 100 },
+        { compte: d.comptes.banque, credit: 99 },
+      ]);
       await expect(valider(bancale)).rejects.toThrow(/déséquilibrée : débit 100 et crédit 99/);
       const seule = await brouillon(d, [{ compte: d.comptes.achat, debit: 100 }]);
       await expect(valider(seule)).rejects.toThrow(/au moins deux lignes/);
       expect((await piece(bancale)).statut).toBe('BROUILLON');
 
-      const bonne = await brouillon(d, [{ compte: d.comptes.achat, debit: 60 }, { compte: d.comptes.achat, debit: 40 }, { compte: d.comptes.banque, credit: 100 }]);
+      const bonne = await brouillon(d, [
+        { compte: d.comptes.achat, debit: 60 },
+        { compte: d.comptes.achat, debit: 40 },
+        { compte: d.comptes.banque, credit: 100 },
+      ]);
       await valider(bonne);
       expect(await piece(bonne)).toMatchObject({ statut: 'VALIDEE', numero: '1', rang_chaine: '1' });
     });
@@ -169,7 +237,9 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
       await expect(q(`DELETE FROM comptabilite.piece WHERE id = $1`, [id])).rejects.toThrow(/intangible : suppression/);
       await expect(q(`UPDATE comptabilite.ligne SET debit = 1 WHERE piece_id = $1 AND rang = 1`, [id])).rejects.toThrow(/lignes ne changent plus/);
       await expect(q(`DELETE FROM comptabilite.ligne WHERE piece_id = $1`, [id])).rejects.toThrow(/lignes ne changent plus/);
-      await expect(q(`INSERT INTO comptabilite.ligne (piece_id, rang, compte_id, debit) VALUES ($1, 3, $2, 1)`, [id, d.comptes.achat])).rejects.toThrow(/lignes ne changent plus/);
+      await expect(q(`INSERT INTO comptabilite.ligne (piece_id, rang, compte_id, debit) VALUES ($1, 3, $2, 1)`, [id, d.comptes.achat])).rejects.toThrow(
+        /lignes ne changent plus/,
+      );
       const autre = await brouillon(d, equilibree(d));
       await expect(q(`UPDATE comptabilite.ligne SET piece_id = $2 WHERE piece_id = $1 AND rang = 1`, [id, autre])).rejects.toThrow(/lignes ne changent plus/);
       await expect(q(`UPDATE comptabilite.ligne SET piece_id = $1 WHERE piece_id = $2 AND rang = 1`, [id, autre])).rejects.toThrow(/lignes ne changent plus/);
@@ -194,7 +264,10 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
         numeros.push((await piece(id)).numero!);
         const jete = await brouillon(d, equilibree(d));
         await q(`DELETE FROM comptabilite.piece WHERE id = $1`, [jete]);
-        const bancale = await brouillon(d, [{ compte: d.comptes.achat, debit: 1 }, { compte: d.comptes.banque, credit: 2 }]);
+        const bancale = await brouillon(d, [
+          { compte: d.comptes.achat, debit: 1 },
+          { compte: d.comptes.banque, credit: 2 },
+        ]);
         await expect(valider(bancale)).rejects.toThrow(/déséquilibrée/);
       }
       expect(numeros).toEqual(['1', '2', '3']);
@@ -223,10 +296,16 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
       const d = await dossier();
       const id = await brouillon(d, equilibree(d));
       await valider(id);
-      await expect(q(`UPDATE comptabilite.compteur_piece SET dernier_numero = dernier_numero + 5 WHERE journal_id = $1`, [d.journaux.od])).rejects.toThrow(/avance d'un pas/);
-      await expect(q(`UPDATE comptabilite.compteur_piece SET dernier_numero = 0 WHERE journal_id = $1`, [d.journaux.od])).rejects.toThrow(/avance d'un pas|dernier_numero_check/);
+      await expect(q(`UPDATE comptabilite.compteur_piece SET dernier_numero = dernier_numero + 5 WHERE journal_id = $1`, [d.journaux.od])).rejects.toThrow(
+        /avance d'un pas/,
+      );
+      await expect(q(`UPDATE comptabilite.compteur_piece SET dernier_numero = 0 WHERE journal_id = $1`, [d.journaux.od])).rejects.toThrow(
+        /avance d'un pas|dernier_numero_check/,
+      );
       await expect(q(`DELETE FROM comptabilite.compteur_piece WHERE journal_id = $1`, [d.journaux.od])).rejects.toThrow(/suppression interdite/);
-      await expect(q(`INSERT INTO comptabilite.compteur_piece (journal_id, exercice_id, dernier_numero) VALUES ($1, $2, 5)`, [d.journaux.banque, d.exercice])).rejects.toThrow(/commence à 1/);
+      await expect(
+        q(`INSERT INTO comptabilite.compteur_piece (journal_id, exercice_id, dernier_numero) VALUES ($1, $2, 5)`, [d.journaux.banque, d.exercice]),
+      ).rejects.toThrow(/commence à 1/);
     });
   });
 
@@ -239,14 +318,20 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
       await expect(valider(mars)).rejects.toThrow(/période close \(03\/2027\)/);
       const avril = await brouillon(d, equilibree(d), { date: '2027-04-01' });
       await valider(avril);
-      await expect(q(`UPDATE comptabilite.periode SET statut = 'OUVERTE', close_le = NULL WHERE exercice_id = $1 AND mois = '2027-03-01'`, [d.exercice])).rejects.toThrow(/ne se rouvre pas/);
+      await expect(
+        q(`UPDATE comptabilite.periode SET statut = 'OUVERTE', close_le = NULL WHERE exercice_id = $1 AND mois = '2027-03-01'`, [d.exercice]),
+      ).rejects.toThrow(/ne se rouvre pas/);
       await expect(q(`DELETE FROM comptabilite.periode WHERE exercice_id = $1 AND mois = '2027-03-01'`, [d.exercice])).rejects.toThrow(/suppression interdite/);
-      await expect(q(`UPDATE comptabilite.periode SET mois = '2027-05-01' WHERE exercice_id = $1 AND mois = '2027-03-01'`, [d.exercice])).rejects.toThrow(/figés/);
+      await expect(q(`UPDATE comptabilite.periode SET mois = '2027-05-01' WHERE exercice_id = $1 AND mois = '2027-03-01'`, [d.exercice])).rejects.toThrow(
+        /figés/,
+      );
     });
 
     it('clôture un exercice seulement périodes closes ; un exercice clos ne se rouvre pas', async () => {
       const d = await dossier();
-      await expect(q(`UPDATE comptabilite.exercice SET statut = 'CLOS', clos_le = now() WHERE id = $1`, [d.exercice])).rejects.toThrow(/périodes doivent être closes/);
+      await expect(q(`UPDATE comptabilite.exercice SET statut = 'CLOS', clos_le = now() WHERE id = $1`, [d.exercice])).rejects.toThrow(
+        /périodes doivent être closes/,
+      );
       await q(`UPDATE comptabilite.periode SET statut = 'CLOSE', close_le = now() WHERE exercice_id = $1`, [d.exercice]);
       await q(`UPDATE comptabilite.exercice SET statut = 'CLOS', clos_le = now() WHERE id = $1`, [d.exercice]);
       await expect(q(`UPDATE comptabilite.exercice SET statut = 'OUVERT', clos_le = NULL WHERE id = $1`, [d.exercice])).rejects.toThrow(/ne se rouvre pas/);
@@ -259,7 +344,14 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
     it('chaîne les pièces du dossier : empreinte = SHA-256 du contenu canonique et de l’empreinte précédente', async () => {
       const d = await dossier();
       const tiers = randomUUID();
-      const a = await brouillon(d, [{ compte: d.comptes.achat, debit: 300 }, { compte: d.comptes.fournisseur, credit: 300, tiers }], { libelle: 'Facture A' });
+      const a = await brouillon(
+        d,
+        [
+          { compte: d.comptes.achat, debit: 300 },
+          { compte: d.comptes.fournisseur, credit: 300, tiers },
+        ],
+        { libelle: 'Facture A' },
+      );
       // Le libellé change dans la même requête que la validation : l'empreinte porte la nouvelle valeur.
       await valider(a, ", libelle = 'Facture A bis'");
       const b = await brouillon(d, equilibree(d, 50), { journal: d.journaux.banque, date: '2027-06-30', libelle: 'Paiement' });
@@ -267,7 +359,12 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
       const pa = await piece(a);
       const pb = await piece(b);
       const attendue = (p: typeof pa, lignes: string, precedente: Buffer | null) =>
-        createHash('sha256').update([p.dossier_id, p.journal_id, p.exercice_id, p.numero, p.date_piece, p.libelle, lignes, precedente ? precedente.toString('hex') : ''].join('|'), 'utf8').digest();
+        createHash('sha256')
+          .update(
+            [p.dossier_id, p.journal_id, p.exercice_id, p.numero, p.date_piece, p.libelle, lignes, precedente ? precedente.toString('hex') : ''].join('|'),
+            'utf8',
+          )
+          .digest();
       expect(pa.empreinte_precedente).toBeNull();
       expect(pa.empreinte).toEqual(attendue(pa, `1:601000::300:0;2:401000:${tiers}:0:300`, null));
       expect(pa.libelle).toBe('Facture A bis');
@@ -280,12 +377,24 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
     it('le contrôle d’intégrité désigne la première pièce falsifiée, quel que soit le champ touché', async () => {
       const falsifications: Array<[string, (p: string) => Promise<void>, RegExp]> = [
         ['montant d’une ligne', (p) => falsifier(`UPDATE comptabilite.ligne SET debit = 999 WHERE piece_id = $1 AND rang = 1`, [p]), /contenu modifié/],
-        ['compte d’une ligne', (p) => falsifier(`UPDATE comptabilite.ligne l SET compte_id = c.id FROM comptabilite.compte c WHERE l.piece_id = $1 AND l.rang = 1 AND c.numero = '101000' AND c.dossier_id = (SELECT dossier_id FROM comptabilite.piece WHERE id = $1)`, [p]), /contenu modifié/],
+        [
+          'compte d’une ligne',
+          (p) =>
+            falsifier(
+              `UPDATE comptabilite.ligne l SET compte_id = c.id FROM comptabilite.compte c WHERE l.piece_id = $1 AND l.rang = 1 AND c.numero = '101000' AND c.dossier_id = (SELECT dossier_id FROM comptabilite.piece WHERE id = $1)`,
+              [p],
+            ),
+          /contenu modifié/,
+        ],
         ['ligne supprimée', (p) => falsifier(`DELETE FROM comptabilite.ligne WHERE piece_id = $1 AND rang = 2`, [p]), /contenu modifié/],
         ['date', (p) => falsifier(`UPDATE comptabilite.piece SET date_piece = '2027-03-16' WHERE id = $1`, [p]), /contenu modifié/],
         ['libellé', (p) => falsifier(`UPDATE comptabilite.piece SET libelle = 'Autre' WHERE id = $1`, [p]), /contenu modifié/],
         ['numéro', (p) => falsifier(`UPDATE comptabilite.piece SET numero = 50 WHERE id = $1`, [p]), /contenu modifié|numérotation/],
-        ['empreinte précédente', (p) => falsifier(`UPDATE comptabilite.piece SET empreinte_precedente = sha256('x') WHERE id = $1`, [p]), /empreinte précédente rompue/],
+        [
+          'empreinte précédente',
+          (p) => falsifier(`UPDATE comptabilite.piece SET empreinte_precedente = sha256('x') WHERE id = $1`, [p]),
+          /empreinte précédente rompue/,
+        ],
         ['pièce validée supprimée', (p) => falsifier(`DELETE FROM comptabilite.piece WHERE id = $1`, [p]), /rang manquant|empreinte précédente rompue/],
       ];
       for (const [nom, falsification, attendu] of falsifications) {
@@ -323,12 +432,19 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
       await expect(exercice('2028-01-01', '2027-12-31')).rejects.toThrow(/exercice_dates/);
       await exercice('2028-01-01', '2028-12-31');
       await expect(exercice('2029-01-01', '2029-12-31')).rejects.toThrow(/deux exercices ouverts au plus/);
-      await expect(q(`INSERT INTO comptabilite.exercice (dossier_id, debut, fin, statut, clos_le) VALUES ($1, '2029-01-01', '2029-12-31', 'CLOS', now())`, [d.id])).rejects.toThrow(/naît ouvert/);
+      await expect(
+        q(`INSERT INTO comptabilite.exercice (dossier_id, debut, fin, statut, clos_le) VALUES ($1, '2029-01-01', '2029-12-31', 'CLOS', now())`, [d.id]),
+      ).rejects.toThrow(/naît ouvert/);
       await expect(q(`UPDATE comptabilite.exercice SET fin = '2027-11-30' WHERE id = $1`, [d.exercice])).rejects.toThrow(/dates et dossier figés/);
       // Exercice d'une durée différente de douze mois (premier exercice, D96) : accepté, périodes en conséquence.
       const autre = await dossier();
       await q(`INSERT INTO comptabilite.exercice (dossier_id, debut, fin) VALUES ($1, '2028-01-01', '2028-06-30')`, [autre.id]);
-      expect(await q(`SELECT 1 FROM comptabilite.periode p JOIN comptabilite.exercice e ON e.id = p.exercice_id WHERE e.dossier_id = $1 AND e.debut = '2028-01-01'`, [autre.id])).toHaveLength(6);
+      expect(
+        await q(
+          `SELECT 1 FROM comptabilite.periode p JOIN comptabilite.exercice e ON e.id = p.exercice_id WHERE e.dossier_id = $1 AND e.debut = '2028-01-01'`,
+          [autre.id],
+        ),
+      ).toHaveLength(6);
     });
 
     it('une pièce se date dans son exercice', async () => {
@@ -369,8 +485,15 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
     it('journaux : contrepartie de trésorerie, à-nouveaux réservés, journal inactif', async () => {
       const d = await dossier();
       const autre = await dossier();
-      await expect(q(`INSERT INTO comptabilite.journal (dossier_id, code, libelle, type) VALUES ($1, 'CA', 'Caisse', 'CAISSE')`, [d.id])).rejects.toThrow(/journal_contrepartie_tresorerie/);
-      await expect(q(`INSERT INTO comptabilite.journal (dossier_id, code, libelle, type, compte_contrepartie_id) VALUES ($1, 'CA', 'Caisse', 'CAISSE', $2)`, [d.id, autre.comptes.banque])).rejects.toThrow(/journal_contrepartie_fk/);
+      await expect(q(`INSERT INTO comptabilite.journal (dossier_id, code, libelle, type) VALUES ($1, 'CA', 'Caisse', 'CAISSE')`, [d.id])).rejects.toThrow(
+        /journal_contrepartie_tresorerie/,
+      );
+      await expect(
+        q(`INSERT INTO comptabilite.journal (dossier_id, code, libelle, type, compte_contrepartie_id) VALUES ($1, 'CA', 'Caisse', 'CAISSE', $2)`, [
+          d.id,
+          autre.comptes.banque,
+        ]),
+      ).rejects.toThrow(/journal_contrepartie_fk/);
       await expect(brouillon(d, equilibree(d), { journal: d.journaux.an })).rejects.toThrow(/à-nouveaux/);
       const an = await brouillon(d, equilibree(d), { journal: d.journaux.an, origine: 'REPRISE', date: '2027-01-01' });
       await valider(an);
@@ -379,8 +502,12 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
     });
 
     it('dossier : devise de la zone, devise figée dès la première écriture, longueur figée dès le premier compte', async () => {
-      await expect(q(`INSERT INTO comptabilite.dossier (raison_sociale, pays, zone, devise, longueur_comptes) VALUES ('x', 'CM', 'CEMAC', 'XOF', 6)`)).rejects.toThrow(/dossier_devise_de_la_zone/);
-      await expect(q(`INSERT INTO comptabilite.dossier (raison_sociale, pays, zone, devise, longueur_comptes) VALUES ('x', 'CM', 'CEMAC', 'XAF', 11)`)).rejects.toThrow(/longueur_comptes_check/);
+      await expect(
+        q(`INSERT INTO comptabilite.dossier (raison_sociale, pays, zone, devise, longueur_comptes) VALUES ('x', 'CM', 'CEMAC', 'XOF', 6)`),
+      ).rejects.toThrow(/dossier_devise_de_la_zone/);
+      await expect(
+        q(`INSERT INTO comptabilite.dossier (raison_sociale, pays, zone, devise, longueur_comptes) VALUES ('x', 'CM', 'CEMAC', 'XAF', 11)`),
+      ).rejects.toThrow(/longueur_comptes_check/);
       const d = await dossier();
       await expect(q(`UPDATE comptabilite.dossier SET longueur_comptes = 8 WHERE id = $1`, [d.id])).rejects.toThrow(/longueur des comptes figée/);
       await q(`UPDATE comptabilite.dossier SET zone = 'AUTRE' WHERE id = $1`, [d.id]);
@@ -392,7 +519,10 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
     it('contrepassation : seulement d’une pièce validée du même dossier', async () => {
       const d = await dossier();
       const brouillonCible = await brouillon(d, equilibree(d));
-      const contre = await brouillon(d, [{ compte: d.comptes.banque, debit: 100_000 }, { compte: d.comptes.achat, credit: 100_000 }]);
+      const contre = await brouillon(d, [
+        { compte: d.comptes.banque, debit: 100_000 },
+        { compte: d.comptes.achat, credit: 100_000 },
+      ]);
       await q(`UPDATE comptabilite.piece SET piece_contrepassee_id = $2 WHERE id = $1`, [contre, brouillonCible]);
       await expect(valider(contre)).rejects.toThrow(/contrepasse qu'une pièce validée/);
       await valider(brouillonCible);

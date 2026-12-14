@@ -35,11 +35,21 @@ describeDb('Statuts et propriétaire d’une entreprise (HTTP + PostgreSQL)', ()
     const [chef, marie, anne, paul, dir] = [await login(chefUser), await login(marieUser), await login(anneUser), await login(paulUser), await login(dirUser)];
     const company = await api.call('POST', '/api/v1/companies', { ...marie, body: { name: `Société ${unique()}` } });
     expect(company.status).toBe(201);
-    return { chef, marie, anne, paul, dir, ids: { chef: chefUser.id, marie: marieUser.id, anne: anneUser.id, paul: paulUser.id }, companyId: company.body.id as string };
+    return {
+      chef,
+      marie,
+      anne,
+      paul,
+      dir,
+      ids: { chef: chefUser.id, marie: marieUser.id, anne: anneUser.id, paul: paulUser.id },
+      companyId: company.body.id as string,
+    };
   }
   type As = { token: string; ip: string };
-  const setStatus = (as: As, id: string, version: number, status: string) => api.call('POST', `/api/v1/companies/${id}/status`, { ...as, body: { version, status } });
-  const reassign = (as: As, id: string, version: number, ownerUserId: string) => api.call('POST', `/api/v1/companies/${id}/owner`, { ...as, body: { version, ownerUserId } });
+  const setStatus = (as: As, id: string, version: number, status: string) =>
+    api.call('POST', `/api/v1/companies/${id}/status`, { ...as, body: { version, status } });
+  const reassign = (as: As, id: string, version: number, ownerUserId: string) =>
+    api.call('POST', `/api/v1/companies/${id}/owner`, { ...as, body: { version, ownerUserId } });
   const addContact = (as: As, companyId: string) =>
     api.call('POST', '/api/v1/contacts', { ...as, body: { companyId, lastName: `Contact${unique()}`, firstName: 'Awa', email: `awa.${unique()}@exemple.cm` } });
 
@@ -64,7 +74,9 @@ describeDb('Statuts et propriétaire d’une entreprise (HTTP + PostgreSQL)', ()
     expect((await setStatus(marie, companyId, 1, 'CLIENT')).status).toBe(400);
     expect((await setStatus(marie, companyId, 1, 'ARCHIVED')).status).toBe(400);
     expect((await setStatus(marie, companyId, 7, 'CONTACTED')).status).toBe(409);
-    expect((await api.call('POST', `/api/v1/companies/${companyId}/status`, { ...marie, body: { version: 1, status: 'CONTACTED', ownerUserId: 'x' } })).status).toBe(400);
+    expect(
+      (await api.call('POST', `/api/v1/companies/${companyId}/status`, { ...marie, body: { version: 1, status: 'CONTACTED', ownerUserId: 'x' } })).status,
+    ).toBe(400);
     const read = await api.call('GET', `/api/v1/companies/${companyId}`, marie);
     expect(read.body).toMatchObject({ status: 'TARGET', version: 1 });
   }, 120_000);
@@ -85,7 +97,10 @@ describeDb('Statuts et propriétaire d’une entreprise (HTTP + PostgreSQL)', ()
 
   it('réattribution : le Responsable commercial confie à un membre de l’équipe ; la portée suit (l’ancien propriétaire perd la vue, le nouveau la gagne)', async () => {
     const { chef, marie, anne, ids, companyId } = await team();
-    const opportunity = await api.call('POST', '/api/v1/opportunities', { ...marie, body: { companyId, title: 'Formation suivie', amount: '5000000', source: 'REFERRAL' } });
+    const opportunity = await api.call('POST', '/api/v1/opportunities', {
+      ...marie,
+      body: { companyId, title: 'Formation suivie', amount: '5000000', source: 'REFERRAL' },
+    });
     expect(opportunity.status).toBe(201);
     const moved = await reassign(chef, companyId, 1, ids.anne);
     expect(moved.status).toBe(200);
@@ -156,8 +171,17 @@ describeDb('Statuts et propriétaire d’une entreprise (HTTP + PostgreSQL)', ()
     await make('Euro', '300.25', 'EUR');
     const lost = await make('Perdue', '9000000');
     expect((await api.call('POST', `/api/v1/opportunities/${lost.body.id}/close-lost`, { ...marie, body: { version: 1, reason: 'PRICE' } })).status).toBe(200);
-    const valueFor = async (as: As) => ((await api.call('GET', '/api/v1/companies?pageSize=100', as)).body.items as { id: string; openOpportunities?: unknown }[]).find((c) => c.id === companyId);
-    expect((await valueFor(marie))!.openOpportunities).toEqual({ count: 3, totals: [{ currency: 'EUR', amount: '300.25' }, { currency: 'XAF', amount: '3000000.50' }] });
+    const valueFor = async (as: As) =>
+      ((await api.call('GET', '/api/v1/companies?pageSize=100', as)).body.items as { id: string; openOpportunities?: unknown }[]).find(
+        (c) => c.id === companyId,
+      );
+    expect((await valueFor(marie))!.openOpportunities).toEqual({
+      count: 3,
+      totals: [
+        { currency: 'EUR', amount: '300.25' },
+        { currency: 'XAF', amount: '3000000.50' },
+      ],
+    });
     expect((await valueFor(chef))!.openOpportunities).toMatchObject({ count: 3 });
     expect(await valueFor(paul)).toBeUndefined(); // hors de sa portée
     const support = await login(await createUserWithRoles(t, [RoleCode.Support]));

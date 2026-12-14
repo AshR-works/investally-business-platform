@@ -12,8 +12,17 @@ const dateOrNull = (iso: string | null): Date | null => (iso ? date(iso) : null)
 
 function toContract(row: Prisma.ContractGetPayload<object>): Contract {
   return Contract.rehydrate({
-    id: row.id, employeeId: row.employeeId, contractTypeId: row.contractTypeId, start: day(row.startDate), end: dayOrNull(row.endDate), probationEnd: dayOrNull(row.probationEndDate),
-    status: row.status as ContractStatus, endedOn: dayOrNull(row.endedOn), endReason: row.endReason as ContractEndReason | null, version: row.version, createdAt: row.createdAt,
+    id: row.id,
+    employeeId: row.employeeId,
+    contractTypeId: row.contractTypeId,
+    start: day(row.startDate),
+    end: dayOrNull(row.endDate),
+    probationEnd: dayOrNull(row.probationEndDate),
+    status: row.status as ContractStatus,
+    endedOn: dayOrNull(row.endedOn),
+    endReason: row.endReason as ContractEndReason | null,
+    version: row.version,
+    createdAt: row.createdAt,
   });
 }
 
@@ -24,17 +33,28 @@ export class PrismaContractRepository implements ContractRepository {
 
   async save(contract: Contract): Promise<void> {
     const data = {
-      employeeId: contract.employeeId, contractTypeId: contract.contractTypeId, startDate: date(contract.start), endDate: dateOrNull(contract.end), probationEndDate: dateOrNull(contract.probationEnd),
-      status: contract.status, endedOn: dateOrNull(contract.endedOn), endReason: contract.endReason,
+      employeeId: contract.employeeId,
+      contractTypeId: contract.contractTypeId,
+      startDate: date(contract.start),
+      endDate: dateOrNull(contract.end),
+      probationEndDate: dateOrNull(contract.probationEnd),
+      status: contract.status,
+      endedOn: dateOrNull(contract.endedOn),
+      endReason: contract.endReason,
     };
     try {
-      const updated = await this.prisma.db.contract.updateMany({ where: { id: contract.id, version: contract.version }, data: { ...data, version: { increment: 1 } } });
+      const updated = await this.prisma.db.contract.updateMany({
+        where: { id: contract.id, version: contract.version },
+        data: { ...data, version: { increment: 1 } },
+      });
       if (updated.count === 1) return;
-      if ((await this.prisma.db.contract.count({ where: { id: contract.id } })) > 0) throw new DomainError('CONFLICT', 'Le contrat a été modifié par un autre utilisateur : rechargez-le');
+      if ((await this.prisma.db.contract.count({ where: { id: contract.id } })) > 0)
+        throw new DomainError('CONFLICT', 'Le contrat a été modifié par un autre utilisateur : rechargez-le');
       await this.prisma.db.contract.create({ data: { id: contract.id, ...data, version: contract.version, createdAt: contract.createdAt } });
     } catch (e) {
       // Index unique partiel : un second contrat en cours pour le même employé.
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw new DomainError('CONFLICT', 'Un contrat est déjà en cours pour cet employé');
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')
+        throw new DomainError('CONFLICT', 'Un contrat est déjà en cours pour cet employé');
       throw e;
     }
   }
@@ -55,7 +75,12 @@ export class PrismaContractRepository implements ContractRepository {
       ...(query.status ? { status: query.status } : {}),
     };
     const [rows, total] = await Promise.all([
-      this.prisma.db.contract.findMany({ where, orderBy: [{ startDate: 'desc' }, { id: 'asc' }], skip: (query.page - 1) * query.pageSize, take: query.pageSize }),
+      this.prisma.db.contract.findMany({
+        where,
+        orderBy: [{ startDate: 'desc' }, { id: 'asc' }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+      }),
       this.prisma.db.contract.count({ where }),
     ]);
     return { items: rows.map(toContract), total, page: query.page, pageSize: query.pageSize };
@@ -81,11 +106,23 @@ export class PrismaContractTypeRepository implements ContractTypeRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   private toType(row: Prisma.ContractTypeGetPayload<object>): ContractType {
-    return ContractType.rehydrate({ id: row.id, code: row.code, label: row.label, fixedTerm: row.fixedTerm, active: row.active, sortOrder: row.sortOrder, version: row.version, createdAt: row.createdAt });
+    return ContractType.rehydrate({
+      id: row.id,
+      code: row.code,
+      label: row.label,
+      fixedTerm: row.fixedTerm,
+      active: row.active,
+      sortOrder: row.sortOrder,
+      version: row.version,
+      createdAt: row.createdAt,
+    });
   }
 
   async types(includeInactive: boolean): Promise<ContractType[]> {
-    const rows = await this.prisma.db.contractType.findMany({ where: includeInactive ? {} : { active: true }, orderBy: [{ sortOrder: 'asc' }, { label: 'asc' }] });
+    const rows = await this.prisma.db.contractType.findMany({
+      where: includeInactive ? {} : { active: true },
+      orderBy: [{ sortOrder: 'asc' }, { label: 'asc' }],
+    });
     return rows.map((row) => this.toType(row));
   }
 
@@ -108,10 +145,16 @@ export class PrismaContractTypeRepository implements ContractTypeRepository {
   async saveType(type: ContractType): Promise<void> {
     const data = { label: type.label, active: type.active, sortOrder: type.sortOrder };
     try {
-      const updated = await this.prisma.db.contractType.updateMany({ where: { id: type.id, version: type.version }, data: { ...data, version: { increment: 1 } } });
+      const updated = await this.prisma.db.contractType.updateMany({
+        where: { id: type.id, version: type.version },
+        data: { ...data, version: { increment: 1 } },
+      });
       if (updated.count === 1) return;
-      if ((await this.prisma.db.contractType.count({ where: { id: type.id } })) > 0) throw new DomainError('CONFLICT', 'Le type de contrat a été modifié par un autre utilisateur : rechargez-le');
-      await this.prisma.db.contractType.create({ data: { id: type.id, code: type.code, fixedTerm: type.fixedTerm, ...data, version: type.version, createdAt: type.createdAt } });
+      if ((await this.prisma.db.contractType.count({ where: { id: type.id } })) > 0)
+        throw new DomainError('CONFLICT', 'Le type de contrat a été modifié par un autre utilisateur : rechargez-le');
+      await this.prisma.db.contractType.create({
+        data: { id: type.id, code: type.code, fixedTerm: type.fixedTerm, ...data, version: type.version, createdAt: type.createdAt },
+      });
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw new DomainError('CONFLICT', `Le code ${type.code} existe déjà`);
       throw e;

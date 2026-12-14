@@ -33,7 +33,7 @@ export class DocumentOwnerGate {
   /** Vérifie l'accès à l'objet et la permission ; lève « introuvable » sinon, « validation » si le type est inconnu. */
   async require(ownerType: string, ownerId: string, access: AccessContext, permission: string, notFound: string): Promise<void> {
     const resolver = this.registry.resolver(ownerType);
-    if (!resolver) throw new DomainError('VALIDATION', 'Type d\'objet non pris en charge');
+    if (!resolver) throw new DomainError('VALIDATION', "Type d'objet non pris en charge");
     const owner = await resolver.resolve(ownerId, access);
     if (!owner || !decideFor(access, permission, owner.ownerUserId).allowed) throw new DomainError('NOT_FOUND', notFound);
   }
@@ -75,12 +75,26 @@ export class UploadDocumentUseCase {
     const file = checkUpload(command.fileName, command.bytes);
     const now = this.clock.now();
     const document = Document.create({
-      id: this.ids.next(), ownerType: command.ownerType, ownerId: command.ownerId, title: command.title, category, createdBy: command.access.actorId, now,
+      id: this.ids.next(),
+      ownerType: command.ownerType,
+      ownerId: command.ownerId,
+      title: command.title,
+      category,
+      createdBy: command.access.actorId,
+      now,
     });
     const version: DocumentVersion = {
-      id: this.ids.next(), documentId: document.id, versionNumber: 1, storageKey: newStorageKey(), fileName: file.fileName,
-      mimeType: file.mimeType, sizeBytes: command.bytes.length, sha256: sha256Of(command.bytes), scanStatus: ScanStatus.Pending,
-      uploadedBy: command.access.actorId, createdAt: now,
+      id: this.ids.next(),
+      documentId: document.id,
+      versionNumber: 1,
+      storageKey: newStorageKey(),
+      fileName: file.fileName,
+      mimeType: file.mimeType,
+      sizeBytes: command.bytes.length,
+      sha256: sha256Of(command.bytes),
+      scanStatus: ScanStatus.Pending,
+      uploadedBy: command.access.actorId,
+      createdAt: now,
     };
 
     await this.storage.put(version.storageKey, command.bytes);
@@ -88,10 +102,21 @@ export class UploadDocumentUseCase {
       await this.unitOfWork.run(async () => {
         await this.documents.createWithVersion(document, version);
         await this.audit.record({
-          actor: command.actor, module: 'docs', entityType: 'Document', entityId: document.id, action: AuditAction.Create,
+          actor: command.actor,
+          module: 'docs',
+          entityType: 'Document',
+          entityId: document.id,
+          action: AuditAction.Create,
           newValue: {
-            ownerType: document.ownerType, ownerId: document.ownerId, title: document.title, category, version: 1,
-            fileName: version.fileName, sizeBytes: version.sizeBytes, mimeType: version.mimeType, sha256: version.sha256,
+            ownerType: document.ownerType,
+            ownerId: document.ownerId,
+            title: document.title,
+            category,
+            version: 1,
+            fileName: version.fileName,
+            sizeBytes: version.sizeBytes,
+            mimeType: version.mimeType,
+            sha256: version.sha256,
           },
         });
       });
@@ -136,9 +161,17 @@ export class AddDocumentVersionUseCase {
     const file = checkUpload(command.fileName, command.bytes);
     const number = document.nextVersionNumber();
     const version: DocumentVersion = {
-      id: this.ids.next(), documentId: document.id, versionNumber: number, storageKey: newStorageKey(), fileName: file.fileName,
-      mimeType: file.mimeType, sizeBytes: command.bytes.length, sha256: sha256Of(command.bytes), scanStatus: ScanStatus.Pending,
-      uploadedBy: command.access.actorId, createdAt: this.clock.now(),
+      id: this.ids.next(),
+      documentId: document.id,
+      versionNumber: number,
+      storageKey: newStorageKey(),
+      fileName: file.fileName,
+      mimeType: file.mimeType,
+      sizeBytes: command.bytes.length,
+      sha256: sha256Of(command.bytes),
+      scanStatus: ScanStatus.Pending,
+      uploadedBy: command.access.actorId,
+      createdAt: this.clock.now(),
     };
 
     await this.storage.put(version.storageKey, command.bytes);
@@ -147,8 +180,19 @@ export class AddDocumentVersionUseCase {
         document.registerVersion(number);
         await this.documents.addVersion(document, version);
         await this.audit.record({
-          actor: command.actor, module: 'docs', entityType: 'Document', entityId: document.id, action: AuditAction.Update,
-          newValue: { event: 'version_added', version: number, fileName: version.fileName, sizeBytes: version.sizeBytes, mimeType: version.mimeType, sha256: version.sha256 },
+          actor: command.actor,
+          module: 'docs',
+          entityType: 'Document',
+          entityId: document.id,
+          action: AuditAction.Update,
+          newValue: {
+            event: 'version_added',
+            version: number,
+            fileName: version.fileName,
+            sizeBytes: version.sizeBytes,
+            mimeType: version.mimeType,
+            sha256: version.sha256,
+          },
         });
       });
     } catch (error) {
@@ -234,16 +278,31 @@ export class DownloadDocumentUseCase {
     const bytes = await this.storage.get(version.storageKey);
     if (sha256Of(bytes) !== version.sha256) {
       await this.audit.record({
-        actor: query.actor, module: 'docs', entityType: 'Document', entityId: document.id, action: AuditAction.Download,
+        actor: query.actor,
+        module: 'docs',
+        entityType: 'Document',
+        entityId: document.id,
+        action: AuditAction.Download,
         newValue: { event: 'integrity_failed', version: version.versionNumber },
       });
       throw new Error(`Empreinte SHA-256 incorrecte pour le document ${document.id} version ${version.versionNumber}`);
     }
     await this.audit.record({
-      actor: query.actor, module: 'docs', entityType: 'Document', entityId: document.id, action: AuditAction.Download,
+      actor: query.actor,
+      module: 'docs',
+      entityType: 'Document',
+      entityId: document.id,
+      action: AuditAction.Download,
       newValue: { version: version.versionNumber, sha256: version.sha256, sizeBytes: version.sizeBytes },
     });
-    return { bytes, fileName: version.fileName, mimeType: version.mimeType, versionNumber: version.versionNumber, sha256: version.sha256, scanStatus: version.scanStatus };
+    return {
+      bytes,
+      fileName: version.fileName,
+      mimeType: version.mimeType,
+      versionNumber: version.versionNumber,
+      sha256: version.sha256,
+      scanStatus: version.scanStatus,
+    };
   }
 }
 
@@ -270,7 +329,11 @@ export class ArchiveDocumentUseCase {
       document.archive();
       await this.documents.save(document);
       await this.audit.record({
-        actor: command.actor, module: 'docs', entityType: 'Document', entityId: document.id, action: AuditAction.Delete,
+        actor: command.actor,
+        module: 'docs',
+        entityType: 'Document',
+        entityId: document.id,
+        action: AuditAction.Delete,
         newValue: { event: 'archived', title: document.title },
       });
     });

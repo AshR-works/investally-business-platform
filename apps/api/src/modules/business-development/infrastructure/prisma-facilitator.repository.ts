@@ -53,10 +53,7 @@ export class PrismaFacilitatorRepository implements FacilitatorRepository {
       ...(query.ownerIds ? { ownerUserId: { in: [...query.ownerIds] } } : {}),
       ...(query.search
         ? {
-            OR: [
-              { lastName: { contains: query.search, mode: 'insensitive' } },
-              { firstName: { contains: query.search, mode: 'insensitive' } },
-            ],
+            OR: [{ lastName: { contains: query.search, mode: 'insensitive' } }, { firstName: { contains: query.search, mode: 'insensitive' } }],
           }
         : {}),
     };

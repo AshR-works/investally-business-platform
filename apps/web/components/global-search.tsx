@@ -61,11 +61,19 @@ export function GlobalSearch() {
 
   const types = Array.from(new Set(hits.map((hit) => hit.type)));
   const status =
-    state === 'loading' ? 'Recherche en cours…' : state === 'done' ? (hits.length === 0 ? 'Aucun résultat.' : `${hits.length} résultat${hits.length > 1 ? 's' : ''}.`) : '';
+    state === 'loading'
+      ? 'Recherche en cours…'
+      : state === 'done'
+        ? hits.length === 0
+          ? 'Aucun résultat.'
+          : `${hits.length} résultat${hits.length > 1 ? 's' : ''}.`
+        : '';
 
   return (
     <section role="search" aria-label="Recherche globale" className="max-w-2xl">
-      <label htmlFor={`${id}-q`} className="sr-only">Recherche globale</label>
+      <label htmlFor={`${id}-q`} className="sr-only">
+        Recherche globale
+      </label>
       <div className="flex h-14 items-center gap-3 rounded-full border border-field bg-surface px-5 focus-within:shadow-[var(--focus)]">
         <Icon name="search" className="size-5 text-ink-2" />
         <input
@@ -79,19 +87,24 @@ export function GlobalSearch() {
           className="m-0 h-full flex-1 rounded-none border-0 bg-transparent p-0 text-[length:var(--text-md)] shadow-none outline-none"
         />
       </div>
-      <p role="status" className="mt-2 min-h-5 text-xs text-ink-2">{status}</p>
+      <p role="status" className="mt-2 min-h-5 text-xs text-ink-2">
+        {status}
+      </p>
       {types.map((type) => (
         <div key={type} className="mt-3">
           <h2 className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-ink-2">{type}</h2>
           <ul className="m-0 list-none overflow-hidden rounded-panel border border-line bg-surface p-0">
-            {hits.filter((hit) => hit.type === type).slice(0, HITS_PER_TYPE).map((hit) => (
-              <li key={`${hit.type}-${hit.id}`} className="border-b border-line last:border-b-0">
-                <Link href={hit.href} className="block px-4 py-3 text-ink no-underline hover:bg-surface-2">
-                  <span className="block font-semibold">{hit.title}</span>
-                  {hit.subtitle && <span className="block text-xs text-ink-2">{hit.subtitle}</span>}
-                </Link>
-              </li>
-            ))}
+            {hits
+              .filter((hit) => hit.type === type)
+              .slice(0, HITS_PER_TYPE)
+              .map((hit) => (
+                <li key={`${hit.type}-${hit.id}`} className="border-b border-line last:border-b-0">
+                  <Link href={hit.href} className="block px-4 py-3 text-ink no-underline hover:bg-surface-2">
+                    <span className="block font-semibold">{hit.title}</span>
+                    {hit.subtitle && <span className="block text-xs text-ink-2">{hit.subtitle}</span>}
+                  </Link>
+                </li>
+              ))}
           </ul>
         </div>
       ))}

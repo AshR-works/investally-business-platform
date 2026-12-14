@@ -1,14 +1,35 @@
 import { describe, expect, it } from 'vitest';
 // Cohérence interface ↔ serveur : le domaine RÉEL de l'offre valide les mêmes saisies.
 import { Offer as OfferDomain, OfferStatus } from '../../api/src/modules/business-development/domain/offer';
-import { availableActions, buildOfferBody, EMPTY_OFFER_FORM, formatAmount, formFromOffer, isValidAmount, normalizeAmount, validateOfferFields } from '../lib/offers';
+import {
+  availableActions,
+  buildOfferBody,
+  EMPTY_OFFER_FORM,
+  formatAmount,
+  formFromOffer,
+  isValidAmount,
+  normalizeAmount,
+  validateOfferFields,
+} from '../lib/offers';
 import { OFFER_STATUS } from '../lib/status';
 import type { Offer } from '../lib/types';
 
 const form = (patch: Partial<typeof EMPTY_OFFER_FORM> = {}) => ({ ...EMPTY_OFFER_FORM, companyId: 'c1', subject: 'Formation', amount: '4 500 000', ...patch });
 const offer: Offer = {
-  id: 'o1', reference: 'OFF-2026-0001', companyId: 'c1', companyName: 'Atlas', subject: 'Formation', amount: '4500000.00', currency: 'XAF', status: 'DRAFT',
-  note: null, submittedAt: null, decidedAt: null, withdrawnReason: null, createdAt: '2026-10-30T10:00:00Z', version: 3,
+  id: 'o1',
+  reference: 'OFF-2026-0001',
+  companyId: 'c1',
+  companyName: 'Atlas',
+  subject: 'Formation',
+  amount: '4500000.00',
+  currency: 'XAF',
+  status: 'DRAFT',
+  note: null,
+  submittedAt: null,
+  decidedAt: null,
+  withdrawnReason: null,
+  createdAt: '2026-10-30T10:00:00Z',
+  version: 3,
 };
 
 describe('offres : montants', () => {
@@ -51,7 +72,13 @@ describe('offres : saisie', () => {
     expect(body).not.toHaveProperty('companyId');
   });
   it('préremplit la modification avec l’offre', () => {
-    expect(formFromOffer({ ...offer, note: 'à relire' })).toEqual({ companyId: 'c1', subject: 'Formation', amount: '4500000.00', currency: 'XAF', note: 'à relire' });
+    expect(formFromOffer({ ...offer, note: 'à relire' })).toEqual({
+      companyId: 'c1',
+      subject: 'Formation',
+      amount: '4500000.00',
+      currency: 'XAF',
+      note: 'à relire',
+    });
   });
 });
 
@@ -85,7 +112,16 @@ describe('offres : états affichés', () => {
 
 const serverAccepts = (f: ReturnType<typeof form>): boolean => {
   try {
-    OfferDomain.create({ id: 'x', reference: 'OFF-2026-0001', companyId: f.companyId, subject: f.subject, amount: f.amount, currency: f.currency, note: f.note, now: new Date() });
+    OfferDomain.create({
+      id: 'x',
+      reference: 'OFF-2026-0001',
+      companyId: f.companyId,
+      subject: f.subject,
+      amount: f.amount,
+      currency: f.currency,
+      note: f.note,
+      now: new Date(),
+    });
     return true;
   } catch {
     return false;
@@ -94,10 +130,27 @@ const serverAccepts = (f: ReturnType<typeof form>): boolean => {
 
 describe('offres : mêmes règles de saisie que le domaine réel du serveur', () => {
   it.each([
-    [{}], [{ subject: '' }], [{ subject: '   ' }], [{ subject: 'x'.repeat(200) }], [{ subject: 'x'.repeat(201) }],
-    [{ amount: '' }], [{ amount: '0' }], [{ amount: '-5' }], [{ amount: 'abc' }], [{ amount: '1,5' }], [{ amount: '1.234' }], [{ amount: '4 500 000' }], [{ amount: '999999999999' }], [{ amount: '9999999999999' }],
-    [{ currency: '' }], [{ currency: 'fcfa' }], [{ currency: 'EUR' }], [{ currency: 'EURO' }], [{ currency: '12' }],
-    [{ note: 'x'.repeat(1000) }], [{ note: 'x'.repeat(1001) }],
+    [{}],
+    [{ subject: '' }],
+    [{ subject: '   ' }],
+    [{ subject: 'x'.repeat(200) }],
+    [{ subject: 'x'.repeat(201) }],
+    [{ amount: '' }],
+    [{ amount: '0' }],
+    [{ amount: '-5' }],
+    [{ amount: 'abc' }],
+    [{ amount: '1,5' }],
+    [{ amount: '1.234' }],
+    [{ amount: '4 500 000' }],
+    [{ amount: '999999999999' }],
+    [{ amount: '9999999999999' }],
+    [{ currency: '' }],
+    [{ currency: 'fcfa' }],
+    [{ currency: 'EUR' }],
+    [{ currency: 'EURO' }],
+    [{ currency: '12' }],
+    [{ note: 'x'.repeat(1000) }],
+    [{ note: 'x'.repeat(1001) }],
   ])('%j : l’interface et le serveur répondent pareil', (patch) => {
     const f = form(patch);
     expect(Object.keys(validateOfferFields(f)).length === 0, JSON.stringify(patch)).toBe(serverAccepts(f));

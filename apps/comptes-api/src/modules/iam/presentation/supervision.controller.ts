@@ -5,9 +5,7 @@ import { Plateforme } from '@investally/acces';
 import { actorContextFrom } from '@investally/noyau';
 import { AuthenticatedActor } from '../application/authenticate-access-token.use-case';
 import { AcknowledgeEmergencyAlertUseCase, ListOpenEmergencyAlertsHandler } from '../application/admin/emergency-access.use-cases';
-import {
-  CheckServicesHandler, ListActiveSessionsHandler, ListSupervisionEventsHandler, SupervisionStream,
-} from '../application/admin/supervision.queries';
+import { CheckServicesHandler, ListActiveSessionsHandler, ListSupervisionEventsHandler, SupervisionStream } from '../application/admin/supervision.queries';
 import { CurrentActor } from './access-token.guard';
 import { SupervisionPageDto } from './dto/supervision.dto';
 import { PlateformeRequise, Protected } from './protected.decorator';
@@ -82,7 +80,10 @@ export class SupervisionController {
 @PlateformeRequise(Plateforme.Administration)
 @Controller('admin/alerts')
 export class EmergencyAlertsController {
-  constructor(private readonly listOpen: ListOpenEmergencyAlertsHandler, private readonly acknowledge: AcknowledgeEmergencyAlertUseCase) {}
+  constructor(
+    private readonly listOpen: ListOpenEmergencyAlertsHandler,
+    private readonly acknowledge: AcknowledgeEmergencyAlertUseCase,
+  ) {}
 
   @Get()
   @Protected('audit.log.read', { minScope: 'ALL' })

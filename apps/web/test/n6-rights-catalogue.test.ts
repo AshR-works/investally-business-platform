@@ -36,7 +36,13 @@ describe('catalogue adressable (?rubrique=)', () => {
   });
 });
 
-const role = (code: string, ...permissions: [string, string][]): RoleView => ({ code, label: code, description: '', mfaRequired: true, permissions: permissions.map(([c, scope]) => ({ code: c, scope })) });
+const role = (code: string, ...permissions: [string, string][]): RoleView => ({
+  code,
+  label: code,
+  description: '',
+  mfaRequired: true,
+  permissions: permissions.map(([c, scope]) => ({ code: c, scope })),
+});
 const ROLES = [
   role('AM', ['bd.company.read', 'OWN'], ['bd.company.update', 'OWN']),
   role('CHEF', ['bd.company.read', 'TEAM'], ['bd.ambassador.update', 'TEAM']),

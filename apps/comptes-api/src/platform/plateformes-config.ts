@@ -14,13 +14,20 @@ const ORIGINES_DE_DEVELOPPEMENT =
  */
 export function parsePlateformesParOrigine(raw: string | undefined, production: boolean): Map<string, Plateforme> {
   const value = raw?.trim() || (production ? '' : ORIGINES_DE_DEVELOPPEMENT);
-  if (!value) throw new Error('PLATFORM_ORIGINS est obligatoire en production (par exemple « RH=https://rh.exemple.cm;ADMINISTRATION=https://admin.exemple.cm »)');
+  if (!value)
+    throw new Error('PLATFORM_ORIGINS est obligatoire en production (par exemple « RH=https://rh.exemple.cm;ADMINISTRATION=https://admin.exemple.cm »)');
   const map = new Map<string, Plateforme>();
-  for (const part of value.split(';').map((p) => p.trim()).filter(Boolean)) {
+  for (const part of value
+    .split(';')
+    .map((p) => p.trim())
+    .filter(Boolean)) {
     const [nom, liste] = part.split('=', 2).map((p) => p?.trim() ?? '');
     const plateforme = PLATEFORMES.find((p) => p === nom.toUpperCase());
     if (!plateforme) throw new Error(`PLATFORM_ORIGINS : plateforme inconnue « ${nom} » (valeurs possibles : ${PLATEFORMES.join(', ')})`);
-    for (const origine of (liste ?? '').split(',').map((o) => o.trim()).filter(Boolean)) {
+    for (const origine of (liste ?? '')
+      .split(',')
+      .map((o) => o.trim())
+      .filter(Boolean)) {
       if (!/^https?:\/\/[^\s/]+$/.test(origine)) throw new Error(`PLATFORM_ORIGINS : origine invalide « ${origine} » (schéma et hôte, sans chemin)`);
       if (production && !origine.startsWith('https://')) throw new Error(`PLATFORM_ORIGINS : origine non https en production « ${origine} »`);
       const deja = map.get(origine);
@@ -38,10 +45,14 @@ export function parsePlateformesParOrigine(raw: string | undefined, production: 
  */
 export function parseJetonsDeService(raw: string | undefined): Map<string, string> {
   const map = new Map<string, string>();
-  for (const part of (raw ?? '').split(';').map((p) => p.trim()).filter(Boolean)) {
+  for (const part of (raw ?? '')
+    .split(';')
+    .map((p) => p.trim())
+    .filter(Boolean)) {
     const [appelant, empreinte] = part.split('=', 2).map((p) => p?.trim() ?? '');
     if (!/^[A-Z][A-Z0-9_]{1,30}$/.test(appelant)) throw new Error(`SERVICE_TOKENS : nom d'appelant invalide « ${appelant} » (majuscules, par exemple RH)`);
-    if (!/^[0-9a-f]{64}$/.test(empreinte ?? '')) throw new Error(`SERVICE_TOKENS : l'empreinte de « ${appelant} » doit être un SHA-256 hexadécimal (64 caractères), jamais le jeton lui-même`);
+    if (!/^[0-9a-f]{64}$/.test(empreinte ?? ''))
+      throw new Error(`SERVICE_TOKENS : l'empreinte de « ${appelant} » doit être un SHA-256 hexadécimal (64 caractères), jamais le jeton lui-même`);
     if (map.has(empreinte)) throw new Error('SERVICE_TOKENS : deux appelants partagent le même jeton');
     map.set(empreinte, appelant);
   }
@@ -54,7 +65,10 @@ export function parseJetonsDeService(raw: string | undefined): Map<string, strin
  */
 export function parseSondesDeService(raw: string | undefined): Map<string, string> {
   const map = new Map<string, string>();
-  for (const part of (raw ?? '').split(';').map((p) => p.trim()).filter(Boolean)) {
+  for (const part of (raw ?? '')
+    .split(';')
+    .map((p) => p.trim())
+    .filter(Boolean)) {
     const [service, adresse] = part.split('=', 2).map((p) => p?.trim() ?? '');
     if (!/^[A-Z][A-Z0-9_]{1,30}$/.test(service)) throw new Error(`SERVICE_HEALTH_URLS : nom de service invalide « ${service} » (majuscules, par exemple RH)`);
     if (service === 'COMPTES') throw new Error('SERVICE_HEALTH_URLS : le service des comptes est toujours vérifié, ne le déclarez pas');

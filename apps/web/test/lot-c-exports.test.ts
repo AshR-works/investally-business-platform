@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 // Cohérence interface ↔ serveur : les noms et en-têtes RÉELS de l'API sont interrogés.
-import { ADMIN_EXPORT_HEADERS, ADMIN_EXPORT_KINDS, DEFAULT_SESSION_DAYS, MAX_SESSION_DAYS } from '../../api/src/modules/iam/application/admin/admin-export-spec';
+import {
+  ADMIN_EXPORT_HEADERS,
+  ADMIN_EXPORT_KINDS,
+  DEFAULT_SESSION_DAYS,
+  MAX_SESSION_DAYS,
+} from '../../api/src/modules/iam/application/admin/admin-export-spec';
 import { RESOURCES } from '../../../packages/acces/src/permission-catalog';
 import { RoleCode, resolveGrants } from '../../../packages/acces/src/roles';
 import { DEFAULT_PERIOD, EXPORTS, exportFileName, exportPath, PERIODS, validPeriod } from '../lib/exports';
@@ -61,7 +66,8 @@ describe('exports d’administration : l’interface suit le serveur', () => {
     expect(idsOf(RoleCode.SuperAdmin)).toContain('exports');
     expect(idsOf(RoleCode.AccountsAdmin)).toContain('exports');
     expect(idsOf(RoleCode.EmergencyAdmin)).toContain('exports');
-    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin && r !== RoleCode.AccountsAdmin && r !== RoleCode.EmergencyAdmin)) expect([role, idsOf(role).includes('exports')]).toEqual([role, false]);
+    for (const role of Object.values(RoleCode).filter((r) => r !== RoleCode.SuperAdmin && r !== RoleCode.AccountsAdmin && r !== RoleCode.EmergencyAdmin))
+      expect([role, idsOf(role).includes('exports')]).toEqual([role, false]);
     // Une permission en portée Propre ne suffit pas.
     const own = { permissions: [{ code: 'iam.export.read', scope: 'OWN' }] } as unknown as Profile;
     expect(availableModules(own).map((m) => m.id)).not.toContain('exports');

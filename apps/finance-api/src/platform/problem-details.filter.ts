@@ -38,10 +38,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
       this.logger.error(describeForLog(exception));
     }
 
-    response
-      .status(status)
-      .type('application/problem+json')
-      .json({ type: 'about:blank', title, status, detail });
+    response.status(status).type('application/problem+json').json({ type: 'about:blank', title, status, detail });
   }
 }
 

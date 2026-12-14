@@ -13,7 +13,15 @@ const failure = (e: unknown, fallback: string): string => (e instanceof ApiError
  * déclarer pour n'importe qui, le manager d'équipe pour ses collaborateurs directs (la saisie est alors marquée « par un autre »). Une absence validée sur la journée entière interdit la déclaration : la case n'est pas
  * proposée, et le serveur refuse de toute façon.
  */
-export function PresenceDialog({ employeeId, employeeName, self, day, current, onClose, onDone }: {
+export function PresenceDialog({
+  employeeId,
+  employeeName,
+  self,
+  day,
+  current,
+  onClose,
+  onDone,
+}: {
   employeeId: string;
   employeeName: string;
   /** Vrai si la saisie concerne le demandeur lui-même (« vous ») ; faux si la RH ou le manager saisit pour un autre. */
@@ -65,18 +73,41 @@ export function PresenceDialog({ employeeId, employeeName, self, day, current, o
         <legend className="mb-2 p-0 font-semibold">{self ? 'Où travaillez-vous ce jour-là ?' : `Où travaille ${employeeName} ce jour-là ?`}</legend>
         {MODE_OPTIONS.map((option) => (
           <label key={option.code} className="mb-2 flex items-center gap-2 font-normal">
-            <input type="radio" name="presence-mode" value={option.code} checked={mode === option.code} onChange={() => setMode(option.code)} style={{ width: 'auto', marginTop: 0 }} />
+            <input
+              type="radio"
+              name="presence-mode"
+              value={option.code}
+              checked={mode === option.code}
+              onChange={() => setMode(option.code)}
+              style={{ width: 'auto', marginTop: 0 }}
+            />
             {option.label}
           </label>
         ))}
       </fieldset>
-      {missing && <p id="presence-error" role="alert" className="error">Choisissez une des trois possibilités.</p>}
+      {missing && (
+        <p id="presence-error" role="alert" className="error">
+          Choisissez une des trois possibilités.
+        </p>
+      )}
       <p className="m-0 mb-3 text-ink-2">Aucune heure ni aucun lieu n’est enregistré : seulement l’une de ces trois possibilités.</p>
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <div className="row end">
-        {current !== null && <button type="button" className="secondary" disabled={busy} onClick={() => void remove()}>Retirer la déclaration</button>}
-        <button type="button" className="secondary" onClick={onClose}>Annuler</button>
-        <button type="button" disabled={busy} onClick={() => void save()}>Enregistrer</button>
+        {current !== null && (
+          <button type="button" className="secondary" disabled={busy} onClick={() => void remove()}>
+            Retirer la déclaration
+          </button>
+        )}
+        <button type="button" className="secondary" onClick={onClose}>
+          Annuler
+        </button>
+        <button type="button" disabled={busy} onClick={() => void save()}>
+          Enregistrer
+        </button>
       </div>
     </Modal>
   );

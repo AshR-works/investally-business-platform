@@ -1,7 +1,12 @@
 import { Page } from '@investally/noyau';
 import { Company } from '../../src/modules/business-development/domain/company';
 import { Opportunity } from '../../src/modules/business-development/domain/opportunity';
-import { DecisionMakerMeetings, OpportunityListItem, OpportunityListQuery, OpportunityRepository } from '../../src/modules/business-development/domain/opportunity-repository';
+import {
+  DecisionMakerMeetings,
+  OpportunityListItem,
+  OpportunityListQuery,
+  OpportunityRepository,
+} from '../../src/modules/business-development/domain/opportunity-repository';
 
 /** Dépôt d'opportunités en mémoire ; il lit les entreprises pour appliquer la portée comme le fait la base. */
 export class InMemoryOpportunities implements OpportunityRepository {

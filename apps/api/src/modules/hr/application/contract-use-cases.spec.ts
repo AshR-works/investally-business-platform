@@ -7,7 +7,14 @@ import { RoleCode, Scope, resolveGrants } from '../../iam';
 import { Contract, ContractType } from '../domain/contract';
 import { Employee } from '../domain/employee';
 import {
-  AdjustContractUseCase, CreateContractTypeUseCase, CreateContractUseCase, EndContractUseCase, GetContractHandler, ListContractsHandler, ListContractTypesHandler, ListDeadlinesHandler,
+  AdjustContractUseCase,
+  CreateContractTypeUseCase,
+  CreateContractUseCase,
+  EndContractUseCase,
+  GetContractHandler,
+  ListContractsHandler,
+  ListContractTypesHandler,
+  ListDeadlinesHandler,
   UpdateContractTypeUseCase,
 } from './contract-use-cases';
 
@@ -23,7 +30,14 @@ const hr = as(RoleCode.Hr, 'u-hr');
 const root = as(RoleCode.SuperAdmin, 'u-root');
 const nobody: AccessContext = { actorId: 'u-none', grants: [], teamMemberIds: [] };
 // Droit de gérer accordé en portée réduite (Équipe ou Propre) : il ne suffit jamais, la gestion exige la portée Tous.
-const narrowManage = (scope: Scope): AccessContext => ({ actorId: 'u-narrow', grants: [{ permission: 'hr.contract.manage', scope }, { permission: 'hr.contract.read', scope: Scope.All }], teamMemberIds: [uuid(4)] });
+const narrowManage = (scope: Scope): AccessContext => ({
+  actorId: 'u-narrow',
+  grants: [
+    { permission: 'hr.contract.manage', scope },
+    { permission: 'hr.contract.read', scope: Scope.All },
+  ],
+  teamMemberIds: [uuid(4)],
+});
 
 const ID = { boss: uuid(1), claire: uuid(2), sam: uuid(4), hr: uuid(6), ghost: uuid(7), left: uuid(8) };
 const TYPE = { cdi: uuid(101), cdd: uuid(102), old: uuid(103) };
@@ -34,13 +48,29 @@ function build() {
   const types = new InMemoryContractTypes();
   const audit: AuditRecord[] = [];
   let seq = 0;
-  const recorder = { record: async (r: AuditRecord) => { audit.push(r); } };
+  const recorder = {
+    record: async (r: AuditRecord) => {
+      audit.push(r);
+    },
+  };
   const unitOfWork = { run: <T>(work: () => Promise<T>) => work() };
   const clock = { now: () => now };
   const ids = { next: () => uuid(900 + ++seq) };
 
   const person = (key: keyof typeof ID, firstName: string, user: string | null, hiredOn = '2020-01-01') =>
-    employees.items.push(Employee.register({ id: ID[key], lastName: 'Test', firstName, jobTitle: 'Poste', department: 'Dép', managerEmployeeId: null, userId: user, hiredOn, now }));
+    employees.items.push(
+      Employee.register({
+        id: ID[key],
+        lastName: 'Test',
+        firstName,
+        jobTitle: 'Poste',
+        department: 'Dép',
+        managerEmployeeId: null,
+        userId: user,
+        hiredOn,
+        now,
+      }),
+    );
   person('boss', 'Bruno', 'u-boss');
   person('claire', 'Claire', 'u-claire');
   person('sam', 'Sam', 'u-sam', '2026-03-02');
@@ -56,7 +86,10 @@ function build() {
   types.list.push(old);
 
   return {
-    employees, contracts, types, audit,
+    employees,
+    contracts,
+    types,
+    audit,
     create: new CreateContractUseCase(employees, contracts, types, recorder, unitOfWork, clock, ids),
     adjust: new AdjustContractUseCase(employees, contracts, types, recorder, unitOfWork),
     end: new EndContractUseCase(employees, contracts, types, recorder, unitOfWork),
@@ -75,7 +108,15 @@ describe('Contrats : créer', () => {
   it('la RH et le Super administrateur créent ; l’audit garde la création sans salaire', async () => {
     const w = build();
     const view = await w.create.execute({ ...cdiFor(ID.sam), probationEnd: '2026-07-01', access: hr });
-    expect(view).toMatchObject({ employeeName: 'Sam Test', contractTypeLabel: 'CDI', fixedTerm: false, end: null, probationEnd: '2026-07-01', status: 'ACTIVE', version: 1 });
+    expect(view).toMatchObject({
+      employeeName: 'Sam Test',
+      contractTypeLabel: 'CDI',
+      fixedTerm: false,
+      end: null,
+      probationEnd: '2026-07-01',
+      status: 'ACTIVE',
+      version: 1,
+    });
     expect(Object.keys(view).join()).not.toMatch(/salary|salaire|amount|document/i);
     expect(w.audit).toHaveLength(1);
     expect(w.audit[0]).toMatchObject({ module: 'hr', entityType: 'Contract', action: AuditAction.Create });
@@ -85,7 +126,10 @@ describe('Contrats : créer', () => {
   });
 
   it.each([
-    ['Direction', boss], ['responsable', claire], ['employé', sam], ['sans droit', nobody],
+    ['Direction', boss],
+    ['responsable', claire],
+    ['employé', sam],
+    ['sans droit', nobody],
   ])('refuse à %s', async (_label, access) => {
     const w = build();
     await expect(w.create.execute({ ...cdiFor(ID.sam), access })).rejects.toMatchObject({ code: 'FORBIDDEN' });
@@ -96,7 +140,10 @@ describe('Contrats : créer', () => {
   it('un seul contrat en cours par employé', async () => {
     const w = build();
     await w.create.execute({ ...cdiFor(ID.sam), access: hr });
-    await expect(w.create.execute({ ...cdiFor(ID.sam, '2027-01-01'), access: hr })).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringMatching(/déjà en cours/) });
+    await expect(w.create.execute({ ...cdiFor(ID.sam, '2027-01-01'), access: hr })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: expect.stringMatching(/déjà en cours/),
+    });
     expect(w.contracts.items).toHaveLength(1);
   });
 
@@ -104,7 +151,10 @@ describe('Contrats : créer', () => {
     const w = build();
     const first = await w.create.execute({ employeeId: ID.sam, contractTypeId: TYPE.cdd, start: '2026-04-01', end: '2026-09-30', access: hr, actor });
     await w.end.execute({ id: first.id, version: 1, endedOn: '2026-09-30', reason: 'FIXED_TERM_END', access: hr, actor });
-    await expect(w.create.execute({ ...cdiFor(ID.sam, '2026-09-30'), access: hr })).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringMatching(/recouvre/) });
+    await expect(w.create.execute({ ...cdiFor(ID.sam, '2026-09-30'), access: hr })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: expect.stringMatching(/recouvre/),
+    });
     await expect(w.create.execute({ ...cdiFor(ID.sam, '2026-04-15'), access: hr })).rejects.toMatchObject({ code: 'CONFLICT' });
     const next = await w.create.execute({ ...cdiFor(ID.sam, '2026-10-01'), access: hr });
     expect(next.status).toBe('ACTIVE');
@@ -115,10 +165,19 @@ describe('Contrats : créer', () => {
     const w = build();
     await expect(w.create.execute({ ...cdiFor(uuid(999)), access: hr })).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(w.create.execute({ ...cdiFor(ID.left), access: hr })).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringMatching(/archivé/) });
-    await expect(w.create.execute({ employeeId: ID.sam, contractTypeId: uuid(998), start: '2026-04-01', actor, access: hr })).rejects.toMatchObject({ code: 'VALIDATION' });
-    await expect(w.create.execute({ employeeId: ID.sam, contractTypeId: TYPE.old, start: '2026-04-01', actor, access: hr })).rejects.toMatchObject({ code: 'VALIDATION' });
-    await expect(w.create.execute({ ...cdiFor(ID.sam, '2026-03-01'), access: hr })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringMatching(/entrée/) });
-    await expect(w.create.execute({ employeeId: ID.sam, contractTypeId: TYPE.cdd, start: '2026-04-01', actor, access: hr })).rejects.toMatchObject({ code: 'VALIDATION' });
+    await expect(w.create.execute({ employeeId: ID.sam, contractTypeId: uuid(998), start: '2026-04-01', actor, access: hr })).rejects.toMatchObject({
+      code: 'VALIDATION',
+    });
+    await expect(w.create.execute({ employeeId: ID.sam, contractTypeId: TYPE.old, start: '2026-04-01', actor, access: hr })).rejects.toMatchObject({
+      code: 'VALIDATION',
+    });
+    await expect(w.create.execute({ ...cdiFor(ID.sam, '2026-03-01'), access: hr })).rejects.toMatchObject({
+      code: 'VALIDATION',
+      message: expect.stringMatching(/entrée/),
+    });
+    await expect(w.create.execute({ employeeId: ID.sam, contractTypeId: TYPE.cdd, start: '2026-04-01', actor, access: hr })).rejects.toMatchObject({
+      code: 'VALIDATION',
+    });
     expect(w.contracts.items).toHaveLength(0);
   });
 });
@@ -131,14 +190,24 @@ describe('Contrats : le droit de gérer exige la portée Tous', () => {
     await expect(w.create.execute({ ...cdiFor(ID.claire), access })).rejects.toMatchObject({ code: 'FORBIDDEN' });
     await expect(w.createType.execute({ code: 'NOUVEAU', label: 'Nouveau', fixedTerm: false, access, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
     await expect(w.adjust.execute({ id: made.id, version: 1, probationEnd: '2026-06-01', access, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
-    await expect(w.end.execute({ id: made.id, version: 1, endedOn: '2026-08-01', reason: 'OTHER', access, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(w.end.execute({ id: made.id, version: 1, endedOn: '2026-08-01', reason: 'OTHER', access, actor })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    });
     expect(w.contracts.items).toHaveLength(1);
   });
 });
 
 describe('Contrats : ajuster et terminer', () => {
   async function started(w: ReturnType<typeof build>) {
-    return w.create.execute({ employeeId: ID.sam, contractTypeId: TYPE.cdd, start: '2026-04-01', end: '2026-09-30', probationEnd: '2026-05-01', access: hr, actor });
+    return w.create.execute({
+      employeeId: ID.sam,
+      contractTypeId: TYPE.cdd,
+      start: '2026-04-01',
+      end: '2026-09-30',
+      probationEnd: '2026-05-01',
+      access: hr,
+      actor,
+    });
   }
 
   it('prolonge un contrat à durée déterminée, avec audit avant / après', async () => {
@@ -156,7 +225,9 @@ describe('Contrats : ajuster et terminer', () => {
     const w = build();
     const c = await started(w);
     await expect(w.adjust.execute({ id: c.id, version: 7, end: '2026-12-31', access: hr, actor })).rejects.toMatchObject({ code: 'CONFLICT' });
-    await expect(w.end.execute({ id: c.id, version: 7, endedOn: '2026-08-01', reason: 'OTHER', access: hr, actor })).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(w.end.execute({ id: c.id, version: 7, endedOn: '2026-08-01', reason: 'OTHER', access: hr, actor })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
     for (const access of [boss, claire, sam, nobody]) {
       await expect(w.adjust.execute({ id: c.id, version: 1, end: '2026-12-31', access, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
       await expect(w.end.execute({ id: c.id, version: 1, endedOn: '2026-08-01', reason: 'OTHER', access, actor })).rejects.toMatchObject({ code: 'FORBIDDEN' });
@@ -167,12 +238,16 @@ describe('Contrats : ajuster et terminer', () => {
   it('termine avec un motif de la liste fermée ; le contrat est conservé', async () => {
     const w = build();
     const c = await started(w);
-    await expect(w.end.execute({ id: c.id, version: 1, endedOn: '2026-08-01', reason: 'Faute grave', access: hr, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
+    await expect(w.end.execute({ id: c.id, version: 1, endedOn: '2026-08-01', reason: 'Faute grave', access: hr, actor })).rejects.toMatchObject({
+      code: 'VALIDATION',
+    });
     const done = await w.end.execute({ id: c.id, version: 1, endedOn: '2026-08-01', reason: 'RESIGNATION', access: hr, actor });
     expect(done).toMatchObject({ status: 'ENDED', endedOn: '2026-08-01', endReason: 'RESIGNATION', endReasonLabel: 'Démission' });
     expect(w.contracts.items).toHaveLength(1);
     expect(w.audit.at(-1)!.newValue).toMatchObject({ status: 'ENDED' });
-    await expect(w.end.execute({ id: c.id, version: 1, endedOn: '2026-08-02', reason: 'OTHER', access: hr, actor })).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(w.end.execute({ id: c.id, version: 1, endedOn: '2026-08-02', reason: 'OTHER', access: hr, actor })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
   });
 
   it('un contrat inconnu est introuvable', async () => {
@@ -237,7 +312,15 @@ describe('Contrats : échéances', () => {
   // Aujourd'hui : 2026-11-10.
   async function filled() {
     const w = build();
-    await w.create.execute({ employeeId: ID.sam, contractTypeId: TYPE.cdd, start: '2026-04-01', end: '2026-12-31', probationEnd: '2026-11-10', access: hr, actor });
+    await w.create.execute({
+      employeeId: ID.sam,
+      contractTypeId: TYPE.cdd,
+      start: '2026-04-01',
+      end: '2026-12-31',
+      probationEnd: '2026-11-10',
+      access: hr,
+      actor,
+    });
     await w.create.execute({ employeeId: ID.claire, contractTypeId: TYPE.cdd, start: '2026-06-01', end: '2027-01-09', access: hr, actor }); // 60 jours exactement
     await w.create.execute({ employeeId: ID.boss, contractTypeId: TYPE.cdd, start: '2026-06-01', end: '2027-01-10', access: hr, actor }); // 61 jours : hors fenêtre
     await w.create.execute({ ...cdiFor(ID.hr), access: hr });

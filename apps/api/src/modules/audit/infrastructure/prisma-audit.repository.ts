@@ -5,13 +5,22 @@ import { AuditAction, AuditEntry } from '@investally/audit';
 import { AuditRepository, LoginEventQuery } from '@investally/audit';
 
 /** Convertit une valeur facultative en JSON Prisma (`null` devient NULL en base, pas la chaîne « null »). */
-const asJson = (value: Record<string, unknown> | null) =>
-  value === null ? Prisma.DbNull : (value as Prisma.InputJsonValue);
+const asJson = (value: Record<string, unknown> | null) => (value === null ? Prisma.DbNull : (value as Prisma.InputJsonValue));
 
 /** Ligne de la table d'audit → entrée du domaine. */
 function toEntry(row: {
-  id: string; userId: string | null; sessionId: string | null; ipAddress: string; device: string; module: string;
-  entityType: string; entityId: string; action: string; oldValue: unknown; newValue: unknown; createdAt: Date;
+  id: string;
+  userId: string | null;
+  sessionId: string | null;
+  ipAddress: string;
+  device: string;
+  module: string;
+  entityType: string;
+  entityId: string;
+  action: string;
+  oldValue: unknown;
+  newValue: unknown;
+  createdAt: Date;
 }): AuditEntry {
   return {
     id: row.id,

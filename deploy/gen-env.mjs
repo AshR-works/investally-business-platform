@@ -26,8 +26,10 @@ const acmeEmail = value('acme-email');
 const sender = value('sender') ?? '';
 const target = value('out') ?? join(dirname(fileURLToPath(import.meta.url)), '.env');
 
-if (!domain || !/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i.test(domain)) fail('--domain est obligatoire : un nom de domaine (par exemple app.exemple.cm), sans https:// ni chemin');
-if (!acmeEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(acmeEmail)) fail('--acme-email est obligatoire : l’adresse qui reçoit les avis de renouvellement du certificat');
+if (!domain || !/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i.test(domain))
+  fail('--domain est obligatoire : un nom de domaine (par exemple app.exemple.cm), sans https:// ni chemin');
+if (!acmeEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(acmeEmail))
+  fail('--acme-email est obligatoire : l’adresse qui reçoit les avis de renouvellement du certificat');
 if (sender && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sender)) fail('--sender doit être une adresse e-mail');
 if (existsSync(target) && !flag('force')) fail(`${target} existe déjà : rien n’est écrit (ajoutez --force pour l’écraser, ce qui change toutes les clés)`);
 

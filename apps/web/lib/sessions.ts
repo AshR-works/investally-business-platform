@@ -48,8 +48,12 @@ export const SESSION_STATUS_OPTIONS = [
 ] as const;
 
 export const SESSION_PERMISSIONS = {
-  read: 'training.session.read', create: 'training.session.create', update: 'training.session.update', cancel: 'training.session.cancel',
-  close: 'training.session.close', reopen: 'training.session.reopen',
+  read: 'training.session.read',
+  create: 'training.session.create',
+  update: 'training.session.update',
+  cancel: 'training.session.cancel',
+  close: 'training.session.close',
+  reopen: 'training.session.reopen',
 } as const;
 
 const DAY_MS = 86_400_000;
@@ -129,7 +133,8 @@ export function validatePlan(form: PlanForm, ctx: PlanContext): Partial<Record<k
   else if (!isWorkingDay(start)) errors.startDate = 'La date de début doit être un jour de cours (du lundi au vendredi)';
   const room = ctx.rooms.find((r) => r.id === form.roomId);
   if (!form.roomId) errors.roomId = 'Choisissez la salle';
-  else if (room && ctx.needsWorkstations === true && room.kind !== 'WORKSTATIONS') errors.roomId = 'Ce certificat a un module pratique : choisissez une salle avec postes de travail';
+  else if (room && ctx.needsWorkstations === true && room.kind !== 'WORKSTATIONS')
+    errors.roomId = 'Ce certificat a un module pratique : choisissez une salle avec postes de travail';
   if (!form.trainerId) errors.trainerId = 'Choisissez le formateur';
   const raw = form.capacity.trim();
   const capacity = Number(raw);
@@ -140,10 +145,19 @@ export function validatePlan(form: PlanForm, ctx: PlanContext): Partial<Record<k
 }
 
 export const planBody = (form: PlanForm) => ({
-  trainingId: form.trainingId, rhythm: form.rhythm, startDate: form.startDate.trim(), roomId: form.roomId, trainerId: form.trainerId, capacity: Number(form.capacity),
+  trainingId: form.trainingId,
+  rhythm: form.rhythm,
+  startDate: form.startDate.trim(),
+  roomId: form.roomId,
+  trainerId: form.trainerId,
+  capacity: Number(form.capacity),
 });
 
-export interface EditForm { roomId: string; trainerId: string; capacity: string }
+export interface EditForm {
+  roomId: string;
+  trainerId: string;
+  capacity: string;
+}
 export const formFromSession = (s: Session): EditForm => ({ roomId: s.roomId, trainerId: s.trainerId, capacity: String(s.capacity) });
 
 /** Règles de saisie d'une modification : mêmes plafonds qu'à la planification. */
@@ -151,7 +165,8 @@ export function validateEdit(form: EditForm, rooms: PlanContext['rooms'], needsW
   const errors: Partial<Record<keyof EditForm, string>> = {};
   const room = rooms.find((r) => r.id === form.roomId);
   if (!form.roomId) errors.roomId = 'Choisissez la salle';
-  else if (room && needsWorkstations && room.kind !== 'WORKSTATIONS') errors.roomId = 'Ce certificat a un module pratique : choisissez une salle avec postes de travail';
+  else if (room && needsWorkstations && room.kind !== 'WORKSTATIONS')
+    errors.roomId = 'Ce certificat a un module pratique : choisissez une salle avec postes de travail';
   if (!form.trainerId) errors.trainerId = 'Choisissez le formateur';
   const raw = form.capacity.trim();
   const capacity = Number(raw);
@@ -170,7 +185,10 @@ export function editBody(form: EditForm, session: Session) {
   return body;
 }
 
-export interface PostponeForm { startDate: string; reason: string }
+export interface PostponeForm {
+  startDate: string;
+  reason: string;
+}
 
 export function validatePostpone(form: PostponeForm, session: Pick<Session, 'startDate'>, today: string): Partial<Record<keyof PostponeForm, string>> {
   const errors: Partial<Record<keyof PostponeForm, string>> = {};
@@ -204,7 +222,14 @@ export function validateReopen(reason: string): string | undefined {
 /** Une session commencée (début atteint) ne change plus de salle ni de formateur ; ni report. */
 export const hasStarted = (session: Pick<Session, 'startDate'>, today: string): boolean => session.startDate <= today;
 
-export interface SessionActions { edit: boolean; open: boolean; postpone: boolean; cancel: boolean; close: boolean; reopen: boolean }
+export interface SessionActions {
+  edit: boolean;
+  open: boolean;
+  postpone: boolean;
+  cancel: boolean;
+  close: boolean;
+  reopen: boolean;
+}
 
 /** Actions possibles sur une ligne selon l'état de la session, ses dates et les droits de l'utilisateur. */
 export function sessionActions(

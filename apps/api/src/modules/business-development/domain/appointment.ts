@@ -94,18 +94,42 @@ export class Appointment extends AggregateRoot {
 
   /** Planifie un rendez-vous ; l'heure de début ne peut pas être dans le passé. */
   static plan(input: {
-    id: string; type: string; companyId: string; contactId?: string | null; offerId?: string | null; opportunityId?: string | null; organizerUserId: string;
-    startsAt: Date | string; durationMinutes?: number; location?: string | null; note?: string | null; now: Date;
+    id: string;
+    type: string;
+    companyId: string;
+    contactId?: string | null;
+    offerId?: string | null;
+    opportunityId?: string | null;
+    organizerUserId: string;
+    startsAt: Date | string;
+    durationMinutes?: number;
+    location?: string | null;
+    note?: string | null;
+    now: Date;
   }): Appointment {
     if (!input.companyId) throw new DomainError('VALIDATION', 'Un rendez-vous porte sur une entreprise');
     if (!input.organizerUserId) throw new DomainError('VALIDATION', 'Un rendez-vous a un organisateur');
     const startsAt = instant(input.startsAt, "L'heure de début");
     futureOnly(startsAt, input.now);
     return new Appointment({
-      id: input.id, type: typeOf(input.type), companyId: input.companyId, contactId: input.contactId ?? null, offerId: input.offerId ?? null, opportunityId: input.opportunityId ?? null,
-      organizerUserId: input.organizerUserId, startsAt, durationMinutes: minutesOf(input.durationMinutes),
-      location: optionalText(input.location, 'Le lieu', 200), note: optionalText(input.note, 'La note', 500),
-      status: AppointmentStatus.Planned, outcomeNote: null, closedAt: null, postponements: 0, lastPostponeReason: null, createdAt: input.now, version: 1,
+      id: input.id,
+      type: typeOf(input.type),
+      companyId: input.companyId,
+      contactId: input.contactId ?? null,
+      offerId: input.offerId ?? null,
+      opportunityId: input.opportunityId ?? null,
+      organizerUserId: input.organizerUserId,
+      startsAt,
+      durationMinutes: minutesOf(input.durationMinutes),
+      location: optionalText(input.location, 'Le lieu', 200),
+      note: optionalText(input.note, 'La note', 500),
+      status: AppointmentStatus.Planned,
+      outcomeNote: null,
+      closedAt: null,
+      postponements: 0,
+      lastPostponeReason: null,
+      createdAt: input.now,
+      version: 1,
     });
   }
 
@@ -115,7 +139,10 @@ export class Appointment extends AggregateRoot {
 
   private assertPlanned(action: string): void {
     if (this.props.status !== AppointmentStatus.Planned) {
-      throw new DomainError('INVARIANT_VIOLATION', `Un rendez-vous ${this.props.status === AppointmentStatus.Held ? 'tenu' : 'annulé'} ne peut plus être ${action}`);
+      throw new DomainError(
+        'INVARIANT_VIOLATION',
+        `Un rendez-vous ${this.props.status === AppointmentStatus.Held ? 'tenu' : 'annulé'} ne peut plus être ${action}`,
+      );
     }
   }
 
@@ -134,7 +161,7 @@ export class Appointment extends AggregateRoot {
   postpone(startsAt: Date | string, reason: string | undefined, now: Date): void {
     const lastPostponeReason = required(reason, 'Le motif du report', 500);
     this.assertPlanned('reporté');
-    const next = instant(startsAt, "La nouvelle heure de début");
+    const next = instant(startsAt, 'La nouvelle heure de début');
     futureOnly(next, now);
     if (next.getTime() === this.props.startsAt.getTime()) throw new DomainError('VALIDATION', "La nouvelle heure est identique à l'heure actuelle");
     this.props = { ...this.props, startsAt: next, postponements: this.props.postponements + 1, lastPostponeReason };
@@ -144,7 +171,8 @@ export class Appointment extends AggregateRoot {
   hold(report: string | undefined, now: Date): void {
     const outcomeNote = required(report, 'Le compte rendu', 1000);
     this.assertPlanned('tenu');
-    if (this.props.startsAt.getTime() > now.getTime()) throw new DomainError('INVARIANT_VIOLATION', "Un rendez-vous ne peut pas être marqué tenu avant son heure de début");
+    if (this.props.startsAt.getTime() > now.getTime())
+      throw new DomainError('INVARIANT_VIOLATION', 'Un rendez-vous ne peut pas être marqué tenu avant son heure de début');
     this.props = { ...this.props, status: AppointmentStatus.Held, outcomeNote, closedAt: now };
   }
 
@@ -156,7 +184,9 @@ export class Appointment extends AggregateRoot {
   }
 
   /** Fin du rendez-vous. */
-  get endsAt(): Date { return new Date(this.props.startsAt.getTime() + this.props.durationMinutes * 60000); }
+  get endsAt(): Date {
+    return new Date(this.props.startsAt.getTime() + this.props.durationMinutes * 60000);
+  }
 
   /** Vrai si les deux créneaux se chevauchent (fin exclusive : deux rendez-vous bout à bout ne se chevauchent pas). */
   overlaps(other: { startsAt: Date; endsAt: Date }): boolean {
@@ -168,22 +198,58 @@ export class Appointment extends AggregateRoot {
     return this.props.status === AppointmentStatus.Planned && this.props.startsAt.getTime() <= now.getTime();
   }
 
-  get id(): string { return this.props.id; }
-  get type(): AppointmentType { return this.props.type; }
-  get companyId(): string { return this.props.companyId; }
-  get contactId(): string | null { return this.props.contactId; }
-  get offerId(): string | null { return this.props.offerId; }
-  get opportunityId(): string | null { return this.props.opportunityId; }
-  get organizerUserId(): string { return this.props.organizerUserId; }
-  get startsAt(): Date { return this.props.startsAt; }
-  get durationMinutes(): number { return this.props.durationMinutes; }
-  get location(): string | null { return this.props.location; }
-  get note(): string | null { return this.props.note; }
-  get status(): AppointmentStatus { return this.props.status; }
-  get outcomeNote(): string | null { return this.props.outcomeNote; }
-  get closedAt(): Date | null { return this.props.closedAt; }
-  get postponements(): number { return this.props.postponements; }
-  get lastPostponeReason(): string | null { return this.props.lastPostponeReason; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get type(): AppointmentType {
+    return this.props.type;
+  }
+  get companyId(): string {
+    return this.props.companyId;
+  }
+  get contactId(): string | null {
+    return this.props.contactId;
+  }
+  get offerId(): string | null {
+    return this.props.offerId;
+  }
+  get opportunityId(): string | null {
+    return this.props.opportunityId;
+  }
+  get organizerUserId(): string {
+    return this.props.organizerUserId;
+  }
+  get startsAt(): Date {
+    return this.props.startsAt;
+  }
+  get durationMinutes(): number {
+    return this.props.durationMinutes;
+  }
+  get location(): string | null {
+    return this.props.location;
+  }
+  get note(): string | null {
+    return this.props.note;
+  }
+  get status(): AppointmentStatus {
+    return this.props.status;
+  }
+  get outcomeNote(): string | null {
+    return this.props.outcomeNote;
+  }
+  get closedAt(): Date | null {
+    return this.props.closedAt;
+  }
+  get postponements(): number {
+    return this.props.postponements;
+  }
+  get lastPostponeReason(): string | null {
+    return this.props.lastPostponeReason;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

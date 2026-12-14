@@ -13,7 +13,16 @@ const BASE: Record<EntityKind, string> = {
 };
 
 /** Libellé de l'entité dans les phrases d'aide (« Ouvrir la fiche de l'offre … »). */
-export const ENTITY_NOUN: Record<EntityKind, string> = { company: 'l’entreprise', contact: 'le contact', offer: 'l’offre', opportunity: 'l’opportunité', approval: 'l’agrément', ambassador: 'l’ambassadeur', learner: 'l’apprenant', employee: 'l’employé' };
+export const ENTITY_NOUN: Record<EntityKind, string> = {
+  company: 'l’entreprise',
+  contact: 'le contact',
+  offer: 'l’offre',
+  opportunity: 'l’opportunité',
+  approval: 'l’agrément',
+  ambassador: 'l’ambassadeur',
+  learner: 'l’apprenant',
+  employee: 'l’employé',
+};
 
 /** Adresse de la fiche d'une entité ; l'identifiant est encodé. */
 export const entityHref = (kind: EntityKind, id: string): string => `${BASE[kind]}/${encodeURIComponent(id)}`;

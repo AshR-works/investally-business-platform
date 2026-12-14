@@ -46,12 +46,21 @@ describeDb('Étudiants et particuliers (HTTP + PostgreSQL)', () => {
     const support = await login(RoleCode.Support);
     const finance = await login(RoleCode.Finance);
     const program = await api.call('POST', '/api/v1/programs', { ...manager, body: { name: `Programme particuliers ${unique()}` } });
-    const training = await api.call('POST', '/api/v1/trainings', { ...manager, body: { programId: program.body.id, title: `Certificat particuliers ${unique()}`, priceAmount: '100000' } });
-    const room = await api.call('POST', '/api/v1/rooms', { ...manager, body: { name: `Salle particuliers ${unique()}`, kind: 'CLASSROOM', learnerSeats: 20, trainerSeats: 0 } });
+    const training = await api.call('POST', '/api/v1/trainings', {
+      ...manager,
+      body: { programId: program.body.id, title: `Certificat particuliers ${unique()}`, priceAmount: '100000' },
+    });
+    const room = await api.call('POST', '/api/v1/rooms', {
+      ...manager,
+      body: { name: `Salle particuliers ${unique()}`, kind: 'CLASSROOM', learnerSeats: 20, trainerSeats: 0 },
+    });
     const trainer = await api.call('POST', '/api/v1/trainers', { ...manager, body: { lastName: `Formateur${unique()}`, firstName: 'Eli' } });
     for (const res of [program, training, room, trainer]) expect(res.status).toBe(201);
     const session = async (weeks: number, capacity = 3) => {
-      const planned = await api.call('POST', '/api/v1/sessions', { ...manager, body: { trainingId: training.body.id, rhythm: 'DAY', startDate: monday(weeks), roomId: room.body.id, trainerId: trainer.body.id, capacity } });
+      const planned = await api.call('POST', '/api/v1/sessions', {
+        ...manager,
+        body: { trainingId: training.body.id, rhythm: 'DAY', startDate: monday(weeks), roomId: room.body.id, trainerId: trainer.body.id, capacity },
+      });
       expect(planned.status).toBe(201);
       const opened = await api.call('POST', `/api/v1/sessions/${planned.body.id}/open`, { ...manager, body: { version: 1 } });
       expect(opened.status).toBe(200);
@@ -61,7 +70,8 @@ describeDb('Étudiants et particuliers (HTTP + PostgreSQL)', () => {
       const res = await api.call('POST', '/api/v1/learners', { ...as, body: { kind, lastName: `Etudiant${unique()}`, firstName: 'Léa' } });
       return res;
     };
-    const enroll = (as: As, sessionId: string, learnerId: string, extra: Record<string, unknown>) => api.call('POST', '/api/v1/enrollments', { ...as, body: { sessionId, learnerId, ...extra } });
+    const enroll = (as: As, sessionId: string, learnerId: string, extra: Record<string, unknown>) =>
+      api.call('POST', '/api/v1/enrollments', { ...as, body: { sessionId, learnerId, ...extra } });
     return { manager, chef, marie, direction, support, finance, session, student, enroll, trainingId: training.body.id as string };
   }
 
@@ -73,14 +83,23 @@ describeDb('Étudiants et particuliers (HTTP + PostgreSQL)', () => {
     expect(lea.body).toMatchObject({ kind: 'STUDENT', companyId: null, companyName: '', version: 1 });
     const own = await w.enroll(w.manager, s.id, lea.body.id, { payer: { kind: 'SELF' } });
     expect(own.status).toBe(201);
-    expect(own.body).toMatchObject({ status: 'PENDING', companyId: null, approvalId: null, learnerKind: 'STUDENT', chargedAmount: '100000.00', payer: { kind: 'SELF', name: null, type: null } });
+    expect(own.body).toMatchObject({
+      status: 'PENDING',
+      companyId: null,
+      approvalId: null,
+      learnerKind: 'STUDENT',
+      chargedAmount: '100000.00',
+      payer: { kind: 'SELF', name: null, type: null },
+    });
     expect((await api.call('POST', `/api/v1/enrollments/${own.body.id}/confirm`, { ...w.manager, body: { version: 1 } })).body.status).toBe('CONFIRMED');
 
     const marc = await w.student('INDIVIDUAL');
     const third = await w.enroll(w.manager, s.id, marc.body.id, { payer: { kind: 'THIRD_PARTY', name: 'Famille Ndongo', type: 'FAMILY' } });
     expect(third.status).toBe(201);
     expect(third.body.payer).toEqual({ kind: 'THIRD_PARTY', name: 'Famille Ndongo', type: 'FAMILY' });
-    expect((await api.call('POST', `/api/v1/enrollments/${third.body.id}/cancel`, { ...w.manager, body: { version: 1, reason: 'Désistement' } })).body.status).toBe('CANCELLED');
+    expect(
+      (await api.call('POST', `/api/v1/enrollments/${third.body.id}/cancel`, { ...w.manager, body: { version: 1, reason: 'Désistement' } })).body.status,
+    ).toBe('CANCELLED');
 
     const audit = await t.prisma.db.auditLog.findMany({ where: { entityId: { in: [own.body.id, third.body.id] }, action: 'CREATE' } });
     expect(audit).toHaveLength(2);
@@ -97,10 +116,22 @@ describeDb('Étudiants et particuliers (HTTP + PostgreSQL)', () => {
     expect((await w.enroll(w.manager, s.id, lea.body.id, { payer: { kind: 'SELF', name: 'Quelqu’un' } })).status).toBe(400);
     expect((await w.enroll(w.manager, s.id, lea.body.id, { approvalId: randomUUID(), payer: { kind: 'SELF' } })).status).toBe(400);
     const company = await api.call('POST', '/api/v1/companies', { ...w.marie, body: { name: `Société particuliers ${unique()}` } });
-    const worker = await api.call('POST', '/api/v1/learners', { ...w.marie, body: { companyId: company.body.id, lastName: `Salarie${unique()}`, firstName: 'Aïcha' } });
+    const worker = await api.call('POST', '/api/v1/learners', {
+      ...w.marie,
+      body: { companyId: company.body.id, lastName: `Salarie${unique()}`, firstName: 'Aïcha' },
+    });
     expect((await w.enroll(w.marie, s.id, worker.body.id, { payer: { kind: 'SELF' } })).status).toBe(400);
-    expect((await api.call('POST', '/api/v1/learners', { ...w.manager, body: { kind: 'STUDENT', companyId: company.body.id, lastName: 'Piège', firstName: 'Paul' } })).status).toBe(400);
-    expect((await api.call('POST', '/api/v1/learners', { ...w.manager, body: { kind: 'COMPANY', lastName: 'Sans', firstName: 'Entreprise' } })).status).toBe(400);
+    expect(
+      (
+        await api.call('POST', '/api/v1/learners', {
+          ...w.manager,
+          body: { kind: 'STUDENT', companyId: company.body.id, lastName: 'Piège', firstName: 'Paul' },
+        })
+      ).status,
+    ).toBe(400);
+    expect((await api.call('POST', '/api/v1/learners', { ...w.manager, body: { kind: 'COMPANY', lastName: 'Sans', firstName: 'Entreprise' } })).status).toBe(
+      400,
+    );
     expect((await api.call('POST', '/api/v1/learners', { ...w.manager, body: { kind: 'AUTRE', lastName: 'X', firstName: 'Y' } })).status).toBe(400);
   });
 
@@ -136,19 +167,59 @@ describeDb('Étudiants et particuliers (HTTP + PostgreSQL)', () => {
     const refused = async (work: Promise<unknown>, name: string) => {
       await expect(work).rejects.toThrow(new RegExp(name));
     };
-    const learnerData = (over: Record<string, unknown>) => ({ id: randomUUID(), lastName: 'Base', firstName: 'Test', nameKey: `base test ${unique()}`, ...over });
+    const learnerData = (over: Record<string, unknown>) => ({
+      id: randomUUID(),
+      lastName: 'Base',
+      firstName: 'Test',
+      nameKey: `base test ${unique()}`,
+      ...over,
+    });
     await refused(db.learner.create({ data: learnerData({ kind: 'STUDENT', companyId: randomUUID() }) as never }), 'learners_kind_company_coherent');
     await refused(db.learner.create({ data: learnerData({ kind: 'COMPANY', companyId: null }) as never }), 'learners_kind_company_coherent');
     await refused(db.learner.create({ data: learnerData({ kind: 'INDIVIDUAL', contactId: randomUUID() }) as never }), 'learners_kind_company_coherent');
-    const row = (over: Record<string, unknown>) => ({ id: randomUUID(), sessionId: s.id, learnerId: lea.body.id, status: 'CANCELLED', cancelReason: 'x', ...over });
-    await refused(db.enrollment.create({ data: row({ companyId: null, approvalId: null, payerKind: null, chargedAmount: '100000' }) as never }), 'enrollments_payer_coherent'); // ni agrément ni payeur
-    await refused(db.enrollment.create({ data: row({ companyId: randomUUID(), approvalId: randomUUID(), payerKind: 'SELF', chargedAmount: '100000' }) as never }), 'enrollments_payer_coherent'); // les deux
-    await refused(db.enrollment.create({ data: row({ companyId: null, approvalId: null, payerKind: 'SELF', chargedAmount: null }) as never }), 'enrollments_payer_coherent'); // montant dû absent
-    await refused(db.enrollment.create({ data: row({ companyId: null, approvalId: null, payerKind: 'SELF', payerName: 'Qui', chargedAmount: '100000' }) as never }), 'enrollments_payer_coherent'); // lui-même avec un nom
-    await refused(db.enrollment.create({ data: row({ companyId: null, approvalId: null, payerKind: 'THIRD_PARTY', payerName: ' ', payerType: 'FAMILY', chargedAmount: '100000' }) as never }), 'enrollments_payer_coherent'); // tiers sans nom
-    await refused(db.enrollment.create({ data: row({ companyId: null, approvalId: null, payerKind: 'THIRD_PARTY', payerName: 'Oncle', payerType: null, chargedAmount: '100000' }) as never }), 'enrollments_payer_coherent'); // tiers sans nature
-    await refused(db.enrollment.create({ data: row({ companyId: randomUUID(), approvalId: null, payerKind: 'SELF', chargedAmount: '100000' }) as never }), 'enrollments_payer_coherent'); // entreprise sans agrément
+    const row = (over: Record<string, unknown>) => ({
+      id: randomUUID(),
+      sessionId: s.id,
+      learnerId: lea.body.id,
+      status: 'CANCELLED',
+      cancelReason: 'x',
+      ...over,
+    });
+    await refused(
+      db.enrollment.create({ data: row({ companyId: null, approvalId: null, payerKind: null, chargedAmount: '100000' }) as never }),
+      'enrollments_payer_coherent',
+    ); // ni agrément ni payeur
+    await refused(
+      db.enrollment.create({ data: row({ companyId: randomUUID(), approvalId: randomUUID(), payerKind: 'SELF', chargedAmount: '100000' }) as never }),
+      'enrollments_payer_coherent',
+    ); // les deux
+    await refused(
+      db.enrollment.create({ data: row({ companyId: null, approvalId: null, payerKind: 'SELF', chargedAmount: null }) as never }),
+      'enrollments_payer_coherent',
+    ); // montant dû absent
+    await refused(
+      db.enrollment.create({ data: row({ companyId: null, approvalId: null, payerKind: 'SELF', payerName: 'Qui', chargedAmount: '100000' }) as never }),
+      'enrollments_payer_coherent',
+    ); // lui-même avec un nom
+    await refused(
+      db.enrollment.create({
+        data: row({ companyId: null, approvalId: null, payerKind: 'THIRD_PARTY', payerName: ' ', payerType: 'FAMILY', chargedAmount: '100000' }) as never,
+      }),
+      'enrollments_payer_coherent',
+    ); // tiers sans nom
+    await refused(
+      db.enrollment.create({
+        data: row({ companyId: null, approvalId: null, payerKind: 'THIRD_PARTY', payerName: 'Oncle', payerType: null, chargedAmount: '100000' }) as never,
+      }),
+      'enrollments_payer_coherent',
+    ); // tiers sans nature
+    await refused(
+      db.enrollment.create({ data: row({ companyId: randomUUID(), approvalId: null, payerKind: 'SELF', chargedAmount: '100000' }) as never }),
+      'enrollments_payer_coherent',
+    ); // entreprise sans agrément
     // Les formes valides passent.
-    await expect(db.enrollment.create({ data: row({ companyId: null, approvalId: null, payerKind: 'SELF', chargedAmount: '100000' }) as never })).resolves.toBeDefined();
+    await expect(
+      db.enrollment.create({ data: row({ companyId: null, approvalId: null, payerKind: 'SELF', chargedAmount: '100000' }) as never }),
+    ).resolves.toBeDefined();
   });
 });

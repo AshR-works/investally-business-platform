@@ -25,9 +25,18 @@ export class InMemoryContacts implements ContactRepository {
     return this.alive().filter((c) => c.companyId === companyId).length;
   }
   async findDuplicates(q: { companyId: string; nameKey: string; emailKey: string | null; excludeId?: string }) {
-    return this.alive().filter((c) => c.companyId === q.companyId && c.id !== q.excludeId && (c.nameKey === q.nameKey || (q.emailKey !== null && c.emailKey === q.emailKey)));
+    return this.alive().filter(
+      (c) => c.companyId === q.companyId && c.id !== q.excludeId && (c.nameKey === q.nameKey || (q.emailKey !== null && c.emailKey === q.emailKey)),
+    );
   }
-  async list(q: { page: number; pageSize: number; search?: string; companyId?: string; role?: ContactRole; ownerIds?: readonly string[] }): Promise<Page<ContactListItem>> {
+  async list(q: {
+    page: number;
+    pageSize: number;
+    search?: string;
+    companyId?: string;
+    role?: ContactRole;
+    ownerIds?: readonly string[];
+  }): Promise<Page<ContactListItem>> {
     const rows = this.alive()
       .map((contact) => ({ contact, company: this.companies.items.find((c) => c.id === contact.companyId)! }))
       .filter((r) => !q.ownerIds || q.ownerIds.includes(r.company.ownerUserId ?? ''))

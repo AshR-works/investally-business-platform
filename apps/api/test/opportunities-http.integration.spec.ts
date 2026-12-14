@@ -57,7 +57,9 @@ describeDb('Opportunités (HTTP + PostgreSQL)', () => {
     const a = await api.call('POST', '/api/v1/appointments', { ...as, body: { type: 'DECISION_MAKER', companyId, startsAt: inDays(2) } });
     expect(a.status).toBe(201);
     await t.prisma.db.appointment.update({ where: { id: a.body.id }, data: { startsAt: new Date(Date.now() - 3600000) } });
-    expect((await api.call('POST', `/api/v1/appointments/${a.body.id}/hold`, { ...as, body: { version: 1, text: 'Le décideur est favorable' } })).status).toBe(200);
+    expect((await api.call('POST', `/api/v1/appointments/${a.body.id}/hold`, { ...as, body: { version: 1, text: 'Le décideur est favorable' } })).status).toBe(
+      200,
+    );
   }
 
   it('cycle : créer, modifier, avancer jusqu’à l’accréditation avec un rendez-vous décideur tenu ; versions et états suivent', async () => {
@@ -82,7 +84,9 @@ describeDb('Opportunités (HTTP + PostgreSQL)', () => {
     for (const bad of [{ title: '' }, { amount: '0' }, { amount: 'beaucoup' }, { amount: '-5' }, { source: 'PIGEON' }, { currency: 'EURO' }]) {
       expect([JSON.stringify(bad), (await create(am, companyId, bad)).status]).toEqual([JSON.stringify(bad), 400]);
     }
-    expect((await api.call('POST', '/api/v1/opportunities', { ...am, body: { companyId, title: 'T', amount: '10', source: 'EVENT', statut: 'WON' } })).status).toBe(400);
+    expect(
+      (await api.call('POST', '/api/v1/opportunities', { ...am, body: { companyId, title: 'T', amount: '10', source: 'EVENT', statut: 'WON' } })).status,
+    ).toBe(400);
     const o = await create(am, companyId);
     expect((await api.call('PUT', `/api/v1/opportunities/${o.body.id}`, { ...am, body: { version: 9, title: 'Autre' } })).status).toBe(409);
     expect((await advance(am, o.body.id, 9)).status).toBe(409);
@@ -104,7 +108,9 @@ describeDb('Opportunités (HTTP + PostgreSQL)', () => {
     expect((await api.call('POST', `/api/v1/appointments/${fd!.id}/hold`, { ...am, body: { version: 1, text: 'Rendez-vous DAF tenu' } })).status).toBe(200);
     expect((await advance(am, o.id, o.version)).status).toBe(422);
     await t.prisma.db.appointment.update({ where: { id: planned.body.id }, data: { startsAt: new Date(Date.now() - 3600000) } });
-    expect((await api.call('POST', `/api/v1/appointments/${planned.body.id}/hold`, { ...am, body: { version: 1, text: 'Le décideur est favorable' } })).status).toBe(200);
+    expect(
+      (await api.call('POST', `/api/v1/appointments/${planned.body.id}/hold`, { ...am, body: { version: 1, text: 'Le décideur est favorable' } })).status,
+    ).toBe(200);
     expect((await advance(am, o.id, o.version)).body.stage).toBe('AGREEMENT_IN_PRINCIPLE');
   }, 180_000);
 

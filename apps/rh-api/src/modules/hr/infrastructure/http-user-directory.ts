@@ -7,7 +7,11 @@ const LOT_MAX = 200;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Compte tel que le renvoie l'interface interne ; l'e-mail qu'elle porte n'est jamais repris (le module RH n'en a pas besoin). */
-interface CompteInterne { id: string; nom: string; statut: string }
+interface CompteInterne {
+  id: string;
+  nom: string;
+  statut: string;
+}
 
 const versRef = (c: CompteInterne): UserRef => ({ id: c.id, displayName: c.nom, status: c.statut });
 

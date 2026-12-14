@@ -5,7 +5,14 @@ import { actorContextFrom } from '@investally/noyau';
 import { Access, CurrentActor, Protected } from '../../identite';
 import type { AccessContext, AuthenticatedActor } from '../../identite';
 import {
-  GetEmployeeHandler, GetOrgChartHandler, ListDirectoryHandler, ListEmployeesHandler, ListLinkableUsersHandler, RegisterEmployeeUseCase, SetEmployeeStatusUseCase, UpdateEmployeeUseCase,
+  GetEmployeeHandler,
+  GetOrgChartHandler,
+  ListDirectoryHandler,
+  ListEmployeesHandler,
+  ListLinkableUsersHandler,
+  RegisterEmployeeUseCase,
+  SetEmployeeStatusUseCase,
+  UpdateEmployeeUseCase,
 } from '../application/employee-use-cases';
 import { ListDirectoryDto, ListEmployeesDto, RegisterEmployeeDto, SetEmployeeStatusDto, UpdateEmployeeDto } from './dto/employee.dto';
 
@@ -70,7 +77,13 @@ export class EmployeesController {
 
   @Put('employees/:id')
   @Protected('hr.employee.update')
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateEmployeeDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateEmployeeDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.updateEmployee.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -78,7 +91,13 @@ export class EmployeesController {
   @Post('employees/:id/status')
   @HttpCode(200)
   @Protected('hr.employee.archive')
-  changeStatus(@Param('id', ParseUUIDPipe) id: string, @Body() dto: SetEmployeeStatusDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  changeStatus(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SetEmployeeStatusDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.setStatus.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 }

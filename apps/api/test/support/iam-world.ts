@@ -1,7 +1,12 @@
 import { AuditRecord } from '../../src/modules/audit';
 import { AcceptInvitationUseCase, InviteUserUseCase, ResendInvitationUseCase } from '../../src/modules/iam/application/admin/invitations.use-cases';
 import { IssuePasswordResetUseCase, RequestPasswordResetUseCase, ResetPasswordUseCase } from '../../src/modules/iam/application/admin/password-reset.use-cases';
-import { ListOwnSessionsHandler, RevokeOtherSessionsUseCase, RevokeSessionUseCase, RevokeUserSessionsUseCase } from '../../src/modules/iam/application/admin/session-management.use-cases';
+import {
+  ListOwnSessionsHandler,
+  RevokeOtherSessionsUseCase,
+  RevokeSessionUseCase,
+  RevokeUserSessionsUseCase,
+} from '../../src/modules/iam/application/admin/session-management.use-cases';
 import { AssignRolesUseCase, SetUserStatusUseCase, UpdateUserUseCase } from '../../src/modules/iam/application/admin/user-management.use-cases';
 import { GetUserHandler, ListRolesHandler, ListUsersHandler } from '../../src/modules/iam/application/admin/user-queries';
 import { AuthorizationService } from '../../src/modules/iam/application/authorization.service';
@@ -23,9 +28,21 @@ import { RefreshSessionUseCase } from '../../src/modules/iam/application/refresh
 import { SessionTokenService } from '../../src/modules/iam/application/session-token.service';
 import { RoleCode } from '@investally/acces';
 import {
-  FakeAccessTokens, FakeHasher, FakeRefreshFactory, InMemoryAttempts, InMemoryHistory, InMemoryRefreshTokens,
-  FakeGrantReader, FakeRoleCatalog, InMemoryInvitations, InMemoryRecoveryCodes, InMemorySessions, InMemoryUsers, MutableClock,
-  SequentialIds, actor,
+  FakeAccessTokens,
+  FakeHasher,
+  FakeRefreshFactory,
+  InMemoryAttempts,
+  InMemoryHistory,
+  InMemoryRefreshTokens,
+  FakeGrantReader,
+  FakeRoleCatalog,
+  InMemoryInvitations,
+  InMemoryRecoveryCodes,
+  InMemorySessions,
+  InMemoryUsers,
+  MutableClock,
+  SequentialIds,
+  actor,
 } from './iam-fakes';
 
 /** Assemble tous les cas d'usage d'authentification sur des faux en mémoire (aucune base, aucun réseau). */
@@ -45,7 +62,11 @@ export function buildIamWorld() {
   const clock = new MutableClock();
   const ids = new SequentialIds();
   const audit: AuditRecord[] = [];
-  const auditRecorder = { record: async (r: AuditRecord) => { audit.push(r); } };
+  const auditRecorder = {
+    record: async (r: AuditRecord) => {
+      audit.push(r);
+    },
+  };
   const unitOfWork = { run: <T>(work: () => Promise<T>) => work() };
 
   const tokens = new SessionTokenService(accessTokens, refreshFactory, refreshTokens, ids);
@@ -57,7 +78,20 @@ export function buildIamWorld() {
   const changePassword = new ChangePasswordUseCase(users, history, sessions, refreshTokens, hasher, auditRecorder, unitOfWork, clock, ids);
 
   const startMfa = new StartMfaEnrollmentUseCase(users, totpGenerator, cipher, auditRecorder, unitOfWork, clock);
-  const confirmMfa = new ConfirmMfaEnrollmentUseCase(users, sessions, attempts, recoveryCodes, recoveryGenerator, cipher, hasher, accessTokens, auditRecorder, unitOfWork, clock, ids);
+  const confirmMfa = new ConfirmMfaEnrollmentUseCase(
+    users,
+    sessions,
+    attempts,
+    recoveryCodes,
+    recoveryGenerator,
+    cipher,
+    hasher,
+    accessTokens,
+    auditRecorder,
+    unitOfWork,
+    clock,
+    ids,
+  );
   const verifyMfa = new VerifyMfaUseCase(users, sessions, attempts, recoveryCodes, cipher, hasher, accessTokens, auditRecorder, unitOfWork, clock, ids);
   const regenerateCodes = new RegenerateRecoveryCodesUseCase(sessions, users, recoveryCodes, recoveryGenerator, hasher, auditRecorder, unitOfWork, clock, ids);
   const resetMfa = new ResetMfaUseCase(users, sessions, refreshTokens, recoveryCodes, auditRecorder, unitOfWork, clock);
@@ -74,7 +108,20 @@ export function buildIamWorld() {
   const acceptInvitation = new AcceptInvitationUseCase(users, invitations, history, refreshFactory, hasher, auditRecorder, unitOfWork, clock, ids);
   const requestPasswordReset = new RequestPasswordResetUseCase(users, invitations, refreshFactory, email, auditRecorder, unitOfWork, clock, ids, config);
   const issuePasswordReset = new IssuePasswordResetUseCase(users, invitations, refreshFactory, email, auditRecorder, unitOfWork, clock, ids, config);
-  const resetPassword = new ResetPasswordUseCase(users, invitations, history, sessions, refreshTokens, refreshFactory, hasher, email, auditRecorder, unitOfWork, clock, ids);
+  const resetPassword = new ResetPasswordUseCase(
+    users,
+    invitations,
+    history,
+    sessions,
+    refreshTokens,
+    refreshFactory,
+    hasher,
+    email,
+    auditRecorder,
+    unitOfWork,
+    clock,
+    ids,
+  );
   const updateUser = new UpdateUserUseCase(users, auditRecorder, unitOfWork);
   const setStatus = new SetUserStatusUseCase(users, sessions, refreshTokens, auditRecorder, unitOfWork, clock);
   const assignRoles = new AssignRolesUseCase(users, auditRecorder, unitOfWork);
@@ -92,11 +139,50 @@ export function buildIamWorld() {
   }
 
   return {
-    users, history, sessions, refreshTokens, attempts, hasher, clock, ids, audit,
-    createUser, login, refresh, logout, authenticate, changePassword, createDefaultUser, PASSWORD,
-    recoveryCodes, cipher, startMfa, confirmMfa, verifyMfa, regenerateCodes, resetMfa, codeNow,
-    requestPasswordReset, issuePasswordReset, resetPassword,
-    invitations, email, authorization, inviteUser, resendInvitation, acceptInvitation, updateUser, setStatus, assignRoles,
-    listUsers, getUser, listRoles, listOwnSessions, revokeSession, revokeUserSessions, revokeOtherSessions, refreshFactory,
+    users,
+    history,
+    sessions,
+    refreshTokens,
+    attempts,
+    hasher,
+    clock,
+    ids,
+    audit,
+    createUser,
+    login,
+    refresh,
+    logout,
+    authenticate,
+    changePassword,
+    createDefaultUser,
+    PASSWORD,
+    recoveryCodes,
+    cipher,
+    startMfa,
+    confirmMfa,
+    verifyMfa,
+    regenerateCodes,
+    resetMfa,
+    codeNow,
+    requestPasswordReset,
+    issuePasswordReset,
+    resetPassword,
+    invitations,
+    email,
+    authorization,
+    inviteUser,
+    resendInvitation,
+    acceptInvitation,
+    updateUser,
+    setStatus,
+    assignRoles,
+    listUsers,
+    getUser,
+    listRoles,
+    listOwnSessions,
+    revokeSession,
+    revokeUserSessions,
+    revokeOtherSessions,
+    refreshFactory,
   };
 }

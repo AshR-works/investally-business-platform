@@ -44,7 +44,13 @@ export class ReceiptsController {
   @Post(':id/cancel')
   @HttpCode(200)
   @Protected('bd.receipt.update')
-  cancel(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CancelReceiptDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  cancel(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CancelReceiptDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.cancelReceipt.execute({ id, version: dto.version, reason: dto.reason, access, actor: actorContextFrom(req, actor) });
   }
 }

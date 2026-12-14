@@ -3,7 +3,14 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { api, ApiError } from '../../lib/api';
 import {
-  buildContactBody, CONTACT_ROLES, type ContactField, type ContactForm, EMPTY_CONTACT_FORM, formFromContact, isDuplicateConflict, validateContactFields,
+  buildContactBody,
+  CONTACT_ROLES,
+  type ContactField,
+  type ContactForm,
+  EMPTY_CONTACT_FORM,
+  formFromContact,
+  isDuplicateConflict,
+  validateContactFields,
 } from '../../lib/contacts';
 import type { Company, Contact, Page } from '../../lib/types';
 import { FormField, fieldProps } from '../form-field';
@@ -18,7 +25,12 @@ const PREFIX = 'contact';
  * (même entreprise, même nom ou même e-mail) est signalé et peut être créé quand même, après avertissement. Champs non conformes
  * en surbrillance après une première tentative d'envoi (EXD-16).
  */
-export function ContactDialog({ contact, company, onClose, onDone }: {
+export function ContactDialog({
+  contact,
+  company,
+  onClose,
+  onDone,
+}: {
   contact?: Contact;
   company?: { id: string; name: string };
   onClose: () => void;
@@ -40,7 +52,9 @@ export function ContactDialog({ contact, company, onClose, onDone }: {
   const needsCompanyChoice = !contact && !company;
   useEffect(() => {
     if (!needsCompanyChoice) return;
-    api<Page<Company>>('/companies?pageSize=100').then((page) => setCompanies(page.items)).catch(() => setError('La liste des entreprises est indisponible.'));
+    api<Page<Company>>('/companies?pageSize=100')
+      .then((page) => setCompanies(page.items))
+      .catch(() => setError('La liste des entreprises est indisponible.'));
   }, [needsCompanyChoice]);
 
   async function submit(event: FormEvent, allowDuplicate = false) {
@@ -71,40 +85,78 @@ export function ContactDialog({ contact, company, onClose, onDone }: {
         <fieldset>
           <legend>Le contact</legend>
           {contact ? (
-            <p className="m-0 mb-3 text-ink-2">Entreprise : <strong>{contact.companyName}</strong></p>
+            <p className="m-0 mb-3 text-ink-2">
+              Entreprise : <strong>{contact.companyName}</strong>
+            </p>
           ) : company ? (
-            <p className="m-0 mb-3 text-ink-2">Entreprise : <strong>{company.name}</strong></p>
+            <p className="m-0 mb-3 text-ink-2">
+              Entreprise : <strong>{company.name}</strong>
+            </p>
           ) : (
             <FormField prefix={PREFIX} name="companyId" label="Entreprise" error={errors.companyId}>
               <select {...props('companyId')} value={form.companyId} onChange={(e) => set('companyId', e.target.value)} required aria-required="true">
                 <option value="">— Choisir —</option>
-                {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {companies.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
               </select>
             </FormField>
           )}
           <FormField prefix={PREFIX} name="lastName" label="Nom" error={errors.lastName}>
-            <input {...props('lastName')} value={form.lastName} onChange={(e) => set('lastName', e.target.value)} maxLength={100} required aria-required="true" />
+            <input
+              {...props('lastName')}
+              value={form.lastName}
+              onChange={(e) => set('lastName', e.target.value)}
+              maxLength={100}
+              required
+              aria-required="true"
+            />
           </FormField>
           <FormField prefix={PREFIX} name="firstName" label="Prénom" error={errors.firstName}>
-            <input {...props('firstName')} value={form.firstName} onChange={(e) => set('firstName', e.target.value)} maxLength={100} required aria-required="true" />
+            <input
+              {...props('firstName')}
+              value={form.firstName}
+              onChange={(e) => set('firstName', e.target.value)}
+              maxLength={100}
+              required
+              aria-required="true"
+            />
           </FormField>
           <FormField prefix={PREFIX} name="role" label="Fonction">
             <select {...props('role')} value={form.role} onChange={(e) => set('role', e.target.value)}>
-              {CONTACT_ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+              {CONTACT_ROLES.map((r) => (
+                <option key={r.value} value={r.value}>
+                  {r.label}
+                </option>
+              ))}
             </select>
           </FormField>
           <FormField prefix={PREFIX} name="email" label="E-mail" error={errors.email}>
             <input {...props('email')} type="email" value={form.email} onChange={(e) => set('email', e.target.value)} maxLength={200} autoComplete="off" />
           </FormField>
           <FormField prefix={PREFIX} name="phone" label={`Téléphone (${PHONE_HINT})`} error={errors.phone}>
-            <input {...props('phone')} type="tel" inputMode="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} maxLength={40} autoComplete="off" />
+            <input
+              {...props('phone')}
+              type="tel"
+              inputMode="tel"
+              value={form.phone}
+              onChange={(e) => set('phone', e.target.value)}
+              maxLength={40}
+              autoComplete="off"
+            />
           </FormField>
         </fieldset>
 
         {problems.length > 0 && (
           <div role="alert" className="error">
             <p className="m-0 font-semibold">Corrigez les champs en surbrillance avant d’enregistrer :</p>
-            <ul className="m-0 pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+            <ul className="m-0 pl-5">
+              {problems.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
           </div>
         )}
         {duplicate && (
@@ -112,15 +164,25 @@ export function ContactDialog({ contact, company, onClose, onDone }: {
             <p className="m-0 font-semibold">Doublon probable</p>
             <p className="m-0">{duplicate}.</p>
             <div className="row" style={{ marginTop: '.6rem' }}>
-              <button type="button" className="secondary" onClick={(e) => void submit(e as unknown as FormEvent, true)} disabled={busy}>{contact ? 'Enregistrer quand même' : 'Créer quand même'}</button>
+              <button type="button" className="secondary" onClick={(e) => void submit(e as unknown as FormEvent, true)} disabled={busy}>
+                {contact ? 'Enregistrer quand même' : 'Créer quand même'}
+              </button>
               <span className="text-ink-2">ou corrigez le nom ou l’e-mail.</span>
             </div>
           </div>
         )}
-        {error && <p role="alert" className="error">{error}</p>}
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
         <div className="row end">
-          <button type="button" className="secondary" onClick={onClose}>Annuler</button>
-          <button type="submit" disabled={busy}>Enregistrer</button>
+          <button type="button" className="secondary" onClick={onClose}>
+            Annuler
+          </button>
+          <button type="submit" disabled={busy}>
+            Enregistrer
+          </button>
         </div>
       </form>
     </Modal>

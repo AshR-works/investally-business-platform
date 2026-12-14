@@ -4,7 +4,14 @@ import { AuditAction, AuditRecord } from '../../audit';
 import type { AccessContext } from '../../identite';
 import { RoleCode, resolveGrants } from '../../identite';
 import {
-  GetEmployeeHandler, GetOrgChartHandler, ListDirectoryHandler, ListEmployeesHandler, ListLinkableUsersHandler, RegisterEmployeeUseCase, SetEmployeeStatusUseCase, UpdateEmployeeUseCase,
+  GetEmployeeHandler,
+  GetOrgChartHandler,
+  ListDirectoryHandler,
+  ListEmployeesHandler,
+  ListLinkableUsersHandler,
+  RegisterEmployeeUseCase,
+  SetEmployeeStatusUseCase,
+  UpdateEmployeeUseCase,
 } from './employee-use-cases';
 
 const actor: ActorContext = { userId: 'hr1', sessionId: 's1', ipAddress: '10.0.0.1', device: 'jest' };
@@ -24,12 +31,18 @@ function build() {
   const users = new InMemoryUsers();
   const audit: AuditRecord[] = [];
   let seq = 0;
-  const recorder = { record: async (r: AuditRecord) => { audit.push(r); } };
+  const recorder = {
+    record: async (r: AuditRecord) => {
+      audit.push(r);
+    },
+  };
   const unitOfWork = { run: <T>(work: () => Promise<T>) => work() };
   const clock = { now: () => now };
   const ids = { next: () => `e${++seq}` };
   return {
-    employees, users, audit,
+    employees,
+    users,
+    audit,
     register: new RegisterEmployeeUseCase(employees, users, recorder, unitOfWork, clock, ids),
     update: new UpdateEmployeeUseCase(employees, users, recorder, unitOfWork),
     setStatus: new SetEmployeeStatusUseCase(employees, users, recorder, unitOfWork, clock),
@@ -62,8 +75,14 @@ describe('Personnel — création', () => {
   it('matricule et e-mail professionnel ne servent qu’une fois (conflit lisible, rien n’est créé)', async () => {
     const w = build();
     await create(w, { matricule: 'A1', workEmail: 'a@investally.test' });
-    await expect(create(w, { lastName: 'Autre', matricule: 'a1' })).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringContaining('matricule A1') });
-    await expect(create(w, { lastName: 'Autre', workEmail: 'A@investally.test' })).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringContaining('e-mail') });
+    await expect(create(w, { lastName: 'Autre', matricule: 'a1' })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: expect.stringContaining('matricule A1'),
+    });
+    await expect(create(w, { lastName: 'Autre', workEmail: 'A@investally.test' })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: expect.stringContaining('e-mail'),
+    });
     expect(w.employees.items).toHaveLength(1);
   });
 
@@ -76,11 +95,15 @@ describe('Personnel — création', () => {
   });
 
   it('le compte lié doit exister et n’être lié qu’à un seul employé', async () => {
-    const w = build(); w.users.add('u-claire', 'Claire N.');
+    const w = build();
+    w.users.add('u-claire', 'Claire N.');
     await expect(create(w, { userId: 'u-fantome' })).rejects.toMatchObject({ code: 'NOT_FOUND', message: expect.stringContaining('Compte') });
     const linked = await create(w, { userId: 'u-claire' });
     expect(linked.userName).toBe('Claire N.');
-    await expect(create(w, { lastName: 'Autre', userId: 'u-claire' })).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringContaining('déjà lié') });
+    await expect(create(w, { lastName: 'Autre', userId: 'u-claire' })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: expect.stringContaining('déjà lié'),
+    });
   });
 });
 
@@ -101,16 +124,23 @@ describe('Personnel — modification et hiérarchie', () => {
     const a = await create(w, { lastName: 'A' });
     const b = await create(w, { lastName: 'B', managerEmployeeId: a.id });
     const c = await create(w, { lastName: 'C', managerEmployeeId: b.id });
-    await expect(w.update.execute({ id: a.id, version: 1, managerEmployeeId: c.id, access: hr, actor })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringContaining('boucle') });
+    await expect(w.update.execute({ id: a.id, version: 1, managerEmployeeId: c.id, access: hr, actor })).rejects.toMatchObject({
+      code: 'VALIDATION',
+      message: expect.stringContaining('boucle'),
+    });
     await expect(w.update.execute({ id: a.id, version: 1, managerEmployeeId: a.id, access: hr, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
-    await expect(w.update.execute({ id: a.id, version: 1, managerEmployeeId: b.id, access: hr, actor })).rejects.toMatchObject({ code: 'VALIDATION', message: expect.stringContaining('boucle') });
+    await expect(w.update.execute({ id: a.id, version: 1, managerEmployeeId: b.id, access: hr, actor })).rejects.toMatchObject({
+      code: 'VALIDATION',
+      message: expect.stringContaining('boucle'),
+    });
     expect(w.employees.items.find((e) => e.id === a.id)!.managerEmployeeId).toBeNull();
     const ok = await w.update.execute({ id: c.id, version: 1, managerEmployeeId: a.id, access: hr, actor });
     expect(ok.managerName).toBe('Claire A');
   });
 
   it('on retire le responsable ou le compte avec null ; un compte déjà lié à un autre employé est refusé', async () => {
-    const w = build(); w.users.add('u1', 'U1');
+    const w = build();
+    w.users.add('u1', 'U1');
     const a = await create(w, { lastName: 'A', userId: 'u1' });
     const b = await create(w, { lastName: 'B' });
     await expect(w.update.execute({ id: b.id, version: 1, userId: 'u1', access: hr, actor })).rejects.toMatchObject({ code: 'CONFLICT' });
@@ -119,7 +149,8 @@ describe('Personnel — modification et hiérarchie', () => {
   });
 
   it('seule la RH modifie ; les autres rôles reçoivent « introuvable » (la fiche n’est pas la leur) ou le refus de droit', async () => {
-    const w = build(); w.users.add('u-claire', 'Claire');
+    const w = build();
+    w.users.add('u-claire', 'Claire');
     const e = await create(w, { userId: 'u-claire' });
     for (const who of [direction, chef, claire, paul, support]) {
       await expect(w.update.execute({ id: e.id, version: 1, jobTitle: 'Piraté', access: who, actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
@@ -146,7 +177,9 @@ describe('Personnel — archivage (sortie), réversible', () => {
     const w = build();
     const boss = await create(w, { lastName: 'Boss' });
     const member = await create(w, { lastName: 'Membre', managerEmployeeId: boss.id });
-    await expect(w.setStatus.execute({ id: boss.id, version: 1, status: 'ARCHIVED', access: hr, actor })).rejects.toMatchObject({ code: 'INVARIANT_VIOLATION' });
+    await expect(w.setStatus.execute({ id: boss.id, version: 1, status: 'ARCHIVED', access: hr, actor })).rejects.toMatchObject({
+      code: 'INVARIANT_VIOLATION',
+    });
     await w.setStatus.execute({ id: member.id, version: 1, status: 'ARCHIVED', access: hr, actor });
     expect((await w.setStatus.execute({ id: boss.id, version: 1, status: 'ARCHIVED', access: hr, actor })).status).toBe('ARCHIVED');
   });
@@ -154,7 +187,8 @@ describe('Personnel — archivage (sortie), réversible', () => {
   it('droit d’archivage réservé à la RH ; état inconnu et version périmée refusés', async () => {
     const w = build();
     const e = await create(w);
-    for (const who of [direction, chef, claire, support]) await expect(w.setStatus.execute({ id: e.id, version: 1, status: 'ARCHIVED', access: who, actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    for (const who of [direction, chef, claire, support])
+      await expect(w.setStatus.execute({ id: e.id, version: 1, status: 'ARCHIVED', access: who, actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(w.setStatus.execute({ id: e.id, version: 9, status: 'ARCHIVED', access: hr, actor })).rejects.toMatchObject({ code: 'CONFLICT' });
     await expect(w.setStatus.execute({ id: e.id, version: 1, status: 'DELETED', access: hr, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
     expect(w.employees.items[0]!.status).toBe('ACTIVE');
@@ -163,7 +197,9 @@ describe('Personnel — archivage (sortie), réversible', () => {
 
 describe('Personnel — lecture, portée et traces', () => {
   async function world() {
-    const w = build(); w.users.add('u-claire', 'Claire'); w.users.add('u-paul', 'Paul');
+    const w = build();
+    w.users.add('u-claire', 'Claire');
+    w.users.add('u-paul', 'Paul');
     const c = await create(w, { lastName: 'Ndzana', userId: 'u-claire' });
     const p = await create(w, { lastName: 'Fotso', firstName: 'Paul', userId: 'u-paul' });
     const nobody = await create(w, { lastName: 'Sansaccès', firstName: 'Eve' });
@@ -181,7 +217,12 @@ describe('Personnel — lecture, portée et traces', () => {
     expect(await names(paul)).toEqual(['Fotso']);
     expect(await names(support)).toEqual([]);
     expect((await w.get.execute({ id: c.id, access: claire, actor })).id).toBe(c.id);
-    for (const [who, id] of [[claire, p.id], [claire, nobody.id], [chef, p.id], [support, c.id]] as const) {
+    for (const [who, id] of [
+      [claire, p.id],
+      [claire, nobody.id],
+      [chef, p.id],
+      [support, c.id],
+    ] as const) {
       await expect(w.get.execute({ id, access: who, actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
     }
     await expect(w.get.execute({ id: 'inconnu', access: claire, actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
@@ -223,7 +264,10 @@ describe('Personnel — lecture, portée et traces', () => {
 describe('Personnel — comptes à lier', () => {
   it('propose les comptes actifs ou en attente non encore liés, par nom ; le lien (même vers un archivé) retire le compte de la liste', async () => {
     const w = build();
-    w.users.add('u1', 'Zoé'); w.users.add('u2', 'Alain'); w.users.add('u3', 'Bloqué', 'DISABLED'); w.users.add('u4', 'Invité', 'PENDING');
+    w.users.add('u1', 'Zoé');
+    w.users.add('u2', 'Alain');
+    w.users.add('u3', 'Bloqué', 'DISABLED');
+    w.users.add('u4', 'Invité', 'PENDING');
     expect((await w.linkable.execute({ access: hr })).map((u) => u.displayName)).toEqual(['Alain', 'Invité', 'Zoé']);
     const e = await create(w, { userId: 'u2' });
     expect((await w.linkable.execute({ access: hr })).map((u) => u.id)).toEqual(['u4', 'u1']);

@@ -51,7 +51,9 @@ describeDb('Schéma Core (PostgreSQL)', () => {
           include: { permission: true },
         });
         const fromDb = rows.map((r) => `${r.permission.code}:${r.scope}`).sort();
-        const fromCode = resolveGrants(role.code).map((g) => `${g.permission}:${g.scope}`).sort();
+        const fromCode = resolveGrants(role.code)
+          .map((g) => `${g.permission}:${g.scope}`)
+          .sort();
         expect(fromDb).toEqual(fromCode);
       }
     });
@@ -69,7 +71,7 @@ describeDb('Schéma Core (PostgreSQL)', () => {
       expect(await db().permission.findUnique({ where: { code: 'zz.obsolete.thing' } })).toBeNull();
     });
 
-    it("corrige une portée modifiée à la main (dérive de configuration)", async () => {
+    it('corrige une portée modifiée à la main (dérive de configuration)', async () => {
       const row = await db().rolePermission.findFirstOrThrow({
         where: { role: { code: 'ACCOUNT_MANAGER' }, permission: { code: 'bd.company.read' } },
       });
@@ -87,8 +89,14 @@ describeDb('Schéma Core (PostgreSQL)', () => {
 
   describe("journal d'audit partitionné", () => {
     const entry = (createdAt: Date) => ({
-      id: ids.next(), module: 'test', entityType: 'T', entityId: 'e1', action: 'CREATE' as const,
-      ipAddress: '127.0.0.1', device: 'jest', createdAt,
+      id: ids.next(),
+      module: 'test',
+      entityType: 'T',
+      entityId: 'e1',
+      action: 'CREATE' as const,
+      ipAddress: '127.0.0.1',
+      device: 'jest',
+      createdAt,
     });
 
     it('range une ligne courante dans la partition du mois, pas dans la partition de secours', async () => {
@@ -120,11 +128,11 @@ describeDb('Schéma Core (PostgreSQL)', () => {
   });
 
   describe('utilisateurs et sessions', () => {
-    it("refuse deux comptes actifs de même e-mail, mais autorise la réutilisation après suppression douce", async () => {
+    it('refuse deux comptes actifs de même e-mail, mais autorise la réutilisation après suppression douce', async () => {
       const first = await newUser();
-      await expect(
-        db().user.create({ data: { id: ids.next(), email: first.email, emailKey: first.emailKey, displayName: 'Doublon' } }),
-      ).rejects.toThrow(/users_email_key_active_uq|Unique constraint/i);
+      await expect(db().user.create({ data: { id: ids.next(), email: first.email, emailKey: first.emailKey, displayName: 'Doublon' } })).rejects.toThrow(
+        /users_email_key_active_uq|Unique constraint/i,
+      );
 
       await db().user.update({ where: { id: first.id }, data: { deletedAt: new Date() } });
       await expect(
@@ -133,16 +141,14 @@ describeDb('Schéma Core (PostgreSQL)', () => {
     });
 
     it("refuse un e-mail normalisé qui n'est pas en minuscules", async () => {
-      await expect(
-        db().user.create({ data: { id: ids.next(), email: 'A@B.test', emailKey: 'A@B.test', displayName: 'x' } }),
-      ).rejects.toThrow(/users_email_key_lowercase|check constraint/i);
+      await expect(db().user.create({ data: { id: ids.next(), email: 'A@B.test', emailKey: 'A@B.test', displayName: 'x' } })).rejects.toThrow(
+        /users_email_key_lowercase|check constraint/i,
+      );
     });
 
-    it('refuse qu\'un utilisateur soit son propre responsable', async () => {
+    it("refuse qu'un utilisateur soit son propre responsable", async () => {
       const user = await newUser();
-      await expect(db().user.update({ where: { id: user.id }, data: { managerId: user.id } })).rejects.toThrow(
-        /users_not_own_manager|check constraint/i,
-      );
+      await expect(db().user.update({ where: { id: user.id }, data: { managerId: user.id } })).rejects.toThrow(/users_not_own_manager|check constraint/i);
     });
 
     it("refuse une session dont l'expiration dépasse l'expiration absolue", async () => {
@@ -151,20 +157,39 @@ describeDb('Schéma Core (PostgreSQL)', () => {
       await expect(
         db().userSession.create({
           data: {
-            id: ids.next(), userId: user.id, plateforme: 'RH', ipAddress: '10.0.0.1', device: 'jest',
-            expiresAt: new Date(now + 9 * 3600_000), absoluteExpiresAt: new Date(now + 3600_000),
+            id: ids.next(),
+            userId: user.id,
+            plateforme: 'RH',
+            ipAddress: '10.0.0.1',
+            device: 'jest',
+            expiresAt: new Date(now + 9 * 3600_000),
+            absoluteExpiresAt: new Date(now + 3600_000),
           },
         }),
       ).rejects.toThrow(/user_sessions_expiry_order|check constraint/i);
     });
 
-    it('supprime sessions et jetons avec l\'utilisateur (cascade)', async () => {
+    it("supprime sessions et jetons avec l'utilisateur (cascade)", async () => {
       const user = await newUser();
       const session = await db().userSession.create({
-        data: { id: ids.next(), userId: user.id, plateforme: 'RH', ipAddress: '10.0.0.1', device: 'jest', expiresAt: new Date(Date.now() + 3600_000), absoluteExpiresAt: new Date(Date.now() + 7200_000) },
+        data: {
+          id: ids.next(),
+          userId: user.id,
+          plateforme: 'RH',
+          ipAddress: '10.0.0.1',
+          device: 'jest',
+          expiresAt: new Date(Date.now() + 3600_000),
+          absoluteExpiresAt: new Date(Date.now() + 7200_000),
+        },
       });
       await db().refreshToken.create({
-        data: { id: ids.next(), sessionId: session.id, familyId: ids.next(), tokenHash: `h-${ids.next()}`.slice(0, 64), expiresAt: new Date(Date.now() + 3600_000) },
+        data: {
+          id: ids.next(),
+          sessionId: session.id,
+          familyId: ids.next(),
+          tokenHash: `h-${ids.next()}`.slice(0, 64),
+          expiresAt: new Date(Date.now() + 3600_000),
+        },
       });
       await db().user.delete({ where: { id: user.id } });
       expect(await db().userSession.count({ where: { userId: user.id } })).toBe(0);
@@ -181,10 +206,21 @@ describeDb('Schéma Core (PostgreSQL)', () => {
     it('refuse un jeton de rafraîchissement dupliqué (hash unique)', async () => {
       const user = await newUser();
       const session = await db().userSession.create({
-        data: { id: ids.next(), userId: user.id, plateforme: 'RH', ipAddress: '10.0.0.1', device: 'jest', expiresAt: new Date(Date.now() + 3600_000), absoluteExpiresAt: new Date(Date.now() + 7200_000) },
+        data: {
+          id: ids.next(),
+          userId: user.id,
+          plateforme: 'RH',
+          ipAddress: '10.0.0.1',
+          device: 'jest',
+          expiresAt: new Date(Date.now() + 3600_000),
+          absoluteExpiresAt: new Date(Date.now() + 7200_000),
+        },
       });
       const hash = `dup-${ids.next()}`.slice(0, 64);
-      const make = () => db().refreshToken.create({ data: { id: ids.next(), sessionId: session.id, familyId: ids.next(), tokenHash: hash, expiresAt: new Date(Date.now() + 3600_000) } });
+      const make = () =>
+        db().refreshToken.create({
+          data: { id: ids.next(), sessionId: session.id, familyId: ids.next(), tokenHash: hash, expiresAt: new Date(Date.now() + 3600_000) },
+        });
       await make();
       await expect(make()).rejects.toThrow();
     });

@@ -21,6 +21,11 @@ export function Gate({ allow, children }: { allow: readonly Exclude<AuthStatus, 
     if (status !== 'loading' && !allowed) router.replace(HOME_OF[status]);
   }, [status, allowed, router]);
 
-  if (status === 'loading') return <div className="center"><p role="status">Chargement…</p></div>;
+  if (status === 'loading')
+    return (
+      <div className="center">
+        <p role="status">Chargement…</p>
+      </div>
+    );
   return allowed ? <>{children}</> : null;
 }

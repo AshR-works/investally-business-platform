@@ -31,12 +31,19 @@ describe('Montants en centimes', () => {
   });
 });
 
-const approval = (over: Partial<CoverApproval> = {}): CoverApproval => ({ status: 'RECEIVED', amount: null, places: 2, currency: 'XAF', validUntil: null, ...over });
+const approval = (over: Partial<CoverApproval> = {}): CoverApproval => ({
+  status: 'RECEIVED',
+  amount: null,
+  places: 2,
+  currency: 'XAF',
+  validUntil: null,
+  ...over,
+});
 const certificate = { fullPrice: '750000.00', currency: 'XAF' };
 const none = { places: 0, cents: 0 };
 
 describe('Un agrément couvre-t-il une inscription ?', () => {
-  it('n\'autorise que Reçu ou Honoré', () => {
+  it("n'autorise que Reçu ou Honoré", () => {
     expect(() => assertApprovalValid({ status: 'RECEIVED', validUntil: null }, '2026-11-16')).not.toThrow();
     expect(() => assertApprovalValid({ status: 'HONORED', validUntil: null }, '2026-11-16')).not.toThrow();
     expectError(() => assertApprovalValid({ status: 'REQUESTED', validUntil: null }, '2026-11-16'), 'INVARIANT_VIOLATION', /seulement demandé/);
@@ -46,22 +53,34 @@ describe('Un agrément couvre-t-il une inscription ?', () => {
 
   it('exige que la fin de validité couvre le début de la session (le dernier jour inclus)', () => {
     expect(() => assertApprovalValid({ status: 'RECEIVED', validUntil: '2026-11-16' }, '2026-11-16')).not.toThrow();
-    expectError(() => assertApprovalValid({ status: 'RECEIVED', validUntil: '2026-11-15' }, '2026-11-16'), 'INVARIANT_VIOLATION', /expire le 2026-11-15, avant le début/);
+    expectError(
+      () => assertApprovalValid({ status: 'RECEIVED', validUntil: '2026-11-15' }, '2026-11-16'),
+      'INVARIANT_VIOLATION',
+      /expire le 2026-11-15, avant le début/,
+    );
   });
 
   it('compte une place par inscription pour un agrément en places', () => {
     expect(assertApprovalCovers(approval(), '2026-11-16', certificate, { places: 1, cents: 0 })).toEqual({ chargedAmount: null });
-    expectError(() => assertApprovalCovers(approval(), '2026-11-16', certificate, { places: 2, cents: 0 }), 'INVARIANT_VIOLATION', /n'a plus de place \(2 utilisées sur 2\)/);
+    expectError(
+      () => assertApprovalCovers(approval(), '2026-11-16', certificate, { places: 2, cents: 0 }),
+      'INVARIANT_VIOLATION',
+      /n'a plus de place \(2 utilisées sur 2\)/,
+    );
   });
 
   it('compte le prix complet du certificat pour un agrément en somme, au centime près', () => {
     const sum = approval({ places: null, amount: '1500000.00' });
     expect(assertApprovalCovers(sum, '2026-11-16', certificate, none)).toEqual({ chargedAmount: '750000.00' });
     expect(assertApprovalCovers(sum, '2026-11-16', certificate, { places: 1, cents: 75_000_000 })).toEqual({ chargedAmount: '750000.00' }); // 1 500 000 = 2 × 750 000 exactement
-    expectError(() => assertApprovalCovers(sum, '2026-11-16', certificate, { places: 1, cents: 75_000_001 }), 'INVARIANT_VIOLATION', /montant restant.*749 999,99.*750 000/);
+    expectError(
+      () => assertApprovalCovers(sum, '2026-11-16', certificate, { places: 1, cents: 75_000_001 }),
+      'INVARIANT_VIOLATION',
+      /montant restant.*749 999,99.*750 000/,
+    );
   });
 
-  it('applique les deux plafonds quand l\'agrément porte les places et la somme', () => {
+  it("applique les deux plafonds quand l'agrément porte les places et la somme", () => {
     const both = approval({ places: 5, amount: '1000000.00' });
     expect(assertApprovalCovers(both, '2026-11-16', certificate, none).chargedAmount).toBe('750000.00');
     expectError(() => assertApprovalCovers(both, '2026-11-16', certificate, { places: 1, cents: 75_000_000 }), 'INVARIANT_VIOLATION', /montant restant/);
@@ -72,13 +91,27 @@ describe('Un agrément couvre-t-il une inscription ?', () => {
   it('refuse un certificat sans prix complet ou dans une autre devise sous un agrément en somme, pas sous un agrément en places', () => {
     const sum = approval({ places: null, amount: '1500000.00' });
     expectError(() => assertApprovalCovers(sum, '2026-11-16', { fullPrice: null, currency: null }, none), 'INVARIANT_VIOLATION', /pas de prix complet/);
-    expectError(() => assertApprovalCovers(sum, '2026-11-16', { fullPrice: '750000.00', currency: 'EUR' }, none), 'INVARIANT_VIOLATION', /EUR.*XAF|aucune conversion/);
+    expectError(
+      () => assertApprovalCovers(sum, '2026-11-16', { fullPrice: '750000.00', currency: 'EUR' }, none),
+      'INVARIANT_VIOLATION',
+      /EUR.*XAF|aucune conversion/,
+    );
     expect(assertApprovalCovers(approval(), '2026-11-16', { fullPrice: null, currency: null }, none)).toEqual({ chargedAmount: null });
   });
 });
 
 describe('Inscription', () => {
-  const enrollment = () => Enrollment.create({ id: 'e1', sessionId: 's1', learnerId: 'l1', companyId: 'c1', approvalId: 'a1', chargedAmount: '750000.00', comment: '  Prise en charge employeur ', now: NOW });
+  const enrollment = () =>
+    Enrollment.create({
+      id: 'e1',
+      sessionId: 's1',
+      learnerId: 'l1',
+      companyId: 'c1',
+      approvalId: 'a1',
+      chargedAmount: '750000.00',
+      comment: '  Prise en charge employeur ',
+      now: NOW,
+    });
 
   it('naît en attente, occupe une place et garde son commentaire nettoyé', () => {
     const e = enrollment();
@@ -95,7 +128,7 @@ describe('Inscription', () => {
     expectError(() => cancelled.confirm(NOW), 'INVARIANT_VIOLATION', /annulée/);
   });
 
-  it('s\'annule avec un motif obligatoire et libère sa place', () => {
+  it("s'annule avec un motif obligatoire et libère sa place", () => {
     const e = enrollment();
     expectError(() => e.cancel('   '), 'VALIDATION', /motif/);
     e.confirm(NOW);
@@ -118,11 +151,28 @@ describe('Inscription', () => {
 });
 
 describe('Apprenant', () => {
-  const learner = () => Learner.create({ id: 'l1', companyId: 'c1', lastName: '  Mbarga ', firstName: 'Aïcha', email: ' AICHA@Exemple.TEST ', phone: '+237 699 00 11 22', now: NOW });
+  const learner = () =>
+    Learner.create({
+      id: 'l1',
+      companyId: 'c1',
+      lastName: '  Mbarga ',
+      firstName: 'Aïcha',
+      email: ' AICHA@Exemple.TEST ',
+      phone: '+237 699 00 11 22',
+      now: NOW,
+    });
 
-  it('normalise le nom, l\'e-mail et le téléphone ; la clé de nom ignore la casse', () => {
+  it("normalise le nom, l'e-mail et le téléphone ; la clé de nom ignore la casse", () => {
     const l = learner();
-    expect(l).toMatchObject({ lastName: 'Mbarga', email: 'aicha@exemple.test', phone: '+237699001122', fullName: 'Aïcha Mbarga', nameKey: 'aïcha mbarga', deleted: false, version: 1 });
+    expect(l).toMatchObject({
+      lastName: 'Mbarga',
+      email: 'aicha@exemple.test',
+      phone: '+237699001122',
+      fullName: 'Aïcha Mbarga',
+      nameKey: 'aïcha mbarga',
+      deleted: false,
+      version: 1,
+    });
   });
 
   it('refuse un nom ou un prénom vide, un e-mail ou un téléphone invalide', () => {

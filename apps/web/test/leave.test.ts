@@ -1,8 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addDays, calendarRows, canCancelRequest, dayText, daysInMonth, daysText, EMPTY_LEAVE_FORM, EMPTY_TYPE_FORM, LEAVE_PAGES, LEAVE_STATUS, LEAVE_STATUS_FILTERS, leaveBody, markOn, monthBounds, monthName,
-  parseDays, periodLabel, settingsForm, shiftMonth, typeForm, validateAdjustment, validateHoliday, validateLeaveForm, validateReason, validateSettings, validateTypeForm, weekdayName, weekdayOf,
-  type CalendarEntry, type LeaveType,
+  addDays,
+  calendarRows,
+  canCancelRequest,
+  dayText,
+  daysInMonth,
+  daysText,
+  EMPTY_LEAVE_FORM,
+  EMPTY_TYPE_FORM,
+  LEAVE_PAGES,
+  LEAVE_STATUS,
+  LEAVE_STATUS_FILTERS,
+  leaveBody,
+  markOn,
+  monthBounds,
+  monthName,
+  parseDays,
+  periodLabel,
+  settingsForm,
+  shiftMonth,
+  typeForm,
+  validateAdjustment,
+  validateHoliday,
+  validateLeaveForm,
+  validateReason,
+  validateSettings,
+  validateTypeForm,
+  weekdayName,
+  weekdayOf,
+  type CalendarEntry,
+  type LeaveType,
 } from '../lib/leave';
 import { availableModules, MODULES } from '../lib/modules';
 import type { Profile } from '../lib/types';
@@ -35,9 +62,20 @@ describe('dates et durées', () => {
   });
 });
 
-describe('calendrier d\'équipe', () => {
-  const entry = (patch: Partial<CalendarEntry> = {}): CalendarEntry => ({ requestId: 'r', employeeId: 'e1', employeeName: 'Ada', department: 'Commercial', start: '2026-12-21', end: '2026-12-23', startHalf: false, endHalf: false, leaveTypeLabel: null, ...patch });
-  it('marque la journée, la matinée du dernier jour et l\'après-midi du premier', () => {
+describe("calendrier d'équipe", () => {
+  const entry = (patch: Partial<CalendarEntry> = {}): CalendarEntry => ({
+    requestId: 'r',
+    employeeId: 'e1',
+    employeeName: 'Ada',
+    department: 'Commercial',
+    start: '2026-12-21',
+    end: '2026-12-23',
+    startHalf: false,
+    endHalf: false,
+    leaveTypeLabel: null,
+    ...patch,
+  });
+  it("marque la journée, la matinée du dernier jour et l'après-midi du premier", () => {
     const e = entry({ startHalf: true, endHalf: true });
     expect(markOn(e, '2026-12-20')).toBeNull();
     expect(markOn(e, '2026-12-21')).toBe('afternoon');
@@ -47,13 +85,17 @@ describe('calendrier d\'équipe', () => {
     expect(markOn(entry({ start: '2026-12-21', end: '2026-12-21', endHalf: true }), '2026-12-21')).toBe('morning');
   });
   it('regroupe une ligne par personne, triée par service puis par nom', () => {
-    const rows = calendarRows([entry({ employeeId: 'b', employeeName: 'Zoé', department: 'Finance' }), entry({ employeeId: 'a', employeeName: 'Ada' }), entry({ employeeId: 'a', employeeName: 'Ada', start: '2026-12-28', end: '2026-12-29' })]);
+    const rows = calendarRows([
+      entry({ employeeId: 'b', employeeName: 'Zoé', department: 'Finance' }),
+      entry({ employeeId: 'a', employeeName: 'Ada' }),
+      entry({ employeeId: 'a', employeeName: 'Ada', start: '2026-12-28', end: '2026-12-29' }),
+    ]);
     expect(rows.map((r) => r.employeeName)).toEqual(['Ada', 'Zoé']);
     expect(rows[0]!.entries).toHaveLength(2);
   });
 });
 
-describe('demande d\'absence', () => {
+describe("demande d'absence", () => {
   it('une demande complète est conforme', () => {
     expect(validateLeaveForm(form(), rules)).toEqual({});
   });
@@ -68,18 +110,25 @@ describe('demande d\'absence', () => {
     expect(validateLeaveForm(past, rules).start).toMatch(/RH/);
     expect(validateLeaveForm(past, { ...rules, canBackdate: true })).toEqual({});
   });
-  it('la demi-journée n\'existe que si la RH l\'autorise', () => {
+  it("la demi-journée n'existe que si la RH l'autorise", () => {
     expect(validateLeaveForm(form({ startHalf: true }), { ...rules, allowHalfDays: false }).half).toBeDefined();
     expect(validateLeaveForm(form({ startHalf: true }), rules)).toEqual({});
   });
   it('le motif tient en 500 caractères', () => {
     expect(validateLeaveForm(form({ note: 'x'.repeat(501) }), rules).note).toBeDefined();
   });
-  it('le corps envoyé omet l\'employé, les demi-journées fausses et le motif vide', () => {
+  it("le corps envoyé omet l'employé, les demi-journées fausses et le motif vide", () => {
     expect(leaveBody(form({ note: '  ' }))).toEqual({ leaveTypeId: 't1', start: '2026-12-21', end: '2026-12-24' });
-    expect(leaveBody(form({ employeeId: 'e9', startHalf: true, note: ' Voyage ' }))).toEqual({ employeeId: 'e9', leaveTypeId: 't1', start: '2026-12-21', end: '2026-12-24', startHalf: true, note: 'Voyage' });
+    expect(leaveBody(form({ employeeId: 'e9', startHalf: true, note: ' Voyage ' }))).toEqual({
+      employeeId: 'e9',
+      leaveTypeId: 't1',
+      start: '2026-12-21',
+      end: '2026-12-24',
+      startHalf: true,
+      note: 'Voyage',
+    });
   });
-  it('l\'annulation : en attente toujours, validée avant le début (la RH aussi en cours), refusée jamais', () => {
+  it("l'annulation : en attente toujours, validée avant le début (la RH aussi en cours), refusée jamais", () => {
     expect(canCancelRequest({ status: 'PENDING', start: '2026-01-01' }, '2026-11-11', false)).toBe(true);
     expect(canCancelRequest({ status: 'APPROVED', start: '2026-12-01' }, '2026-11-11', false)).toBe(true);
     expect(canCancelRequest({ status: 'APPROVED', start: '2026-11-01' }, '2026-11-11', false)).toBe(false);
@@ -95,7 +144,7 @@ describe('demande d\'absence', () => {
 });
 
 describe('paramétrage RH', () => {
-  it('l\'ajustement : non nul, par demi-journée, 60 jours au plus, motif obligatoire', () => {
+  it("l'ajustement : non nul, par demi-journée, 60 jours au plus, motif obligatoire", () => {
     expect(validateAdjustment({ days: '5', reason: 'Report 2025' })).toEqual({});
     expect(validateAdjustment({ days: '-1,5', reason: 'Correction' })).toEqual({});
     expect(validateAdjustment({ days: '', reason: 'x' }).days).toBeDefined();
@@ -134,13 +183,33 @@ describe('paramétrage RH', () => {
 });
 
 describe('entrées de menu des congés', () => {
-  const profile = (grants: [string, string][]): Profile => ({ permissions: grants.map(([code, scope]) => ({ code, scope })) } as unknown as Profile);
-  const ids = (p: Profile) => availableModules(p).filter((m) => m.id.startsWith('leave')).map((m) => m.id);
+  const profile = (grants: [string, string][]): Profile => ({ permissions: grants.map(([code, scope]) => ({ code, scope })) }) as unknown as Profile;
+  const ids = (p: Profile) =>
+    availableModules(p)
+      .filter((m) => m.id.startsWith('leave'))
+      .map((m) => m.id);
   it('un employé ordinaire voit ses absences, la validation et le calendrier, jamais les soldes ni les paramètres', () => {
-    expect(ids(profile([['hr.leave.read', 'OWN'], ['hr.leave.create', 'OWN'], ['hr.leave.approve', 'OWN']]))).toEqual(['leave', 'leave-approvals', 'leave-calendar']);
+    expect(
+      ids(
+        profile([
+          ['hr.leave.read', 'OWN'],
+          ['hr.leave.create', 'OWN'],
+          ['hr.leave.approve', 'OWN'],
+        ]),
+      ),
+    ).toEqual(['leave', 'leave-approvals', 'leave-calendar']);
   });
   it('la RH voit les cinq écrans', () => {
-    expect(ids(profile([['hr.leave.read', 'ALL'], ['hr.leave.create', 'ALL'], ['hr.leave.approve', 'ALL'], ['hr.leave.manage', 'ALL']]))).toEqual(['leave', 'leave-approvals', 'leave-calendar', 'leave-balances', 'leave-settings']);
+    expect(
+      ids(
+        profile([
+          ['hr.leave.read', 'ALL'],
+          ['hr.leave.create', 'ALL'],
+          ['hr.leave.approve', 'ALL'],
+          ['hr.leave.manage', 'ALL'],
+        ]),
+      ),
+    ).toEqual(['leave', 'leave-approvals', 'leave-calendar', 'leave-balances', 'leave-settings']);
   });
   it('chaque entrée a un chemin propre et distinct', () => {
     const hrefs = MODULES.filter((m) => m.href).map((m) => m.href);
@@ -167,7 +236,18 @@ describe('noms, mois et périodes', () => {
 });
 
 describe('calendrier : marques et tri', () => {
-  const entry = (patch: Partial<CalendarEntry> = {}): CalendarEntry => ({ requestId: 'r', employeeId: 'e1', employeeName: 'Ada', department: 'Commercial', start: '2026-12-21', end: '2026-12-21', startHalf: false, endHalf: false, leaveTypeLabel: null, ...patch });
+  const entry = (patch: Partial<CalendarEntry> = {}): CalendarEntry => ({
+    requestId: 'r',
+    employeeId: 'e1',
+    employeeName: 'Ada',
+    department: 'Commercial',
+    start: '2026-12-21',
+    end: '2026-12-21',
+    startHalf: false,
+    endHalf: false,
+    leaveTypeLabel: null,
+    ...patch,
+  });
   it('un jour seul : après-midi, matin ou journée', () => {
     expect(markOn(entry({ startHalf: true }), '2026-12-21')).toBe('afternoon');
     expect(markOn(entry({ endHalf: true }), '2026-12-21')).toBe('morning');
@@ -248,7 +328,12 @@ describe('ajustement : messages et bornes', () => {
 describe('règles : affichage et bornes', () => {
   const f = (accrualDaysPerMonth: string) => ({ accrualDaysPerMonth, countsSaturday: false, allowHalfDays: true, allowNegativeBalance: false });
   it('le taux se montre avec une virgule', () => {
-    expect(settingsForm({ accrualDaysPerMonth: 1.5, countsSaturday: true, allowHalfDays: false, allowNegativeBalance: true, version: 1 })).toEqual({ accrualDaysPerMonth: '1,5', countsSaturday: true, allowHalfDays: false, allowNegativeBalance: true });
+    expect(settingsForm({ accrualDaysPerMonth: 1.5, countsSaturday: true, allowHalfDays: false, allowNegativeBalance: true, version: 1 })).toEqual({
+      accrualDaysPerMonth: '1,5',
+      countsSaturday: true,
+      allowHalfDays: false,
+      allowNegativeBalance: true,
+    });
   });
   it('un taux non numérique est refusé, 5 et 0 passent', () => {
     expect(validateSettings(f('abc')).accrualDaysPerMonth).toBe('Indiquez un nombre de jours par mois.');
@@ -280,7 +365,17 @@ describe('types : codes, plafonds, ordre', () => {
     expect(validateTypeForm({ ...base, sortOrder: '10000' }, false)).toEqual({});
   });
   it('la modification reprend le plafond, avec une virgule', () => {
-    const t = (maxDaysPerRequest: number | null): LeaveType => ({ id: 'i', code: 'STUDY', label: 'Études', deductsBalance: false, requiresApproval: true, maxDaysPerRequest, active: true, sortOrder: 5, version: 1 });
+    const t = (maxDaysPerRequest: number | null): LeaveType => ({
+      id: 'i',
+      code: 'STUDY',
+      label: 'Études',
+      deductsBalance: false,
+      requiresApproval: true,
+      maxDaysPerRequest,
+      active: true,
+      sortOrder: 5,
+      version: 1,
+    });
     expect(typeForm(t(2.5)).maxDays).toBe('2,5');
     expect(typeForm(t(3)).maxDays).toBe('3');
     expect(typeForm(t(null)).maxDays).toBe('');
@@ -308,7 +403,13 @@ describe('états, filtres et onglets', () => {
     expect(LEAVE_STATUS.CANCELLED).toEqual({ label: 'Annulée', tone: 'neutral' });
   });
   it('chaque filtre envoie le bon état ; « Toutes » n\u2019en envoie aucun', () => {
-    expect(LEAVE_STATUS_FILTERS.map((x) => [x.value, x.label])).toEqual([['', 'Toutes'], ['PENDING', 'En attente'], ['APPROVED', 'Validées'], ['REJECTED', 'Refusées'], ['CANCELLED', 'Annulées']]);
+    expect(LEAVE_STATUS_FILTERS.map((x) => [x.value, x.label])).toEqual([
+      ['', 'Toutes'],
+      ['PENDING', 'En attente'],
+      ['APPROVED', 'Validées'],
+      ['REJECTED', 'Refusées'],
+      ['CANCELLED', 'Annulées'],
+    ]);
   });
   it('les onglets et le menu disent la même chose : même chemin, même droit, même portée', () => {
     expect(LEAVE_PAGES).toHaveLength(5);
@@ -322,7 +423,16 @@ describe('états, filtres et onglets', () => {
     expect(LEAVE_PAGES.find((p) => p.id === 'approvals')!.permission).toBe('hr.leave.approve');
   });
   it('quelqu\u2019un qui gère en portée Propre seulement ne voit ni les soldes ni les paramètres', () => {
-    const profile = { permissions: [{ code: 'hr.leave.read', scope: 'OWN' }, { code: 'hr.leave.manage', scope: 'OWN' }] } as unknown as Profile;
-    expect(availableModules(profile).filter((m) => m.id.startsWith('leave')).map((m) => m.id)).toEqual(['leave', 'leave-calendar']);
+    const profile = {
+      permissions: [
+        { code: 'hr.leave.read', scope: 'OWN' },
+        { code: 'hr.leave.manage', scope: 'OWN' },
+      ],
+    } as unknown as Profile;
+    expect(
+      availableModules(profile)
+        .filter((m) => m.id.startsWith('leave'))
+        .map((m) => m.id),
+    ).toEqual(['leave', 'leave-calendar']);
   });
 });

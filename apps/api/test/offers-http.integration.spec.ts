@@ -33,7 +33,13 @@ describeDb('Offres (HTTP + PostgreSQL)', () => {
     const otherUser = await createUserWithRoles(t, [RoleCode.AccountManager]);
     const dirUser = await createUserWithRoles(t, [RoleCode.Direction]);
     const supportUser = await createUserWithRoles(t, [RoleCode.Support]);
-    const [chef, am, other, dir, support] = [await login(chefUser), await login(amUser), await login(otherUser), await login(dirUser), await login(supportUser)];
+    const [chef, am, other, dir, support] = [
+      await login(chefUser),
+      await login(amUser),
+      await login(otherUser),
+      await login(dirUser),
+      await login(supportUser),
+    ];
     const company = await api.call('POST', '/api/v1/companies', { ...am, body: { name: `Société ${unique()}` } });
     expect(company.status).toBe(201);
     return { chef, am, other, dir, support, companyId: company.body.id as string };
@@ -44,7 +50,8 @@ describeDb('Offres (HTTP + PostgreSQL)', () => {
     expect(r.status).toBe(201);
     return r.body as { id: string; reference: string; version: number; status: string };
   };
-  const act = (as: { token: string; ip: string }, id: string, action: string, body: Record<string, unknown>) => api.call('POST', `/api/v1/offers/${id}/${action}`, { ...as, body });
+  const act = (as: { token: string; ip: string }, id: string, action: string, body: Record<string, unknown>) =>
+    api.call('POST', `/api/v1/offers/${id}/${action}`, { ...as, body });
 
   it('cycle complet : brouillon, modification, dépôt, acceptation ; la version et les états suivent', async () => {
     const { am, companyId } = await team();
@@ -166,7 +173,14 @@ describeDb('Offres (HTTP + PostgreSQL)', () => {
 
   it('validation : montant négatif ou non numérique, objet vide, champ inconnu refusés (400)', async () => {
     const { am, companyId } = await team();
-    for (const bad of [{ amount: '-5' }, { amount: 'abc' }, { subject: '' }, { currency: 'EURO12345678' }, { statut: 'ACCEPTED' }, { reference: 'OFF-2026-9999' }]) {
+    for (const bad of [
+      { amount: '-5' },
+      { amount: 'abc' },
+      { subject: '' },
+      { currency: 'EURO12345678' },
+      { statut: 'ACCEPTED' },
+      { reference: 'OFF-2026-9999' },
+    ]) {
       const r = await api.call('POST', '/api/v1/offers', { ...am, body: payload(companyId, bad) });
       expect([bad, r.status]).toEqual([bad, 400]);
     }
@@ -178,7 +192,15 @@ describeDb('Offres (HTTP + PostgreSQL)', () => {
     await act(am, source.id, 'submit', { version: 1 });
     const cloned = await api.call('POST', `/api/v1/offers/${source.id}/clone`, am);
     expect(cloned.status).toBe(201);
-    expect(cloned.body).toMatchObject({ status: 'DRAFT', companyId, subject: (await api.call('GET', `/api/v1/offers/${source.id}`, am)).body.subject, amount: '4500000.00', note: 'Reprise', version: 1, submittedAt: null });
+    expect(cloned.body).toMatchObject({
+      status: 'DRAFT',
+      companyId,
+      subject: (await api.call('GET', `/api/v1/offers/${source.id}`, am)).body.subject,
+      amount: '4500000.00',
+      note: 'Reprise',
+      version: 1,
+      submittedAt: null,
+    });
     expect(cloned.body.id).not.toBe(source.id);
     expect(cloned.body.reference).not.toBe(source.reference);
     expect((await api.call('GET', `/api/v1/offers/${source.id}`, am)).body).toMatchObject({ status: 'SUBMITTED', reference: source.reference });
@@ -190,4 +212,3 @@ describeDb('Offres (HTTP + PostgreSQL)', () => {
     expect((logs[0]!.newValue as { clonedFromOfferId: string }).clonedFromOfferId).toBe(source.id);
   }, 120_000);
 });
-

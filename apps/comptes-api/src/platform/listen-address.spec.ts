@@ -13,7 +13,10 @@ describe('adresse d’écoute de l’API', () => {
     expect(listenAddress({ API_HOST: '255.255.255.255' })).toBe('255.255.255.255');
   });
 
-  it.each(['localhost', '0.0.0', '0.0.0.0.0', '256.0.0.1', '0.0.0.x', '::', '::1', '0.0.0.-1', 'tout'])('refuse « %s » plutôt que d’ouvrir l’API par erreur', (value) => {
-    expect(() => listenAddress({ API_HOST: value })).toThrow(/API_HOST/);
-  });
+  it.each(['localhost', '0.0.0', '0.0.0.0.0', '256.0.0.1', '0.0.0.x', '::', '::1', '0.0.0.-1', 'tout'])(
+    'refuse « %s » plutôt que d’ouvrir l’API par erreur',
+    (value) => {
+      expect(() => listenAddress({ API_HOST: value })).toThrow(/API_HOST/);
+    },
+  );
 });

@@ -46,7 +46,8 @@ export class RecordEvaluationUseCase {
       const enrollment = await this.enrollments.findById(command.enrollmentId);
       if (!enrollment || enrollment.sessionId !== session.id) throw new DomainError('NOT_FOUND', ENROLLMENT_NOT_FOUND);
       if (enrollment.status !== 'CONFIRMED') throw new DomainError('INVARIANT_VIOLATION', 'Seuls les inscrits confirmés ont une évaluation');
-      if (session.status === 'CLOSED') throw new DomainError('INVARIANT_VIOLATION', 'La session est clôturée : les évaluations sont figées (il faut la rouvrir)');
+      if (session.status === 'CLOSED')
+        throw new DomainError('INVARIANT_VIOLATION', 'La session est clôturée : les évaluations sont figées (il faut la rouvrir)');
 
       const existing = await this.evaluations.find(enrollment.id);
       const now = this.clock.now();
@@ -56,13 +57,34 @@ export class RecordEvaluationUseCase {
         existing.change({ score: command.score, by: command.access.actorId, now });
         await this.evaluations.save(existing);
         const after = toEvaluationView(existing);
-        await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Evaluation', entityId: existing.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+        await this.audit.record({
+          actor: command.actor,
+          module: 'training',
+          entityType: 'Evaluation',
+          entityId: existing.id,
+          action: AuditAction.Update,
+          oldValue: { ...before },
+          newValue: { ...after },
+        });
         return after;
       }
-      const created = Evaluation.record({ id: this.ids.next(), enrollmentId: enrollment.id, score: command.score, recordedByUserId: command.access.actorId, now });
+      const created = Evaluation.record({
+        id: this.ids.next(),
+        enrollmentId: enrollment.id,
+        score: command.score,
+        recordedByUserId: command.access.actorId,
+        now,
+      });
       await this.evaluations.save(created);
       const view = toEvaluationView(created);
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'Evaluation', entityId: created.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'Evaluation',
+        entityId: created.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -102,11 +124,18 @@ export class GetEvaluationSheetHandler {
 
     const rows = confirmed.map((enrollment) => {
       const evaluation = evaluations.find((e) => e.enrollmentId === enrollment.id) ?? null;
-      const attendanceRatePercent = attendanceRateOf(attendanceEntries.filter((a) => a.enrollmentId === enrollment.id), totalDays);
+      const attendanceRatePercent = attendanceRateOf(
+        attendanceEntries.filter((a) => a.enrollmentId === enrollment.id),
+        totalDays,
+      );
       const score = evaluation?.score ?? null;
       return {
-        enrollmentId: enrollment.id, learnerId: enrollment.learnerId, learnerName: names.get(enrollment.learnerId) ?? '',
-        score, attendanceRatePercent, suggestion: computeEligibility({ attendanceRatePercent, score, thresholds }),
+        enrollmentId: enrollment.id,
+        learnerId: enrollment.learnerId,
+        learnerName: names.get(enrollment.learnerId) ?? '',
+        score,
+        attendanceRatePercent,
+        suggestion: computeEligibility({ attendanceRatePercent, score, thresholds }),
       };
     });
     rows.sort((a, b) => a.learnerName.localeCompare(b.learnerName, 'fr') || a.enrollmentId.localeCompare(b.enrollmentId));
@@ -122,7 +151,8 @@ function scopeOf(access: AccessContext, permission: string): string | null {
 }
 
 const requireManage = (access: AccessContext): void => {
-  if (scopeOf(access, 'training.evaluation.manage') === null) throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de modifier les seuils d'éligibilité");
+  if (scopeOf(access, 'training.evaluation.manage') === null)
+    throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de modifier les seuils d'éligibilité");
 };
 
 /** Lecture des seuils d'éligibilité (S5, D31) : valeurs de départ « à confirmer », paramétrables. */
@@ -131,7 +161,8 @@ export class GetTrainingThresholdsHandler {
   constructor(@Inject(TRAINING_THRESHOLDS_REPOSITORY) private readonly thresholds: TrainingThresholdsRepository) {}
 
   async execute(query: { access: AccessContext }): Promise<TrainingThresholdsView> {
-    if (scopeOf(query.access, 'training.evaluation.read') === null) throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de voir les seuils d'éligibilité");
+    if (scopeOf(query.access, 'training.evaluation.read') === null)
+      throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de voir les seuils d'éligibilité");
     return toTrainingThresholdsView(await this.thresholds.get());
   }
 }
@@ -145,15 +176,34 @@ export class UpdateTrainingThresholdsUseCase {
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
   ) {}
 
-  async execute(command: { version: number; attendanceThresholdPercent: number; scoreThreshold: number; access: AccessContext; actor: ActorContext }): Promise<TrainingThresholdsView> {
+  async execute(command: {
+    version: number;
+    attendanceThresholdPercent: number;
+    scoreThreshold: number;
+    access: AccessContext;
+    actor: ActorContext;
+  }): Promise<TrainingThresholdsView> {
     return this.unitOfWork.run(async () => {
       requireManage(command.access);
       validateTrainingThresholds(command);
       const current = await this.thresholds.get();
-      if (current.version !== command.version) throw new DomainError('CONFLICT', "Les seuils d'éligibilité ont été modifiés par un autre utilisateur : rechargez-les");
-      await this.thresholds.save({ attendanceThresholdPercent: command.attendanceThresholdPercent, scoreThreshold: command.scoreThreshold, version: current.version });
+      if (current.version !== command.version)
+        throw new DomainError('CONFLICT', "Les seuils d'éligibilité ont été modifiés par un autre utilisateur : rechargez-les");
+      await this.thresholds.save({
+        attendanceThresholdPercent: command.attendanceThresholdPercent,
+        scoreThreshold: command.scoreThreshold,
+        version: current.version,
+      });
       const after = toTrainingThresholdsView(await this.thresholds.get());
-      await this.audit.record({ actor: command.actor, module: 'training', entityType: 'TrainingThresholds', entityId: '1', action: AuditAction.Update, oldValue: { ...toTrainingThresholdsView(current) }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'training',
+        entityType: 'TrainingThresholds',
+        entityId: '1',
+        action: AuditAction.Update,
+        oldValue: { ...toTrainingThresholdsView(current) },
+        newValue: { ...after },
+      });
       return after;
     });
   }

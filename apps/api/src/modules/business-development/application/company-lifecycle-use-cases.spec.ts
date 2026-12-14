@@ -13,10 +13,18 @@ import { ChangeCompanyStatusUseCase, ListOwnerCandidatesHandler, ReassignCompany
 
 class InMemoryCompanies implements CompanyRepository {
   readonly items: Company[] = [];
-  async save(company: Company) { if (!this.items.includes(company)) this.items.push(company); }
-  async findById(id: string) { return this.items.find((c) => c.id === id) ?? null; }
-  async existsByName(name: CompanyName) { return this.items.some((c) => c.name.normalized === name.normalized); }
-  async list(): Promise<Page<Company>> { return { items: this.items, total: this.items.length, page: 1, pageSize: 20 }; }
+  async save(company: Company) {
+    if (!this.items.includes(company)) this.items.push(company);
+  }
+  async findById(id: string) {
+    return this.items.find((c) => c.id === id) ?? null;
+  }
+  async existsByName(name: CompanyName) {
+    return this.items.some((c) => c.name.normalized === name.normalized);
+  }
+  async list(): Promise<Page<Company>> {
+    return { items: this.items, total: this.items.length, page: 1, pageSize: 20 };
+  }
 }
 
 const actor: ActorContext = { userId: 'u1', sessionId: 's1', ipAddress: '10.0.0.1', device: 'jest' };
@@ -26,9 +34,17 @@ const now = new Date('2026-11-05T10:00:00Z');
 function build() {
   const companies = new InMemoryCompanies();
   const contacts = new InMemoryContacts(companies);
-  const owners = new InMemoryOwnerDirectory([{ id: 'am1', name: 'Marie' }, { id: 'am2', name: 'Paul' }, { id: 'am3', name: 'Zoé' }]);
+  const owners = new InMemoryOwnerDirectory([
+    { id: 'am1', name: 'Marie' },
+    { id: 'am2', name: 'Paul' },
+    { id: 'am3', name: 'Zoé' },
+  ]);
   const audit: AuditRecord[] = [];
-  const recorder = { record: async (r: AuditRecord) => { audit.push(r); } };
+  const recorder = {
+    record: async (r: AuditRecord) => {
+      audit.push(r);
+    },
+  };
   const unitOfWork = { run: <T>(work: () => Promise<T>) => work() };
   const company = (id: string, owner: string) => {
     const c = Company.register({ id, name: `Société ${id}`, ownerUserId: owner, now });
@@ -37,7 +53,10 @@ function build() {
   };
   const contact = (companyId: string) => contacts.save(Contact.register({ id: `ct-${companyId}`, companyId, lastName: 'Diallo', firstName: 'Awa', now }));
   return {
-    companies, audit, company, contact,
+    companies,
+    audit,
+    company,
+    contact,
     status: new ChangeCompanyStatusUseCase(companies, contacts, owners, recorder, unitOfWork),
     reassign: new ReassignCompanyUseCase(companies, owners, recorder, unitOfWork),
     candidates: new ListOwnerCandidatesHandler(owners),
@@ -64,7 +83,9 @@ describe('ChangeCompanyStatusUseCase', () => {
     const w = build();
     w.company('c1', 'am1');
     await w.status.execute({ id: 'c1', version: 1, status: CompanyStatus.Contacted, access: am1, actor });
-    await expect(w.status.execute({ id: 'c1', version: 1, status: CompanyStatus.Qualified, access: am1, actor })).rejects.toMatchObject({ code: 'INVARIANT_VIOLATION' });
+    await expect(w.status.execute({ id: 'c1', version: 1, status: CompanyStatus.Qualified, access: am1, actor })).rejects.toMatchObject({
+      code: 'INVARIANT_VIOLATION',
+    });
     await w.contact('c1');
     const view = await w.status.execute({ id: 'c1', version: 1, status: CompanyStatus.Qualified, access: am1, actor });
     expect(view.status).toBe('QUALIFIED');
@@ -75,8 +96,12 @@ describe('ChangeCompanyStatusUseCase', () => {
     w.company('c1', 'am1');
     await expect(w.status.execute({ id: 'c1', version: 9, status: CompanyStatus.Contacted, access: am1, actor })).rejects.toMatchObject({ code: 'CONFLICT' });
     await expect(w.status.execute({ id: 'c1', version: 1, status: CompanyStatus.Contacted, access: am2, actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    await expect(w.status.execute({ id: 'c1', version: 1, status: CompanyStatus.Contacted, access: direction, actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    await expect(w.status.execute({ id: 'inconnue', version: 1, status: CompanyStatus.Contacted, access: am1, actor })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(w.status.execute({ id: 'c1', version: 1, status: CompanyStatus.Contacted, access: direction, actor })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+    await expect(w.status.execute({ id: 'inconnue', version: 1, status: CompanyStatus.Contacted, access: am1, actor })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
     expect(w.audit).toHaveLength(0);
   });
 });
@@ -102,7 +127,9 @@ describe('ReassignCompanyUseCase', () => {
     const w = build();
     w.company('c1', 'am1');
     await expect(w.reassign.execute({ id: 'c1', version: 1, ownerUserId: 'am3', access: chef, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
-    await expect(w.reassign.execute({ id: 'c1', version: 1, ownerUserId: '00000000-0000-4000-8000-000000000000', access: chef, actor })).rejects.toMatchObject({ code: 'VALIDATION' });
+    await expect(w.reassign.execute({ id: 'c1', version: 1, ownerUserId: '00000000-0000-4000-8000-000000000000', access: chef, actor })).rejects.toMatchObject({
+      code: 'VALIDATION',
+    });
   });
 
   it('refuse le propriétaire actuel et une version périmée', async () => {

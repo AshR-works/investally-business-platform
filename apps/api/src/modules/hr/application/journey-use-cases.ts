@@ -42,7 +42,11 @@ const todayOf = (clock: Clock): string => clock.now().toISOString().slice(0, 10)
 
 /** Compose les vues : noms des employés et des auteurs des tâches cochées, chargés en une fois. */
 class Views {
-  private constructor(private readonly employees: Map<string, Employee>, private readonly users: Map<string, string>, private readonly today: string) {}
+  private constructor(
+    private readonly employees: Map<string, Employee>,
+    private readonly users: Map<string, string>,
+    private readonly today: string,
+  ) {}
 
   static async load(employees: EmployeeRepository, directory: UserDirectory, journeys: readonly Journey[], today: string): Promise<Views> {
     const found = new Map((await employees.findByIds([...new Set(journeys.map((j) => j.employeeId))])).map((e) => [e.id, e]));
@@ -64,7 +68,8 @@ export class ListJourneyTemplatesHandler {
   constructor(@Inject(JOURNEY_TEMPLATE_REPOSITORY) private readonly templates: JourneyTemplateRepository) {}
 
   async execute(query: { access: AccessContext }): Promise<JourneyTemplateView[]> {
-    if (scopeOf(query.access, 'hr.journey.read') !== Scope.All) throw new DomainError('FORBIDDEN', "Les modèles de parcours sont réservés à ceux qui voient tous les parcours");
+    if (scopeOf(query.access, 'hr.journey.read') !== Scope.All)
+      throw new DomainError('FORBIDDEN', 'Les modèles de parcours sont réservés à ceux qui voient tous les parcours');
     return (await this.templates.all()).map(toTemplateView).sort((a, b) => a.kind.localeCompare(b.kind));
   }
 }
@@ -78,7 +83,13 @@ export class UpdateJourneyTemplateUseCase {
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
   ) {}
 
-  execute(command: { kind: string; version: number; tasks: { title?: string; owner?: string; dueOffsetDays?: number }[]; access: AccessContext; actor: ActorContext }): Promise<JourneyTemplateView> {
+  execute(command: {
+    kind: string;
+    version: number;
+    tasks: { title?: string; owner?: string; dueOffsetDays?: number }[];
+    access: AccessContext;
+    actor: ActorContext;
+  }): Promise<JourneyTemplateView> {
     return this.unitOfWork.run(async () => {
       assertManage(command.access);
       const kind = assertKind(command.kind);
@@ -89,7 +100,15 @@ export class UpdateJourneyTemplateUseCase {
       template.replaceTasks(command.tasks);
       await this.templates.save(template);
       const after = toTemplateView((await this.templates.get(kind)) ?? template);
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'JourneyTemplate', entityId: template.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'JourneyTemplate',
+        entityId: template.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -129,11 +148,25 @@ export class LaunchJourneyUseCase {
       await this.journeys.lockEmployee(employee.id);
       if (await this.journeys.activeOf(employee.id, kind)) throw new DomainError('CONFLICT', 'Un parcours de cette nature est déjà en cours pour cet employé');
       const journey = Journey.launch({
-        id: this.ids.next(), employeeId: employee.id, kind, referenceDate, launchedByUserId: command.actor.userId ?? '', template: template.tasks, newId: () => this.ids.next(), now: this.clock.now(),
+        id: this.ids.next(),
+        employeeId: employee.id,
+        kind,
+        referenceDate,
+        launchedByUserId: command.actor.userId ?? '',
+        template: template.tasks,
+        newId: () => this.ids.next(),
+        now: this.clock.now(),
       });
       await this.journeys.save(journey);
       const view = (await Views.load(this.employees, this.directory, [journey], today)).view(journey);
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'Journey', entityId: journey.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'Journey',
+        entityId: journey.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -164,7 +197,15 @@ abstract class JourneyChange {
       await this.journeys.save(journey);
       const saved = (await this.journeys.findById(journey.id)) ?? journey;
       const after = (await Views.load(this.employees, this.directory, [saved], today)).view(saved);
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'Journey', entityId: journey.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'Journey',
+        entityId: journey.id,
+        action: AuditAction.Update,
+        oldValue: { ...before },
+        newValue: { ...after },
+      });
       return after;
     });
   }
@@ -262,7 +303,14 @@ export class ListJourneysHandler {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  async execute(query: { employeeId?: string; kind?: string; status?: JourneyStatus; page: number; pageSize: number; access: AccessContext }): Promise<Page<JourneyView>> {
+  async execute(query: {
+    employeeId?: string;
+    kind?: string;
+    status?: JourneyStatus;
+    page: number;
+    pageSize: number;
+    access: AccessContext;
+  }): Promise<Page<JourneyView>> {
     const read = scopeOf(query.access, 'hr.journey.read');
     if (read === null) throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de voir des parcours");
     const kind = query.kind ? assertKind(query.kind) : undefined;

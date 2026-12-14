@@ -7,7 +7,12 @@ import { AppointmentListItem, AppointmentListQuery, AppointmentRepository } from
 
 type AppointmentRow = Prisma.AppointmentGetPayload<object>;
 type AppointmentWithContext = Prisma.AppointmentGetPayload<{
-  include: { company: { select: { name: true } }; contact: { select: { firstName: true; lastName: true } }; offer: { select: { reference: true } }; opportunity: { select: { title: true } } };
+  include: {
+    company: { select: { name: true } };
+    contact: { select: { firstName: true; lastName: true } };
+    offer: { select: { reference: true } };
+    opportunity: { select: { title: true } };
+  };
 }>;
 
 const WITH_CONTEXT = {
@@ -77,8 +82,15 @@ export class PrismaAppointmentRepository implements AppointmentRepository {
     }
     await this.prisma.db.appointment.create({
       data: {
-        id: appointment.id, type: appointment.type, companyId: appointment.companyId, offerId: appointment.offerId, opportunityId: appointment.opportunityId,
-        organizerUserId: appointment.organizerUserId, ...data, version: appointment.version, createdAt: appointment.createdAt,
+        id: appointment.id,
+        type: appointment.type,
+        companyId: appointment.companyId,
+        offerId: appointment.offerId,
+        opportunityId: appointment.opportunityId,
+        organizerUserId: appointment.organizerUserId,
+        ...data,
+        version: appointment.version,
+        createdAt: appointment.createdAt,
       },
     });
   }
@@ -100,7 +112,9 @@ export class PrismaAppointmentRepository implements AppointmentRepository {
       ORDER BY "starts_at" ASC, "id" ASC`;
     if (rows.length === 0) return [];
     const found = await this.prisma.db.appointment.findMany({
-      where: { id: { in: rows.map((r) => r.id) } }, include: WITH_CONTEXT, orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+      where: { id: { in: rows.map((r) => r.id) } },
+      include: WITH_CONTEXT,
+      orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
     });
     return found.map(toItem);
   }

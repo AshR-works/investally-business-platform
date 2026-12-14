@@ -4,7 +4,13 @@ import { Request } from 'express';
 import { actorContextFrom } from '@investally/noyau';
 import { Access, CurrentActor, Protected, visibilityFor } from '../../iam';
 import type { AccessContext, AuthenticatedActor } from '../../iam';
-import { GetAmbassadorHandler, ListAmbassadorsHandler, RegisterAmbassadorUseCase, SetAmbassadorStatusUseCase, UpdateAmbassadorUseCase } from '../application/ambassador-use-cases';
+import {
+  GetAmbassadorHandler,
+  ListAmbassadorsHandler,
+  RegisterAmbassadorUseCase,
+  SetAmbassadorStatusUseCase,
+  UpdateAmbassadorUseCase,
+} from '../application/ambassador-use-cases';
 import { ListAmbassadorsDto, RegisterAmbassadorDto, SetAmbassadorStatusDto, UpdateAmbassadorDto } from './dto/ambassador.dto';
 
 /**
@@ -46,13 +52,25 @@ export class AmbassadorsController {
   @Post(':id/status')
   @HttpCode(200)
   @Protected('bd.ambassador.update')
-  changeStatus(@Param('id', ParseUUIDPipe) id: string, @Body() dto: SetAmbassadorStatusDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  changeStatus(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SetAmbassadorStatusDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.setStatus.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 
   @Put(':id')
   @Protected('bd.ambassador.update')
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateAmbassadorDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateAmbassadorDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.updateAmbassador.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 }

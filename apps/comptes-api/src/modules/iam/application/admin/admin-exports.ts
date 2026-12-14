@@ -68,7 +68,10 @@ const iso = (date: Date | null): string => (date ? date.toISOString() : '');
 const stamp = (date: Date): string => date.toISOString().slice(0, 16).replace(':', 'h').replace('T', '_');
 
 /** Fin d'une session au moment de l'export : active, déconnexion, révoquée (avec son motif) ou expirée. */
-export function sessionEnd(row: Pick<ExportedSessionRow, 'expiresAt' | 'absoluteExpiresAt' | 'loggedOutAt' | 'revokedAt' | 'revokedReason'>, now: Date): { endedAt: Date | null; reason: string } {
+export function sessionEnd(
+  row: Pick<ExportedSessionRow, 'expiresAt' | 'absoluteExpiresAt' | 'loggedOutAt' | 'revokedAt' | 'revokedReason'>,
+  now: Date,
+): { endedAt: Date | null; reason: string } {
   if (row.loggedOutAt) return { endedAt: row.loggedOutAt, reason: 'Déconnexion' };
   if (row.revokedAt) return { endedAt: row.revokedAt, reason: row.revokedReason ? `Révoquée : ${row.revokedReason}` : 'Révoquée' };
   const expiry = row.expiresAt < row.absoluteExpiresAt ? row.expiresAt : row.absoluteExpiresAt;
@@ -88,7 +91,8 @@ export class ExportAdminDataHandler {
   async execute(command: { kind: AdminExportKind; days?: number; access: AccessContext; actor: ActorContext }): Promise<AdminExportResult> {
     // Défense en profondeur : la route exige déjà la permission en portée Tous ; le cas d'usage ne se fie pas au seul contrôleur.
     const decision = decideFor(command.access, 'iam.export.read', undefined);
-    if (!decision.allowed || decision.scope !== Scope.All) throw new DomainError('FORBIDDEN', 'Les exports d’administration sont réservés aux administrateurs des comptes');
+    if (!decision.allowed || decision.scope !== Scope.All)
+      throw new DomainError('FORBIDDEN', 'Les exports d’administration sont réservés aux administrateurs des comptes');
     const now = this.clock.now();
     const days = command.days ?? DEFAULT_SESSION_DAYS;
     if (command.kind === 'sessions' && (!Number.isInteger(days) || days < 1 || days > MAX_SESSION_DAYS)) {
@@ -117,7 +121,21 @@ export class ExportAdminDataHandler {
       rows: rows.length,
       csv: toCsv(
         ADMIN_EXPORT_HEADERS.users,
-        rows.map((u) => [u.id, u.email, u.displayName, STATUS_LABEL[u.status] ?? u.status, [...u.roles].sort().join(' | '), [...u.roles].sort().map((code) => labels.get(code) ?? code).join(' | '), u.managerEmail, u.mfaEnabled, iso(u.lastLoginAt), iso(u.createdAt)]),
+        rows.map((u) => [
+          u.id,
+          u.email,
+          u.displayName,
+          STATUS_LABEL[u.status] ?? u.status,
+          [...u.roles].sort().join(' | '),
+          [...u.roles]
+            .sort()
+            .map((code) => labels.get(code) ?? code)
+            .join(' | '),
+          u.managerEmail,
+          u.mfaEnabled,
+          iso(u.lastLoginAt),
+          iso(u.createdAt),
+        ]),
       ),
     };
   }
@@ -126,10 +144,22 @@ export class ExportAdminDataHandler {
     const roles = await this.roles.list();
     const resourceLabel = (module: string, resource: string) => RESOURCES.find((r) => r.module === module && r.resource === resource)?.label ?? '';
     const lines = roles.flatMap((role) =>
-      [...role.permissions].sort((a, b) => a.code.localeCompare(b.code)).map((permission) => {
-        const [module = '', resource = '', ...action] = permission.code.split('.');
-        return [role.code, role.label, role.mfaRequired, permission.code, module, resource, resourceLabel(module, resource), action.join('.'), SCOPE_LABEL[permission.scope] ?? permission.scope];
-      }),
+      [...role.permissions]
+        .sort((a, b) => a.code.localeCompare(b.code))
+        .map((permission) => {
+          const [module = '', resource = '', ...action] = permission.code.split('.');
+          return [
+            role.code,
+            role.label,
+            role.mfaRequired,
+            permission.code,
+            module,
+            resource,
+            resourceLabel(module, resource),
+            action.join('.'),
+            SCOPE_LABEL[permission.scope] ?? permission.scope,
+          ];
+        }),
     );
     return { rows: lines.length, csv: toCsv(ADMIN_EXPORT_HEADERS.rights, lines) };
   }
@@ -144,7 +174,19 @@ export class ExportAdminDataHandler {
         ADMIN_EXPORT_HEADERS.sessions,
         rows.map((s) => {
           const end = sessionEnd(s, now);
-          return [s.id, s.userEmail, s.userName, iso(s.loggedInAt), iso(s.lastSeenAt), iso(end.endedAt), end.reason, s.ipAddress, s.device, s.riskLevel, s.mfaVerified];
+          return [
+            s.id,
+            s.userEmail,
+            s.userName,
+            iso(s.loggedInAt),
+            iso(s.lastSeenAt),
+            iso(end.endedAt),
+            end.reason,
+            s.ipAddress,
+            s.device,
+            s.riskLevel,
+            s.mfaVerified,
+          ];
         }),
       ),
     };

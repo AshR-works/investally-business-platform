@@ -8,7 +8,10 @@ import { DomainError } from '@investally/noyau';
 /** Dépôt d'agréments en mémoire ; il lit entreprises et opportunités pour appliquer la portée comme le fait la base, y compris l'unicité de l'agrément actif. */
 export class InMemoryApprovals implements ApprovalRepository {
   readonly items: Approval[] = [];
-  constructor(private readonly companies: { items: Company[] }, private readonly opportunities: { items: Opportunity[] }) {}
+  constructor(
+    private readonly companies: { items: Company[] },
+    private readonly opportunities: { items: Opportunity[] },
+  ) {}
 
   async save(approval: Approval) {
     if (!this.items.includes(approval)) {

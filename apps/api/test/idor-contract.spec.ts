@@ -31,7 +31,7 @@ describe('Contrat anti-IDOR : classement de toutes les routes (structurel)', () 
     expect(withParam.filter((key) => !(key in IDOR_ROUTES))).toEqual([]);
   });
 
-  it('toute route qui reçoit un identifiant d\'objet en requête est classée', () => {
+  it("toute route qui reçoit un identifiant d'objet en requête est classée", () => {
     for (const key of OBJECT_ID_IN_QUERY) {
       expect(routes.map((r) => r.key)).toContain(key);
       expect(IDOR_ROUTES[key]).toBe('objet');

@@ -10,10 +10,16 @@ export function Pagination({ page, pageSize, total, onPage }: { page: number; pa
   const pages = Math.max(1, Math.ceil(total / pageSize));
   return (
     <nav aria-label="Pagination" className="flex items-center justify-between gap-3 border-t border-line px-4 py-3 text-[length:var(--text-sm)] text-ink-2">
-      <span>{from}–{to} sur {total}</span>
+      <span>
+        {from}–{to} sur {total}
+      </span>
       <div className="flex gap-2">
-        <button type="button" className="secondary small" disabled={page <= 1} onClick={() => onPage(page - 1)}>Précédent</button>
-        <button type="button" className="secondary small" disabled={page >= pages} onClick={() => onPage(page + 1)}>Suivant</button>
+        <button type="button" className="secondary small" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+          Précédent
+        </button>
+        <button type="button" className="secondary small" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+          Suivant
+        </button>
       </div>
     </nav>
   );

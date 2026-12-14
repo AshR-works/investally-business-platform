@@ -3,7 +3,14 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { api, ApiError } from '../../lib/api';
 import {
-  buildFollowupBody, EMPTY_FOLLOWUP_FORM, FOLLOWUP_CHANNELS, type FollowupField, type FollowupForm, formFromFollowup, validateClosingText, validateFollowupFields,
+  buildFollowupBody,
+  EMPTY_FOLLOWUP_FORM,
+  FOLLOWUP_CHANNELS,
+  type FollowupField,
+  type FollowupForm,
+  formFromFollowup,
+  validateClosingText,
+  validateFollowupFields,
 } from '../../lib/followups';
 import { todayIso } from '../../lib/receipts';
 import type { Followup, Offer, Page } from '../../lib/types';
@@ -32,7 +39,12 @@ export function FollowupDialogs({ dialog, onClose, onDone }: { dialog: FollowupD
 }
 
 /** Planification (offre imposée, ou choisie parmi les offres en cours de sa portée) et modification d'une relance à faire. */
-function FollowupFormDialog({ followup, offer, onClose, onDone }: {
+function FollowupFormDialog({
+  followup,
+  offer,
+  onClose,
+  onDone,
+}: {
   followup?: Followup;
   offer?: { id: string; reference: string; companyName: string };
   onClose: () => void;
@@ -83,39 +95,78 @@ function FollowupFormDialog({ followup, offer, onClose, onDone }: {
         <fieldset>
           <legend>La relance</legend>
           {followup ? (
-            <p className="m-0 mb-3 text-ink-2">Offre : <strong>{followup.offerReference}</strong> · {followup.companyName}</p>
+            <p className="m-0 mb-3 text-ink-2">
+              Offre : <strong>{followup.offerReference}</strong> · {followup.companyName}
+            </p>
           ) : offer ? (
-            <p className="m-0 mb-3 text-ink-2">Offre : <strong>{offer.reference}</strong> · {offer.companyName}</p>
+            <p className="m-0 mb-3 text-ink-2">
+              Offre : <strong>{offer.reference}</strong> · {offer.companyName}
+            </p>
           ) : (
             <FormField prefix={PREFIX} name="offerId" label="Offre" error={errors.offerId}>
               <select {...props('offerId')} value={form.offerId} onChange={(e) => set('offerId', e.target.value)} required aria-required="true">
                 <option value="">— Choisir —</option>
-                {offers.map((o) => <option key={o.id} value={o.id}>{o.reference} · {o.companyName} · {formatAmount(o.amount, o.currency)}</option>)}
+                {offers.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.reference} · {o.companyName} · {formatAmount(o.amount, o.currency)}
+                  </option>
+                ))}
               </select>
             </FormField>
           )}
           <FormField prefix={PREFIX} name="dueOn" label="Échéance" error={errors.dueOn}>
-            <input {...props('dueOn')} type="date" value={form.dueOn} min={followup && followup.dueOn < todayIso() ? followup.dueOn : todayIso()} onChange={(e) => set('dueOn', e.target.value)} required aria-required="true" />
+            <input
+              {...props('dueOn')}
+              type="date"
+              value={form.dueOn}
+              min={followup && followup.dueOn < todayIso() ? followup.dueOn : todayIso()}
+              onChange={(e) => set('dueOn', e.target.value)}
+              required
+              aria-required="true"
+            />
           </FormField>
           <FormField prefix={PREFIX} name="channel" label="Canal" error={errors.channel}>
             <select {...props('channel')} value={form.channel} onChange={(e) => set('channel', e.target.value)}>
-              {FOLLOWUP_CHANNELS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+              {FOLLOWUP_CHANNELS.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
             </select>
           </FormField>
           <FormField prefix={PREFIX} name="note" label="Note" error={errors.note}>
-            <textarea {...props('note')} value={form.note} onChange={(e) => set('note', e.target.value)} maxLength={500} rows={3} placeholder="Ce qu’il faut dire ou demander" />
+            <textarea
+              {...props('note')}
+              value={form.note}
+              onChange={(e) => set('note', e.target.value)}
+              maxLength={500}
+              rows={3}
+              placeholder="Ce qu’il faut dire ou demander"
+            />
           </FormField>
         </fieldset>
         {problems.length > 0 && (
           <div role="alert" className="error">
             <p className="m-0 font-semibold">Corrigez les champs en surbrillance avant d’enregistrer :</p>
-            <ul className="m-0 pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+            <ul className="m-0 pl-5">
+              {problems.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
           </div>
         )}
-        {error && <p role="alert" className="error">{error}</p>}
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
         <div className="row end">
-          <button type="button" className="secondary" onClick={onClose}>Annuler</button>
-          <button type="submit" disabled={busy}>Enregistrer</button>
+          <button type="button" className="secondary" onClick={onClose}>
+            Annuler
+          </button>
+          <button type="submit" disabled={busy}>
+            Enregistrer
+          </button>
         </div>
       </form>
     </Modal>
@@ -123,7 +174,17 @@ function FollowupFormDialog({ followup, offer, onClose, onDone }: {
 }
 
 /** Terminer (résultat obligatoire) ou annuler (motif obligatoire) une relance à faire. */
-function ClosingDialog({ followup, closing, onClose, onDone }: { followup: Followup; closing: 'complete' | 'cancel'; onClose: () => void; onDone: () => Promise<void> }) {
+function ClosingDialog({
+  followup,
+  closing,
+  onClose,
+  onDone,
+}: {
+  followup: Followup;
+  closing: 'complete' | 'cancel';
+  onClose: () => void;
+  onDone: () => Promise<void>;
+}) {
   const [text, setText] = useState('');
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -149,7 +210,11 @@ function ClosingDialog({ followup, closing, onClose, onDone }: { followup: Follo
   }
   return (
     <Modal title={complete ? 'Terminer la relance' : 'Annuler la relance'} onClose={onClose}>
-      <p className="m-0 mb-3">Relance de l’offre <strong>{followup.offerReference}</strong> ({followup.companyName}) prévue le <strong>{new Date(`${followup.dueOn}T00:00:00Z`).toLocaleDateString('fr-FR', { timeZone: 'UTC' })}</strong>. Cette action est définitive et enregistrée dans l’audit.</p>
+      <p className="m-0 mb-3">
+        Relance de l’offre <strong>{followup.offerReference}</strong> ({followup.companyName}) prévue le{' '}
+        <strong>{new Date(`${followup.dueOn}T00:00:00Z`).toLocaleDateString('fr-FR', { timeZone: 'UTC' })}</strong>. Cette action est définitive et enregistrée
+        dans l’audit.
+      </p>
       <div className="field">
         <label htmlFor={`${PREFIX}-closing-text`}>{complete ? 'Résultat de la relance' : 'Motif de l’annulation'}</label>
         <textarea
@@ -164,12 +229,24 @@ function ClosingDialog({ followup, closing, onClose, onDone }: { followup: Follo
           aria-describedby={problem ? `${PREFIX}-closing-text-error` : undefined}
           placeholder={complete ? 'Ce qui s’est dit ou décidé' : 'Pourquoi cette relance n’a plus lieu'}
         />
-        {problem && <p id={`${PREFIX}-closing-text-error`} className="field-error">{problem}</p>}
+        {problem && (
+          <p id={`${PREFIX}-closing-text-error`} className="field-error">
+            {problem}
+          </p>
+        )}
       </div>
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
       <div className="row end">
-        <button type="button" className="secondary" onClick={onClose}>Retour</button>
-        <button type="button" className={complete ? undefined : 'danger'} disabled={busy} onClick={() => void confirm()}>{complete ? 'Terminer la relance' : 'Annuler la relance'}</button>
+        <button type="button" className="secondary" onClick={onClose}>
+          Retour
+        </button>
+        <button type="button" className={complete ? undefined : 'danger'} disabled={busy} onClick={() => void confirm()}>
+          {complete ? 'Terminer la relance' : 'Annuler la relance'}
+        </button>
       </div>
     </Modal>
   );

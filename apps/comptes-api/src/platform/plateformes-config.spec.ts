@@ -7,7 +7,11 @@ const empreinte = (jeton: string) => createHash('sha256').update(jeton).digest('
 describe('PLATFORM_ORIGINS (D82)', () => {
   it('lit plusieurs origines par plateforme, en majuscules ou non', () => {
     const map = parsePlateformesParOrigine('rh=https://rh.test, https://rh2.test ; ADMINISTRATION=https://admin.test', true);
-    expect([...map]).toEqual([['https://rh.test', Plateforme.Rh], ['https://rh2.test', Plateforme.Rh], ['https://admin.test', Plateforme.Administration]]);
+    expect([...map]).toEqual([
+      ['https://rh.test', Plateforme.Rh],
+      ['https://rh2.test', Plateforme.Rh],
+      ['https://admin.test', Plateforme.Administration],
+    ]);
   });
 
   it('a des origines de développement par défaut, mais aucune en production', () => {
@@ -35,7 +39,7 @@ describe('SERVICE_TOKENS (jetons de service)', () => {
     expect(parseJetonsDeService('').size).toBe(0);
   });
 
-  it('refuse un jeton en clair, une empreinte mal formée et un nom d\'appelant invalide', () => {
+  it("refuse un jeton en clair, une empreinte mal formée et un nom d'appelant invalide", () => {
     expect(() => parseJetonsDeService('RH=un-jeton-en-clair-de-quarante-caracteres-xx')).toThrow(/SHA-256/);
     expect(() => parseJetonsDeService(`RH=${empreinte('x').toUpperCase()}`)).toThrow(/SHA-256/);
     expect(() => parseJetonsDeService(`RH=${empreinte('x').slice(1)}`)).toThrow(/SHA-256/);
@@ -56,7 +60,10 @@ describe('SERVICE_TOKENS (jetons de service)', () => {
 describe('SERVICE_HEALTH_URLS (sondes de la supervision, D93)', () => {
   it('associe chaque service à sa sonde ; vide = seul le service des comptes est vérifié', () => {
     const map = parseSondesDeService('RH=http://127.0.0.1:3011/health/ready; FINANCE=https://finance.interne/health/ready');
-    expect([...map]).toEqual([['RH', 'http://127.0.0.1:3011/health/ready'], ['FINANCE', 'https://finance.interne/health/ready']]);
+    expect([...map]).toEqual([
+      ['RH', 'http://127.0.0.1:3011/health/ready'],
+      ['FINANCE', 'https://finance.interne/health/ready'],
+    ]);
     expect(parseSondesDeService(undefined).size).toBe(0);
     expect(loadComptesConfig({}).sondesDeService.size).toBe(0);
   });

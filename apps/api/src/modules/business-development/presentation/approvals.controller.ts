@@ -4,7 +4,13 @@ import { Request } from 'express';
 import { actorContextFrom } from '@investally/noyau';
 import { Access, CurrentActor, Protected } from '../../iam';
 import type { AccessContext, AuthenticatedActor } from '../../iam';
-import { CloseApprovalUseCase, GetApprovalHandler, ListApprovalsHandler, ReceiveApprovalUseCase, RegisterApprovalUseCase } from '../application/approval-use-cases';
+import {
+  CloseApprovalUseCase,
+  GetApprovalHandler,
+  ListApprovalsHandler,
+  ReceiveApprovalUseCase,
+  RegisterApprovalUseCase,
+} from '../application/approval-use-cases';
 import { CloseApprovalDto, HonorApprovalDto, ListApprovalsDto, ReceiveApprovalDto, RegisterApprovalDto } from './dto/approval.dto';
 
 /**
@@ -46,7 +52,13 @@ export class ApprovalsController {
   @Post(':id/receive')
   @HttpCode(200)
   @Protected('bd.approval.create')
-  receive(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ReceiveApprovalDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  receive(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ReceiveApprovalDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.receiveApproval.execute({ id, version: dto.version, receivedOn: dto.receivedOn, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -54,7 +66,13 @@ export class ApprovalsController {
   @Post(':id/honor')
   @HttpCode(200)
   @Protected('bd.approval.honor')
-  honor(@Param('id', ParseUUIDPipe) id: string, @Body() dto: HonorApprovalDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  honor(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: HonorApprovalDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.closeApproval.execute({ id, version: dto.version, action: 'honor', access, actor: actorContextFrom(req, actor) });
   }
 
@@ -62,7 +80,13 @@ export class ApprovalsController {
   @Post(':id/expire')
   @HttpCode(200)
   @Protected('bd.approval.cancel')
-  expire(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CloseApprovalDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  expire(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CloseApprovalDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.closeApproval.execute({ id, version: dto.version, action: 'expire', reason: dto.reason, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -70,7 +94,13 @@ export class ApprovalsController {
   @Post(':id/cancel')
   @HttpCode(200)
   @Protected('bd.approval.cancel')
-  cancel(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CloseApprovalDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  cancel(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CloseApprovalDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.closeApproval.execute({ id, version: dto.version, action: 'cancel', reason: dto.reason, access, actor: actorContextFrom(req, actor) });
   }
 }

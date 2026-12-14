@@ -21,7 +21,8 @@ export const HR_WINDOW = { past: 90, future: 90 } as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function parseMode(raw: string): PresenceMode {
-  if (!PRESENCE_MODES.includes(raw as PresenceMode)) throw new DomainError('VALIDATION', 'Le mode de présence doit être : sur site, télétravail ou déplacement');
+  if (!PRESENCE_MODES.includes(raw as PresenceMode))
+    throw new DomainError('VALIDATION', 'Le mode de présence doit être : sur site, télétravail ou déplacement');
   return raw as PresenceMode;
 }
 
@@ -61,8 +62,14 @@ export class PresenceDeclaration extends AggregateRoot {
     if (!UUID.test(input.employeeId)) throw new DomainError('VALIDATION', "L'employé doit être un identifiant valide");
     assertDay(input.day);
     return new PresenceDeclaration({
-      id: input.id, employeeId: input.employeeId, day: input.day, mode: parseMode(input.mode), declaredByUserId: input.declaredByUserId,
-      createdAt: input.now, updatedAt: input.now, version: 1,
+      id: input.id,
+      employeeId: input.employeeId,
+      day: input.day,
+      mode: parseMode(input.mode),
+      declaredByUserId: input.declaredByUserId,
+      createdAt: input.now,
+      updatedAt: input.now,
+      version: 1,
     });
   }
 
@@ -75,12 +82,28 @@ export class PresenceDeclaration extends AggregateRoot {
     this.props = { ...this.props, mode: parseMode(input.mode), declaredByUserId: input.by, updatedAt: input.now };
   }
 
-  get id(): string { return this.props.id; }
-  get employeeId(): string { return this.props.employeeId; }
-  get day(): string { return this.props.day; }
-  get mode(): PresenceMode { return this.props.mode; }
-  get declaredByUserId(): string { return this.props.declaredByUserId; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get updatedAt(): Date { return this.props.updatedAt; }
-  get version(): number { return this.props.version; }
+  get id(): string {
+    return this.props.id;
+  }
+  get employeeId(): string {
+    return this.props.employeeId;
+  }
+  get day(): string {
+    return this.props.day;
+  }
+  get mode(): PresenceMode {
+    return this.props.mode;
+  }
+  get declaredByUserId(): string {
+    return this.props.declaredByUserId;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get updatedAt(): Date {
+    return this.props.updatedAt;
+  }
+  get version(): number {
+    return this.props.version;
+  }
 }

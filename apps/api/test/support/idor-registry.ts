@@ -175,4 +175,34 @@ export const IDOR_ROUTES: Record<string, IdorClass> = {
 };
 
 /** Routes qui reçoivent un identifiant d'objet dans la requête sans le mettre dans le chemin (`?ownerId=`). */
-export const OBJECT_ID_IN_QUERY = ['PUT /hr/presences/:day', 'DELETE /hr/presences/:day', 'GET /documents', 'POST /documents', 'GET /contacts', 'POST /contacts', 'GET /offers', 'POST /offers', 'GET /receipts', 'POST /receipts', 'GET /followups', 'POST /followups', 'GET /appointments', 'POST /appointments', 'GET /opportunities', 'POST /opportunities', 'GET /approvals', 'POST /approvals', 'GET /commissions', 'GET /learners', 'POST /learners', 'GET /enrollments', 'POST /enrollments', 'GET /enrollments/approval-options', 'POST /hr/employees', 'POST /hr/leave/requests', 'GET /hr/leave/balance', 'POST /hr/leave/adjustments', 'GET /hr/leave/adjustments'];
+export const OBJECT_ID_IN_QUERY = [
+  'PUT /hr/presences/:day',
+  'DELETE /hr/presences/:day',
+  'GET /documents',
+  'POST /documents',
+  'GET /contacts',
+  'POST /contacts',
+  'GET /offers',
+  'POST /offers',
+  'GET /receipts',
+  'POST /receipts',
+  'GET /followups',
+  'POST /followups',
+  'GET /appointments',
+  'POST /appointments',
+  'GET /opportunities',
+  'POST /opportunities',
+  'GET /approvals',
+  'POST /approvals',
+  'GET /commissions',
+  'GET /learners',
+  'POST /learners',
+  'GET /enrollments',
+  'POST /enrollments',
+  'GET /enrollments/approval-options',
+  'POST /hr/employees',
+  'POST /hr/leave/requests',
+  'GET /hr/leave/balance',
+  'POST /hr/leave/adjustments',
+  'GET /hr/leave/adjustments',
+];

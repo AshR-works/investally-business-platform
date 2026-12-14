@@ -6,7 +6,13 @@ import { Access, CurrentActor, Protected, visibilityFor } from '../../iam';
 import type { AccessContext, AuthenticatedActor } from '../../iam';
 import { ExportOfferSheetHandler } from '../application/export-offer-sheet.query';
 import {
-  ChangeOfferStatusUseCase, CloneOfferUseCase, GetOfferHandler, ListOffersHandler, OfferAction, RegisterOfferUseCase, UpdateOfferUseCase,
+  ChangeOfferStatusUseCase,
+  CloneOfferUseCase,
+  GetOfferHandler,
+  ListOffersHandler,
+  OfferAction,
+  RegisterOfferUseCase,
+  UpdateOfferUseCase,
 } from '../application/offer-use-cases';
 import { ListOffersDto, OfferTransitionDto, RegisterOfferDto, UpdateOfferDto } from './dto/offer.dto';
 
@@ -60,7 +66,13 @@ export class OffersController {
 
   @Put(':id')
   @Protected('bd.offer.update')
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateOfferDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateOfferDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.updateOffer.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -76,7 +88,13 @@ export class OffersController {
   @Post(':id/submit')
   @HttpCode(200)
   @Protected('bd.offer.update')
-  submit(@Param('id', ParseUUIDPipe) id: string, @Body() dto: OfferTransitionDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  submit(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: OfferTransitionDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.transition('submit', id, dto, access, actor, req);
   }
 
@@ -84,7 +102,13 @@ export class OffersController {
   @Post(':id/accept')
   @HttpCode(200)
   @Protected('bd.offer.update')
-  accept(@Param('id', ParseUUIDPipe) id: string, @Body() dto: OfferTransitionDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  accept(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: OfferTransitionDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.transition('accept', id, dto, access, actor, req);
   }
 
@@ -92,7 +116,13 @@ export class OffersController {
   @Post(':id/refuse')
   @HttpCode(200)
   @Protected('bd.offer.update')
-  refuse(@Param('id', ParseUUIDPipe) id: string, @Body() dto: OfferTransitionDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  refuse(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: OfferTransitionDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.transition('refuse', id, dto, access, actor, req);
   }
 
@@ -100,7 +130,13 @@ export class OffersController {
   @Post(':id/withdraw')
   @HttpCode(200)
   @Protected('bd.offer.withdraw')
-  withdraw(@Param('id', ParseUUIDPipe) id: string, @Body() dto: OfferTransitionDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  withdraw(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: OfferTransitionDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.transition('withdraw', id, dto, access, actor, req);
   }
 

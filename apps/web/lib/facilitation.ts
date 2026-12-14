@@ -44,19 +44,38 @@ export interface CompanyForm {
 export const DEFAULT_CURRENCY = 'XAF';
 
 export const EMPTY_COMPANY_FORM: CompanyForm = {
-  name: '', sector: '', country: '', email: '', phone: '',
-  facilitatorMode: 'none', facilitatorId: '',
-  facilitatorLastName: '', facilitatorFirstName: '', facilitatorPhone: '', facilitatorComment: '',
-  contactMethod: 'WHATSAPP_MESSAGE', isCompanyEmployee: false,
-  commissionType: '', commissionValue: '', commissionCurrency: DEFAULT_CURRENCY,
+  name: '',
+  sector: '',
+  country: '',
+  email: '',
+  phone: '',
+  facilitatorMode: 'none',
+  facilitatorId: '',
+  facilitatorLastName: '',
+  facilitatorFirstName: '',
+  facilitatorPhone: '',
+  facilitatorComment: '',
+  contactMethod: 'WHATSAPP_MESSAGE',
+  isCompanyEmployee: false,
+  commissionType: '',
+  commissionValue: '',
+  commissionCurrency: DEFAULT_CURRENCY,
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Champs de la fiche qui peuvent porter une erreur, dans l'ordre de la page. */
 export type FieldName =
-  | 'name' | 'country' | 'email' | 'phone' | 'facilitatorId' | 'facilitatorLastName' | 'facilitatorFirstName'
-  | 'facilitatorPhone' | 'commissionValue' | 'commissionCurrency';
+  | 'name'
+  | 'country'
+  | 'email'
+  | 'phone'
+  | 'facilitatorId'
+  | 'facilitatorLastName'
+  | 'facilitatorFirstName'
+  | 'facilitatorPhone'
+  | 'commissionValue'
+  | 'commissionCurrency';
 export type FieldErrors = Partial<Record<FieldName, string>>;
 
 /**
@@ -229,4 +248,3 @@ export function buildCompanyUpdateBody(form: CompanyForm, company: Company, caps
   body.facilitation = facilitation;
   return body;
 }
-

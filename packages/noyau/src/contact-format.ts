@@ -25,7 +25,7 @@ const EXOTIC_SPACES = /[\u00a0\u202f]/g;
  */
 export function phoneProblem(raw: string): string | null {
   const value = raw.replace(EXOTIC_SPACES, ' ').trim();
-  if (/[^0-9+ ]/.test(value)) return "Le numéro ne peut contenir que des chiffres, des espaces et un « + » au début.";
+  if (/[^0-9+ ]/.test(value)) return 'Le numéro ne peut contenir que des chiffres, des espaces et un « + » au début.';
   const compact = value.replace(/ /g, '');
   if (compact.indexOf('+', 1) !== -1) return "Le « + » n'est accepté qu'au début du numéro, une seule fois.";
   const digits = compact.startsWith('+') ? compact.slice(1) : compact;

@@ -1,7 +1,9 @@
 /** Certificats, attestations et suggestions d'ambassadeur (S5.3c) : délivrance suggérée puis à la main, jamais automatique. */
 
 export const CERTIFICATION_PERMISSIONS = {
-  read: 'training.certification.read', issue: 'training.certification.issue', revoke: 'training.certification.revoke',
+  read: 'training.certification.read',
+  issue: 'training.certification.issue',
+  revoke: 'training.certification.revoke',
 } as const;
 
 export type CertificationKind = 'CERTIFICATE' | 'ATTESTATION';

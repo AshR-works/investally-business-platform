@@ -5,7 +5,12 @@ import { actorContextFrom } from '@investally/noyau';
 import { Access, CurrentActor, Protected } from '../../iam';
 import type { AccessContext, AuthenticatedActor } from '../../iam';
 import {
-  AppointmentTransition, GetAppointmentHandler, ListAppointmentsHandler, PlanAppointmentUseCase, TransitionAppointmentUseCase, UpdateAppointmentUseCase,
+  AppointmentTransition,
+  GetAppointmentHandler,
+  ListAppointmentsHandler,
+  PlanAppointmentUseCase,
+  TransitionAppointmentUseCase,
+  UpdateAppointmentUseCase,
 } from '../application/appointment-use-cases';
 import { ListAppointmentsDto, PlanAppointmentDto, TransitionAppointmentDto, UpdateAppointmentDto } from './dto/appointment.dto';
 
@@ -48,7 +53,13 @@ export class AppointmentsController {
 
   @Put(':id')
   @Protected('bd.appointment.update')
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateAppointmentDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateAppointmentDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.updateAppointment.execute({ ...dto, id, access, actor: actorContextFrom(req, actor) });
   }
 
@@ -56,7 +67,13 @@ export class AppointmentsController {
   @Post(':id/postpone')
   @HttpCode(200)
   @Protected('bd.appointment.update')
-  postpone(@Param('id', ParseUUIDPipe) id: string, @Body() dto: TransitionAppointmentDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  postpone(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: TransitionAppointmentDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.transition(id, dto, 'postpone', access, actor, req);
   }
 
@@ -64,7 +81,13 @@ export class AppointmentsController {
   @Post(':id/hold')
   @HttpCode(200)
   @Protected('bd.appointment.update')
-  hold(@Param('id', ParseUUIDPipe) id: string, @Body() dto: TransitionAppointmentDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  hold(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: TransitionAppointmentDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.transition(id, dto, 'hold', access, actor, req);
   }
 
@@ -72,11 +95,32 @@ export class AppointmentsController {
   @Post(':id/cancel')
   @HttpCode(200)
   @Protected('bd.appointment.cancel')
-  cancel(@Param('id', ParseUUIDPipe) id: string, @Body() dto: TransitionAppointmentDto, @Access() access: AccessContext, @CurrentActor() actor: AuthenticatedActor, @Req() req: Request) {
+  cancel(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: TransitionAppointmentDto,
+    @Access() access: AccessContext,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: Request,
+  ) {
     return this.transition(id, dto, 'cancel', access, actor, req);
   }
 
-  private transition(id: string, dto: TransitionAppointmentDto, transition: AppointmentTransition, access: AccessContext, actor: AuthenticatedActor, req: Request) {
-    return this.transitionAppointment.execute({ id, version: dto.version, startsAt: dto.startsAt, text: dto.text, transition, access, actor: actorContextFrom(req, actor) });
+  private transition(
+    id: string,
+    dto: TransitionAppointmentDto,
+    transition: AppointmentTransition,
+    access: AccessContext,
+    actor: AuthenticatedActor,
+    req: Request,
+  ) {
+    return this.transitionAppointment.execute({
+      id,
+      version: dto.version,
+      startsAt: dto.startsAt,
+      text: dto.text,
+      transition,
+      access,
+      actor: actorContextFrom(req, actor),
+    });
   }
 }

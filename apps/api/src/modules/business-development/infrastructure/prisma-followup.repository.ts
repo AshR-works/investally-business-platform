@@ -47,7 +47,9 @@ export class PrismaFollowupRepository implements FollowupRepository {
     if ((await this.prisma.db.followup.count({ where: { id: followup.id } })) > 0) {
       throw new DomainError('CONFLICT', 'La relance a été modifiée par un autre utilisateur : rechargez-la avant de la modifier');
     }
-    await this.prisma.db.followup.create({ data: { id: followup.id, offerId: followup.offerId, ...data, version: followup.version, createdAt: followup.createdAt } });
+    await this.prisma.db.followup.create({
+      data: { id: followup.id, offerId: followup.offerId, ...data, version: followup.version, createdAt: followup.createdAt },
+    });
   }
 
   async findById(id: string): Promise<Followup | null> {
@@ -69,15 +71,30 @@ export class PrismaFollowupRepository implements FollowupRepository {
     return rows.map(toDomain);
   }
 
-  async list(query: { page: number; pageSize: number; status?: FollowupStatus; due?: FollowupDue; today: string; offerId?: string; companyId?: string; ownerIds?: readonly string[] }): Promise<Page<FollowupListItem>> {
+  async list(query: {
+    page: number;
+    pageSize: number;
+    status?: FollowupStatus;
+    due?: FollowupDue;
+    today: string;
+    offerId?: string;
+    companyId?: string;
+    ownerIds?: readonly string[];
+  }): Promise<Page<FollowupListItem>> {
     const today = day(query.today);
     const dueFilter: Prisma.FollowupWhereInput =
-      query.due === 'overdue' ? { status: 'PLANNED', dueOn: { lt: today } }
-      : query.due === 'today' ? { status: 'PLANNED', dueOn: today }
-      : query.due === 'upcoming' ? { status: 'PLANNED', dueOn: { gt: today } }
-      : {};
+      query.due === 'overdue'
+        ? { status: 'PLANNED', dueOn: { lt: today } }
+        : query.due === 'today'
+          ? { status: 'PLANNED', dueOn: today }
+          : query.due === 'upcoming'
+            ? { status: 'PLANNED', dueOn: { gt: today } }
+            : {};
     const where: Prisma.FollowupWhereInput = {
-      offer: { ...(query.companyId ? { companyId: query.companyId } : {}), company: { deletedAt: null, ...(query.ownerIds ? { ownerUserId: { in: [...query.ownerIds] } } : {}) } },
+      offer: {
+        ...(query.companyId ? { companyId: query.companyId } : {}),
+        company: { deletedAt: null, ...(query.ownerIds ? { ownerUserId: { in: [...query.ownerIds] } } : {}) },
+      },
       ...(query.offerId ? { offerId: query.offerId } : {}),
       ...(query.status ? { status: query.status } : {}),
       ...dueFilter,
@@ -94,7 +111,9 @@ export class PrismaFollowupRepository implements FollowupRepository {
     ]);
     return {
       items: rows.map((r) => ({ followup: toDomain(r), offerReference: r.offer.reference, companyId: r.offer.companyId, companyName: r.offer.company.name })),
-      total, page: query.page, pageSize: query.pageSize,
+      total,
+      page: query.page,
+      pageSize: query.pageSize,
     };
   }
 }

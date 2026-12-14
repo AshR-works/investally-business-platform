@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PASSWORD_AUTO_HIDE_MS } from '../lib/password';
@@ -18,7 +18,7 @@ describe('fichier des codes de secours (UX-04)', () => {
   const codes = ['AAAAA-11111', 'BBBBB-22222', 'CCCCC-33333'];
   const text = codesFileText(codes, new Date('2026-10-22T10:00:00Z'));
 
-  it('contient tous les codes, dans l\'ordre, une ligne chacun', () => {
+  it("contient tous les codes, dans l'ordre, une ligne chacun", () => {
     const lines = text.split('\n');
     const at = codes.map((c) => lines.indexOf(c));
     expect(at.every((i) => i > 0)).toBe(true);
@@ -28,7 +28,7 @@ describe('fichier des codes de secours (UX-04)', () => {
     expect(text).not.toMatch(/@/);
     expect(CODES_FILE_NAME).toBe('investally-codes-de-secours.txt');
   });
-  it('porte la date de génération et le rappel d\'usage unique', () => {
+  it("porte la date de génération et le rappel d'usage unique", () => {
     expect(text).toContain('2026');
     expect(text).toContain('ne sert qu’une seule fois');
   });
@@ -52,21 +52,21 @@ describe('uniformité du champ mot de passe (UX-01)', () => {
   it('le mot de passe affiché se remasque tout seul après 30 secondes', () => {
     expect(PASSWORD_AUTO_HIDE_MS).toBe(30_000);
   });
-  it('le composant remasque à l\'envoi, à la perte de visibilité, et coupe la correction orthographique', () => {
+  it("le composant remasque à l'envoi, à la perte de visibilité, et coupe la correction orthographique", () => {
     const source = read(join(root, 'components/auth/password-field.tsx'));
     expect(source).toContain("addEventListener('submit'");
     expect(source).toContain('visibilitychange');
     expect(source).toContain('spellCheck={false}');
     expect(source).toContain('aria-pressed');
   });
-  it('l\'icône « œil » native d\'Edge est masquée (sinon deux icônes se superposent)', () => {
+  it("l'icône « œil » native d'Edge est masquée (sinon deux icônes se superposent)", () => {
     expect(read(join(root, '../../packages/ui/styles/ecrans-communs.css'))).toContain('::-ms-reveal');
   });
 });
 
 describe('confirmation de la régénération des codes (UX-03)', () => {
   const account = read(join(root, 'app/(app)/account/page.tsx'));
-  it('le bouton n\'appelle plus la régénération directement : il ouvre une confirmation', () => {
+  it("le bouton n'appelle plus la régénération directement : il ouvre une confirmation", () => {
     expect(account).toContain('onClick={() => setConfirming(true)}');
     expect(account).not.toMatch(/onClick=\{\(\) => void regenerate\(\)\}>Générer/);
   });
@@ -93,7 +93,7 @@ describe('codes de secours à affichage unique (UX-04)', () => {
     expect(panel).toContain('beforeunload');
     expect(panel).toContain("addEventListener('click', onClick, true)");
   });
-  it('offre la copie, le fichier texte et l\'impression PDF, partagés par l\'activation et Mon compte', () => {
+  it("offre la copie, le fichier texte et l'impression PDF, partagés par l'activation et Mon compte", () => {
     expect(panel).toContain('Copier');
     expect(panel).toContain('Télécharger (.txt)');
     expect(panel).toContain('enregistrer en PDF');

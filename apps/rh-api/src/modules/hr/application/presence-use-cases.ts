@@ -85,7 +85,8 @@ export class DeclarePresenceUseCase {
       assertDayAllowed(command.day, todayOf(this.clock), declare, employee);
 
       const leaves = await this.leave.findActiveOverlapping(employee.id, command.day, command.day);
-      if (leaves.some((l) => l.status === LeaveStatus.Approved && coversWholeDay(l.period, command.day))) throw new DomainError('CONFLICT', 'Une absence validée couvre ce jour : aucune présence à déclarer');
+      if (leaves.some((l) => l.status === LeaveStatus.Approved && coversWholeDay(l.period, command.day)))
+        throw new DomainError('CONFLICT', 'Une absence validée couvre ce jour : aucune présence à déclarer');
 
       const existing = await this.presences.find(employee.id, command.day);
       const now = this.clock.now();
@@ -95,13 +96,35 @@ export class DeclarePresenceUseCase {
         existing.change({ mode, by: command.access.actorId, now });
         await this.presences.save(existing);
         const after = toPresenceView(existing, nameOf(employee));
-        await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'PresenceDeclaration', entityId: existing.id, action: AuditAction.Update, oldValue: { ...before }, newValue: { ...after } });
+        await this.audit.record({
+          actor: command.actor,
+          module: 'hr',
+          entityType: 'PresenceDeclaration',
+          entityId: existing.id,
+          action: AuditAction.Update,
+          oldValue: { ...before },
+          newValue: { ...after },
+        });
         return after;
       }
-      const created = PresenceDeclaration.declare({ id: this.ids.next(), employeeId: employee.id, day: command.day, mode, declaredByUserId: command.access.actorId, now });
+      const created = PresenceDeclaration.declare({
+        id: this.ids.next(),
+        employeeId: employee.id,
+        day: command.day,
+        mode,
+        declaredByUserId: command.access.actorId,
+        now,
+      });
       await this.presences.save(created);
       const view = toPresenceView(created, nameOf(employee));
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'PresenceDeclaration', entityId: created.id, action: AuditAction.Create, newValue: { ...view } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'PresenceDeclaration',
+        entityId: created.id,
+        action: AuditAction.Create,
+        newValue: { ...view },
+      });
       return view;
     });
   }
@@ -135,7 +158,14 @@ export class RemovePresenceUseCase {
       if (!existing) throw new DomainError('NOT_FOUND', 'Aucune présence déclarée ce jour-là');
       const before = toPresenceView(existing, nameOf(employee));
       await this.presences.remove(employee.id, command.day);
-      await this.audit.record({ actor: command.actor, module: 'hr', entityType: 'PresenceDeclaration', entityId: existing.id, action: AuditAction.Delete, oldValue: { ...before } });
+      await this.audit.record({
+        actor: command.actor,
+        module: 'hr',
+        entityType: 'PresenceDeclaration',
+        entityId: existing.id,
+        action: AuditAction.Delete,
+        oldValue: { ...before },
+      });
     });
   }
 }
@@ -156,8 +186,10 @@ export class GetPresenceBoardHandler {
   async execute(query: { from: string; to: string; department?: string; access: AccessContext }): Promise<PresenceBoardView> {
     const read = scopeOf(query.access, 'hr.presence.read');
     if (read === null) throw new DomainError('FORBIDDEN', "Vous n'avez pas le droit de voir les présences");
-    if (!isIsoDate(query.from) || !isIsoDate(query.to) || query.to < query.from) throw new DomainError('VALIDATION', 'La période doit être deux dates valides (AAAA-MM-JJ), la fin après le début');
-    if (dayOrdinal(query.to) - dayOrdinal(query.from) + 1 > MAX_BOARD_DAYS) throw new DomainError('VALIDATION', `La période ne peut pas dépasser ${MAX_BOARD_DAYS} jours`);
+    if (!isIsoDate(query.from) || !isIsoDate(query.to) || query.to < query.from)
+      throw new DomainError('VALIDATION', 'La période doit être deux dates valides (AAAA-MM-JJ), la fin après le début');
+    if (dayOrdinal(query.to) - dayOrdinal(query.from) + 1 > MAX_BOARD_DAYS)
+      throw new DomainError('VALIDATION', `La période ne peut pas dépasser ${MAX_BOARD_DAYS} jours`);
 
     const mine = await this.employees.findByUserId(query.access.actorId);
     const wide = read === Scope.All;
@@ -180,12 +212,23 @@ export class GetPresenceBoardHandler {
         }
       }
       return {
-        employeeId: employee.id, employeeName: employee.fullName, department: employee.department,
-        entries: declared.filter((d) => d.employeeId === employee.id).map((d) => ({ day: d.day, mode: d.mode })), leaveDays: [...leaveDays].sort(),
+        employeeId: employee.id,
+        employeeName: employee.fullName,
+        department: employee.department,
+        entries: declared.filter((d) => d.employeeId === employee.id).map((d) => ({ day: d.day, mode: d.mode })),
+        leaveDays: [...leaveDays].sort(),
       };
     });
     rows.sort((a, b) => a.employeeName.localeCompare(b.employeeName, 'fr') || a.employeeId.localeCompare(b.employeeId));
     const declare = scopeOf(query.access, 'hr.presence.declare');
-    return { from: query.from, to: query.to, department, viewerEmployeeId: mine?.id ?? null, canDeclareForAll: declare === Scope.All, canDeclareForTeam: declare === Scope.Team, rows };
+    return {
+      from: query.from,
+      to: query.to,
+      department,
+      viewerEmployeeId: mine?.id ?? null,
+      canDeclareForAll: declare === Scope.All,
+      canDeclareForTeam: declare === Scope.Team,
+      rows,
+    };
   }
 }

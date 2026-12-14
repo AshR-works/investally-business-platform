@@ -6,7 +6,11 @@ import { roleLabel } from '@investally/ui/lib/permissions';
  * comptes et de l'état des services. Superviseur et administrateurs des comptes. Le serveur fait foi : ces écrans
  * n'affichent que ce qu'il renvoie.
  */
-export interface SupervisedPerson { id: string; email: string; displayName: string }
+export interface SupervisedPerson {
+  id: string;
+  email: string;
+  displayName: string;
+}
 
 export interface ActiveSession {
   id: string;
@@ -33,8 +37,16 @@ export interface SupervisionEvent {
   newValue: Record<string, unknown> | null;
 }
 
-export interface EventPage { items: SupervisionEvent[]; nextBefore: string | null; windowDays: number }
-export interface ServiceStatus { service: string; status: 'UP' | 'DOWN'; latencyMs: number | null }
+export interface EventPage {
+  items: SupervisionEvent[];
+  nextBefore: string | null;
+  windowDays: number;
+}
+export interface ServiceStatus {
+  service: string;
+  status: 'UP' | 'DOWN';
+  latencyMs: number | null;
+}
 
 export interface EmergencyAlertView {
   id: string;
@@ -55,7 +67,7 @@ export const SUPERVISION_VIEWS = [
 ] as const;
 
 const PLATEFORMES: Record<string, string> = { RH: 'RH', FINANCE: 'Finances', CRM: 'CRM', ASSETS: 'Assets', ADMINISTRATION: 'Administration' };
-export const plateformeLabel = (code: unknown): string => (typeof code === 'string' ? PLATEFORMES[code] ?? code : '—');
+export const plateformeLabel = (code: unknown): string => (typeof code === 'string' ? (PLATEFORMES[code] ?? code) : '—');
 
 const SERVICES: Record<string, string> = { COMPTES: 'Service des comptes', RH: 'API RH', FINANCE: 'API Finances', CRM: 'API CRM', ASSETS: 'API Assets' };
 export const serviceLabel = (code: string): string => SERVICES[code] ?? code;
@@ -86,7 +98,7 @@ export function describeLogin(event: SupervisionEvent): { result: string; tone: 
   const plateforme = plateformeLabel(value.plateforme);
   if (event.action === 'LOGIN') return { result: 'Réussie', tone: 'ok', detail: `Plateforme ${plateforme}` };
   const reason = typeof value.reason === 'string' ? value.reason : '';
-  const why = reason.startsWith('MFA_') ? 'second facteur incorrect' : FAILURE_REASONS[reason] ?? 'échec';
+  const why = reason.startsWith('MFA_') ? 'second facteur incorrect' : (FAILURE_REASONS[reason] ?? 'échec');
   return { result: 'Échouée', tone: 'bad', detail: `${why[0].toUpperCase()}${why.slice(1)}${value.plateforme ? ` · plateforme ${plateforme}` : ''}` };
 }
 
@@ -94,14 +106,22 @@ export function describeLogin(event: SupervisionEvent): { result: string; tone: 
 export function describeDenial(event: SupervisionEvent): string {
   const value = event.newValue ?? {};
   const permission = typeof value.permission === 'string' ? value.permission : event.entityId;
-  if (value.plateformeRequise !== undefined) return `${permission} : depuis ${plateformeLabel(value.plateforme)}, réservé à ${plateformeLabel(value.plateformeRequise)}`;
+  if (value.plateformeRequise !== undefined)
+    return `${permission} : depuis ${plateformeLabel(value.plateforme)}, réservé à ${plateformeLabel(value.plateformeRequise)}`;
   if (value.requiredScope) return `${permission} : portée « ${String(value.grantedScope ?? 'aucune')} », « ${String(value.requiredScope)} » exigée`;
   return `${permission} : droit absent`;
 }
 
 const ACTIONS: Record<string, string> = {
-  CREATE: 'Création', UPDATE: 'Modification', DELETE: 'Suppression', ROLE_CHANGE: 'Changement de rôles', SESSION_REVOKE: 'Coupure de sessions',
-  PASSWORD_RESET: 'Réinitialisation du mot de passe', PASSWORD_CHANGE: 'Changement de mot de passe', MFA_CHANGE: 'Second facteur', EXPORT: 'Export',
+  CREATE: 'Création',
+  UPDATE: 'Modification',
+  DELETE: 'Suppression',
+  ROLE_CHANGE: 'Changement de rôles',
+  SESSION_REVOKE: 'Coupure de sessions',
+  PASSWORD_RESET: 'Réinitialisation du mot de passe',
+  PASSWORD_CHANGE: 'Changement de mot de passe',
+  MFA_CHANGE: 'Second facteur',
+  EXPORT: 'Export',
 };
 const EVENTS: Record<string, string> = {
   emergency_login: 'Connexion du compte de secours',
@@ -109,7 +129,13 @@ const EVENTS: Record<string, string> = {
   emergency_alert_acknowledged: 'Alerte de secours acquittée',
   invitation_email_failed: 'E-mail d’invitation non remis',
 };
-const ENTITIES: Record<string, string> = { User: 'Compte', AdminRequest: 'Demande à deux', EmergencyAlert: 'Alerte de secours', UserSession: 'Session', Permission: 'Droit' };
+const ENTITIES: Record<string, string> = {
+  User: 'Compte',
+  AdminRequest: 'Demande à deux',
+  EmergencyAlert: 'Alerte de secours',
+  UserSession: 'Session',
+  Permission: 'Droit',
+};
 
 /** Ligne du journal des comptes : action, objet et, s'il y en a, le changement de rôles ou le statut. */
 export function describeJournal(event: SupervisionEvent): { action: string; detail: string } {
@@ -131,7 +157,9 @@ export function describeJournal(event: SupervisionEvent): { action: string; deta
 export function servicesSummary(services: readonly ServiceStatus[]): string {
   const down = services.filter((s) => s.status === 'DOWN');
   if (services.length === 0) return 'Aucun service vérifié.';
-  return down.length === 0 ? 'Tous les services répondent.' : `${down.length} service${down.length > 1 ? 's' : ''} en panne : ${down.map((s) => serviceLabel(s.service)).join(', ')}.`;
+  return down.length === 0
+    ? 'Tous les services répondent.'
+    : `${down.length} service${down.length > 1 ? 's' : ''} en panne : ${down.map((s) => serviceLabel(s.service)).join(', ')}.`;
 }
 
 /** Le bandeau propose l'acquittement aux administrateurs des comptes, jamais au compte de secours pour sa propre alerte. */

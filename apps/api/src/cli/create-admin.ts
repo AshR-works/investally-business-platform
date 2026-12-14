@@ -35,7 +35,7 @@ async function main() {
       actor: { userId: null, sessionId: null, ipAddress: 'cli', device: 'cli:admin:create' },
     });
     console.log(`SuperAdmin créé : ${created.email} (identifiant ${created.id}).`);
-    console.log('À la première connexion, il devra enrôler son application d\'authentification (MFA obligatoire).');
+    console.log("À la première connexion, il devra enrôler son application d'authentification (MFA obligatoire).");
   } finally {
     await app.close();
   }

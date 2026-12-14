@@ -23,7 +23,12 @@ export class AmbassadorSuggestion extends AggregateRoot {
 
   static create(input: { id: string; enrollmentId: string; learnerId: string; companyId: string; ownerUserId: string; now: Date }): AmbassadorSuggestion {
     return new AmbassadorSuggestion({
-      id: input.id, enrollmentId: input.enrollmentId, learnerId: input.learnerId, companyId: input.companyId, ownerUserId: input.ownerUserId, createdAt: input.now,
+      id: input.id,
+      enrollmentId: input.enrollmentId,
+      learnerId: input.learnerId,
+      companyId: input.companyId,
+      ownerUserId: input.ownerUserId,
+      createdAt: input.now,
     });
   }
 
@@ -31,10 +36,22 @@ export class AmbassadorSuggestion extends AggregateRoot {
     return new AmbassadorSuggestion(props);
   }
 
-  get id(): string { return this.props.id; }
-  get enrollmentId(): string { return this.props.enrollmentId; }
-  get learnerId(): string { return this.props.learnerId; }
-  get companyId(): string { return this.props.companyId; }
-  get ownerUserId(): string { return this.props.ownerUserId; }
-  get createdAt(): Date { return this.props.createdAt; }
+  get id(): string {
+    return this.props.id;
+  }
+  get enrollmentId(): string {
+    return this.props.enrollmentId;
+  }
+  get learnerId(): string {
+    return this.props.learnerId;
+  }
+  get companyId(): string {
+    return this.props.companyId;
+  }
+  get ownerUserId(): string {
+    return this.props.ownerUserId;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
 }

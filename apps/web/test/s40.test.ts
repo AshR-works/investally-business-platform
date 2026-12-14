@@ -5,7 +5,18 @@ import { describe, expect, it } from 'vitest';
 import { Commission, DEFAULT_CURRENCY as ServerDefaultCurrency } from '../../api/src/modules/business-development/domain/commission';
 import { ContactMethod } from '../../api/src/modules/business-development/domain/facilitation';
 import { normalizeEmail, normalizePhone } from '../../api/src/modules/business-development/domain/contact-info';
-import { buildCompanyBody, COMMISSION_TYPES, CONTACT_METHODS, contactMethodLabel, DEFAULT_CURRENCY, EMPTY_COMPANY_FORM, formatCommission, normalizeCurrency, validateCompanyForm, type CompanyForm } from '../lib/facilitation';
+import {
+  buildCompanyBody,
+  COMMISSION_TYPES,
+  CONTACT_METHODS,
+  contactMethodLabel,
+  DEFAULT_CURRENCY,
+  EMPTY_COMPANY_FORM,
+  formatCommission,
+  normalizeCurrency,
+  validateCompanyForm,
+  type CompanyForm,
+} from '../lib/facilitation';
 
 const root = join(__dirname, '..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
@@ -13,7 +24,7 @@ const form = (patch: Partial<CompanyForm> = {}): CompanyForm => ({ ...EMPTY_COMP
 const withNew = (patch: Partial<CompanyForm> = {}) =>
   form({ facilitatorMode: 'new', facilitatorLastName: 'Mbarga', facilitatorFirstName: 'Paul', facilitatorPhone: '+237 699 00 11 22', ...patch });
 
-describe('méthodes de contact : l\'interface propose exactement celles du serveur', () => {
+describe("méthodes de contact : l'interface propose exactement celles du serveur", () => {
   it('mêmes codes, tous libellés en français', () => {
     expect(CONTACT_METHODS.map((m) => m.value).sort()).toEqual(Object.values(ContactMethod).sort());
     for (const m of CONTACT_METHODS) expect(contactMethodLabel(m.value)).toBe(m.label);
@@ -23,7 +34,8 @@ describe('méthodes de contact : l\'interface propose exactement celles du serve
     expect(CONTACT_METHODS.map((m) => m.label)).toEqual(expect.arrayContaining(['Message WhatsApp', 'Appel téléphonique']));
   });
   it('types de commission : mêmes codes que le serveur', () => {
-    for (const t of COMMISSION_TYPES) expect(() => Commission.of({ type: t.value, value: '5', currency: t.value === 'FIXED' ? 'XAF' : undefined })).not.toThrow();
+    for (const t of COMMISSION_TYPES)
+      expect(() => Commission.of({ type: t.value, value: '5', currency: t.value === 'FIXED' ? 'XAF' : undefined })).not.toThrow();
   });
 });
 
@@ -55,12 +67,17 @@ describe('validation de la fiche : refuse ce que le serveur refuserait', () => {
     expect(validateCompanyForm(form({ facilitatorMode: 'existing', facilitatorId: 'abc' }))).toEqual([]);
   });
   it.each([
-    [{ commissionType: 'PERCENT', commissionValue: '0' }, false], [{ commissionType: 'PERCENT', commissionValue: '100.01' }, false],
-    [{ commissionType: 'PERCENT', commissionValue: '100' }, true], [{ commissionType: 'PERCENT', commissionValue: '7,5' }, true],
-    [{ commissionType: 'FIXED', commissionValue: '100' }, true], [{ commissionType: 'FIXED', commissionValue: '100', commissionCurrency: 'FCFA' }, true],
-    [{ commissionType: 'FIXED', commissionValue: '100', commissionCurrency: '' }, true], [{ commissionType: 'FIXED', commissionValue: '100', commissionCurrency: 'FRANCS' }, false],
+    [{ commissionType: 'PERCENT', commissionValue: '0' }, false],
+    [{ commissionType: 'PERCENT', commissionValue: '100.01' }, false],
+    [{ commissionType: 'PERCENT', commissionValue: '100' }, true],
+    [{ commissionType: 'PERCENT', commissionValue: '7,5' }, true],
+    [{ commissionType: 'FIXED', commissionValue: '100' }, true],
+    [{ commissionType: 'FIXED', commissionValue: '100', commissionCurrency: 'FCFA' }, true],
+    [{ commissionType: 'FIXED', commissionValue: '100', commissionCurrency: '' }, true],
+    [{ commissionType: 'FIXED', commissionValue: '100', commissionCurrency: 'FRANCS' }, false],
     [{ commissionType: 'FIXED', commissionValue: '100', commissionCurrency: 'X1' }, false],
-    [{ commissionType: 'FIXED', commissionValue: '100', commissionCurrency: 'xaf' }, true], [{ commissionType: 'FIXED', commissionValue: '-5', commissionCurrency: 'XAF' }, false],
+    [{ commissionType: 'FIXED', commissionValue: '100', commissionCurrency: 'xaf' }, true],
+    [{ commissionType: 'FIXED', commissionValue: '-5', commissionCurrency: 'XAF' }, false],
     [{ commissionType: 'FIXED', commissionValue: 'abc', commissionCurrency: 'XAF' }, false],
   ] as const)('commission %j → valide : %s', (patch, valid) => {
     expect(validateCompanyForm(withNew(patch)).length === 0).toBe(valid);
@@ -68,8 +85,8 @@ describe('validation de la fiche : refuse ce que le serveur refuserait', () => {
     if (valid) expect(() => Commission.of(body.facilitation.commission)).not.toThrow();
     else expect(() => Commission.of(body.facilitation.commission)).toThrow();
   });
-  it('sans facilitateur, une commission saisie avant un changement d\'avis n\'est pas contrôlée ni envoyée', () => {
-    const f = form({ commissionType: 'PERCENT', commissionValue: 'n\'importe quoi' });
+  it("sans facilitateur, une commission saisie avant un changement d'avis n'est pas contrôlée ni envoyée", () => {
+    const f = form({ commissionType: 'PERCENT', commissionValue: "n'importe quoi" });
     expect(validateCompanyForm(f)).toEqual([]);
     expect(buildCompanyBody(f)).toEqual({ name: 'Acme' });
   });
@@ -81,10 +98,14 @@ describe('corps de la requête de création', () => {
     expect(body).toEqual({ name: 'Acme', sector: 'Banque' });
     expect(JSON.stringify(buildCompanyBody(withNew()))).not.toMatch(/owner/i);
   });
-  it('nouveau facilitateur : tout est envoyé, espaces retirés, commentaire omis s\'il est vide', () => {
+  it("nouveau facilitateur : tout est envoyé, espaces retirés, commentaire omis s'il est vide", () => {
     expect(buildCompanyBody(withNew({ contactMethod: 'PHONE_CALL', isCompanyEmployee: true, facilitatorLastName: ' Mbarga ' }))).toEqual({
       name: 'Acme',
-      facilitation: { contactMethod: 'PHONE_CALL', isCompanyEmployee: true, newFacilitator: { lastName: 'Mbarga', firstName: 'Paul', phone: '+237 699 00 11 22' } },
+      facilitation: {
+        contactMethod: 'PHONE_CALL',
+        isCompanyEmployee: true,
+        newFacilitator: { lastName: 'Mbarga', firstName: 'Paul', phone: '+237 699 00 11 22' },
+      },
     });
     expect((buildCompanyBody(withNew({ facilitatorComment: ' Connaît le DAF ' })) as any).facilitation.newFacilitator.comment).toBe('Connaît le DAF');
   });
@@ -140,7 +161,7 @@ describe('interface : la commission et le facilitateur ne se montrent que si les
     expect(dialog).toContain('role="alert"');
     expect(dialog).toContain('size="wide"');
   });
-  it('le panneau n\'affiche la commission que si l\'API l\'a envoyée (clé absente ≠ « Aucune »)', () => {
+  it("le panneau n'affiche la commission que si l'API l'a envoyée (clé absente ≠ « Aucune »)", () => {
     expect(panel).toContain('commission !== undefined');
     expect(panel).toContain('Non visible avec vos droits');
   });

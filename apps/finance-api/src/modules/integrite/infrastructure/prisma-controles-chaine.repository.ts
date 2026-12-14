@@ -5,8 +5,16 @@ import type { EtatDossier } from '../domain/alerte-integrite';
 import type { ControleChaine, OrigineControle, ResultatControle } from '../domain/controle-chaine';
 
 interface Ligne {
-  id: string; dossierId: string; lanceLe: Date; origine: string; lancePar: string | null; resultat: string;
-  piecesControlees: bigint; pieceEnDefaut: string | null; rangEnDefaut: bigint | null; anomalie: string | null;
+  id: string;
+  dossierId: string;
+  lanceLe: Date;
+  origine: string;
+  lancePar: string | null;
+  resultat: string;
+  piecesControlees: bigint;
+  pieceEnDefaut: string | null;
+  rangEnDefaut: bigint | null;
+  anomalie: string | null;
 }
 
 const versDomaine = (l: Ligne): ControleChaine => ({
