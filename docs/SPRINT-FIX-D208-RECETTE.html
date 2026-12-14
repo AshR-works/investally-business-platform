@@ -1,0 +1,45 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Correction D208 — zones défilantes atteignables au clavier : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Correction D208 — zones défilantes atteignables au clavier : recette</h1>
+<p><em>Branche <code>fix/d208-defilement-clavier</code> · 2026-12-14 · dette <a href="TECH-DEBT.html">D208</a> soldée · WCAG 2.2 critère 2.1.1 (clavier), règle axe-core <code>scrollable-region-focusable</code>.</em></p>
+<p>Une zone qui défile sans rien d'atteignable au clavier à l'intérieur ne peut pas être parcourue sans souris. Les audits de la RH et de l'Administration (CPT-3) l'avaient relevé et corrigé dans les nouvelles applications ; le même code restait dans le CRM.</p>
+<h2>Ce qui change</h2>
+<p>Chaque zone reçoit <code>tabIndex={0}</code>, le rôle <code>region</code> et un nom (« …, défilement horizontal »), comme dans la RH et l'Administration.</p>
+<div class="table-wrap"><table><thead><tr><th>Zone</th><th>Application</th><th>Origine</th></tr></thead><tbody>
+<tr><td>Calendrier d'équipe des absences</td><td>CRM</td><td>D208</td></tr>
+<tr><td>Matrice des droits (Administration du CRM)</td><td>CRM</td><td>D208</td></tr>
+<tr><td>Grille des présences</td><td>CRM <strong>et application RH</strong></td><td>trouvée en cherchant le même défaut</td></tr>
+<tr><td>Versions d'un document (fenêtre)</td><td>CRM</td><td>idem : sans droit de téléchargement, aucune action dans le tableau</td></tr>
+<tr><td>Rendez-vous d'une entreprise (fiche)</td><td>CRM</td><td>idem : tableau sans lien ni bouton</td></tr>
+</tbody></table></div>
+<p>Les autres zones défilantes du CRM (agenda, tableau des opportunités, listes de contacts, offres, opportunités et agréments, feuilles de présence, d'évaluation et de certification) contiennent toujours des liens, boutons ou champs : le navigateur les fait défiler en y amenant le focus, et axe ne les signale pas. Elles sont listées, avec leur raison, dans le test.</p>
+<h2>Preuves (dossier de travail, 2026-12-14)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Types, architecture, mise en forme, ESLint</td><td>sans erreur ni écart</td></tr>
+<tr><td>Tests</td><td>CRM web <strong>864</strong> (dont 7 nouveaux : <code>apps/web/test/d208-defilement-clavier.test.ts</code>), RH web <strong>47</strong></td></tr>
+<tr><td>Garde</td><td>Toute nouvelle zone <code>overflow-x-auto</code> ou <code>table-wrap</code> du CRM sans <code>tabIndex</code> fait échouer le test, sauf si elle est ajoutée à la liste justifiée</td></tr>
+<tr><td><strong>Mutants</strong> (<code>scripts/mutants/d208-defilement-clavier.py</code>)</td><td><strong>7 sur 7 tués</strong> : accès clavier retiré de chacune des six zones, nouvelle zone sans accès clavier</td></tr>
+</tbody></table></div>
+<h2>Limites</h2>
+<ul><li>L'audit axe-core du CRM (<code>scripts/a11y-audit.mjs</code>) n'a pas été relancé : il demande la pile de l'application d'origine.</li><li>Écoute au lecteur d'écran non faite.</li></ul></main></body></html>

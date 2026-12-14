@@ -130,7 +130,8 @@ export default function PresencesPage() {
             </label>
           )}
         </div>
-        <div className="overflow-x-auto">
+        {/* La zone défile horizontalement : elle doit être atteignable au clavier et nommée (WCAG 2.1.1, axe scrollable-region-focusable, D208). */}
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`Présences de la ${title.toLowerCase()}, défilement horizontal`}>
           <table className="w-full border-collapse text-[length:var(--text-sm)]">
             <caption className="sr-only">Présences de la {title.toLowerCase()}</caption>
             <thead>

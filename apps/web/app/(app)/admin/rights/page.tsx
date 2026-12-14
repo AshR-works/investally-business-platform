@@ -92,7 +92,8 @@ export default function RightsPage() {
               </p>
               <SearchField label="Rechercher une permission" onSearch={setSearch} />
             </Toolbar>
-            <div className="table-wrap">
+            {/* La zone défile horizontalement : elle doit être atteignable au clavier et nommée (WCAG 2.1.1, axe scrollable-region-focusable, D208). */}
+            <div className="table-wrap" tabIndex={0} role="region" aria-label="Permissions par rôle, défilement horizontal">
               <table>
                 <caption className="sr-only">Permissions par rôle</caption>
                 <thead>
