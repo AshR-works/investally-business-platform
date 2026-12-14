@@ -8,7 +8,7 @@
 //   node scripts/plateformes-local.mjs reset            supprime base et secrets locaux (après confirmation)
 //
 // Ports : service des comptes 3001, API RH 3011, API Finance 3014, application RH 3002, application Administration 3003, application Finance 3004,
-// base 54340. Le service des comptes prend le port de l'ancienne API :
+// base 54340 (tous décalés de INVESTALLY_PLATEFORMES_PORT_DECALAGE s'il est défini). Le service des comptes prend le port de l'ancienne API :
 // cette pile et `scripts/local-stack.mjs` ne tournent PAS en même temps (le script le vérifie). Seed `demo` seulement : jamais de données réelles.
 // Tout vit dans INVESTALLY_PLATEFORMES_HOME (défaut : dossier voisin du dépôt, hors OneDrive). Rien n'est écrit dans le dépôt ; seul 127.0.0.1 est ouvert.
 import { spawn, spawnSync } from 'node:child_process';
@@ -28,13 +28,20 @@ const adminWebDir = join(repo, 'apps', 'admin-web');
 const financeDir = join(repo, 'apps', 'finance-api');
 const financeWebDir = join(repo, 'apps', 'finance-web');
 const home = resolve(process.env.INVESTALLY_PLATEFORMES_HOME ?? join(repo, '..', 'investally-plateformes-local'));
-const PG_PORT = 54340;
-const COMPTES_PORT = 3001;
-const RH_PORT = 3011;
-const HR_WEB_PORT = 3002;
-const ADMIN_WEB_PORT = 3003;
-const FINANCE_PORT = 3014;
-const FINANCE_WEB_PORT = 3004;
+// INVESTALLY_PLATEFORMES_PORT_DECALAGE (défaut 0) décale tous les ports, pour faire tourner une seconde pile jetable à côté de la pile
+// habituelle (ex. 100 : comptes 3101, RH 3102, Administration 3103, Finance 3104, base 54440), avec son propre INVESTALLY_PLATEFORMES_HOME.
+const DECALAGE = Number(process.env.INVESTALLY_PLATEFORMES_PORT_DECALAGE ?? 0);
+if (!Number.isInteger(DECALAGE) || DECALAGE < 0 || DECALAGE > 1000) {
+  console.error('\n✘ INVESTALLY_PLATEFORMES_PORT_DECALAGE doit être un entier entre 0 et 1000.');
+  process.exit(1);
+}
+const PG_PORT = 54340 + DECALAGE;
+const COMPTES_PORT = 3001 + DECALAGE;
+const RH_PORT = 3011 + DECALAGE;
+const HR_WEB_PORT = 3002 + DECALAGE;
+const ADMIN_WEB_PORT = 3003 + DECALAGE;
+const FINANCE_PORT = 3014 + DECALAGE;
+const FINANCE_WEB_PORT = 3004 + DECALAGE;
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
 const opt = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -130,6 +137,18 @@ const comptesEnv = {
   SERVICE_TOKENS: `RH=${createHash('sha256').update(secrets.rhServiceToken).digest('hex')};FINANCE=${createHash('sha256').update(secrets.financeServiceToken).digest('hex')}`,
   // Supervision (D93) : l'écran « État des services » interroge les sondes des API RH et Finance.
   SERVICE_HEALTH_URLS: `RH=${rhUrl}/health/ready;FINANCE=${financeUrl}/health/ready`,
+  // Ports décalés : le service des comptes reconnaît chaque plateforme à son origine (par défaut 3002, 3003, 3004).
+  ...(DECALAGE
+    ? {
+        PLATFORM_ORIGINS: [
+          ['RH', HR_WEB_PORT],
+          ['ADMINISTRATION', ADMIN_WEB_PORT],
+          ['FINANCE', FINANCE_WEB_PORT],
+        ]
+          .map(([nom, port]) => `${nom}=http://127.0.0.1:${port},http://localhost:${port}`)
+          .join(';'),
+      }
+    : {}),
 };
 // L'API RH : clé PUBLIQUE seulement (elle refuse de démarrer avec la clé privée).
 const rhEnv = {

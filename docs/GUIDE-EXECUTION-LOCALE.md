@@ -72,6 +72,8 @@ node scripts/plateformes-local.mjs --seed=demo
 - **Une session par plateforme** : se connecter à la RH n'ouvre pas la Finance, et inversement (contrairement à `--avec-rh` de l'ancienne pile).
 - Le service des comptes prend le port 3001 de l'ancienne API : cette pile et `local-stack.mjs` ne tournent pas en même temps (le script refuse de démarrer si un port est pris).
 - Essayer l'avertissement d'inactivité sans attendre (3 h, ou 1 h pour la Finance) : dans la console du navigateur, `localStorage.setItem('investally:inactivite:essai-minutes', '3')` puis recharger (poste local seulement ; voir la fiche 65).
+- **Seconde pile jetable à côté de la pile habituelle** (captures, essais destructifs) : `INVESTALLY_PLATEFORMES_PORT_DECALAGE=100` décale tous les ports (comptes 3101, RH 3102, Administration 3103, Finance 3104, base 54440), avec un `INVESTALLY_PLATEFORMES_HOME` distinct. La pile habituelle n'est pas touchée.
+- Série de captures de référence (charte de tests, § 8) : `node scripts/captures-plateformes.mjs --partie rh`, puis `--partie administration`, sur une pile **neuve** (`--rh` et `--admin` pour d'autres adresses) ; captures dans `docs/accessibilite/cpt-*-captures/`, enrôlement du second facteur jamais capturé.
 - Audit d'accessibilité : `node scripts/a11y-audit-plateformes.mjs --compte <compte de démonstration sans second facteur>` pour la RH, `node scripts/a11y-audit-plateformes.mjs --application administration` pour l'Administration (administrateur local, sur une pile neuve : le script enrôle le second facteur).
 
 ## Ce que fait la commande
