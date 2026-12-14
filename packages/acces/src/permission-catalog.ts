@@ -59,6 +59,8 @@ export const RESOURCES: readonly ResourceDefinition[] = [
   { module: 'finance', resource: 'workspace', label: 'Plateforme Finance', actions: ['read'] },
   // Contrôle d'intégrité de la chaîne des écritures validées (FIN-CPT-14, D221, D103) : lancer un contrôle, lire leur trace.
   { module: 'finance', resource: 'integrity', label: 'Contrôle d\u2019intégrité des écritures', actions: ['read', 'run'] },
+  // Plan de comptes (R1b-1, D109) : consultation ; l'import passe par une commande du serveur, sans droit web.
+  { module: 'finance', resource: 'accounts', label: 'Plan de comptes', actions: ['read'] },
   // Reporting
   {
     module: 'reporting',

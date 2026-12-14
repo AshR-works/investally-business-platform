@@ -4,6 +4,8 @@
 //   node scripts/plateformes-local.mjs                  démarre la base, le service des comptes, les API RH et Finance et les applications RH, Administration
 //                                                       et Finance (Ctrl+C pour tout arrêter)
 //   node scripts/plateformes-local.mjs --seed=demo      + un compte de démonstration par rôle et un organigramme fictif lié à ces comptes
+//                                                       + un dossier Finance fictif, et le plan de comptes provisoire s'il est déposé
+//                                                       dans <dossier de la pile>/plan-de-comptes.csv ou FINANCE_PLAN_FICHIER (hors du dépôt, D109)
 //   node scripts/plateformes-local.mjs --rebuild        force la recompilation de tout (sans lui, ce dont le code a changé est recompilé)
 //   node scripts/plateformes-local.mjs reset            supprime base et secrets locaux (après confirmation)
 //
@@ -300,6 +302,33 @@ node(comptesDir, join('dist', 'src', 'cli', 'seed-core.js'), [], comptesEnv, 'r�
 node(rhDir, prismaOf(rhDir), ['migrate', 'deploy'], rhEnv, "migrations de l'API RH");
 node(financeDir, prismaOf(financeDir), ['migrate', 'deploy'], financeEnv, "migrations de l'API Finance");
 
+// --- Finance : dossier fictif et plan de comptes provisoire (R1b-1, D109) -------------------------------------------
+// Le plan provisoire (D109, D110) n'est pas validé et reste HORS du dépôt (public) : la pile l'importe s'il est déposé dans son dossier.
+if (seed === 'demo') {
+  node(financeDir, join('dist', 'src', 'cli', 'dossier-demo.js'), [], financeEnv, 'dossier Finance de démonstration');
+  const planFichier = resolve(process.env.FINANCE_PLAN_FICHIER ?? join(home, 'plan-de-comptes.csv'));
+  if (!relative(repo, planFichier).startsWith('..')) {
+    say(`⚠ Plan de comptes ignoré : ${planFichier} est dans le dépôt, qui est public. Placez-le hors du dépôt (D109).`);
+  } else if (existsSync(planFichier)) {
+    const r = spawnSync(process.execPath, [join('dist', 'src', 'cli', 'importer-plan.js'), `--fichier=${planFichier}`, '--provisoire'], {
+      cwd: financeDir,
+      stdio: 'inherit',
+      env: { ...process.env, ...financeEnv },
+    });
+    if (r.status !== 0) say(`⚠ Plan de comptes non importé (code ${r.status}) : la pile démarre sans lui.`);
+  } else {
+    say(`ℹ Aucun plan de comptes à importer : déposez-le au format CSV dans ${planFichier} (ou FINANCE_PLAN_FICHIER), hors du dépôt (D109).`);
+  }
+  // La tâche de nuit du contrôle d'intégrité (D103) ne tourne pas en local : un contrôle à chaque démarrage évite que le bandeau rouge
+  // (D104, « aucun contrôle depuis 48 h ») s'allume sur le dossier de démonstration. Un défaut réel reste signalé.
+  const controle = spawnSync(process.execPath, [join('dist', 'src', 'cli', 'controle-chaine.js')], {
+    cwd: financeDir,
+    stdio: 'inherit',
+    env: { ...process.env, ...financeEnv },
+  });
+  if (controle.status !== 0) say(`⚠ Contrôle d'intégrité de la chaîne : code ${controle.status} (voir ci-dessus).`);
+}
+
 // --- premier administrateur ----------------------------------------------------------------------------------------
 const db = new pg.Client({ connectionString: dbUrl('comptes_local') });
 await db.connect();
@@ -380,7 +409,7 @@ await waitFor(`http://127.0.0.1:${FINANCE_WEB_PORT}/login`, 'Application Finance
 say(`\n✔ Prêt${seed ? ` (seed ${seed})` : ''}.
    Application RH        http://127.0.0.1:${HR_WEB_PORT}
    Administration        http://127.0.0.1:${ADMIN_WEB_PORT}
-   Application Finance   http://127.0.0.1:${FINANCE_WEB_PORT} (squelette, D100)
+   Application Finance   http://127.0.0.1:${FINANCE_WEB_PORT} (plan de comptes provisoire, D109)
    Service des comptes   ${comptesUrl}/api/docs
    API RH                ${rhUrl}/api/docs
    API Finance           ${financeUrl}/api/docs

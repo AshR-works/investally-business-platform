@@ -5,6 +5,7 @@ import type { Profile } from '@investally/ui/lib/types';
 import { droitLisible, ETAPES, FINANCE_IDLE_MINUTES } from '../lib/espace';
 import { activeNav, FINANCE_NAV, visibleNav } from '../lib/nav';
 import { AlerteIntegrite, conduiteATenir, DROIT_ALERTES, ligneAlerte, titreAlertes } from '../lib/integrite';
+import { adresseComptes, AVERTISSEMENT_PROVISOIRE, CLASSES, DROIT_PLAN, ouiNon } from '../lib/plan-comptable';
 import { PERMISSIONS } from '../../../packages/acces/src/permission-catalog';
 
 const app = join(__dirname, '..');
@@ -26,9 +27,21 @@ const profile = (grants: [string, 'OWN' | 'TEAM' | 'ALL'][]): Profile => ({
 });
 
 describe('menu de l’application Finance (D100, R1a-1)', () => {
-  it('l’accueil seulement, derrière le droit d’entrée de la plateforme', () => {
-    expect(FINANCE_NAV.map((i) => [i.id, i.href, i.permission])).toEqual([['accueil', '/', 'finance.workspace.read']]);
+  it('l’accueil derrière le droit d’entrée, le plan de comptes derrière son droit (R1b-1)', () => {
+    expect(FINANCE_NAV.map((i) => [i.id, i.href, i.permission])).toEqual([
+      ['accueil', '/', 'finance.workspace.read'],
+      ['plan-comptable', '/plan-comptable', 'finance.accounts.read'],
+    ]);
     expect(visibleNav(profile([['finance.workspace.read', 'ALL']])).map((i) => i.id)).toEqual(['accueil']);
+    expect(
+      visibleNav(
+        profile([
+          ['finance.workspace.read', 'ALL'],
+          ['finance.accounts.read', 'ALL'],
+        ]),
+      ).map((i) => i.id),
+    ).toEqual(['accueil', 'plan-comptable']);
+    expect(activeNav(FINANCE_NAV, '/plan-comptable')?.id).toBe('plan-comptable');
     expect(
       visibleNav(
         profile([
@@ -130,5 +143,26 @@ describe('bandeau d’intégrité (D223, D104)', () => {
   it('conduite à tenir : ne plus valider en cas de défaut ; prévenir l’équipe technique en cas de retard', () => {
     expect(conduiteATenir([alerte('SANS_CONTROLE'), alerte('DEFAUT')])).toMatch(/Ne validez plus de pièce/);
     expect(conduiteATenir([alerte('SANS_CONTROLE')])).toMatch(/équipe technique/);
+  });
+});
+
+describe('plan de comptes (R1b-1, D109)', () => {
+  it('adresse de la liste des comptes : dossier encodé, filtres facultatifs', () => {
+    expect(adresseComptes('d1', {})).toBe('/dossiers/d1/comptes');
+    expect(adresseComptes('d/1', { classe: '6', recherche: 'achat & frais' })).toBe('/dossiers/d%2F1/comptes?classe=6&recherche=achat+%26+frais');
+  });
+
+  it('neuf classes et « Toutes » ; le plan est annoncé provisoire', () => {
+    expect(CLASSES.map((c) => c.value)).toEqual(['', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
+    expect(AVERTISSEMENT_PROVISOIRE).toContain('provisoire');
+    expect(ouiNon(true)).toBe('Oui');
+    expect(ouiNon(false)).toBe('Non');
+  });
+
+  it('l’écran affiche l’avertissement, en lecture seule (aucun envoi vers l’API)', () => {
+    const source = readFileSync(join(__dirname, '../app/(app)/plan-comptable/page.tsx'), 'utf8');
+    expect(source).toContain('{AVERTISSEMENT_PROVISOIRE}');
+    expect(source).not.toMatch(/method:\s*'(POST|PUT|PATCH|DELETE)'/);
+    expect(droitLisible(DROIT_PLAN)).toBe('Consulter le plan de comptes');
   });
 });

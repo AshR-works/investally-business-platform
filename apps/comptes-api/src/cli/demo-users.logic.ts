@@ -132,7 +132,8 @@ export const DEMO_USERS: readonly DemoUser[] = [
     extraRoles: [RoleCode.FinManager, RoleCode.FinSignatory],
     acces: {
       RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences',
-      FINANCE: 'Responsable financier et signataire : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)',
+      FINANCE:
+        'Responsable financier et signataire : entrée dans la plateforme Finance (consultation du plan de comptes provisoire, D109 ; aucune saisie encore)',
       CRM: 'Finance : agréments et commissions (honorer, libérer), lecture des entreprises et des facilitateurs',
     },
   },
@@ -141,32 +142,34 @@ export const DEMO_USERS: readonly DemoUser[] = [
     email: `comptable@${domain}`,
     name: 'Corinne Comptable',
     role: RoleCode.FinAccountant,
-    acces: { FINANCE: 'Comptable : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)' },
+    acces: { FINANCE: 'Comptable : entrée dans la plateforme Finance (consultation du plan de comptes provisoire, D109 ; aucune saisie encore)' },
   },
   {
     email: `controle@${domain}`,
     name: 'Constant Contrôle',
     role: RoleCode.FinController,
-    acces: { FINANCE: 'Contrôle, lecture seule : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)' },
+    acces: { FINANCE: 'Contrôle, lecture seule : entrée dans la plateforme Finance (consultation du plan de comptes provisoire, D109 ; aucune saisie encore)' },
   },
   {
     email: `saisie@${domain}`,
     name: 'Salomé Saisie',
     role: RoleCode.FinClerk,
-    acces: { FINANCE: 'Saisie : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)' },
+    acces: { FINANCE: 'Saisie : entrée dans la plateforme Finance (consultation du plan de comptes provisoire, D109 ; aucune saisie encore)' },
   },
   {
     email: `demandeur@${domain}`,
     name: 'Denis Demandeur',
     role: RoleCode.FinRequester,
     extraRoles: [RoleCode.FinViewer],
-    acces: { FINANCE: 'Demandeur et consultation : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)' },
+    acces: {
+      FINANCE: 'Demandeur et consultation : entrée dans la plateforme Finance (consultation du plan de comptes provisoire, D109 ; aucune saisie encore)',
+    },
   },
   {
     email: `approbateur@${domain}`,
     name: 'Agathe Approbatrice',
     role: RoleCode.FinApprover,
-    acces: { FINANCE: 'Approbateur : entrée dans la plateforme Finance (squelette, D100 : aucun écran comptable encore)' },
+    acces: { FINANCE: 'Approbateur : entrée dans la plateforme Finance (consultation du plan de comptes provisoire, D109 ; aucune saisie encore)' },
   },
   {
     email: `rh@${domain}`,

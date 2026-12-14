@@ -33,6 +33,7 @@ export const DROITS_LISIBLES: Readonly<Record<string, string>> = {
   'finance.workspace.read': 'Entrer dans la plateforme Finance',
   'finance.integrity.read': 'Consulter les contrôles d’intégrité des écritures',
   'finance.integrity.run': 'Lancer un contrôle d’intégrité des écritures',
+  'finance.accounts.read': 'Consulter le plan de comptes',
   'iam.session.read': 'Voir ses propres sessions',
   'iam.session.revoke': 'Couper ses propres sessions',
 };

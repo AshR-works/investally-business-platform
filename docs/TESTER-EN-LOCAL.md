@@ -30,16 +30,19 @@ Les mots de passe sont générés par la pile, **jamais écrits dans le dépôt*
 Les e-mails ne partent pas : ils sont écrits dans le journal du service des comptes (dossier `logs` de la pile).
 
 ### Ce qu'on peut essayer dans la Finance
-L'application Finance n'est encore qu'un **squelette** (D100) : **aucun écran comptable** (pièces, journaux, dépenses), en attente des pièces P1 à P4 du responsable des affaires financières. Il n'y a donc pas de parcours métier à y faire. On peut vérifier, en suivant la [fiche d'écran 71](tests/interfaces/71-accueil-finance.md) :
+L'application Finance n'a encore qu'**un écran comptable : le plan de comptes**, en lecture seule (R1b-1, D109). Il n'y a ni saisie, ni journaux, ni dépenses, qui attendent les pièces P1 à P4 du responsable des affaires financières. On peut vérifier, en suivant la [fiche d'écran 71](tests/interfaces/71-accueil-finance.md) :
 - la **connexion** (avec second facteur), l'**accueil**, les rôles et droits affichés, pour chacun des six comptes ci-dessus (`finance@` cumule plusieurs rôles) ;
 - le **refus d'entrée** : un compte sans rôle Finance (`rh@`, `compte1@`…) ne peut pas y entrer ;
 - la **séparation des sessions** : se connecter à la Finance n'ouvre pas la RH, et inversement ;
 - l'**inactivité** : avertissement puis déconnexion, comme dans les autres applications ;
-- **Mon compte** (lien en bas du menu, dans les trois applications) : mot de passe, codes de secours, sessions de toutes les plateformes ([fiche 72](tests/interfaces/72-mon-compte-plateformes.md)).
+- **Mon compte** (lien en bas du menu, dans les trois applications) : mot de passe, codes de secours, sessions de toutes les plateformes ([fiche 72](tests/interfaces/72-mon-compte-plateformes.md)) ;
+- le **plan de comptes** (menu « Plan de comptes », les six comptes) : avertissement « provisoire », filtre par classe, recherche par numéro ou libellé.
+
+**Plan de comptes provisoire (D109, D110).** Avec `--seed=demo`, la pile crée un dossier fictif « Investally (démonstration) » et l'exercice de l'année. Le plan n'est **pas** dans le dépôt (public) : le plan retenu est le **plan SYSCOHADA reçu le 11 décembre** (D110), dont les numéros sont complétés à six chiffres par des zéros (101 devient 101000, 1061 devient 106100). Il faut un fichier **CSV (séparateur point-virgule)** avec au moins les colonnes Numéro et Libellé ; Collectif, Lettrable et Actif sont lues si elles sont présentes, sinon les comptes sont non collectifs, non lettrables et actifs. Déposer le fichier sous le nom `plan-de-comptes.csv` dans le dossier de la pile, à côté de `demo-accounts.json`, ou indiquer son chemin dans `FINANCE_PLAN_FICHIER`. Relancer ensuite la même commande. L'import est tout ou rien : une erreur ne change rien et la pile démarre quand même. Un second import met à jour les libellés sans jamais supprimer de compte : une pile qui a déjà reçu un autre plan garde ses comptes en plus du nouveau. Pour repartir d'un plan propre, utiliser une pile neuve (`reset`, après accord). Un fichier placé dans le dépôt est ignoré.
 
 Une pile créée **avant le 2026-12-12** (Finance, D100) n'a pas les comptes Finance et `finance@` y est refusé (« Identifiants invalides »). Mettre le code à jour puis relancer la même commande : depuis la correction D227, la pile recompile et complète les comptes (rôles ajoutés, tracés dans l'audit), sans `reset` ni perte des enrôlements du second facteur.
 
-Le **bandeau rouge d'intégrité** (D104) ne s'affiche pas sur la pile de démonstration : il porte sur les dossiers comptables, et aucun écran ne permet encore d'en créer ; la tâche de nuit qui contrôle la chaîne ne tourne pas non plus en local (elle est prévue sur le serveur Finance). L'équipe technique l'a vérifié en préparant un dossier directement dans la base locale (scénarios 10 à 12 de la fiche 71) ; ce n'est pas un essai à faire sans elle.
+Le **bandeau rouge d'intégrité** (D104) ne s'affiche pas sur la pile de démonstration : la tâche de nuit qui contrôle la chaîne ne tourne pas en local (elle est prévue sur le serveur Finance), et la pile lance donc un contrôle du dossier de démonstration à chaque démarrage. Le bandeau s'allumerait si la pile restait plus de 48 heures sans redémarrer. L'équipe technique l'a vérifié en préparant un dossier directement dans la base locale (scénarios 10 à 12 de la fiche 71) ; ce n'est pas un essai à faire sans elle.
 
 ## 3. Vérifier la qualité (sans lancer la pile)
 | Contrôle | Commande | Durée indicative |
