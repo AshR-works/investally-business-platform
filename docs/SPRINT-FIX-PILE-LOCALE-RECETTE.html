@@ -1,0 +1,43 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Correction D227 — pile locale des plateformes à jour : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Correction D227 — pile locale des plateformes à jour : recette</h1>
+<p><em>Branche <code>fix/pile-locale-a-jour</code> · 2026-12-14 · dette <a href="TECH-DEBT.html">D227</a> ouverte et soldée.</em></p>
+<h2>Le problème</h2>
+<p>Le parcours du responsable des affaires financières a échoué sur une pile locale créée le 2026-12-11, avant la Finance (D100). <code>finance@</code> était refusé par l'application Finance avec « Identifiants invalides ». Ce message neutre est voulu (D93), mais il cachait la vraie cause. Deux défauts du script <code>scripts/plateformes-local.mjs</code> en étaient la cause :</p>
+<ol><li><strong>Compilation périmée</strong> : sans <code>--rebuild</code>, le script relançait l'ancienne compilation dès qu'elle existait. Le service des comptes du 11 décembre ne connaissait ni les rôles ni les comptes Finance.</li><li><strong>Rôles jamais complétés</strong> : un compte de démonstration déjà présent était « laissé tel quel ». Même recompilée, la pile ne donnait pas à <code>finance@</code> ses rôles <code>FIN_MANAGER</code> et <code>FIN_SIGNATORY</code>.</li></ol>
+<h2>Ce qui change</h2>
+<div class="table-wrap"><table><thead><tr><th>Défaut</th><th>Correction</th></tr></thead><tbody>
+<tr><td>Compilation périmée</td><td>Chaque compilation (paquets communs, trois API, trois applications web) est datée par une empreinte SHA-256 du code compilé, qui couvre le contenu des fichiers sans <code>node_modules</code>, <code>dist</code> ni les dossiers de construction. Les empreintes sont gardées dans <code>compilations.json</code>, dans le dossier de la pile. À chaque lancement, ce qui a changé est recompilé seul, et la raison s'affiche (« code modifié depuis la dernière compilation »). <code>--rebuild</code> force toujours tout.</td></tr>
+<tr><td>Rôles jamais complétés</td><td><code>create-demo-users</code> ajoute à un compte existant les rôles attendus qui lui manquent, dans une transaction, avec une entrée d'audit <code>ROLE_CHANGE</code> (<code>added</code>, <code>removed: []</code>). Aucun rôle n'est jamais retiré : un rôle ajouté à la main depuis l'Administration reste. Le mot de passe et l'enrôlement du second facteur ne changent pas.</td></tr>
+</tbody></table></div>
+<p>Une pile créée avant cette correction n'a pas de <code>compilations.json</code> : tout est recompilé une fois au premier lancement.</p>
+<h2>Preuves (dossier de travail, 2026-12-14)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Types, architecture, mise en forme, ESLint</td><td>sans erreur ni écart</td></tr>
+<tr><td>Tests</td><td>service des comptes <strong>496</strong> (dont 3 nouveaux sur les rôles manquants) ; tests des scripts <strong>29</strong> (dont 3 nouveaux sur l'empreinte, désormais joués par <code>pnpm test</code> et donc par la CI)</td></tr>
+<tr><td><strong>Mutants</strong> (<code>scripts/mutants/pile-locale-a-jour.py</code>)</td><td><strong>5 sur 5 tués</strong></td></tr>
+<tr><td>Essai sur une pile jetable (ports décalés de 100, dossier temporaire)</td><td>1. Premier lancement : tout compilé, 19 comptes créés. 2. Rôles Finance retirés de <code>finance@</code> en base pour imiter une pile ancienne, une ligne ajoutée au code de l'API Finance, puis relance <strong>sans <code>--rebuild</code></strong> : seule l'API Finance est recompilée ; « Rôles ajoutés à finance@… : FIN_MANAGER, FIN_SIGNATORY » ; audit <code>ROLE_CHANGE</code> présent ; la connexion de <code>finance@</code> à la Finance répond 200 au lieu de « Identifiants invalides ».</td></tr>
+</tbody></table></div>
+<h2>Limites</h2>
+<ul><li>La pile de l'application d'origine (<code>scripts/local-stack.mjs</code>) garde l'ancien fonctionnement (<code>--rebuild</code> après une mise à jour) : elle sera retirée au lot CRM.</li><li>Un rôle <strong>retiré</strong> du catalogue n'est pas retiré des comptes de démonstration existants (choix délibéré : jamais de retrait automatique).</li></ul></main></body></html>

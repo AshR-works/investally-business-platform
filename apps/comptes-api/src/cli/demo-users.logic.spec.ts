@@ -8,6 +8,7 @@ import {
   parseApplicationUrls,
   PLATEFORME_NON_LANCEE,
   plateformesDe,
+  rolesManquants,
   withDemoInfo,
 } from './demo-users.logic';
 
@@ -112,5 +113,24 @@ describe('champ « info » du fichier des comptes de démonstration', () => {
     expect(() => parseApplicationUrls('RH=ftp://a')).toThrow('adresse invalide');
     expect(() => parseApplicationUrls('RH=http://a,RH=http://b')).toThrow('deux fois');
     expect(() => parseApplicationUrls('http://a')).toThrow('plateforme inconnue');
+  });
+});
+
+describe("rôles manquants d'un compte de démonstration déjà présent", () => {
+  const finance = DEMO_USERS.find((demo) => demo.email.startsWith('finance@'))!;
+
+  it("donne les rôles attendus qu'un compte créé avant la Finance n'a pas (cas de la pile du 11 décembre)", () => {
+    expect(finance.extraRoles?.length).toBeGreaterThan(0);
+    expect(rolesManquants(finance, [finance.role])).toEqual([...finance.extraRoles!]);
+  });
+
+  it('ne donne rien quand le compte a déjà tous ses rôles, et ne retire jamais un rôle ajouté à la main', () => {
+    const attendus = [finance.role, ...(finance.extraRoles ?? [])];
+    expect(rolesManquants(finance, attendus)).toEqual([]);
+    expect(rolesManquants(finance, [...attendus, RoleCode.Direction])).toEqual([]);
+  });
+
+  it("donne tous les rôles attendus à un compte qui n'en a aucun", () => {
+    expect(rolesManquants(finance, [])).toEqual([finance.role, ...(finance.extraRoles ?? [])]);
   });
 });

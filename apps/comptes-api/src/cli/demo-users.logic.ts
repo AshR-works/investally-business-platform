@@ -285,3 +285,12 @@ export function withDemoInfo(entries: readonly DemoAccountEntry[], urls: Readonl
     return { info: demoAccountInfo(user, urls), ...rest };
   });
 }
+
+/**
+ * Rôles attendus d'un compte de démonstration qu'il n'a pas encore. Un compte créé par une version plus ancienne de la pile n'a
+ * pas les rôles apparus depuis (ex. les rôles Finance, D100) : on les lui ajoute. On ne retire jamais un rôle : un essai
+ * manuel (rôle ajouté depuis l'Administration) reste en place.
+ */
+export function rolesManquants(demo: DemoUser, actuels: readonly RoleCode[]): RoleCode[] {
+  return [demo.role, ...(demo.extraRoles ?? [])].filter((role) => !actuels.includes(role));
+}

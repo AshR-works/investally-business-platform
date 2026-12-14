@@ -4,7 +4,7 @@
 //   node scripts/plateformes-local.mjs                  démarre la base, le service des comptes, les API RH et Finance et les applications RH, Administration
 //                                                       et Finance (Ctrl+C pour tout arrêter)
 //   node scripts/plateformes-local.mjs --seed=demo      + un compte de démonstration par rôle et un organigramme fictif lié à ces comptes
-//   node scripts/plateformes-local.mjs --rebuild        force la recompilation
+//   node scripts/plateformes-local.mjs --rebuild        force la recompilation de tout (sans lui, ce dont le code a changé est recompilé)
 //   node scripts/plateformes-local.mjs reset            supprime base et secrets locaux (après confirmation)
 //
 // Ports : service des comptes 3001, API RH 3011, API Finance 3014, application RH 3002, application Administration 3003, application Finance 3004,
@@ -16,9 +16,10 @@ import { createHash, generateKeyPairSync, randomBytes } from 'node:crypto';
 import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import { empreinteSources } from './lib/empreinte-sources.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const comptesDir = join(repo, 'apps', 'comptes-api');
@@ -178,24 +179,47 @@ const financeWebEnv = { COMPTES_API_URL: comptesUrl, FINANCE_API_URL: financeUrl
 const adminWebEnv = { COMPTES_API_URL: comptesUrl };
 
 // --- compilation (seulement si nécessaire) -----------------------------------------------------------------------
+// Chaque compilation est datée par l'empreinte du code qu'elle a compilé (compilations.json dans le dossier de la pile) : après une
+// mise à jour du code (git pull, changement de branche), ce qui a changé est recompilé sans --rebuild. Avant cette empreinte, la pile
+// relançait l'ancienne compilation et ignorait silencieusement le nouveau code (une pile du 11 décembre ne connaissait pas la Finance).
 const rebuild = flag('rebuild');
 const tsc = join(comptesDir, 'node_modules', 'typescript', 'bin', 'tsc');
 const prismaOf = (dir) => join(dir, 'node_modules', 'prisma', 'build', 'index.js');
 const PACKAGES = ['noyau', 'acces', 'audit'];
-const packagesMissing = PACKAGES.some((name) => !existsSync(join(repo, 'packages', name, 'dist', 'index.js')));
-if (rebuild || packagesMissing) {
-  say('\n▶ Compilation des paquets communs');
-  for (const name of PACKAGES) node(join(repo, 'packages', name), tsc, ['-p', 'tsconfig.build.json'], {}, `compilation du paquet ${name}`);
+const compilationsFile = join(home, 'compilations.json');
+const compilations = existsSync(compilationsFile) ? JSON.parse(readFileSync(compilationsFile, 'utf8')) : {};
+const empreinteDe = (chemins) => empreinteSources(repo, [...chemins, 'pnpm-lock.yaml']);
+/** Motif de recompilation, ou null si la compilation existante correspond au code actuel. */
+function aRecompiler(cle, empreinte, produit) {
+  if (rebuild) return 'demandée par --rebuild';
+  if (!existsSync(produit)) return 'jamais compilé';
+  return compilations[cle] === empreinte ? null : 'code modifié depuis la dernière compilation';
 }
-for (const [dir, label] of [
-  [comptesDir, 'service des comptes'],
-  [rhDir, 'API RH'],
-  [financeDir, 'API Finance'],
+function noterCompilation(cle, empreinte) {
+  compilations[cle] = empreinte;
+  writeFileSync(compilationsFile, JSON.stringify(compilations, null, 2));
+}
+const empreintePaquets = empreinteDe(PACKAGES.map((name) => `packages/${name}`));
+const motifPaquets = aRecompiler('paquets', empreintePaquets, join(repo, 'packages', PACKAGES.at(-1), 'dist', 'index.js'));
+const paquetsAbsents = PACKAGES.some((name) => !existsSync(join(repo, 'packages', name, 'dist', 'index.js')));
+if (motifPaquets || paquetsAbsents) {
+  say(`\n▶ Compilation des paquets communs (${motifPaquets ?? 'jamais compilé'})`);
+  for (const name of PACKAGES) node(join(repo, 'packages', name), tsc, ['-p', 'tsconfig.build.json'], {}, `compilation du paquet ${name}`);
+  noterCompilation('paquets', empreintePaquets);
+}
+for (const [dir, label, cle] of [
+  [comptesDir, 'service des comptes', 'comptes-api'],
+  [rhDir, 'API RH', 'rh-api'],
+  [financeDir, 'API Finance', 'finance-api'],
 ]) {
-  if (rebuild || packagesMissing || !existsSync(join(dir, 'dist', 'src', 'main.js'))) {
-    say(`\n▶ Compilation : ${label}`);
+  // Une API compile contre les paquets communs : elle dépend aussi de leur code.
+  const empreinte = empreinteDe([`apps/${cle}`, ...PACKAGES.map((name) => `packages/${name}`)]);
+  const motif = aRecompiler(cle, empreinte, join(dir, 'dist', 'src', 'main.js'));
+  if (motif) {
+    say(`\n▶ Compilation : ${label} (${motif})`);
     node(dir, prismaOf(dir), ['generate'], {}, `prisma generate (${label})`);
     node(dir, tsc, ['-p', 'tsconfig.build.json'], {}, `compilation (${label})`);
+    noterCompilation(cle, empreinte);
   }
 }
 // Les adresses des API sont figées dans les applications web à la compilation (réécritures) : on recompile si elles changent.
@@ -205,8 +229,17 @@ const nextCliOf = (dir) => join(dir, 'node_modules', 'next', 'dist', 'bin', 'nex
 function buildWeb(dir, env, stampName, label) {
   const stamp = join(home, stampName);
   const builtFor = existsSync(stamp) ? readFileSync(stamp, 'utf8') : null;
-  if (!rebuild && builtFor === JSON.stringify(env) && existsSync(join(dir, distDir, 'BUILD_ID'))) return;
-  say(`\n▶ Compilation de l'application ${label}`);
+  // Une application web dépend de son code, de tous les paquets communs (dont les écrans de packages/ui) et des adresses d'API.
+  const attendu = JSON.stringify({ env, sources: empreinteDe([relative(repo, dir), 'packages']) });
+  const motif = rebuild
+    ? 'demandée par --rebuild'
+    : !existsSync(join(dir, distDir, 'BUILD_ID'))
+      ? 'jamais compilée'
+      : builtFor === attendu
+        ? null
+        : 'code ou adresses modifiés depuis la dernière compilation';
+  if (!motif) return;
+  say(`\n▶ Compilation de l'application ${label} (${motif})`);
   // Next.js réécrit next-env.d.ts et tsconfig.json pour un dossier de construction non standard : on les remet tels quels (fichiers suivis par Git).
   const tracked = ['next-env.d.ts', 'tsconfig.json'].map((name) => [join(dir, name), readFileSync(join(dir, name))]);
   const build = spawnSync(process.execPath, [nextCliOf(dir), 'build'], {
@@ -216,7 +249,7 @@ function buildWeb(dir, env, stampName, label) {
   });
   for (const [file, content] of tracked) writeFileSync(file, content);
   if (build.status !== 0) fail(`compilation de l'application ${label} a échoué (code ${build.status})`);
-  writeFileSync(stamp, JSON.stringify(env));
+  writeFileSync(stamp, attendu);
 }
 buildWeb(hrWebDir, hrWebEnv, 'hr-web-build.json', 'RH');
 buildWeb(adminWebDir, adminWebEnv, 'admin-web-build.json', 'Administration');

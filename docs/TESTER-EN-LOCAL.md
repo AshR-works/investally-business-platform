@@ -12,7 +12,7 @@ Toutes les commandes se lancent depuis la racine du dépôt, avec Node 22. Sur u
 | Repartir de zéro | même commande suivie de `reset` (taper OUI), puis relancer | |
 
 - Les deux piles utilisent le port 3001 : on lance **l'une ou l'autre**, pas les deux.
-- **Ctrl+C** arrête tout ; les données sont gardées pour la fois suivante. Ajouter `--rebuild` après avoir changé le code.
+- **Ctrl+C** arrête tout ; les données sont gardées pour la fois suivante. Après une mise à jour du code (`git pull`), relancer la même commande suffit : la pile recompile ce qui a changé et donne aux comptes de démonstration les rôles apparus depuis (D227). `--rebuild` force la recompilation de tout.
 - La première fois, la pile se crée seule (2 à 3 minutes) ; rien n'est à préparer à la main.
 - **Toujours `--seed=demo`** pour essayer : les seeds `organisation` portent les vraies fiches du personnel.
 
@@ -37,7 +37,7 @@ L'application Finance n'est encore qu'un **squelette** (D100) : **aucun écran c
 - l'**inactivité** : avertissement puis déconnexion, comme dans les autres applications ;
 - **Mon compte** (lien en bas du menu, dans les trois applications) : mot de passe, codes de secours, sessions de toutes les plateformes ([fiche 72](tests/interfaces/72-mon-compte-plateformes.md)).
 
-Une pile créée **avant le 2026-12-12** (Finance, D100) garde des comptes sans leurs rôles Finance : `finance@` y est refusé. Repartir d'une pile neuve (`reset`, taper OUI) pour avoir les comptes à jour.
+Une pile créée **avant le 2026-12-12** (Finance, D100) n'a pas les comptes Finance et `finance@` y est refusé (« Identifiants invalides »). Mettre le code à jour puis relancer la même commande : depuis la correction D227, la pile recompile et complète les comptes (rôles ajoutés, tracés dans l'audit), sans `reset` ni perte des enrôlements du second facteur.
 
 Le **bandeau rouge d'intégrité** (D104) ne s'affiche pas sur la pile de démonstration : il porte sur les dossiers comptables, et aucun écran ne permet encore d'en créer ; la tâche de nuit qui contrôle la chaîne ne tourne pas non plus en local (elle est prévue sur le serveur Finance). L'équipe technique l'a vérifié en préparant un dossier directement dans la base locale (scénarios 10 à 12 de la fiche 71) ; ce n'est pas un essai à faire sans elle.
 
