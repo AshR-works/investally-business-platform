@@ -115,6 +115,7 @@ export const RESOURCE_LABELS: Record<string, string> = {
   'finance.workspace': 'Plateforme Finance',
   'finance.integrity': 'Contrôle d’intégrité des écritures',
   'finance.accounts': 'Plan de comptes',
+  'finance.fiscalyear': 'Exercices comptables',
   'reporting.dashboard': 'Tableaux de bord',
   'reporting.kpi': 'Indicateurs',
   'reporting.report': 'Rapports',
@@ -124,6 +125,7 @@ export const RESOURCE_LABELS: Record<string, string> = {
 export const ACTION_LABELS: Record<string, string> = {
   read: 'Consulter',
   run: 'Lancer',
+  open: 'Ouvrir',
   create: 'Créer',
   update: 'Modifier',
   delete: 'Supprimer',

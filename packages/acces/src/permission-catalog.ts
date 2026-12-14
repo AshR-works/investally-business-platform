@@ -61,6 +61,8 @@ export const RESOURCES: readonly ResourceDefinition[] = [
   { module: 'finance', resource: 'integrity', label: 'Contrôle d\u2019intégrité des écritures', actions: ['read', 'run'] },
   // Plan de comptes (R1b-1, D109) : consultation ; l'import passe par une commande du serveur, sans droit web.
   { module: 'finance', resource: 'accounts', label: 'Plan de comptes', actions: ['read'] },
+  // Exercices et périodes (R1b-2) : consulter, ouvrir l'exercice suivant. Les clôtures attendent les réponses du RAF (D108).
+  { module: 'finance', resource: 'fiscalyear', label: 'Exercices comptables', actions: ['read', 'open'] },
   // Reporting
   {
     module: 'reporting',

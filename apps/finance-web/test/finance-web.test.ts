@@ -5,6 +5,7 @@ import type { Profile } from '@investally/ui/lib/types';
 import { droitLisible, ETAPES, FINANCE_IDLE_MINUTES } from '../lib/espace';
 import { activeNav, FINANCE_NAV, visibleNav } from '../lib/nav';
 import { AlerteIntegrite, conduiteATenir, DROIT_ALERTES, ligneAlerte, titreAlertes } from '../lib/integrite';
+import { dateCourte, debutSuivant, DROIT_OUVRIR, type Exercice, finParDefaut, libelleMois, peutOuvrirEncore } from '../lib/exercices';
 import { adresseComptes, AVERTISSEMENT_PROVISOIRE, CLASSES, DROIT_PLAN, ouiNon } from '../lib/plan-comptable';
 import { PERMISSIONS } from '../../../packages/acces/src/permission-catalog';
 
@@ -27,9 +28,10 @@ const profile = (grants: [string, 'OWN' | 'TEAM' | 'ALL'][]): Profile => ({
 });
 
 describe('menu de l’application Finance (D100, R1a-1)', () => {
-  it('l’accueil derrière le droit d’entrée, le plan de comptes derrière son droit (R1b-1)', () => {
+  it('chaque entrée derrière son droit : accueil, dossier et exercices (R1b-2), plan de comptes (R1b-1)', () => {
     expect(FINANCE_NAV.map((i) => [i.id, i.href, i.permission])).toEqual([
       ['accueil', '/', 'finance.workspace.read'],
+      ['exercices', '/exercices', 'finance.fiscalyear.read'],
       ['plan-comptable', '/plan-comptable', 'finance.accounts.read'],
     ]);
     expect(visibleNav(profile([['finance.workspace.read', 'ALL']])).map((i) => i.id)).toEqual(['accueil']);
@@ -38,10 +40,12 @@ describe('menu de l’application Finance (D100, R1a-1)', () => {
         profile([
           ['finance.workspace.read', 'ALL'],
           ['finance.accounts.read', 'ALL'],
+          ['finance.fiscalyear.read', 'ALL'],
         ]),
       ).map((i) => i.id),
-    ).toEqual(['accueil', 'plan-comptable']);
+    ).toEqual(['accueil', 'exercices', 'plan-comptable']);
     expect(activeNav(FINANCE_NAV, '/plan-comptable')?.id).toBe('plan-comptable');
+    expect(activeNav(FINANCE_NAV, '/exercices')?.id).toBe('exercices');
     expect(
       visibleNav(
         profile([
@@ -164,5 +168,32 @@ describe('plan de comptes (R1b-1, D109)', () => {
     expect(source).toContain('{AVERTISSEMENT_PROVISOIRE}');
     expect(source).not.toMatch(/method:\s*'(POST|PUT|PATCH|DELETE)'/);
     expect(droitLisible(DROIT_PLAN)).toBe('Consulter le plan de comptes');
+  });
+});
+
+describe('dossier et exercices (R1b-2)', () => {
+  const ex = (debut: string, fin: string, statut: 'OUVERT' | 'CLOS' = 'OUVERT'): Exercice => ({ id: debut, debut, fin, statut, closLe: null, periodes: [] });
+
+  it('dates lues sans fuseau : mois, date courte, fin à douze mois', () => {
+    expect(libelleMois('2026-03-01')).toBe('mars 2026');
+    expect(libelleMois('2026-08-01', true)).toBe('août 2026');
+    expect(dateCourte('2026-12-31')).toBe('31/12/2026');
+    expect(finParDefaut('2027-01-01')).toBe('2027-12-31');
+  });
+
+  it('début imposé par le dernier exercice ; deux ouverts au plus', () => {
+    expect(debutSuivant([])).toBeNull();
+    expect(debutSuivant([ex('2026-01-01', '2026-12-31', 'CLOS'), ex('2027-01-01', '2027-06-30')])).toBe('2027-07-01');
+    expect(peutOuvrirEncore([ex('2026-01-01', '2026-12-31')])).toBe(true);
+    expect(peutOuvrirEncore([ex('2026-01-01', '2026-12-31'), ex('2027-01-01', '2027-12-31')])).toBe(false);
+  });
+
+  it('écran : ouverture derrière son droit, aucune clôture avant les réponses du RAF (D108)', () => {
+    const source = readFileSync(join(__dirname, '../app/(app)/exercices/page.tsx'), 'utf8');
+    expect(source).toContain('can(profile, DROIT_OUVRIR)');
+    expect(DROIT_OUVRIR).toBe('finance.fiscalyear.open');
+    expect(source).not.toMatch(/>\s*Clôturer/);
+    expect(source).not.toContain('/cloture');
+    expect(droitLisible('finance.fiscalyear.open')).toBe('Ouvrir l’exercice suivant');
   });
 });
