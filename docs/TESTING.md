@@ -40,6 +40,7 @@ Mis à jour **à chaque lot**, en même temps que le code (règle posée le 2026
 
 | Lot | Tests unitaires API | Intégration (PostgreSQL jetable) | Interface | Mutants tués | Navigateur réel (Edge + axe) |
 |---|---|---|---|---|---|
+| R1b-1 — plan de comptes provisoire (D109) | API Finance 14 nouveaux, accès (droit des huit rôles), `finance-web` 15 | API Finance **56 / 56** (`plan-comptable` 5) | écran « Plan de comptes » (lecture seule, avertissement provisoire) | **10 / 10** | non joué (écran) ; pile jetable avec le vrai plan : API ✔ (224 comptes, filtres, 401, 404), reprise sans changement ✔ |
 | Correction D222 — rôle d'exécution de la V1 d'un bloc | — | API d'origine `role-execution` **2 / 2** (lancé à la main : Jest n'y trouve pas les tests dans un chemin en `.claude`) | — | — (même script que D220, déjà muté) | sans objet (pile V1 démarrée par la CI) |
 | Correction D221 — contrôle d'intégrité de la chaîne (D103) | API Finance 32, accès 56 | API Finance **50 / 50** (`controle-integrite` 10), comptes **187 / 187** | — | **15 / 15** | sans objet (aucun écran) |
 | Correction D223 — bandeau d'alerte d'intégrité (D104) | API Finance 37, `finance-web` 12 | API Finance **51 / 51** (alertes) | navigateur : bandeau affiché puis levé (pile locale) | **10 / 10** | bandeau : rôle `role="alert"`, titre de niveau 2 (lecture du code) |

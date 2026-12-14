@@ -281,6 +281,8 @@ describe('Rôles de la plateforme Finance (D98, D100)', () => {
         .sort();
     expect(titulaires('finance.integrity.read')).toEqual([RoleCode.FinAccountant, RoleCode.FinController, RoleCode.FinManager].sort());
     expect(titulaires('finance.integrity.run')).toEqual([RoleCode.FinController, RoleCode.FinManager].sort());
+    // R1b-1 (D109) : les huit rôles Finance consultent le plan de comptes, et eux seuls.
+    expect(titulaires('finance.accounts.read')).toEqual([...ROLES_FINANCE].sort());
     for (const role of [RoleCode.FinController, RoleCode.FinManager, RoleCode.FinAccountant]) {
       for (const g of resolveGrants(role).filter((x) => x.permission.startsWith('finance.integrity.'))) expect([role, g.scope]).toEqual([role, Scope.All]);
     }

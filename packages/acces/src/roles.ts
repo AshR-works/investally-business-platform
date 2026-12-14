@@ -520,24 +520,33 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     g('iam.session.read', Own),
     g('iam.session.revoke', Own),
   ],
-  // Finance (D98, D100) : pour l'instant le seul droit d'entrée ; chaque module ajoutera ses droits, rôle par rôle.
-  [RoleCode.FinViewer]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
-  [RoleCode.FinRequester]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
-  [RoleCode.FinApprover]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
-  [RoleCode.FinClerk]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  // Finance (D98, D100) : droit d'entrée, puis les droits de chaque module, rôle par rôle. R1b-1 (D109, valeur par défaut à confirmer) :
+  // les huit rôles consultent le plan de comptes, qui n'a rien de confidentiel.
+  [RoleCode.FinViewer]: [g('finance.workspace.read', All), g('finance.accounts.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinRequester]: [g('finance.workspace.read', All), g('finance.accounts.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinApprover]: [g('finance.workspace.read', All), g('finance.accounts.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinClerk]: [g('finance.workspace.read', All), g('finance.accounts.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
   // D103 (valeurs par défaut à confirmer) : le comptable lit la trace des contrôles d'intégrité ; le responsable comptable et le
   // contrôleur la lisent et lancent un contrôle.
-  [RoleCode.FinAccountant]: [g('finance.workspace.read', All), g('finance.integrity.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinAccountant]: [
+    g('finance.workspace.read', All),
+    g('finance.accounts.read', All),
+    g('finance.integrity.read', All),
+    g('iam.session.read', Own),
+    g('iam.session.revoke', Own),
+  ],
   [RoleCode.FinManager]: [
     g('finance.workspace.read', All),
+    g('finance.accounts.read', All),
     g('finance.integrity.read', All),
     g('finance.integrity.run', All),
     g('iam.session.read', Own),
     g('iam.session.revoke', Own),
   ],
-  [RoleCode.FinSignatory]: [g('finance.workspace.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinSignatory]: [g('finance.workspace.read', All), g('finance.accounts.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
   [RoleCode.FinController]: [
     g('finance.workspace.read', All),
+    g('finance.accounts.read', All),
     g('finance.integrity.read', All),
     g('finance.integrity.run', All),
     g('iam.session.read', Own),

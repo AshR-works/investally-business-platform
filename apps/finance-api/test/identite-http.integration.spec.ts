@@ -43,7 +43,7 @@ describeDb('Identité de l’API Finance (HTTP + PostgreSQL + faux service des c
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
       utilisateur: user.id,
-      droits: ['finance.integrity.read', 'finance.integrity.run', 'finance.workspace.read', 'iam.session.read', 'iam.session.revoke'],
+      droits: ['finance.accounts.read', 'finance.integrity.read', 'finance.integrity.run', 'finance.workspace.read', 'iam.session.read', 'iam.session.revoke'],
     });
     expect(JSON.stringify(res.body)).not.toContain('@');
   });

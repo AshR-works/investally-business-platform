@@ -12,10 +12,13 @@ export interface FinanceNavItem {
 }
 
 /**
- * Menu de l'application Finance (D100, R1a-1) : l'accueil seulement. Les entrées comptables (plan de comptes, journaux, pièces…)
- * s'ajoutent avec chaque module, chacune derrière son propre droit ; aucune autre plateforme n'est listée ici (IW-1, D82).
+ * Menu de l'application Finance (D100, R1a-1) : l'accueil, puis une entrée par module comptable, chacune derrière son propre droit
+ * (plan de comptes : R1b-1, D109) ; aucune autre plateforme n'est listée ici (IW-1, D82).
  */
-export const FINANCE_NAV: readonly FinanceNavItem[] = [{ id: 'accueil', label: 'Accueil', href: '/', icon: 'grid', permission: 'finance.workspace.read' }];
+export const FINANCE_NAV: readonly FinanceNavItem[] = [
+  { id: 'accueil', label: 'Accueil', href: '/', icon: 'grid', permission: 'finance.workspace.read' },
+  { id: 'plan-comptable', label: 'Plan de comptes', href: '/plan-comptable', icon: 'doc', permission: 'finance.accounts.read' },
+];
 
 /** Entrées du menu visibles pour ce profil. */
 export const visibleNav = (profile: Profile | null): FinanceNavItem[] => FINANCE_NAV.filter((item) => can(profile, item.permission));

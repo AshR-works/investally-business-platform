@@ -114,6 +114,7 @@ export const RESOURCE_LABELS: Record<string, string> = {
   'hr.presence': 'Présences déclaratives du personnel',
   'finance.workspace': 'Plateforme Finance',
   'finance.integrity': 'Contrôle d’intégrité des écritures',
+  'finance.accounts': 'Plan de comptes',
   'reporting.dashboard': 'Tableaux de bord',
   'reporting.kpi': 'Indicateurs',
   'reporting.report': 'Rapports',
