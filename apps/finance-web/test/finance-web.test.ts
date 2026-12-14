@@ -19,7 +19,7 @@ import {
   saisieDe,
   adressePieces,
 } from '../lib/ecritures';
-import { adresseEdition, DROIT_EXPORTER, periodeParDefaut, soldeSigne } from '../lib/editions';
+import { adresseEdition, DROIT_EXPORTER, FORMATS, periodeParDefaut, soldeSigne } from '../lib/editions';
 import { dateCourte, debutSuivant, DROIT_OUVRIR, type Exercice, finParDefaut, libelleMois, peutOuvrirEncore } from '../lib/exercices';
 import { adresseComptes, AVERTISSEMENT_PROVISOIRE, CLASSES, DROIT_PLAN, ouiNon } from '../lib/plan-comptable';
 import { PERMISSIONS } from '../../../packages/acces/src/permission-catalog';
@@ -356,7 +356,13 @@ describe('éditions (R1d)', () => {
     const f = { exercice: 'e', du: '2026-11-01', au: '2026-11-30', classe: '5', journal: 'j', compteDe: '4', compteA: '5' };
     expect(adresseEdition('d', 'balance', f)).toBe('/dossiers/d/editions/balance?exercice=e&du=2026-11-01&au=2026-11-30&classe=5');
     expect(adresseEdition('d', 'grand-livre', f)).toBe('/dossiers/d/editions/grand-livre?exercice=e&du=2026-11-01&au=2026-11-30&compteDe=4&compteA=5');
-    expect(adresseEdition('d', 'journal', f, true)).toBe('/dossiers/d/editions/journal/csv?exercice=e&du=2026-11-01&au=2026-11-30&journal=j');
+    expect(adresseEdition('d', 'journal', f, 'csv')).toBe('/dossiers/d/editions/journal/csv?exercice=e&du=2026-11-01&au=2026-11-30&journal=j');
+    expect(adresseEdition('d', 'balance', f, 'pdf')).toBe('/dossiers/d/editions/balance/pdf?exercice=e&du=2026-11-01&au=2026-11-30&classe=5');
+    expect(FORMATS.map((x) => [x.value, x.label])).toEqual([
+      ['csv', 'CSV'],
+      ['pdf', 'PDF'],
+      ['xlsx', 'Excel'],
+    ]);
   });
 
   it('solde signé : D débiteur, C créditeur', () => {
@@ -371,11 +377,12 @@ describe('éditions (R1d)', () => {
     const css = readFileSync(join(__dirname, '../../../packages/ui/styles/ecrans-communs.css'), 'utf8');
     expect(DROIT_EXPORTER).toBe('finance.report.export');
     expect(source).toContain('const peutExporter = can(profile, DROIT_EXPORTER);');
-    expect(source).toContain('{peutExporter && (');
+    expect(source).toContain('{peutExporter &&');
+    expect(source).toContain('onClick={() => void exporter(f.value)}');
     expect(source).toContain("document.body.dataset.print = 'edition';");
     expect(source).toContain('className="edition-imprimable');
     expect(css).toContain("body[data-print='edition'] .edition-imprimable");
     expect(source).toContain('pièces validées seulement');
-    expect(droitLisible('finance.report.export')).toBe('Exporter les éditions comptables (CSV, tracé)');
+    expect(droitLisible('finance.report.export')).toBe('Exporter les éditions comptables (CSV, PDF, Excel ; tracé)');
   });
 });

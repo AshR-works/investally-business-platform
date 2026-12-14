@@ -64,14 +64,14 @@ export function periodeParDefaut(exercice: { debut: string; fin: string }, aujou
   return { du: exercice.debut, au };
 }
 
-/** Seuls les filtres de l'édition choisie partent : la classe pour la balance, la plage de comptes pour le grand livre, le journal pour le journal. */
-export function adresseEdition(dossierId: string, nom: NomEdition, f: FiltreEdition, csv = false): string {
+/** Seuls les filtres de l'édition choisie partent ; avec un format, l'adresse de l'export : la classe pour la balance, la plage de comptes pour le grand livre, le journal pour le journal. */
+export function adresseEdition(dossierId: string, nom: NomEdition, f: FiltreEdition, format?: FormatExport): string {
   const q = new URLSearchParams({ exercice: f.exercice, du: f.du, au: f.au });
   if (nom === 'balance' && f.classe) q.set('classe', f.classe);
   if (nom === 'grand-livre' && f.compteDe) q.set('compteDe', f.compteDe);
   if (nom === 'grand-livre' && f.compteA) q.set('compteA', f.compteA);
   if (nom === 'journal' && f.journal) q.set('journal', f.journal);
-  return `/dossiers/${encodeURIComponent(dossierId)}/editions/${nom}${csv ? '/csv' : ''}?${q.toString()}`;
+  return `/dossiers/${encodeURIComponent(dossierId)}/editions/${nom}${format ? `/${format}` : ''}?${q.toString()}`;
 }
 
 /** Solde progressif signé → « 1 200 000 D » ou « 300 000 C » ; zéro sans côté. */
@@ -82,11 +82,19 @@ export function soldeSigne(solde: number, format: (n: number) => string): string
 
 export const lireEdition = <T>(dossierId: string, nom: NomEdition, f: FiltreEdition): Promise<T> => api<T>(adresseEdition(dossierId, nom, f));
 
-/** Télécharge l'export CSV : le serveur contrôle le droit et trace l'export ; le navigateur enregistre le fichier. */
-export async function exporterCsv(dossierId: string, nom: NomEdition, f: FiltreEdition): Promise<string> {
-  const blob = await api<Blob>(adresseEdition(dossierId, nom, f, true), { blob: true });
-  const fichier = `finance-${nom}-${f.du}-au-${f.au}.csv`;
-  const url = URL.createObjectURL(new Blob([blob], { type: 'text/csv;charset=utf-8' }));
+export type FormatExport = 'csv' | 'pdf' | 'xlsx';
+/** Formats d'export (R1d-2, D112) : CSV pour tableur, PDF avec report de page, classeur Excel. */
+export const FORMATS: readonly { value: FormatExport; label: string; type: string }[] = [
+  { value: 'csv', label: 'CSV', type: 'text/csv;charset=utf-8' },
+  { value: 'pdf', label: 'PDF', type: 'application/pdf' },
+  { value: 'xlsx', label: 'Excel', type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+];
+
+/** Télécharge l'export : le serveur contrôle le droit et trace l'export ; le navigateur enregistre le fichier. */
+export async function exporterEdition(dossierId: string, nom: NomEdition, f: FiltreEdition, format: FormatExport): Promise<string> {
+  const blob = await api<Blob>(adresseEdition(dossierId, nom, f, format), { blob: true });
+  const fichier = `finance-${nom}-${f.du}-au-${f.au}.${format}`;
+  const url = URL.createObjectURL(new Blob([blob], { type: FORMATS.find((x) => x.value === format)!.type }));
   const lien = document.createElement('a');
   lien.href = url;
   lien.download = fichier;

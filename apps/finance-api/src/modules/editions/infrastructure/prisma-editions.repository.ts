@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../platform/prisma.service';
-import type { EditionsRepository, PeriodeEdition } from '../application/ports';
+import type { DossierEdition, EditionsRepository, PeriodeEdition } from '../application/ports';
 import type { CompteMouvemente, ExerciceBornes, Mouvement, PieceJournal } from '../domain/editions';
 
 /** Numéro affiché d'une pièce validée : code du journal, année de début de l'exercice, six chiffres (D111). */
@@ -19,8 +19,8 @@ const n = (v: string | number | bigint): number => Number(v);
 export class PrismaEditions implements EditionsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async dossierExiste(dossierId: string): Promise<boolean> {
-    return (await this.prisma.db.dossier.count({ where: { id: dossierId } })) > 0;
+  async dossier(dossierId: string): Promise<DossierEdition | null> {
+    return this.prisma.db.dossier.findUnique({ where: { id: dossierId }, select: { raisonSociale: true, devise: true } });
   }
 
   async exercice(dossierId: string, exerciceId: string): Promise<ExerciceBornes | null> {

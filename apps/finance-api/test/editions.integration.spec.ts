@@ -1,3 +1,4 @@
+import ExcelJS from 'exceljs';
 import { Pool } from 'pg';
 import { RoleCode, ROLES_FINANCE } from '@investally/acces';
 import { Api, createUserWithRoles, mfaSession, startRbacApp } from './support/rbac-http';
@@ -207,8 +208,42 @@ describeDb('Éditions comptables (R1d)', () => {
       d.id,
     ]);
     expect(audit.map((a) => a.new_value.edition)).toEqual(['balance', 'grand-livre', 'journal']);
+    expect(audit.map((a) => a.new_value.format)).toEqual(['CSV', 'CSV', 'CSV']);
     expect(audit[0]).toMatchObject({ user_id: userId, entity_type: 'Edition' });
     expect(audit[0].new_value).toMatchObject({ format: 'CSV', du: '2026-11-01', au: '2026-11-30', lignes: 4 });
+  });
+
+  it('export PDF (R1d-2, D112) : A4 paysage, nom daté, audit « PDF »', async () => {
+    const d = await jeu();
+    const { token } = await jeton([RoleCode.FinManager]);
+    const res = await edition(token, d, 'grand-livre/pdf');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('application/pdf');
+    expect(res.headers.get('content-disposition')).toBe('attachment; filename="finance-grand-livre-2026-11-01-au-2026-11-30.pdf"');
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(res.bytes.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(res.bytes.toString('latin1')).toMatch(/\/MediaBox \[0 0 841\.89 595\.28\]/);
+    const [audit] = await q(`SELECT new_value FROM audit.audit_logs WHERE entity_id = $1 AND action = 'EXPORT'`, [d.id]);
+    expect(audit.new_value).toMatchObject({ edition: 'grand-livre', format: 'PDF', lignes: 4 });
+  });
+
+  it('export Excel (R1d-2, D112) : nombres typés, totaux, formule restée texte, audit « XLSX »', async () => {
+    const d = await jeu();
+    const { token } = await jeton([RoleCode.FinController]);
+    const res = await edition(token, d, 'balance/xlsx');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    expect(res.headers.get('content-disposition')).toBe('attachment; filename="finance-balance-2026-11-01-au-2026-11-30.xlsx"');
+    const classeur = new ExcelJS.Workbook();
+    await classeur.xlsx.load(new Uint8Array(res.bytes).buffer as ArrayBuffer);
+    const feuille = classeur.getWorksheet('Balance générale')!;
+    expect(feuille.getCell('A2').value).toBe('Essai éditions · du 01/11/2026 au 30/11/2026 · pièces validées seulement · montants en XAF');
+    const lignes = Array.from({ length: 6 }, (_, i) => feuille.getRow(7 + i).values as unknown[]);
+    expect(lignes[2]).toEqual([undefined, '605000', '=HYPERLINK("http://exemple.invalid")', 0, 0, 300000, 0, 300000, 0]);
+    expect(feuille.getCell('B9').type).toBe(ExcelJS.ValueType.String);
+    expect(lignes[4]).toEqual([undefined, undefined, 'Total général', 1000000, 1000000, 800000, 800000, 1500000, 1500000]);
+    const [audit] = await q(`SELECT new_value FROM audit.audit_logs WHERE entity_id = $1 AND action = 'EXPORT'`, [d.id]);
+    expect(audit.new_value).toMatchObject({ edition: 'balance', format: 'XLSX', lignes: 4 });
   });
 
   it('droits : les huit rôles consultent ; comptable, responsable financier et contrôleur exportent (défauts à confirmer)', async () => {
@@ -218,6 +253,7 @@ describeDb('Éditions comptables (R1d)', () => {
       const { token } = await jeton([role]);
       expect([role, (await edition(token, d, 'balance')).status]).toEqual([role, 200]);
       expect([role, (await edition(token, d, 'journal/csv')).status]).toEqual([role, exportent.includes(role) ? 200 : 403]);
+      expect([role, (await edition(token, d, 'journal/pdf')).status]).toEqual([role, exportent.includes(role) ? 200 : 403]);
     }
   });
 
@@ -229,6 +265,8 @@ describeDb('Éditions comptables (R1d)', () => {
     expect((await edition(token, d, 'balance', { du: '2026-12-01' })).status).toBe(400);
     expect((await edition(token, d, 'balance', { classe: '0' })).status).toBe(400);
     expect((await edition(token, d, 'inventaire/csv')).status).toBe(400);
+    expect((await edition(token, d, 'balance/docx')).status).toBe(400);
+    expect((await edition(token, { id: d.id, exercice: autre.exercice }, 'balance/pdf')).status).toBe(404);
     expect((await edition(token, { id: d.id, exercice: autre.exercice }, 'balance')).status).toBe(404);
     expect((await edition(token, { id: '00000000-0000-4000-8000-000000000000', exercice: d.exercice }, 'balance')).status).toBe(404);
     expect((await edition(undefined, d, 'balance')).status).toBe(401);

@@ -13,7 +13,9 @@ import {
   type Balance,
   DROIT_EXPORTER,
   EDITIONS,
-  exporterCsv,
+  exporterEdition,
+  FORMATS,
+  type FormatExport,
   type FiltreEdition,
   type GrandLivre,
   type JournalEdition,
@@ -87,10 +89,10 @@ export default function Editions() {
     }
   }
 
-  async function exporter() {
+  async function exporter(format: FormatExport) {
     setBusy(true);
     try {
-      const fichier = await exporterCsv(dossierId, nom, filtre);
+      const fichier = await exporterEdition(dossierId, nom, filtre, format);
       setAnnonce(`Export enregistré : ${fichier}. Il est tracé dans le journal d’audit.`);
       setErreur(null);
     } catch (error) {
@@ -254,11 +256,12 @@ export default function Editions() {
               </button>
               {resultat && (
                 <>
-                  {peutExporter && (
-                    <button type="button" className="secondary" onClick={() => void exporter()} disabled={busy}>
-                      Exporter en CSV
-                    </button>
-                  )}
+                  {peutExporter &&
+                    FORMATS.map((f) => (
+                      <button key={f.value} type="button" className="secondary" onClick={() => void exporter(f.value)} disabled={busy}>
+                        Exporter en {f.label}
+                      </button>
+                    ))}
                   <button type="button" className="secondary" onClick={imprimer}>
                     Imprimer
                   </button>

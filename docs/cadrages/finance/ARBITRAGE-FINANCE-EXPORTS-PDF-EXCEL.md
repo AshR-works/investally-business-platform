@@ -50,4 +50,4 @@ Calcul :
 Sous-décision, si B ou C : donnez-vous votre accord pour installer `pdfkit` et `exceljs` (versions figées) dans l'API Finance ?
 
 ## Décision
-**B**, décidée par la Direction produit le 2026-12-14 (D112) : lot R1d-2. La sous-décision sur l'installation de `pdfkit` et `exceljs` reste **en attente** : rien n'est installé avant l'accord.
+**B**, décidée par la Direction produit le 2026-12-14 (D112) : lot R1d-2. Installation de `pdfkit` et `exceljs` accordée le même jour (D113) ; livré au lot R1d-2 ([recette](../../SPRINT-FIN-R1D2-RECETTE.md)).

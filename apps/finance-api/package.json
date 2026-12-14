@@ -27,8 +27,10 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "dotenv": "^18.0.8",
+    "exceljs": "4.4.0",
     "helmet": "8.3.0",
     "jose": "5.10.0",
+    "pdfkit": "0.20.2",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
@@ -37,6 +39,7 @@
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.5",
+    "@types/pdfkit": "0.17.7",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "embedded-postgres": "17.10.0-beta.17",

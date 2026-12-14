@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Route** | `/editions` de l'application Finance (`apps/finance-web`, port 3004 en local) ; API `GET /api/v1/dossiers/:id/editions/{balance, grand-livre, journal}` et `…/csv` |
-| **Livrée par** | R1d (FIN-EDI-01, FIN-EDI-03 en partie, format D111) |
+| **Livrée par** | R1d (FIN-EDI-01, FIN-EDI-03 en partie, format D111) ; exports PDF et Excel : R1d-2 (D112) |
 | **Accès** | Session **Finance** avec second facteur ; consultation `finance.report.read` (huit rôles), export `finance.report.export` (comptable, responsable financier, contrôleur) : valeurs par défaut à confirmer |
 | **Rôles de test** | `comptable@` (consulte et exporte), `demandeur@` (consulte), `saisie@` (saisit le jeu d'essai), `rh@` (sans rôle Finance) |
 
@@ -25,6 +25,8 @@ Pile neuve avec le plan déposé. Les 20 pièces du jeu d'essai corrigé sont sa
 | 8 | **Export CSV** | Avec `comptable@`, « Exporter en CSV », ouvrir le fichier dans Excel ou LibreOffice. | Accents lisibles, colonnes séparées, lignes de total ; message « Export enregistré … tracé dans le journal d'audit » | ☐ (API : ✔ 200) | |
 | 9 | **Pas d'export sans droit** | Avec `demandeur@`. | Pas de bouton « Exporter en CSV » | ☐ (API : ✔ 403) | |
 | 10 | **Impression** | « Imprimer », aperçu, puis « Enregistrer en PDF ». | Seule l'édition est imprimée, en noir sur blanc, en-têtes de colonnes répétés sur chaque page ; menu et filtres absents | ☐ | |
+| 12 | **Export PDF** (R1d-2) | Avec `comptable@`, balance de l'exercice, « Exporter en PDF », ouvrir le fichier. | A4 paysage ; titre, dossier, période, « pièces validées seulement », devise, date d'édition ; titres de colonnes sur chaque page ; « À reporter » en pied et « Report » en tête de la page suivante, du même montant ; « Page n / N » ; totaux et solde net groupés sur la dernière page | ☐ (unitaires et intégration : ✔ ; aperçu rendu et relu : ✔) | 2026-12-14, équipe technique (aperçu) |
+| 13 | **Export Excel** (R1d-2) | « Exporter en Excel », ouvrir dans Excel ou LibreOffice. | En-tête du dossier ; titres de colonnes figés ; montants en nombres (somme possible), zéros masqués dans le détail ; totaux en gras ; un intitulé commençant par « = » reste du texte | ☐ (intégration : ✔) | |
 | 11 | **Sans rôle Finance** | Se connecter avec `rh@`. | Pas de session Finance | ☐ | |
 
 ## Accessibilité

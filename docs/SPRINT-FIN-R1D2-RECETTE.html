@@ -1,0 +1,48 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>R1d-2 — Exports PDF et Excel des éditions : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>R1d-2 — Exports PDF et Excel des éditions : recette</h1>
+<p><em>Branche <code>sprint/fin-r1d2-exports-pdf-excel</code> (partie de <code>sprint/fin-r1d-editions</code>) · 2026-12-14 · FIN-EDI-03 · décisions D112 (option B) et D113 (installation) · lot précédent : <a href="SPRINT-FIN-R1D-RECETTE.html">R1d</a></em></p>
+<p>Ce lot complète les éditions de R1d (balance générale, grand livre, journal) par deux exports produits <strong>par l'API Finance</strong> : un <strong>PDF</strong> au format retenu par D111, avec report de page, et un <strong>classeur Excel</strong>. Ils passent par le même droit <code>finance.report.export</code> et le même audit que le CSV.</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Tableau commun</strong> (<code>application/tableaux.ts</code>)</td><td>Une seule description de chaque édition (colonnes, lignes de détail, de report et de total, colonnes reportées de page en page). Le CSV, le PDF et le classeur en sont tirés et ne peuvent pas diverger ; le CSV de R1d est inchangé.</td></tr>
+<tr><td><strong>Port <code>GenerateurDocument</code></strong></td><td>Le service ne connaît que ce port. Les deux bibliothèques vivent derrière lui, dans l'infrastructure : on les remplace sans toucher aux éditions.</td></tr>
+<tr><td><strong>PDF</strong> (pdfkit 0.20.2)</td><td>A4 paysage, polices standard. En-tête sur chaque page : titre, dossier, période, « pièces validées seulement », devise, filtres, date et heure d'édition (heure de Douala). Titres de colonnes répétés sur chaque page. <strong>Report de page</strong> : la page se ferme sur « À reporter » (cumul depuis la première page des colonnes de mouvements) et la suivante s'ouvre sur « Report » du même montant. Les totaux qui ferment le tableau restent avec la dernière ligne de détail. « Page n / N » en pied. Montants groupés par milliers ; zéros laissés vides dans le détail ; dates JJ/MM/AAAA. Compressé.</td></tr>
+<tr><td><strong>Classeur Excel</strong> (exceljs 4.4.0)</td><td>Une feuille par édition, avec l'en-tête du dossier. Titres de colonnes en gras, <strong>figés</strong> et répétés à l'impression ; impression en paysage sur une page de large. Montants en <strong>nombres</strong> (format avec séparateur de milliers, zéros masqués dans le détail), dates en dates, totaux en gras, reports en italique. Une chaîne est toujours écrite comme du texte, jamais comme une formule.</td></tr>
+<tr><td><strong>Routes</strong></td><td><code>GET /dossiers/:id/editions/{balance, grand-livre, journal}/{csv, pdf, xlsx}</code> : un format inconnu donne 400. Nom de fichier daté par la période ; <code>Cache-Control: no-store</code>, <code>nosniff</code>, CSP <code>default-src 'none'</code>. L'audit « EXPORT » note le format (<code>CSV</code>, <code>PDF</code>, <code>XLSX</code>).</td></tr>
+<tr><td><strong>Écran</strong></td><td>« Exporter en CSV », « Exporter en PDF » et « Exporter en Excel », réservés au droit d'export.</td></tr>
+<tr><td><strong>Dépendances</strong> (D113)</td><td><code>pdfkit</code> 0.20.2 et <code>exceljs</code> 4.4.0, versions figées, aucun script d'installation. Une faille haute (<code>unzipper</code>) et une moyenne (<code>uuid</code>) des dépendances d'exceljs sont corrigées par <code>overrides</code>. Une faille moyenne (<code>glob</code>, non atteinte) reste et est inscrite en dette (D228).</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-14)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Unitaires de l'API Finance (module <code>editions</code>)</td><td><strong>17</strong> : 7 de R1d ; <strong>6</strong> de mise en page (une page, plusieurs pages avec cumul repris, lignes non cumulées exclues, sans colonne cumulée, ligne trop haute, total final gardé avec la dernière ligne) ; <strong>4</strong> des générateurs (montants ; PDF relu : en-tête, « Page n / N », autant de « À reporter » et de « Report » que de changements de page, mêmes montants ; compression ; classeur relu par exceljs : en-tête, nombres, formats, titres figés, texte jamais formule)</td></tr>
+<tr><td>Intégration (base jetable)</td><td><code>editions</code> <strong>8 / 8</strong>, dont 2 nouveaux : PDF (en-têtes HTTP, A4 paysage, audit « PDF ») et classeur (relu : en-tête, ligne du compte à formule restée texte, total général, audit « XLSX ») ; droits PDF des huit rôles ; 400 format inconnu ; 404 exercice d'un autre dossier. Intégration complète de l'API Finance : <strong>81 / 81</strong>.</td></tr>
+<tr><td>Aperçu relu à l'œil</td><td>Balance fictive de 120 comptes (8 pages) et grand livre de 60 lignes (3 pages) rendus en images et relus. Reports vérifiés à la main (153 000 puis 595 000 ; dernière page : 7 021 000 + 119 000 = 7 140 000). Un défaut trouvé et corrigé : le total général tombait seul sur une dernière page avec le seul report.</td></tr>
+<tr><td><code>finance-web</code></td><td><strong>30 / 30</strong> (adresses des formats, boutons d'export).</td></tr>
+<tr><td><strong>Mutants</strong></td><td><code>scripts/mutants/fin-r1d2-exports.py</code> : <strong>9 / 9 tués</strong>. Ceux de R1d (<code>fin-r1d-editions.py</code>) rejoués : <strong>13 / 13 tués</strong></td></tr>
+<tr><td>Qualité</td><td>Types, architecture (aucune violation, 1 060 modules), Prettier et ESLint propres. Unitaires : finance-api 90, accès 56, comptes 496, RH 249, CRM API 1 533 (1 ignoré), CRM web 864, hr-web 47, admin-web 26, finance-web 30.</td></tr>
+<tr><td>Essai sur pile jetable</td><td>Pile neuve recompilée, plan reçu : les 20 pièces saisies par <code>saisie@</code> et validées par <code>comptable@</code>. Balance, grand livre et journal identiques à R1d (aucun écart avec le jeu d'essai). Exports par <code>comptable@</code> : PDF de la balance (1 page), du grand livre (4 pages), du journal (3 pages), classeur de la balance, tous en 200 avec le bon type. Export PDF refusé à <code>demandeur@</code> (403). Les PDF obtenus ont été rendus en images et relus : banque 8 175 000, caisse 680 000, totaux 20 082 708, solde net 0 ; report du journal 13 520 000 de chaque côté, vérifié à la main.</td></tr>
+</tbody></table></div>
+<h2>Limites</h2>
+<ul><li><strong>Polices standard</strong> : un caractère hors du codage WinAnsi (alphabet non latin, symbole rare) s'imprime mal ; les accents français passent (D229). Le choix d'une police avec le design reste à faire.</li><li><strong>pdfkit figé en 0.20.2</strong> : la 0.21 ne se charge pas dans Jest sous Node 22 (D228).</li><li><strong>Plafond inchangé</strong> de 20 000 lignes par édition ; le PDF d'un grand livre de cette taille fait plusieurs centaines de pages.</li><li>Les fichiers n'ont <strong>pas été ouverts dans Excel ni dans un lecteur PDF</strong> par l'équipe technique : le classeur a été relu par la bibliothèque et le PDF rendu en images. Scénarios 12 et 13 de la <a href="tests/interfaces/76-editions-finance.html">fiche 76</a> à jouer.</li></ul></main></body></html>
