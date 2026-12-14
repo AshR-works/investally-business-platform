@@ -19,6 +19,7 @@ import {
   saisieDe,
   adressePieces,
 } from '../lib/ecritures';
+import { adresseEdition, DROIT_EXPORTER, FORMATS, periodeParDefaut, soldeSigne } from '../lib/editions';
 import { dateCourte, debutSuivant, DROIT_OUVRIR, type Exercice, finParDefaut, libelleMois, peutOuvrirEncore } from '../lib/exercices';
 import { adresseComptes, AVERTISSEMENT_PROVISOIRE, CLASSES, DROIT_PLAN, ouiNon } from '../lib/plan-comptable';
 import { PERMISSIONS } from '../../../packages/acces/src/permission-catalog';
@@ -42,11 +43,12 @@ const profile = (grants: [string, 'OWN' | 'TEAM' | 'ALL'][]): Profile => ({
 });
 
 describe('menu de l’application Finance (D100, R1a-1)', () => {
-  it('chaque entrée derrière son droit : accueil, dossier et exercices (R1b-2), écritures (R1c-1), plan de comptes (R1b-1)', () => {
+  it('chaque entrée derrière son droit : accueil, dossier et exercices (R1b-2), écritures (R1c), éditions (R1d), plan de comptes (R1b-1)', () => {
     expect(FINANCE_NAV.map((i) => [i.id, i.href, i.permission])).toEqual([
       ['accueil', '/', 'finance.workspace.read'],
       ['exercices', '/exercices', 'finance.fiscalyear.read'],
       ['ecritures', '/ecritures', 'finance.entry.read'],
+      ['editions', '/editions', 'finance.report.read'],
       ['plan-comptable', '/plan-comptable', 'finance.accounts.read'],
     ]);
     expect(visibleNav(profile([['finance.workspace.read', 'ALL']])).map((i) => i.id)).toEqual(['accueil']);
@@ -57,9 +59,10 @@ describe('menu de l’application Finance (D100, R1a-1)', () => {
           ['finance.accounts.read', 'ALL'],
           ['finance.fiscalyear.read', 'ALL'],
           ['finance.entry.read', 'ALL'],
+          ['finance.report.read', 'ALL'],
         ]),
       ).map((i) => i.id),
-    ).toEqual(['accueil', 'exercices', 'ecritures', 'plan-comptable']);
+    ).toEqual(['accueil', 'exercices', 'ecritures', 'editions', 'plan-comptable']);
     expect(activeNav(FINANCE_NAV, '/plan-comptable')?.id).toBe('plan-comptable');
     expect(activeNav(FINANCE_NAV, '/exercices')?.id).toBe('exercices');
     expect(
@@ -338,5 +341,48 @@ describe('validation et contrepassation (R1c-2)', () => {
     expect(actionsPossibles(validee, 'c', tous)).toMatchObject({ modifier: false, valider: false, pourquoiPasValider: null, contrepasser: true });
     expect(actionsPossibles(validee, 'c', { saisir: false, valider: true }).contrepasser).toBe(false);
     expect(actionsPossibles(piece({ statut: 'VALIDEE', contrepassation: { id: 'x', numero: null } }), 'c', tous).contrepasser).toBe(false);
+  });
+});
+
+describe('éditions (R1d)', () => {
+  it('période par défaut : du début de l’exercice à aujourd’hui, ou toute l’année hors exercice', () => {
+    const ex = { debut: '2026-01-01', fin: '2026-12-31' };
+    expect(periodeParDefaut(ex, '2026-11-14')).toEqual({ du: '2026-01-01', au: '2026-11-14' });
+    expect(periodeParDefaut(ex, '2027-02-01')).toEqual({ du: '2026-01-01', au: '2026-12-31' });
+    expect(periodeParDefaut(ex, '2025-06-01')).toEqual({ du: '2026-01-01', au: '2026-12-31' });
+  });
+
+  it('adresse : seuls les filtres de l’édition choisie partent ; export sur /csv', () => {
+    const f = { exercice: 'e', du: '2026-11-01', au: '2026-11-30', classe: '5', journal: 'j', compteDe: '4', compteA: '5' };
+    expect(adresseEdition('d', 'balance', f)).toBe('/dossiers/d/editions/balance?exercice=e&du=2026-11-01&au=2026-11-30&classe=5');
+    expect(adresseEdition('d', 'grand-livre', f)).toBe('/dossiers/d/editions/grand-livre?exercice=e&du=2026-11-01&au=2026-11-30&compteDe=4&compteA=5');
+    expect(adresseEdition('d', 'journal', f, 'csv')).toBe('/dossiers/d/editions/journal/csv?exercice=e&du=2026-11-01&au=2026-11-30&journal=j');
+    expect(adresseEdition('d', 'balance', f, 'pdf')).toBe('/dossiers/d/editions/balance/pdf?exercice=e&du=2026-11-01&au=2026-11-30&classe=5');
+    expect(FORMATS.map((x) => [x.value, x.label])).toEqual([
+      ['csv', 'CSV'],
+      ['pdf', 'PDF'],
+      ['xlsx', 'Excel'],
+    ]);
+  });
+
+  it('solde signé : D débiteur, C créditeur', () => {
+    const f = (n: number) => String(n);
+    expect(soldeSigne(1200, f)).toBe('1200 D');
+    expect(soldeSigne(-300, f)).toBe('300 C');
+    expect(soldeSigne(0, f)).toBe('0');
+  });
+
+  it('écran : export derrière son droit, impression de la seule édition, pièces validées annoncées', () => {
+    const source = readFileSync(join(__dirname, '../app/(app)/editions/page.tsx'), 'utf8');
+    const css = readFileSync(join(__dirname, '../../../packages/ui/styles/ecrans-communs.css'), 'utf8');
+    expect(DROIT_EXPORTER).toBe('finance.report.export');
+    expect(source).toContain('const peutExporter = can(profile, DROIT_EXPORTER);');
+    expect(source).toContain('{peutExporter &&');
+    expect(source).toContain('onClick={() => void exporter(f.value)}');
+    expect(source).toContain("document.body.dataset.print = 'edition';");
+    expect(source).toContain('className="edition-imprimable');
+    expect(css).toContain("body[data-print='edition'] .edition-imprimable");
+    expect(source).toContain('pièces validées seulement');
+    expect(droitLisible('finance.report.export')).toBe('Exporter les éditions comptables (CSV, PDF, Excel ; tracé)');
   });
 });

@@ -67,6 +67,8 @@ export const RESOURCES: readonly ResourceDefinition[] = [
   // les journaux sont créés par une commande du serveur, sans droit web.
   { module: 'finance', resource: 'journal', label: 'Journaux comptables', actions: ['read'] },
   { module: 'finance', resource: 'entry', label: 'Écritures comptables', actions: ['read', 'create', 'validate'] },
+  // R1d (FIN-EDI) : balance, grand livre, journal ; l'export CSV est tracé.
+  { module: 'finance', resource: 'report', label: 'Éditions comptables', actions: ['read', 'export'] },
   // Reporting
   {
     module: 'reporting',

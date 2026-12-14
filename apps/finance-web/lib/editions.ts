@@ -1,0 +1,106 @@
+import { api } from '@investally/ui/lib/api';
+
+/** Droits des éditions (R1d, valeurs par défaut à confirmer) : consultation par les huit rôles, export par trois. */
+export const DROIT_EDITIONS = 'finance.report.read';
+export const DROIT_EXPORTER = 'finance.report.export';
+
+export type NomEdition = 'balance' | 'grand-livre' | 'journal';
+export const EDITIONS: readonly { value: NomEdition; label: string }[] = [
+  { value: 'balance', label: 'Balance générale' },
+  { value: 'grand-livre', label: 'Grand livre' },
+  { value: 'journal', label: 'Journal' },
+];
+
+export interface Montants {
+  debit: number;
+  credit: number;
+}
+
+export interface Balance {
+  lignes: { numero: string; libelle: string; anterieur: Montants; periode: Montants; soldeDebiteur: number; soldeCrediteur: number }[];
+  totaux: { anterieur: Montants; periode: Montants; soldesDebiteurs: number; soldesCrediteurs: number; soldeNet: number };
+  equilibree: boolean;
+}
+
+export interface GrandLivre {
+  comptes: {
+    numero: string;
+    libelle: string;
+    report: Montants;
+    lignes: { datePiece: string; journal: string; numeroPiece: string; libelle: string; debit: number; credit: number; solde: number }[];
+    totalPeriode: Montants;
+    soldeFinal: { debiteur: number; crediteur: number };
+  }[];
+  totalPeriode: Montants;
+}
+
+export interface JournalEdition {
+  pieces: {
+    journal: string;
+    numero: string;
+    datePiece: string;
+    libelle: string;
+    lignes: { compteNumero: string; compteLibelle: string; libelle: string | null; debit: number; credit: number }[];
+    total: Montants;
+  }[];
+  parJournal: { journal: string; pieces: number; total: Montants }[];
+  total: Montants;
+  equilibre: boolean;
+}
+
+export interface FiltreEdition {
+  exercice: string;
+  du: string;
+  au: string;
+  classe?: string;
+  journal?: string;
+  compteDe?: string;
+  compteA?: string;
+}
+
+/** Période par défaut : du début de l'exercice à aujourd'hui (ou à la fin de l'exercice s'il est passé ou à venir). */
+export function periodeParDefaut(exercice: { debut: string; fin: string }, aujourdhui: string): { du: string; au: string } {
+  const au = aujourdhui >= exercice.debut && aujourdhui <= exercice.fin ? aujourdhui : exercice.fin;
+  return { du: exercice.debut, au };
+}
+
+/** Seuls les filtres de l'édition choisie partent ; avec un format, l'adresse de l'export : la classe pour la balance, la plage de comptes pour le grand livre, le journal pour le journal. */
+export function adresseEdition(dossierId: string, nom: NomEdition, f: FiltreEdition, format?: FormatExport): string {
+  const q = new URLSearchParams({ exercice: f.exercice, du: f.du, au: f.au });
+  if (nom === 'balance' && f.classe) q.set('classe', f.classe);
+  if (nom === 'grand-livre' && f.compteDe) q.set('compteDe', f.compteDe);
+  if (nom === 'grand-livre' && f.compteA) q.set('compteA', f.compteA);
+  if (nom === 'journal' && f.journal) q.set('journal', f.journal);
+  return `/dossiers/${encodeURIComponent(dossierId)}/editions/${nom}${format ? `/${format}` : ''}?${q.toString()}`;
+}
+
+/** Solde progressif signé → « 1 200 000 D » ou « 300 000 C » ; zéro sans côté. */
+export function soldeSigne(solde: number, format: (n: number) => string): string {
+  if (solde === 0) return '0';
+  return `${format(Math.abs(solde))} ${solde > 0 ? 'D' : 'C'}`;
+}
+
+export const lireEdition = <T>(dossierId: string, nom: NomEdition, f: FiltreEdition): Promise<T> => api<T>(adresseEdition(dossierId, nom, f));
+
+export type FormatExport = 'csv' | 'pdf' | 'xlsx';
+/** Formats d'export (R1d-2, D112) : CSV pour tableur, PDF avec report de page, classeur Excel. */
+export const FORMATS: readonly { value: FormatExport; label: string; type: string }[] = [
+  { value: 'csv', label: 'CSV', type: 'text/csv;charset=utf-8' },
+  { value: 'pdf', label: 'PDF', type: 'application/pdf' },
+  { value: 'xlsx', label: 'Excel', type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+];
+
+/** Télécharge l'export : le serveur contrôle le droit et trace l'export ; le navigateur enregistre le fichier. */
+export async function exporterEdition(dossierId: string, nom: NomEdition, f: FiltreEdition, format: FormatExport): Promise<string> {
+  const blob = await api<Blob>(adresseEdition(dossierId, nom, f, format), { blob: true });
+  const fichier = `finance-${nom}-${f.du}-au-${f.au}.${format}`;
+  const url = URL.createObjectURL(new Blob([blob], { type: FORMATS.find((x) => x.value === format)!.type }));
+  const lien = document.createElement('a');
+  lien.href = url;
+  lien.download = fichier;
+  document.body.appendChild(lien);
+  lien.click();
+  lien.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return fichier;
+}

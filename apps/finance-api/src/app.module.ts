@@ -7,6 +7,7 @@ import { IdentiteModule } from './modules/identite';
 import { IntegriteModule } from './modules/integrite';
 import { PlanComptableModule } from './modules/plan-comptable';
 import { EcrituresModule } from './modules/ecritures';
+import { EditionsModule } from './modules/editions';
 import { ExercicesModule } from './modules/exercices';
 import { AppThrottlerGuard } from './platform/app-throttler.guard';
 import { OriginGuard } from './platform/origin.guard';
@@ -24,6 +25,7 @@ import { PlatformModule } from './platform/platform.module';
     PlanComptableModule,
     ExercicesModule,
     EcrituresModule,
+    EditionsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: OriginGuard },

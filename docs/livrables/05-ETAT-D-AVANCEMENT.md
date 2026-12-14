@@ -42,7 +42,7 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 | 12 bis | Profil « Manager d'équipe », présences reprises, congés à 30 jours (D83, D84) | RH | ✅ RH-5a à RH-5c (2026-12-07) ; MGR-2, MGR-4 à MGR-6 à confirmer |
 | 12 ter | Lot des comptes : code commun, service des comptes, API RH, applications web, Administration séparée (CPT-0 à CPT-4b) | Identité, Administration, RH | ✅ validé (2026-12-08 au 2026-12-11) ; valeurs par défaut D89 à D92, D94 à confirmer |
 | 13 | Préproduction : identité commune, Administration, RH, dont l'essai d'ensemble (CPT-5) | Identité, RH | ⏳ code prêt ; attend le serveur (PP-Q5) et les sous-domaines (PP-Q2) |
-| 14 | Finance V1 : socle comptable SYSCOHADA et dépenses (D96 à D98) | Finance | 🟡 cadrage R0 fusionné ; squelette R1a-1 (D100) et schéma comptable R1a-2 (D101, D102) validés ; contrôle d'intégrité chaque nuit et bandeau d'alerte (D103, D104) ; rôle d'exécution des API (D220, D222) ; R1b-1 plan de comptes provisoire, import et consultation (D109, D110, validé) ; R1b-2 dossier et exercices, ouverture de l'exercice suivant (validé) ; R1c-1 journaux et brouillons d'écriture (validé) ; R1c-2 validation, séparation saisie et validation, contrepassation (en recette) |
+| 14 | Finance V1 : socle comptable SYSCOHADA et dépenses (D96 à D98) | Finance | 🟡 cadrage R0 fusionné ; squelette R1a-1 (D100) et schéma comptable R1a-2 (D101, D102) validés ; contrôle d'intégrité chaque nuit et bandeau d'alerte (D103, D104) ; rôle d'exécution des API (D220, D222) ; R1b-1 plan de comptes provisoire, import et consultation (D109, D110, validé) ; R1b-2 dossier et exercices, ouverture de l'exercice suivant (validé) ; R1c-1 journaux et brouillons d'écriture (validé) ; R1c-2 validation, séparation saisie et validation, contrepassation (validé) ; R1d éditions : balance, grand livre, journal, export CSV (en recette) ; R1d-2 exports PDF et Excel (en recette, D112, D113) |
 | 15 | S6 Tableaux de bord et indicateurs | CRM | ⏳ |
 | 16 | Stocks / Assets | Assets | ⏳ |
 | 17 | S7 Durcissement et mise en production | — | ⤳ repris par le cadrage de la préprod et l'ordre de D82 |
@@ -81,7 +81,7 @@ Légende : ✅ validé · 🟦 livré, validation attendue · 🟡 en cours ou p
 | Déploiement par plateformes (compositions de `deploy/plateformes/`) | ❌ **non essayé** | CPT-5 reporté au serveur de préproduction (D95) |
 | Envoyer de vrais e-mails | ❌ **non testé** | relais Google décidé (D62), prérequis DNS et serveur absents |
 | Tableaux de bord et indicateurs | ⏳ | S6 |
-| Finance | 🟡 | squelette R1a-1 (D100) ; schéma comptable R1a-2 (D102) ; contrôle d'intégrité et bandeau d'alerte (D103, D104) ; plan de comptes provisoire R1b-1 (D109, D110) ; dossier et exercices R1b-2 ; journaux et brouillons d'écriture R1c-1 ; validation et contrepassation R1c-2 (en recette) |
+| Finance | 🟡 | squelette R1a-1 (D100) ; schéma comptable R1a-2 (D102) ; contrôle d'intégrité et bandeau d'alerte (D103, D104) ; plan de comptes provisoire R1b-1 (D109, D110) ; dossier et exercices R1b-2 ; journaux et brouillons d'écriture R1c-1 ; validation et contrepassation R1c-2 ; éditions R1d (en recette) |
 
 ## 5. Indicateurs de santé
 

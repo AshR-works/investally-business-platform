@@ -134,6 +134,17 @@ input[type='password']::-ms-reveal, input[type='password']::-ms-clear { display:
   body[data-print='codes'] .codes-print h1 { font-size: 1.4rem; }
   body[data-print='codes'] .codes-print ol { font-size: 1.2rem; line-height: 2; }
 }
+/* Impression d'une édition (Finance, R1d) : seule la zone `.edition-imprimable` est imprimée, en noir sur blanc ; le navigateur
+   propose « Enregistrer en PDF ». */
+@media print {
+  body[data-print='edition'] * { visibility: hidden; }
+  body[data-print='edition'] .edition-imprimable, body[data-print='edition'] .edition-imprimable * { visibility: visible; color: #000 !important; background: #fff !important; }
+  body[data-print='edition'] .edition-imprimable { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  body[data-print='edition'] .edition-imprimable table { font-size: 9pt; border-collapse: collapse; }
+  body[data-print='edition'] .edition-imprimable th, body[data-print='edition'] .edition-imprimable td { border-bottom: 1px solid #999; padding: 2px 4px; }
+  body[data-print='edition'] .edition-imprimable thead { display: table-header-group; }
+  body[data-print='edition'] .pas-imprime { display: none !important; }
+}
 .codes span { background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); padding: .3rem .5rem; text-align: center; }
 fieldset { border: 1px solid var(--line-strong); border-radius: var(--radius-xs); margin: 0 0 .9rem; padding: .6rem .9rem; }
 legend { font-weight: 600; padding: 0 .3rem; }
