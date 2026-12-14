@@ -4,9 +4,29 @@
 
 | Étiquette | Date | Type | Commit | Description |
 |---|---|---|---|---|
+| `fin-r1a2-validated` | 2026-12-12 | Session validée | `adf5ba5` | R1a-2 validé : schéma comptable et garanties en base (D100 à D102), PR 137 |
+| `fin-r1a1-validated` | 2026-12-12 | Session validée | `c0037f9` | R1a-1 validé : squelette de la plateforme Finance (D100), PR 136 |
+| `d223-validated` | 2026-12-12 | Session validée | `b81b423` | D223 validé : bandeau d'alerte d'intégrité dans la Finance (D104) |
+| `d222-validated` | 2026-12-12 | Session validée | `e2b1b45` | D222 validée : rôle d'exécution de l'API V1 |
+| `d221-validated` | 2026-12-12 | Session validée | `9a7c0c2` | D221 validée : contrôle d'intégrité tracé et planifié |
+| `d220-validated` | 2026-12-12 | Session validée | `0ec89d3` | D220 validée : rôle d'exécution des API |
+| `d219-validated` | 2026-12-12 | Session validée | `8e57b0a` | D219 validé : styles et en-têtes de sécurité communs dans @investally/ui |
+| `d105-validated` | 2026-12-12 | Session validée | `087c0c3` | D105 validé : e-mail d'intégrité bloquant pour la production de la Finance |
+| `claude-md-d223-validated` | 2026-12-12 | Session validée | `bb07ba1` | CLAUDE.md validé : bandeau d'alerte d'intégrité (D104) |
+| `claude-md-d222-validated` | 2026-12-12 | Session validée | `fcf1f58` | CLAUDE.md à jour après D222 |
+| `claude-md-d220-d221-validated` | 2026-12-12 | Session validée | `58aa2c4` | CLAUDE.md à jour après D220 et D221 |
+| `claude-md-d105-validated` | 2026-12-12 | Session validée | `a2380a9` | CLAUDE.md validé : e-mail d'intégrité bloquant pour la production (D105) |
+| `cpt-4b-validated` | 2026-12-11 | Session validée | `e8e4e2d` | CPT-4b validé : supervision et compte de secours (PR 125) |
+| `charte-regle-captures-validated` | 2026-12-11 | Session validée | `a6dff2d` | Règle des captures de référence entre les grandes releases (charte de tests 1.2, PR #126) |
+| `cpt-4a-validated` | 2026-12-10 | Session validée | `12612c1` | CPT-4a validé (administration séparée et validation à deux) |
+| `cpt-3b-validated` | 2026-12-10 | Session validée | `93dcfc6` | Merge pull request #123 from AshR-works/sprint/cpt-3b-administration |
+| `cpt-3a-validated` | 2026-12-10 | Session validée | `b894d26` | Merge pull request #122 from AshR-works/sprint/cpt-3-applications-web |
+| `cpt-2-validated` | 2026-12-10 | Session validée | `ac1340b` | CPT-2 validé : API RH séparée |
+| `cpt-1-validated` | 2026-12-10 | Session validée | `e45ec3f` | Merge pull request #120 from AshR-works/sprint/cpt-1-service-comptes |
 | `plan-lot-comptes-validated` | 2026-12-08 | Session validée | `ac85cef` | Plan du lot des comptes et D88 validés (PR #117) |
 | `decisions-preprod-iw-validated` | 2026-12-08 | Session validée | `dda7b0c` | Décisions D85 et D86 validées (PR #114) |
 | `d87-docker-validated` | 2026-12-08 | Session validée | `7d47acf` | D87 et gabarit Docker validés (PR #116) |
+| `cpt-0-validated` | 2026-12-08 | Session validée | `1f77674` | CPT-0 validé : socle commun du lot des comptes |
 | `captures-interfaces-validated` | 2026-12-08 | Session validée | `6b33268` | Captures des écrans livrés depuis S5.1 et fiches d'écran 41 à 64 (PR #115) |
 | `validation-jet-rh-validated` | 2026-12-07 | Session validée | `1438bde` | D83 et D84 (jet RH validé par la DGA, profil manager d'équipe) validées par la Direction produit (PR #108) |
 | `rh-5c-validated` | 2026-12-07 | Session validée | `7d6cc31` | RH-5c validé : congés de 30 jours ouvrés par an, recette du lot RH-5 |

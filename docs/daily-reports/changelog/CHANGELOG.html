@@ -28,9 +28,30 @@ footer{margin-top:3rem;color:var(--muted);font-size:.8rem;border-top:1px solid v
 <div class="cover-page"><header class="cover"><div class="kicker">Investally Business Platform · Changelog</div><h1>Changelog</h1></header>
 <table><tbody></tbody></table>
 <section class="summary"><h2>Résumé exécutif</h2><p><em>Résumé à compléter.</em></p></section>
-<nav class="toc" aria-label="Sommaire"><h2>Sommaire</h2><ol><li><a href="#2026-12-08">2026-12-08</a></li><li><a href="#2026-12-07">2026-12-07</a></li><li><a href="#2026-10-22">2026-10-22</a></li><li><a href="#2026-10-21">2026-10-21</a></li><li><a href="#2026-10-20">2026-10-20</a></li></ol></nav></div>
+<nav class="toc" aria-label="Sommaire"><h2>Sommaire</h2><ol><li><a href="#2026-12-12">2026-12-12</a></li><li><a href="#2026-12-11">2026-12-11</a></li><li><a href="#2026-12-10">2026-12-10</a></li><li><a href="#2026-12-08">2026-12-08</a></li><li><a href="#2026-12-07">2026-12-07</a></li><li><a href="#2026-10-22">2026-10-22</a></li><li><a href="#2026-10-21">2026-10-21</a></li><li><a href="#2026-10-20">2026-10-20</a></li></ol></nav></div>
 <p><em>Généré par <code>scripts/daily-report.mjs changelog</code> à partir de la section « Changelog du jour » de chaque rapport. Ne pas modifier ici : corrigez le rapport du jour puis régénérez.</em></p>
 <p>Format inspiré de <a href="https://keepachangelog.com/fr/1.1.0/">Keep a Changelog</a> ; les dates sont celles du fuseau du projet (Africa/Douala).</p>
+<h2 id="2026-12-12">2026-12-12</h2>
+<h3 id="ajouts">Ajouts</h3>
+<ul><li>feat(finance): squelette de la plateforme Finance (R1a-1, D100) (<code>115abf0</code>)</li><li>feat(finance): schéma comptable et garanties en base (R1a-2, D100) (<code>68db7e2</code>)</li><li>feat(finance): contrôle d'intégrité de la chaîne tracé et planifié (D221) (<code>2b9c278</code>)</li></ul>
+<h3 id="modifications">Modifications</h3>
+<ul><li>docs: tenir CLAUDE.md à jour après D220 et D221 (<code>06d9853</code>)</li><li>docs: CLAUDE.md, la V1 d'un bloc a aussi son rôle d'exécution (D222) (<code>f339fe0</code>)</li><li>docs: CLAUDE.md, bandeau d'alerte d'intégrité de la Finance (D104) (<code>f8951db</code>)</li><li>docs(finance): e-mail d'intégrité bloquant pour la production (D105) (<code>c05378b</code>)</li><li>docs: CLAUDE.md, e-mail d'intégrité bloquant pour la production (D105) (<code>9a7aa54</code>)</li></ul>
+<h3 id="corrections">Corrections</h3>
+<ul><li>fix(deploy): rôle d'exécution des API distinct du propriétaire (D220) (<code>ab1e7a4</code>)</li><li>fix(finance-web): exclure ses tests de l'image Docker (<code>4841a9b</code>)</li><li>fix(deploy): rôle d'exécution pour l'API de la V1 d'un bloc (D222) (<code>0ffaa00</code>)</li><li>fix(finance): bandeau d'alerte d'intégrité dans la Finance (D223) (<code>5f3ff7d</code>)</li></ul>
+<h3 id="securite">Sécurité</h3>
+<ul><li>refactor(ui): styles et en-têtes de sécurité communs (D219) (<code>8d1a310</code>)</li></ul>
+<h2 id="2026-12-11">2026-12-11</h2>
+<h3 id="ajouts">Ajouts</h3>
+<ul><li>feat(admin): supervision et compte de secours (CPT-4b) (<code>40cae06</code>)</li><li>feat(comptes): champ info des comptes de démonstration (<code>f67081c</code>)</li></ul>
+<h3 id="modifications">Modifications</h3>
+<ul><li>docs: règle des captures de référence entre les grandes releases (<code>87b8967</code>)</li><li>docs(finance): renuméroter la décision Finance en D95 (<code>de719ad</code>)</li><li>docs: l'index des captures signale la supervision de CPT-4b (<code>87c4cae</code>)</li><li>docs: aide-mémoire pour tester en local (<code>bdc0a54</code>)</li><li>docs: reporter l'essai Docker (CPT-5) au serveur de préprod (D95) (<code>fba5714</code>)</li><li>docs(finance): renuméroter la décision Finance en D96 (<code>1c7e3fa</code>)</li><li>docs: générer les trois clients Prisma dans l'aide-mémoire local (<code>1014a34</code>)</li><li>docs(cadrages): ranger les cadrages en dossiers par thème (<code>f5da129</code>)</li><li>docs(finance): paramétrage et cas de test du RAF confrontés à D96 (<code>6999d05</code>)</li><li>docs(finance): consigner D97, noyau comptable d'abord et placement ciblé (<code>342b512</code>)</li><li>docs: pointer CLAUDE.md vers les cadrages rangés par thème (<code>33660b4</code>)</li><li>docs(finance): cadrage technique R0 de la plateforme Finance (<code>129bb8e</code>)</li><li>docs(finance): consigner D98, ADR-0024 accepté et rôles Finance (<code>6e6d5a1</code>)</li><li>docs(finance): répartir les profils Finance pour l'effectif actuel (<code>b6eae7f</code>)</li><li>docs(finance): schémas d'architecture des releases R1 à R5 (<code>9b2dd99</code>)</li><li>docs(finance): contrôler le plan de comptes reçu pour la pièce P1 (<code>a7d3dba</code>)</li><li>docs(finance): dresser l'état des contradictions entre les documents (<code>2719d6d</code>)</li><li>docs(finance): aligner les documents antérieurs sur D82 et D96 à D98 (<code>092a931</code>)</li><li>docs(finance): consigner D99, plan de comptes rapproché (option C) (<code>f9a4196</code>)</li><li>docs: mettre à jour la partie Finance de CLAUDE.md (D96 à D99) (<code>235e897</code>)</li><li>docs: décrire l'architecture par plateformes réellement en place (<code>5c6f9f7</code>)</li></ul>
+<h2 id="2026-12-10">2026-12-10</h2>
+<h3 id="ajouts">Ajouts</h3>
+<ul><li>feat(comptes): socle du service des comptes, repris de l'API (CPT-1) (<code>0d7ced8</code>)</li><li>feat(comptes): session par plateforme et interface interne (CPT-1) (<code>a167719</code>)</li><li>feat(rh): API RH séparée, jetons vérifiés par clé publique (CPT-2) (<code>59fa102</code>)</li></ul>
+<h3 id="modifications">Modifications</h3>
+<ul><li>docs: rapport journalier du 2026-12-10 (CPT-1) (<code>81a0b4a</code>)</li></ul>
+<h3 id="corrections">Corrections</h3>
+<ul><li>fix(ci): nom d'étape du service des comptes entre guillemets (<code>755105e</code>)</li></ul>
 <h2 id="2026-12-08">2026-12-08</h2>
 <h3 id="ajouts">Ajouts</h3>
 <ul><li>chore(deploy): gabarit Docker des plateformes séparées (D87) (<code>d1d9cb3</code>)</li></ul>
