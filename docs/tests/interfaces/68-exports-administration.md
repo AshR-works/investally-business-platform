@@ -26,5 +26,10 @@ Pile locale des plateformes : `node scripts/plateformes-local.mjs --seed=demo` (
 - `apps/admin-web/test/admin-web.test.ts` : exports identiques à ceux du service des comptes (ordre, colonnes), périodes dans ses bornes.
 - Service des comptes : routes `/admin/*` réservées à une session de la plateforme Administration (`@PlateformeRequise`), tests de CPT-1.
 
+## Captures
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/exports — Administrateur des comptes (administrateur local)](../../accessibilite/cpt-3b-captures/exports.png)
+
 ## Limites connues
 - Le journal d'audit n'a pas encore d'écran de consultation dans l'Administration (superviseur : CPT-4).

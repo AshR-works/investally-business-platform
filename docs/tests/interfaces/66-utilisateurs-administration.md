@@ -36,6 +36,18 @@ Pile locale des plateformes : `node scripts/plateformes-local.mjs --seed=demo` (
 - Service des comptes : routes `/admin/*` réservées à une session de la plateforme Administration (`@PlateformeRequise`), tests de CPT-1 ; validation à deux et rôles exclusifs : `test/admin-requests.spec.ts`, `test/admin-requests.integration.spec.ts` (CPT-4a).
 - `apps/admin-web/test/admin-web.test.ts` : rôle d'administration exclusif dans le sélecteur, Super administrateur masqué, annonce de la validation à deux, réponse « en attente » reconnue.
 
+## Captures
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/login — non connecté](../../accessibilite/cpt-3b-captures/connexion.png)
+- [/login : refus neutre d'un compte métier — Collaborateur (chargé de compte)](../../accessibilite/cpt-3b-captures/connexion-refus-neutre-compte-metier.png)
+- [/mfa, saisie du code — Administrateur des comptes (administrateur local)](../../accessibilite/cpt-3b-captures/second-facteur-saisie-du-code.png)
+- [/ (utilisateurs) — Administrateur des comptes (administrateur local)](../../accessibilite/cpt-3b-captures/utilisateurs.png)
+- [Menu des actions d'un compte — Administrateur des comptes (administrateur local)](../../accessibilite/cpt-3b-captures/utilisateurs-menu-des-actions.png)
+- [Fenêtre « Couper les sessions », choix de la plateforme — Administrateur des comptes (administrateur local)](../../accessibilite/cpt-3b-captures/utilisateurs-dialogue-couper-les-sessions.png)
+- [Fenêtre des rôles : rôle d'administration exclusif, annonce de la validation à deux — Administrateur des comptes (administrateur local)](../../accessibilite/cpt-4a-captures/roles-dialogue-administrateur-exclusif-validation-a-deux.png)
+- [« Demande enregistrée » — Administrateur des comptes (administrateur local)](../../accessibilite/cpt-4a-captures/utilisateurs-demande-enregistree.png)
+
 ## Limites connues
 - Le compte de secours, le superviseur et l'alerte par e-mail (IW-7, CPT4-4, CPT4-5) arrivent avec CPT-4b.
 - Les liens d'invitation et de réinitialisation pointent vers l'application RH en local (`APP_PUBLIC_URL`) : l'écran d'activation est commun.

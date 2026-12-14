@@ -40,5 +40,8 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <ul><li>☐ Rejouer la liste d'accessibilité de la <a href="50-droits.html">fiche 50</a>.</li><li>✔ Audit automatisé : <code>node scripts/a11y-audit-plateformes.mjs --application administration</code>, 0 violation le 2026-12-10 (CPT-3b).</li></ul>
 <h2>Tests automatisés qui couvrent cet écran</h2>
 <ul><li><code>apps/admin-web/test/admin-web.test.ts</code> : fusion des droits de chaque rôle et de chaque paire de rôles identique à celle du serveur (<code>packages/acces</code>).</li><li>Service des comptes : routes <code>/admin/*</code> réservées à une session de la plateforme Administration (<code>@PlateformeRequise</code>), tests de CPT-1.</li></ul>
+<h2>Captures</h2>
+<p><em>Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : <a href="../../accessibilite/INDEX-CAPTURES.html">INDEX-CAPTURES</a>.</em></p>
+<ul><li><a href="../../accessibilite/cpt-3b-captures/droits.png">/rights — Administrateur des comptes (administrateur local)</a></li></ul>
 <h2>Limites connues</h2>
 <ul><li>Lecture seule : la modification des rôles n'existe pas (catalogue fixé dans le code).</li></ul></main></body></html>

@@ -47,6 +47,11 @@
 
 - [Connexion](../../accessibilite/jet-rh-captures/connexion.png)
 
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/login — non connecté](../../accessibilite/cpt-3a-captures/connexion.png)
+- [/login, identifiants refusés — non connecté](../../accessibilite/cpt-3a-captures/connexion-identifiants-refuses.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

@@ -36,6 +36,21 @@ Pile locale des plateformes : `node scripts/plateformes-local.mjs --seed=demo`. 
 - `apps/admin-web/test/admin-web.test.ts` : menu et accueil du superviseur, droits de chaque vue, libellés des connexions, refus et journal, résumé des services, règle d'acquittement, place du bandeau.
 - Service des comptes : `test/emergency-access.spec.ts` (alerte, e-mails, échec d'envoi, acquittement, rôles), `test/supervision.integration.spec.ts` (HTTP et PostgreSQL : cinq vues, droits, sessions fermées, curseur, sondes, alerte et acquittement, contrainte en base, rôle de secours refusé), matrice `test/rbac-http.integration.spec.ts` ; mutants `scripts/mutants/cpt4b-supervision.py`.
 
+## Captures
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Fenêtre des rôles : Superviseur exclusif, compte de secours non proposé — Administrateur des comptes (administrateur local)](../../accessibilite/cpt-4b-captures/roles-dialogue-superviseur-exclusif-sans-compte-de-secours.png)
+- [/supervision (sessions ouvertes), menu réduit à la supervision — Superviseur](../../accessibilite/cpt-4b-captures/superviseur-accueil-sessions-ouvertes.png)
+- [/supervision/connexions — Superviseur](../../accessibilite/cpt-4b-captures/superviseur-connexions.png)
+- [/supervision/refus — Superviseur](../../accessibilite/cpt-4b-captures/superviseur-refus-d-acces.png)
+- [/supervision/journal — Superviseur](../../accessibilite/cpt-4b-captures/superviseur-journal-des-comptes.png)
+- [/supervision/services — Superviseur](../../accessibilite/cpt-4b-captures/superviseur-etat-des-services.png)
+- [Bandeau rouge, sans bouton « Acquitter » — Compte de secours](../../accessibilite/cpt-4b-captures/secours-bandeau-sans-acquitter.png)
+- [Bandeau rouge chez le superviseur — Superviseur](../../accessibilite/cpt-4b-captures/superviseur-bandeau-du-compte-de-secours.png)
+- [Bandeau rouge avec « Acquitter » — Administrateur des comptes (administrateur local)](../../accessibilite/cpt-4b-captures/administrateur-bandeau-avec-acquitter.png)
+- [Fenêtre « Acquitter l'alerte » — Administrateur des comptes (administrateur local)](../../accessibilite/cpt-4b-captures/administrateur-dialogue-acquitter.png)
+- [Alerte acquittée, bandeau disparu — Administrateur des comptes (administrateur local)](../../accessibilite/cpt-4b-captures/administrateur-alerte-acquittee.png)
+
 ## Limites connues
 - La supervision ne lit que le journal du service des comptes (D215) ; les journaux RH restent dans l'API RH.
 - Pas de filtre ni de recherche dans les vues ; 90 jours au plus.

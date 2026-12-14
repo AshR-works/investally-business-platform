@@ -45,6 +45,10 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 
 - [Vue RH : règles à 30 jours](../../accessibilite/rh-5-captures/rh-parametres-conges-30-jours.png)
 
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/leave/settings — RH](../../accessibilite/cpt-3a-captures/rh-parametres-des-conges.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

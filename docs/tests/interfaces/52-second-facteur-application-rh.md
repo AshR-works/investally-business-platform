@@ -44,6 +44,10 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 
 - [Vérification en deux étapes](../../accessibilite/jet-rh-captures/second-facteur.png)
 
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/mfa, saisie du code — RH](../../accessibilite/cpt-3a-captures/second-facteur-saisie-du-code.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

@@ -26,5 +26,10 @@ Pile locale des plateformes : `node scripts/plateformes-local.mjs --seed=demo` (
 - `apps/admin-web/test/admin-web.test.ts` : fusion des droits de chaque rôle et de chaque paire de rôles identique à celle du serveur (`packages/acces`).
 - Service des comptes : routes `/admin/*` réservées à une session de la plateforme Administration (`@PlateformeRequise`), tests de CPT-1.
 
+## Captures
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/rights — Administrateur des comptes (administrateur local)](../../accessibilite/cpt-3b-captures/droits.png)
+
 ## Limites connues
 - Lecture seule : la modification des rôles n'existe pas (catalogue fixé dans le code).

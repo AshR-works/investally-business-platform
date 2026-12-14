@@ -45,6 +45,11 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 - [Calendrier (jet RH)](../../accessibilite/jet-rh-captures/absences-calendrier.png)
 - [Vue du manager d'équipe](../../accessibilite/rh-5-captures/manager-absences-calendrier.png)
 
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/leave/calendar — RH](../../accessibilite/cpt-3a-captures/rh-absences-calendrier.png)
+- [/leave/calendar, après validation — Manager d'équipe (Responsable commercial)](../../accessibilite/cpt-3a-captures/manager-absences-calendrier.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

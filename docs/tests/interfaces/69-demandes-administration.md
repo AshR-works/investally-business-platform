@@ -34,6 +34,15 @@ Pile locale des plateformes : `node scripts/plateformes-local.mjs --seed=demo`. 
 - `apps/admin-web/test/admin-web.test.ts` : menu, libellés de chaque type et statut du service des comptes, boutons selon l'auteur et la personne visée, description de la demande, réponse « en attente ».
 - Service des comptes : `test/admin-requests.spec.ts` (18 scénarios), `test/admin-requests.integration.spec.ts` (HTTP et PostgreSQL : 202, auteur refusé, second administrateur, approbations simultanées, demandes simultanées, annulation en cas d'échec, second facteur récent, contrainte en base, entrée réservée, cumul refusé) ; mutants `scripts/mutants/cpt4a-administration-separee.py`.
 
+## Captures
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/requests : l'auteur ne peut qu'annuler — Administrateur des comptes (administrateur local)](../../accessibilite/cpt-4a-captures/demandes-vue-de-l-auteur.png)
+- [Fenêtre « Annuler la demande » — Administrateur des comptes (administrateur local)](../../accessibilite/cpt-4a-captures/demandes-dialogue-annuler.png)
+- [/requests : Approuver, Refuser — Second administrateur des comptes (`admin2@`)](../../accessibilite/cpt-4a-captures/demandes-vue-du-second-administrateur.png)
+- [Fenêtre « Approuver et appliquer » — Second administrateur des comptes (`admin2@`)](../../accessibilite/cpt-4a-captures/demandes-dialogue-approuver.png)
+- [/requests : demande approuvée — Second administrateur des comptes (`admin2@`)](../../accessibilite/cpt-4a-captures/demandes-approuvee.png)
+
 ## Limites connues
 - Le bandeau et l'e-mail d'alerte portent sur les connexions du compte de secours (CPT-4b, fiche [70](70-supervision-administration.md)), pas sur chaque action d'administration (lisible dans le journal des comptes).
 - La liste montre les 100 demandes les plus récentes, sans filtre ni pagination.

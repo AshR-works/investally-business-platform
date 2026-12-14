@@ -50,6 +50,12 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 - [Vue du manager d'équipe](../../accessibilite/rh-5-captures/manager-absences-a-valider.png)
 - [Fenêtre « Valider la demande » du manager](../../accessibilite/rh-5-captures/manager-absences-dialogue-valider.png)
 
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/leave/approvals — RH](../../accessibilite/cpt-3a-captures/rh-absences-a-valider.png)
+- [/leave/approvals, demande d'une collaboratrice — Manager d'équipe (Responsable commercial)](../../accessibilite/cpt-3a-captures/manager-absences-a-valider.png)
+- [Fenêtre « Valider la demande » — Manager d'équipe (Responsable commercial)](../../accessibilite/cpt-3a-captures/manager-absences-dialogue-valider.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

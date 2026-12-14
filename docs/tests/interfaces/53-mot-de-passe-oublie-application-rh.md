@@ -40,6 +40,10 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 
 - [Mot de passe oublié](../../accessibilite/jet-rh-captures/mot-de-passe-oublie.png)
 
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/forgot-password — non connecté](../../accessibilite/cpt-3a-captures/mot-de-passe-oublie.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|
