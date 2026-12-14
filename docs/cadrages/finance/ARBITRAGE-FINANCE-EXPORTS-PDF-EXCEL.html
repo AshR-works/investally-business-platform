@@ -1,0 +1,55 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arbitrage : exports PDF et Excel des éditions comptables (R1d)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Arbitrage : exports PDF et Excel des éditions comptables (R1d)</h1>
+<p><em>2026-12-14 · décision attendue de la Direction produit · exigence FIN-EDI-03 (« export de toute liste en PDF, Excel et CSV ») · lot R1d</em></p>
+<h2>Contexte</h2>
+<p>Le lot R1d livre la balance générale, le grand livre et le journal à l'écran, avec deux sorties :</p>
+<ul><li>un <strong>export CSV</strong> pour tableur français (séparateur « ; », accents lisibles, formules neutralisées, tracé dans l'audit) ;</li><li>une <strong>impression par le navigateur</strong>, qui propose aussi « Enregistrer en PDF ».</li></ul>
+<p>Aucune bibliothèque n'a été ajoutée. FIN-EDI-03 demande aussi le <strong>PDF</strong> et l'<strong>Excel</strong>. Le format de balance retenu par D111, celui de Sage, comporte un <strong>report de page</strong> : le total d'une page reporté en tête de la suivante. Une impression par le navigateur ne sait pas le calculer. Produire un vrai PDF ou un vrai fichier Excel demande une <strong>bibliothèque à installer</strong>, ce qui exige votre accord.</p>
+<h2>Options</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>Option</th><th>Avantages</th><th>Inconvénients</th><th>Réversibilité</th></tr></thead><tbody>
+<tr><td><strong>A</strong></td><td><strong>Statu quo</strong> : CSV et impression du navigateur</td><td>Rien à installer ; déjà livré et testé ; le CSV s'ouvre dans Excel</td><td>PDF sans numéro de page fiable, sans report de page, mise en page selon le navigateur ; le CSV n'a ni largeur de colonne, ni format de nombre, ni totaux mis en forme ; FIN-EDI-03 n'est rempli qu'en partie</td><td>Totale</td></tr>
+<tr><td><strong>B</strong></td><td><strong>PDF et Excel produits par l'API Finance</strong> : une bibliothèque PDF (pdfkit) et une bibliothèque Excel (exceljs)</td><td>Mise en page identique pour tous ; en-tête (dossier, période, date d'édition), numéros de page, <strong>report de page</strong> comme Sage ; vrai classeur Excel (nombres typés, colonnes, totaux) ; même contrôle de droit et même audit que le CSV</td><td>Deux dépendances à surveiller. exceljs évolue lentement (dernière version majeure en 2023). La mise en page des PDF prend du temps (3 à 5 jours pour les trois éditions). Le fichier de l'API grossit.</td><td>Bonne : derrière un port « générateur de document », la bibliothèque se remplace sans toucher aux éditions</td></tr>
+<tr><td><strong>C</strong></td><td><strong>Excel produit par l'API, PDF par le navigateur amélioré</strong> (styles d'impression : en-tête, numéros de page)</td><td>Une seule dépendance ; Excel complet</td><td>Toujours pas de report de page ; la mise en page du PDF dépend du navigateur</td><td>Bonne</td></tr>
+<tr><td><strong>D</strong></td><td>PDF produit par un navigateur sans interface sur le serveur (Chromium)</td><td>Rendu fidèle à l'écran</td><td>Très lourd (plus de 100 Mo), surface d'attaque, mémoire ; difficile à déployer sur le serveur Finance</td><td>Moyenne</td></tr>
+</tbody></table></div>
+<h2>Grille pondérée</h2>
+<p>Notes de 1 à 5 ; total = somme des poids × notes ; maximum 90.</p>
+<div class="table-wrap"><table><thead><tr><th>Critère</th><th>Poids</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody>
+<tr><td>Conformité à FIN-EDI-03 et au format D111 (report de page)</td><td>5</td><td>2</td><td>5</td><td>4</td><td>4</td></tr>
+<tr><td>Qualité de présentation pour le RAF et l'expert-comptable</td><td>4</td><td>2</td><td>5</td><td>3</td><td>5</td></tr>
+<tr><td>Sécurité et dépendances</td><td>4</td><td>5</td><td>3</td><td>4</td><td>1</td></tr>
+<tr><td>Coût et délai</td><td>3</td><td>5</td><td>2</td><td>4</td><td>1</td></tr>
+<tr><td>Réversibilité</td><td>2</td><td>5</td><td>4</td><td>5</td><td>3</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>63</strong></td><td><strong>71</strong></td><td><strong>70</strong></td><td><strong>53</strong></td></tr>
+</tbody></table></div>
+<p>Calcul :</p>
+<ul><li>A : 10 + 8 + 20 + 15 + 10 = 63</li><li>B : 25 + 20 + 12 + 6 + 8 = 71</li><li>C : 20 + 12 + 16 + 12 + 10 = 70</li><li>D : 20 + 20 + 4 + 3 + 6 = 53</li></ul>
+<h2>Risques et dette de l'option recommandée</h2>
+<ul><li><strong>Dépendances</strong> : deux bibliothèques de plus dans l'API Finance. Leurs versions sont figées, elles sont surveillées par l'audit des dépendances et leurs scripts d'installation sont déclarés (pnpm 12).</li><li><strong>exceljs</strong> évolue lentement. Si elle n'est plus maintenue, le port permet de la remplacer, par exemple par un classeur écrit directement (le format est du XML compressé).</li><li><strong>Polices</strong> : le PDF embarque une police libre (accents, espace fine). Elle est à choisir avec le design.</li><li><strong>Délai</strong> : un lot R1d-2 de 3 à 5 jours, après les retours du RAF sur les éditions à l'écran.</li></ul>
+<h2>Recommandation</h2>
+<p><strong>B</strong>, en lot R1d-2. B et C sont presque à égalité, mais seul B tient le format retenu par D111 (report de page et totaux par page) : c'est ce que le RAF et l'expert-comptable attendent d'un grand livre ou d'une balance imprimés. En attendant, le CSV et l'impression du navigateur suffisent pour les essais.</p>
+<h2>Décision attendue</h2>
+<p>« B », « C » ou « statu quo ».</p>
+<p>Sous-décision, si B ou C : donnez-vous votre accord pour installer <code>pdfkit</code> et <code>exceljs</code> (versions figées) dans l'API Finance ?</p></main></body></html>

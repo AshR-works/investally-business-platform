@@ -1,0 +1,38 @@
+# Fiche de test — Éditions de l'application Finance
+
+| | |
+|---|---|
+| **Route** | `/editions` de l'application Finance (`apps/finance-web`, port 3004 en local) ; API `GET /api/v1/dossiers/:id/editions/{balance, grand-livre, journal}` et `…/csv` |
+| **Livrée par** | R1d (FIN-EDI-01, FIN-EDI-03 en partie, format D111) |
+| **Accès** | Session **Finance** avec second facteur ; consultation `finance.report.read` (huit rôles), export `finance.report.export` (comptable, responsable financier, contrôleur) : valeurs par défaut à confirmer |
+| **Rôles de test** | `comptable@` (consulte et exporte), `demandeur@` (consulte), `saisie@` (saisit le jeu d'essai), `rh@` (sans rôle Finance) |
+
+*Fiche d'interface de la [charte de tests](../../CHARTE-DE-TESTS.md). À rejouer à chaque changement de cet écran. Cocher, dater, signer ; tout écart devient un défaut.*
+
+## Préconditions
+Pile neuve avec le plan déposé. Les 20 pièces du jeu d'essai corrigé sont saisies et validées ([fiche 75](75-ecritures-finance.md), scénarios 9 et 15).
+
+## Scénarios
+| N° | Scénario | Étapes | Résultat attendu | Constaté (✔ / ✘) | Date et initiales |
+|---|---|---|---|---|---|
+| 1 | **Entrée de menu** | Se connecter avec `demandeur@`. | Entrée « Éditions » ; l'exercice en cours et la période du début de l'exercice à aujourd'hui sont proposés | ☐ | |
+| 2 | **Balance de l'exercice** | « Balance générale », du 1er janvier au 31 décembre, « Afficher ». | 18 comptes ; badge « Balance équilibré(e) » ; 521000 débiteur de 8 175 000 ; 571000 débiteur de 680 000 ; totaux des soldes 14 517 708 et 14 517 708 ; solde net 0 | ☐ (API : ✔) | 2026-12-14, équipe technique (API seule) |
+| 3 | **Classe** | Balance, classe 6. | Seuls les comptes 6… | ☐ (intégration : ✔) | |
+| 4 | **Grand livre** | « Grand livre », comptes 52 à 52. | Compte 521000 : report, 13 lignes, solde progressif, dernier solde 8 175 000 D | ☐ (API : ✔) | |
+| 5 | **Journal** | « Journal », tous journaux, puis BQ1. | 20 pièces numérotées, totaux par journal et total général 20 082 708 au débit et au crédit ; puis 13 pièces BQ1 | ☐ (API : ✔) | |
+| 6 | **Brouillons exclus** | Saisir un brouillon sans le valider, réafficher la balance. | Balance inchangée | ☐ (intégration : ✔) | |
+| 7 | **Période invalide** | Du 1er décembre au 1er novembre. | Message « La date de début suit la date de fin. » annoncé | ☐ (intégration : ✔ 400) | |
+| 8 | **Export CSV** | Avec `comptable@`, « Exporter en CSV », ouvrir le fichier dans Excel ou LibreOffice. | Accents lisibles, colonnes séparées, lignes de total ; message « Export enregistré … tracé dans le journal d'audit » | ☐ (API : ✔ 200) | |
+| 9 | **Pas d'export sans droit** | Avec `demandeur@`. | Pas de bouton « Exporter en CSV » | ☐ (API : ✔ 403) | |
+| 10 | **Impression** | « Imprimer », aperçu, puis « Enregistrer en PDF ». | Seule l'édition est imprimée, en noir sur blanc, en-têtes de colonnes répétés sur chaque page ; menu et filtres absents | ☐ | |
+| 11 | **Sans rôle Finance** | Se connecter avec `rh@`. | Pas de session Finance | ☐ | |
+
+## Accessibilité
+- ☐ Clavier : choix de l'édition, champs de filtre, « Afficher », « Exporter en CSV », « Imprimer » ; chaque tableau défilant reçoit le focus et défile aux flèches.
+- ☐ Lecteur d'écran : tableaux nommés (légende) ; en-têtes de colonnes et de lignes ; calcul en cours annoncé ; erreurs annoncées (`role="alert"`) ; équilibre écrit, pas seulement coloré.
+- ☐ Audit automatisé : non joué (le script d'audit des plateformes ne connaît pas encore l'application Finance).
+
+## Tests automatisés qui couvrent cet écran
+- `apps/finance-web/test/finance-web.test.ts`, bloc « éditions » : période par défaut, adresse et filtres, solde signé, droit d'export, impression.
+- `apps/finance-api/test/editions.integration.spec.ts` : calculs sur base réelle, CSV, audit, droits, erreurs.
+- `apps/finance-api/src/modules/editions/domain/editions.spec.ts`.

@@ -118,6 +118,7 @@ export const RESOURCE_LABELS: Record<string, string> = {
   'finance.fiscalyear': 'Exercices comptables',
   'finance.journal': 'Journaux comptables',
   'finance.entry': 'Écritures comptables',
+  'finance.report': 'Éditions comptables',
   'reporting.dashboard': 'Tableaux de bord',
   'reporting.kpi': 'Indicateurs',
   'reporting.report': 'Rapports',
