@@ -5,8 +5,11 @@ import { TestApp } from './support/test-app';
 
 const describeDb = process.env.DATABASE_URL && process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
 
-/** R1c-1 : journaux et brouillons d'écriture (D111). Lecture par les huit rôles Finance ; saisie par l'agent de saisie et le comptable. */
-describeDb('Journaux et brouillons d’écriture (R1c-1)', () => {
+/**
+ * Journaux et écritures (D111). R1c-1 : lecture par les huit rôles Finance, saisie des brouillons par l'agent de saisie et le
+ * comptable. R1c-2 : validation par le comptable ou le responsable financier, jamais par un auteur de la pièce ; contrepassation.
+ */
+describeDb('Journaux et écritures (R1c-1, R1c-2)', () => {
   let t: TestApp;
   let api: Api;
   let pool: Pool;
@@ -163,9 +166,10 @@ describeDb('Journaux et brouillons d’écriture (R1c-1)', () => {
 
   it('pièce validée : numéro BQ1-2026-000001, plus aucune anomalie ; ni modifiable ni supprimable (409)', async () => {
     const d = await nouveauDossier();
-    const { token, userId } = await jeton([RoleCode.FinAccountant]);
+    const { token } = await jeton([RoleCode.FinAccountant]);
     const cree = await creer(token, d.id, achat(d));
-    await q(`UPDATE comptabilite.piece SET statut = 'VALIDEE', valide_par = $2 WHERE id = $1`, [cree.body.id, userId]);
+    // Validée par une autre personne que l'auteur (G9, R1c-2).
+    await q(`UPDATE comptabilite.piece SET statut = 'VALIDEE', valide_par = gen_random_uuid() WHERE id = $1`, [cree.body.id]);
     const lue = await lire(token, d.id, `/pieces/${cree.body.id}`);
     expect(lue.body).toMatchObject({ statut: 'VALIDEE', numero: 'BQ1-2026-000001', anomalies: [] });
     const modif = await api.call('PUT', url(d.id, `/pieces/${cree.body.id}`), { token, ip: ip(), body: { ...achat(d), version: lue.body.version } });
@@ -226,5 +230,206 @@ describeDb('Journaux et brouillons d’écriture (R1c-1)', () => {
     expect((await api.call('PUT', url(d.id, `/pieces/${piece}`), { token, ip: ip(), body: { ...achat(d), version: v } })).status).toBe(404);
     expect((await api.call('DELETE', url(d.id, `/pieces/${piece}?version=${v}`), { token, ip: ip() })).status).toBe(404);
     expect((await lire(token, d.id, '/pieces/pas-un-uuid')).status).toBe(400);
+  });
+
+  // ───────────────────────────── R1c-2 : validation et contrepassation ─────────────────────────────
+
+  const valider = (token: string, d: string, piece: string, version: string) =>
+    api.call('POST', url(d, `/pieces/${piece}/validation`), { token, ip: ip(), body: { version } });
+  const contrepasser = (token: string, d: string, piece: string, body: unknown) =>
+    api.call('POST', url(d, `/pieces/${piece}/contrepassation`), { token, ip: ip(), body });
+  const chaineIntacte = async (d: string) => expect(await q(`SELECT * FROM comptabilite.verifier_chaine($1)`, [d])).toEqual([]);
+
+  it('validation par une autre personne : numéros sans trou par journal, sceau, audit ; chaîne intacte', async () => {
+    const d = await nouveauDossier();
+    const saisie = await jeton([RoleCode.FinClerk]);
+    const comptable = await jeton([RoleCode.FinAccountant]);
+    const p1 = (await creer(saisie.token, d.id, achat(d))).body;
+    const p2 = (await creer(saisie.token, d.id, achat(d, { datePiece: '2026-11-05' }))).body;
+    const od = (await creer(saisie.token, d.id, achat(d, { journalId: d.j.OD, libelle: 'Régularisation' }))).body;
+    const v1 = await valider(comptable.token, d.id, p1.id, p1.version);
+    expect(v1.status).toBe(200);
+    expect(v1.body).toMatchObject({ statut: 'VALIDEE', numero: 'BQ1-2026-000001', validePar: comptable.userId, anomalies: [] });
+    expect(v1.body.valideLe).toEqual(expect.any(String));
+    expect((await valider(comptable.token, d.id, od.id, od.version)).body.numero).toBe('OD-2026-000001');
+    expect((await valider(comptable.token, d.id, p2.id, p2.version)).body.numero).toBe('BQ1-2026-000002');
+    const [audit] = await q(`SELECT action, user_id, old_value, new_value FROM audit.audit_logs WHERE entity_id = $1 AND action = 'UPDATE'`, [p1.id]);
+    expect(audit).toMatchObject({ user_id: comptable.userId, old_value: { statut: 'BROUILLON' } });
+    expect(audit.new_value).toMatchObject({ statut: 'VALIDEE', numero: 'BQ1-2026-000001', totalDebit: 250000, totalCredit: 250000 });
+    expect((await valider(comptable.token, d.id, p1.id, v1.body.version)).status).toBe(409);
+    expect((await lire(saisie.token, d.id, '/pieces?statut=VALIDEE')).body).toHaveLength(3);
+    await chaineIntacte(d.id);
+  });
+
+  it('personne ne valide ce qu’il a saisi ou modifié (D111) : 409, et la base le refuse aussi (G9)', async () => {
+    const d = await nouveauDossier();
+    const a = await jeton([RoleCode.FinAccountant]);
+    const b = await jeton([RoleCode.FinAccountant]);
+    const resp = await jeton([RoleCode.FinManager]);
+    const p = (await creer(a.token, d.id, achat(d))).body;
+    const propre = await valider(a.token, d.id, p.id, p.version);
+    expect(propre.status).toBe(409);
+    expect(propre.body.detail).toContain('Vous avez saisi ou modifié cette pièce');
+    const modifie = await api.call('PUT', url(d.id, `/pieces/${p.id}`), {
+      token: b.token,
+      ip: ip(),
+      body: { ...achat(d, { libelle: 'Corrigé' }), version: p.version },
+    });
+    expect(modifie.body.modifieePar).toEqual([b.userId]);
+    expect((await valider(b.token, d.id, p.id, modifie.body.version)).status).toBe(409);
+    expect((await valider(a.token, d.id, p.id, modifie.body.version)).status).toBe(409);
+    expect((await lire(a.token, d.id, `/pieces/${p.id}`)).body).toMatchObject({ statut: 'BROUILLON', numero: null });
+    const ok = await valider(resp.token, d.id, p.id, modifie.body.version);
+    expect(ok.status).toBe(200);
+    expect(ok.body).toMatchObject({ numero: 'BQ1-2026-000001', validePar: resp.userId, creePar: a.userId, modifieePar: [b.userId] });
+    // La base, sans l'API : auteur ou modificateur comme valideur, liste des modificateurs réduite, auteur changé.
+    const p2 = (await creer(a.token, d.id, achat(d))).body;
+    await expect(q(`UPDATE comptabilite.piece SET statut = 'VALIDEE', valide_par = cree_par WHERE id = $1`, [p2.id])).rejects.toThrow(/saisie ou modifiée/);
+    await q(`UPDATE comptabilite.piece SET modifiee_par = ARRAY[$2::uuid] WHERE id = $1`, [p2.id, b.userId]);
+    await expect(q(`UPDATE comptabilite.piece SET statut = 'VALIDEE', valide_par = $2 WHERE id = $1`, [p2.id, b.userId])).rejects.toThrow(/saisie ou modifiée/);
+    await expect(q(`UPDATE comptabilite.piece SET modifiee_par = '{}' WHERE id = $1`, [p2.id])).rejects.toThrow(/ne se réduit pas/);
+    await expect(q(`UPDATE comptabilite.piece SET cree_par = gen_random_uuid() WHERE id = $1`, [p2.id])).rejects.toThrow(/auteur de la pièce est figé/);
+    await expect(
+      q(
+        `INSERT INTO comptabilite.piece (dossier_id, journal_id, exercice_id, date_piece, libelle, cree_par, modifiee_par)
+         SELECT dossier_id, journal_id, exercice_id, date_piece, 'x', cree_par, ARRAY[cree_par] FROM comptabilite.piece WHERE id = $1`,
+        [p2.id],
+      ),
+    ).rejects.toThrow(/naît sans modification/);
+    await chaineIntacte(d.id);
+  });
+
+  it('validation refusée : anomalies, version périmée, période close (409) ; sans droit (403) ; autre dossier (404)', async () => {
+    const d = await nouveauDossier();
+    const saisie = await jeton([RoleCode.FinClerk]);
+    const comptable = await jeton([RoleCode.FinAccountant]);
+    const bancal = (await creer(saisie.token, d.id, achat(d, { lignes: [{ compteId: d.c['605000'], debit: 5, credit: 0 }] }))).body;
+    const r = await valider(comptable.token, d.id, bancal.id, bancal.version);
+    expect(r.status).toBe(409);
+    expect(r.body.detail).toContain('Pièce non validable');
+    const p = (await creer(saisie.token, d.id, achat(d))).body;
+    expect((await valider(saisie.token, d.id, p.id, p.version)).status).toBe(403);
+    const lecteur = await jeton([RoleCode.FinViewer]);
+    expect((await valider(lecteur.token, d.id, p.id, p.version)).status).toBe(403);
+    expect((await valider(comptable.token, d.id, p.id, '2020-01-01T00:00:00.000000')).status).toBe(409);
+    const autre = await nouveauDossier();
+    expect((await valider(comptable.token, autre.id, p.id, p.version)).status).toBe(404);
+    await q(
+      `UPDATE comptabilite.periode SET statut = 'CLOSE', close_le = now() WHERE mois = '2026-11-01' AND exercice_id = (SELECT id FROM comptabilite.exercice WHERE dossier_id = $1)`,
+      [d.id],
+    );
+    const close = await valider(comptable.token, d.id, p.id, p.version);
+    expect(close.status).toBe(409);
+    expect(close.body.detail).toContain('période close');
+    expect(await q(`SELECT count(*)::int AS n FROM comptabilite.compteur_piece WHERE journal_id = $1`, [d.j.BQ1])).toEqual([{ n: 0 }]);
+  });
+
+  it('contrepassation : brouillon inverse dans le même journal, validé par un autre ; une seule ; lignes figées', async () => {
+    const d = await nouveauDossier();
+    const saisie = await jeton([RoleCode.FinClerk]);
+    const comptable = await jeton([RoleCode.FinAccountant]);
+    const p = (await creer(saisie.token, d.id, achat(d))).body;
+    expect((await contrepasser(saisie.token, d.id, p.id, { datePiece: '2026-11-20' })).status).toBe(409);
+    const origine = (await valider(comptable.token, d.id, p.id, p.version)).body;
+    const lecteur = await jeton([RoleCode.FinViewer]);
+    expect((await contrepasser(lecteur.token, d.id, p.id, { datePiece: '2026-11-20' })).status).toBe(403);
+    expect((await contrepasser(saisie.token, d.id, p.id, { datePiece: '2027-01-05' })).status).toBe(400);
+    const cp = await contrepasser(saisie.token, d.id, p.id, { datePiece: '2026-11-20' });
+    expect(cp.status).toBe(201);
+    expect(cp.body).toMatchObject({
+      statut: 'BROUILLON',
+      datePiece: '2026-11-20',
+      referenceJustificatif: 'BQ1-2026-000001',
+      pieceContrepassee: { id: p.id, numero: 'BQ1-2026-000001' },
+      anomalies: [],
+    });
+    expect(cp.body.journal.id).toBe(d.j.BQ1);
+    expect(cp.body.libelle).toContain('Contrepassation de BQ1-2026-000001');
+    expect(cp.body.lignes.map((l: { compteNumero: string; debit: number; credit: number }) => [l.compteNumero, l.debit, l.credit])).toEqual([
+      ['605000', 0, 250000],
+      ['521000', 250000, 0],
+    ]);
+    const deux = await contrepasser(comptable.token, d.id, p.id, { datePiece: '2026-11-21' });
+    expect(deux.status).toBe(409);
+    expect(deux.body.detail).toContain('brouillon de contrepassation existe déjà');
+    const lignes = await api.call('PUT', url(d.id, `/pieces/${cp.body.id}`), {
+      token: saisie.token,
+      ip: ip(),
+      body: { ...achat(d, { datePiece: '2026-11-20' }), version: cp.body.version },
+    });
+    expect(lignes.status).toBe(400);
+    expect(lignes.body.detail).toContain('garde le journal et les lignes');
+    const libelle = await api.call('PUT', url(d.id, `/pieces/${cp.body.id}`), {
+      token: saisie.token,
+      ip: ip(),
+      body: {
+        journalId: d.j.BQ1,
+        datePiece: '2026-11-21',
+        libelle: 'Annulation de l’achat (erreur de fournisseur)',
+        lignes: cp.body.lignes.map((l: { compteId: string; debit: number; credit: number }) => ({ compteId: l.compteId, debit: l.debit, credit: l.credit })),
+        version: cp.body.version,
+      },
+    });
+    expect(libelle.status).toBe(200);
+    expect((await valider(saisie.token, d.id, cp.body.id, libelle.body.version)).status).toBe(403);
+    const v = await valider(comptable.token, d.id, cp.body.id, libelle.body.version);
+    expect(v.status).toBe(200);
+    expect(v.body.numero).toBe('BQ1-2026-000002');
+    const relue = (await lire(saisie.token, d.id, `/pieces/${origine.id}`)).body;
+    expect(relue.contrepassation).toEqual({ id: cp.body.id, numero: 'BQ1-2026-000002' });
+    expect((await contrepasser(saisie.token, d.id, p.id, { datePiece: '2026-11-22' })).body.detail).toContain('déjà contrepassée (BQ1-2026-000002)');
+    const liste = (await lire(saisie.token, d.id, '/pieces')).body;
+    expect(liste.find((x: { id: string }) => x.id === p.id)).toMatchObject({ contrepassee: true, estContrepassation: false });
+    expect(liste.find((x: { id: string }) => x.id === cp.body.id)).toMatchObject({ contrepassee: false, estContrepassation: true });
+    const audit = await q(`SELECT new_value FROM audit.audit_logs WHERE entity_id = $1 AND action = 'CREATE'`, [cp.body.id]);
+    expect(audit[0].new_value).toMatchObject({ pieceContrepasseeId: p.id });
+    await chaineIntacte(d.id);
+  });
+
+  it('contrepassation en base (G10) : une seule par pièce ; mêmes lignes inversées et même journal pour être validée', async () => {
+    const d = await nouveauDossier();
+    const saisie = await jeton([RoleCode.FinClerk]);
+    const comptable = await jeton([RoleCode.FinAccountant]);
+    const p = (await creer(saisie.token, d.id, achat(d))).body;
+    await valider(comptable.token, d.id, p.id, p.version);
+    // Contrepassation écrite sans l'API, aux lignes fausses : la validation est refusée.
+    const fausse = (await creer(saisie.token, d.id, achat(d, { datePiece: '2026-11-20' }))).body;
+    await expect(q(`UPDATE comptabilite.piece SET piece_contrepassee_id = $2 WHERE id = $1`, [fausse.id, p.id])).rejects.toThrow(/contrepassée est figée/);
+    const [{ id: brut }] = await q(
+      `INSERT INTO comptabilite.piece (dossier_id, journal_id, exercice_id, date_piece, libelle, cree_par, piece_contrepassee_id)
+       SELECT dossier_id, journal_id, exercice_id, '2026-11-20', 'Contrepassation fausse', cree_par, id FROM comptabilite.piece WHERE id = $1 RETURNING id`,
+      [p.id],
+    );
+    await q(`INSERT INTO comptabilite.ligne (piece_id, rang, compte_id, debit, credit) VALUES ($1, 1, $2, 250000, 0), ($1, 2, $3, 0, 250000)`, [
+      brut,
+      d.c['605000'],
+      d.c['521000'],
+    ]);
+    await expect(q(`UPDATE comptabilite.piece SET statut = 'VALIDEE', valide_par = gen_random_uuid() WHERE id = $1`, [brut])).rejects.toThrow(
+      /débit et crédit inversés/,
+    );
+    await expect(
+      q(
+        `INSERT INTO comptabilite.piece (dossier_id, journal_id, exercice_id, date_piece, libelle, cree_par, piece_contrepassee_id)
+         SELECT dossier_id, journal_id, exercice_id, '2026-11-20', 'Deuxième', cree_par, id FROM comptabilite.piece WHERE id = $1`,
+        [p.id],
+      ),
+    ).rejects.toThrow(/piece_contrepassee_unique/);
+    // Dans un autre journal, même aux bonnes lignes : refusée.
+    await q(`DELETE FROM comptabilite.piece WHERE id = $1`, [brut]);
+    const [{ id: od }] = await q(
+      `INSERT INTO comptabilite.piece (dossier_id, journal_id, exercice_id, date_piece, libelle, cree_par, piece_contrepassee_id)
+       SELECT dossier_id, $2, exercice_id, '2026-11-20', 'Autre journal', cree_par, id FROM comptabilite.piece WHERE id = $1 RETURNING id`,
+      [p.id, d.j.OD],
+    );
+    await q(`INSERT INTO comptabilite.ligne (piece_id, rang, compte_id, debit, credit) VALUES ($1, 1, $2, 0, 250000), ($1, 2, $3, 250000, 0)`, [
+      od,
+      d.c['605000'],
+      d.c['521000'],
+    ]);
+    await expect(q(`UPDATE comptabilite.piece SET statut = 'VALIDEE', valide_par = gen_random_uuid() WHERE id = $1`, [od])).rejects.toThrow(
+      /journal de la pièce d'origine/,
+    );
+    await chaineIntacte(d.id);
   });
 });

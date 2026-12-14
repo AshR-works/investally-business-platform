@@ -564,6 +564,7 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
   // contrôleur la lisent et lancent un contrôle.
   [RoleCode.FinAccountant]: [
     g('finance.entry.create', All),
+    g('finance.entry.validate', All),
     g('finance.workspace.read', All),
     g('finance.accounts.read', All),
     g('finance.fiscalyear.read', All),
@@ -574,7 +575,9 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     g('iam.session.revoke', Own),
   ],
   // R1b-2 (valeur par défaut à confirmer) : seul le responsable financier ouvre l'exercice suivant.
+  // R1c-2 (D111, valeur par défaut à confirmer) : le comptable et le responsable financier valident, jamais leur propre pièce.
   [RoleCode.FinManager]: [
+    g('finance.entry.validate', All),
     g('finance.fiscalyear.open', All),
     g('finance.workspace.read', All),
     g('finance.accounts.read', All),

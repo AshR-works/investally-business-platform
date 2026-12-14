@@ -1,5 +1,5 @@
 /**
- * Pièce comptable en brouillon (R1c-1, D111) : règles de saisie, et anomalies à lever avant la validation (R1c-2).
+ * Pièce comptable (D111) : règles de saisie des brouillons (R1c-1), anomalies, validation et contrepassation (R1c-2).
  * Les garanties de la base (équilibre et numéro à la validation, pièce validée intangible, compte du dossier) restent en place.
  */
 
@@ -142,4 +142,59 @@ export function anomalies(
 export function numeroAffiche(code: string, debutExercice: string, numero: number | null): string | null {
   if (numero === null) return null;
   return `${code}-${debutExercice.slice(0, 4)}-${String(numero).padStart(6, '0')}`;
+}
+
+// ───────────────────────────── validation et contrepassation (R1c-2, D111) ─────────────────────────────
+
+/** Ce que la validation doit savoir d'une pièce : son état, ses auteurs et ce qui l'empêche d'être validée. */
+export interface PieceAValider {
+  statut: StatutPiece;
+  creePar: string;
+  modifieePar: readonly string[];
+  anomalies: readonly string[];
+}
+
+/** Auteurs d'un brouillon : celui qui l'a créé et chaque compte qui l'a modifié. */
+export const auteurs = (p: Pick<PieceAValider, 'creePar' | 'modifieePar'>): string[] => [...new Set([p.creePar, ...p.modifieePar])];
+
+/**
+ * Personne ne valide une pièce qu'il a saisie ou modifiée (D111, règle à soumettre au RCCI) ; une pièce ne se valide
+ * qu'en brouillon et sans anomalie. La base vérifie à nouveau l'auteur, l'équilibre, la période et attribue le numéro.
+ */
+export function controlerValidation(piece: PieceAValider, validateur: string): string[] {
+  if (piece.statut !== 'BROUILLON') return ['Pièce déjà validée.'];
+  const erreurs: string[] = [];
+  if (auteurs(piece).includes(validateur)) erreurs.push('Vous avez saisi ou modifié cette pièce : une autre personne habilitée doit la valider.');
+  if (piece.anomalies.length) erreurs.push(`Pièce non validable : ${piece.anomalies.join(' ')}`);
+  return erreurs;
+}
+
+/** Auteurs après une modification : l'auteur de la modification s'y ajoute (une seule fois). */
+export function apresModification(p: Pick<PieceAValider, 'creePar' | 'modifieePar'>, acteur: string): string[] {
+  return acteur === p.creePar || p.modifieePar.includes(acteur) ? [...p.modifieePar] : [...p.modifieePar, acteur];
+}
+
+/** Lignes de la contrepassation : les mêmes comptes, débit et crédit inversés, dans le même ordre. */
+export function lignesInversees<T extends { compteId: string; libelle?: string | null; debit: number; credit: number }>(lignes: readonly T[]): LigneSaisie[] {
+  return lignes.map((l) => ({ compteId: l.compteId, libelle: l.libelle ?? null, debit: l.credit, credit: l.debit }));
+}
+
+/** Une contrepassation garde les lignes de sa pièce d'origine : seuls la date, le libellé et le justificatif changent. */
+export function memesLignes(
+  a: readonly { compteId: string; debit: number; credit: number }[],
+  b: readonly { compteId: string; debit: number; credit: number }[],
+): boolean {
+  return a.length === b.length && a.every((l, i) => l.compteId === b[i].compteId && l.debit === b[i].debit && l.credit === b[i].credit);
+}
+
+/** Pièce validée qui peut être contrepassée : pas encore contrepassée (un brouillon de contrepassation compte). */
+export function controlerContrepassation(piece: { statut: StatutPiece; contrepassation: { numero: string | null } | null }): string[] {
+  if (piece.statut !== 'VALIDEE') return ['Seule une pièce validée se contrepasse : un brouillon se modifie ou se supprime.'];
+  if (piece.contrepassation)
+    return [
+      piece.contrepassation.numero
+        ? `Pièce déjà contrepassée (${piece.contrepassation.numero}).`
+        : 'Un brouillon de contrepassation existe déjà pour cette pièce : validez-le ou supprimez-le.',
+    ];
+  return [];
 }

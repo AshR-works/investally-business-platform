@@ -289,6 +289,7 @@ describe('Rôles de la plateforme Finance (D98, D100)', () => {
     expect(titulaires('finance.journal.read')).toEqual([...ROLES_FINANCE].sort());
     expect(titulaires('finance.entry.read')).toEqual([...ROLES_FINANCE].sort());
     expect(titulaires('finance.entry.create')).toEqual([RoleCode.FinAccountant, RoleCode.FinClerk].sort());
+    expect(titulaires('finance.entry.validate')).toEqual([RoleCode.FinAccountant, RoleCode.FinManager].sort());
     for (const role of [RoleCode.FinController, RoleCode.FinManager, RoleCode.FinAccountant]) {
       for (const g of resolveGrants(role).filter((x) => x.permission.startsWith('finance.integrity.'))) expect([role, g.scope]).toEqual([role, Scope.All]);
     }

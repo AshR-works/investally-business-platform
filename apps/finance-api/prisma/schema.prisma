@@ -194,6 +194,8 @@ model Piece {
   empreinte             Bytes?
   empreintePrecedente   Bytes?    @map("empreinte_precedente")
   creePar               String    @map("cree_par") @db.Uuid
+  /// Comptes qui ont modifié le brouillon (R1c-2, G9) : aucun d'eux ne le valide.
+  modifieePar           String[]  @default([]) @map("modifiee_par") @db.Uuid
   createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt             DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
   dossier               Dossier   @relation(fields: [dossierId], references: [id], onDelete: Restrict, onUpdate: NoAction)

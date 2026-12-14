@@ -57,6 +57,21 @@ class SaisiePieceDto {
   lignes!: LigneDto[];
 }
 
+class ValiderPieceDto {
+  @Matches(VERSION, { message: 'Version invalide' })
+  version!: string;
+}
+
+class ContrepasserPieceDto {
+  @Matches(DATE, { message: 'La date de la contrepassation doit être au format AAAA-MM-JJ' })
+  datePiece!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(LIBELLE_MAX)
+  libelle?: string;
+}
+
 class ModifierPieceDto extends SaisiePieceDto {
   @Matches(VERSION, { message: 'Version du brouillon invalide' })
   version!: string;
@@ -151,5 +166,32 @@ export class EcrituresController {
     @Req() req: RequestLike,
   ): Promise<void> {
     await this.service.supprimer(dossierId, pieceId, query.version, actorContextFrom(req, actor));
+  }
+
+  /** Validation (R1c-2, D111) : comptable ou responsable financier, jamais l'auteur de la pièce. */
+  @Post('pieces/:pieceId/validation')
+  @HttpCode(200)
+  @Protected('finance.entry.validate')
+  valider(
+    @Param('dossierId', new ParseUUIDPipe()) dossierId: string,
+    @Param('pieceId', new ParseUUIDPipe()) pieceId: string,
+    @Body() dto: ValiderPieceDto,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: RequestLike,
+  ): Promise<PieceDetail> {
+    return this.service.valider(dossierId, pieceId, dto.version, actorContextFrom(req, actor));
+  }
+
+  /** Contrepassation : crée un brouillon inverse, validé ensuite comme toute pièce. */
+  @Post('pieces/:pieceId/contrepassation')
+  @Protected('finance.entry.create')
+  contrepasser(
+    @Param('dossierId', new ParseUUIDPipe()) dossierId: string,
+    @Param('pieceId', new ParseUUIDPipe()) pieceId: string,
+    @Body() dto: ContrepasserPieceDto,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: RequestLike,
+  ): Promise<PieceDetail> {
+    return this.service.contrepasser(dossierId, pieceId, dto.datePiece, dto.libelle, actorContextFrom(req, actor));
   }
 }

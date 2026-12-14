@@ -1,8 +1,9 @@
 import { api } from '@investally/ui/lib/api';
 
-/** Droits des journaux et des écritures (R1c-1, D111, valeurs par défaut à confirmer). */
+/** Droits des journaux et des écritures (R1c-1, R1c-2, D111, valeurs par défaut à confirmer). */
 export const DROIT_ECRITURES = 'finance.entry.read';
 export const DROIT_SAISIR = 'finance.entry.create';
+export const DROIT_VALIDER = 'finance.entry.validate';
 
 export type TypeJournal = 'ACHATS' | 'VENTES' | 'BANQUE' | 'MOBILE_MONEY' | 'CAISSE' | 'OD' | 'A_NOUVEAUX' | 'PAIE';
 export type StatutPiece = 'BROUILLON' | 'VALIDEE';
@@ -26,6 +27,8 @@ export interface PieceResume {
   totalDebit: number;
   totalCredit: number;
   lignes: number;
+  estContrepassation: boolean;
+  contrepassee: boolean;
 }
 
 export interface LigneVue {
@@ -47,9 +50,38 @@ export interface PieceDetail {
   dateJustificatif: string | null;
   statut: StatutPiece;
   numero: string | null;
+  creePar: string;
+  modifieePar: string[];
+  validePar: string | null;
+  valideLe: string | null;
+  pieceContrepassee: { id: string; numero: string | null } | null;
+  contrepassation: { id: string; numero: string | null } | null;
   version: string;
   lignes: LigneVue[];
   anomalies: string[];
+}
+
+/**
+ * Ce que l'utilisateur peut faire d'une pièce (R1c-2, D111) : l'API le vérifie de nouveau, l'écran ne fait que l'annoncer.
+ * Personne ne valide une pièce qu'il a créée ou modifiée ; une pièce validée se contrepasse une fois.
+ */
+export function actionsPossibles(piece: PieceDetail, utilisateur: string | undefined, droits: { saisir: boolean; valider: boolean }) {
+  const brouillon = piece.statut === 'BROUILLON';
+  const auteur = !!utilisateur && (piece.creePar === utilisateur || piece.modifieePar.includes(utilisateur));
+  return {
+    modifier: brouillon && droits.saisir,
+    valider: brouillon && droits.valider && !auteur && piece.anomalies.length === 0,
+    /** Raison affichée quand le droit de valider existe mais que la validation n'est pas possible. */
+    pourquoiPasValider:
+      !brouillon || !droits.valider
+        ? null
+        : auteur
+          ? 'Vous avez saisi ou modifié cette pièce : une autre personne habilitée la valide.'
+          : piece.anomalies.length
+            ? 'Corrigez les anomalies avant la validation.'
+            : null,
+    contrepasser: !brouillon && droits.saisir && piece.contrepassation === null,
+  };
 }
 
 /** Ligne en cours de saisie : les montants sont gardés en texte tant que l'utilisateur tape. */
@@ -207,3 +239,10 @@ export const modifierPiece = (dossierId: string, id: string, corps: Record<strin
   api<PieceDetail>(`${d(dossierId)}/pieces/${encodeURIComponent(id)}`, { method: 'PUT', body: { ...corps, version } });
 export const supprimerPiece = (dossierId: string, id: string, version: string): Promise<void> =>
   api<void>(`${d(dossierId)}/pieces/${encodeURIComponent(id)}?version=${encodeURIComponent(version)}`, { method: 'DELETE' });
+export const validerPiece = (dossierId: string, id: string, version: string): Promise<PieceDetail> =>
+  api<PieceDetail>(`${d(dossierId)}/pieces/${encodeURIComponent(id)}/validation`, { method: 'POST', body: { version } });
+export const contrepasserPiece = (dossierId: string, id: string, datePiece: string, libelle?: string): Promise<PieceDetail> =>
+  api<PieceDetail>(`${d(dossierId)}/pieces/${encodeURIComponent(id)}/contrepassation`, {
+    method: 'POST',
+    body: libelle ? { datePiece, libelle } : { datePiece },
+  });

@@ -46,6 +46,7 @@ describeDb('Identité de l’API Finance (HTTP + PostgreSQL + faux service des c
       droits: [
         'finance.accounts.read',
         'finance.entry.read',
+        'finance.entry.validate',
         'finance.fiscalyear.open',
         'finance.fiscalyear.read',
         'finance.integrity.read',

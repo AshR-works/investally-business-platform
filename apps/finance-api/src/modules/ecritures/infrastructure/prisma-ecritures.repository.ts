@@ -67,9 +67,11 @@ export class PrismaEcritures implements EcrituresRepository {
         libelle: true,
         statut: true,
         numero: true,
+        pieceContrepasseeId: true,
         journal: { select: { code: true } },
         exercice: { select: { debut: true } },
         lignes: { select: { debit: true, credit: true } },
+        contrepassations: { select: { id: true } },
       },
     });
     return lignes.map((p) => ({
@@ -82,6 +84,8 @@ export class PrismaEcritures implements EcrituresRepository {
       totalDebit: p.lignes.reduce((s, l) => s + Number(l.debit), 0),
       totalCredit: p.lignes.reduce((s, l) => s + Number(l.credit), 0),
       lignes: p.lignes.length,
+      estContrepassation: p.pieceContrepasseeId !== null,
+      contrepassee: p.contrepassations.length > 0,
     }));
   }
 
@@ -99,7 +103,12 @@ export class PrismaEcritures implements EcrituresRepository {
         numero: true,
         creePar: true,
         createdAt: true,
+        modifieePar: true,
+        validePar: true,
+        valideLe: true,
         exercice: { select: { debut: true } },
+        pieceContrepassee: { select: { id: true, numero: true, journal: { select: { code: true } }, exercice: { select: { debut: true } } } },
+        contrepassations: { select: { id: true, numero: true, journal: { select: { code: true } }, exercice: { select: { debut: true } } } },
         journal: { select: { id: true, code: true, libelle: true, compteContrepartieId: true, compteContrepartie: { select: { numero: true } } } },
         lignes: {
           orderBy: { rang: 'asc' },
@@ -108,6 +117,8 @@ export class PrismaEcritures implements EcrituresRepository {
       },
     });
     if (!p) return null;
+    const reference = (x: { id: string; numero: bigint | null; journal: { code: string }; exercice: { debut: Date } } | null | undefined) =>
+      x ? { id: x.id, numero: numeroAffiche(x.journal.code, jour(x.exercice.debut), x.numero === null ? null : Number(x.numero)) } : null;
     const [{ version }] = await this.prisma.db.$queryRawUnsafe<{ version: string }[]>(
       `SELECT ${VERSION} AS version FROM comptabilite.piece WHERE id = $1::uuid`,
       p.id,
@@ -141,6 +152,11 @@ export class PrismaEcritures implements EcrituresRepository {
       numero: numeroAffiche(p.journal.code, jour(p.exercice.debut), p.numero === null ? null : Number(p.numero)),
       creePar: p.creePar,
       creeLe: p.createdAt.toISOString(),
+      modifieePar: p.modifieePar,
+      validePar: p.validePar,
+      valideLe: p.valideLe ? p.valideLe.toISOString() : null,
+      pieceContrepassee: reference(p.pieceContrepassee),
+      contrepassation: reference(p.contrepassations[0]),
       version,
       lignes,
       anomalies: statut === 'BROUILLON' ? anomalies(lignes, journal) : [],
@@ -181,20 +197,35 @@ export class PrismaEcritures implements EcrituresRepository {
     }
   }
 
-  creer(dossierId: string, donnees: DonneesPiece, auteur: string): Promise<string> {
+  creer(dossierId: string, donnees: DonneesPiece, auteur: string, contrepasse?: string): Promise<string> {
     return this.garder(async () => {
       const cree = await this.prisma.db.piece.create({
-        data: { dossierId, ...this.entete(donnees), creePar: auteur, lignes: { create: this.lignes(donnees) } },
+        data: {
+          dossierId,
+          ...this.entete(donnees),
+          creePar: auteur,
+          ...(contrepasse ? { pieceContrepasseeId: contrepasse } : {}),
+          lignes: { create: this.lignes(donnees) },
+        },
         select: { id: true },
       });
       return cree.id;
     });
   }
 
-  remplacer(pieceId: string, donnees: DonneesPiece): Promise<void> {
+  remplacer(pieceId: string, donnees: DonneesPiece, modifieePar: readonly string[]): Promise<void> {
     return this.garder(async () => {
       await this.prisma.db.ligne.deleteMany({ where: { pieceId } });
-      await this.prisma.db.piece.update({ where: { id: pieceId }, data: { ...this.entete(donnees), lignes: { create: this.lignes(donnees) } } });
+      await this.prisma.db.piece.update({
+        where: { id: pieceId },
+        data: { ...this.entete(donnees), modifieePar: [...modifieePar], lignes: { create: this.lignes(donnees) } },
+      });
+    });
+  }
+
+  valider(pieceId: string, validateur: string): Promise<void> {
+    return this.garder(async () => {
+      await this.prisma.db.piece.update({ where: { id: pieceId }, data: { statut: 'VALIDEE', validePar: validateur } });
     });
   }
 

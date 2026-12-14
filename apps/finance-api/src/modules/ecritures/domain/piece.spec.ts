@@ -1,4 +1,20 @@
-import { anomalies, controlerSaisie, type ContexteSaisie, estDate, LIGNES_MAX, MONTANT_MAX, numeroAffiche, type SaisiePiece, totaux } from './piece';
+import {
+  anomalies,
+  apresModification,
+  auteurs,
+  controlerContrepassation,
+  controlerSaisie,
+  controlerValidation,
+  type ContexteSaisie,
+  estDate,
+  lignesInversees,
+  LIGNES_MAX,
+  memesLignes,
+  MONTANT_MAX,
+  numeroAffiche,
+  type SaisiePiece,
+  totaux,
+} from './piece';
 
 const comptes = new Map([
   ['c-605', { id: 'c-605', numero: '605000', actif: true, collectif: false }],
@@ -104,5 +120,44 @@ describe('anomalies avant la validation, totaux, numéro affiché', () => {
     expect(numeroAffiche('BQ1', '2026-07-01', 123456)).toBe('BQ1-2026-123456');
     expect(numeroAffiche('AC', '2026-01-01', null)).toBeNull();
     expect(estDate('2026-02-29')).toBe(false);
+  });
+});
+
+describe('validation et contrepassation (R1c-2)', () => {
+  const brouillon = { statut: 'BROUILLON' as const, creePar: 'a', modifieePar: ['b'], anomalies: [] as string[] };
+
+  it('personne ne valide ce qu’il a saisi ou modifié ; anomalies bloquantes ; pièce déjà validée', () => {
+    expect(controlerValidation(brouillon, 'c')).toEqual([]);
+    expect(controlerValidation(brouillon, 'a')[0]).toContain('Vous avez saisi ou modifié');
+    expect(controlerValidation(brouillon, 'b')[0]).toContain('Vous avez saisi ou modifié');
+    expect(controlerValidation({ ...brouillon, anomalies: ['Pièce déséquilibrée.'] }, 'c')).toEqual(['Pièce non validable : Pièce déséquilibrée.']);
+    expect(controlerValidation({ ...brouillon, statut: 'VALIDEE' }, 'c')).toEqual(['Pièce déjà validée.']);
+  });
+
+  it('auteurs : l’auteur d’une modification s’ajoute une fois, jamais le créateur', () => {
+    expect(apresModification(brouillon, 'c')).toEqual(['b', 'c']);
+    expect(apresModification(brouillon, 'b')).toEqual(['b']);
+    expect(apresModification(brouillon, 'a')).toEqual(['b']);
+    expect(auteurs(brouillon)).toEqual(['a', 'b']);
+  });
+
+  it('contrepassation : lignes inversées, une seule, pièce validée seulement', () => {
+    expect(
+      lignesInversees([
+        { compteId: 'x', libelle: 'l', debit: 5, credit: 0 },
+        { compteId: 'y', debit: 0, credit: 5 },
+      ]),
+    ).toEqual([
+      { compteId: 'x', libelle: 'l', debit: 0, credit: 5 },
+      { compteId: 'y', libelle: null, debit: 5, credit: 0 },
+    ]);
+    expect(memesLignes([{ compteId: 'x', debit: 5, credit: 0 }], [{ compteId: 'x', debit: 5, credit: 0 }])).toBe(true);
+    expect(memesLignes([{ compteId: 'x', debit: 5, credit: 0 }], [{ compteId: 'x', debit: 0, credit: 5 }])).toBe(false);
+    expect(controlerContrepassation({ statut: 'VALIDEE', contrepassation: null })).toEqual([]);
+    expect(controlerContrepassation({ statut: 'BROUILLON', contrepassation: null })[0]).toContain('Seule une pièce validée');
+    expect(controlerContrepassation({ statut: 'VALIDEE', contrepassation: { numero: 'OD-2026-000002' } })).toEqual([
+      'Pièce déjà contrepassée (OD-2026-000002).',
+    ]);
+    expect(controlerContrepassation({ statut: 'VALIDEE', contrepassation: { numero: null } })[0]).toContain('brouillon de contrepassation existe déjà');
   });
 });

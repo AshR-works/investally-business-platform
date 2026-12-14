@@ -6,6 +6,8 @@ import { droitLisible, ETAPES, FINANCE_IDLE_MINUTES } from '../lib/espace';
 import { activeNav, FINANCE_NAV, visibleNav } from '../lib/nav';
 import { AlerteIntegrite, conduiteATenir, DROIT_ALERTES, ligneAlerte, titreAlertes } from '../lib/integrite';
 import {
+  actionsPossibles,
+  DROIT_VALIDER,
   anomalies as anomaliesSaisie,
   bilan,
   corpsDeSaisie,
@@ -283,13 +285,58 @@ describe('écritures (R1c-1)', () => {
     expect(adressePieces('d 1', { journal: 'j', mois: '2026-11', statut: '' })).toBe('/dossiers/d%201/pieces?journal=j&mois=2026-11');
   });
 
-  it('écran : saisie derrière son droit, aucune validation avant R1c-2, suppression confirmée', () => {
+  it('écran : saisie et validation derrière leur droit, validation et suppression confirmées, contrepassation aux lignes figées', () => {
     const source = readFileSync(join(__dirname, '../app/(app)/ecritures/page.tsx'), 'utf8');
     expect(DROIT_SAISIR).toBe('finance.entry.create');
+    expect(DROIT_VALIDER).toBe('finance.entry.validate');
     expect(source).toContain('const peutSaisir = can(profile, DROIT_SAISIR);');
+    expect(source).toContain('const peutValider = can(profile, DROIT_VALIDER);');
     expect(source).toContain('modifiable={peutSaisir &&');
-    expect(source).not.toMatch(/>\s*Valider/);
-    expect(source).toContain('<ConfirmDialog');
-    expect(droitLisible('finance.entry.create')).toBe('Saisir et modifier les brouillons d’écriture');
+    expect(source).toContain('actionsPossibles(edition.piece, profile?.userId, { saisir: peutSaisir, valider: peutValider })');
+    expect(source).toContain('title="Valider cette pièce ?"');
+    // Le bouton ouvre la confirmation ; seule la confirmation valide.
+    expect(source).toContain('onClick={() => setValidation(true)}');
+    expect(source.match(/executer\(onValider/g)).toHaveLength(1);
+    expect(source).toContain('onConfirm={() => void executer(onValider,');
+    expect(source).toContain('disabled={busy || modifiee}');
+    expect(source).toContain('const lignesFigees = !!piece?.pieceContrepassee;');
+    expect(source.match(/<ConfirmDialog/g)).toHaveLength(2);
+    expect(droitLisible('finance.entry.create')).toBe('Saisir, modifier et contrepasser les écritures (brouillons)');
+    expect(droitLisible('finance.entry.validate')).toBe('Valider les pièces des autres (numéro définitif)');
+  });
+});
+
+describe('validation et contrepassation (R1c-2)', () => {
+  const piece = (surcharge: Record<string, unknown> = {}) =>
+    ({
+      statut: 'BROUILLON',
+      creePar: 'a',
+      modifieePar: ['b'],
+      anomalies: [],
+      contrepassation: null,
+      ...surcharge,
+    }) as never;
+  const tous = { saisir: true, valider: true };
+
+  it('personne ne valide ce qu’il a saisi ou modifié ; la raison est annoncée', () => {
+    expect(actionsPossibles(piece(), 'c', tous)).toMatchObject({ modifier: true, valider: true, pourquoiPasValider: null, contrepasser: false });
+    for (const auteur of ['a', 'b']) {
+      const r = actionsPossibles(piece(), auteur, tous);
+      expect(r.valider).toBe(false);
+      expect(r.pourquoiPasValider).toContain('une autre personne habilitée');
+    }
+    expect(actionsPossibles(piece({ anomalies: ['x'] }), 'c', tous)).toMatchObject({
+      valider: false,
+      pourquoiPasValider: 'Corrigez les anomalies avant la validation.',
+    });
+    expect(actionsPossibles(piece(), 'c', { saisir: true, valider: false })).toMatchObject({ valider: false, pourquoiPasValider: null });
+    expect(actionsPossibles(piece(), undefined, tous).valider).toBe(true);
+  });
+
+  it('pièce validée : ni modifiable ni validable ; contrepassée une fois, par qui saisit', () => {
+    const validee = piece({ statut: 'VALIDEE' });
+    expect(actionsPossibles(validee, 'c', tous)).toMatchObject({ modifier: false, valider: false, pourquoiPasValider: null, contrepasser: true });
+    expect(actionsPossibles(validee, 'c', { saisir: false, valider: true }).contrepasser).toBe(false);
+    expect(actionsPossibles(piece({ statut: 'VALIDEE', contrepassation: { id: 'x', numero: null } }), 'c', tous).contrepasser).toBe(false);
   });
 });
