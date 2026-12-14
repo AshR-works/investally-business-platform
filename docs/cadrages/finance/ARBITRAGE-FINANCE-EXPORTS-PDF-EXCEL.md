@@ -1,6 +1,6 @@
 # Arbitrage : exports PDF et Excel des éditions comptables (R1d)
 
-*2026-12-14 · décision attendue de la Direction produit · exigence FIN-EDI-03 (« export de toute liste en PDF, Excel et CSV ») · lot R1d*
+*2026-12-14 · **décidé : option B (D112)** · exigence FIN-EDI-03 (« export de toute liste en PDF, Excel et CSV ») · lot R1d*
 
 ## Contexte
 Le lot R1d livre la balance générale, le grand livre et le journal à l'écran, avec deux sorties :
@@ -48,3 +48,6 @@ Calcul :
 « B », « C » ou « statu quo ».
 
 Sous-décision, si B ou C : donnez-vous votre accord pour installer `pdfkit` et `exceljs` (versions figées) dans l'API Finance ?
+
+## Décision
+**B**, décidée par la Direction produit le 2026-12-14 (D112) : lot R1d-2. La sous-décision sur l'installation de `pdfkit` et `exceljs` reste **en attente** : rien n'est installé avant l'accord.
