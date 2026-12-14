@@ -1,8 +1,8 @@
 # R1b-1 — Plan de comptes provisoire : recette
 
-*Branche `sprint/fin-r1b1-plan-provisoire` · 2026-12-14 · décision [D109](QUESTIONS-ET-DECISIONS.md) · [plan de releases (FINANCE-08)](cadrages/finance/FINANCE-08-PLAN-DE-RELEASES.md)*
+*Branche `sprint/fin-r1b1-plan-provisoire` · 2026-12-14 · décisions [D109, D110](QUESTIONS-ET-DECISIONS.md) · [plan de releases (FINANCE-08)](cadrages/finance/FINANCE-08-PLAN-DE-RELEASES.md)*
 
-Premier lot de R1 (D109, option B) : R1 démarre sur le **plan de comptes rapproché**, à titre **provisoire**, en attendant la pièce P1 validée. Le lot crée un dossier fictif dans les piles locales, importe le plan et permet de le consulter. Le plan rapproché, qui est un fichier du RAF, **n'entre pas dans le dépôt** (public). Les tests n'utilisent qu'un extrait fictif.
+Premier lot de R1 (D109) : R1 démarre sur un plan de comptes **provisoire**, en attendant la pièce P1 validée. Ce plan est d'abord le plan rapproché, puis, par **D110**, le **plan SYSCOHADA reçu le 11 décembre**, dont les numéros sont complétés à six chiffres. Le lot crée un dossier fictif dans les piles locales, importe le plan et permet de le consulter. Le plan, qui est un fichier du RAF, **n'entre pas dans le dépôt** (public). Les tests n'utilisent qu'un extrait fictif.
 
 ## Ce qui est livré
 | Livrable | Contenu |
@@ -24,11 +24,15 @@ Premier lot de R1 (D109, option B) : R1 démarre sur le **plan de comptes rappro
 | `finance-web` | **15 / 15** (3 nouveaux : adresse des comptes, classes, écran en lecture seule avec son avertissement ; menu mis à jour) |
 | Non-régression | Types, architecture (1 023 modules, aucune violation), Prettier et ESLint propres. Tests : API d'origine 1 533, service des comptes 496, API RH 249, accès 56, CRM web **864** (le libellé « Plan de comptes » est ajouté à l'aperçu des droits du CRM, `apps/web/lib/roles.ts`), RH web 47, Administration 26, scripts 29. Dans ce dossier de travail, Jest ne trouve aucun test sous un chemin en `.claude` : les tests ont été lancés application par application avec un chemin explicite. |
 | **Mutants** | `scripts/mutants/fin-r1b1-plan-provisoire.py` : **10 sur 10 tués** : lecture du CSV 5 (longueur, doublons, import partiel, libellé trop long, plafond), différence 2 (compte mouvementé, absents), commande 1 (`--provisoire`), droit 2 (rôle, menu). La garde de la route est couverte par le 403 du test d'intégration |
-| Pile jetable avec le vrai plan rapproché (hors du dépôt) | Pile jetable (dossier de la session de travail, ports décalés de 100), **avec le vrai plan rapproché converti en CSV hors du dépôt**. Premier démarrage : dossier créé, « 224 créé(s) ». API essayée avec un compte Finance de démonstration (second facteur enrôlé) : 224 comptes, dont 8 collectifs et 44 lettrables, comme dans le classeur ; 57 en classe 6 ; 6 pour « fournisseur » ; 401 sans jeton ; 404 pour un dossier inconnu. Second démarrage : dossier « déjà présent », « 224 inchangé(s) », contrôle d'intégrité CONFORME, seul le service des comptes recompilé. **L'écran n'a pas été ouvert dans le navigateur** pendant ce lot ; sa logique est couverte par les tests `finance-web` (fiche 73 à jouer) |
+| Pile jetable avec le plan rapproché (hors du dépôt), premier essai | Pile jetable (dossier de la session de travail, ports décalés de 100), **avec le vrai plan rapproché converti en CSV hors du dépôt**. Premier démarrage : dossier créé, « 224 créé(s) ». API essayée avec un compte Finance de démonstration (second facteur enrôlé) : 224 comptes, dont 8 collectifs et 44 lettrables, comme dans le classeur ; 57 en classe 6 ; 6 pour « fournisseur » ; 401 sans jeton ; 404 pour un dossier inconnu. Second démarrage : dossier « déjà présent », « 224 inchangé(s) », contrôle d'intégrité CONFORME, seul le service des comptes recompilé. **L'écran n'a pas été ouvert dans le navigateur** pendant ce lot ; sa logique est couverte par les tests `finance-web` (fiche 73 à jouer) |
+
+
+| Pile jetable **neuve** avec le plan reçu, numéros complétés à six chiffres (D110) | Fichier converti hors du dépôt : 210 comptes, aucun doublon après complément. Démarrage : dossier créé, « 210 créé(s) », contrôle CONFORME. API : 210 comptes, aucun collectif ni lettrable (absents du fichier) ; 53 en classe 6 ; 5 pour « fournisseur » ; 401 sans jeton ; 404 pour un dossier inconnu. Essai à blanc sur une pile qui a déjà le plan rapproché : 16 créés, 54 modifiés, 30 laissés en plus (l'import ne supprime pas). |
 
 ## Limites et écarts
 - **Le caractère provisoire n'est pas enregistré sur le dossier.** D109 prévoit que le dossier le marque. Ce lot ne touche pas au schéma : l'avertissement de l'écran est fixe et l'audit de chaque import porte `provisoire: true`. Une colonne pourra être ajoutée avec l'import de P1, qui saura distinguer les deux plans.
-- **Le plan rapproché est converti à la main** de son classeur Excel vers le CSV, hors du dépôt. La pile ne lit pas l'Excel, pour éviter une dépendance de lecture de classeur.
+- **Le plan est converti à la main** vers le CSV à six chiffres, hors du dépôt. La pile ne lit pas l'Excel, pour éviter une dépendance de lecture de classeur.
+- **Plan reçu (D110)** : aucun compte collectif ni lettrable, puisque le fichier ne le dit pas ; les corrections du plan rapproché sont perdues ; le compte de virements internes figure deux fois (473000 et 581000).
 - **Le droit `finance.accounts.read` est donné aux huit rôles** : c'est une valeur par défaut à confirmer, au même titre que D103 et D104. La matrice des droits fins reste la dette D218.
 - **Hors lot** : nature, sens, rubrique et code de taxe des comptes, qui attendent P1 et P2. Viennent ensuite le dossier et les exercices, la saisie, les éditions et l'écran du contrôle d'intégrité (lots suivants de D109).
-- **Risque accepté (D109)** : les 35 comptes « à vérifier » du plan rapproché peuvent changer de numéro.
+- **Risque accepté (D109, D110)** : des numéros et des libellés du plan provisoire peuvent changer avec P1.

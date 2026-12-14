@@ -303,7 +303,7 @@ node(rhDir, prismaOf(rhDir), ['migrate', 'deploy'], rhEnv, "migrations de l'API 
 node(financeDir, prismaOf(financeDir), ['migrate', 'deploy'], financeEnv, "migrations de l'API Finance");
 
 // --- Finance : dossier fictif et plan de comptes provisoire (R1b-1, D109) -------------------------------------------
-// Le plan rapproché n'est pas validé et reste HORS du dépôt (public) : la pile l'importe s'il est déposé dans son dossier.
+// Le plan provisoire (D109, D110) n'est pas validé et reste HORS du dépôt (public) : la pile l'importe s'il est déposé dans son dossier.
 if (seed === 'demo') {
   node(financeDir, join('dist', 'src', 'cli', 'dossier-demo.js'), [], financeEnv, 'dossier Finance de démonstration');
   const planFichier = resolve(process.env.FINANCE_PLAN_FICHIER ?? join(home, 'plan-de-comptes.csv'));

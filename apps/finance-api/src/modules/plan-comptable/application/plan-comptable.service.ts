@@ -22,7 +22,7 @@ export interface ImportPlan {
   /** Nom et empreinte SHA-256 du fichier, gardés dans l'audit (jamais son contenu). */
   source: { nom: string; empreinte: string };
   /**
-   * Le plan rapproché n'est pas validé (D109) : l'import doit le dire. Un plan validé (pièce P1) passera par le même chemin, sans ce
+   * Le plan disponible n'est pas validé (D109, D110) : l'import doit le dire. Un plan validé (pièce P1) passera par le même chemin, sans ce
    * marqueur, au lot qui le recevra.
    */
   provisoire: true;

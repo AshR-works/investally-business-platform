@@ -34,11 +34,11 @@ export const CLASSES: readonly { value: string; label: string }[] = [
 ];
 
 /**
- * Le seul plan disponible est le plan rapproché, non validé par le responsable des affaires financières ni par l'expert-comptable
- * (D109) : chaque consultation le rappelle, jusqu'à l'import du plan validé (pièce P1).
+ * Le plan chargé est provisoire (D109, D110) : ni complété par le responsable des affaires financières, ni validé par l'expert-comptable.
+ * Chaque consultation le rappelle, jusqu'à l'import du plan validé (pièce P1). Le texte ne nomme pas la source : elle peut changer d'ici là.
  */
 export const AVERTISSEMENT_PROVISOIRE =
-  'Plan de comptes provisoire : c’est le plan rapproché du 11 décembre, pas encore complété par le responsable des affaires financières ni validé par l’expert-comptable. Des numéros peuvent encore changer.';
+  'Plan de comptes provisoire : il n’est pas encore complété par le responsable des affaires financières ni validé par l’expert-comptable. Des numéros et des libellés peuvent encore changer.';
 
 export const ouiNon = (valeur: boolean): string => (valeur ? 'Oui' : 'Non');
 

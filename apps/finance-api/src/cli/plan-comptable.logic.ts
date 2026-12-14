@@ -42,7 +42,7 @@ export function lireArguments(args: readonly string[]): ArgumentsImport {
   const provisoire = args.includes('--provisoire');
   if (!provisoire) {
     throw new Error(
-      "--provisoire est obligatoire : le seul plan disponible est le plan rapproché, non validé (D109). L'import du plan validé (pièce P1) viendra avec son lot.",
+      "--provisoire est obligatoire : le seul plan disponible n'est pas validé (D109, D110). L'import du plan validé (pièce P1) viendra avec son lot.",
     );
   }
   return { fichier, dossier: valeur('dossier'), provisoire };

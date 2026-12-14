@@ -10,16 +10,16 @@
 *Fiche d'interface de la [charte de tests](../../CHARTE-DE-TESTS.md). À rejouer à chaque changement de cet écran. Cocher, dater, signer ; tout écart devient un défaut.*
 
 ## Préconditions
-Pile locale des plateformes : `node scripts/plateformes-local.mjs --seed=demo`, avec le plan rapproché enregistré en CSV dans `plan-de-comptes.csv` du dossier de la pile ([guide](../../TESTER-EN-LOCAL.md)). La pile annonce « Plan de comptes provisoire importé : 224 créé(s) » au premier démarrage, puis « 224 inchangé(s) ».
+Pile locale des plateformes : `node scripts/plateformes-local.mjs --seed=demo`, avec le plan reçu le 11 décembre, numéros complétés à six chiffres (D110), enregistré en CSV dans `plan-de-comptes.csv` du dossier de la pile ([guide](../../TESTER-EN-LOCAL.md)). La pile annonce « Plan de comptes provisoire importé : 210 créé(s) » au premier démarrage, puis « 210 inchangé(s) ».
 
 ## Scénarios
 | N° | Scénario | Étapes | Résultat attendu | Constaté (✔ / ✘) | Date et initiales |
 |---|---|---|---|---|---|
 | 1 | **Entrée de menu** | Se connecter avec `saisie@`. | Menu « Accueil » et « Plan de comptes » | ☐ | |
-| 2 | **Avertissement provisoire** | Ouvrir « Plan de comptes ». | Encadré permanent : plan rapproché du 11 décembre, non complété par le RAF ni validé par l'expert-comptable, numéros susceptibles de changer | ☐ | |
-| 3 | **Liste complète** | Même page. | En-tête « Investally (démonstration) · comptes à 6 chiffres · XAF » ; « 224 comptes », triés par numéro ; colonnes Numéro, Libellé, Collectif, Lettrable, État | ☐ (API : ✔) | 2026-12-14, équipe technique (API seule) |
-| 4 | **Filtre par classe** | Cliquer « 6 Charges ». | 57 comptes, tous commençant par 6 ; « Toutes » rend les 224 | ☐ (API : ✔) | 2026-12-14, équipe technique (API seule) |
-| 5 | **Recherche** | Saisir « fournisseur », puis « 52 ». | 6 comptes dont 401100 ; puis les comptes dont le numéro commence par 52 | ☐ (API : ✔ pour « fournisseur ») | 2026-12-14, équipe technique (API seule) |
+| 2 | **Avertissement provisoire** | Ouvrir « Plan de comptes ». | Encadré permanent : plan provisoire, non complété par le RAF ni validé par l'expert-comptable, numéros et libellés susceptibles de changer | ☐ | |
+| 3 | **Liste complète** | Même page. | En-tête « Investally (démonstration) · comptes à 6 chiffres · XAF » ; « 210 comptes », triés par numéro ; colonnes Numéro, Libellé, Collectif, Lettrable, État | ☐ (API : ✔) | 2026-12-14, équipe technique (API seule) |
+| 4 | **Filtre par classe** | Cliquer « 6 Charges ». | 53 comptes, tous commençant par 6 ; « Toutes » rend les 210 | ☐ (API : ✔) | 2026-12-14, équipe technique (API seule) |
+| 5 | **Recherche** | Saisir « fournisseur », puis « 52 ». | 5 comptes dont 401000 ; puis les comptes dont le numéro commence par 52 | ☐ (API : ✔ pour « fournisseur ») | 2026-12-14, équipe technique (API seule) |
 | 6 | **Aucun résultat** | Saisir « zzz ». | « Aucun compte ne correspond à ces critères. » | ☐ | |
 | 7 | **Lecture seule** | Parcourir l'écran. | Aucun bouton pour créer, modifier ou supprimer un compte | ☐ (tests : ✔) | |
 | 8 | **Sans rôle Finance** | Se connecter avec `rh@`. | Pas de session Finance ; l'API répond 401 sans jeton, 403 à un compte sans le droit | ☐ (API : ✔ 401) | |
