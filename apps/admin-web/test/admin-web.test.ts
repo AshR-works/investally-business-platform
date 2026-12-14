@@ -51,7 +51,7 @@ describe('application Administration : structure', () => {
     expect(read('app/(app)/layout.tsx')).toMatch(/<Gate allow=\{\['ready'\]\}>/);
   });
 
-  it('aucun écran métier : seulement utilisateurs, demandes, droits, exports et supervision (IW-1, D93)', () => {
+  it('aucun écran métier : seulement utilisateurs, demandes, droits, exports, supervision et « Mon compte » (IW-1, D93, D107)', () => {
     const pages: string[] = [];
     const walk = (dir: string) => {
       for (const name of readdirSync(join(root, dir))) {
@@ -62,6 +62,7 @@ describe('application Administration : structure', () => {
     };
     walk('app');
     expect(pages.sort()).toEqual([
+      'app/(app)/compte/page.tsx',
       'app/(app)/exports/page.tsx',
       'app/(app)/page.tsx',
       'app/(app)/requests/page.tsx',

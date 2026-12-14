@@ -1,0 +1,67 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arbitrage — « Mon compte » dans les plateformes séparées (dette D197)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Arbitrage — « Mon compte » dans les plateformes séparées (dette D197)</h1>
+<p><em>2026-12-14 · dette <a href="../../TECH-DEBT.html">D197</a> · décisions <a href="../../QUESTIONS-ET-DECISIONS.html">D88, D93, D193</a> · <a href="../../adr/0021-identite-commune-et-plateformes-separees.html">ADR-0021</a> · méthode : <a href="../../METHODE-D-ARBITRAGE.html">METHODE-D-ARBITRAGE</a></em></p>
+<p><strong>État</strong> : <strong>décidé le 2026-12-14 (<a href="../../QUESTIONS-ET-DECISIONS.html">D107</a>)</strong>, toutes les sous-décisions selon la recommandation ; livré sur la branche <code>feature/mon-compte-plateformes</code>.</p>
+<h2>1. Contexte</h2>
+<p>Les plateformes séparées (RH, Administration, Finance) n'ont <strong>aucune page « Mon compte »</strong>. Un utilisateur ne peut donc, depuis elles, ni changer son mot de passe (seul « mot de passe oublié » existe), ni remplacer ses codes de secours du second facteur, ni voir ou fermer ses sessions ouvertes. Ces fonctions n'existent que dans le CRM (<code>apps/web</code>, pages <code>account</code> et <code>account/sessions</code>).</p>
+<p>Le CRM <strong>ne peut pas servir</strong> de solution de repli :</p>
+<ul><li>il a <strong>sa propre identité</strong> (module <code>iam</code> de <code>apps/api</code>, D88) : y changer son mot de passe ne change pas celui du service des comptes, qui sert la RH, l'Administration et la Finance ;</li><li>la plupart des utilisateurs des plateformes n'y ont <strong>aucun accès</strong> : les employés (RH), les comptes Finance sans rôle commercial (<code>comptable@</code>, <code>controle@</code>…), les administrateurs des comptes ;</li><li>ses écrans RH seront retirés à la mise en production de la RH (D193).</li></ul>
+<p><strong>Ce qui existe déjà</strong> (vérifié dans le code le 2026-12-14) :</p>
+<ul><li>le <strong>service des comptes</strong> offre toutes les routes : profil (<code>GET auth/me/profile</code>), changement de mot de passe (<code>POST auth/change-password</code>, qui ferme toutes les autres sessions, toutes plateformes confondues), codes de secours (<code>POST auth/mfa/recovery-codes/regenerate</code>, second facteur récent exigé), sessions (<code>GET auth/sessions</code>, chacune avec sa plateforme ; <code>DELETE auth/sessions/:id</code> ; <code>POST auth/sessions/revoke-others</code>, second facteur récent exigé) et historique des connexions sur 90 jours (<code>GET auth/sessions/history</code>) ;</li><li>les <strong>trois applications</strong> relaient déjà <code>/api/v1/auth/*</code> vers le service des comptes ;</li><li><strong>tous les rôles</strong> des plateformes ont les droits <code>iam.session.read</code> et <code>iam.session.revoke</code> sur leurs propres sessions ;</li><li><code>packages/ui</code> a déjà la fenêtre de second facteur récent (<code>step-up-dialog</code>) et des écrans communs (connexion, second facteur, mot de passe oublié).</li></ul>
+<p>Le travail est donc <strong>un écran</strong>, pas un service : la question est <strong>où le placer</strong>.</p>
+<p><strong>Contraintes</strong> : identité commune et une session par plateforme (ADR-0021) ; un administrateur des comptes n'entre que dans l'Administration (D93) ; <code>packages/ui</code> ne porte aucun écran métier (règle testée par <code>pnpm arch</code>) ; aucune nouvelle fonction de comptes dans <code>apps/api</code> (D88).</p>
+<h2>MC-1 — Où placer « Mon compte » ?</h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Description</th><th>Avantages</th><th>Inconvénients</th><th>Réversibilité</th></tr></thead><tbody>
+<tr><td><strong>S — Statu quo</strong></td><td>Rien de plus : « mot de passe oublié » seul ; codes et sessions gérés par l'administrateur des comptes (réinitialisation du second facteur, coupure des sessions)</td><td>Aucun travail</td><td>Un utilisateur ne peut pas couper lui-même une session volée ni remplacer ses codes ; chaque demande passe par un administrateur ; bloquant pour une recette RH crédible</td><td>Totale</td></tr>
+<tr><td><strong>A — Un écran commun, dans chaque plateforme</strong></td><td>Écran <code>packages/ui/screens/account-screen.tsx</code> (profil, mot de passe, codes, sessions, historique), monté à <code>/compte</code> dans la RH, l'Administration et la Finance ; lien « Mon compte » dans l'en-tête</td><td>Chacun le trouve là où il travaille, y compris l'administrateur des comptes (D93) ; un seul code ; aucune nouvelle application, aucun nouveau sous-domaine ; s'appuie sur les routes et les relais existants</td><td>Trois petites pages d'accueil à tenir ; tests et fiches à faire dans les trois applications ; une copie de plus de l'écran du CRM (jusqu'au lot CRM)</td><td>Bonne : retirer les pages</td></tr>
+<tr><td><strong>B — Une application « Compte » dédiée</strong></td><td>Nouvelle application <code>apps/compte-web</code> (port 3005, sous-domaine propre), avec sa propre session (nouvelle plateforme « COMPTE » au service des comptes) ; chaque plateforme y renvoie</td><td>Un lieu unique, sans répétition</td><td>Une cinquième application à construire, déployer, auditer ; un sous-domaine de plus (PP-Q2 n'est pas tranchée) ; une nouvelle connexion pour gérer son compte ; une plateforme de plus dans le service des comptes</td><td>Moyenne : application et plateforme à retirer</td></tr>
+<tr><td><strong>C — Dans la RH seulement</strong></td><td>L'écran n'est monté que dans l'application RH, que tous les employés ouvrent</td><td>Une seule page ; tout employé y accède</td><td>Les <strong>administrateurs des comptes n'y entrent pas</strong> (D93) : ils resteraient sans « Mon compte » ; un compte Finance sans rôle RH aussi ; mélange la gestion du compte avec la RH</td><td>Bonne</td></tr>
+</tbody></table></div>
+<h3>Grille (poids 1 à 5, notes 1 à 5 ; maximum 100)</h3>
+<div class="table-wrap"><table><thead><tr><th>Critère</th><th>Poids</th><th>S</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>
+<tr><td>Couverture : chaque utilisateur peut gérer son compte</td><td>5</td><td>1</td><td>5</td><td>5</td><td>3</td></tr>
+<tr><td>Sécurité : couper une session volée, remplacer ses codes, sans attendre un administrateur</td><td>5</td><td>2</td><td>4</td><td>4</td><td>3</td></tr>
+<tr><td>Coût et délai</td><td>3</td><td>5</td><td>4</td><td>2</td><td>4</td></tr>
+<tr><td>Maintenance (un seul code, peu de copies)</td><td>4</td><td>5</td><td>4</td><td>4</td><td>5</td></tr>
+<tr><td>Exploitation (déploiement, sous-domaines, configuration)</td><td>3</td><td>5</td><td>5</td><td>2</td><td>5</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>20</strong></td><td><strong>65</strong></td><td><strong>88</strong></td><td><strong>73</strong></td><td><strong>77</strong></td></tr>
+</tbody></table></div>
+<p>Calcul : S = 5 + 10 + 15 + 20 + 15 = 65 ; A = 25 + 20 + 12 + 16 + 15 = 88 ; B = 25 + 20 + 6 + 16 + 6 = 73 ; C = 15 + 15 + 12 + 20 + 15 = 77.</p>
+<p><strong>Recommandation : A.</strong> Elle couvre tous les utilisateurs, administrateurs des comptes compris, sans nouvelle application ni nouveau sous-domaine, en réutilisant les routes et les relais déjà en place. Le statu quo garde un bon total parce qu'il ne coûte rien, mais il échoue sur les deux critères les plus lourds : il n'est pas acceptable pour une recette ou une mise en production de la RH.</p>
+<h2>MC-2 — Que contient la page ?</h2>
+<ul><li><strong>A (recommandée) — Le contenu du CRM, à l'identique</strong> : profil en lecture, changement de mot de passe, remplacement des codes de secours (second facteur récent), sessions actives avec leur <strong>plateforme</strong> (fermer une session, fermer toutes les autres avec second facteur récent), historique des connexions sur 90 jours.</li><li><strong>B — A, plus le changement d'appareil du second facteur</strong> (réenrôlement par l'utilisateur lui-même) : aujourd'hui seul un administrateur peut réinitialiser le second facteur. Plus pratique, mais c'est une nouvelle fonction de sécurité du service des comptes (nouvelle route, nouveaux tests, nouveau risque : un vol de session suffirait à changer d'appareil s'il n'est pas bien protégé). À traiter à part si le besoin apparaît.</li></ul>
+<h2>MC-3 — Quelles sessions la page montre-t-elle ?</h2>
+<ul><li><strong>A (recommandée) — Toutes mes sessions, toutes plateformes</strong>, chacune avec son étiquette (RH, Finance, Administration) : c'est ce que renvoie déjà le service des comptes, et c'est ce qui permet de repérer et couper une session suspecte où qu'elle soit.</li><li><strong>B — Seulement les sessions de la plateforme courante</strong> : plus simple à lire, mais un utilisateur ne verrait pas une session Finance ouverte depuis la RH.</li></ul>
+<p>À savoir dans les deux cas : <strong>changer son mot de passe ferme toutes les autres sessions, sur toutes les plateformes</strong> (comportement actuel du service des comptes). La page le dira avant la validation.</p>
+<h2>2. Risques et dette (avec les recommandations)</h2>
+<ul><li><strong>Copie de l'écran du CRM</strong> : la page commune reprend <code>apps/web/app/(app)/account</code> ; les deux vivront jusqu'au lot CRM, comme les écrans d'administration (D211). Dette à ouvrir, soldée au lot CRM.</li><li><strong>Frontière de <code>packages/ui</code></strong> : « Mon compte » relève de l'identité commune, pas d'un métier, comme les écrans de connexion déjà présents ; la règle d'architecture reste respectée.</li><li><strong>Essais</strong> : fiches d'écran et audit d'accessibilité dans les trois applications ; écoute au lecteur d'écran toujours à faire (autre partie de D197).</li><li><strong>Aucun risque de données</strong> : aucune migration, aucune nouvelle route.</li></ul>
+<h2>3. Synthèse des recommandations</h2>
+<div class="table-wrap"><table><thead><tr><th>Sous-décision</th><th>Recommandation</th></tr></thead><tbody>
+<tr><td>MC-1 Emplacement</td><td><strong>A</strong> — écran commun dans <code>packages/ui</code>, monté dans la RH, l'Administration et la Finance</td></tr>
+<tr><td>MC-2 Contenu</td><td><strong>A</strong> — le contenu du CRM à l'identique (sans réenrôlement du second facteur)</td></tr>
+<tr><td>MC-3 Sessions</td><td><strong>A</strong> — toutes mes sessions, toutes plateformes, avec leur étiquette</td></tr>
+</tbody></table></div>
+<h2>4. Décision de la Direction produit</h2>
+<p><strong>2026-12-14, « Applique les recommandations »</strong> : MC-1 = A, MC-2 = A, MC-3 = A (<a href="../../QUESTIONS-ET-DECISIONS.html">D107</a>). Dette induite ouverte : D226.</p></main></body></html>
