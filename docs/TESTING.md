@@ -40,6 +40,7 @@ Mis à jour **à chaque lot**, en même temps que le code (règle posée le 2026
 
 | Lot | Tests unitaires API | Intégration (PostgreSQL jetable) | Interface | Mutants tués | Navigateur réel (Edge + axe) |
 |---|---|---|---|---|---|
+| R1b-2 — dossier et exercices | API Finance 6 nouveaux, accès (droits des exercices), `finance-web` 18 | API Finance **61 / 61** (`exercices` 5) | écran « Dossier et exercices » (ouverture derrière son droit, aucune clôture) | **11 / 11** | non joué (écran) ; pile jetable neuve : API ✔ (dossier, ouverture de l'exercice suivant, 409, 403) |
 | R1b-1 — plan de comptes provisoire (D109) | API Finance 14 nouveaux, accès (droit des huit rôles), `finance-web` 15 | API Finance **56 / 56** (`plan-comptable` 5) | écran « Plan de comptes » (lecture seule, avertissement provisoire) | **10 / 10** | non joué (écran) ; piles jetables : plan rapproché (224 comptes) puis plan reçu à six chiffres (210, D110) : API ✔ (filtres, 401, 404), reprise sans changement ✔ |
 | Correction D222 — rôle d'exécution de la V1 d'un bloc | — | API d'origine `role-execution` **2 / 2** (lancé à la main : Jest n'y trouve pas les tests dans un chemin en `.claude`) | — | — (même script que D220, déjà muté) | sans objet (pile V1 démarrée par la CI) |
 | Correction D221 — contrôle d'intégrité de la chaîne (D103) | API Finance 32, accès 56 | API Finance **50 / 50** (`controle-integrite` 10), comptes **187 / 187** | — | **15 / 15** | sans objet (aucun écran) |

@@ -1,0 +1,44 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>R1b-2 — Dossier et exercices : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>R1b-2 — Dossier et exercices : recette</h1>
+<p><em>Branche <code>sprint/fin-r1b2-exercices</code> · 2026-12-14 · décisions <a href="QUESTIONS-ET-DECISIONS.html">D101, D108, D109</a> · lot précédent : <a href="SPRINT-FIN-R1B1-RECETTE.html">R1b-1</a></em></p>
+<p>Deuxième lot de R1 (ordre de D109). Il montre l'identité du dossier, ses exercices et leurs périodes mensuelles, et permet d'<strong>ouvrir l'exercice suivant</strong>. <strong>Les clôtures de période et d'exercice ne sont pas dans ce lot.</strong> D108 réserve leurs règles (verrou provisoire du mois, clôture bloquée tant que le dernier contrôle d'intégrité n'est pas conforme) aux réponses du RAF.</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Module <code>exercices</code></strong> (<code>apps/finance-api</code>)</td><td>Domaine pur : ouverture d'un exercice selon D101. Les exercices se suivent sans trou ni chevauchement : le suivant commence le lendemain du précédent, même s'il est clos. Le début du premier exercice est obligatoire, la fin doit suivre le début et deux exercices au plus peuvent être ouverts. La durée est libre ; seules les dates réelles du calendrier sont acceptées. Les mêmes règles sont gardées par la base ; un refus de la base est rendu en 409 avec la règle en cause, sans le reste du message technique.</td></tr>
+<tr><td><strong>Routes</strong></td><td><code>GET /api/v1/dossiers/:id</code> (identité : raison sociale, pays, zone, monnaie, longueur des numéros, identifiant fiscal, RCCM) et <code>GET /api/v1/dossiers/:id/exercices</code> (exercices et périodes), au droit <code>finance.fiscalyear.read</code>. <code>POST /api/v1/dossiers/:id/exercices</code> <code>{ debut?, fin }</code>, au droit <code>finance.fiscalyear.open</code> : il crée l'exercice, la base crée ses périodes, et une ligne d'audit est écrite dans la même transaction.</td></tr>
+<tr><td><strong>Droits</strong> (valeurs par défaut <strong>à confirmer</strong>)</td><td><code>finance.fiscalyear.read</code> pour les huit rôles Finance ; <code>finance.fiscalyear.open</code> pour le <strong>responsable financier</strong> (<code>FIN_MANAGER</code>) seul.</td></tr>
+<tr><td><strong>Écran « Dossier et exercices »</strong> (<code>apps/finance-web</code>)</td><td>Identité du dossier ; exercices du plus récent au plus ancien, avec leur état et leurs périodes. Le bouton « Ouvrir l'exercice suivant » n'apparaît qu'avec le droit. Dans la fenêtre d'ouverture, le début est imposé, la fin est proposée à douze mois, et un rappel signale que les dates ne changent plus. Quand deux exercices sont ouverts, une explication remplace le bouton. L'écran n'a aucun bouton de clôture.</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-14)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Types</td><td><code>tsc --noEmit</code> propre (API Finance, <code>finance-web</code>)</td></tr>
+<tr><td>Unitaires de l'API Finance</td><td><strong>6</strong> nouveaux, tous réussis : règle d'ouverture 5, garde de la base 1</td></tr>
+<tr><td>Intégration de l'API Finance (base jetable)</td><td><strong>61 / 61</strong>, dont <strong>5</strong> nouveaux (<code>exercices</code>). Ils couvrent : le premier exercice et ses douze périodes, avec l'audit ; l'exercice suivant de six mois ; les refus 409 (autre début, troisième exercice ouvert, fin avant le début), sans écriture ; les refus 400 (dates invalides) ; la lecture par les huit rôles et l'ouverture refusée (403) aux sept autres ; les refus 401, 403 et 404. Le test d'identité liste les deux nouveaux droits.</td></tr>
+<tr><td><code>finance-web</code></td><td><strong>18 / 18</strong>, dont 3 nouveaux (dates, règles, écran sans clôture) ; le menu est mis à jour</td></tr>
+<tr><td><strong>Mutants</strong></td><td><code>scripts/mutants/fin-r1b2-exercices.py</code> : <strong>11 sur 11 tués</strong> : règle d'ouverture 6 (trois ouverts, début libre, fin avant le début, premier sans début, date hors calendrier, chevauchement d'un jour), service et route 2 (audit retiré, ouverture au droit de lecture, tués par le test d'intégration), droits 3 (rôle, menu, bouton)</td></tr>
+<tr><td>Pile jetable neuve (ports décalés de 100)</td><td>Dossier de démonstration et exercice 2026 (12 périodes) créés au démarrage, plan reçu importé (210), contrôle CONFORME. API, avec <code>finance@</code> (responsable financier) : identité du dossier ; ouverture de 2027 (début déduit, 12 périodes) ; troisième exercice refusé (409, message clair). Avec <code>comptable@</code> : lecture 200, ouverture 403. <strong>L'écran n'a pas été ouvert dans le navigateur</strong> (fiche 74 à jouer).</td></tr>
+</tbody></table></div>
+<h2>Limites et écarts</h2>
+<ul><li><strong>Pas de clôture.</strong> Ni la période, ni l'exercice ne se clôturent : cela attend les réponses du RAF aux points 1 et 5 de la fiche (D108). Tant qu'aucun exercice n'est clos, un dossier s'arrête donc à deux exercices ouverts.</li><li><strong>Dossier en lecture seule.</strong> L'identifiant fiscal et le RCCM du dossier de démonstration sont vides ; aucun écran ne les modifie. Le vrai dossier d'Investally attend ses données (raison sociale, identifiants), qui viendront avec la préproduction de la Finance.</li><li><strong>La liste des dossiers reste au droit <code>finance.accounts.read</code></strong> (lot R1b-1) ; les huit rôles ont les deux droits.</li><li><strong>Un exercice ouvert par erreur ne se supprime pas</strong> (garde de la base) : la fenêtre d'ouverture le rappelle.</li></ul></main></body></html>

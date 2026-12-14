@@ -522,31 +522,66 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
   ],
   // Finance (D98, D100) : droit d'entrée, puis les droits de chaque module, rôle par rôle. R1b-1 (D109, valeur par défaut à confirmer) :
   // les huit rôles consultent le plan de comptes, qui n'a rien de confidentiel.
-  [RoleCode.FinViewer]: [g('finance.workspace.read', All), g('finance.accounts.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
-  [RoleCode.FinRequester]: [g('finance.workspace.read', All), g('finance.accounts.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
-  [RoleCode.FinApprover]: [g('finance.workspace.read', All), g('finance.accounts.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
-  [RoleCode.FinClerk]: [g('finance.workspace.read', All), g('finance.accounts.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinViewer]: [
+    g('finance.workspace.read', All),
+    g('finance.accounts.read', All),
+    g('finance.fiscalyear.read', All),
+    g('iam.session.read', Own),
+    g('iam.session.revoke', Own),
+  ],
+  [RoleCode.FinRequester]: [
+    g('finance.workspace.read', All),
+    g('finance.accounts.read', All),
+    g('finance.fiscalyear.read', All),
+    g('iam.session.read', Own),
+    g('iam.session.revoke', Own),
+  ],
+  [RoleCode.FinApprover]: [
+    g('finance.workspace.read', All),
+    g('finance.accounts.read', All),
+    g('finance.fiscalyear.read', All),
+    g('iam.session.read', Own),
+    g('iam.session.revoke', Own),
+  ],
+  [RoleCode.FinClerk]: [
+    g('finance.workspace.read', All),
+    g('finance.accounts.read', All),
+    g('finance.fiscalyear.read', All),
+    g('iam.session.read', Own),
+    g('iam.session.revoke', Own),
+  ],
   // D103 (valeurs par défaut à confirmer) : le comptable lit la trace des contrôles d'intégrité ; le responsable comptable et le
   // contrôleur la lisent et lancent un contrôle.
   [RoleCode.FinAccountant]: [
     g('finance.workspace.read', All),
     g('finance.accounts.read', All),
+    g('finance.fiscalyear.read', All),
     g('finance.integrity.read', All),
     g('iam.session.read', Own),
     g('iam.session.revoke', Own),
   ],
+  // R1b-2 (valeur par défaut à confirmer) : seul le responsable financier ouvre l'exercice suivant.
   [RoleCode.FinManager]: [
+    g('finance.fiscalyear.open', All),
     g('finance.workspace.read', All),
     g('finance.accounts.read', All),
+    g('finance.fiscalyear.read', All),
     g('finance.integrity.read', All),
     g('finance.integrity.run', All),
     g('iam.session.read', Own),
     g('iam.session.revoke', Own),
   ],
-  [RoleCode.FinSignatory]: [g('finance.workspace.read', All), g('finance.accounts.read', All), g('iam.session.read', Own), g('iam.session.revoke', Own)],
+  [RoleCode.FinSignatory]: [
+    g('finance.workspace.read', All),
+    g('finance.accounts.read', All),
+    g('finance.fiscalyear.read', All),
+    g('iam.session.read', Own),
+    g('iam.session.revoke', Own),
+  ],
   [RoleCode.FinController]: [
     g('finance.workspace.read', All),
     g('finance.accounts.read', All),
+    g('finance.fiscalyear.read', All),
     g('finance.integrity.read', All),
     g('finance.integrity.run', All),
     g('iam.session.read', Own),
