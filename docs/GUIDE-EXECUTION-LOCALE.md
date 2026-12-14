@@ -1,12 +1,13 @@
 # Guide pratique : exécuter Investally en local
 
-*Pile : interface Next.js (3000) → API NestJS (3001) → PostgreSQL embarqué (54330). Tout sur `127.0.0.1`, sans Docker. Stratégie et justification : `docs/EXECUTION-LOCALE.md`.*
+*Deux piles locales, tout sur `127.0.0.1`, sans Docker : l'**application d'origine** (CRM, Investudy, RH intégrée : interface 3000 → API 3001 → PostgreSQL embarqué), lancée par `scripts/local-stack.mjs`, et les **plateformes séparées** (service des comptes, RH, Administration, Finance), lancées par `scripts/plateformes-local.mjs` (voir plus bas). Elles partagent le port 3001 : l'une ou l'autre, pas les deux. Aide-mémoire d'une page : [TESTER-EN-LOCAL](TESTER-EN-LOCAL.md). Stratégie et justification : `docs/EXECUTION-LOCALE.md`.*
 
 ## Démarrer
 ```bash
 cd C:\dev\investally\investally-platform
 git checkout main && git pull             # la branche d'exécution locale est fusionnée
-pnpm install                              # une seule fois, puis après chaque mise à jour des dépendances
+pnpm install --frozen-lockfile            # une seule fois, puis après chaque mise à jour des dépendances
+pnpm --filter @investally/crm-api prisma:generate   # sur un clone neuf (et pour chaque API : voir TESTER-EN-LOCAL)
 node scripts/local-stack.mjs --seed=demo --rebuild   # ou : pnpm local --seed=demo --rebuild (--demo reste accepté, alias)
 ```
 `--rebuild` est nécessaire après chaque mise à jour du code : il recompile l'API et l'interface, et les nouvelles migrations sont appliquées au démarrage.
@@ -56,7 +57,7 @@ node scripts/local-stack.mjs --seed=demo --version-rh --avec-rh   # A : en plus,
 
 Les données réelles de l'organisation (noms, hiérarchie) restent **hors du dépôt**, lues depuis `ORGANISATION_DATA_DIR` (par défaut, le dossier `investally-local-demo-dg` existant, qui garde son rôle de porte-données mais n'a plus besoin d'être lancé pour lui-même).
 
-### Plateformes séparées : service des comptes, API RH, applications RH et Administration (CPT-3)
+### Plateformes séparées : service des comptes, RH, Administration et Finance (CPT-3, D100)
 La nouvelle architecture (D82, ADR-0021) a sa propre pile, sans l'ancienne API :
 
 ```
@@ -67,8 +68,10 @@ node scripts/plateformes-local.mjs --seed=demo
 - Administration : se connecter avec l'administrateur local (adresse et mot de passe dans `administrateur.json` du dossier de la pile). Seul un **administrateur des comptes** y entre (D93) ; tout autre compte, Direction comprise, est refusé (réponse neutre), et un administrateur des comptes n'entre dans aucune autre plateforme. Avec `--seed=demo`, un second administrateur, `admin2@demo.investally.test`, permet d'essayer la **validation à deux** (page « Demandes ») ; `superviseur@demo.investally.test` ouvre la **supervision** en lecture seule, et `secours@demo.investally.test` est un compte de secours de démonstration : **chaque connexion** affiche le bandeau rouge chez les administrateurs et le superviseur et écrit un e-mail d'alerte dans le journal des e-mails (D93, CPT-4b).
 - `--seed=demo` : un compte par rôle (mots de passe dans `demo-accounts.json` du dossier de la pile, avec pour chaque compte un champ `info` recalculé à chaque lancement : applications, adresses et type d'accès) et un organigramme fictif de 13 fiches liées à ces comptes. Jamais de données réelles dans cette pile.
 - Tout vit dans `INVESTALLY_PLATEFORMES_HOME` (défaut : `investally-plateformes-local`, à côté du dépôt) ; `reset` supprime ce dossier après confirmation ; `--rebuild` recompile.
+- **Finance** (squelette, D100) : six comptes de démonstration, `finance@` (plusieurs rôles cumulés), `comptable@`, `controle@`, `saisie@`, `demandeur@` et `approbateur@`. **Aucun écran comptable** avant les pièces P1 à P4 du RAF : on y essaie la connexion, l'accueil, les rôles et droits affichés, le refus d'un compte sans rôle Finance et la déconnexion après **une heure** d'inactivité (trois heures pour la RH et l'Administration), selon la [fiche d'écran 71](tests/interfaces/71-accueil-finance.md). Le bandeau d'intégrité (D104) n'apparaît pas : aucun dossier comptable en démonstration, et la tâche de nuit du contrôle de la chaîne ne tourne pas en local.
+- **Une session par plateforme** : se connecter à la RH n'ouvre pas la Finance, et inversement (contrairement à `--avec-rh` de l'ancienne pile).
 - Le service des comptes prend le port 3001 de l'ancienne API : cette pile et `local-stack.mjs` ne tournent pas en même temps (le script refuse de démarrer si un port est pris).
-- Essayer l'avertissement d'inactivité sans attendre 3 h : dans la console du navigateur, `localStorage.setItem('investally:inactivite:essai-minutes', '3')` puis recharger (poste local seulement ; voir la fiche 65).
+- Essayer l'avertissement d'inactivité sans attendre (3 h, ou 1 h pour la Finance) : dans la console du navigateur, `localStorage.setItem('investally:inactivite:essai-minutes', '3')` puis recharger (poste local seulement ; voir la fiche 65).
 - Audit d'accessibilité : `node scripts/a11y-audit-plateformes.mjs --compte <compte de démonstration sans second facteur>` pour la RH, `node scripts/a11y-audit-plateformes.mjs --application administration` pour l'Administration (administrateur local, sur une pile neuve : le script enrôle le second facteur).
 
 ## Ce que fait la commande
@@ -117,8 +120,12 @@ Mots de passe : `..\investally-local\demo-accounts.json` (local, hors dépôt, a
 ## Valider la qualité sans la pile
 ```bash
 pnpm run ci                               # types, architecture, tests unitaires (« pnpm ci » sans « run » réinstalle les dépendances)
-node apps/api/scripts/test-db.mjs     # intégration, base jetable (TEST_DB_PORT=54340 si le port 54329 est occupé)
+node apps/api/scripts/test-db.mjs          # intégration de l'application d'origine, base jetable (port 54329)
+node apps/comptes-api/scripts/test-db.mjs  # service des comptes (54330)
+node apps/rh-api/scripts/test-db.mjs       # API RH (54331)
+node apps/finance-api/scripts/test-db.mjs  # API Finance (54332)
 ```
+Si un port est occupé, définir `TEST_DB_PORT`. `pnpm run ci` contrôle aussi la mise en forme (Prettier) et ESLint (D106) ; `pnpm format` corrige la mise en forme.
 
 ## Scénarios à parcourir
 1. Premier administrateur : connexion, enrôlement MFA, déconnexion, reconnexion.
@@ -135,11 +142,12 @@ node apps/api/scripts/test-db.mjs     # intégration, base jetable (TEST_DB_PORT
 12. Portée et droits : `compte2` ne voit rien de `compte1`, `commercial@` voit son équipe, `direction@` lit sans écrire ; tout accès hors périmètre répond « introuvable ».
 
 ## Limites connues
-- Modules livrés : identité et accès, entreprises (statuts, responsable, fiche 360°), contacts, offres, décharges signées, relances, agenda (rendez-vous et visites), opportunités, agréments (demandé, reçu, honoré par la Finance, payeur tiers), ambassadeurs, commissions des facilitateurs à verser (déblocage par la Finance, versement avec justificatif), documents. Le module commercial est complet ; Investudy, le pilotage et les stocks arrivent ensuite.
-- La démonstration (`--demo`) charge un jeu complet pour tout le module commercial (voir l'étape 5). **Investudy, la finance et le reporting n'ont pas de données : ces modules n'existent pas encore** (leur jeu est spécifié dans `docs/cadrages/socle-et-ux/OBSERVATIONS-VALIDATION-UX-ET-DONNEES-DE-TEST.md`). Aucun document, contrat, attestation, facture ni fichier joint n'est généré.
+- Application d'origine : identité et accès, module commercial complet (entreprises, contacts, offres, décharges, relances, agenda, opportunités, agréments, ambassadeurs, commissions), documents, Investudy complet (catalogue, sessions, apprenants, présences, évaluations, certificats) et RH intégrée (gelée, D88). Plateformes séparées : identité commune, Administration, RH ; Finance au stade du squelette. Pilotage, stocks et Assets arrivent ensuite.
+- La démonstration (`--seed=demo`) de l'application d'origine charge le module commercial (voir l'étape 5), le catalogue et des sessions Investudy avec apprenants et inscriptions, et des données RH (absences, présences). **La Finance et le reporting n'ont pas de données.** Aucun document, contrat, attestation, facture ni fichier joint n'est généré.
 - Rappels de rendez-vous : aucun envoi (ni e-mail ni notification) ; synchronisation Outlook absente.
-- Non testé : enrôlement MFA dans un navigateur, `--dev`. Node 22 : testé le 2026-10-29 (183 tests d'intégration et 159 tests de l'interface réussis, voir « Node 22 » ci-dessous).
-- Docker : prévu en S7 (voir la stratégie).
+- E-mails : aucun envoi réel, dans aucune des deux piles (journal local seulement).
+- Non testé : `--dev`. L'enrôlement du second facteur dans un navigateur a été pratiqué sur la pile des plateformes séparées (recettes des lots CPT et Finance). Node 22 : testé le 2026-10-29 (183 tests d'intégration et 159 tests de l'interface réussis, voir « Node 22 » ci-dessous).
+- Docker : non utilisé sur le poste local (D95). Les compositions de production (`deploy/`, `deploy/plateformes/`) sont écrites mais **jamais essayées en entier** : l'essai d'ensemble (CPT-5) attend le serveur de préproduction.
 
 ## Node 22 (sans toucher aux autres projets)
 Le projet vise **Node 22 LTS** (`.nvmrc`, intégration continue). Si votre machine a une autre version (l'application affiche alors un avertissement), installez **fnm**, un gestionnaire de versions qui garde plusieurs Node côte à côte :
