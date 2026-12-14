@@ -47,6 +47,13 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 - [Mes demandes (jet RH)](../../accessibilite/jet-rh-captures/absences-mes-demandes.png)
 - [Collaboratrice : solde à 30 jours](../../accessibilite/rh-5-captures/collaborateur-mes-absences-solde-30-jours.png)
 
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/leave — RH](../../accessibilite/cpt-3a-captures/rh-mes-absences.png)
+- [Fenêtre « Demander une absence » — RH](../../accessibilite/cpt-3a-captures/rh-absence-dialogue-demande.png)
+- [/leave — Manager d'équipe (Responsable commercial)](../../accessibilite/cpt-3a-captures/manager-mes-absences.png)
+- [/leave, solde de 30 jours — Collaborateur (chargé de compte)](../../accessibilite/cpt-3a-captures/collaborateur-mes-absences-solde-30-jours.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

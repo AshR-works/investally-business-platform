@@ -45,6 +45,12 @@ Depuis CPT-3 : pile des plateformes `node scripts/plateformes-local.mjs --seed=d
 - [Vue RH](../../accessibilite/jet-rh-captures/personnel-vue-rh.png)
 - [Vue du manager d'équipe, ouverte par l'adresse](../../accessibilite/rh-5-captures/manager-personnel-equipe.png)
 
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/employees — RH](../../accessibilite/cpt-3a-captures/rh-personnel.png)
+- [/employees, son équipe d'après l'organigramme — Manager d'équipe (Responsable commercial)](../../accessibilite/cpt-3a-captures/manager-personnel-equipe.png)
+- [/employees, tout le personnel en lecture — Direction](../../accessibilite/cpt-3a-captures/direction-personnel.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

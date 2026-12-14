@@ -43,6 +43,10 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 
 - [Lien invalide ou expiré](../../accessibilite/jet-rh-captures/invitation-lien-invalide.png)
 
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/invitation sans jeton — non connecté](../../accessibilite/cpt-3a-captures/invitation-lien-invalide.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

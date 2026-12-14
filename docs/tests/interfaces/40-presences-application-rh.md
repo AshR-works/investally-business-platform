@@ -41,3 +41,12 @@ Pile locale avec le jeu de démonstration (`--version-rh --avec-rh`) : dix perso
 - [Vue du manager d'équipe](../../accessibilite/rh-5-captures/manager-presences-equipe.png)
 - [Fenêtre de saisie du manager](../../accessibilite/rh-5-captures/manager-presences-dialogue-saisie.png)
 - [Vue d'un collaborateur](../../accessibilite/rh-5-captures/collaborateur-presences.png)
+
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/presences — RH](../../accessibilite/cpt-3a-captures/rh-presences-tout-le-personnel.png)
+- [/presences — Manager d'équipe (Responsable commercial)](../../accessibilite/cpt-3a-captures/manager-presences-equipe.png)
+- [Fenêtre « Présence du jour » — Manager d'équipe (Responsable commercial)](../../accessibilite/cpt-3a-captures/manager-presences-dialogue-saisie.png)
+- [/presences — Collaborateur (chargé de compte)](../../accessibilite/cpt-3a-captures/collaborateur-presences.png)
+- [/presences, en lecture — Direction](../../accessibilite/cpt-3a-captures/direction-presences.png)
+

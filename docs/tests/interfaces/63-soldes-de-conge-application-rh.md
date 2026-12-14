@@ -46,6 +46,11 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 - [Vue RH : soldes à 30 jours](../../accessibilite/jet-rh-captures/absences-soldes.png)
 - [Manager d'équipe : soldes réservés à la RH](../../accessibilite/rh-5-captures/manager-soldes-reserves-a-la-rh.png)
 
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/leave/balances — RH](../../accessibilite/cpt-3a-captures/rh-soldes-de-conge.png)
+- [/leave/balances : refus (réservé à la RH) — Manager d'équipe (Responsable commercial)](../../accessibilite/cpt-3a-captures/manager-soldes-reserves-a-la-rh.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

@@ -43,6 +43,11 @@ Pile locale jetable lancée avec `node scripts/local-stack.mjs --seed=demo --ver
 
 - [Vue RH](../../accessibilite/jet-rh-captures/fiche-employe-vue-rh.png)
 
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [/employees/[id] — RH](../../accessibilite/cpt-3a-captures/rh-fiche-employe.png)
+- [/employees/[id], sa propre fiche — Collaborateur (chargé de compte)](../../accessibilite/cpt-3a-captures/collaborateur-sa-fiche.png)
+
 ## Écarts constatés
 | Date | Scénario | Description | Défaut ouvert (D…) |
 |---|---|---|---|

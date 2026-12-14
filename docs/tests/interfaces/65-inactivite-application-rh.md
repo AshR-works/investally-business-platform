@@ -39,6 +39,12 @@ Pile locale des plateformes : `node scripts/plateformes-local.mjs --seed=demo` (
 - `scripts/a11y-audit-plateformes.mjs` : scénarios 1 à 4 joués sans geste, de bout en bout (Edge lancé sans ralentissement des minuteries).
 - Service des comptes : durée d'inactivité de 3 h (1 h Finance) et prolongation au rafraîchissement (`session-policy`, `user-session`).
 
+## Captures
+*Série du 2026-12-14 (après le service des comptes, CPT-3a à CPT-4b) : pile locale jetable des plateformes, jeu de démonstration fictif, thème clair, 1440 px de large. Index : [INDEX-CAPTURES](../../accessibilite/INDEX-CAPTURES.md).*
+
+- [Fenêtre « Toujours là ? » (durée d'essai raccourcie) — RH](../../accessibilite/cpt-3a-captures/inactivite-dialogue-toujours-la.png)
+- [/login après l'échéance : « Session fermée » — RH](../../accessibilite/cpt-3a-captures/connexion-session-fermee-apres-inactivite.png)
+
 ## Limites connues
 - Le CRM n'a pas d'avertissement : il est encore servi par l'ancienne API (8 h d'inactivité) jusqu'au lot CRM.
 - Une saisie en cours est perdue à l'échéance (pas de brouillon).
