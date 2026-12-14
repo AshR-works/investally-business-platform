@@ -20,9 +20,10 @@ La RH, l'Administration et la Finance n'offraient ni changement de mot de passe,
 | Tests | RH web **47** (dont 12 nouveaux), Administration **26**, Finance **12**, CRM web **857** |
 | Compilation | Les trois applications compilent ; `/compte` figure dans leurs routes |
 | **Mutants** (`scripts/mutants/d107-mon-compte.py`) | **11 sur 11 tués** : sessions filtrées sur la plateforme courante, colonne Plateforme retirée, avertissement retiré ou tronqué, codes remplacés ou appareils déconnectés sans confirmation, session courante non placée en tête, message faux, libellé de plateforme faux, lien absent de la Finance, page vide dans l'Administration |
-| Navigateur | **Non fait** à ce stade : une autre pile locale (lancée depuis le dossier principal du dépôt) occupe les ports |
+| Navigateur (pile locale, `finance@`) | ✔ connecté à la RH puis à la Finance : « Mon compte » de la Finance montre les deux sessions, la courante en tête, avec leur plateforme ; lien « Mon compte » en bas du menu ; avertissement du mot de passe affiché ; révocation de la session RH depuis la Finance après confirmation, message « (Ressources humaines) révoquée », et la RH redemande la connexion ; « Générer de nouveaux codes » ouvre la confirmation, focus sur « Annuler », Échap ferme sans rien remplacer. **Non joués** : changement de mot de passe et remplacement effectif des codes (ils auraient désaccordé le compte de démonstration ; couverts par les tests d'intégration du service des comptes), Administration et RH en navigateur (couverts par les tests) |
 
 ## Limites
 - Le CRM garde sa propre page « Mon compte », sur sa propre identité (D88) : deux copies jusqu'au lot CRM (dette D226).
 - Pas de réenrôlement du second facteur par l'utilisateur (MC-2) : un administrateur le réinitialise.
 - Écoute au lecteur d'écran non faite (reste de D197) ; audit axe-core de la page non joué.
+- Constat pendant l'essai : une pile locale créée **avant la Finance** (D100) garde `finance@` sans ses rôles Finance (la pile ne met pas à jour les comptes existants) ; sa connexion à la Finance est alors refusée. Corrigé à la main dans la base de démonstration de l'essai ; une pile neuve (`reset`) n'a pas ce défaut.

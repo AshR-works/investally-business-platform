@@ -34,7 +34,10 @@ L'application Finance n'est encore qu'un **squelette** (D100) : **aucun écran c
 - la **connexion** (avec second facteur), l'**accueil**, les rôles et droits affichés, pour chacun des six comptes ci-dessus (`finance@` cumule plusieurs rôles) ;
 - le **refus d'entrée** : un compte sans rôle Finance (`rh@`, `compte1@`…) ne peut pas y entrer ;
 - la **séparation des sessions** : se connecter à la Finance n'ouvre pas la RH, et inversement ;
-- l'**inactivité** : avertissement puis déconnexion, comme dans les autres applications.
+- l'**inactivité** : avertissement puis déconnexion, comme dans les autres applications ;
+- **Mon compte** (lien en bas du menu, dans les trois applications) : mot de passe, codes de secours, sessions de toutes les plateformes ([fiche 72](tests/interfaces/72-mon-compte-plateformes.md)).
+
+Une pile créée **avant le 2026-12-12** (Finance, D100) garde des comptes sans leurs rôles Finance : `finance@` y est refusé. Repartir d'une pile neuve (`reset`, taper OUI) pour avoir les comptes à jour.
 
 Le **bandeau rouge d'intégrité** (D104) ne s'affiche pas sur la pile de démonstration : il porte sur les dossiers comptables, et aucun écran ne permet encore d'en créer ; la tâche de nuit qui contrôle la chaîne ne tourne pas non plus en local (elle est prévue sur le serveur Finance). L'équipe technique l'a vérifié en préparant un dossier directement dans la base locale (scénarios 10 à 12 de la fiche 71) ; ce n'est pas un essai à faire sans elle.
 
