@@ -1,6 +1,6 @@
 # CLAUDE.md : Investally Business Platform
 
-> Complète `C:\dev\CLAUDE.md` et **prime** en cas de conflit. Dernière révision : 2026-12-12 (squelette et schéma comptable Finance, D100 à D102 ; rôle d'exécution des API, D220 et D222 ; contrôle d'intégrité de la chaîne, D103 ; bandeau d'alerte d'intégrité, D104 ; e-mail d'intégrité bloquant pour la mise en production, D105). *(Exemple produit avec le modèle `templates/CLAUDE.project.md` ; Investally n'avait pas encore de CLAUDE.md : ses règles vivaient dans la mémoire des chats.)*
+> Complète `C:\dev\CLAUDE.md` et **prime** en cas de conflit. Dernière révision : 2026-12-14 (squelette et schéma comptable Finance, D100 à D102 ; rôle d'exécution des API, D220 et D222 ; contrôle d'intégrité de la chaîne, D103 ; bandeau d'alerte d'intégrité, D104 ; e-mail d'intégrité bloquant pour la mise en production, D105 ; Prettier et ESLint bloquants, D106 ; « Mon compte » dans les plateformes séparées, D107). *(Exemple produit avec le modèle `templates/CLAUDE.project.md` ; Investally n'avait pas encore de CLAUDE.md : ses règles vivaient dans la mémoire des chats.)*
 
 ## À lire impérativement avant toute modification
 1. `docs/livrables/05-ETAT-D-AVANCEMENT.md` et `04-SUIVI-DES-SESSIONS.md` (état réel, sessions validées).
@@ -25,8 +25,9 @@ Un seul système, sécurisé et audité, pour piloter l'activité commerciale, l
 | Monorepo | pnpm 12 | `pnpm install --frozen-lockfile` ; scripts d'installation à déclarer dans `allowBuilds` |
 | API | NestJS 11 (CommonJS), Prisma 7 multiSchema (`bd`, `audit`, `iam`, `docs`, `training`, `hr`) | Node **22** (`.nvmrc`) ; sur un clone neuf, `pnpm --filter @investally/crm-api prisma:generate` avant `pnpm run typecheck` |
 | Base | PostgreSQL 17 | tests : base **jetable** (`apps/api/scripts/test-db.mjs`) |
-| Web | Next.js 16.4.6 (D78), React 19, Tailwind CSS 4.3.3 (figé) ; `apps/web` (CRM), `apps/hr-web` (RH), `apps/admin-web` (Administration), composants communs dans `packages/ui` | jetons copiés du design, test d'identité |
-| Tests | Jest (API), Vitest (web), dependency-cruiser, axe-core via `scripts/a11y-audit.mjs` | `pnpm run ci` = types + architecture + tests |
+| Web | Next.js 16.4.6 (D78), React 19, Tailwind CSS 4.3.3 (figé) ; `apps/web` (CRM), `apps/hr-web` (RH), `apps/admin-web` (Administration), `apps/finance-web` (Finance), composants communs dans `packages/ui` (dont l'écran « Mon compte » des plateformes, D107) | jetons copiés du design, test d'identité |
+| Tests | Jest (API), Vitest (web), dependency-cruiser, axe-core via `scripts/a11y-audit.mjs` | `pnpm run ci` = types + architecture + mise en forme + ESLint + tests |
+| Qualité du code | Prettier 3 (code TypeScript et JavaScript, 160 colonnes ; CSS, documentation et données écartés) et ESLint 10 (cinq règles : promesses, variables inutilisées, hooks React), bloquants sur tout le dépôt (D106) | `pnpm format` corrige la mise en forme ; `pnpm lint` ; reformatage déclaré dans `.git-blame-ignore-revs` |
 
 ## Architecture
 Plateformes séparées en cours (ADR-0021) sur une identité commune ; chaque application suit la Clean Architecture en modules. Règles testées par `pnpm arch` (domaine pur, application sans persistance ni HTTP, présentation sans persistance, ORM confiné, frontière de module, pas de cycle, aucun import d'une application à l'autre, `packages/ui` sans écran métier).
@@ -34,10 +35,10 @@ Plateformes séparées en cours (ADR-0021) sur une identité commune ; chaque ap
 | Application | Rôle | État au 2026-12-11 |
 |---|---|---|
 | `apps/comptes-api` | service des comptes : connexion, second facteur, une session par plateforme, rôles et droits par plateforme, interface interne par jeton de service | ✅ CPT-1, CPT-4a, CPT-4b |
-| `apps/admin-web` | Administration : comptes, rôles, sessions, exports, validation à deux, supervision, compte de secours | ✅ CPT-3b, CPT-4a, CPT-4b |
-| `apps/rh-api`, `apps/hr-web` | plateforme RH : annuaire, organigramme, absences et congés (30 jours ouvrés), présences, manager d'équipe | ✅ CPT-2, CPT-3a, RH-5 |
+| `apps/admin-web` | Administration : comptes, rôles, sessions, exports, validation à deux, supervision, compte de secours, « Mon compte » | ✅ CPT-3b, CPT-4a, CPT-4b, D107 |
+| `apps/rh-api`, `apps/hr-web` | plateforme RH : annuaire, organigramme, absences et congés (30 jours ouvrés), présences, manager d'équipe, « Mon compte » | ✅ CPT-2, CPT-3a, RH-5, D107 |
 | `apps/api`, `apps/web` | application d'origine : CRM, Investudy, et encore `iam` et `hr` jusqu'au lot CRM | ✅ livrée ; migration au lot CRM |
-| `apps/finance-api`, `apps/finance-web` | plateforme Finance (ADR-0024) : vérification des jetons Finance, journal d'audit propre, accueil | 🟡 squelette R1a-1, schéma comptable R1a-2 (D100 à D102), contrôle d'intégrité de la chaîne (D103) et son bandeau d'alerte (D104) ; aucun écran comptable |
+| `apps/finance-api`, `apps/finance-web` | plateforme Finance (ADR-0024) : vérification des jetons Finance, journal d'audit propre, accueil, « Mon compte » (D107) | 🟡 squelette R1a-1, schéma comptable R1a-2 (D100 à D102), contrôle d'intégrité de la chaîne (D103) et son bandeau d'alerte (D104) ; aucun écran comptable |
 | `packages/acces`, `packages/audit`, `packages/noyau`, `packages/ui` | code commun : catalogue des rôles et droits, audit, noyau, composants | ✅ CPT-0 |
 
 Le tableau suivant décrit les modules de l'application d'origine. Contrat anti-IDOR : `test/support/idor-registry.ts`.
@@ -73,8 +74,8 @@ Livré : module commercial (S4), Investudy (S5), RH (RH-1 à RH-4), V1 prête à
 - **Décisions structurantes** : méthode d'arbitrage (options, grille pondérée, recommandation) ; ne jamais décider à la place de l'utilisateur.
 - **Design** : toute modification du design met à jour `docs/design/` (changelog, version, registre EXD, DDR, captures, prototype) dans le même lot.
 - **Règles de fer** : ne jamais coller ni copier dans ce dépôt du contenu d'un autre projet (leçon du 2026-10-22 : un prompt d'un autre projet avait écrasé `docs/design/releases/index.json`, restauré depuis Git) ; base **jetable** uniquement, jamais la vraie ; pas de mot de passe administrateur par défaut ; l'API n'écoute que sur `127.0.0.1` ; ne jamais tester le service Microsoft 365 réel ; ne jamais supprimer l'ancienne copie OneDrive sans accord ; ne pas utiliser les maquettes PDF tierces de `C:\dev\external ressources` sans demande.
-- **Commandes** : installer `pnpm install --frozen-lockfile` · qualité `pnpm run ci` · intégration `node apps/api/scripts/test-db.mjs` · lancer en local `node scripts/local-stack.mjs --demo` · clôturer la journée `pnpm report:close`.
-- **Pièges connus** : Node 26 local alors que le projet vise Node 22 ; pnpm 12 refuse les scripts d'installation non déclarés (CI Linux) ; les réécritures Next.js sont figées à la compilation (recompiler si le port de l'API change) ; `scripts/test-db.mjs` doit sortir en erreur si un test échoue ; `pnpm ci` (sans `run`) est la commande intégrée de pnpm 12 qui supprime et réinstalle tous les `node_modules`, pas le script qualité (D199).
+- **Commandes** : installer `pnpm install --frozen-lockfile` · qualité `pnpm run ci` · mise en forme `pnpm format` · ESLint `pnpm lint` · intégration `node apps/api/scripts/test-db.mjs` · lancer en local `node scripts/local-stack.mjs --demo` (application d'origine) ou `node scripts/plateformes-local.mjs --seed=demo` (plateformes séparées ; aide-mémoire `docs/TESTER-EN-LOCAL.md`) · clôturer la journée `pnpm report:close`.
+- **Pièges connus** : Node 26 local alors que le projet vise Node 22 ; pnpm 12 refuse les scripts d'installation non déclarés (CI Linux) ; les réécritures Next.js sont figées à la compilation (recompiler si le port de l'API change) ; `scripts/test-db.mjs` doit sortir en erreur si un test échoue ; `pnpm ci` (sans `run`) est la commande intégrée de pnpm 12 qui supprime et réinstalle tous les `node_modules`, pas le script qualité (D199) ; les deux piles locales partagent le port 3001 (l'une ou l'autre) ; une pile des plateformes créée avant D100 garde des comptes sans leurs rôles Finance (repartir d'une pile neuve) ; des tests lisent le code source : passer par `compact` (`apps/web/test/support/source.ts`) plutôt que chercher un texte exact que Prettier peut couper ; 14 anciens scripts de mutants ne s'appliquent plus tels quels après le reformatage (D225).
 
 ## Priorités actuelles (2026-12-11)
 1. **Serveur de préproduction (PP-Q5) et question 10** (sous-domaines et certificats, PP-Q2) : ils bloquent l'essai d'ensemble (CPT-5) et la préproduction de l'identité commune, de l'Administration et de la RH ; le code de ces plateformes est prêt.
