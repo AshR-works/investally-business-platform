@@ -1,0 +1,67 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arbitrage : s&#x27;inspirer de l&#x27;application comptable du RAF</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Arbitrage : s'inspirer de l'application comptable du RAF</h1>
+<p><em>2026-12-15 · <strong>décidé : option B, et plan de comptes enrichi (D114)</strong> · demande du responsable des affaires financières (RAF)</em></p>
+<h2>Contexte</h2>
+<p>Le RAF a transmis une application comptable de société de bourse (SYSCOHADA révisé, règles de la COSUMAF) et demande que la plateforme Finance s'en inspire. Le fichier est un document tiers : il reste <strong>hors du dépôt</strong>, qui est public. Il a été lu, pas exécuté.</p>
+<p>Il s'agit d'une page web unique, dont les données restent dans le navigateur d'un poste. Elle couvre :</p>
+<ul><li>la saisie, avec des raccourcis de productivité ;</li><li>la consultation : journal, grand livre, balance, lettrage, rapprochement bancaire, TVA ;</li><li>les états : bilan, compte de résultat, contrôle prudentiel, rapports COSUMAF ;</li><li>les réglages : plan de comptes, période verrouillée, import d'écritures, clôture avec à-nouveaux.</li></ul>
+<p>Elle n'a ni comptes d'utilisateur, ni droits, ni journal d'audit. Ses écritures restent modifiables et supprimables.</p>
+<p>Investally travaille comme si l'agrément COSUMAF était acquis (réponse du 2026-12-07, <a href="FINANCE-01-REFERENTIEL-REGLEMENTAIRE.html">référentiel réglementaire</a>).</p>
+<h2>Comparaison avec la Finance</h2>
+<div class="table-wrap"><table><thead><tr><th>Domaine</th><th>Application du RAF</th><th>Finance au 2026-12-15</th><th>Plan avant cet arbitrage</th></tr></thead><tbody>
+<tr><td>Contrôle interne</td><td>aucun</td><td>droits par rôle, séparation saisie et validation, pièce validée intangible, numéros sans trou, chaîne contrôlée chaque nuit</td><td>en place</td></tr>
+<tr><td>Saisie rapide : compte cherché par numéro ou libellé, calculs et abréviations dans les montants, solde automatique, raccourcis clavier, libellé reporté, modèles d'écritures, duplication</td><td>oui</td><td>liste de comptes, bouton d'équilibrage, contrepassation</td><td>rien</td></tr>
+<tr><td>Assistant TVA</td><td>oui</td><td>non</td><td>avec les codes de taxe (R1)</td></tr>
+<tr><td>Tableau de bord : indicateurs, points d'attention, échéances</td><td>oui</td><td>accueil sans chiffres</td><td>rien</td></tr>
+<tr><td>Balance regroupée ou par classe, comptes sans mouvement, grand livre par racine</td><td>oui</td><td>balance, grand livre, journal, exports</td><td>rien</td></tr>
+<tr><td>Lettrage, rapprochement, déclaration de TVA</td><td>oui</td><td>non</td><td>R2, R4</td></tr>
+<tr><td>Bilan, compte de résultat, clôture</td><td>oui</td><td>non</td><td>V2 (D96)</td></tr>
+<tr><td>Comptes de société de bourse (fonds des clients, compte cantonné, titres en classe 9)</td><td>oui</td><td>non</td><td>rien</td></tr>
+<tr><td>Contrôle prudentiel et rapports COSUMAF</td><td>oui</td><td>non</td><td>rien</td></tr>
+</tbody></table></div>
+<h2>Options</h2>
+<ul><li><strong>A. Statu quo</strong> : on garde R1 à R5 ; l'application sert de référence.</li><li><strong>B. Deux temps.</strong></li><li>Tout de suite, dans R1 : l'ergonomie de saisie, les compléments de balance et de grand livre, puis un tableau de bord.</li><li>Ensuite, un lot « Société de bourse » : comptes des clients, contrôle prudentiel, calendrier des rapports COSUMAF ; bilan et compte de résultat avancés si le RAF le demande.</li><li><strong>C. Tout recaler sur l'application du RAF</strong> : états, prudentiel, lettrage et TVA passent avant les dépenses (R3).</li><li><strong>D. Utiliser l'application du RAF en attendant la Finance</strong> : données sur un seul poste, sans audit ni validation par l'expert-comptable.</li></ul>
+<h2>Grille pondérée</h2>
+<p>Notes de 1 à 5 ; total = somme des poids × notes ; maximum 90.</p>
+<div class="table-wrap"><table><thead><tr><th>Critère</th><th>Poids</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody>
+<tr><td>Valeur pour le RAF</td><td>5</td><td>2</td><td>4</td><td>5</td><td>4</td></tr>
+<tr><td>Contrôle interne et sécurité</td><td>5</td><td>5</td><td>5</td><td>4</td><td>1</td></tr>
+<tr><td>Délai et effort</td><td>3</td><td>5</td><td>4</td><td>2</td><td>5</td></tr>
+<tr><td>Cohérence avec le plan validé et les pièces du RAF</td><td>3</td><td>5</td><td>4</td><td>2</td><td>1</td></tr>
+<tr><td>Réversibilité</td><td>2</td><td>5</td><td>4</td><td>3</td><td>4</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>75</strong></td><td><strong>77</strong></td><td><strong>63</strong></td><td><strong>51</strong></td></tr>
+</tbody></table></div>
+<h2>Risques et dette de l'option B</h2>
+<ul><li>R1 s'allonge de quelques lots.</li><li>Les calculs dans les montants doivent être interprétés par un analyseur sûr (quatre opérations, pourcentage, « k » et « m »), jamais par l'exécution de code.</li><li>Les seuils prudentiels de l'application du RAF citent des articles du Règlement général de la COSUMAF ; l'application signale elle-même que certains textes n'ont pas pu être consultés. Ils sont à confirmer par le RCCI et le commissaire aux comptes avant tout calcul.</li></ul>
+<h2>Plan de comptes</h2>
+<p>Le plan de la V1 (D110, D111) et le plan de base de l'application du RAF sont <strong>identiques</strong> : 210 comptes, aucun libellé différent. L'application en ajoute <strong>58</strong>, propres à une société de bourse :</p>
+<ul><li>capital libéré et provisions pour risques de marché ;</li><li>participations obligatoires (BVMAC, Dépositaire central) et dépôts de garantie ;</li><li>fonds de la clientèle séparés et comptes de règlement-livraison ;</li><li>comptes bancaires distincts : propre, cantonné de la clientèle, centralisateur des souscriptions, règlement ;</li><li>portefeuille propre de titres ;</li><li>charges et produits par activité : commissions, redevances COSUMAF ;</li><li>comptabilité des titres en classe 9.</li></ul>
+<p>Ils sont ajoutés à notre plan, au format à six chiffres (numéro complété par des zéros).</p>
+<p><strong>Un seul conflit, réglé en gardant notre sens.</strong> Le compte 447100 porte déjà l'AIR retenu à la source (codes de taxe provisoires et journaux, D111), alors que l'application du RAF y place la redevance COSUMAF. La redevance est placée en <strong>447500</strong>, numéro à confirmer par le RAF.</p>
+<p>Le plan reste <strong>hors du dépôt</strong> (D109). L'import ajoute les comptes et ne supprime rien. Essai sur une pile jetable qui avait déjà le plan de la V1 : 58 comptes créés, aucun compte existant modifié.</p>
+<h2>Décision (D114)</h2>
+<p><strong>Option B</strong>, et <strong>notre plan enrichi des comptes de société de bourse</strong> de l'application du RAF.</p>
+<p>Questions au RAF :</p>
+<ol><li>Confirmer le numéro 447500 pour la redevance COSUMAF.</li><li>Indiquer les seuils prudentiels qu'il a vérifiés dans les textes.</li><li>Dire s'il veut le bilan et le compte de résultat avant la V2.</li></ol></main></body></html>

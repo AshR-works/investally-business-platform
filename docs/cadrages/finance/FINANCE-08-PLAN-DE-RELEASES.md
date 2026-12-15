@@ -90,6 +90,12 @@ Chaque release de R1 à R5 est illustrée par un schéma de l'architecture cible
 - **Condition technique** : un défaut d'intégrité de la chaîne des écritures prévient par e-mail ceux qui consultent les contrôles, par la boîte d'envoi entre plateformes (dette D224, [D105](../../QUESTIONS-ET-DECISIONS.md)) ; le bandeau de l'application (D104) ne suffit pas.
 - **Mise en production** de la V1.
 
+## 3 bis. Évolutions décidées le 2026-12-15 (D114)
+Inspirées de l'application comptable transmise par le RAF ([arbitrage](ARBITRAGE-FINANCE-APPLICATION-RAF.md)) :
+- **dans R1** : ergonomie de saisie (recherche de compte, calculs dans les montants, raccourcis, modèles d'écritures, duplication), compléments de balance et de grand livre, tableau de bord ;
+- **lot « Société de bourse »**, après R1 : comptes des clients, contrôle prudentiel, calendrier des rapports COSUMAF ; place exacte dans R2 à R5 fixée avec le RAF ;
+- **plan de comptes** : enrichi des 58 comptes de société de bourse (hors du dépôt, D109).
+
 ## 4. Échéance de la V2
 La release **R6** doit être en production **avant la clôture du premier exercice tenu dans l'application**. Avec une bascule en début d'exercice, cela laisse une année ; avec une bascule en cours d'exercice, beaucoup moins. R7 et R8 n'ont pas d'échéance imposée.
 
