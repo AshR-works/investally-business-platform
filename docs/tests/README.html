@@ -25,7 +25,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <p><em>Application de la <a href="../CHARTE-DE-TESTS.html">charte de tests</a> : une fiche par <strong>interface</strong> (écran) et une fiche par <strong>session</strong> (lot). Elles servent à la recette utilisateur et à la non-régression.</em></p>
 <h2>Comment s'en servir</h2>
 <ol><li><strong>Avant une validation</strong> : ouvrir les fiches de la session et des écrans concernés, les rejouer avec les rôles indiqués, cocher, dater, signer.</li><li><strong>Après un changement d'écran</strong> : rejouer sa fiche d'interface en entier (non-régression).</li><li><strong>Un écart</strong> : le noter dans la section « Écarts constatés » de la fiche ; il devient un défaut (charte, § 10).</li><li><strong>Mise à jour</strong> : un lot qui modifie un écran met à jour sa fiche d'interface ; la fiche de session d'un nouveau lot est créée à partir de sa recette (<code>docs/SPRINT-*-RECETTE.md</code>).</li></ol>
-<h2>Fiches d'interface (64)</h2>
+<h2>Fiches d'interface (76)</h2>
 <div class="table-wrap"><table><thead><tr><th>N°</th><th>Écran</th><th>Route</th><th>Lots</th><th>Dernière exécution</th></tr></thead><tbody>
 <tr><td>01</td><td><a href="interfaces/01-connexion.html">Connexion</a></td><td><code>/login</code></td><td>S3.1, S3.4, H2a, S3.7</td><td></td></tr>
 <tr><td>02</td><td><a href="interfaces/02-second-facteur.html">Second facteur (MFA)</a></td><td><code>/mfa</code></td><td>S3.2, S3.4, H2a, S3.7</td><td></td></tr>
@@ -91,8 +91,20 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td>62</td><td><a href="interfaces/62-calendrier-d-equipe-application-rh.html">Calendrier d'équipe (application RH)</a></td><td><code>/leave/calendar</code> (<code>apps/hr-web</code>)</td><td>Jet RH, RH-5a</td><td></td></tr>
 <tr><td>63</td><td><a href="interfaces/63-soldes-de-conge-application-rh.html">Soldes de congé (application RH)</a></td><td><code>/leave/balances</code> (<code>apps/hr-web</code>)</td><td>Jet RH, RH-5c</td><td></td></tr>
 <tr><td>64</td><td><a href="interfaces/64-parametres-des-conges-application-rh.html">Paramètres des congés (application RH)</a></td><td><code>/leave/settings</code> (<code>apps/hr-web</code>)</td><td>Jet RH, RH-5c</td><td></td></tr>
+<tr><td>65</td><td><a href="interfaces/65-inactivite-application-rh.html">Avertissement d'inactivité (application RH)</a></td><td>toutes les pages (<code>apps/hr-web</code>)</td><td>CPT-3a</td><td></td></tr>
+<tr><td>66</td><td><a href="interfaces/66-utilisateurs-administration.html">Utilisateurs (Administration)</a></td><td><code>/</code> (<code>apps/admin-web</code>)</td><td>CPT-3b</td><td></td></tr>
+<tr><td>67</td><td><a href="interfaces/67-droits-administration.html">Droits (Administration)</a></td><td><code>/rights</code> (<code>apps/admin-web</code>)</td><td>CPT-3b</td><td></td></tr>
+<tr><td>68</td><td><a href="interfaces/68-exports-administration.html">Exports d'administration (Administration)</a></td><td><code>/exports</code> (<code>apps/admin-web</code>)</td><td>CPT-3b</td><td></td></tr>
+<tr><td>69</td><td><a href="interfaces/69-demandes-administration.html">Demandes de validation à deux (Administration)</a></td><td><code>/requests</code> (<code>apps/admin-web</code>)</td><td>CPT-4a</td><td></td></tr>
+<tr><td>70</td><td><a href="interfaces/70-supervision-administration.html">Supervision et compte de secours (Administration)</a></td><td><code>/supervision</code> (<code>apps/admin-web</code>)</td><td>CPT-4b</td><td></td></tr>
+<tr><td>71</td><td><a href="interfaces/71-accueil-finance.html">Connexion et accueil (Finance)</a></td><td><code>/login</code>, <code>/mfa</code>, <code>/</code> (<code>apps/finance-web</code>)</td><td>R1a-1, R1b à R1d (menu)</td><td></td></tr>
+<tr><td>72</td><td><a href="interfaces/72-mon-compte-plateformes.html">« Mon compte » des plateformes séparées</a></td><td><code>/compte</code> (RH, Administration, Finance)</td><td>D107</td><td></td></tr>
+<tr><td>73</td><td><a href="interfaces/73-plan-comptable-finance.html">Plan de comptes (Finance)</a></td><td><code>/plan-comptable</code> (<code>apps/finance-web</code>)</td><td>R1b-1</td><td></td></tr>
+<tr><td>74</td><td><a href="interfaces/74-exercices-finance.html">Dossier et exercices (Finance)</a></td><td><code>/exercices</code> (<code>apps/finance-web</code>)</td><td>R1b-2</td><td></td></tr>
+<tr><td>75</td><td><a href="interfaces/75-ecritures-finance.html">Écritures (Finance)</a></td><td><code>/ecritures</code> (<code>apps/finance-web</code>)</td><td>R1c-1, R1c-2</td><td></td></tr>
+<tr><td>76</td><td><a href="interfaces/76-editions-finance.html">Éditions (Finance)</a></td><td><code>/editions</code> (<code>apps/finance-web</code>)</td><td>R1d, R1d-2</td><td></td></tr>
 </tbody></table></div>
-<h2>Fiches de session (42)</h2>
+<h2>Fiches de session (63)</h2>
 <div class="table-wrap"><table><thead><tr><th>Session</th><th>Intitulé</th><th>Étiquette</th><th>Vérifications</th><th>Dernière exécution</th></tr></thead><tbody>
 <tr><td><a href="sessions/s1.html">s1</a></td><td>Sprint 1 — Plan de recette (validation avant clôture)</td><td><code>s1-validated</code></td><td>29</td><td></td></tr>
 <tr><td><a href="sessions/s2.html">s2</a></td><td>Sprint 2 — Plan de recette (Sécurité et données Core du CRM)</td><td><code>s2-validated</code></td><td>27</td><td></td></tr>
@@ -141,6 +153,22 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td><a href="sessions/s5-3b.html">s5-3b</a></td><td>S5.3b — évaluations et seuils d'éligibilité</td><td>—</td><td>13</td><td></td></tr>
 <tr><td><a href="sessions/s5-3c.html">s5-3c</a></td><td>S5.3c — certificats, attestations et suggestion d'ambassadeur</td><td>—</td><td>15</td><td></td></tr>
 <tr><td><a href="sessions/jet-rh.html">jet-rh</a></td><td>Jet RH — lancer les différentes versions (CRM, D, A, développement, compilation, qualité)</td><td>—</td><td>7</td><td></td></tr>
+<tr><td><a href="sessions/cpt-0.html">cpt-0</a></td><td>CPT-0 — socle commun du lot des comptes</td><td><code>cpt-0-validated</code></td><td>7</td><td></td></tr>
+<tr><td><a href="sessions/cpt-1.html">cpt-1</a></td><td>CPT-1 — service des comptes</td><td><code>cpt-1-validated</code></td><td>14</td><td></td></tr>
+<tr><td><a href="sessions/cpt-2.html">cpt-2</a></td><td>CPT-2 — API RH séparée</td><td><code>cpt-2-validated</code></td><td>17</td><td></td></tr>
+<tr><td><a href="sessions/cpt-3a.html">cpt-3a</a></td><td>CPT-3a — application RH sur les nouvelles API, avertissement d'inactivité</td><td><code>cpt-3a-validated</code></td><td>11</td><td></td></tr>
+<tr><td><a href="sessions/cpt-3b.html">cpt-3b</a></td><td>CPT-3b — application Administration</td><td><code>cpt-3b-validated</code></td><td>9</td><td></td></tr>
+<tr><td><a href="sessions/cpt-4a.html">cpt-4a</a></td><td>CPT-4a — administration séparée et validation à deux</td><td><code>cpt-4a-validated</code></td><td>13</td><td></td></tr>
+<tr><td><a href="sessions/cpt-4b.html">cpt-4b</a></td><td>CPT-4b — supervision et compte de secours</td><td><code>cpt-4b-validated</code></td><td>14</td><td></td></tr>
+<tr><td><a href="sessions/fin-r1a1.html">fin-r1a1</a></td><td>R1a-1 — squelette de la plateforme Finance</td><td><code>fin-r1a1-validated</code></td><td>19</td><td></td></tr>
+<tr><td><a href="sessions/fin-r1a2.html">fin-r1a2</a></td><td>R1a-2 — schéma comptable et garanties en base</td><td><code>fin-r1a2-validated</code></td><td>13</td><td></td></tr>
+<tr><td><a href="sessions/fin-r1b1.html">fin-r1b1</a></td><td>R1b-1 — plan de comptes provisoire</td><td><code>r1b1-validated</code></td><td>11</td><td></td></tr>
+<tr><td><a href="sessions/fin-r1b2.html">fin-r1b2</a></td><td>R1b-2 — dossier et exercices</td><td><code>r1b2-validated</code></td><td>10</td><td></td></tr>
+<tr><td><a href="sessions/fin-r1c1.html">fin-r1c1</a></td><td>R1c-1 — journaux et brouillons d'écriture</td><td><code>r1c1-validated</code></td><td>10</td><td></td></tr>
+<tr><td><a href="sessions/fin-r1c2.html">fin-r1c2</a></td><td>R1c-2 — validation des pièces et contrepassation</td><td><code>r1c2-validated</code></td><td>10</td><td></td></tr>
+<tr><td><a href="sessions/fin-r1d.html">fin-r1d</a></td><td>R1d — éditions comptables (balance, grand livre, journal, CSV)</td><td><code>r1d-validated</code></td><td>9</td><td></td></tr>
+<tr><td><a href="sessions/fin-r1d2.html">fin-r1d2</a></td><td>R1d-2 — exports PDF et Excel des éditions</td><td><code>r1d2-validated</code></td><td>8</td><td></td></tr>
+<tr><td><a href="sessions/rejeu-2026-11-27.html">rejeu-2026-11-27</a></td><td>Rejeu isolé des suites <code>idor-contract</code> et <code>seed-demo</code> (2026-11-27)</td><td>—</td><td>—</td><td>2026-11-27</td></tr>
 </tbody></table></div>
 <h2>Remarques</h2>
-<ul><li>Les fiches de session sont <strong>dérivées des recettes</strong> : en cas de doute, la recette fait foi. Celles des premiers sprints (S1 à S3.5) sont surtout des tests automatisés ; leurs « vérifications » rappellent ce que chaque contrôle prouve.</li><li>Les fiches d'interface ne couvrent que les écrans <strong>existants</strong> ; les modules à venir (Formation, Finance, RH, Fiscalité, Stocks, Reporting, Sécurité) n'ont pas encore de fiche.</li><li>Les captures et résultats d'accessibilité sont dans <code>docs/accessibilite/</code>.</li></ul></main></body></html>
+<ul><li>Les fiches de session sont <strong>dérivées des recettes</strong> : en cas de doute, la recette fait foi. Celles des premiers sprints (S1 à S3.5) sont surtout des tests automatisés ; leurs « vérifications » rappellent ce que chaque contrôle prouve.</li><li>Les fiches d'interface ne couvrent que les écrans <strong>existants</strong> ; les modules à venir (Fiscalité, Stocks, Reporting, Assets) n'ont pas encore de fiche. La Finance a ses fiches 71 et 73 à 76 ; ses écrans n'ont <strong>pas encore été joués dans le navigateur</strong> (colonnes « Résultat » à remplir).</li><li>Pour jouer les fiches de la Finance en local : <a href="../TESTER-EN-LOCAL.html">TESTER-EN-LOCAL.md</a>, section « Ce qu'on peut essayer dans la Finance ».</li><li>Les captures et résultats d'accessibilité sont dans <code>docs/accessibilite/</code>.</li></ul></main></body></html>

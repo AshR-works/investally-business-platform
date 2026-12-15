@@ -1,5 +1,7 @@
 # Cahier de recette — Finance
 
+> **Profil du CRM** (rôle `FINANCE` de l'application d'origine). La **plateforme Finance séparée** (`apps/finance-web`, huit rôles `FIN_*`) se teste avec ses propres fiches : [71](../interfaces/71-accueil-finance.md) et [73 à 76](../README.md), et les fiches de session `fin-r1a1` à `fin-r1d2`.
+
 | | |
 |---|---|
 | **Profil** | Finance (`FINANCE`) |

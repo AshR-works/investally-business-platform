@@ -1,0 +1,38 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test de session : R1b-1 (plan de comptes provisoire)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test de session : R1b-1 (plan de comptes provisoire)</h1>
+<p><em>2026-12-14 · branche <code>sprint/fin-r1b1-plan-provisoire</code> · étiquette <code>r1b1-validated</code> · <a href="../../SPRINT-FIN-R1B1-RECETTE.html">recette</a> · décisions D109, D110 · fiche d'écran <a href="../interfaces/73-plan-comptable-finance.html">73</a>. La recette fait foi.</em></p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Scénario</th><th>Comment le jouer</th><th>Attendu</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>1</td><td>Clone neuf</td><td><code>pnpm install --frozen-lockfile</code>, <code>pnpm --dir apps/finance-api run prisma:generate</code>, <code>pnpm run typecheck</code>, <code>pnpm arch</code></td><td>Tout vert</td><td>✅ (dossier de travail)</td></tr>
+<tr><td>2</td><td>Lecture du CSV</td><td><code>npx jest src/modules/plan-comptable</code> dans <code>apps/finance-api</code></td><td><code>;</code> ou <code>,</code>, avec ou sans BOM, guillemets, colonnes reconnues par leur titre ; chiffres seuls, premier chiffre 1 à 9, longueur du dossier, libellé de 1 à 200 caractères, doublons et Oui/Non contrôlés, erreurs données avec leur ligne</td><td>✅ 14 unitaires</td></tr>
+<tr><td>3</td><td>Import tout ou rien</td><td>Intégration <code>plan-comptable</code> (<code>node apps/finance-api/scripts/test-db.mjs --tests=plan-comptable</code>)</td><td>Une erreur : rien n'est écrit ; comptes créés ou mis à jour ; aucun supprimé ni désactivé, les absents signalés ; un compte mouvementé garde son caractère collectif</td><td>✅</td></tr>
+<tr><td>4</td><td>Audit de l'import</td><td>Même test</td><td>Une ligne d'audit par import, dans la même transaction : compteurs, nom et empreinte SHA-256 du fichier, <code>provisoire: true</code>, sans le contenu du plan</td><td>✅</td></tr>
+<tr><td>5</td><td>Commandes du serveur</td><td><code>importer-plan</code> sans <code>--provisoire</code>, en production ; <code>dossier-demo</code> en production ou sur une base distante</td><td>Tout refusé</td><td>✅ unitaires</td></tr>
+<tr><td>6</td><td>Consultation</td><td><code>GET /dossiers/:id/comptes?classe=6</code>, <code>?recherche=fournisseur</code></td><td>Filtre par classe ; recherche par début de numéro et par libellé sans tenir compte des majuscules</td><td>✅</td></tr>
+<tr><td>7</td><td>Droits et erreurs</td><td>Huit rôles Finance ; sans jeton ; rôle sans droit ; dossier inconnu</td><td>Huit rôles lisent (valeur par défaut à confirmer) ; 401, 403, 404 ; aucune route d'écriture</td><td>✅</td></tr>
+<tr><td>8</td><td>Pile jetable avec le plan reçu (D110)</td><td>Déposer <code>plan-de-comptes.csv</code> dans le dossier de la pile, <code>node scripts/plateformes-local.mjs --seed=demo</code></td><td>Dossier fictif créé, « 210 créé(s) », contrôle d'intégrité CONFORME ; second démarrage : « inchangé(s) »</td><td>✅ (pile jetable)</td></tr>
+<tr><td>9</td><td>Fichier dans le dépôt</td><td>Placer le plan dans le dépôt</td><td>Ignoré, avec un avertissement</td><td>☐ (décrit par la recette, non rejoué)</td></tr>
+<tr><td>10</td><td>Écran « Plan de comptes »</td><td>Fiche 73 : filtre par classe, recherche, avertissement « provisoire » permanent, lecture seule</td><td>Conforme à la fiche</td><td>☐ à jouer dans le navigateur</td></tr>
+<tr><td>11</td><td>Mutants</td><td><code>python scripts/mutants/fin-r1b1-plan-provisoire.py</code></td><td>Tous tués</td><td>✅ 10/10</td></tr>
+</tbody></table></div></main></body></html>

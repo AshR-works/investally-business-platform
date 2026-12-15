@@ -20,8 +20,9 @@ th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertic
 th{background:var(--code)}
 hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
-@media print{main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Cahier de recette — Finance</h1>
+<blockquote><p><strong>Profil du CRM</strong> (rôle <code>FINANCE</code> de l'application d'origine). La <strong>plateforme Finance séparée</strong> (<code>apps/finance-web</code>, huit rôles <code>FIN_*</code>) se teste avec ses propres fiches : <a href="../interfaces/71-accueil-finance.html">71</a> et <a href="../README.html">73 à 76</a>, et les fiches de session <code>fin-r1a1</code> à <code>fin-r1d2</code>.</p></blockquote>
 <div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
 <tr><td><strong>Profil</strong></td><td>Finance (<code>FINANCE</code>)</td></tr>
 <tr><td><strong>Compte de test</strong></td><td><code>finance@demo.investally.test</code></td></tr>

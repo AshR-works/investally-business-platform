@@ -8,7 +8,7 @@
 3. **Un écart** : le noter dans la section « Écarts constatés » de la fiche ; il devient un défaut (charte, § 10).
 4. **Mise à jour** : un lot qui modifie un écran met à jour sa fiche d'interface ; la fiche de session d'un nouveau lot est créée à partir de sa recette (`docs/SPRINT-*-RECETTE.md`).
 
-## Fiches d'interface (64)
+## Fiches d'interface (76)
 
 | N° | Écran | Route | Lots | Dernière exécution |
 |---|---|---|---|---|
@@ -76,8 +76,20 @@
 | 62 | [Calendrier d'équipe (application RH)](interfaces/62-calendrier-d-equipe-application-rh.md) | `/leave/calendar` (`apps/hr-web`) | Jet RH, RH-5a | |
 | 63 | [Soldes de congé (application RH)](interfaces/63-soldes-de-conge-application-rh.md) | `/leave/balances` (`apps/hr-web`) | Jet RH, RH-5c | |
 | 64 | [Paramètres des congés (application RH)](interfaces/64-parametres-des-conges-application-rh.md) | `/leave/settings` (`apps/hr-web`) | Jet RH, RH-5c | |
+| 65 | [Avertissement d'inactivité (application RH)](interfaces/65-inactivite-application-rh.md) | toutes les pages (`apps/hr-web`) | CPT-3a | |
+| 66 | [Utilisateurs (Administration)](interfaces/66-utilisateurs-administration.md) | `/` (`apps/admin-web`) | CPT-3b | |
+| 67 | [Droits (Administration)](interfaces/67-droits-administration.md) | `/rights` (`apps/admin-web`) | CPT-3b | |
+| 68 | [Exports d'administration (Administration)](interfaces/68-exports-administration.md) | `/exports` (`apps/admin-web`) | CPT-3b | |
+| 69 | [Demandes de validation à deux (Administration)](interfaces/69-demandes-administration.md) | `/requests` (`apps/admin-web`) | CPT-4a | |
+| 70 | [Supervision et compte de secours (Administration)](interfaces/70-supervision-administration.md) | `/supervision` (`apps/admin-web`) | CPT-4b | |
+| 71 | [Connexion et accueil (Finance)](interfaces/71-accueil-finance.md) | `/login`, `/mfa`, `/` (`apps/finance-web`) | R1a-1, R1b à R1d (menu) | |
+| 72 | [« Mon compte » des plateformes séparées](interfaces/72-mon-compte-plateformes.md) | `/compte` (RH, Administration, Finance) | D107 | |
+| 73 | [Plan de comptes (Finance)](interfaces/73-plan-comptable-finance.md) | `/plan-comptable` (`apps/finance-web`) | R1b-1 | |
+| 74 | [Dossier et exercices (Finance)](interfaces/74-exercices-finance.md) | `/exercices` (`apps/finance-web`) | R1b-2 | |
+| 75 | [Écritures (Finance)](interfaces/75-ecritures-finance.md) | `/ecritures` (`apps/finance-web`) | R1c-1, R1c-2 | |
+| 76 | [Éditions (Finance)](interfaces/76-editions-finance.md) | `/editions` (`apps/finance-web`) | R1d, R1d-2 | |
 
-## Fiches de session (42)
+## Fiches de session (63)
 
 | Session | Intitulé | Étiquette | Vérifications | Dernière exécution |
 |---|---|---|---|---|
@@ -128,8 +140,25 @@
 | [s5-3b](sessions/s5-3b.md) | S5.3b — évaluations et seuils d'éligibilité | — | 13 | |
 | [s5-3c](sessions/s5-3c.md) | S5.3c — certificats, attestations et suggestion d'ambassadeur | — | 15 | |
 | [jet-rh](sessions/jet-rh.md) | Jet RH — lancer les différentes versions (CRM, D, A, développement, compilation, qualité) | — | 7 | |
+| [cpt-0](sessions/cpt-0.md) | CPT-0 — socle commun du lot des comptes | `cpt-0-validated` | 7 | |
+| [cpt-1](sessions/cpt-1.md) | CPT-1 — service des comptes | `cpt-1-validated` | 14 | |
+| [cpt-2](sessions/cpt-2.md) | CPT-2 — API RH séparée | `cpt-2-validated` | 17 | |
+| [cpt-3a](sessions/cpt-3a.md) | CPT-3a — application RH sur les nouvelles API, avertissement d'inactivité | `cpt-3a-validated` | 11 | |
+| [cpt-3b](sessions/cpt-3b.md) | CPT-3b — application Administration | `cpt-3b-validated` | 9 | |
+| [cpt-4a](sessions/cpt-4a.md) | CPT-4a — administration séparée et validation à deux | `cpt-4a-validated` | 13 | |
+| [cpt-4b](sessions/cpt-4b.md) | CPT-4b — supervision et compte de secours | `cpt-4b-validated` | 14 | |
+| [fin-r1a1](sessions/fin-r1a1.md) | R1a-1 — squelette de la plateforme Finance | `fin-r1a1-validated` | 19 | |
+| [fin-r1a2](sessions/fin-r1a2.md) | R1a-2 — schéma comptable et garanties en base | `fin-r1a2-validated` | 13 | |
+| [fin-r1b1](sessions/fin-r1b1.md) | R1b-1 — plan de comptes provisoire | `r1b1-validated` | 11 | |
+| [fin-r1b2](sessions/fin-r1b2.md) | R1b-2 — dossier et exercices | `r1b2-validated` | 10 | |
+| [fin-r1c1](sessions/fin-r1c1.md) | R1c-1 — journaux et brouillons d'écriture | `r1c1-validated` | 10 | |
+| [fin-r1c2](sessions/fin-r1c2.md) | R1c-2 — validation des pièces et contrepassation | `r1c2-validated` | 10 | |
+| [fin-r1d](sessions/fin-r1d.md) | R1d — éditions comptables (balance, grand livre, journal, CSV) | `r1d-validated` | 9 | |
+| [fin-r1d2](sessions/fin-r1d2.md) | R1d-2 — exports PDF et Excel des éditions | `r1d2-validated` | 8 | |
+| [rejeu-2026-11-27](sessions/rejeu-2026-11-27.md) | Rejeu isolé des suites `idor-contract` et `seed-demo` (2026-11-27) | — | — | 2026-11-27 |
 
 ## Remarques
 - Les fiches de session sont **dérivées des recettes** : en cas de doute, la recette fait foi. Celles des premiers sprints (S1 à S3.5) sont surtout des tests automatisés ; leurs « vérifications » rappellent ce que chaque contrôle prouve.
-- Les fiches d'interface ne couvrent que les écrans **existants** ; les modules à venir (Formation, Finance, RH, Fiscalité, Stocks, Reporting, Sécurité) n'ont pas encore de fiche.
+- Les fiches d'interface ne couvrent que les écrans **existants** ; les modules à venir (Fiscalité, Stocks, Reporting, Assets) n'ont pas encore de fiche. La Finance a ses fiches 71 et 73 à 76 ; ses écrans n'ont **pas encore été joués dans le navigateur** (colonnes « Résultat » à remplir).
+- Pour jouer les fiches de la Finance en local : [TESTER-EN-LOCAL.md](../TESTER-EN-LOCAL.md), section « Ce qu'on peut essayer dans la Finance ».
 - Les captures et résultats d'accessibilité sont dans `docs/accessibilite/`.
