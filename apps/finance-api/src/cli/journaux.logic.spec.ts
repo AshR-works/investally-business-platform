@@ -9,7 +9,7 @@ describe('journaux de démonstration (R1c-1, D111)', () => {
       ['CA', 'CAISSE', '571000'],
       ['OD', 'OD', null],
     ]);
-    expect(COMPTES_D111.map((c) => c.numero)).toEqual(['571000', '552000', '443300', '445400', '447100', '447800']);
+    expect(COMPTES_D111.map((c) => c.numero)).toEqual(['571000', '552000', '443300', '445400', '447200', '447800']);
   });
 
   it('plan importé : tout se crée, la caisse avec le compte ajouté', () => {

@@ -32,7 +32,10 @@ export const DEMO_USERS: readonly DemoUser[] = [
     email: `admin2@${domain}`,
     name: 'Alice Seconde Administratrice',
     role: RoleCode.AccountsAdmin,
-    acces: { ADMINISTRATION: 'Administrateur des comptes : comptes, rôles, droits, exports et supervision ; validation à deux pour les actions sensibles' },
+    acces: {
+      ADMINISTRATION: 'Administrateur des comptes : comptes, rôles, droits, exports et supervision ; validation à deux pour les actions sensibles',
+      FINANCE: 'Création des comptes du plan (D116) : plan de comptes et bouton « Nouveau compte », sans écritures ni éditions',
+    },
   },
   // D93 (CPT4-4, CPT4-5) : le superviseur (lecture seule) et un compte de secours de démonstration, dont chaque connexion alerte.
   {
@@ -48,6 +51,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     acces: {
       ADMINISTRATION:
         "Compte de secours : mêmes droits que l'administrateur des comptes ; chaque connexion affiche le bandeau rouge et envoie un e-mail d'alerte aux administrateurs",
+      FINANCE: 'Création des comptes du plan (D116), comme l’administrateur des comptes',
     },
   },
   {

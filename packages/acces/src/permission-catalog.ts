@@ -60,7 +60,7 @@ export const RESOURCES: readonly ResourceDefinition[] = [
   // Contrôle d'intégrité de la chaîne des écritures validées (FIN-CPT-14, D221, D103) : lancer un contrôle, lire leur trace.
   { module: 'finance', resource: 'integrity', label: 'Contrôle d\u2019intégrité des écritures', actions: ['read', 'run'] },
   // Plan de comptes (R1b-1, D109) : consultation ; l'import passe par une commande du serveur, sans droit web.
-  { module: 'finance', resource: 'accounts', label: 'Plan de comptes', actions: ['read'] },
+  { module: 'finance', resource: 'accounts', label: 'Plan de comptes', actions: ['read', 'create'] },
   // Exercices et périodes (R1b-2) : consulter, ouvrir l'exercice suivant. Les clôtures attendent les réponses du RAF (D108).
   { module: 'finance', resource: 'fiscalyear', label: 'Exercices comptables', actions: ['read', 'open'] },
   // Journaux et écritures (R1c-1, D111) : consulter ; saisir, modifier et supprimer un brouillon. La validation arrive avec R1c-2 ;

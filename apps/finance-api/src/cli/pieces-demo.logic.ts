@@ -225,7 +225,7 @@ export const OPERATIONS_DEMO: readonly OperationDemo[] = [
     libelle: 'Redevance annuelle de la COSUMAF',
     lignes: [
       ['647100', 1_000_000, 0],
-      ['447500', 0, 1_000_000],
+      ['447100', 0, 1_000_000],
     ],
     societeDeBourse: true,
   },

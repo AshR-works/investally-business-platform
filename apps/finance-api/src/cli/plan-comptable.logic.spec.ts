@@ -1,10 +1,10 @@
 import { DOSSIER_DEMO, exerciceCivil, lignesDuBilan, lireArguments, refuserBaseDistante, refuserProduction } from './plan-comptable.logic';
 
 describe('commandes du plan de comptes (R1b-1, D109)', () => {
-  it('exige --fichier et --provisoire tant que la pièce P1 n’est pas validée', () => {
+  it('exige --fichier ; le plan validé n’est plus marqué provisoire (D116)', () => {
     expect(() => lireArguments([])).toThrow('--fichier');
-    expect(() => lireArguments(['--fichier=plan.csv'])).toThrow('--provisoire est obligatoire');
-    expect(lireArguments(['--fichier=plan.csv', '--provisoire', '--dossier=abc'])).toEqual({ fichier: 'plan.csv', dossier: 'abc', provisoire: true });
+    expect(lireArguments(['--fichier=plan.csv'])).toEqual({ fichier: 'plan.csv', dossier: null });
+    expect(lireArguments(['--fichier=plan.csv', '--dossier=abc'])).toEqual({ fichier: 'plan.csv', dossier: 'abc' });
   });
 
   it('refuse la production et les bases distantes', () => {
@@ -22,7 +22,7 @@ describe('commandes du plan de comptes (R1b-1, D109)', () => {
 
   it('bilan sans contenu du fichier : compteurs, ou erreurs limitées à 50', () => {
     expect(lignesDuBilan({ dossierId: 'd', crees: 2, modifies: 1, inchanges: 3, absents: ['108000'], erreurs: [] })).toEqual([
-      'Plan de comptes provisoire importé : 2 créé(s), 1 modifié(s), 3 inchangé(s), 1 absent(s) du fichier laissé(s) tel(s) quel(s).',
+      'Plan de comptes importé : 2 créé(s), 1 modifié(s), 3 inchangé(s), 1 absent(s) du fichier laissé(s) tel(s) quel(s).',
     ]);
     const erreurs = Array.from({ length: 60 }, (_, i) => `Ligne ${i}`);
     const lignes = lignesDuBilan({ dossierId: 'd', crees: 0, modifies: 0, inchanges: 0, absents: [], erreurs });

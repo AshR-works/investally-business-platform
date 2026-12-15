@@ -5,16 +5,16 @@ import { basename } from 'node:path';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../app.module';
 import { PlanComptableService } from '../modules/plan-comptable';
-import { lignesDuBilan, lireArguments, refuserProduction } from './plan-comptable.logic';
+import { lignesDuBilan, lireArguments } from './plan-comptable.logic';
 
 /**
- * Importe un plan de comptes au format CSV dans un dossier (R1b-1, D109). Tout ou rien ; crée et met à jour, ne supprime rien.
- *   node dist/src/cli/importer-plan.js --fichier=<plan.csv> [--dossier=<id>] --provisoire
+ * Importe un plan de comptes au format CSV dans un dossier (R1b-1, D109). Tout ou rien ; crée et met à jour, ne supprime rien. Le plan
+ * du RAF est validé (D116) : l'import est permis hors des piles locales.
+ *   node dist/src/cli/importer-plan.js --fichier=<plan.csv> [--dossier=<id>]
  * Sans --dossier, le dossier doit être unique. Le fichier reste hors du dépôt ; l'audit garde son nom et son empreinte, pas son contenu.
  */
 async function main() {
   const args = lireArguments(process.argv.slice(2));
-  refuserProduction('Import d’un plan de comptes provisoire');
   const contenu = readFileSync(args.fichier);
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error'] });
   try {
@@ -30,7 +30,6 @@ async function main() {
         dossierId,
         texte: contenu.toString('utf8'),
         source: { nom: basename(args.fichier), empreinte: createHash('sha256').update(contenu).digest('hex') },
-        provisoire: true,
       },
       { userId: null, sessionId: null, ipAddress: '127.0.0.1', device: 'cli:importer-plan' },
     );

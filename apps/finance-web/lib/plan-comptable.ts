@@ -3,6 +3,9 @@ import { api } from '@investally/ui/lib/api';
 /** Droit de consultation du plan de comptes (R1b-1, D109). */
 export const DROIT_PLAN = 'finance.accounts.read';
 
+/** Droit de création d'un compte du plan, réservé à l'administrateur des comptes (D116). */
+export const DROIT_CREER_COMPTE = 'finance.accounts.create';
+
 export interface Dossier {
   id: string;
   raisonSociale: string;
@@ -33,13 +36,6 @@ export const CLASSES: readonly { value: string; label: string }[] = [
   { value: '9', label: '9 Analytique' },
 ];
 
-/**
- * Le plan chargé est provisoire (D109, D110) : ni complété par le responsable des affaires financières, ni validé par l'expert-comptable.
- * Chaque consultation le rappelle, jusqu'à l'import du plan validé (pièce P1). Le texte ne nomme pas la source : elle peut changer d'ici là.
- */
-export const AVERTISSEMENT_PROVISOIRE =
-  'Plan de comptes provisoire : il n’est pas encore complété par le responsable des affaires financières ni validé par l’expert-comptable. Des numéros et des libellés peuvent encore changer.';
-
 export const ouiNon = (valeur: boolean): string => (valeur ? 'Oui' : 'Non');
 
 export const lireDossiers = (): Promise<Dossier[]> => api<Dossier[]>('/dossiers');
@@ -52,6 +48,30 @@ export function adresseComptes(dossierId: string, filtre: { classe?: string; rec
   const query = params.toString();
   return `/dossiers/${encodeURIComponent(dossierId)}/comptes${query ? `?${query}` : ''}`;
 }
+
+export interface NouveauCompte {
+  numero: string;
+  libelle: string;
+  collectif: boolean;
+  lettrable: boolean;
+}
+
+/**
+ * Contrôle avant l'envoi (D116), le serveur refait tout : six chiffres (la longueur du dossier), classe 1 à 9, libellé obligatoire. Les
+ * espaces autour du numéro et du libellé sont retirés.
+ */
+export function controlerNouveauCompte(saisie: NouveauCompte, longueur: number): { ok: true; corps: NouveauCompte } | { ok: false; erreurs: string[] } {
+  const numero = saisie.numero.trim();
+  const libelle = saisie.libelle.trim();
+  const erreurs: string[] = [];
+  if (!new RegExp(`^[1-9][0-9]{${longueur - 1}}$`).test(numero)) erreurs.push(`Numéro : ${longueur} chiffres, le premier étant la classe (1 à 9).`);
+  if (!libelle) erreurs.push('Le libellé est obligatoire.');
+  else if (libelle.length > 200) erreurs.push('Le libellé dépasse 200 caractères.');
+  return erreurs.length ? { ok: false, erreurs } : { ok: true, corps: { ...saisie, numero, libelle } };
+}
+
+export const creerCompte = (dossierId: string, corps: NouveauCompte): Promise<Compte> =>
+  api<Compte>(`/dossiers/${encodeURIComponent(dossierId)}/comptes`, { method: 'POST', body: corps });
 
 export const lireComptes = (dossierId: string, filtre: { classe?: string; recherche?: string }): Promise<Compte[]> =>
   api<Compte[]>(adresseComptes(dossierId, filtre));

@@ -71,8 +71,14 @@ describe('plateformes (D88, LC-2)', () => {
         .map((r) => r.code)
         .sort(),
     ).toEqual([RoleCode.AccountsAdmin, RoleCode.Direction, RoleCode.EmergencyAdmin, RoleCode.SuperAdmin, RoleCode.Supervisor].sort());
-    // Finance (D100) : seuls les huit rôles Finance y entrent. Aucune permission Assets pour l'instant : personne n'y entre.
-    for (const role of ROLES) expect([role.code, peutEntrer(resolveGrants(role.code), Plateforme.Finance)]).toEqual([role.code, ROLES_FINANCE.has(role.code)]);
+    // Finance (D100) : les huit rôles Finance, et les administrateurs des comptes pour créer les comptes du plan (D116). Aucune permission
+    // Assets pour l'instant : personne n'y entre.
+    const financeAussi = new Set<string>([RoleCode.AccountsAdmin, RoleCode.EmergencyAdmin]);
+    for (const role of ROLES)
+      expect([role.code, peutEntrer(resolveGrants(role.code), Plateforme.Finance)]).toEqual([
+        role.code,
+        ROLES_FINANCE.has(role.code) || financeAussi.has(role.code),
+      ]);
     for (const role of ROLES) expect(peutEntrer(resolveGrants(role.code), Plateforme.Assets)).toBe(false);
   });
 

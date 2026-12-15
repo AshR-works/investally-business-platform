@@ -12,7 +12,7 @@ export const DOSSIER_DEMO = {
 /** Exercice civil de l'année donnée (exercices contigus, D101). */
 export const exerciceCivil = (annee: number) => ({ debut: new Date(Date.UTC(annee, 0, 1)), fin: new Date(Date.UTC(annee, 11, 31)) });
 
-/** Refuse la production : le dossier de démonstration et le plan provisoire sont réservés aux piles locales (D109). */
+/** Refuse la production : le dossier et les écritures de démonstration sont réservés aux piles locales (D109). */
 export function refuserProduction(quoi: string, env: NodeJS.ProcessEnv = process.env): void {
   if ((env.NODE_ENV ?? 'development') === 'production') throw new Error(`${quoi} : interdit en production (D109)`);
 }
@@ -31,21 +31,14 @@ export function refuserBaseDistante(env: NodeJS.ProcessEnv = process.env): void 
 export interface ArgumentsImport {
   fichier: string;
   dossier: string | null;
-  provisoire: boolean;
 }
 
-/** `--fichier=<chemin> [--dossier=<id>] --provisoire`. Sans `--provisoire`, l'import est refusé tant que la pièce P1 n'est pas validée. */
+/** `--fichier=<chemin> [--dossier=<id>]`. Le plan du RAF est validé (D116) : l'import n'est plus marqué provisoire. */
 export function lireArguments(args: readonly string[]): ArgumentsImport {
   const valeur = (nom: string) => args.find((a) => a.startsWith(`--${nom}=`))?.slice(nom.length + 3) ?? null;
   const fichier = valeur('fichier');
   if (!fichier) throw new Error('--fichier=<chemin du plan au format CSV> est obligatoire');
-  const provisoire = args.includes('--provisoire');
-  if (!provisoire) {
-    throw new Error(
-      "--provisoire est obligatoire : le seul plan disponible n'est pas validé (D109, D110). L'import du plan validé (pièce P1) viendra avec son lot.",
-    );
-  }
-  return { fichier, dossier: valeur('dossier'), provisoire };
+  return { fichier, dossier: valeur('dossier') };
 }
 
 /** Lignes du bilan d'import, sans libellé ni contenu du fichier. */
@@ -57,5 +50,5 @@ export function lignesDuBilan(bilan: BilanImport): string[] {
       ...(bilan.erreurs.length > 50 ? [`  … et ${bilan.erreurs.length - 50} autres`] : []),
     ];
   const absents = bilan.absents.length ? `, ${bilan.absents.length} absent(s) du fichier laissé(s) tel(s) quel(s)` : '';
-  return [`Plan de comptes provisoire importé : ${bilan.crees} créé(s), ${bilan.modifies} modifié(s), ${bilan.inchanges} inchangé(s)${absents}.`];
+  return [`Plan de comptes importé : ${bilan.crees} créé(s), ${bilan.modifies} modifié(s), ${bilan.inchanges} inchangé(s)${absents}.`];
 }

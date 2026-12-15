@@ -204,7 +204,11 @@ export interface Grant {
 
 /** Raccourci d'écriture d'un droit dans la matrice rôles → permissions. */
 const g = (permission: string, scope: Scope): Grant => ({ permission, scope });
+
 const { Own, Team, All } = Scope;
+
+/** Création des comptes du plan par l'administrateur des comptes (D116) : entrer dans la Finance, lire le plan, créer un compte. */
+const CREATION_DU_PLAN: readonly Grant[] = [g('finance.workspace.read', All), g('finance.accounts.read', All), g('finance.accounts.create', All)];
 
 /** Matrice rôles → permissions. Les motifs sont résolus contre le catalogue. */
 export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
@@ -502,12 +506,14 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     g('iam.session.revoke', Own),
   ],
   // D93 (CPT4-1) : l'administration des comptes et son journal, rien d'autre (IW-6 : compte d'administration sans accès métier).
-  [RoleCode.AccountsAdmin]: [g('iam.*', All), g('audit.*', All)],
+  // D116 : seul accès métier de l'administrateur des comptes, la création des comptes du plan dans la Finance (entrée, lecture du plan,
+  // création) ; ni écritures, ni éditions, ni dossier. Revient sur D93 (IW-6) pour ce seul point ; le rôle reste exclusif.
+  [RoleCode.AccountsAdmin]: [g('iam.*', All), g('audit.*', All), ...CREATION_DU_PLAN],
   // D93 (CPT4-4) : lecture seule. Sessions et connexions de tous (iam.session.read en portée Tous), journal et refus
   // (audit.log.read) ; ses propres sessions seulement pour la révocation. Ni export, ni écriture.
   [RoleCode.Supervisor]: [g('iam.session.read', All), g('iam.session.revoke', Own), g('audit.log.read', All)],
   // D93 (CPT4-5) : les droits de l'administrateur des comptes, rien de plus ; l'alerte à chaque connexion est dans le service des comptes.
-  [RoleCode.EmergencyAdmin]: [g('iam.*', All), g('audit.*', All)],
+  [RoleCode.EmergencyAdmin]: [g('iam.*', All), g('audit.*', All), ...CREATION_DU_PLAN],
   [RoleCode.Tax]: [
     g('hr.employee.read', Own),
     g('hr.directory.read', All),
