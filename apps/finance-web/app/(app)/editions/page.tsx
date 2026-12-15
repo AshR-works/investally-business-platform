@@ -148,132 +148,134 @@ export default function Editions() {
                 }}
               />
             </Toolbar>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] items-end gap-3">
-              {dossiers.length > 1 && (
-                <label>
-                  Dossier
-                  <select value={dossierId} onChange={(e) => setDossierId(e.target.value)}>
-                    {dossiers.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.raisonSociale}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <label>
-                Exercice
-                <select
-                  value={filtre.exercice}
-                  onChange={(e) => {
-                    const choisi = exercices.find((x) => x.id === e.target.value);
-                    if (choisi) setFiltre({ ...filtre, exercice: choisi.id, ...periodeParDefaut(choisi, aujourdhui()) });
-                  }}
-                >
-                  {exercices.map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {dateCourte(e.debut)} au {dateCourte(e.fin)}
-                      {e.statut === 'CLOS' ? ' (clos)' : ''}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Du
-                <input
-                  type="date"
-                  value={filtre.du}
-                  min={exercice?.debut}
-                  max={exercice?.fin}
-                  onChange={(e) => setFiltre({ ...filtre, du: e.target.value })}
-                  required
-                />
-              </label>
-              <label>
-                Au
-                <input
-                  type="date"
-                  value={filtre.au}
-                  min={exercice?.debut}
-                  max={exercice?.fin}
-                  onChange={(e) => setFiltre({ ...filtre, au: e.target.value })}
-                  required
-                />
-              </label>
-              {nom === 'balance' && (
-                <label>
-                  Classe
-                  <select value={filtre.classe ?? ''} onChange={(e) => setFiltre({ ...filtre, classe: e.target.value || undefined })}>
-                    {CLASSES.map((c) => (
-                      <option key={c.value} value={c.value}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              {nom === 'grand-livre' && (
-                <>
+            <div className="px-4 py-3">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] items-end gap-3">
+                {dossiers.length > 1 && (
                   <label>
-                    Du compte
-                    <input
-                      inputMode="numeric"
-                      pattern="\d{1,10}"
-                      placeholder="ex. 5"
-                      value={filtre.compteDe ?? ''}
-                      onChange={(e) => setFiltre({ ...filtre, compteDe: e.target.value || undefined })}
-                    />
+                    Dossier
+                    <select value={dossierId} onChange={(e) => setDossierId(e.target.value)}>
+                      {dossiers.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.raisonSociale}
+                        </option>
+                      ))}
+                    </select>
                   </label>
-                  <label>
-                    Au compte
-                    <input
-                      inputMode="numeric"
-                      pattern="\d{1,10}"
-                      placeholder="ex. 59"
-                      value={filtre.compteA ?? ''}
-                      onChange={(e) => setFiltre({ ...filtre, compteA: e.target.value || undefined })}
-                    />
-                  </label>
-                </>
-              )}
-              {nom === 'journal' && (
+                )}
                 <label>
-                  Journal
-                  <select value={filtre.journal ?? ''} onChange={(e) => setFiltre({ ...filtre, journal: e.target.value || undefined })}>
-                    <option value="">Tous</option>
-                    {journaux.map((j) => (
-                      <option key={j.id} value={j.id}>
-                        {j.code} — {j.libelle}
+                  Exercice
+                  <select
+                    value={filtre.exercice}
+                    onChange={(e) => {
+                      const choisi = exercices.find((x) => x.id === e.target.value);
+                      if (choisi) setFiltre({ ...filtre, exercice: choisi.id, ...periodeParDefaut(choisi, aujourdhui()) });
+                    }}
+                  >
+                    {exercices.map((e) => (
+                      <option key={e.id} value={e.id}>
+                        {dateCourte(e.debut)} au {dateCourte(e.fin)}
+                        {e.statut === 'CLOS' ? ' (clos)' : ''}
                       </option>
                     ))}
                   </select>
                 </label>
-              )}
-            </div>
-            <div className="row mt-3 gap-2">
-              <button type="submit" disabled={busy || !filtre.exercice}>
-                Afficher
-              </button>
-              {resultat && (
-                <>
-                  {peutExporter &&
-                    FORMATS.map((f) => (
-                      <button key={f.value} type="button" className="secondary" onClick={() => void exporter(f.value)} disabled={busy}>
-                        Exporter en {f.label}
-                      </button>
-                    ))}
-                  <button type="button" className="secondary" onClick={imprimer}>
-                    Imprimer
-                  </button>
-                </>
-              )}
+                <label>
+                  Du
+                  <input
+                    type="date"
+                    value={filtre.du}
+                    min={exercice?.debut}
+                    max={exercice?.fin}
+                    onChange={(e) => setFiltre({ ...filtre, du: e.target.value })}
+                    required
+                  />
+                </label>
+                <label>
+                  Au
+                  <input
+                    type="date"
+                    value={filtre.au}
+                    min={exercice?.debut}
+                    max={exercice?.fin}
+                    onChange={(e) => setFiltre({ ...filtre, au: e.target.value })}
+                    required
+                  />
+                </label>
+                {nom === 'balance' && (
+                  <label>
+                    Classe
+                    <select value={filtre.classe ?? ''} onChange={(e) => setFiltre({ ...filtre, classe: e.target.value || undefined })}>
+                      {CLASSES.map((c) => (
+                        <option key={c.value} value={c.value}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {nom === 'grand-livre' && (
+                  <>
+                    <label>
+                      Du compte
+                      <input
+                        inputMode="numeric"
+                        pattern="\d{1,10}"
+                        placeholder="ex. 5"
+                        value={filtre.compteDe ?? ''}
+                        onChange={(e) => setFiltre({ ...filtre, compteDe: e.target.value || undefined })}
+                      />
+                    </label>
+                    <label>
+                      Au compte
+                      <input
+                        inputMode="numeric"
+                        pattern="\d{1,10}"
+                        placeholder="ex. 59"
+                        value={filtre.compteA ?? ''}
+                        onChange={(e) => setFiltre({ ...filtre, compteA: e.target.value || undefined })}
+                      />
+                    </label>
+                  </>
+                )}
+                {nom === 'journal' && (
+                  <label>
+                    Journal
+                    <select value={filtre.journal ?? ''} onChange={(e) => setFiltre({ ...filtre, journal: e.target.value || undefined })}>
+                      <option value="">Tous</option>
+                      {journaux.map((j) => (
+                        <option key={j.id} value={j.id}>
+                          {j.code} — {j.libelle}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </div>
+              <div className="row mt-3 gap-2">
+                <button type="submit" disabled={busy || !filtre.exercice}>
+                  Afficher
+                </button>
+                {resultat && (
+                  <>
+                    {peutExporter &&
+                      FORMATS.map((f) => (
+                        <button key={f.value} type="button" className="secondary" onClick={() => void exporter(f.value)} disabled={busy}>
+                          Exporter en {f.label}
+                        </button>
+                      ))}
+                    <button type="button" className="secondary" onClick={imprimer}>
+                      Imprimer
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
           </form>
           <div aria-live="polite" className="sr-only">
             {busy ? 'Calcul en cours…' : ''}
           </div>
           {resultat && (
-            <section className="edition-imprimable mt-4" aria-label={titre}>
+            <section className="edition-imprimable px-4 pb-4 pt-1" aria-label={titre}>
               <h2 className="m-0 text-[length:var(--text-lg)]">{titre}</h2>
               <p className="hint mt-1">
                 {dossier?.raisonSociale} · du {dateCourte(filtre.du)} au {dateCourte(filtre.au)} · pièces validées · montants en {dossier?.devise ?? 'XAF'}

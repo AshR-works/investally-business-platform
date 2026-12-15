@@ -2,6 +2,9 @@
 
 Format : une section par version, du plus récent au plus ancien. Chaque ligne renvoie à une exigence (EXD), une décision (DEC/DDR) ou une demande.
 
+## Corrections d'affichage de l'application Finance (2026-12-15), sans changement de version
+Défauts relevés sur les captures de toutes les vues de la Finance (pile jetable) : contenu collé au bord des cadres de l'accueil et des éditions (le cadre commun n'a pas de marge intérieure : contenu placé dans `px-4 py-3`, comme les autres écrans) ; boutons « Modifier » (écritures) et « Révoquer » (« Mon compte », commun aux plateformes) coupés en deux lignes ; pastille « Contrepassation » débordant sur le libellé ; montants et date de l'exercice coupés. Correction par les largeurs minimales de colonnes déjà prévues par le tableau commun (lot A). Aucun nouveau jeton, aucun nouveau composant.
+
 ## « Mon compte » des plateformes séparées (2026-12-14, D107), sans changement de version
 Page « Mon compte » commune à la RH, à l'Administration et à la Finance (`/compte`), **reprise de la page du CRM** (H1b) : mêmes panneaux (profil, mot de passe, codes de secours), même tableau de sessions avec une colonne **Plateforme** en plus, même historique. Lien « Mon compte » (pictogramme « user ») en bas du menu, au-dessus de « Se déconnecter ». Les révocations passent par la fenêtre de confirmation commune (EXD-13). Aucun nouveau jeton, aucun nouveau composant.
 

@@ -386,3 +386,29 @@ describe('éditions (R1d)', () => {
     expect(droitLisible('finance.report.export')).toBe('Exporter les éditions comptables (CSV, PDF, Excel ; tracé)');
   });
 });
+
+describe('mise en page relevée sur les captures du 2026-12-15', () => {
+  const page = (chemin: string) => read(join(app, 'app/(app)', chemin));
+  it('accueil : le contenu des deux cadres a sa marge intérieure (le cadre commun n’en a pas)', () => {
+    const source = page('page.tsx');
+    expect(source.match(/<Card>/g)).toHaveLength(2);
+    expect(source.match(/<Card>\s*<div className="px-4 py-3">/g)).toHaveLength(2);
+  });
+  it('éditions : filtres, boutons et résultat ont leur marge ; le choix de l’exercice tient sur sa largeur', () => {
+    const source = page('editions/page.tsx');
+    expect(source).toMatch(/<\/Toolbar>\s*<div className="px-4 py-3">/);
+    expect(source).toContain('minmax(14rem,1fr)');
+    expect(source).toMatch(/className="edition-imprimable px-4 /);
+  });
+  it('écritures : numéro et pastilles, montants et bouton « Modifier » ont une largeur minimale', () => {
+    const source = page('ecritures/page.tsx');
+    expect(source).toMatch(/id: 'numero',[\s\S]{0,200}?min: 11,/);
+    expect(source).toMatch(/id: 'debit',[^}]*min: 9, nowrap: true/);
+    expect(source).toMatch(/id: 'credit',[^}]*min: 9, nowrap: true/);
+    expect(source).toMatch(/id: 'actions',[\s\S]{0,200}?min: 8,/);
+  });
+  it('« Mon compte » (commun aux plateformes) : « Révoquer » tient sur une ligne', () => {
+    const source = read(join(repo, 'packages/ui/screens/account-screen.tsx'));
+    expect(source).toMatch(/id: 'actions',\s*weight: 1\.4,[\s\S]{0,120}?min: 8,/);
+  });
+});

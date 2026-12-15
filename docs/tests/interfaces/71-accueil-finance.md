@@ -27,6 +27,7 @@ Pile locale des plateformes : `node scripts/plateformes-local.mjs --seed=demo`. 
 | 11 | **Bandeau levé** | Réparer la pièce, relancer un contrôle, recharger. | Le bandeau disparaît | ✔ (navigateur, pile locale) | 2026-12-12, équipe technique |
 | 12 | **Bandeau : retard et droits** | Plus de 48 h sans contrôle ; puis `saisie@` (sans `finance.integrity.read`). | « Contrôle d’intégrité des écritures en retard », consigne de prévenir l’équipe technique ; `saisie@` ne voit aucun bandeau | ☐ (tests : ✔) | |
 | 9 | **API Finance arrêtée** | Arrêter l'API Finance, recharger l'accueil. | Message « La plateforme Finance ne répond pas » annoncé comme alerte ; pas de page blanche | ☐ | |
+| 13 | **Marges des cadres** (défaut du 2026-12-15) | Accueil. | Le texte de « Votre accès » et de « Ce qui arrive » ne touche pas le bord du cadre | ✅ capture `02-approbateur-4` du 2026-12-15 (pile jetable) | |
 
 ## Accessibilité
 - ☐ Clavier : lien d'évitement « Aller au contenu », menu, bascule de thème et déconnexion atteignables ; tiroir du menu fermé par Échap sur téléphone.

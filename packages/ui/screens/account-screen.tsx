@@ -290,6 +290,8 @@ function Sessions() {
     {
       id: 'actions',
       weight: 1.4,
+      // « Révoquer » tient sur une ligne
+      min: 8,
       header: 'Actions',
       srOnlyHeader: true,
       align: 'right',

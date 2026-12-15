@@ -46,59 +46,63 @@ export default function AccueilFinance() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
-          <h2>Votre accès</h2>
-          {etat.kind === 'chargement' && (
-            <p role="status" className="hint">
-              Vérification de votre accès…
-            </p>
-          )}
-          {etat.kind === 'erreur' && (
-            <p role="alert" className="error">
-              {etat.message}
-            </p>
-          )}
-          {etat.kind === 'pret' && (
-            <>
-              <p role="status" className="notice">
-                Accès confirmé par la plateforme Finance.
+          <div className="px-4 py-3">
+            <h2>Votre accès</h2>
+            {etat.kind === 'chargement' && (
+              <p role="status" className="hint">
+                Vérification de votre accès…
               </p>
-              <dl className="m-0 grid gap-3">
-                <div>
-                  <dt className="font-semibold">Personne connectée</dt>
-                  <dd className="m-0">{profile?.displayName}</dd>
-                </div>
-                <div>
-                  <dt className="font-semibold">Rôles</dt>
-                  <dd className="m-0">{profile?.roles.map(roleLabel).join(', ') || 'Aucun'}</dd>
-                </div>
-                <div>
-                  <dt className="font-semibold">Droits sur cette plateforme</dt>
-                  <dd className="m-0">
-                    <ul className="m-0 pl-5">
-                      {etat.espace.droits.map((droit) => (
-                        <li key={droit}>{droitLisible(droit)}</li>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
-              </dl>
-              <p className="hint">Sans geste pendant une heure, vous êtes déconnecté (un avertissement s’affiche deux minutes avant).</p>
-            </>
-          )}
+            )}
+            {etat.kind === 'erreur' && (
+              <p role="alert" className="error">
+                {etat.message}
+              </p>
+            )}
+            {etat.kind === 'pret' && (
+              <>
+                <p role="status" className="notice">
+                  Accès confirmé par la plateforme Finance.
+                </p>
+                <dl className="m-0 grid gap-3">
+                  <div>
+                    <dt className="font-semibold">Personne connectée</dt>
+                    <dd className="m-0">{profile?.displayName}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold">Rôles</dt>
+                    <dd className="m-0">{profile?.roles.map(roleLabel).join(', ') || 'Aucun'}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold">Droits sur cette plateforme</dt>
+                    <dd className="m-0">
+                      <ul className="m-0 pl-5">
+                        {etat.espace.droits.map((droit) => (
+                          <li key={droit}>{droitLisible(droit)}</li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                </dl>
+                <p className="hint">Sans geste pendant une heure, vous êtes déconnecté (un avertissement s’affiche deux minutes avant).</p>
+              </>
+            )}
+          </div>
         </Card>
 
         <Card>
-          <h2>Ce qui arrive</h2>
-          <ol className="m-0 grid gap-3 pl-5">
-            {ETAPES.map((etape) => (
-              <li key={etape.code}>
-                <strong>
-                  {etape.code} — {etape.titre}
-                </strong>
-                <span className="block text-ink-2">{etape.contenu}</span>
-              </li>
-            ))}
-          </ol>
+          <div className="px-4 py-3">
+            <h2>Ce qui arrive</h2>
+            <ol className="m-0 grid gap-3 pl-5">
+              {ETAPES.map((etape) => (
+                <li key={etape.code}>
+                  <strong>
+                    {etape.code} — {etape.titre}
+                  </strong>
+                  <span className="block text-ink-2">{etape.contenu}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </Card>
       </div>
     </>

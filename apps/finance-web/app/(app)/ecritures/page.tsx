@@ -117,6 +117,8 @@ export default function Ecritures() {
     {
       id: 'numero',
       header: 'Numéro',
+      // assez large pour « BQ1-2026-000001 » et la pastille « Contrepassation » sans déborder sur le libellé
+      min: 11,
       cell: (p) => (
         <span className="inline-flex flex-wrap items-center gap-1">
           {p.numero ?? <Badge tone="neutral">Brouillon</Badge>}
@@ -125,13 +127,15 @@ export default function Ecritures() {
         </span>
       ),
     },
-    { id: 'libelle', header: 'Libellé', cell: (p) => p.libelle, weight: 3 },
-    { id: 'debit', header: 'Débit', cell: (p) => montant(p.totalDebit), align: 'right' },
-    { id: 'credit', header: 'Crédit', cell: (p) => montant(p.totalCredit), align: 'right' },
+    { id: 'libelle', header: 'Libellé', cell: (p) => p.libelle, weight: 4 },
+    { id: 'debit', header: 'Débit', cell: (p) => montant(p.totalDebit), align: 'right', min: 9, nowrap: true },
+    { id: 'credit', header: 'Crédit', cell: (p) => montant(p.totalCredit), align: 'right', min: 9, nowrap: true },
     {
       id: 'actions',
       header: 'Actions',
       srOnlyHeader: true,
+      // « Modifier » tient sur une ligne
+      min: 8,
       cell: (p) => (
         <button
           type="button"
