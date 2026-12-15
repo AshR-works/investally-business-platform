@@ -28,6 +28,7 @@ Pile neuve avec le plan déposé. Les 20 pièces du jeu d'essai corrigé sont sa
 | 12 | **Export PDF** (R1d-2) | Avec `comptable@`, balance de l'exercice, « Exporter en PDF », ouvrir le fichier. | A4 paysage ; titre, dossier, période, « pièces validées seulement », devise, date d'édition ; titres de colonnes sur chaque page ; « À reporter » en pied et « Report » en tête de la page suivante, du même montant ; « Page n / N » ; totaux et solde net groupés sur la dernière page | ☐ (unitaires et intégration : ✔ ; aperçu rendu et relu : ✔) | 2026-12-14, équipe technique (aperçu) |
 | 13 | **Export Excel** (R1d-2) | « Exporter en Excel », ouvrir dans Excel ou LibreOffice. | En-tête du dossier ; titres de colonnes figés ; montants en nombres (somme possible), zéros masqués dans le détail ; totaux en gras ; un intitulé commençant par « = » reste du texte | ☐ (intégration : ✔) | |
 | 11 | **Sans rôle Finance** | Se connecter avec `rh@`. | Pas de session Finance | ☐ | |
+| 14 | **Marges du cadre** (défaut du 2026-12-15) | Afficher le grand livre (cinq filtres). | Filtres, boutons et tableau à distance du bord du cadre ; la date de l'exercice n'est pas coupée | ✅ capture `04-comptable-10` du 2026-12-15 (pile jetable) | |
 
 ## Accessibilité
 - ☐ Clavier : choix de l'édition, champs de filtre, « Afficher », « Exporter en CSV », « Imprimer » ; chaque tableau défilant reçoit le focus et défile aux flèches.
