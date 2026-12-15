@@ -20,7 +20,7 @@
 | **R3 — Budgets, dépenses et contrôle interne** | Budgets et révisions, circuit des dépenses F-B1 à F-B11, petite caisse, séparation des tâches, signatures, alertes, délégations | Cas du cadrage, cas du RCCI | Matrice des rôles et des seuils (note au RAF § 6) | 5 à 6 semaines |
 | **R4 — Trésorerie et clôture de période** | Banques, caisses et mobile money, paiements, rapprochement **manuel** et état à date, virements internes, clôture de période, **état préparatoire de TVA (X2)** | CT-06 (partie manuelle), CT-09, RG-TVA-08 | P8, P9 | 3 à 4 semaines |
 | **R5 — Mise en service (fin de la V1)** | Reprise de l'exercice en cours au franc près avec procès-verbal, fonctionnement en parallèle pendant au moins une clôture de période, recette finale | Critères FIN-REC-01 à 04 ; « opérationnelle » prononcé par le RAF et le RCCI (D81) | Données de reprise | 3 à 4 semaines, plus la période en parallèle |
-| **R6 — Clôture annuelle et états (V2)** | Clôture d'exercice, à-nouveaux, clôture définitive, états financiers du système normal, données de la DSF (**X3**) | S10-A, CT-10, CT-11 | P10 | 4 à 6 semaines ; **à livrer avant la clôture du premier exercice tenu dans l'application** |
+| **R6 — Clôture annuelle et états (V2)** | Clôture d'exercice, à-nouveaux, clôture définitive, états financiers du système normal (bilan et compte de résultat à une date avancés en V1, D115), données de la DSF (**X3**) | S10-A, CT-10, CT-11 | P10 | 4 à 6 semaines ; **à livrer avant la clôture du premier exercice tenu dans l'application** |
 | **R7 — Automatismes de trésorerie (V2)** | Import des relevés, règles d'imputation, lettrage automatique, échéancier, balance âgée (**X4**) | S9-A, CT-06 complet | P8 | 3 à 5 semaines |
 | **R8 — Pilotage (V2)** | Comparaison réel, budget et N-1 ; tableaux de bord de la direction ; dépenses récurrentes ; commissions des facilitateurs | À écrire avec la Direction | — | 3 à 4 semaines |
 | **Plus tard** | Analytique multi-axes, immobilisations (avec Assets), trésorerie prévisionnelle, relances, fichiers de virement, lecture des factures, télédéclaration, facturation électronique camerounaise si elle s'applique | — | — | — |
@@ -95,6 +95,7 @@ Inspirées de l'application comptable transmise par le RAF ([arbitrage](ARBITRAG
 - **dans R1** : ergonomie de saisie (recherche de compte, calculs dans les montants, raccourcis, modèles d'écritures, duplication), compléments de balance et de grand livre, tableau de bord ;
 - **lot « Société de bourse »**, après R1 : comptes des clients, contrôle prudentiel, calendrier des rapports COSUMAF ; place exacte dans R2 à R5 fixée avec le RAF ;
 - **plan de comptes** : enrichi des 58 comptes de société de bourse (hors du dépôt, D109).
+- **bilan et compte de résultat à une date** (D115) : avancés de R6 en V1, après le lot d'ergonomie de saisie ; correspondance des postes validée par le RAF et l'expert-comptable. La clôture, les à-nouveaux, les notes annexes et la DSF restent en R6.
 
 ## 4. Échéance de la V2
 La release **R6** doit être en production **avant la clôture du premier exercice tenu dans l'application**. Avec une bascule en début d'exercice, cela laisse une année ; avec une bascule en cours d'exercice, beaucoup moins. R7 et R8 n'ont pas d'échéance imposée.
