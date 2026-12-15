@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 // Test de cohérence interface ↔ serveur : on importe la matrice et la règle de décision RÉELLES du serveur (modules purs,
 // sans dépendance), uniquement dans ce test.
 import { widestScope } from '../../../packages/acces/src/access-policy';
-import { PERMISSIONS, RESOURCES } from '../../../packages/acces/src/permission-catalog';
+import { RESOURCES } from '../../../packages/acces/src/permission-catalog';
 import { ROLES, resolveGrants } from '../../../packages/acces/src/roles';
 import {
   ACTION_LABELS,
@@ -49,16 +49,24 @@ describe("fusion des droits : l'interface fait exactement comme le serveur", () 
     const autres = serverRoles.map((r) => r.code).filter((code) => !code.startsWith('FIN_'));
     const combinaisons = (codes: string[]) => Array.from({ length: 1 << codes.length }, (_, mask) => codes.filter((_, i) => mask & (1 << i)));
     expect(finance).toHaveLength(8);
+    // Droits de chaque rôle calculés une fois ; seules les permissions accordées par la combinaison sont interrogées (pour les autres,
+    // la règle du serveur ne renvoie aucune portée). Sans ces deux raccourcis, le test dépassait 30 s sur la CI.
+    const ecarts: { roles: string; obtenu: string; attendu: string }[] = [];
+    const droits = new Map(ROLES.map((r) => [r.code as string, resolveGrants(r.code)]));
     for (const chosen of [...combinaisons(autres), ...combinaisons(finance).map((c) => ['SUPPORT', ...c])]) {
-      const grants = chosen.flatMap((code) => resolveGrants(ROLES.find((r) => r.code === code)!.code));
+      const grants = chosen.flatMap((code) => droits.get(code)!);
       const client = mergeGrants(serverRoles, chosen);
       const expected = new Map<string, string>();
-      for (const p of PERMISSIONS) {
-        const scope = widestScope(grants, p.code);
-        if (scope) expected.set(p.code, scope);
+      for (const code of new Set(grants.map((g) => g.permission))) {
+        const scope = widestScope(grants, code);
+        if (scope) expected.set(code, scope);
       }
-      expect([chosen.join('+'), [...client].sort()]).toEqual([chosen.join('+'), [...expected].sort()]);
+      const obtenu = JSON.stringify([...client].sort());
+      const attendu = JSON.stringify([...expected].sort());
+      if (obtenu !== attendu) ecarts.push({ roles: chosen.join('+'), obtenu, attendu });
     }
+    // Une seule assertion à la fin : 16 000 comparaisons profondes de Vitest coûtaient l'essentiel du temps du test.
+    expect(ecarts).toEqual([]);
   }, 30_000);
   it("la portée la plus large l'emporte quand deux rôles accordent la même permission", () => {
     const a = roleView('A', [{ code: 'bd.company.read', scope: 'OWN' }]);

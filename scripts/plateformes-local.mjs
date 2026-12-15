@@ -326,14 +326,6 @@ if (seed === 'demo') {
     env: { ...process.env, ...financeEnv },
   });
   if (journaux.status !== 0) say(`⚠ Journaux de démonstration non créés (code ${journaux.status}) : la pile démarre sans eux.`);
-  // La tâche de nuit du contrôle d'intégrité (D103) ne tourne pas en local : un contrôle à chaque démarrage évite que le bandeau rouge
-  // (D104, « aucun contrôle depuis 48 h ») s'allume sur le dossier de démonstration. Un défaut réel reste signalé.
-  const controle = spawnSync(process.execPath, [join('dist', 'src', 'cli', 'controle-chaine.js')], {
-    cwd: financeDir,
-    stdio: 'inherit',
-    env: { ...process.env, ...financeEnv },
-  });
-  if (controle.status !== 0) say(`⚠ Contrôle d'intégrité de la chaîne : code ${controle.status} (voir ci-dessus).`);
 }
 
 // --- premier administrateur ----------------------------------------------------------------------------------------
@@ -368,6 +360,33 @@ if (seed === 'demo') {
     'comptes de démonstration',
   );
   say(`✔ Comptes de démonstration : mots de passe, applications, adresses et accès dans ${join(home, 'demo-accounts.json')} (local, droits restreints).`);
+  // Écritures fictives de la Finance : saisies par saisie@, validées par comptable@ (jamais par leur auteur), contrepassation validée
+  // par finance@. Il faut les identifiants des comptes, créés juste au-dessus. Rien n'est ajouté si le dossier a déjà des pièces.
+  const demo = JSON.parse(readFileSync(join(home, 'demo-accounts.json'), 'utf8'));
+  const emailDe = (prefixe) => demo.find((c) => c.email.startsWith(`${prefixe}@`))?.email;
+  const dbComptes = new pg.Client({ connectionString: dbUrl('comptes_local') });
+  await dbComptes.connect();
+  const { rows } = await dbComptes.query('SELECT id, email FROM iam.users WHERE email = ANY($1)', [['saisie', 'comptable', 'finance'].map(emailDe)]);
+  await dbComptes.end();
+  const idDe = (prefixe) => rows.find((r) => r.email === emailDe(prefixe))?.id;
+  if (['saisie', 'comptable', 'finance'].every(idDe)) {
+    const pieces = spawnSync(
+      process.execPath,
+      [join('dist', 'src', 'cli', 'pieces-demo.js'), `--saisie=${idDe('saisie')}`, `--comptable=${idDe('comptable')}`, `--responsable=${idDe('finance')}`],
+      { cwd: financeDir, stdio: 'inherit', env: { ...process.env, ...financeEnv } },
+    );
+    if (pieces.status !== 0) say(`⚠ Écritures de démonstration non créées (code ${pieces.status}) : la pile démarre sans elles.`);
+  } else {
+    say('⚠ Écritures de démonstration non créées : comptes saisie@, comptable@ ou finance@ introuvables.');
+  }
+  // La tâche de nuit du contrôle d'intégrité (D103) ne tourne pas en local : un contrôle à chaque démarrage évite que le bandeau rouge
+  // (D104, « aucun contrôle depuis 48 h ») s'allume sur le dossier de démonstration. Un défaut réel reste signalé.
+  const controle = spawnSync(process.execPath, [join('dist', 'src', 'cli', 'controle-chaine.js')], {
+    cwd: financeDir,
+    stdio: 'inherit',
+    env: { ...process.env, ...financeEnv },
+  });
+  if (controle.status !== 0) say(`⚠ Contrôle d'intégrité de la chaîne : code ${controle.status} (voir ci-dessus).`);
 }
 
 // --- services --------------------------------------------------------------------------------------------------------
