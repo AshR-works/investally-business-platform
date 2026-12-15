@@ -2,6 +2,9 @@
 
 Format : une section par version, du plus récent au plus ancien. Chaque ligne renvoie à une exigence (EXD), une décision (DEC/DDR) ou une demande.
 
+## « Nouveau compte » du plan de comptes de la Finance (2026-12-15, D116), sans changement de version
+Bouton « Nouveau compte » dans l'en-tête de l'écran « Plan de comptes », visible seulement avec le droit `finance.accounts.create` (administrateur des comptes, compte de secours), et fenêtre « Nouveau compte » sur le composant commun `Modal` : numéro, libellé, cases « collectif » et « lettrable », erreurs en tête (`role="alert"`), création annoncée (`role="status"`). L'encadré « plan provisoire » est retiré : le plan du RAF est validé (D116). Aucun nouveau composant, jeton ni couleur.
+
 ## Corrections d'affichage de l'application Finance (2026-12-15), sans changement de version
 Défauts relevés sur les captures de toutes les vues de la Finance (pile jetable) : contenu collé au bord des cadres de l'accueil et des éditions (le cadre commun n'a pas de marge intérieure : contenu placé dans `px-4 py-3`, comme les autres écrans) ; boutons « Modifier » (écritures) et « Révoquer » (« Mon compte », commun aux plateformes) coupés en deux lignes ; pastille « Contrepassation » débordant sur le libellé ; montants et date de l'exercice coupés. Correction par les largeurs minimales de colonnes déjà prévues par le tableau commun (lot A). Aucun nouveau jeton, aucun nouveau composant.
 

@@ -1,4 +1,5 @@
 import type { CompteExistant, ModificationCompte } from '../domain/difference-plan';
+import type { SaisieCompte } from '../domain/nouveau-compte';
 import type { LignePlan } from '../domain/plan-csv';
 
 export const PLAN_COMPTABLE = Symbol('PLAN_COMPTABLE');
@@ -28,4 +29,6 @@ export interface PlanComptableRepository {
   creer(dossierId: string, comptes: readonly LignePlan[]): Promise<void>;
   modifier(dossierId: string, comptes: readonly ModificationCompte[]): Promise<void>;
   lister(dossierId: string, filtre: { classe?: number; recherche?: string }): Promise<CompteVue[]>;
+  /** Crée un compte actif (D116) ; renvoie null si le numéro est déjà pris (course entre deux créations, gardée par `compte_unique`). */
+  creerUn(dossierId: string, compte: SaisieCompte): Promise<CompteVue | null>;
 }

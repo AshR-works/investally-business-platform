@@ -183,7 +183,7 @@ describeDb('Identité de l’API Finance (HTTP + PostgreSQL + faux service des c
     expect(routes.some((r) => /\/(auth|users|sessions|interne)\b/.test(r.key))).toBe(false);
   });
 
-  it('rôle × route : les huit rôles Finance entrent ; tout autre rôle obtient 403 sur chaque route Finance', async () => {
+  it('rôle × route : les huit rôles Finance et les administrateurs des comptes (plan, D116) entrent ; tout autre rôle obtient 403 sur chaque route Finance', async () => {
     const routes = discoverRoutes(t.app).filter((r) => r.permission);
     for (const role of Object.values(RoleCode)) {
       const { token } = await compteFinance([role]);
@@ -197,7 +197,8 @@ describeDb('Identité de l’API Finance (HTTP + PostgreSQL + faux service des c
         if (attendu403) expect([role, route.key, res.status]).toEqual([role, route.key, 403]);
         else expect([role, route.key, [401, 403, 500].includes(res.status)]).toEqual([role, route.key, false]);
       }
-      expect([role, Boolean(droits['finance.workspace.read'])]).toEqual([role, ROLES_FINANCE.has(role)]);
+      const administrateur = role === RoleCode.AccountsAdmin || role === RoleCode.EmergencyAdmin;
+      expect([role, Boolean(droits['finance.workspace.read'])]).toEqual([role, ROLES_FINANCE.has(role) || administrateur]);
     }
   }, 120_000);
 

@@ -28,10 +28,11 @@ describe('administration séparée (D93)', () => {
     }
   });
 
-  it("n'ouvre aux comptes d'administration aucune plateforme métier", () => {
+  it("n'ouvre aux comptes d'administration aucune plateforme métier, hors la Finance pour les administrateurs (création du plan, D116)", () => {
     for (const admin of ADMINISTRATION) {
       for (const plateforme of PLATEFORMES.filter((p) => p !== Plateforme.Administration)) {
-        expect([admin, plateforme, peutEntrerAvecRoles([admin], grantsOf([admin]), plateforme)]).toEqual([admin, plateforme, false]);
+        const attendu = plateforme === Plateforme.Finance && ROLES_ADMINISTRATEURS.has(admin);
+        expect([admin, plateforme, peutEntrerAvecRoles([admin], grantsOf([admin]), plateforme)]).toEqual([admin, plateforme, attendu]);
       }
     }
   });

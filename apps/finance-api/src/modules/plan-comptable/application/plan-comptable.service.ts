@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ActorContext, DomainError, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import { differencePlan } from '../domain/difference-plan';
+import { controlerNouveauCompte, SaisieCompte } from '../domain/nouveau-compte';
 import { lirePlanCsv } from '../domain/plan-csv';
 import { CompteVue, DossierResume, PLAN_COMPTABLE, PlanComptableRepository } from './ports';
 
@@ -21,11 +22,6 @@ export interface ImportPlan {
   texte: string;
   /** Nom et empreinte SHA-256 du fichier, gardés dans l'audit (jamais son contenu). */
   source: { nom: string; empreinte: string };
-  /**
-   * Le plan disponible n'est pas validé (D109, D110) : l'import doit le dire. Un plan validé (pièce P1) passera par le même chemin, sans ce
-   * marqueur, au lot qui le recevra.
-   */
-  provisoire: true;
 }
 
 /**
@@ -49,6 +45,32 @@ export class PlanComptableService {
   async comptes(dossierId: string, filtre: { classe?: number; recherche?: string }): Promise<CompteVue[]> {
     if (!(await this.plan.dossier(dossierId))) throw new DomainError('NOT_FOUND', 'Dossier introuvable');
     return this.plan.lister(dossierId, filtre);
+  }
+
+  /**
+   * Crée un compte du plan depuis l'écran (D116), réservé à l'administrateur des comptes : six chiffres, classe 1 à 9, numéro libre,
+   * libellé obligatoire. Dossier inconnu : 404 ; règle non respectée : 400 ; numéro pris entre-temps : 409. Audité dans la transaction.
+   */
+  async creerCompte(dossierId: string, saisie: SaisieCompte, acteur: ActorContext): Promise<CompteVue> {
+    if (!acteur.userId) throw new DomainError('FORBIDDEN', 'Auteur inconnu');
+    return this.uow.run(async () => {
+      const dossier = await this.plan.dossier(dossierId);
+      if (!dossier) throw new DomainError('NOT_FOUND', 'Dossier introuvable');
+      const numeros = new Set((await this.plan.comptesExistants(dossier.id)).map((c) => c.numero));
+      const decision = controlerNouveauCompte(saisie, dossier.longueurComptes, numeros);
+      if (!decision.ok) throw new DomainError('VALIDATION', decision.erreurs.join(' '));
+      const compte = await this.plan.creerUn(dossier.id, decision.compte);
+      if (!compte) throw new DomainError('CONFLICT', `Le compte ${decision.compte.numero} existe déjà dans ce dossier.`);
+      await this.audit.record({
+        actor: acteur,
+        module: 'finance',
+        entityType: 'Compte',
+        entityId: compte.id,
+        action: AuditAction.Create,
+        newValue: { dossierId: dossier.id, ...decision.compte, actif: true },
+      });
+      return compte;
+    });
   }
 
   async importer(commande: ImportPlan, acteur: ActorContext): Promise<BilanImport> {
@@ -77,7 +99,6 @@ export class PlanComptableService {
         entityId: dossier.id,
         action: AuditAction.Update,
         newValue: {
-          provisoire: commande.provisoire,
           fichier: commande.source.nom,
           empreinte: commande.source.empreinte,
           crees: bilan.crees,

@@ -1,13 +1,27 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Badge } from '@investally/ui/components/data/badge';
 import { Card } from '@investally/ui/components/data/card';
 import { type Column, DataTable } from '@investally/ui/components/data/data-table';
 import { PageHeader } from '@investally/ui/components/data/page-header';
 import { QuickFilters, SearchField, Toolbar } from '@investally/ui/components/data/toolbar';
+import { Modal } from '@investally/ui/components/modal';
 import { ApiError } from '@investally/ui/lib/api';
-import { AVERTISSEMENT_PROVISOIRE, CLASSES, type Compte, type Dossier, lireComptes, lireDossiers, ouiNon } from '../../../lib/plan-comptable';
+import { useAuth } from '@investally/ui/lib/auth-context';
+import { can } from '@investally/ui/lib/permissions';
+import {
+  CLASSES,
+  type Compte,
+  controlerNouveauCompte,
+  creerCompte,
+  type Dossier,
+  DROIT_CREER_COMPTE,
+  lireComptes,
+  lireDossiers,
+  type NouveauCompte,
+  ouiNon,
+} from '../../../lib/plan-comptable';
 
 const COLONNES: Column<Compte>[] = [
   { id: 'numero', header: 'Numéro', cell: (c) => <span className="font-mono">{c.numero}</span>, nowrap: true, weight: 0.6 },
@@ -28,11 +42,25 @@ const message = (error: unknown): string =>
     ? 'Votre compte n’a pas le droit de consulter le plan de comptes.'
     : 'Le plan de comptes ne peut pas être chargé. Réessayez dans un instant.';
 
+/** Message d'un refus du serveur à la création : son explication (400, 409), ou un texte générique. */
+const messageCreation = (error: unknown): string =>
+  error instanceof ApiError && error.status === 403
+    ? 'Votre compte n’a pas le droit de créer un compte du plan.'
+    : error instanceof ApiError && [400, 409].includes(error.status) && error.message
+      ? error.message
+      : 'Le compte n’a pas pu être créé. Réessayez dans un instant.';
+
 /**
- * Plan de comptes d'un dossier, en lecture seule (R1b-1, D109) : filtre par classe, recherche sur le numéro ou le libellé. Le plan
- * est provisoire tant que la pièce P1 n'est pas validée ; l'import passe par une commande du serveur, pas par cet écran.
+ * Plan de comptes d'un dossier (R1b-1, D109) : filtre par classe, recherche sur le numéro ou le libellé. Le plan du RAF est validé (D116) ;
+ * l'import d'un fichier passe par une commande du serveur. L'administrateur des comptes, seul à détenir `finance.accounts.create`, y
+ * crée un compte (D116) ; les autres le consultent.
  */
 export default function PlanComptable() {
+  const { profile } = useAuth();
+  const peutCreer = can(profile, DROIT_CREER_COMPTE);
+  const [creation, setCreation] = useState(false);
+  const [annonce, setAnnonce] = useState<string | null>(null);
+  const [version, setVersion] = useState(0);
   const [dossiers, setDossiers] = useState<Dossier[] | null>(null);
   const [dossierId, setDossierId] = useState('');
   const [classe, setClasse] = useState('');
@@ -70,7 +98,7 @@ export default function PlanComptable() {
     return () => {
       actif = false;
     };
-  }, [dossierId, classe, recherche]);
+  }, [dossierId, classe, recherche, version]);
 
   const dossier = dossiers?.find((d) => d.id === dossierId);
 
@@ -79,13 +107,19 @@ export default function PlanComptable() {
       <PageHeader
         eyebrow="Plateforme Finance"
         title="Plan de comptes"
-        description={
-          dossier ? `${dossier.raisonSociale} · comptes à ${dossier.longueurComptes} chiffres · ${dossier.devise}` : 'Comptes du dossier, en lecture seule.'
+        description={dossier ? `${dossier.raisonSociale} · comptes à ${dossier.longueurComptes} chiffres · ${dossier.devise}` : 'Comptes du dossier.'}
+        actions={
+          peutCreer && dossier ? (
+            <button type="button" onClick={() => setCreation(true)}>
+              Nouveau compte
+            </button>
+          ) : undefined
         }
       />
-      <p role="note" className="mb-4 rounded-lg border border-warn bg-warn-bg px-4 py-3 text-[length:var(--text-sm)] text-ink">
-        {AVERTISSEMENT_PROVISOIRE}
+      <p className="sr-only" role="status" aria-live="polite">
+        {annonce ?? ''}
       </p>
+      {annonce && <p className="hint">{annonce}</p>}
       {erreur && (
         <p role="alert" className="error">
           {erreur}
@@ -126,6 +160,92 @@ export default function PlanComptable() {
           />
         </Card>
       )}
+      {creation && dossier && (
+        <NouveauCompteDialog
+          dossier={dossier}
+          onClose={() => setCreation(false)}
+          onCree={(compte) => {
+            setCreation(false);
+            setAnnonce(`Compte ${compte.numero} « ${compte.libelle} » créé.`);
+            setVersion((v) => v + 1);
+          }}
+        />
+      )}
     </>
+  );
+}
+
+function NouveauCompteDialog({ dossier, onClose, onCree }: { dossier: Dossier; onClose: () => void; onCree: (compte: Compte) => void }) {
+  const [s, setS] = useState<NouveauCompte>({ numero: '', libelle: '', collectif: false, lettrable: false });
+  const [erreurs, setErreurs] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const r = controlerNouveauCompte(s, dossier.longueurComptes);
+    if (!r.ok) {
+      setErreurs(r.erreurs);
+      return;
+    }
+    setBusy(true);
+    setErreurs([]);
+    try {
+      onCree(await creerCompte(dossier.id, r.corps));
+    } catch (error) {
+      setErreurs([messageCreation(error)]);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal title="Nouveau compte" onClose={onClose}>
+      <form onSubmit={submit} noValidate>
+        <p className="hint">
+          Numéro à {dossier.longueurComptes} chiffres, le premier étant la classe. Un compte créé ne peut pas être supprimé ; chaque création est enregistrée
+          dans le journal d’audit.
+        </p>
+        {erreurs.length > 0 && (
+          <div role="alert" className="error">
+            {erreurs.map((e) => (
+              <p key={e} className="m-0">
+                {e}
+              </p>
+            ))}
+          </div>
+        )}
+        <label>
+          Numéro
+          <input
+            name="numero"
+            inputMode="numeric"
+            autoComplete="off"
+            required
+            maxLength={dossier.longueurComptes}
+            value={s.numero}
+            onChange={(e) => setS({ ...s, numero: e.target.value })}
+          />
+        </label>
+        <label>
+          Libellé
+          <input name="libelle" required maxLength={200} value={s.libelle} onChange={(e) => setS({ ...s, libelle: e.target.value })} />
+        </label>
+        <label className="row">
+          <input type="checkbox" checked={s.collectif} onChange={(e) => setS({ ...s, collectif: e.target.checked })} />
+          Compte collectif (tiers)
+        </label>
+        <label className="row">
+          <input type="checkbox" checked={s.lettrable} onChange={(e) => setS({ ...s, lettrable: e.target.checked })} />
+          Compte lettrable
+        </label>
+        <div className="row end">
+          <button type="button" className="secondary" onClick={onClose}>
+            Annuler
+          </button>
+          <button type="submit" disabled={busy}>
+            {busy ? 'Création…' : 'Créer le compte'}
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 }

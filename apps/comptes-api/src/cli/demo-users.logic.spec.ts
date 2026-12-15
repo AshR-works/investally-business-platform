@@ -61,8 +61,10 @@ describe('champ « info » du fichier des comptes de démonstration', () => {
     }
   });
 
-  it("les comptes d'administration n'ont que l'Administration ; les comptes métier ne l'ont jamais", () => {
-    for (const prefix of ['admin2', 'superviseur', 'secours']) expect(plateformesDe(byEmail(prefix))).toEqual([Plateforme.Administration]);
+  it("les comptes d'administration n'ont que l'Administration, plus la Finance pour créer les comptes du plan (D116) ; les comptes métier ne l'ont jamais", () => {
+    expect(plateformesDe(byEmail('superviseur'))).toEqual([Plateforme.Administration]);
+    for (const prefix of ['admin2', 'secours'])
+      expect([...plateformesDe(byEmail(prefix))].sort()).toEqual([Plateforme.Administration, Plateforme.Finance].sort());
     // Comptes de fonctions Finance seules (D100) : ils n'entrent que dans la Finance.
     const financeSeule = (u: (typeof DEMO_USERS)[number]) => [u.role, ...(u.extraRoles ?? [])].every((r) => ROLES_FINANCE.has(r));
     for (const user of DEMO_USERS.filter(financeSeule)) expect([user.email, plateformesDe(user)]).toEqual([user.email, [Plateforme.Finance]]);
@@ -77,6 +79,7 @@ describe('champ « info » du fichier des comptes de démonstration', () => {
 
   it("donne l'adresse des applications lancées par la pile, et signale les autres", () => {
     expect(demoAccountInfo(byEmail('admin2'), urls)).toEqual([
+      { application: 'Finance', adresse: PLATEFORME_NON_LANCEE, type_acces: expect.stringContaining('Création des comptes du plan') },
       { application: 'Administration', adresse: 'http://127.0.0.1:3003', type_acces: expect.stringContaining('Administrateur des comptes') },
     ]);
     const direction = demoAccountInfo(byEmail('direction'), urls);

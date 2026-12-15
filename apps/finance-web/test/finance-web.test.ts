@@ -21,7 +21,7 @@ import {
 } from '../lib/ecritures';
 import { adresseEdition, DROIT_EXPORTER, FORMATS, periodeParDefaut, soldeSigne } from '../lib/editions';
 import { dateCourte, debutSuivant, DROIT_OUVRIR, type Exercice, finParDefaut, libelleMois, peutOuvrirEncore } from '../lib/exercices';
-import { adresseComptes, AVERTISSEMENT_PROVISOIRE, CLASSES, DROIT_PLAN, ouiNon } from '../lib/plan-comptable';
+import { adresseComptes, CLASSES, controlerNouveauCompte, DROIT_CREER_COMPTE, DROIT_PLAN, ouiNon } from '../lib/plan-comptable';
 import { PERMISSIONS } from '../../../packages/acces/src/permission-catalog';
 
 const app = join(__dirname, '..');
@@ -175,18 +175,28 @@ describe('plan de comptes (R1b-1, D109)', () => {
     expect(adresseComptes('d/1', { classe: '6', recherche: 'achat & frais' })).toBe('/dossiers/d%2F1/comptes?classe=6&recherche=achat+%26+frais');
   });
 
-  it('neuf classes et « Toutes » ; le plan est annoncé provisoire', () => {
+  it('neuf classes et « Toutes »', () => {
     expect(CLASSES.map((c) => c.value)).toEqual(['', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
-    expect(AVERTISSEMENT_PROVISOIRE).toContain('provisoire');
     expect(ouiNon(true)).toBe('Oui');
     expect(ouiNon(false)).toBe('Non');
   });
 
-  it('l’écran affiche l’avertissement, en lecture seule (aucun envoi vers l’API)', () => {
+  it('le plan validé n’est plus annoncé provisoire ; « Nouveau compte » n’apparaît qu’avec le droit de création (D116)', () => {
     const source = readFileSync(join(__dirname, '../app/(app)/plan-comptable/page.tsx'), 'utf8');
-    expect(source).toContain('{AVERTISSEMENT_PROVISOIRE}');
-    expect(source).not.toMatch(/method:\s*'(POST|PUT|PATCH|DELETE)'/);
+    expect(source).not.toMatch(/provisoire/i);
+    expect(source).toContain('can(profile, DROIT_CREER_COMPTE)');
+    expect(source).toMatch(/peutCreer && dossier \?/);
     expect(droitLisible(DROIT_PLAN)).toBe('Consulter le plan de comptes');
+    expect(droitLisible(DROIT_CREER_COMPTE)).toBe('Créer un compte du plan');
+  });
+
+  it('contrôle un nouveau compte avant l’envoi : six chiffres, classe 1 à 9, libellé obligatoire (D116)', () => {
+    const compte = { numero: ' 571100 ', libelle: ' Caisse succursale ', collectif: false, lettrable: true };
+    expect(controlerNouveauCompte(compte, 6)).toEqual({ ok: true, corps: { ...compte, numero: '571100', libelle: 'Caisse succursale' } });
+    for (const numero of ['57110', '5711000', '071100', '57A100', ''])
+      expect(controlerNouveauCompte({ ...compte, numero }, 6)).toEqual({ ok: false, erreurs: ['Numéro : 6 chiffres, le premier étant la classe (1 à 9).'] });
+    expect(controlerNouveauCompte({ ...compte, libelle: '  ' }, 6)).toEqual({ ok: false, erreurs: ['Le libellé est obligatoire.'] });
+    expect(controlerNouveauCompte({ ...compte, libelle: 'x'.repeat(201) }, 6)).toEqual({ ok: false, erreurs: ['Le libellé dépasse 200 caractères.'] });
   });
 });
 

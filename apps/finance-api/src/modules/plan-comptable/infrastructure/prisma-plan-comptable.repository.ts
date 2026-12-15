@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../platform/prisma.service';
 import type { CompteVue, DossierResume, PlanComptableRepository } from '../application/ports';
 import type { CompteExistant, ModificationCompte } from '../domain/difference-plan';
+import type { SaisieCompte } from '../domain/nouveau-compte';
 import type { LignePlan } from '../domain/plan-csv';
 
 const RESUME = { id: true, raisonSociale: true, devise: true, longueurComptes: true } as const;
@@ -39,6 +40,13 @@ export class PrismaPlanComptable implements PlanComptableRepository {
         data: { libelle: c.libelle, lettrable: c.lettrable, actif: c.actif, collectif: c.collectif, updatedAt: new Date() },
       });
     }
+  }
+
+  async creerUn(dossierId: string, compte: SaisieCompte): Promise<CompteVue | null> {
+    // ON CONFLICT DO NOTHING plutôt qu'une exception : une erreur SQL annulerait la transaction de l'audit.
+    const { count } = await this.prisma.db.compte.createMany({ data: [{ dossierId, ...compte, actif: true }], skipDuplicates: true });
+    if (count === 0) return null;
+    return this.prisma.db.compte.findUnique({ where: { dossierId_numero: { dossierId, numero: compte.numero } }, select: VUE });
   }
 
   lister(dossierId: string, filtre: { classe?: number; recherche?: string }): Promise<CompteVue[]> {

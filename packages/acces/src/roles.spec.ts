@@ -79,9 +79,17 @@ describe('Matrice rôles → permissions', () => {
     ).toEqual(['audit.log.read:ALL', 'iam.session.read:ALL', 'iam.session.revoke:OWN']);
   });
 
-  it("ne donne à l'Administrateur des comptes que les droits iam et audit, sans aucun accès métier (D93, IW-6)", () => {
-    const domaines = new Set(codesOf(RoleCode.AccountsAdmin).map((c) => c.split('.')[0]));
-    expect([...domaines].sort()).toEqual(['audit', 'iam']);
+  it("ne donne à l'Administrateur des comptes, hors iam et audit, que la création des comptes du plan Finance (D93, IW-6, revu par D116)", () => {
+    const metier = codesOf(RoleCode.AccountsAdmin).filter((c) => !/^(iam|audit)\./.test(c));
+    expect(metier.sort()).toEqual(['finance.accounts.create', 'finance.accounts.read', 'finance.workspace.read']);
+  });
+
+  it("réserve la création d'un compte du plan aux administrateurs des comptes (D116)", () => {
+    expect(
+      ROLES.map((r) => r.code)
+        .filter((code) => codesOf(code).includes('finance.accounts.create'))
+        .sort(),
+    ).toEqual([RoleCode.AccountsAdmin, RoleCode.EmergencyAdmin].sort());
   });
 
   it('limite la Direction à la lecture, au téléchargement et à l’export sur le métier', () => {
@@ -269,9 +277,9 @@ describe('Rôles de la plateforme Finance (D98, D100)', () => {
     }
   });
 
-  it("réserve le droit Finance aux huit rôles Finance (le rôle FINANCE du CRM et le Super administrateur n'entrent pas dans la Finance)", () => {
+  it("réserve le droit Finance aux huit rôles Finance et aux administrateurs des comptes pour le plan (le rôle FINANCE du CRM et le Super administrateur n'entrent pas dans la Finance)", () => {
     const titulaires = ROLES.filter((r) => codesOf(r.code).some((code) => code.startsWith('finance.'))).map((r) => r.code);
-    expect(titulaires.sort()).toEqual([...ROLES_FINANCE].sort());
+    expect(titulaires.sort()).toEqual([...ROLES_FINANCE, RoleCode.AccountsAdmin, RoleCode.EmergencyAdmin].sort());
   });
 
   it("contrôle d'intégrité (D103) : lecture pour le comptable, le responsable comptable et le contrôleur ; lancement pour les deux derniers", () => {
@@ -281,8 +289,8 @@ describe('Rôles de la plateforme Finance (D98, D100)', () => {
         .sort();
     expect(titulaires('finance.integrity.read')).toEqual([RoleCode.FinAccountant, RoleCode.FinController, RoleCode.FinManager].sort());
     expect(titulaires('finance.integrity.run')).toEqual([RoleCode.FinController, RoleCode.FinManager].sort());
-    // R1b-1 (D109) : les huit rôles Finance consultent le plan de comptes, et eux seuls.
-    expect(titulaires('finance.accounts.read')).toEqual([...ROLES_FINANCE].sort());
+    // R1b-1 (D109) : les huit rôles Finance consultent le plan de comptes ; les administrateurs des comptes aussi, pour le compléter (D116).
+    expect(titulaires('finance.accounts.read')).toEqual([...ROLES_FINANCE, RoleCode.AccountsAdmin, RoleCode.EmergencyAdmin].sort());
     // R1b-2 : les huit rôles consultent les exercices ; seul le responsable financier ouvre le suivant.
     expect(titulaires('finance.fiscalyear.read')).toEqual([...ROLES_FINANCE].sort());
     expect(titulaires('finance.fiscalyear.open')).toEqual([RoleCode.FinManager]);

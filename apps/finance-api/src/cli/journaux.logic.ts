@@ -9,7 +9,7 @@ export const COMPTES_D111 = [
   { numero: '552000', libelle: 'Monnaie électronique — mobile money' },
   { numero: '443300', libelle: 'État — TVA facturée sur travaux' },
   { numero: '445400', libelle: 'État — TVA récupérable sur services extérieurs' },
-  { numero: '447100', libelle: 'État — Impôt sur le revenu retenu à la source (AIR)' },
+  { numero: '447200', libelle: 'État — Impôt sur le revenu retenu à la source (AIR)' },
   { numero: '447800', libelle: 'État — Autres impôts retenus à la source' },
 ] as const;
 
