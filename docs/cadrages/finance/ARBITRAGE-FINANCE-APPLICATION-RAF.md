@@ -77,3 +77,8 @@ Questions au RAF :
 1. Confirmer le numéro 447500 pour la redevance COSUMAF.
 2. Indiquer les seuils prudentiels qu'il a vérifiés dans les textes.
 3. Dire s'il veut le bilan et le compte de résultat avant la V2.
+
+## Réponses du 2026-12-15 (D115)
+1. Redevance COSUMAF en 447500 : retenue par défaut.
+2. Seuils prudentiels : à confirmer par le RAF ou le RCCI, avant le lot « Société de bourse ».
+3. Bilan et compte de résultat : **oui**, en V1, à une date et sans clôture.
