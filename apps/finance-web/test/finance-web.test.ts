@@ -22,6 +22,19 @@ import {
 import { adresseEdition, DROIT_EXPORTER, FORMATS, periodeParDefaut, soldeSigne } from '../lib/editions';
 import { dateCourte, debutSuivant, DROIT_OUVRIR, type Exercice, finParDefaut, libelleMois, peutOuvrirEncore } from '../lib/exercices';
 import { adresseComptes, CLASSES, controlerNouveauCompte, DROIT_CREER_COMPTE, DROIT_PLAN, ouiNon } from '../lib/plan-comptable';
+import {
+  adresseTaxes,
+  aujourdhui,
+  type CodeTaxe,
+  dateValide,
+  decomposition,
+  DROIT_TAXES,
+  FILTRES_SENS,
+  filtrerTaxes,
+  periode,
+  tauxAffiche,
+  versionEnVigueur,
+} from '../lib/taxes';
 import { PERMISSIONS } from '../../../packages/acces/src/permission-catalog';
 
 const app = join(__dirname, '..');
@@ -43,13 +56,14 @@ const profile = (grants: [string, 'OWN' | 'TEAM' | 'ALL'][]): Profile => ({
 });
 
 describe('menu de l’application Finance (D100, R1a-1)', () => {
-  it('chaque entrée derrière son droit : accueil, dossier et exercices (R1b-2), écritures (R1c), éditions (R1d), plan de comptes (R1b-1)', () => {
+  it('chaque entrée derrière son droit : accueil, dossier et exercices (R1b-2), écritures (R1c), éditions (R1d), plan de comptes (R1b-1), codes de taxe (R1e-1b)', () => {
     expect(FINANCE_NAV.map((i) => [i.id, i.href, i.permission])).toEqual([
       ['accueil', '/', 'finance.workspace.read'],
       ['exercices', '/exercices', 'finance.fiscalyear.read'],
       ['ecritures', '/ecritures', 'finance.entry.read'],
       ['editions', '/editions', 'finance.report.read'],
       ['plan-comptable', '/plan-comptable', 'finance.accounts.read'],
+      ['taxes', '/taxes', 'finance.taxes.read'],
     ]);
     expect(visibleNav(profile([['finance.workspace.read', 'ALL']])).map((i) => i.id)).toEqual(['accueil']);
     expect(
@@ -60,9 +74,11 @@ describe('menu de l’application Finance (D100, R1a-1)', () => {
           ['finance.fiscalyear.read', 'ALL'],
           ['finance.entry.read', 'ALL'],
           ['finance.report.read', 'ALL'],
+          ['finance.taxes.read', 'ALL'],
         ]),
       ).map((i) => i.id),
-    ).toEqual(['accueil', 'exercices', 'ecritures', 'editions', 'plan-comptable']);
+    ).toEqual(['accueil', 'exercices', 'ecritures', 'editions', 'plan-comptable', 'taxes']);
+    expect(activeNav(FINANCE_NAV, '/taxes')?.id).toBe('taxes');
     expect(activeNav(FINANCE_NAV, '/plan-comptable')?.id).toBe('plan-comptable');
     expect(activeNav(FINANCE_NAV, '/exercices')?.id).toBe('exercices');
     expect(
@@ -197,6 +213,73 @@ describe('plan de comptes (R1b-1, D109)', () => {
       expect(controlerNouveauCompte({ ...compte, numero }, 6)).toEqual({ ok: false, erreurs: ['Numéro : 6 chiffres, le premier étant la classe (1 à 9).'] });
     expect(controlerNouveauCompte({ ...compte, libelle: '  ' }, 6)).toEqual({ ok: false, erreurs: ['Le libellé est obligatoire.'] });
     expect(controlerNouveauCompte({ ...compte, libelle: 'x'.repeat(201) }, 6)).toEqual({ ok: false, erreurs: ['Le libellé dépasse 200 caractères.'] });
+  });
+});
+
+describe('codes de taxe (R1e-1b, D118)', () => {
+  const version = (id: string, valableDu: string, valableAu: string | null, taux = '19,25') => ({
+    id,
+    taux,
+    tauxPrincipal: null,
+    tauxAdditionnel: null,
+    valableDu,
+    valableAu,
+  });
+  const code = (c: Partial<CodeTaxe> & Pick<CodeTaxe, 'code' | 'libelle' | 'sens'>): CodeTaxe => ({
+    id: c.code,
+    compteTaxe: { numero: '443100', libelle: 'TVA facturée' },
+    compteMiroir: null,
+    compteAttente: null,
+    exigibilite: null,
+    prixTtc: false,
+    rubrique: null,
+    actif: true,
+    tauxEnVigueur: '19,25',
+    versions: [],
+    ...c,
+  });
+
+  it('adresse : dossier encodé, date toujours envoyée', () => {
+    expect(adresseTaxes('d/1', '2026-12-18')).toBe('/dossiers/d%2F1/taxes?date=2026-12-18');
+  });
+
+  it('date du jour en heure locale et dates valides seulement', () => {
+    expect(aujourdhui(new Date(2026, 0, 5, 23, 30))).toBe('2026-01-05');
+    expect(dateValide('2026-12-18')).toBe(true);
+    for (const d of ['2026-02-30', '2026-13-01', '18/12/2026', '', '2026-1-5']) expect([d, dateValide(d)]).toEqual([d, false]);
+  });
+
+  it('période, version en vigueur bornes comprises, taux affiché et décomposition', () => {
+    const versions = [version('a', '2025-01-01', '2025-12-31', '18,5'), version('b', '2026-01-01', null)];
+    expect(periode(versions[0])).toBe('du 01/01/2025 au 31/12/2025');
+    expect(periode(versions[1])).toBe('depuis le 01/01/2026');
+    expect(versionEnVigueur(versions, '2025-12-31')?.id).toBe('a');
+    expect(versionEnVigueur(versions, '2026-01-01')?.id).toBe('b');
+    expect(versionEnVigueur(versions, '2024-12-31')).toBeUndefined();
+    expect(tauxAffiche('19,25')).toBe('19,25 %');
+    expect(tauxAffiche(null)).toBe('Aucun à cette date');
+    expect(decomposition({ ...versions[1], tauxPrincipal: '17,5', tauxAdditionnel: '10' })).toBe('17,5 % + 10 % de centimes additionnels');
+    expect(decomposition(versions[1])).toBeNull();
+  });
+
+  it('filtre par sens et recherche sans accents sur le code, le libellé ou le compte', () => {
+    const codes = [
+      code({ code: 'TVAC', libelle: 'TVA collectée', sens: 'VENTE' }),
+      code({ code: 'AIR', libelle: 'Acompte d’impôt', sens: 'RETENUE', compteTaxe: { numero: '447200', libelle: 'AIR' } }),
+    ];
+    expect(FILTRES_SENS.map((f) => f.value)).toEqual(['', 'VENTE', 'ACHAT', 'POUR_COMPTE', 'RETENUE']);
+    expect(filtrerTaxes(codes, { sens: '', recherche: '' }).map((c) => c.code)).toEqual(['TVAC', 'AIR']);
+    expect(filtrerTaxes(codes, { sens: 'RETENUE', recherche: '' }).map((c) => c.code)).toEqual(['AIR']);
+    expect(filtrerTaxes(codes, { sens: '', recherche: ' COLLECTEE ' }).map((c) => c.code)).toEqual(['TVAC']);
+    expect(filtrerTaxes(codes, { sens: '', recherche: '4472' }).map((c) => c.code)).toEqual(['AIR']);
+    expect(filtrerTaxes(codes, { sens: 'VENTE', recherche: 'air' })).toEqual([]);
+  });
+
+  it('écran en lecture seule : aucune écriture vers l’API, droit lisible', () => {
+    const source = readFileSync(join(__dirname, '../app/(app)/taxes/page.tsx'), 'utf8') + read(join(app, 'lib', 'taxes.ts'));
+    expect(source).not.toMatch(/method:\s*['"`](POST|PUT|PATCH|DELETE)/);
+    expect(source).toContain('Consultation seule');
+    expect(droitLisible(DROIT_TAXES)).toBe('Consulter les codes de taxe et leurs taux');
   });
 });
 

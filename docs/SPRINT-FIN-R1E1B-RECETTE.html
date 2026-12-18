@@ -1,0 +1,42 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>R1e-1b — Écran des codes de taxe en lecture seule : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>R1e-1b — Écran des codes de taxe en lecture seule : recette</h1>
+<p><em>Branche <code>sprint/fin-r1e1b-taxes-ecran</code> (après <code>sprint/fin-r1e1-taxes</code>) · 2026-12-18 · FIN-FIS-01 · décisions D118 (option B) et D119 · dette D230 · lot précédent : <a href="SPRINT-FIN-R1E1-RECETTE.html">R1e-1</a></em></p>
+<p>Deuxième lot des taxes : l'écran « Codes de taxe » de l'application Finance montre les codes chargés par R1e-1, <strong>sans rien permettre de modifier</strong>. Les codes et leurs taux viennent du classeur validé par le RAF ; leur tenue depuis l'application par le responsable financier reste à faire avant la mise en production (dette D230).</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Écran</strong> <code>/taxes</code></td><td>Liste des codes du dossier : code, libellé, sens, <strong>taux en vigueur à la date choisie</strong> (aujourd'hui par défaut, « Aucun à cette date » sinon), compte de taxe, état. Filtre par sens (vente, achat, pour compte, retenue), recherche sur le code, le libellé ou le compte (accents et majuscules ignorés), choix du dossier s'il y en a plusieurs.</td></tr>
+<tr><td><strong>Détail</strong></td><td>Fenêtre par code : comptes de taxe, miroir et d'attente (numéro et libellé), exigibilité, prix toutes taxes comprises, rubrique de déclaration, état ; <strong>versions datées</strong> avec leur période, leur taux, leur décomposition (« 17,5 % + 10 % de centimes additionnels ») et la version en vigueur à la date choisie.</td></tr>
+<tr><td><strong>Menu</strong></td><td>Entrée « Codes de taxe » après le plan de comptes, derrière <code>finance.taxes.read</code> (le serveur refait le contrôle à chaque requête).</td></tr>
+<tr><td><strong>Lecture seule</strong></td><td>Aucune action d'écriture : la page et <code>lib/taxes.ts</code> n'appellent que <code>GET /dossiers/:id/taxes</code>. Une seule requête par changement de dossier ou de date ; filtre et recherche dans le navigateur. Une date incomplète n'envoie rien et affiche un message.</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-18)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td><code>finance-web</code></td><td><strong>40 / 40</strong>, dont <strong>5</strong> nouveaux (adresse, dates, périodes et version en vigueur, filtre et recherche, lecture seule) et le menu complété.</td></tr>
+<tr><td>Qualité</td><td>Types de <code>finance-web</code>, architecture (aucune violation, 1 076 modules), Prettier et ESLint propres.</td></tr>
+<tr><td>Pile jetable</td><td>Pile décalée de 200, plan et classeur <strong>fictifs</strong> déposés dans son dossier, connexion de <code>comptable@</code> avec second facteur. Liste au 18/12/2026 (19,25 %, 5,5 %, « Aucun à cette date » pour l'ancien code inactif) ; au 01/06/2025 : TVAC 18,5 %, les autres « Aucun à cette date » ; filtre « Pour compte » : TVAS seul ; détail de TVAS conforme (compte miroir, exigibilité, version en vigueur, décomposition). La compilation n'a modifié aucun fichier suivi.</td></tr>
+<tr><td>Constat de l'essai</td><td>Une cellule « Centimes additionnels » <strong>vide</strong> est refusée par l'import (« deux pourcentages de 0 à 100 ») : le classeur doit porter 0. Comportement de R1e-1, voulu (pas de valeur implicite) ; à signaler au RAF avec le modèle de classeur.</td></tr>
+</tbody></table></div>
+<h2>Limites</h2>
+<ul><li><strong>Pas d'audit axe-core</strong> sur cet écran (le script <code>scripts/a11y-audit.mjs</code> parcourt l'application d'origine) ; ni clavier seul ni lecteur d'écran essayés (fiche 77, scénario 11).</li><li>Scénarios 5, 7, 8 et 10 de la fiche 77 non joués à l'écran (couverts par les tests unitaires ou l'intégration de R1e-1).</li><li><strong>Pas de mutant versionné.</strong></li><li>Le vrai classeur du RAF n'a pas été essayé (hors du dépôt, codes provisoires).</li></ul></main></body></html>

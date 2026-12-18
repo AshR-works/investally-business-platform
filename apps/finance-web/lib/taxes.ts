@@ -1,0 +1,106 @@
+import { api } from '@investally/ui/lib/api';
+import { dateCourte } from './exercices';
+
+/** Droit de consultation des codes de taxe et de leurs taux (R1e-1, D118, D119). */
+export const DROIT_TAXES = 'finance.taxes.read';
+
+export type Sens = 'VENTE' | 'ACHAT' | 'POUR_COMPTE' | 'RETENUE';
+export type Exigibilite = 'LIVRAISON' | 'ENCAISSEMENT' | 'DEDOUANEMENT';
+
+export interface CompteResume {
+  numero: string;
+  libelle: string;
+}
+
+/** Version datée d'un code ; taux écrits pour un lecteur français (« 19,25 »). */
+export interface VersionTaxe {
+  id: string;
+  taux: string;
+  tauxPrincipal: string | null;
+  tauxAdditionnel: string | null;
+  valableDu: string;
+  valableAu: string | null;
+}
+
+/** Un code tel que le rend `GET /dossiers/:id/taxes` (`CodeTaxeVue` de l'API Finance). */
+export interface CodeTaxe {
+  id: string;
+  code: string;
+  libelle: string;
+  sens: Sens;
+  compteTaxe: CompteResume;
+  compteMiroir: CompteResume | null;
+  compteAttente: CompteResume | null;
+  exigibilite: Exigibilite | null;
+  prixTtc: boolean;
+  rubrique: string | null;
+  actif: boolean;
+  /** Taux de la version valable à la date demandée ; null si aucune. */
+  tauxEnVigueur: string | null;
+  versions: VersionTaxe[];
+}
+
+export const LIBELLES_SENS: Record<Sens, string> = { VENTE: 'Vente', ACHAT: 'Achat', POUR_COMPTE: 'Pour compte', RETENUE: 'Retenue' };
+
+export const LIBELLES_EXIGIBILITE: Record<Exigibilite, string> = {
+  LIVRAISON: 'À la livraison',
+  ENCAISSEMENT: 'À l’encaissement',
+  DEDOUANEMENT: 'Au dédouanement',
+};
+
+/** Filtre par sens : « Tous », puis les quatre sens. */
+export const FILTRES_SENS: readonly { value: string; label: string }[] = [
+  { value: '', label: 'Tous' },
+  ...(['VENTE', 'ACHAT', 'POUR_COMPTE', 'RETENUE'] as const).map((s) => ({ value: s, label: LIBELLES_SENS[s] })),
+];
+
+/** Date du jour en heure locale, AAAA-MM-JJ (sans passer par UTC, qui changerait de jour le soir). */
+export function aujourdhui(maintenant = new Date()): string {
+  const deux = (n: number) => String(n).padStart(2, '0');
+  return `${maintenant.getFullYear()}-${deux(maintenant.getMonth() + 1)}-${deux(maintenant.getDate())}`;
+}
+
+/** Date AAAA-MM-JJ complète et réelle (le 30 février est refusé). */
+export function dateValide(date: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const [a, m, j] = date.split('-').map(Number);
+  const d = new Date(Date.UTC(a, m - 1, j));
+  return d.getUTCFullYear() === a && d.getUTCMonth() === m - 1 && d.getUTCDate() === j;
+}
+
+/** Adresse des codes d'un dossier, avec la date du taux en vigueur (toujours envoyée). */
+export const adresseTaxes = (dossierId: string, date: string): string => `/dossiers/${encodeURIComponent(dossierId)}/taxes?date=${encodeURIComponent(date)}`;
+
+export const lireTaxes = (dossierId: string, date: string): Promise<CodeTaxe[]> => api<CodeTaxe[]>(adresseTaxes(dossierId, date));
+
+/** « 19,25 % », ou « Aucun à cette date ». */
+export const tauxAffiche = (taux: string | null): string => (taux === null ? 'Aucun à cette date' : `${taux} %`);
+
+/** « du 01/01/2025 au 31/12/2025 », ou « depuis le 01/01/2026 » sans fin. */
+export const periode = (v: Pick<VersionTaxe, 'valableDu' | 'valableAu'>): string =>
+  v.valableAu ? `du ${dateCourte(v.valableDu)} au ${dateCourte(v.valableAu)}` : `depuis le ${dateCourte(v.valableDu)}`;
+
+/** Version valable à une date AAAA-MM-JJ, bornes comprises (fin absente : sans fin). */
+export function versionEnVigueur<T extends Pick<VersionTaxe, 'valableDu' | 'valableAu'>>(versions: readonly T[], date: string): T | undefined {
+  return versions.find((v) => v.valableDu <= date && (v.valableAu === null || date <= v.valableAu));
+}
+
+/** « 17,5 % + 10 % de centimes additionnels », ou null pour un taux simple. */
+export const decomposition = (v: VersionTaxe): string | null =>
+  v.tauxPrincipal !== null && v.tauxAdditionnel !== null ? `${v.tauxPrincipal} % + ${v.tauxAdditionnel} % de centimes additionnels` : null;
+
+const simplifier = (texte: string): string =>
+  texte
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+/** Filtre côté navigateur : sens exact, puis recherche sur le code, le libellé ou le numéro du compte de taxe (accents et majuscules ignorés). */
+export function filtrerTaxes(codes: readonly CodeTaxe[], filtre: { sens: string; recherche: string }): CodeTaxe[] {
+  const cherche = simplifier(filtre.recherche);
+  return codes.filter(
+    (c) =>
+      (!filtre.sens || c.sens === filtre.sens) && (!cherche || [c.code, c.libelle, c.compteTaxe.numero].some((texte) => simplifier(texte).includes(cherche))),
+  );
+}
