@@ -1,0 +1,79 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arbitrage : tenue de la table des taxes (fin de R1)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Arbitrage : tenue de la table des taxes (fin de R1)</h1>
+<p><em>2026-12-17 · <strong>décidé : B puis C (D118)</strong> · exigences FIN-FIS-01, FIN-SOC-07 · règles RG-TVA-01, 02, 06, 07 · lot R1 (taxes)</em></p>
+<h2>Contexte</h2>
+<p>Les taxes sont le dernier lot fonctionnel de R1, avec le jeu de test n° 1. La question posée : <strong>qui tient la table des taxes, et par quel moyen</strong>, c'est-à-dire qui crée un code et qui ajoute un taux daté quand la loi de finances change.</p>
+<p><strong>Ce qui est déjà décidé et ne bouge pas :</strong></p>
+<ul><li><strong>Aucun taux codé en dur.</strong> Les taux sont rattachés à un pays paramétrable, avec des dates de validité (FIN-SOC-07, confirmé par le cahier de paramétrage du RAF, <a href="FINANCE-07-PARAMETRAGE-ET-CAS-DE-TEST-RAF.html">FINANCE-07</a> § 2).</li><li><strong>Modèle de données</strong> (<a href="FINANCE-09-MODELE-DE-DONNEES.html">FINANCE-09</a>) : <code>code_taxe</code> (pays, code, libellé, sens, compte de taxe, compte miroir, exigibilité, compte d'attente, prix TTC, rubrique de déclaration) et <code>code_taxe_version</code> (taux, taxes additionnelles, valable du, au). Les versions d'un même code ne se chevauchent pas, et <strong>une version utilisée n'est plus modifiée</strong> (RG-TVA-06).</li><li><strong>Calcul</strong> (<a href="FINANCE-08-PLAN-DE-RELEASES.html">FINANCE-08</a>, R1) : ligne par ligne, arrondi au franc, tolérance de ± 1 FCFA (RG-TVA-01, 02, 07).</li><li><strong>Contenu de départ</strong> (D111) : 25 codes de taxe <strong>provisoires</strong> tirés du classeur de la loi de finances 2026, soit 16 de TVA et 9 retenues ou acomptes. Ils sont conservés <strong>hors du dépôt</strong>, et leurs taux ne sont <strong>pas vérifiés</strong> : le RAF ou l'expert-comptable les valide avant la production.</li><li><strong>Comptes</strong> (D111, D116) : 443100, 443200 et 443300 pour la TVA collectée, 445400 pour la TVA sur services, 447200 pour l'AIR retenu (à confirmer par le RAF), 447800 pour les autres retenues.</li></ul>
+<p><strong>Faits vérifiés dans le code au 2026-12-17 :</strong></p>
+<ul><li>Le schéma <code>comptabilite</code> n'a <strong>pas encore</strong> de table de taxes. La migration R1a-2 les renvoie explicitement à plus tard.</li><li>La table <code>ligne</code> ne porte ni code de taxe ni base de taxe.</li><li>Aucun droit <code>finance.taxes.*</code> n'existe dans <code>packages/acces</code>.</li></ul>
+<p><strong>Deux précédents tirent dans des sens différents :</strong></p>
+<ul><li><strong>D116</strong> (plan de comptes) : la création d'un compte est réservée à l'<strong>administrateur des comptes</strong>, pas au RAF.</li><li><strong><a href="FINANCE-10-NOTE-AU-RAF-HARMONISATIONS-ET-PIECES.html">FINANCE-10</a> § 6</strong> proposait au RAF une paire assouplie : « le RAF modifie le paramétrage (plan de comptes, taxes) », avec traçabilité et revue mensuelle.</li></ul>
+<p>L'arbitrage doit donc dire laquelle des deux logiques vaut pour les taxes.</p>
+<p><strong>Pourquoi maintenant :</strong> le lot des taxes ne peut pas démarrer sans savoir s'il comporte un écran de paramétrage et un nouveau droit. Par ailleurs, la loi de finances 2027 s'appliquera au 1er janvier : elle donne un premier cas réel de nouvelle version datée <em>(hypothèse : un ou plusieurs taux changent ; à vérifier à sa parution)</em>.</p>
+<h2>Options</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>Option</th><th>Avantages</th><th>Inconvénients</th><th>Réversibilité</th></tr></thead><tbody>
+<tr><td><strong>A</strong></td><td><strong>Statu quo : l'équipe technique écrit les taxes dans une migration.</strong> Chaque changement de taux devient une nouvelle version de l'application.</td><td>Rien à construire en plus. Chaque changement est relu comme du code.</td><td>Chaque loi de finances demande un développeur, une relecture et un déploiement. Le RAF ne voit ni ne maîtrise sa table. Contraire à l'esprit de FIN-SOC-07 (« paramétrable »).</td><td>🟢</td></tr>
+<tr><td><strong>B</strong></td><td><strong>Import par l'équipe technique, sans écran.</strong> Un script <code>importer-taxes</code>, sur le modèle de <code>importer-plan</code>, charge un classeur validé par le RAF dans la base du serveur, sans redéployer. Une table en lecture seule s'affiche dans la Finance.</td><td>Rapide : il reprend le mécanisme du plan de comptes, déjà éprouvé. Le RAF valide le contenu, l'équipe technique le charge, ce qui sépare les deux rôles. Il convient tant que les 25 codes sont provisoires.</td><td>Chaque changement dépend toujours de l'équipe technique, mais sans déploiement. Pas d'historique lisible des corrections avant l'écran.</td><td>🟢 : le script reste utile même si un écran vient ensuite</td></tr>
+<tr><td><strong>C</strong></td><td><strong>Écran « Taxes » tenu par le responsable financier.</strong> Nouveau droit <code>finance.taxes.manage</code> : créer un code, ajouter une version datée, désactiver un code. Une version utilisée reste intangible, garantie par la base. Chaque action est auditée et reprise dans la revue mensuelle du RCCI.</td><td>Le RAF est autonome à chaque loi de finances. C'est cohérent avec FINANCE-10 § 6, et c'est la cible naturelle d'un outil paramétrable.</td><td>Plus long à construire <em>(estimation : 4 à 6 jours avec les tests et la recette)</em>. Le RAF saisit, valide et paramètre : la séparation des tâches ne tient que par la revue du RCCI. Un taux erroné touche les écritures avant d'être vu.</td><td>🟡 : on peut retirer le droit et revenir à B</td></tr>
+<tr><td><strong>D</strong></td><td><strong>Écran « Taxes » tenu par l'administrateur des comptes</strong>, sur le modèle de D116.</td><td>Cohérent avec D116. Celui qui paramètre ne passe pas d'écriture.</td><td>L'administrateur des comptes n'est pas fiscaliste : il recopie ce que le RAF lui transmet, avec un risque d'erreur de saisie. Même coût que C. Le RAF reste dépendant d'une autre personne.</td><td>🟡</td></tr>
+</tbody></table></div>
+<p><strong>Option recommandée, par étapes : B maintenant, C avant la mise en production</strong> (voir la recommandation).</p>
+<h2>Grille pondérée</h2>
+<p>Critères et poids par défaut de la <a href="../../METHODE-D-ARBITRAGE.html">méthode d'arbitrage</a> § 3. Notes de 1 à 5 ; total = somme des poids × notes ; maximum 160.</p>
+<div class="table-wrap"><table><thead><tr><th>Critère</th><th>Poids</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody>
+<tr><td>Valeur métier</td><td>5</td><td>2</td><td>3</td><td>5</td><td>3</td></tr>
+<tr><td>Risque (erreur de taux, délai d'une loi de finances)</td><td>5</td><td>3</td><td>4</td><td>3</td><td>3</td></tr>
+<tr><td>Cohérence avec les décisions passées (FIN-SOC-07, D116, FINANCE-10)</td><td>4</td><td>2</td><td>4</td><td>4</td><td>4</td></tr>
+<tr><td>Réversibilité</td><td>4</td><td>5</td><td>5</td><td>4</td><td>4</td></tr>
+<tr><td>Coût et délai</td><td>3</td><td>5</td><td>4</td><td>2</td><td>2</td></tr>
+<tr><td>Coût de maintenance</td><td>3</td><td>2</td><td>3</td><td>5</td><td>4</td></tr>
+<tr><td>Expérience utilisateur (RAF)</td><td>4</td><td>1</td><td>2</td><td>5</td><td>3</td></tr>
+<tr><td>Sécurité et séparation des tâches</td><td>4</td><td>4</td><td>4</td><td>3</td><td>4</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>94</strong></td><td><strong>116</strong></td><td><strong>125</strong></td><td><strong>108</strong></td></tr>
+</tbody></table></div>
+<p>Calcul :</p>
+<ul><li>A : 10 + 15 + 8 + 20 + 15 + 6 + 4 + 16 = 94</li><li>B : 15 + 20 + 16 + 20 + 12 + 9 + 8 + 16 = 116</li><li>C : 25 + 15 + 16 + 16 + 6 + 15 + 20 + 12 = 125</li><li>D : 15 + 15 + 16 + 16 + 6 + 12 + 12 + 16 = 108</li></ul>
+<p>C obtient le meilleur score, mais il tient compte de l'usage à long terme, alors que les 25 codes actuels ne sont pas encore validés. D'où la recommandation par étapes.</p>
+<h2>Risques</h2>
+<div class="table-wrap"><table><thead><tr><th>Risque</th><th>Probabilité</th><th>Impact</th><th>Parade</th></tr></thead><tbody>
+<tr><td>Un taux provisoire faux sert dans des écritures validées</td><td>Moyenne tant que le RAF n'a pas validé les 25 codes</td><td>Élevé : une pièce validée ne se corrige que par contrepassation</td><td>Pas de production avant la validation des taux (D111) ; le jeu de test n° 1 au franc près le vérifie</td></tr>
+<tr><td>La loi de finances 2027 change un taux le 1er janvier</td><td>Hypothèse à vérifier à la parution</td><td>Moyen</td><td>Nouvelle version datée, jamais une modification de l'ancienne (RG-TVA-06) ; avec B, un import ; avec C, une saisie du RAF</td></tr>
+<tr><td>Le RAF paramètre, saisit et valide seul (C)</td><td>Certaine avec l'effectif actuel</td><td>Moyen</td><td>Audit de chaque action ; revue mensuelle du RCCI (FINANCE-10 § 6) ; alerte si la revue est en retard</td></tr>
+<tr><td>Deux comptes contestés (TVA sur transport, impôts retenus à la source, D111)</td><td>Connue</td><td>Faible en R1</td><td>Codes concernés marqués provisoires jusqu'à la réponse du RAF</td></tr>
+</tbody></table></div>
+<h2>Dette induite</h2>
+<ul><li><strong>B</strong> : un import par l'équipe technique à chaque loi de finances, tant que l'écran n'existe pas. Dette à inscrire au registre (<code>docs/TECH-DEBT.md</code>), à solder avant la mise en production de la Finance.</li><li><strong>C</strong> : un nouveau droit à placer dans le catalogue (<code>packages/acces</code>) et dans la matrice des rôles à soumettre au RCCI.</li><li><strong>Toutes les options</strong> : la table <code>ligne</code> reçoit le code de taxe, la version appliquée et la base de taxe (FINANCE-09), et la saisie propose la ligne de taxe calculée. Ce travail est déjà prévu en R1 par FINANCE-08 : il ne dépend pas de cet arbitrage.</li></ul>
+<h2>Recommandation</h2>
+<p><strong>B pour clore R1, puis C avant la mise en production de la Finance.</strong></p>
+<ul><li><strong>Pourquoi B maintenant</strong> : les 25 codes sont provisoires et doivent de toute façon passer par le RAF avant la production. Un import validé par lui suffit pour les essais et pour le jeu de test n° 1, et il reprend un mécanisme déjà éprouvé (<code>importer-plan</code>). R1 se termine plus tôt.</li><li><strong>Pourquoi C ensuite</strong> : une fois la Finance en production, le RAF doit pouvoir appliquer seul une loi de finances. C'est l'option la mieux notée sur la durée.</li><li><strong>Pourquoi pas D</strong> : faire recopier des taux fiscaux par une personne qui n'en est pas responsable ajoute un risque d'erreur, sans gain de contrôle par rapport à la revue du RCCI.</li><li><strong>Dissensus assumé</strong> : C s'écarte de la logique de D116 (administrateur des comptes) pour les taxes. Je le signale. Je n'applique rien avant votre réponse.</li><li><strong>Ce qui me ferait changer d'avis</strong> : si le RCCI refuse que le RAF paramètre les taxes, alors D. Si la Finance doit passer en production avant qu'un écran soit prêt, B reste en place et sa dette est assumée.</li></ul>
+<h2>Décision attendue</h2>
+<p>« B puis C », « B », « C », « D » ou « statu quo ».</p>
+<p><strong>Sous-décision, si C ou D</strong> : création du droit <code>finance.taxes.manage</code>, attribué au responsable financier (C) ou à l'administrateur des comptes et au compte de secours (D).</p>
+<p><strong>À demander au RAF, quelle que soit l'option</strong> :</p>
+<ul><li>la validation des 25 codes et de leurs taux ;</li><li>le numéro de l'AIR (447200) ;</li><li>les deux comptes contestés (TVA sur transport, impôts retenus à la source).</li></ul>
+<h2>Décision</h2>
+<p><strong>B puis C</strong>, décidée par la Direction produit le 2026-12-17 (D118), sur la recommandation (« B puis C, comme tu recommandes »).</p>
+<ul><li><strong>R1</strong> : les codes de taxe sont chargés par un script <code>importer-taxes</code>, sur le modèle de <code>importer-plan</code>, à partir d'un classeur validé par le RAF. La table s'affiche en lecture seule dans la Finance.</li><li><strong>Avant la mise en production de la Finance</strong> : un écran « Taxes » tenu par le responsable financier, avec le droit <code>finance.taxes.manage</code>, l'audit de chaque action et la revue mensuelle du RCCI. Tant qu'il n'existe pas, la dette D230 reste ouverte.</li><li><strong>Remplace un point de D117</strong> : D117 sortait R1 sans taxes faute de codes et de taux validés ; les taxes entrent finalement dans R1, avec des codes <strong>provisoires</strong> tant que le RAF ne les a pas validés.</li><li><strong>Réserves</strong> : les 25 codes restent provisoires jusqu'à leur validation par le RAF ; le numéro de l'AIR (447200) et les deux comptes contestés restent à confirmer. La répartition du droit <code>finance.taxes.manage</code> sera soumise au RCCI avec la matrice des rôles.</li></ul></main></body></html>

@@ -79,7 +79,7 @@ Livré : module commercial (S4), Investudy (S5), RH (RH-1 à RH-4), V1 prête à
 
 ## Priorités actuelles (2026-12-15)
 1. **Serveur de préproduction (PP-Q5) et question 10** (sous-domaines et certificats, PP-Q2) : ils bloquent l'essai d'ensemble (CPT-5) et la préproduction de l'identité commune, de l'Administration et de la RH ; le code de ces plateformes est prêt.
-2. **Finance, fin de R1** : les taxes (arbitrage à présenter : table datée, qui la tient) ; obtenir du RAF, qui utilisera l'application au quotidien et en garantit la pertinence, les codes et taux de taxe, le jeu de test n° 1 et la confirmation du numéro de l'AIR (447200, D116) ; obtenir les réponses du RCCI.
+2. **Finance, fin de R1** : les taxes (D118 : import validé par le RAF pour R1, écran tenu par le responsable financier avant la mise en production ; dette D230) ; obtenir du RAF, qui utilisera l'application au quotidien et en garantit la pertinence, les codes et taux de taxe, le jeu de test n° 1 et la confirmation du numéro de l'AIR (447200, D116) ; obtenir les réponses du RCCI.
 3. **Confirmer les valeurs par défaut** appliquées par l'équipe technique : D89 à D92 et D94 (lot des comptes), MGR-2, MGR-4 à MGR-6 (D84) ; droits du contrôle d'intégrité (D103) et bandeau d'alerte (D104).
 4. Tenir les rapports journaliers (`pnpm report:close`, dans `docs/daily-reports/AAAA/MM-Mois/`) : tenus depuis le 2026-12-07 (dernier : 2026-12-12) ; manquent le 2026-12-09 et du 2026-12-13 au 2026-12-15 ; aucun entre le 2026-10-23 et le 2026-12-06.
 
