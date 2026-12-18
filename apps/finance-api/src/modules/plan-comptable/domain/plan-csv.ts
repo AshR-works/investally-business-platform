@@ -6,6 +6,7 @@
  * obligatoires ; « Collectif », « Lettrable » et « Actif » facultatives (Oui ou Non). Les autres colonnes (classe, rubrique,
  * commentaires du plan rapproché…) sont ignorées. Séparateur « ; » (Excel en français) ou « , », détecté sur la ligne de titres.
  */
+import { decouperCsv } from '@investally/noyau';
 
 /** Un compte tel que lu dans le fichier. */
 export interface LignePlan {
@@ -43,39 +44,6 @@ const COLONNES: Record<string, keyof Omit<LignePlan, 'ligne'>> = {
   lettrable: 'lettrable',
   actif: 'actif',
 };
-
-/** Découpe un texte CSV en lignes de cellules (guillemets doubles, guillemets doublés, retours à la ligne dans une cellule). */
-export function decouperCsv(texte: string, separateur: string): string[][] {
-  const lignes: string[][] = [];
-  let cellule = '';
-  let ligne: string[] = [];
-  let entreGuillemets = false;
-  for (let i = 0; i < texte.length; i++) {
-    const c = texte[i];
-    if (entreGuillemets) {
-      if (c === '"' && texte[i + 1] === '"') {
-        cellule += '"';
-        i++;
-      } else if (c === '"') entreGuillemets = false;
-      else cellule += c;
-    } else if (c === '"') entreGuillemets = true;
-    else if (c === separateur) {
-      ligne.push(cellule);
-      cellule = '';
-    } else if (c === '\n' || c === '\r') {
-      if (c === '\r' && texte[i + 1] === '\n') i++;
-      ligne.push(cellule);
-      lignes.push(ligne);
-      ligne = [];
-      cellule = '';
-    } else cellule += c;
-  }
-  if (cellule !== '' || ligne.length > 0) {
-    ligne.push(cellule);
-    lignes.push(ligne);
-  }
-  return lignes;
-}
 
 function oui(valeur: string | undefined, parDefaut: boolean): boolean | null {
   const v = sansAccent(valeur ?? '');

@@ -6,6 +6,7 @@
 //   node scripts/plateformes-local.mjs --seed=demo      + un compte de démonstration par rôle et un organigramme fictif lié à ces comptes
 //                                                       + un dossier Finance fictif, et le plan de comptes du RAF s'il est déposé
 //                                                       dans <dossier de la pile>/plan-de-comptes.csv ou FINANCE_PLAN_FICHIER (hors du dépôt, D109)
+//                                                       + les codes de taxe, dans <dossier de la pile>/codes-de-taxe.csv ou FINANCE_TAXES_FICHIER (R1e-1)
 //   node scripts/plateformes-local.mjs --rebuild        force la recompilation de tout (sans lui, ce dont le code a changé est recompilé)
 //   node scripts/plateformes-local.mjs reset            supprime base et secrets locaux (après confirmation)
 //
@@ -326,6 +327,20 @@ if (seed === 'demo') {
     env: { ...process.env, ...financeEnv },
   });
   if (journaux.status !== 0) say(`⚠ Journaux de démonstration non créés (code ${journaux.status}) : la pile démarre sans eux.`);
+  // Codes de taxe (R1e-1, D118 option B) : le classeur validé par le RAF, HORS du dépôt ; les 25 codes de départ restent provisoires (D111).
+  const taxesFichier = resolve(process.env.FINANCE_TAXES_FICHIER ?? join(home, 'codes-de-taxe.csv'));
+  if (!relative(repo, taxesFichier).startsWith('..')) {
+    say(`⚠ Codes de taxe ignorés : ${taxesFichier} est dans le dépôt, qui est public. Placez le fichier hors du dépôt (D111).`);
+  } else if (existsSync(taxesFichier)) {
+    const r = spawnSync(process.execPath, [join('dist', 'src', 'cli', 'importer-taxes.js'), `--fichier=${taxesFichier}`], {
+      cwd: financeDir,
+      stdio: 'inherit',
+      env: { ...process.env, ...financeEnv },
+    });
+    if (r.status !== 0) say(`⚠ Codes de taxe non importés (code ${r.status}) : la pile démarre sans eux.`);
+  } else {
+    say(`ℹ Aucun code de taxe à importer : déposez le classeur au format CSV dans ${taxesFichier} (ou FINANCE_TAXES_FICHIER), hors du dépôt (D111).`);
+  }
 }
 
 // --- premier administrateur ----------------------------------------------------------------------------------------

@@ -528,9 +528,11 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
   ],
   // Finance (D98, D100) : droit d'entrée, puis les droits de chaque module, rôle par rôle. R1b-1 (D109, valeur par défaut à confirmer) :
   // les huit rôles consultent le plan de comptes, qui n'a rien de confidentiel.
+  // R1e-1 (D118, valeur par défaut à confirmer, D119) : les huit rôles consultent les codes de taxe ; pas les administrateurs des comptes.
   [RoleCode.FinViewer]: [
     g('finance.workspace.read', All),
     g('finance.accounts.read', All),
+    g('finance.taxes.read', All),
     g('finance.fiscalyear.read', All),
     g('finance.journal.read', All),
     g('finance.entry.read', All),
@@ -541,6 +543,7 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
   [RoleCode.FinRequester]: [
     g('finance.workspace.read', All),
     g('finance.accounts.read', All),
+    g('finance.taxes.read', All),
     g('finance.fiscalyear.read', All),
     g('finance.journal.read', All),
     g('finance.entry.read', All),
@@ -551,6 +554,7 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
   [RoleCode.FinApprover]: [
     g('finance.workspace.read', All),
     g('finance.accounts.read', All),
+    g('finance.taxes.read', All),
     g('finance.fiscalyear.read', All),
     g('finance.journal.read', All),
     g('finance.entry.read', All),
@@ -563,6 +567,7 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     g('finance.entry.create', All),
     g('finance.workspace.read', All),
     g('finance.accounts.read', All),
+    g('finance.taxes.read', All),
     g('finance.fiscalyear.read', All),
     g('finance.journal.read', All),
     g('finance.entry.read', All),
@@ -578,6 +583,7 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     g('finance.entry.validate', All),
     g('finance.workspace.read', All),
     g('finance.accounts.read', All),
+    g('finance.taxes.read', All),
     g('finance.fiscalyear.read', All),
     g('finance.journal.read', All),
     g('finance.entry.read', All),
@@ -595,6 +601,7 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     g('finance.fiscalyear.open', All),
     g('finance.workspace.read', All),
     g('finance.accounts.read', All),
+    g('finance.taxes.read', All),
     g('finance.fiscalyear.read', All),
     g('finance.journal.read', All),
     g('finance.entry.read', All),
@@ -607,6 +614,7 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
   [RoleCode.FinSignatory]: [
     g('finance.workspace.read', All),
     g('finance.accounts.read', All),
+    g('finance.taxes.read', All),
     g('finance.fiscalyear.read', All),
     g('finance.journal.read', All),
     g('finance.entry.read', All),
@@ -618,6 +626,7 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     g('finance.report.export', All),
     g('finance.workspace.read', All),
     g('finance.accounts.read', All),
+    g('finance.taxes.read', All),
     g('finance.fiscalyear.read', All),
     g('finance.journal.read', All),
     g('finance.entry.read', All),

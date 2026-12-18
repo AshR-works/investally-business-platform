@@ -34,3 +34,39 @@ export function toCsv(header: readonly string[], rows: readonly (readonly CsvCel
   }
   return `${BOM}${[header, ...rows].map((line) => line.map(csvCell).join(SEPARATOR)).join('\r\n')}\r\n`;
 }
+
+/**
+ * Lecture (Finance : imports du plan de comptes et des codes de taxe). Découpe un texte CSV en lignes de cellules (guillemets doubles,
+ * guillemets doublés, retours à la ligne dans une cellule).
+ */
+export function decouperCsv(texte: string, separateur: string): string[][] {
+  const lignes: string[][] = [];
+  let cellule = '';
+  let ligne: string[] = [];
+  let entreGuillemets = false;
+  for (let i = 0; i < texte.length; i++) {
+    const c = texte[i];
+    if (entreGuillemets) {
+      if (c === '"' && texte[i + 1] === '"') {
+        cellule += '"';
+        i++;
+      } else if (c === '"') entreGuillemets = false;
+      else cellule += c;
+    } else if (c === '"') entreGuillemets = true;
+    else if (c === separateur) {
+      ligne.push(cellule);
+      cellule = '';
+    } else if (c === '\n' || c === '\r') {
+      if (c === '\r' && texte[i + 1] === '\n') i++;
+      ligne.push(cellule);
+      lignes.push(ligne);
+      ligne = [];
+      cellule = '';
+    } else cellule += c;
+  }
+  if (cellule !== '' || ligne.length > 0) {
+    ligne.push(cellule);
+    lignes.push(ligne);
+  }
+  return lignes;
+}

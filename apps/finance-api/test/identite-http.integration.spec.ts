@@ -54,6 +54,7 @@ describeDb('Identité de l’API Finance (HTTP + PostgreSQL + faux service des c
         'finance.journal.read',
         'finance.report.export',
         'finance.report.read',
+        'finance.taxes.read',
         'finance.workspace.read',
         'iam.session.read',
         'iam.session.revoke',

@@ -6,6 +6,7 @@ import { EspaceModule } from './modules/espace';
 import { IdentiteModule } from './modules/identite';
 import { IntegriteModule } from './modules/integrite';
 import { PlanComptableModule } from './modules/plan-comptable';
+import { TaxesModule } from './modules/taxes';
 import { EcrituresModule } from './modules/ecritures';
 import { EditionsModule } from './modules/editions';
 import { ExercicesModule } from './modules/exercices';
@@ -23,6 +24,7 @@ import { PlatformModule } from './platform/platform.module';
     EspaceModule,
     IntegriteModule,
     PlanComptableModule,
+    TaxesModule,
     ExercicesModule,
     EcrituresModule,
     EditionsModule,
