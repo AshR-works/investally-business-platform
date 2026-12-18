@@ -62,6 +62,8 @@ export const RESOURCES: readonly ResourceDefinition[] = [
   // Plan de comptes (R1b-1, D109) : consultation ; l'import passe par une commande du serveur, sans droit web.
   { module: 'finance', resource: 'accounts', label: 'Plan de comptes', actions: ['read', 'create'] },
   // Exercices et périodes (R1b-2) : consulter, ouvrir l'exercice suivant. Les clôtures attendent les réponses du RAF (D108).
+  // R1e-1 (D118, D119) : codes de taxe et leurs taux datés, en lecture.
+  { module: 'finance', resource: 'taxes', label: 'Codes de taxe', actions: ['read'] },
   { module: 'finance', resource: 'fiscalyear', label: 'Exercices comptables', actions: ['read', 'open'] },
   // Journaux et écritures (R1c-1, D111) : consulter ; saisir, modifier et supprimer un brouillon. La validation arrive avec R1c-2 ;
   // les journaux sont créés par une commande du serveur, sans droit web.

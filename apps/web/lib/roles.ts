@@ -115,6 +115,7 @@ export const RESOURCE_LABELS: Record<string, string> = {
   'finance.workspace': 'Plateforme Finance',
   'finance.integrity': 'Contrôle d’intégrité des écritures',
   'finance.accounts': 'Plan de comptes',
+  'finance.taxes': 'Codes de taxe',
   'finance.fiscalyear': 'Exercices comptables',
   'finance.journal': 'Journaux comptables',
   'finance.entry': 'Écritures comptables',

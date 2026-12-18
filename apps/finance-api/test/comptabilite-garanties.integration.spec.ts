@@ -149,6 +149,8 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
     expect(croisees).toEqual([]);
     const tables = await q<{ table_name: string }>(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'comptabilite' ORDER BY table_name`);
     expect(tables.map((t) => t.table_name)).toEqual([
+      'code_taxe',
+      'code_taxe_version',
       'compte',
       'compteur_piece',
       'controle_chaine',

@@ -66,21 +66,22 @@ model AuditLog {
 // ──────────────── comptabilite : paramétrage du noyau comptable (un seul schéma, D102) ────────────────
 
 model Dossier {
-  id                String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  raisonSociale     String     @map("raison_sociale") @db.VarChar(200)
-  pays              String     @db.Char(2)
-  zone              String     @db.VarChar(10)
-  devise            String     @db.Char(3)
-  longueurComptes   Int        @map("longueur_comptes") @db.SmallInt
-  identifiantFiscal String?    @map("identifiant_fiscal") @db.VarChar(40)
-  rccm              String?    @db.VarChar(60)
-  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt         DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  raisonSociale     String           @map("raison_sociale") @db.VarChar(200)
+  pays              String           @db.Char(2)
+  zone              String           @db.VarChar(10)
+  devise            String           @db.Char(3)
+  longueurComptes   Int              @map("longueur_comptes") @db.SmallInt
+  identifiantFiscal String?          @map("identifiant_fiscal") @db.VarChar(40)
+  rccm              String?          @db.VarChar(60)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime         @default(now()) @map("updated_at") @db.Timestamptz(6)
   exercices         Exercice[]
   comptes           Compte[]
   journaux          Journal[]
   pieces            Piece[]
   controles         ControleChaine[]
+  codesTaxe         CodeTaxe[]
 
   @@map("dossier")
   @@schema("comptabilite")
@@ -120,18 +121,21 @@ model Periode {
 }
 
 model Compte {
-  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  dossierId            String    @map("dossier_id") @db.Uuid
-  numero               String    @db.VarChar(10)
-  libelle              String    @db.VarChar(200)
-  collectif            Boolean   @default(false)
-  lettrable            Boolean   @default(false)
-  actif                Boolean   @default(true)
-  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt            DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
-  dossier              Dossier   @relation(fields: [dossierId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  id                   String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dossierId            String     @map("dossier_id") @db.Uuid
+  numero               String     @db.VarChar(10)
+  libelle              String     @db.VarChar(200)
+  collectif            Boolean    @default(false)
+  lettrable            Boolean    @default(false)
+  actif                Boolean    @default(true)
+  createdAt            DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  dossier              Dossier    @relation(fields: [dossierId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   lignes               Ligne[]
   journauxContrepartie Journal[]
+  codesTaxe            CodeTaxe[] @relation("CodeTaxeCompteTaxe")
+  codesTaxeMiroir      CodeTaxe[] @relation("CodeTaxeCompteMiroir")
+  codesTaxeAttente     CodeTaxe[] @relation("CodeTaxeCompteAttente")
 
   @@unique([dossierId, numero], map: "compte_unique")
   @@unique([id, dossierId], map: "compte_id_dossier")
@@ -228,6 +232,53 @@ model Ligne {
   @@unique([pieceId, rang], map: "ligne_rang_unique")
   @@index([compteId], map: "ligne_compte")
   @@map("ligne")
+  @@schema("comptabilite")
+}
+
+/// Code de taxe d'un dossier (R1e-1, D118, D119 ; FINANCE-09). Supprimé jamais, désactivé seulement ; dossier et code figés (T2).
+/// Les trois comptes appartiennent au dossier du code (T1, clés composées).
+model CodeTaxe {
+  id                  String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dossierId           String            @map("dossier_id") @db.Uuid
+  code                String            @db.VarChar(12)
+  libelle             String            @db.VarChar(200)
+  sens                String            @db.VarChar(12)
+  compteTaxeId        String            @map("compte_taxe_id") @db.Uuid
+  compteMiroirId      String?           @map("compte_miroir_id") @db.Uuid
+  compteAttenteId     String?           @map("compte_attente_id") @db.Uuid
+  exigibilite         String?           @db.VarChar(12)
+  prixTtc             Boolean           @default(false) @map("prix_ttc")
+  rubriqueDeclaration String?           @map("rubrique_declaration") @db.VarChar(30)
+  actif               Boolean           @default(true)
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime          @default(now()) @map("updated_at") @db.Timestamptz(6)
+  dossier             Dossier           @relation(fields: [dossierId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  compteTaxe          Compte            @relation("CodeTaxeCompteTaxe", fields: [compteTaxeId, dossierId], references: [id, dossierId], onDelete: NoAction, onUpdate: NoAction, map: "code_taxe_compte_taxe_fk")
+  compteMiroir        Compte?           @relation("CodeTaxeCompteMiroir", fields: [compteMiroirId, dossierId], references: [id, dossierId], onDelete: NoAction, onUpdate: NoAction, map: "code_taxe_compte_miroir_fk")
+  compteAttente       Compte?           @relation("CodeTaxeCompteAttente", fields: [compteAttenteId, dossierId], references: [id, dossierId], onDelete: NoAction, onUpdate: NoAction, map: "code_taxe_compte_attente_fk")
+  versions            CodeTaxeVersion[]
+
+  @@unique([dossierId, code], map: "code_taxe_unique")
+  @@unique([id, dossierId], map: "code_taxe_id_dossier")
+  @@map("code_taxe")
+  @@schema("comptabilite")
+}
+
+/// Version datée d'un code de taxe (R1e-1) : jamais supprimée, jamais deux le même jour pour un même code (T4, T5).
+model CodeTaxeVersion {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codeTaxeId      String    @map("code_taxe_id") @db.Uuid
+  taux            Decimal   @db.Decimal(7, 4)
+  tauxPrincipal   Decimal?  @map("taux_principal") @db.Decimal(7, 4)
+  tauxAdditionnel Decimal?  @map("taux_additionnel") @db.Decimal(7, 4)
+  valableDu       DateTime  @map("valable_du") @db.Date
+  valableAu       DateTime? @map("valable_au") @db.Date
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  codeTaxe        CodeTaxe  @relation(fields: [codeTaxeId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([codeTaxeId, valableDu], map: "code_taxe_version_debut_unique")
+  @@map("code_taxe_version")
   @@schema("comptabilite")
 }
 

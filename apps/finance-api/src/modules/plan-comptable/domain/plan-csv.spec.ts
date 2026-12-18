@@ -1,4 +1,5 @@
-import { COMPTES_MAX, decouperCsv, LIBELLE_MAX, lirePlanCsv } from './plan-csv';
+import { decouperCsv } from '@investally/noyau';
+import { COMPTES_MAX, LIBELLE_MAX, lirePlanCsv } from './plan-csv';
 
 const ENTETE = 'Numéro;Libellé;Classe;Collectif;Lettrable;Actif;À vérifier';
 

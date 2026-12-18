@@ -89,7 +89,7 @@
 | 75 | [Écritures (Finance)](interfaces/75-ecritures-finance.md) | `/ecritures` (`apps/finance-web`) | R1c-1, R1c-2 | |
 | 76 | [Éditions (Finance)](interfaces/76-editions-finance.md) | `/editions` (`apps/finance-web`) | R1d, R1d-2 | |
 
-## Fiches de session (63)
+## Fiches de session (64)
 
 | Session | Intitulé | Étiquette | Vérifications | Dernière exécution |
 |---|---|---|---|---|
@@ -155,6 +155,7 @@
 | [fin-r1c2](sessions/fin-r1c2.md) | R1c-2 — validation des pièces et contrepassation | `r1c2-validated` | 10 | |
 | [fin-r1d](sessions/fin-r1d.md) | R1d — éditions comptables (balance, grand livre, journal, CSV) | `r1d-validated` | 9 | |
 | [fin-r1d2](sessions/fin-r1d2.md) | R1d-2 — exports PDF et Excel des éditions | `r1d2-validated` | 8 | |
+| [fin-r1e1](sessions/fin-r1e1.md) | R1e-1 — codes de taxe et versions datées (base, import, API) | — | 10 | |
 | [rejeu-2026-11-27](sessions/rejeu-2026-11-27.md) | Rejeu isolé des suites `idor-contract` et `seed-demo` (2026-11-27) | — | — | 2026-11-27 |
 
 ## Remarques

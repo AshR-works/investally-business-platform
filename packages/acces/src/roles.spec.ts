@@ -291,6 +291,8 @@ describe('Rôles de la plateforme Finance (D98, D100)', () => {
     expect(titulaires('finance.integrity.run')).toEqual([RoleCode.FinController, RoleCode.FinManager].sort());
     // R1b-1 (D109) : les huit rôles Finance consultent le plan de comptes ; les administrateurs des comptes aussi, pour le compléter (D116).
     expect(titulaires('finance.accounts.read')).toEqual([...ROLES_FINANCE, RoleCode.AccountsAdmin, RoleCode.EmergencyAdmin].sort());
+    // R1e-1 (D118, D119) : les huit rôles consultent les codes de taxe, pas les administrateurs des comptes.
+    expect(titulaires('finance.taxes.read')).toEqual([...ROLES_FINANCE].sort());
     // R1b-2 : les huit rôles consultent les exercices ; seul le responsable financier ouvre le suivant.
     expect(titulaires('finance.fiscalyear.read')).toEqual([...ROLES_FINANCE].sort());
     expect(titulaires('finance.fiscalyear.open')).toEqual([RoleCode.FinManager]);

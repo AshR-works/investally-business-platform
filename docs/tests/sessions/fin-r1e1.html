@@ -1,0 +1,37 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test de session : R1e-1 (codes de taxe et versions datées)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test de session : R1e-1 (codes de taxe et versions datées)</h1>
+<p><em>2026-12-18 · branche <code>sprint/fin-r1e1-taxes</code> · <a href="../../SPRINT-FIN-R1E1-RECETTE.html">recette</a> · décisions D118 (option B), D119 · dette D231</em></p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Scénario</th><th>Comment le jouer</th><th>Attendu</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>1</td><td>Taux et montants</td><td><code>npx jest src/modules/taxes/domain/taux</code> (dans <code>apps/finance-api</code>)</td><td>« 19,25 », « 19.25 » et « 19,25 % » lus 192 500 ; plus de 4 décimales, négatif et plus de 100 % refusés ; 17,5 % + 10 % = 19,25 % ; 1 000 F à 19,25 % = 193 F</td><td>✅</td></tr>
+<tr><td>2</td><td>Lecture du classeur</td><td><code>npx jest src/modules/taxes/domain/taxes-csv</code></td><td>Colonnes à n'importe quelle place ; une ligne par version, triées ; chaque erreur avec sa ligne ; recouvrement refusé</td><td>✅</td></tr>
+<tr><td>3</td><td>Différence avec la base</td><td><code>npx jest src/modules/taxes/domain/difference-taxes</code></td><td>Création, mise à jour, ajout et correction de version ; rien de supprimé ; compte inconnu refusé</td><td>✅</td></tr>
+<tr><td>4</td><td>Garanties en base</td><td>Intégration <code>taxes</code> (<code>node scripts/test-db.mjs</code>)</td><td>T1 à T5 refusent chaque écriture interdite, avec un message clair</td><td>✅</td></tr>
+<tr><td>5</td><td>Import complet</td><td>Même suite</td><td>3 codes, 4 versions ; audit <code>CodesTaxe</code> avec nom et empreinte, sans contenu ; réimport « inchangé »</td><td>✅</td></tr>
+<tr><td>6</td><td>Tout ou rien</td><td>Même suite</td><td>Taux faux ou compte inconnu : aucune ligne, aucun audit</td><td>✅</td></tr>
+<tr><td>7</td><td>Loi suivante</td><td>Même suite</td><td>Fin posée sur l'ancienne version, nouvelle version ajoutée, code désactivé ; codes absents laissés ; recouvrement refusé</td><td>✅</td></tr>
+<tr><td>8</td><td>Consultation</td><td>Même suite : <code>GET /dossiers/:id/taxes?date=…</code></td><td>200 pour les huit rôles Finance ; taux en vigueur à la date (18,5 au 31/12/2025, 19,25 au 01/01/2026) ; 403 administrateur des comptes et RH ; 400 date invalide ; 404 dossier inconnu</td><td>✅</td></tr>
+<tr><td>9</td><td>Commande compilée</td><td>Base jetable <code>--keep</code>, <code>dossier-demo</code>, <code>importer-plan</code>, puis <code>importer-taxes</code></td><td>Créés (0), inchangés (0), compte faux (2), sans argument (1)</td><td>✅</td></tr>
+<tr><td>10</td><td>Pile locale</td><td><code>node scripts/plateformes-local.mjs --seed=demo</code> avec <code>codes-de-taxe.csv</code> déposé dans le dossier de la pile, puis dans le dépôt</td><td>Importé dans le premier cas ; ignoré avec un avertissement dans le second</td><td>☐ à jouer</td></tr>
+</tbody></table></div></main></body></html>

@@ -37,7 +37,7 @@ export interface ArgumentsImport {
 export function lireArguments(args: readonly string[]): ArgumentsImport {
   const valeur = (nom: string) => args.find((a) => a.startsWith(`--${nom}=`))?.slice(nom.length + 3) ?? null;
   const fichier = valeur('fichier');
-  if (!fichier) throw new Error('--fichier=<chemin du plan au format CSV> est obligatoire');
+  if (!fichier) throw new Error('--fichier=<chemin du fichier au format CSV> est obligatoire');
   return { fichier, dossier: valeur('dossier') };
 }
 
