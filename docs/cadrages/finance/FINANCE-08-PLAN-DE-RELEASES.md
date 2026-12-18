@@ -42,7 +42,7 @@ Chaque release de R1 à R5 est illustrée par un schéma de l'architecture cible
 
 - **Dossier et exercices** : Cameroun, XAF, NIU, régime, système normal ; exercices contigus (RG-DOS-01 à 08, H6).
 - **Plan de comptes** importé depuis l'Excel du RAF, avec rubrique des états financiers ; désactivation au lieu de la suppression (RG-PC-01 à 08).
-- **Taxes** : table pays × codes, datée, sans taux codé en dur ; calcul ligne par ligne arrondi au franc ; tolérance de ± 1 FCFA (RG-TVA-01, 02, 06, 07).
+- **Taxes** : table pays × codes, datée, sans taux codé en dur ; calcul ligne par ligne arrondi au franc ; tolérance de ± 1 FCFA (RG-TVA-01, 02, 06, 07). **Reportées par D117** : la R1 est livrée sans codes de taxe, tant que le RAF n'a pas désigné les comptes des taxes absents de son plan.
 - **Journaux** : brouillon, validation avec numéro continu, contrepassation, date de verrouillage, piste d'audit (RG-JNL-01 à 09).
 - **Inaltérabilité** : chaînage des écritures validées et contrôle d'intégrité (RG-SEC-01, 02).
 - **Éditions et exports** : journal, grand livre, balance générale ; export complet des écritures validées et de toute liste en PDF, Excel et CSV (FIN-EDI-01 à 03).
