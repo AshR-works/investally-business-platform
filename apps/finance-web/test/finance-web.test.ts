@@ -381,6 +381,32 @@ describe('écritures (R1c-1)', () => {
     expect(adressePieces('d 1', { journal: 'j', mois: '2026-11', statut: '' })).toBe('/dossiers/d%201/pieces?journal=j&mois=2026-11');
   });
 
+  it('la taxe d’une ligne existante est renvoyée telle quelle, et absente sur les autres lignes (R1e-2a)', () => {
+    const ligne = (rang: number, compteId: string, debit: number, credit: number, taxe: unknown = null) =>
+      ({ rang, compteId, compteNumero: compteId, compteLibelle: compteId, libelle: null, debit, credit, taxe }) as never;
+    const piece = {
+      id: 'p',
+      journal: { id: 'VE', code: 'VE', libelle: 'Ventes', compteContrepartieId: null, contrepartieNumero: null },
+      datePiece: '2026-03-01',
+      libelle: 'Vente',
+      referenceJustificatif: null,
+      dateJustificatif: null,
+      lignes: [
+        ligne(1, '411100', 119250, 0),
+        ligne(2, '701000', 0, 100000),
+        ligne(3, '443100', 0, 19250, { codeTaxeId: 't', code: 'TVAC', versionId: 'v', taux: '19,25', base: 100000, montantAttendu: 19250 }),
+      ],
+    } as never;
+    const s = saisieDe(piece, 'x', '2026-12-18');
+    expect(s.lignes[2].taxe).toEqual({ codeTaxeId: 't', base: 100000 });
+    const r = corpsDeSaisie(s);
+    expect(r.ok).toBe(true);
+    const lignes = (r as unknown as { corps: { lignes: Record<string, unknown>[] } }).corps.lignes;
+    expect(lignes[2].taxe).toEqual({ codeTaxeId: 't', base: 100000 });
+    expect('taxe' in lignes[0]).toBe(false);
+    expect('taxe' in lignes[1]).toBe(false);
+  });
+
   it('écran : saisie et validation derrière leur droit, validation et suppression confirmées, contrepassation aux lignes figées', () => {
     const source = readFileSync(join(__dirname, '../app/(app)/ecritures/page.tsx'), 'utf8');
     expect(DROIT_SAISIR).toBe('finance.entry.create');

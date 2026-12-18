@@ -39,6 +39,8 @@ export interface LigneVue {
   libelle: string | null;
   debit: number;
   credit: number;
+  /** Taxe de la ligne (R1e-2a) : code, version appliquée, taux écrit « 19,25 », base et montant attendu au franc. */
+  taxe?: { codeTaxeId: string; code: string; versionId: string; taux: string; base: number; montantAttendu: number } | null;
 }
 
 export interface PieceDetail {
@@ -90,6 +92,8 @@ export interface LigneSaisie {
   libelle: string;
   debit: string;
   credit: string;
+  /** Taxe d'une ligne existante, gardée telle quelle (R1e-2a) : sans elle, une modification à l'écran l'effacerait sans prévenir. */
+  taxe?: { codeTaxeId: string; base: number } | null;
 }
 
 export interface Saisie {
@@ -185,7 +189,13 @@ export function corpsDeSaisie(s: Saisie): { ok: true; corps: Record<string, unkn
       libelle: s.libelle.trim(),
       referenceJustificatif: s.referenceJustificatif.trim() || null,
       dateJustificatif: s.dateJustificatif || null,
-      lignes: lignes.map((l) => ({ compteId: l.compteId, libelle: l.libelle.trim() || null, debit: lireMontant(l.debit), credit: lireMontant(l.credit) })),
+      lignes: lignes.map((l) => ({
+        compteId: l.compteId,
+        libelle: l.libelle.trim() || null,
+        debit: lireMontant(l.debit),
+        credit: lireMontant(l.credit),
+        ...(l.taxe ? { taxe: { codeTaxeId: l.taxe.codeTaxeId, base: l.taxe.base } } : {}),
+      })),
     },
   };
 }
@@ -214,6 +224,7 @@ export function saisieDe(piece: PieceDetail | null, journalParDefaut: string, au
       libelle: l.libelle ?? '',
       debit: l.debit ? String(l.debit) : '',
       credit: l.credit ? String(l.credit) : '',
+      ...(l.taxe ? { taxe: { codeTaxeId: l.taxe.codeTaxeId, base: l.taxe.base } } : {}),
     })),
   };
 }

@@ -3,6 +3,7 @@ import { DomainError } from '@investally/noyau';
 import { PrismaService } from '../../../platform/prisma.service';
 import type { DonneesPiece, EcrituresRepository, EtatPiece, FiltrePieces, JournalVue, PieceDetail, PieceResume } from '../application/ports';
 import { anomalies, type ContexteSaisie, numeroAffiche, type StatutPiece, type TypeJournal } from '../domain/piece';
+import { ecrireTaux, montantTaxe } from '../../taxes';
 
 const jour = (d: Date): string => d.toISOString().slice(0, 10);
 const date = (texte: string): Date => new Date(`${texte}T00:00:00Z`);
@@ -12,6 +13,25 @@ export function gardeEcriture(error: unknown): string | null {
   const texte = error instanceof Error ? error.message : '';
   const trouve = /((?:pièce|ligne)[^\n"]*?:[^\n"]+)/.exec(texte);
   return trouve ? `Refusé par la base : ${trouve[1].trim()}` : null;
+}
+
+/** Taxe lue d'une ligne : taux en dix-millièmes de point (19,25 % → 192 500), écrit « 19,25 », et montant attendu au franc. */
+function taxeDeLigne(l: {
+  baseTaxe: bigint | null;
+  codeTaxe: { id: string; code: string } | null;
+  versionTaxe: { id: string; taux: { toString(): string } } | null;
+}) {
+  if (!l.codeTaxe || !l.versionTaxe || l.baseTaxe === null) return null;
+  const taux = Math.round(Number(l.versionTaxe.taux.toString()) * 10_000);
+  const base = Number(l.baseTaxe);
+  return {
+    codeTaxeId: l.codeTaxe.id,
+    code: l.codeTaxe.code,
+    versionId: l.versionTaxe.id,
+    taux: ecrireTaux(taux),
+    base,
+    montantAttendu: montantTaxe(base, taux),
+  };
 }
 
 /** Version d'une pièce : sa date de modification à la microseconde (une date JavaScript s'arrête à la milliseconde). */
@@ -34,19 +54,45 @@ export class PrismaEcritures implements EcrituresRepository {
     return lignes.map((j) => ({ id: j.id, code: j.code, libelle: j.libelle, type: j.type as TypeJournal, actif: j.actif, contrepartie: j.compteContrepartie }));
   }
 
-  async contexte(dossierId: string, journalId: string, compteIds: readonly string[]): Promise<ContexteSaisie> {
-    const [journal, exercices, comptes] = await Promise.all([
+  async contexte(dossierId: string, journalId: string, compteIds: readonly string[], codeTaxeIds: readonly string[]): Promise<ContexteSaisie> {
+    const [journal, exercices, comptes, codes] = await Promise.all([
       this.prisma.db.journal.findFirst({
         where: { id: journalId, dossierId },
         select: { id: true, code: true, type: true, actif: true, compteContrepartieId: true },
       }),
       this.prisma.db.exercice.findMany({ where: { dossierId }, select: { id: true, debut: true, fin: true, statut: true } }),
       this.prisma.db.compte.findMany({ where: { dossierId, id: { in: [...compteIds] } }, select: { id: true, numero: true, actif: true, collectif: true } }),
+      codeTaxeIds.length
+        ? this.prisma.db.codeTaxe.findMany({
+            where: { dossierId, id: { in: [...codeTaxeIds] } },
+            select: {
+              id: true,
+              code: true,
+              actif: true,
+              compteTaxeId: true,
+              compteMiroirId: true,
+              compteAttenteId: true,
+              versions: { select: { id: true, valableDu: true, valableAu: true }, orderBy: { valableDu: 'asc' } },
+            },
+          })
+        : Promise.resolve([]),
     ]);
     return {
       journal: journal ? { ...journal, type: journal.type as TypeJournal } : null,
       exercices: exercices.map((e) => ({ id: e.id, debut: jour(e.debut), fin: jour(e.fin), statut: e.statut as 'OUVERT' | 'CLOS' })),
       comptes: new Map(comptes.map((c) => [c.id, c])),
+      codesTaxe: new Map(
+        codes.map((c) => [
+          c.id,
+          {
+            id: c.id,
+            code: c.code,
+            actif: c.actif,
+            comptes: [c.compteTaxeId, c.compteMiroirId, c.compteAttenteId].filter((x): x is string => x !== null),
+            versions: c.versions.map((v) => ({ id: v.id, valableDu: jour(v.valableDu), valableAu: v.valableAu ? jour(v.valableAu) : null })),
+          },
+        ]),
+      ),
     };
   }
 
@@ -112,7 +158,16 @@ export class PrismaEcritures implements EcrituresRepository {
         journal: { select: { id: true, code: true, libelle: true, compteContrepartieId: true, compteContrepartie: { select: { numero: true } } } },
         lignes: {
           orderBy: { rang: 'asc' },
-          select: { rang: true, libelle: true, debit: true, credit: true, compte: { select: { id: true, numero: true, libelle: true } } },
+          select: {
+            rang: true,
+            libelle: true,
+            debit: true,
+            credit: true,
+            baseTaxe: true,
+            compte: { select: { id: true, numero: true, libelle: true } },
+            codeTaxe: { select: { id: true, code: true } },
+            versionTaxe: { select: { id: true, taux: true } },
+          },
         },
       },
     });
@@ -131,6 +186,7 @@ export class PrismaEcritures implements EcrituresRepository {
       libelle: l.libelle,
       debit: Number(l.debit),
       credit: Number(l.credit),
+      taxe: taxeDeLigne(l),
     }));
     const statut = p.statut as StatutPiece;
     const journal = {
@@ -159,7 +215,13 @@ export class PrismaEcritures implements EcrituresRepository {
       contrepassation: reference(p.contrepassations[0]),
       version,
       lignes,
-      anomalies: statut === 'BROUILLON' ? anomalies(lignes, journal) : [],
+      anomalies:
+        statut === 'BROUILLON'
+          ? anomalies(
+              lignes.map((l) => ({ ...l, taxe: l.taxe && { code: l.taxe.code, base: l.taxe.base, montantAttendu: l.taxe.montantAttendu } })),
+              journal,
+            )
+          : [],
     };
   }
 
@@ -173,7 +235,16 @@ export class PrismaEcritures implements EcrituresRepository {
   }
 
   private lignes(donnees: DonneesPiece) {
-    return donnees.lignes.map((l, i) => ({ rang: i + 1, compteId: l.compteId, libelle: l.libelle, debit: BigInt(l.debit), credit: BigInt(l.credit) }));
+    return donnees.lignes.map((l, i) => ({
+      rang: i + 1,
+      compteId: l.compteId,
+      libelle: l.libelle,
+      debit: BigInt(l.debit),
+      credit: BigInt(l.credit),
+      codeTaxeId: l.taxe?.codeTaxeId ?? null,
+      codeTaxeVersionId: l.taxe?.versionId ?? null,
+      baseTaxe: l.taxe ? BigInt(l.taxe.base) : null,
+    }));
   }
 
   private entete(donnees: DonneesPiece) {

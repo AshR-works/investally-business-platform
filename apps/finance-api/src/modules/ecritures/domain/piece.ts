@@ -1,5 +1,6 @@
 /**
- * Pièce comptable (D111) : règles de saisie des brouillons (R1c-1), anomalies, validation et contrepassation (R1c-2).
+ * Pièce comptable (D111) : règles de saisie des brouillons (R1c-1), anomalies, validation et contrepassation (R1c-2), taxe portée
+ * par les lignes (R1e-2a, D120).
  * Les garanties de la base (équilibre et numéro à la validation, pièce validée intangible, compte du dossier) restent en place.
  */
 
@@ -12,11 +13,19 @@ export const MONTANT_MAX = 10_000_000_000_000;
 export type TypeJournal = 'ACHATS' | 'VENTES' | 'BANQUE' | 'MOBILE_MONEY' | 'CAISSE' | 'OD' | 'A_NOUVEAUX' | 'PAIE';
 export type StatutPiece = 'BROUILLON' | 'VALIDEE';
 
+/** Taxe d'une ligne (R1e-2a) : le code et la base, en francs ; la version appliquée est choisie par la date de la pièce. */
+export interface TaxeSaisie {
+  codeTaxeId: string;
+  base: number;
+}
+
 export interface LigneSaisie {
   compteId: string;
   libelle?: string | null;
   debit: number;
   credit: number;
+  /** Seulement sur la ligne de taxe (D120, point 1). */
+  taxe?: TaxeSaisie | null;
 }
 
 export interface SaisiePiece {
@@ -50,13 +59,38 @@ export interface CompteContexte {
   collectif: boolean;
 }
 
+export interface VersionTaxeContexte {
+  id: string;
+  valableDu: string;
+  valableAu: string | null;
+}
+
+export interface CodeTaxeContexte {
+  id: string;
+  code: string;
+  actif: boolean;
+  /** Comptes admis sur une ligne de ce code : compte de taxe, compte miroir et compte d'attente (ceux qui existent). */
+  comptes: readonly string[];
+  versions: readonly VersionTaxeContexte[];
+}
+
 export interface ContexteSaisie {
   journal: JournalContexte | null;
   exercices: ExerciceContexte[];
   comptes: ReadonlyMap<string, CompteContexte>;
+  /** Codes de taxe cités par la saisie, limités au dossier. */
+  codesTaxe: ReadonlyMap<string, CodeTaxeContexte>;
 }
 
-export type Decision = { ok: true; exerciceId: string } | { ok: false; erreurs: string[] };
+/** `versions` : la version de taxe appliquée à chaque ligne, dans l'ordre des lignes (`null` sans taxe). */
+export type Decision = { ok: true; exerciceId: string; versions: (string | null)[] } | { ok: false; erreurs: string[] };
+
+/** Version valable à une date, bornes comprises (fin absente : sans fin). */
+export function versionValable<T extends VersionTaxeContexte>(versions: readonly T[], date: string): T | undefined {
+  return versions.find((v) => v.valableDu <= date && (v.valableAu === null || date <= v.valableAu));
+}
+
+const dateFrancaise = (date: string): string => date.split('-').reverse().join('/');
 
 /** Date réelle du calendrier, au format `AAAA-MM-JJ`. */
 export function estDate(texte: unknown): texte is string {
@@ -67,8 +101,11 @@ export function estDate(texte: unknown): texte is string {
 
 const montantValide = (m: unknown): m is number => typeof m === 'number' && Number.isSafeInteger(m) && m >= 0 && m <= MONTANT_MAX;
 
-/** Règles d'un brouillon : ce qui empêche de l'enregistrer. Un brouillon peut rester déséquilibré (voir `anomalies`). */
-export function controlerSaisie(saisie: SaisiePiece, contexte: ContexteSaisie): Decision {
+/**
+ * Règles d'un brouillon : ce qui empêche de l'enregistrer. Un brouillon peut rester déséquilibré (voir `anomalies`).
+ * `versionsImposees` (contrepassation) : la version de taxe de chaque ligne de la pièce d'origine, gardée telle quelle (D120, point 4).
+ */
+export function controlerSaisie(saisie: SaisiePiece, contexte: ContexteSaisie, versionsImposees?: readonly (string | null)[]): Decision {
   const erreurs: string[] = [];
   const libelle = (saisie.libelle ?? '').trim();
   if (!libelle) erreurs.push('Le libellé de la pièce est obligatoire.');
@@ -91,6 +128,7 @@ export function controlerSaisie(saisie: SaisiePiece, contexte: ContexteSaisie): 
   }
 
   const lignes = saisie.lignes ?? [];
+  const versions: (string | null)[] = [];
   if (lignes.length === 0) erreurs.push('La pièce doit avoir au moins une ligne.');
   if (lignes.length > LIGNES_MAX) erreurs.push(`La pièce dépasse ${LIGNES_MAX} lignes.`);
   lignes.slice(0, LIGNES_MAX).forEach((l, i) => {
@@ -102,10 +140,54 @@ export function controlerSaisie(saisie: SaisiePiece, contexte: ContexteSaisie): 
     if (!montantValide(l.debit) || !montantValide(l.credit)) erreurs.push(`Ligne ${n} : montant invalide (francs entiers, positifs).`);
     else if (l.debit > 0 === l.credit > 0) erreurs.push(`Ligne ${n} : un montant au débit ou au crédit, pas les deux, pas aucun.`);
     if ((l.libelle ?? '').length > LIBELLE_MAX) erreurs.push(`Ligne ${n} : libellé trop long (${LIBELLE_MAX} caractères au plus).`);
+    versions.push(controlerTaxe(l, n, contexte, estDate(saisie.datePiece) ? saisie.datePiece : null, versionsImposees?.[i], erreurs));
   });
 
   if (erreurs.length || !exerciceId) return { ok: false, erreurs };
-  return { ok: true, exerciceId };
+  return { ok: true, exerciceId, versions };
+}
+
+/** Taxe d'une ligne : la version appliquée, ou `null` (sans taxe, ou refusée : l'erreur est ajoutée). */
+function controlerTaxe(
+  l: LigneSaisie,
+  n: number,
+  contexte: ContexteSaisie,
+  date: string | null,
+  imposee: string | null | undefined,
+  erreurs: string[],
+): string | null {
+  if (!l.taxe) return null;
+  const { codeTaxeId, base } = l.taxe;
+  if (typeof base !== 'number' || !Number.isSafeInteger(base) || base <= 0 || base > MONTANT_MAX) {
+    erreurs.push(`Ligne ${n} : base de taxe invalide (francs entiers, strictement positifs).`);
+    return null;
+  }
+  const code = contexte.codesTaxe.get(codeTaxeId);
+  if (!code) {
+    erreurs.push(`Ligne ${n} : code de taxe introuvable dans ce dossier.`);
+    return null;
+  }
+  if (!code.comptes.includes(l.compteId)) {
+    const numero = contexte.comptes.get(l.compteId)?.numero ?? 'choisi';
+    erreurs.push(`Ligne ${n} : le compte ${numero} n’est ni le compte de taxe, ni le compte miroir, ni le compte d’attente du code ${code.code}.`);
+    return null;
+  }
+  if (imposee) {
+    if (code.versions.some((v) => v.id === imposee)) return imposee;
+    erreurs.push(`Ligne ${n} : la version de taxe d’origine n’appartient pas au code ${code.code}.`);
+    return null;
+  }
+  if (!code.actif) {
+    erreurs.push(`Ligne ${n} : le code de taxe ${code.code} est inactif.`);
+    return null;
+  }
+  if (!date) return null;
+  const version = versionValable(code.versions, date);
+  if (!version) {
+    erreurs.push(`Ligne ${n} : aucun taux du code ${code.code} n’est valable le ${dateFrancaise(date)}.`);
+    return null;
+  }
+  return version.id;
 }
 
 export interface Totaux {
@@ -120,12 +202,16 @@ export function totaux(lignes: readonly { debit: number; credit: number }[]): To
   return { debit, credit, ecart: debit - credit };
 }
 
+/** Écart admis entre le montant d'une ligne de taxe et la base fois le taux, arrondi au franc (RG-TVA-07, D120 point 3). */
+export const TOLERANCE_TAXE = 1;
+
 /**
  * Ce qui empêchera la validation (R1c-2) : moins de deux lignes, déséquilibre, journal de trésorerie sans ligne sur son compte de
- * contrepartie (D111). Affiché pendant la saisie ; n'empêche pas d'enregistrer le brouillon.
+ * contrepartie (D111), ligne de taxe dont le montant s'écarte de plus d'un franc du calcul (R1e-2a). Affiché pendant la saisie ;
+ * n'empêche pas d'enregistrer le brouillon.
  */
 export function anomalies(
-  lignes: readonly { compteId: string; debit: number; credit: number }[],
+  lignes: readonly { compteId: string; debit: number; credit: number; taxe?: { code: string; base: number; montantAttendu: number } | null }[],
   journal: { compteContrepartieId: string | null; contrepartieNumero?: string | null },
 ): string[] {
   const resultat: string[] = [];
@@ -135,6 +221,14 @@ export function anomalies(
   if (journal.compteContrepartieId && !lignes.some((l) => l.compteId === journal.compteContrepartieId)) {
     resultat.push(`Aucune ligne sur le compte de contrepartie du journal${journal.contrepartieNumero ? ` (${journal.contrepartieNumero})` : ''}.`);
   }
+  lignes.forEach((l, i) => {
+    if (!l.taxe) return;
+    const montant = l.debit + l.credit;
+    if (Math.abs(montant - l.taxe.montantAttendu) > TOLERANCE_TAXE)
+      resultat.push(
+        `Ligne ${i + 1} : taxe ${l.taxe.code} de ${montant} F pour une base de ${l.taxe.base} F, ${l.taxe.montantAttendu} F attendus (1 F d’écart au plus).`,
+      );
+  });
   return resultat;
 }
 
@@ -174,17 +268,32 @@ export function apresModification(p: Pick<PieceAValider, 'creePar' | 'modifieePa
   return acteur === p.creePar || p.modifieePar.includes(acteur) ? [...p.modifieePar] : [...p.modifieePar, acteur];
 }
 
-/** Lignes de la contrepassation : les mêmes comptes, débit et crédit inversés, dans le même ordre. */
-export function lignesInversees<T extends { compteId: string; libelle?: string | null; debit: number; credit: number }>(lignes: readonly T[]): LigneSaisie[] {
-  return lignes.map((l) => ({ compteId: l.compteId, libelle: l.libelle ?? null, debit: l.credit, credit: l.debit }));
+type TaxeDeLigne = { codeTaxeId: string; base: number } | null | undefined;
+
+/** Lignes de la contrepassation : les mêmes comptes, débit et crédit inversés, dans le même ordre ; la taxe et sa base sont gardées. */
+export function lignesInversees<T extends { compteId: string; libelle?: string | null; debit: number; credit: number; taxe?: TaxeDeLigne }>(
+  lignes: readonly T[],
+): LigneSaisie[] {
+  return lignes.map((l) => ({
+    compteId: l.compteId,
+    libelle: l.libelle ?? null,
+    debit: l.credit,
+    credit: l.debit,
+    taxe: l.taxe ? { codeTaxeId: l.taxe.codeTaxeId, base: l.taxe.base } : null,
+  }));
 }
 
-/** Une contrepassation garde les lignes de sa pièce d'origine : seuls la date, le libellé et le justificatif changent. */
+const memeTaxe = (a: TaxeDeLigne, b: TaxeDeLigne): boolean => (!a || !b ? !a && !b : a.codeTaxeId === b.codeTaxeId && a.base === b.base);
+
+/** Une contrepassation garde les lignes de sa pièce d'origine (taxe comprise) : seuls la date, le libellé et le justificatif changent. */
 export function memesLignes(
-  a: readonly { compteId: string; debit: number; credit: number }[],
-  b: readonly { compteId: string; debit: number; credit: number }[],
+  a: readonly { compteId: string; debit: number; credit: number; taxe?: TaxeDeLigne }[],
+  b: readonly { compteId: string; debit: number; credit: number; taxe?: TaxeDeLigne }[],
 ): boolean {
-  return a.length === b.length && a.every((l, i) => l.compteId === b[i].compteId && l.debit === b[i].debit && l.credit === b[i].credit);
+  return (
+    a.length === b.length &&
+    a.every((l, i) => l.compteId === b[i].compteId && l.debit === b[i].debit && l.credit === b[i].credit && memeTaxe(l.taxe, b[i].taxe))
+  );
 }
 
 /** Pièce validée qui peut être contrepassée : pas encore contrepassée (un brouillon de contrepassation compte). */

@@ -92,3 +92,31 @@ describe('différence entre le classeur des taxes et la base (R1e-1)', () => {
     ]);
   });
 });
+
+describe('version appliquée par des pièces validées (R1e-2a, RG-TVA-06)', () => {
+  const v2025 = { id: 'v-2025', taux: 185_000, tauxPrincipal: null, tauxAdditionnel: null, valableDu: '2025-01-01', valableAu: null };
+  const base = (derniereUtilisation: string | null) => [existant({ versions: [{ ...v2025, derniereUtilisation }] })];
+  const fichier = (v: Partial<VersionLue>) => [lu({ versions: [version({ taux: 185_000, valableDu: '2025-01-01', ...v })] })];
+
+  it('une version jamais utilisée se corrige', () => {
+    const d = differenceTaxes(base(null), fichier({ taux: 190_000 }), COMPTES);
+    expect(d.refus).toEqual([]);
+    expect(d.versionsAModifier).toEqual([{ id: 'v-2025', version: expect.objectContaining({ taux: 190_000 }) }]);
+  });
+
+  it('utilisée : le taux ne se corrige plus', () => {
+    expect(differenceTaxes(base('2025-12-31'), fichier({ taux: 190_000 }), COMPTES).refus).toEqual([
+      'Ligne 2 : la version du code TVAC du 2025-01-01 est appliquée par des pièces validées (jusqu’au 31/12/2025) : son taux ne se corrige plus ; ajoutez une nouvelle version datée',
+    ]);
+  });
+
+  it('utilisée : la fin se pose au 31/12 ou à la date de la dernière pièce, pas la veille', () => {
+    expect(differenceTaxes(base('2025-11-15'), fichier({ valableAu: '2025-12-31' }), COMPTES).refus).toEqual([]);
+    const meme = differenceTaxes(base('2025-11-15'), fichier({ valableAu: '2025-11-15' }), COMPTES);
+    expect(meme.refus).toEqual([]);
+    expect(meme.versionsAModifier).toHaveLength(1);
+    expect(differenceTaxes(base('2025-11-15'), fichier({ valableAu: '2025-11-14' }), COMPTES).refus).toEqual([
+      'Ligne 2 : la version du code TVAC du 2025-01-01 est appliquée par une pièce validée du 15/11/2025 : sa fin de validité ne peut pas la précéder',
+    ]);
+  });
+});

@@ -1,7 +1,8 @@
 /**
  * Ce que l'import d'un classeur de taxes change dans un dossier (R1e-1, D118 option B). Fonction pure. Rien n'est jamais supprimé :
  * un code absent du fichier reste tel quel, une version enregistrée absente du fichier aussi, sauf si elle recouvre une version
- * du fichier (refus : une version ne se supprime pas). Une version est repérée par sa date de début.
+ * du fichier (refus : une version ne se supprime pas). Une version est repérée par sa date de début. Une version appliquée par une
+ * pièce validée ne se corrige plus, et sa fin ne précède pas la dernière de ces pièces (R1e-2a, RG-TVA-06, D120 point 5).
  */
 import type { CaracteristiquesCode, CodeLu, Exigibilite, Sens, VersionLue } from './taxes-csv';
 import { chevauchent } from './taxes-csv';
@@ -27,7 +28,11 @@ export interface VersionExistante {
   tauxAdditionnel: number | null;
   valableDu: string;
   valableAu: string | null;
+  /** Date de la dernière pièce validée qui applique cette version (`AAAA-MM-JJ`) ; absente ou `null` si aucune. */
+  derniereUtilisation?: string | null;
 }
+
+const dateFrancaise = (date: string): string => date.split('-').reverse().join('/');
 
 export interface CodeExistant extends DonneesCode {
   id: string;
@@ -109,7 +114,21 @@ export function differenceTaxes(existants: readonly CodeExistant[], lus: readonl
         resultat.versionsACreer.push({ codeTaxeId: existant.id, version });
         change = true;
       } else if (!memeVersion(connue, version)) {
-        resultat.versionsAModifier.push({ id: connue.id, version });
+        const utilisee = connue.derniereUtilisation;
+        if (
+          utilisee &&
+          (connue.taux !== version.taux || connue.tauxPrincipal !== version.tauxPrincipal || connue.tauxAdditionnel !== version.tauxAdditionnel)
+        ) {
+          resultat.refus.push(
+            `Ligne ${version.ligne} : la version du code ${lu.code} du ${connue.valableDu} est appliquée par des pièces validées (jusqu’au ${dateFrancaise(utilisee)}) : son taux ne se corrige plus ; ajoutez une nouvelle version datée`,
+          );
+        } else if (utilisee && version.valableAu !== null && version.valableAu < utilisee) {
+          resultat.refus.push(
+            `Ligne ${version.ligne} : la version du code ${lu.code} du ${connue.valableDu} est appliquée par une pièce validée du ${dateFrancaise(utilisee)} : sa fin de validité ne peut pas la précéder`,
+          );
+        } else {
+          resultat.versionsAModifier.push({ id: connue.id, version });
+        }
         change = true;
       }
     }
