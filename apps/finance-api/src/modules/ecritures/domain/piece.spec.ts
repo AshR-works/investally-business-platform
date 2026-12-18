@@ -5,6 +5,7 @@ import {
   controlerContrepassation,
   controlerSaisie,
   controlerValidation,
+  type CodeTaxeContexte,
   type ContexteSaisie,
   estDate,
   lignesInversees,
@@ -13,7 +14,9 @@ import {
   MONTANT_MAX,
   numeroAffiche,
   type SaisiePiece,
+  TOLERANCE_TAXE,
   totaux,
+  versionValable,
 } from './piece';
 
 const comptes = new Map([
@@ -21,7 +24,25 @@ const comptes = new Map([
   ['c-521', { id: 'c-521', numero: '521000', actif: true, collectif: false }],
   ['c-old', { id: 'c-old', numero: '609000', actif: false, collectif: false }],
   ['c-411', { id: 'c-411', numero: '411000', actif: true, collectif: true }],
+  ['c-4431', { id: 'c-4431', numero: '443100', actif: true, collectif: false }],
 ]);
+const TVAC: CodeTaxeContexte = {
+  id: 't-tvac',
+  code: 'TVAC',
+  actif: true,
+  comptes: ['c-4431'],
+  versions: [
+    { id: 'v25', valableDu: '2025-01-01', valableAu: '2025-12-31' },
+    { id: 'v26', valableDu: '2026-01-01', valableAu: null },
+  ],
+};
+const ANC: CodeTaxeContexte = {
+  id: 't-anc',
+  code: 'ANC',
+  actif: false,
+  comptes: ['c-4431'],
+  versions: [{ id: 'va', valableDu: '2020-01-01', valableAu: null }],
+};
 const contexte = (surcharge: Partial<ContexteSaisie> = {}): ContexteSaisie => ({
   journal: { id: 'j', code: 'BQ1', type: 'BANQUE', actif: true, compteContrepartieId: 'c-521' },
   exercices: [
@@ -29,6 +50,10 @@ const contexte = (surcharge: Partial<ContexteSaisie> = {}): ContexteSaisie => ({
     { id: 'e26', debut: '2026-01-01', fin: '2026-12-31', statut: 'OUVERT' },
   ],
   comptes,
+  codesTaxe: new Map([
+    [TVAC.id, TVAC],
+    [ANC.id, ANC],
+  ]),
   ...surcharge,
 });
 const saisie = (surcharge: Partial<SaisiePiece> = {}): SaisiePiece => ({
@@ -48,7 +73,7 @@ const erreurs = (s: SaisiePiece, c = contexte()) => {
 
 describe('brouillon : règles de saisie (R1c-1)', () => {
   it('accepte une pièce complète et trouve son exercice par la date', () => {
-    expect(controlerSaisie(saisie(), contexte())).toEqual({ ok: true, exerciceId: 'e26' });
+    expect(controlerSaisie(saisie(), contexte())).toEqual({ ok: true, exerciceId: 'e26', versions: [null, null] });
   });
 
   it('un brouillon déséquilibré s’enregistre (l’équilibre est exigé à la validation)', () => {
@@ -95,7 +120,12 @@ describe('brouillon : règles de saisie (R1c-1)', () => {
 
 describe('anomalies avant la validation, totaux, numéro affiché', () => {
   it('signale moins de deux lignes, le déséquilibre et la contrepartie absente du journal de trésorerie', () => {
-    expect(anomalies(saisie().lignes, { compteContrepartieId: 'c-521' })).toEqual([]);
+    expect(
+      anomalies(
+        saisie().lignes.map((l) => ({ ...l, taxe: null })),
+        { compteContrepartieId: 'c-521' },
+      ),
+    ).toEqual([]);
     expect(anomalies([{ compteId: 'c-605', debit: 5, credit: 0 }], { compteContrepartieId: null })).toEqual([
       'Au moins deux lignes sont nécessaires.',
       'Pièce déséquilibrée : débit 5, crédit 0.',
@@ -148,8 +178,8 @@ describe('validation et contrepassation (R1c-2)', () => {
         { compteId: 'y', debit: 0, credit: 5 },
       ]),
     ).toEqual([
-      { compteId: 'x', libelle: 'l', debit: 0, credit: 5 },
-      { compteId: 'y', libelle: null, debit: 5, credit: 0 },
+      { compteId: 'x', libelle: 'l', debit: 0, credit: 5, taxe: null },
+      { compteId: 'y', libelle: null, debit: 5, credit: 0, taxe: null },
     ]);
     expect(memesLignes([{ compteId: 'x', debit: 5, credit: 0 }], [{ compteId: 'x', debit: 5, credit: 0 }])).toBe(true);
     expect(memesLignes([{ compteId: 'x', debit: 5, credit: 0 }], [{ compteId: 'x', debit: 0, credit: 5 }])).toBe(false);
@@ -159,5 +189,83 @@ describe('validation et contrepassation (R1c-2)', () => {
       'Pièce déjà contrepassée (OD-2026-000002).',
     ]);
     expect(controlerContrepassation({ statut: 'VALIDEE', contrepassation: { numero: null } })[0]).toContain('brouillon de contrepassation existe déjà');
+  });
+});
+
+describe('taxe portée par les lignes (R1e-2a, D120)', () => {
+  const vente = (datePiece: string, taxe: SaisiePiece['lignes'][number]['taxe'], compteId = 'c-4431') =>
+    saisie({
+      datePiece,
+      lignes: [
+        { compteId: 'c-521', debit: 119250, credit: 0 },
+        { compteId: 'c-605', debit: 0, credit: 100000 },
+        { compteId, debit: 0, credit: 19250, taxe },
+      ],
+    });
+  const exercice25 = contexte({
+    exercices: [
+      { id: 'e25', debut: '2025-01-01', fin: '2025-12-31', statut: 'OUVERT' },
+      { id: 'e26', debut: '2026-01-01', fin: '2026-12-31', statut: 'OUVERT' },
+    ],
+  });
+
+  it('version selon la date de la pièce, bornes comprises', () => {
+    expect(versionValable(TVAC.versions, '2025-12-31')?.id).toBe('v25');
+    expect(versionValable(TVAC.versions, '2026-01-01')?.id).toBe('v26');
+    expect(versionValable(TVAC.versions, '2024-12-31')).toBeUndefined();
+    expect(controlerSaisie(vente('2026-01-01', { codeTaxeId: 't-tvac', base: 100000 }), exercice25)).toEqual({
+      ok: true,
+      exerciceId: 'e26',
+      versions: [null, null, 'v26'],
+    });
+    expect(controlerSaisie(vente('2025-12-31', { codeTaxeId: 't-tvac', base: 100000 }), exercice25)).toMatchObject({ ok: true, versions: [null, null, 'v25'] });
+  });
+
+  it('refus : base, code d’un autre dossier, compte hors du code, code inactif, aucun taux à la date', () => {
+    expect(erreurs(vente('2026-03-01', { codeTaxeId: 't-tvac', base: 0 }))).toEqual([
+      'Ligne 3 : base de taxe invalide (francs entiers, strictement positifs).',
+    ]);
+    expect(erreurs(vente('2026-03-01', { codeTaxeId: 't-tvac', base: 12.5 }))[0]).toMatch(/base de taxe invalide/);
+    expect(erreurs(vente('2026-03-01', { codeTaxeId: 'ailleurs', base: 100000 }))).toEqual(['Ligne 3 : code de taxe introuvable dans ce dossier.']);
+    expect(erreurs(vente('2026-03-01', { codeTaxeId: 't-tvac', base: 100000 }, 'c-605'))).toEqual([
+      'Ligne 3 : le compte 605000 n’est ni le compte de taxe, ni le compte miroir, ni le compte d’attente du code TVAC.',
+    ]);
+    expect(erreurs(vente('2026-03-01', { codeTaxeId: 't-anc', base: 100000 }))).toEqual(['Ligne 3 : le code de taxe ANC est inactif.']);
+    const sansVersion = contexte({ codesTaxe: new Map([[TVAC.id, { ...TVAC, versions: [TVAC.versions[0]] }]]) });
+    expect(erreurs(vente('2026-03-01', { codeTaxeId: 't-tvac', base: 100000 }), sansVersion)).toEqual([
+      'Ligne 3 : aucun taux du code TVAC n’est valable le 01/03/2026.',
+    ]);
+  });
+
+  it('contrepassation : la version d’origine est gardée, sans contrôle d’activité ni de date, si elle appartient au code', () => {
+    const s = vente('2026-01-15', { codeTaxeId: 't-tvac', base: 100000 });
+    expect(controlerSaisie(s, contexte(), [null, null, 'v25'])).toMatchObject({ ok: true, versions: [null, null, 'v25'] });
+    const inactif = vente('2026-01-15', { codeTaxeId: 't-anc', base: 100000 });
+    expect(controlerSaisie(inactif, contexte(), [null, null, 'va'])).toMatchObject({ ok: true, versions: [null, null, 'va'] });
+    expect(erreurs(s, contexte()).length).toBe(0);
+    const d = controlerSaisie(s, contexte(), [null, null, 'va']);
+    expect(d).toEqual({ ok: false, erreurs: ['Ligne 3 : la version de taxe d’origine n’appartient pas au code TVAC.'] });
+  });
+
+  it('anomalie au-delà d’un franc d’écart : 19 249, 19 250 et 19 251 passent, 19 252 non', () => {
+    expect(TOLERANCE_TAXE).toBe(1);
+    const lignes = (montant: number) => [
+      { compteId: 'c-521', debit: 100000 + montant, credit: 0 },
+      { compteId: 'c-605', debit: 0, credit: 100000 },
+      { compteId: 'c-4431', debit: 0, credit: montant, taxe: { code: 'TVAC', base: 100000, montantAttendu: 19250 } },
+    ];
+    for (const m of [19249, 19250, 19251]) expect([m, anomalies(lignes(m), { compteContrepartieId: null })]).toEqual([m, []]);
+    expect(anomalies(lignes(19252), { compteContrepartieId: null })).toEqual([
+      'Ligne 3 : taxe TVAC de 19252 F pour une base de 100000 F, 19250 F attendus (1 F d’écart au plus).',
+    ]);
+  });
+
+  it('contrepassation : la taxe et sa base sont gardées et comparées', () => {
+    const avecTaxe = { compteId: 'c-4431', debit: 0, credit: 19250, taxe: { codeTaxeId: 't-tvac', base: 100000 } };
+    expect(lignesInversees([avecTaxe])).toEqual([{ compteId: 'c-4431', libelle: null, debit: 19250, credit: 0, taxe: { codeTaxeId: 't-tvac', base: 100000 } }]);
+    expect(memesLignes([avecTaxe], [avecTaxe])).toBe(true);
+    expect(memesLignes([avecTaxe], [{ ...avecTaxe, taxe: { codeTaxeId: 't-tvac', base: 99999 } }])).toBe(false);
+    expect(memesLignes([avecTaxe], [{ ...avecTaxe, taxe: null }])).toBe(false);
+    expect(memesLignes([{ ...avecTaxe, taxe: null }], [{ ...avecTaxe, taxe: undefined }])).toBe(true);
   });
 });

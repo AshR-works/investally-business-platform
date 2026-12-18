@@ -49,11 +49,15 @@ export class EcrituresService {
     return piece;
   }
 
-  private async preparer(dossierId: string, saisie: SaisiePiece): Promise<DonneesPiece> {
-    const comptes = [...new Set((saisie.lignes ?? []).map((l) => l.compteId))];
-    const contexte = await this.repo.contexte(dossierId, saisie.journalId, comptes);
-    const decision = controlerSaisie(saisie, contexte);
+  /** `versionsImposees` : pour une contrepassation, la version de taxe de chaque ligne d'origine (D120, point 4). */
+  private async preparer(dossierId: string, saisie: SaisiePiece, versionsImposees?: readonly (string | null)[]): Promise<DonneesPiece> {
+    const lignesSaisies = saisie.lignes ?? [];
+    const comptes = [...new Set(lignesSaisies.map((l) => l.compteId))];
+    const codes = [...new Set(lignesSaisies.flatMap((l) => (l.taxe?.codeTaxeId ? [l.taxe.codeTaxeId] : [])))];
+    const contexte = await this.repo.contexte(dossierId, saisie.journalId, comptes, codes);
+    const decision = controlerSaisie(saisie, contexte, versionsImposees);
     if (!decision.ok) throw new DomainError('VALIDATION', decision.erreurs.join(' '));
+    const versions = decision.versions;
     return {
       journalId: saisie.journalId,
       exerciceId: decision.exerciceId,
@@ -61,13 +65,36 @@ export class EcrituresService {
       libelle: saisie.libelle.trim(),
       referenceJustificatif: saisie.referenceJustificatif?.trim() || null,
       dateJustificatif: saisie.dateJustificatif || null,
-      lignes: saisie.lignes.map((l) => ({ compteId: l.compteId, libelle: l.libelle?.trim() || null, debit: l.debit, credit: l.credit })),
+      lignes: saisie.lignes.map((l, i) => {
+        const versionId = versions[i];
+        return {
+          compteId: l.compteId,
+          libelle: l.libelle?.trim() || null,
+          debit: l.debit,
+          credit: l.credit,
+          taxe: l.taxe && versionId ? { codeTaxeId: l.taxe.codeTaxeId, versionId, base: l.taxe.base } : null,
+        };
+      }),
     };
   }
 
   private trace(d: DonneesPiece) {
     const t = totaux(d.lignes);
-    return { journalId: d.journalId, datePiece: d.datePiece, libelle: d.libelle, lignes: d.lignes.length, totalDebit: t.debit, totalCredit: t.credit };
+    const taxes = d.lignes.filter((l) => l.taxe).length;
+    return {
+      journalId: d.journalId,
+      datePiece: d.datePiece,
+      libelle: d.libelle,
+      lignes: d.lignes.length,
+      totalDebit: t.debit,
+      totalCredit: t.credit,
+      ...(taxes ? { lignesDeTaxe: taxes } : {}),
+    };
+  }
+
+  /** Taxe d'une ligne lue, sous la forme d'une saisie (code et base). */
+  private static saisieDeTaxe(l: { taxe: { codeTaxeId: string; base: number } | null }) {
+    return l.taxe ? { codeTaxeId: l.taxe.codeTaxeId, base: l.taxe.base } : null;
   }
 
   async creer(dossierId: string, saisie: SaisiePiece, acteur: ActorContext): Promise<PieceDetail> {
@@ -107,8 +134,11 @@ export class EcrituresService {
     return this.uow.run(async () => {
       await this.brouillonVerrouille(dossierId, pieceId, version);
       const avant = await this.piece(dossierId, pieceId);
-      const donnees = await this.preparer(dossierId, saisie);
-      if (avant.pieceContrepassee && (donnees.journalId !== avant.journal.id || !memesLignes(donnees.lignes, avant.lignes)))
+      // Une contrepassation garde la version de taxe de son brouillon, celle de la pièce d'origine.
+      const donnees = await this.preparer(dossierId, saisie, avant.pieceContrepassee ? avant.lignes.map((l) => l.taxe?.versionId ?? null) : undefined);
+      const saisies = donnees.lignes.map((l) => ({ ...l, taxe: EcrituresService.saisieDeTaxe(l) }));
+      const lues = avant.lignes.map((l) => ({ ...l, taxe: EcrituresService.saisieDeTaxe(l) }));
+      if (avant.pieceContrepassee && (donnees.journalId !== avant.journal.id || !memesLignes(saisies, lues)))
         throw new DomainError(
           'VALIDATION',
           'Une contrepassation garde le journal et les lignes de la pièce d’origine : seuls la date, le libellé et le justificatif changent.',
@@ -203,13 +233,17 @@ export class EcrituresService {
       const origine = await this.piece(dossierId, pieceId);
       const erreurs = controlerContrepassation(origine);
       if (erreurs.length) throw new DomainError('CONFLICT', erreurs.join(' '));
-      const donnees = await this.preparer(dossierId, {
-        journalId: origine.journal.id,
-        datePiece,
-        libelle: libelle?.trim() || `Contrepassation de ${origine.numero} : ${origine.libelle}`.slice(0, 300),
-        referenceJustificatif: origine.numero,
-        lignes: lignesInversees(origine.lignes),
-      });
+      const donnees = await this.preparer(
+        dossierId,
+        {
+          journalId: origine.journal.id,
+          datePiece,
+          libelle: libelle?.trim() || `Contrepassation de ${origine.numero} : ${origine.libelle}`.slice(0, 300),
+          referenceJustificatif: origine.numero,
+          lignes: lignesInversees(origine.lignes.map((l) => ({ ...l, taxe: EcrituresService.saisieDeTaxe(l) }))),
+        },
+        origine.lignes.map((l) => l.taxe?.versionId ?? null),
+      );
       const id = await this.repo.creer(dossierId, donnees, auteur, origine.id);
       await this.audit.record({
         actor: acteur,

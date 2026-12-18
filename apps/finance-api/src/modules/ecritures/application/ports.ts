@@ -39,6 +39,16 @@ export interface PieceResume {
   contrepassee: boolean;
 }
 
+/** Taxe d'une ligne (R1e-2a, D120) : code, version appliquée, taux écrit « 19,25 », base et montant attendu au franc. */
+export interface TaxeLigneVue {
+  codeTaxeId: string;
+  code: string;
+  versionId: string;
+  taux: string;
+  base: number;
+  montantAttendu: number;
+}
+
 export interface LigneVue {
   rang: number;
   compteId: string;
@@ -47,6 +57,7 @@ export interface LigneVue {
   libelle: string | null;
   debit: number;
   credit: number;
+  taxe: TaxeLigneVue | null;
 }
 
 export interface PieceDetail {
@@ -83,7 +94,13 @@ export interface DonneesPiece {
   libelle: string;
   referenceJustificatif: string | null;
   dateJustificatif: string | null;
-  lignes: { compteId: string; libelle: string | null; debit: number; credit: number }[];
+  lignes: {
+    compteId: string;
+    libelle: string | null;
+    debit: number;
+    credit: number;
+    taxe: { codeTaxeId: string; versionId: string; base: number } | null;
+  }[];
 }
 
 export interface EtatPiece {
@@ -95,8 +112,8 @@ export interface EtatPiece {
 export interface EcrituresRepository {
   dossierExiste(dossierId: string): Promise<boolean>;
   journaux(dossierId: string): Promise<JournalVue[]>;
-  /** Journal, exercices et comptes cités, tous limités au dossier : un identifiant d'un autre dossier est « introuvable ». */
-  contexte(dossierId: string, journalId: string, compteIds: readonly string[]): Promise<ContexteSaisie>;
+  /** Journal, exercices, comptes et codes de taxe cités, tous limités au dossier : un identifiant d'un autre dossier est « introuvable ». */
+  contexte(dossierId: string, journalId: string, compteIds: readonly string[], codeTaxeIds: readonly string[]): Promise<ContexteSaisie>;
   pieces(dossierId: string, filtre: FiltrePieces, limite: number): Promise<PieceResume[]>;
   piece(dossierId: string, pieceId: string): Promise<PieceDetail | null>;
   /** Verrouille la pièce jusqu'à la fin de la transaction ; `null` si elle n'est pas dans le dossier. */

@@ -57,7 +57,18 @@ export class PrismaTaxes implements TaxesRepository {
   }
 
   async codesExistants(dossierId: string): Promise<CodeExistant[]> {
-    const codes = await this.prisma.db.codeTaxe.findMany({ where: { dossierId }, include: { versions: true } });
+    const [codes, utilisations] = await Promise.all([
+      this.prisma.db.codeTaxe.findMany({ where: { dossierId }, include: { versions: true } }),
+      // Dernière pièce validée qui applique chaque version (R1e-2a, RG-TVA-06) : la base refuse aussi (T8), ceci donne un message par ligne.
+      this.prisma.db.$queryRawUnsafe<{ version_id: string; derniere: Date }[]>(
+        `SELECT l.code_taxe_version_id AS version_id, max(p.date_piece) AS derniere
+           FROM comptabilite.ligne l JOIN comptabilite.piece p ON p.id = l.piece_id
+          WHERE p.dossier_id = $1::uuid AND p.statut = 'VALIDEE' AND l.code_taxe_version_id IS NOT NULL
+          GROUP BY l.code_taxe_version_id`,
+        dossierId,
+      ),
+    ]);
+    const derniere = new Map(utilisations.map((u) => [u.version_id, jour(u.derniere)]));
     return codes.map((c) => ({
       id: c.id,
       code: c.code,
@@ -77,6 +88,7 @@ export class PrismaTaxes implements TaxesRepository {
         tauxAdditionnel: dixMilliemesOuNull(v.tauxAdditionnel),
         valableDu: jour(v.valableDu)!,
         valableAu: jour(v.valableAu),
+        derniereUtilisation: derniere.get(v.id) ?? null,
       })),
     }));
   }

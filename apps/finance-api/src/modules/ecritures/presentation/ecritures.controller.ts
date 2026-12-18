@@ -12,6 +12,15 @@ import { type JournalVue, LIBELLE_MAX, LIGNES_MAX, type PieceDetail, type PieceR
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const VERSION = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}$/;
 
+class TaxeDto {
+  @IsUUID('all', { message: 'Code de taxe invalide' })
+  codeTaxeId!: string;
+
+  @IsInt({ message: 'Base de taxe en francs entiers' })
+  @Min(1, { message: 'Base de taxe strictement positive' })
+  base!: number;
+}
+
 class LigneDto {
   @IsUUID('all', { message: 'Compte invalide' })
   compteId!: string;
@@ -28,6 +37,12 @@ class LigneDto {
   @IsInt({ message: 'Montant en francs entiers' })
   @Min(0)
   credit!: number;
+
+  /** Seulement sur la ligne de taxe (R1e-2a, D120). */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TaxeDto)
+  taxe?: TaxeDto | null;
 }
 
 class SaisiePieceDto {
@@ -102,7 +117,13 @@ const saisie = (dto: SaisiePieceDto): SaisiePiece => ({
   libelle: dto.libelle,
   referenceJustificatif: dto.referenceJustificatif ?? null,
   dateJustificatif: dto.dateJustificatif ?? null,
-  lignes: dto.lignes.map((l) => ({ compteId: l.compteId, libelle: l.libelle ?? null, debit: l.debit, credit: l.credit })),
+  lignes: dto.lignes.map((l) => ({
+    compteId: l.compteId,
+    libelle: l.libelle ?? null,
+    debit: l.debit,
+    credit: l.credit,
+    taxe: l.taxe ? { codeTaxeId: l.taxe.codeTaxeId, base: l.taxe.base } : null,
+  })),
 });
 
 /**

@@ -1,0 +1,47 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>R1e-2a — Taxe portée par les lignes d&#x27;écriture (base et API) : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>R1e-2a — Taxe portée par les lignes d'écriture (base et API) : recette</h1>
+<p><em>Branche <code>sprint/fin-r1e2-taxe-lignes</code> · 2026-12-18 · FIN-FIS-01, RG-TVA-01, 02, 06, 07 · décisions D118 et D120 (valeurs par défaut) · dette D231 partiellement soldée · lot précédent : <a href="SPRINT-FIN-R1E1B-RECETTE.html">R1e-1b</a></em></p>
+<p>Troisième lot des taxes : une ligne d'écriture porte désormais son code de taxe, la version de taux appliquée et la base. La base de données contrôle tout cela à la validation, gèle une version dès qu'une pièce validée l'applique, et fait entrer la taxe dans l'empreinte des pièces. La saisie de la ligne de taxe à l'écran vient avec R1e-2b.</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Migration</strong> <code>20261217120000_r1e2_taxe_lignes</code></td><td>Colonnes <code>code_taxe_id</code>, <code>code_taxe_version_id</code>, <code>base_taxe</code> sur <code>ligne</code> : les trois ou aucune, base strictement positive ; la version appartient au code (clé étrangère composée). <strong>T6</strong> : code du dossier de la pièce ; compte de la ligne = compte de taxe, miroir ou d'attente du code. <strong>T7</strong>, à la validation : code actif et version valable à la date de la pièce (sauf contrepassation), montant = base × taux arrondi au franc, à 1 F près ; un refus n'attribue aucun numéro. <strong>T8</strong> : une version appliquée par une pièce validée ne se corrige plus (taux, décomposition, début), et sa fin ne précède pas la dernière de ces pièces. <strong>G6</strong> : la taxe (code, version, base) entre dans l'empreinte ; une pièce sans taxe garde exactement son empreinte d'avant.</td></tr>
+<tr><td><strong>Domaine</strong></td><td><code>controlerSaisie</code> choisit la version valable à la date de la pièce et refuse base invalide, code d'un autre dossier, compte hors du code, code inactif, date sans taux. Une contrepassation garde la version d'origine. <code>anomalies</code> signale un montant de taxe à plus d'un franc du calcul, ce qui bloque la validation. <code>lignesInversees</code> et <code>memesLignes</code> portent la taxe.</td></tr>
+<tr><td><strong>API</strong></td><td><code>POST</code> et <code>PUT /dossiers/:id/pieces</code> acceptent <code>taxe: { codeTaxeId, base }</code> sur une ligne ; le détail d'une pièce rend, par ligne, <code>taxe: { codeTaxeId, code, versionId, taux « 19,25 », base, montantAttendu }</code>. L'audit d'une pièce note <code>lignesDeTaxe</code>.</td></tr>
+<tr><td><strong>Import des taxes</strong></td><td>Refuse, ligne par ligne, de corriger le taux d'une version appliquée ou d'en poser la fin avant la dernière pièce qui l'applique ; poser la fin à cette date ou après reste permis.</td></tr>
+<tr><td><strong>Écran de saisie</strong></td><td>Protection seulement : la taxe d'une ligne existante est gardée et renvoyée, pour qu'une modification ne l'efface pas sans prévenir.</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-18)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Unitaires de l'API Finance</td><td><strong>151</strong> (dont <strong>5</strong> nouveaux pour la taxe des pièces et <strong>3</strong> pour le gel à l'import).</td></tr>
+<tr><td>Intégration (base jetable, toute la suite Finance)</td><td><strong>103 / 103</strong>, dont <strong>8</strong> nouveaux (<code>taxe-lignes</code>) : saisie et validation (taxe rendue, audit, VE-2026-000001, chaîne intacte, version 2025 au 31/12/2025) ; 19 252 F refusé (anomalie, 409), 19 251 F validé ; refus à la saisie (400) ; T6, T7 et T8 en SQL direct ; T8 par l'import (refus entier, puis nouvelle loi acceptée) ; empreinte d'une pièce sans taxe égale à l'ancienne formule, base falsifiée détectée ; contrepassation en janvier 2026 d'une vente de décembre 2025 (version 2025 gardée, date modifiable, base figée en 400, validée, chaîne intacte).</td></tr>
+<tr><td>Défaut trouvé par les tests</td><td>La contrainte <code>ligne_taxe_complete</code> laissait passer un code et une version sans base : <code>base_taxe &gt; 0</code> vaut NULL quand la base manque, et un CHECK accepte NULL. Corrigé (<code>base_taxe IS NOT NULL</code>) avant le commit.</td></tr>
+<tr><td>Mutants manuels</td><td>Contrôle du montant de T7 retiré : <strong>1 test d'intégration échoue</strong>. Tolérance « &gt; 1 F » changée en « ≥ 1 F » : <strong>1 test unitaire échoue</strong>. Les deux remis en place.</td></tr>
+<tr><td><code>finance-web</code></td><td><strong>41 / 41</strong> (taxe d'une ligne existante gardée et renvoyée).</td></tr>
+<tr><td>Qualité</td><td>Types, architecture (aucune violation, 1 077 modules), Prettier et ESLint propres. Unitaires : finance-api 151, accès 57, comptes 496, RH 249, CRM web 864, finance-web 41, hr-web 47, admin-web 26. <code>apps/api</code> : <code>pnpm test</code> n'y trouve aucun test depuis ce dossier de travail (problème antérieur, lot sans effet sur <code>apps/api</code>) ; la CI le rejoue.</td></tr>
+</tbody></table></div>
+<h2>Limites</h2>
+<ul><li><strong>Pas de saisie de la taxe à l'écran</strong> : on la saisit par l'API ; l'écran qui propose la ligne de taxe calculée vient avec R1e-2b.</li><li><strong>Valeurs D120 à confirmer</strong> (RAF ; le gel aussi par le RCCI).</li><li><strong>Sens et comptes d'un code utilisé</strong> restent modifiables par l'import ; seules ses versions appliquées sont gelées.</li><li><strong>Éditions sans la taxe</strong> : balance, grand livre et journal n'affichent ni code ni base.</li><li><strong>Codes de taxe autorisés par journal</strong> : non traités.</li><li><strong>Mutants</strong> : deux mutants manuels ; pas de script versionné dans <code>scripts/mutants/</code> (à décider).</li></ul>
+<h2>Reconstruction</h2>
+<p>Nouvelle migration : <code>pnpm --filter @investally/finance-api prisma:generate</code>, recompiler l'API Finance, puis redémarrer la pile (<code>node scripts/plateformes-local.mjs --seed=demo</code>), qui applique la migration. Les pièces déjà validées gardent leur empreinte.</p></main></body></html>
