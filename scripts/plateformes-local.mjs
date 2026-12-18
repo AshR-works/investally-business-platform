@@ -7,6 +7,8 @@
 //                                                       + un dossier Finance fictif, et le plan de comptes du RAF s'il est déposé
 //                                                       dans <dossier de la pile>/plan-de-comptes.csv ou FINANCE_PLAN_FICHIER (hors du dépôt, D109)
 //                                                       + les codes de taxe, dans <dossier de la pile>/codes-de-taxe.csv ou FINANCE_TAXES_FICHIER (R1e-1)
+//                                                       + des écritures fictives, ou le jeu d'essai du RAF s'il est déposé dans
+//                                                       <dossier de la pile>/jeu-essai.csv ou FINANCE_JEU_ESSAI_FICHIER (hors du dépôt, D117)
 //   node scripts/plateformes-local.mjs --rebuild        force la recompilation de tout (sans lui, ce dont le code a changé est recompilé)
 //   node scripts/plateformes-local.mjs reset            supprime base et secrets locaux (après confirmation)
 //
@@ -384,13 +386,26 @@ if (seed === 'demo') {
   const { rows } = await dbComptes.query('SELECT id, email FROM iam.users WHERE email = ANY($1)', [['saisie', 'comptable', 'finance'].map(emailDe)]);
   await dbComptes.end();
   const idDe = (prefixe) => rows.find((r) => r.email === emailDe(prefixe))?.id;
+  // Jeu d'essai du RAF (D117) : s'il est déposé hors du dépôt, il remplace les écritures de démonstration.
+  const jeuFichier = resolve(process.env.FINANCE_JEU_ESSAI_FICHIER ?? join(home, 'jeu-essai.csv'));
+  const jeuArgs = [];
+  if (!relative(repo, jeuFichier).startsWith('..'))
+    say(`⚠ Jeu d'essai ignoré : ${jeuFichier} est dans le dépôt, qui est public. Placez-le hors du dépôt (D117).`);
+  else if (existsSync(jeuFichier)) jeuArgs.push(`--fichier=${jeuFichier}`);
   if (['saisie', 'comptable', 'finance'].every(idDe)) {
     const pieces = spawnSync(
       process.execPath,
-      [join('dist', 'src', 'cli', 'pieces-demo.js'), `--saisie=${idDe('saisie')}`, `--comptable=${idDe('comptable')}`, `--responsable=${idDe('finance')}`],
+      [
+        join('dist', 'src', 'cli', 'pieces-demo.js'),
+        `--saisie=${idDe('saisie')}`,
+        `--comptable=${idDe('comptable')}`,
+        `--responsable=${idDe('finance')}`,
+        ...jeuArgs,
+      ],
       { cwd: financeDir, stdio: 'inherit', env: { ...process.env, ...financeEnv } },
     );
-    if (pieces.status !== 0) say(`⚠ Écritures de démonstration non créées (code ${pieces.status}) : la pile démarre sans elles.`);
+    if (pieces.status !== 0)
+      say(`⚠ Écritures ${jeuArgs.length ? "du jeu d'essai" : 'de démonstration'} non créées (code ${pieces.status}) : la pile démarre sans elles.`);
   } else {
     say('⚠ Écritures de démonstration non créées : comptes saisie@, comptable@ ou finance@ introuvables.');
   }
