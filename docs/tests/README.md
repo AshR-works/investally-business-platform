@@ -88,7 +88,7 @@
 | 74 | [Dossier et exercices (Finance)](interfaces/74-exercices-finance.md) | `/exercices` (`apps/finance-web`) | R1b-2 | |
 | 75 | [Écritures (Finance)](interfaces/75-ecritures-finance.md) | `/ecritures` (`apps/finance-web`) | R1c-1, R1c-2 | |
 | 76 | [Éditions (Finance)](interfaces/76-editions-finance.md) | `/editions` (`apps/finance-web`) | R1d, R1d-2 | |
-| 77 | [Codes de taxe (Finance)](interfaces/77-taxes-finance.md) | `/taxes` (`apps/finance-web`) | R1e-1b | 2026-12-18 (en partie) |
+| 77 | [Codes de taxe (Finance)](interfaces/77-codes-taxe-finance.md) | `/taxes` (`apps/finance-web`) | R1e-1b | 2026-12-18 (en partie) |
 
 ## Fiches de session (65)
 

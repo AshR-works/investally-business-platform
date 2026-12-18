@@ -21,7 +21,15 @@ Deuxième lot des taxes : l'écran « Codes de taxe » de l'application Finance 
 | Constat de l'essai | Une cellule « Centimes additionnels » **vide** est refusée par l'import (« deux pourcentages de 0 à 100 ») : le classeur doit porter 0. Comportement de R1e-1, voulu (pas de valeur implicite) ; à signaler au RAF avec le modèle de classeur. |
 
 ## Limites
-- **Pas d'audit axe-core** sur cet écran (le script `scripts/a11y-audit.mjs` parcourt l'application d'origine) ; ni clavier seul ni lecteur d'écran essayés (fiche 77, scénario 11).
+- **Lecteur d'écran non essayé** (NVDA ou Narrateur, fiche 77, scénario 11). L'audit axe-core, l'affichage sur téléphone et la touche Échap ont été vérifiés après la fusion (voir « Compléments »).
 - Scénarios 5, 7, 8 et 10 de la fiche 77 non joués à l'écran (couverts par les tests unitaires ou l'intégration de R1e-1).
 - **Pas de mutant versionné.**
 - Le vrai classeur du RAF n'a pas été essayé (hors du dépôt, codes provisoires).
+
+## Compléments (2026-12-18, après la fusion)
+Livrables de la consigne manquants à la fusion, ajoutés sur `fix/fin-r1e1b-complements` :
+- **axe-core 4.10.2** (WCAG 2.0, 2.1 et 2.2, A et AA), par un script hors du dépôt sur une pile jetable (`comptable@`, second facteur) : **aucune violation** sur la liste à 1280 px, sur la fenêtre de détail et sur la liste à 375 px.
+- **Clavier** : à l'ouverture, le focus va au bouton « Fermer » de la fenêtre ; **Échap** la ferme et rend le focus au bouton « Détail du code TVAS ».
+- **Téléphone (375 px)** : la page ne déborde pas ; aucune cellule n'est coupée ; le tableau défile dans sa zone.
+- `docs/TESTER-EN-LOCAL.md` (cinq écrans comptables, puce « codes de taxe ») et `docs/design/CHANGELOG-DESIGN.md` (section de l'écran) mis à jour ; fiche d'écran renommée `77-codes-taxe-finance.md`.
+- Non fait : dossier de captures de l'écran dans `docs/design/screens/app/`.

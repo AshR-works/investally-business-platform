@@ -2,6 +2,9 @@
 
 Format : une section par version, du plus récent au plus ancien. Chaque ligne renvoie à une exigence (EXD), une décision (DEC/DDR) ou une demande.
 
+## Écran « Codes de taxe » de la Finance (2026-12-18, R1e-1b, D118), sans changement de version
+Nouvel écran `/taxes` de l'application Finance, en lecture seule, construit **uniquement avec les composants communs** de `packages/ui` (en-tête de page, cadre, barres d'outils, filtres rapides, champ de recherche, tableau, badges, fenêtre) : **aucun nouveau jeton**. Tableau aux **largeurs minimales** par colonne (code, sens, taux, compte, état, bouton « Détail » à en-tête masqué) pour qu'aucune colonne ne soit coupée ; sur téléphone, le tableau défile dans sa zone, comme les autres écrans. **Fenêtre de détail** « Code X » : liste de définitions sur deux colonnes, puis un tableau des versions datées avec un badge « En vigueur au JJ/MM/AAAA » ; Échap la ferme et rend le focus au bouton « Détail ». Entrée de menu « Codes de taxe » avec l'icône `card`, après « Plan de comptes ». axe-core (WCAG 2.0 à 2.2 A et AA) : aucune violation sur la liste à 1280 et 375 px ni sur la fenêtre (pile jetable, 2026-12-18).
+
 ## « Nouveau compte » du plan de comptes de la Finance (2026-12-15, D116), sans changement de version
 Bouton « Nouveau compte » dans l'en-tête de l'écran « Plan de comptes », visible seulement avec le droit `finance.accounts.create` (administrateur des comptes, compte de secours), et fenêtre « Nouveau compte » sur le composant commun `Modal` : numéro, libellé, cases « collectif » et « lettrable », erreurs en tête (`role="alert"`), création annoncée (`role="status"`). L'encadré « plan provisoire » est retiré : le plan du RAF est validé (D116). Aucun nouveau composant, jeton ni couleur.
 
