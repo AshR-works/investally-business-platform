@@ -1,8 +1,17 @@
-import { api } from '@investally/ui/lib/api';
+import { api, ApiError } from '@investally/ui/lib/api';
 import { dateCourte } from './exercices';
 
 /** Droit de consultation des codes de taxe et de leurs taux (R1e-1, D118, D119). */
 export const DROIT_TAXES = 'finance.taxes.read';
+
+/**
+ * Erreur de lecture des codes de taxe. Un refus (403) remplace toute la liste : sans lui, l'écran affichait sous le refus une liste vide
+ * « le classeur du RAF n'a pas encore été importé », fausse pour un compte qui n'a simplement pas le droit (relevé du 2026-12-20).
+ */
+export const erreurTaxes = (error: unknown): { message: string; refus: boolean } =>
+  error instanceof ApiError && error.status === 403
+    ? { message: 'Votre compte n’a pas le droit de consulter les codes de taxe.', refus: true }
+    : { message: 'Les codes de taxe ne peuvent pas être chargés. Réessayez dans un instant.', refus: false };
 
 export type Sens = 'VENTE' | 'ACHAT' | 'POUR_COMPTE' | 'RETENUE';
 export type Exigibilite = 'LIVRAISON' | 'ENCAISSEMENT' | 'DEDOUANEMENT';
