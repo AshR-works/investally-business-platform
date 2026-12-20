@@ -43,6 +43,10 @@ const ROUTES_SOCIETE: ReadonlyArray<{ methode: 'GET' | 'POST' | 'PUT' | 'DELETE'
   { methode: 'POST', chemin: '/dossiers/:dossierId/taxes', corps: {} },
   { methode: 'POST', chemin: '/dossiers/:dossierId/taxes/:codeId/versions', corps: {} },
   { methode: 'PUT', chemin: '/dossiers/:dossierId/taxes/:codeId/etat', corps: {} },
+  { methode: 'GET', chemin: '/dossiers/:dossierId/modeles' },
+  { methode: 'POST', chemin: '/dossiers/:dossierId/modeles', corps: {} },
+  { methode: 'PUT', chemin: '/dossiers/:dossierId/modeles/:modeleId', corps: {} },
+  { methode: 'PUT', chemin: '/dossiers/:dossierId/modeles/:modeleId/etat', corps: {} },
   { methode: 'GET', chemin: '/dossiers/:dossierId/tolerance-taxe' },
   { methode: 'PUT', chemin: '/dossiers/:dossierId/tolerance-taxe', corps: {} },
 ];
@@ -97,6 +101,7 @@ describeDb('Groupe Investally : rattachement et habilitations (G-a)', () => {
       .replace(':dossierId', dossierId)
       .replace(':pieceId', randomUUID())
       .replace(':codeId', randomUUID())
+      .replace(':modeleId', randomUUID())
       .replace(':edition', 'balance')
       .replace(':format', 'pdf');
 
