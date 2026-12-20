@@ -1,6 +1,6 @@
 # Arbitrage : modèles d'écritures de la Finance
 
-*2026-12-20 · **décision attendue** de la direction produit · en application de D114 (ergonomie de saisie inspirée de l'application du RAF) · lots précédents : R1f-1 (saisie rapide, duplication, D123), G-c (société choisie, D129)*
+*2026-12-20 · **décidé : option B avec les sous-décisions recommandées (D130)** · en application de D114 (ergonomie de saisie inspirée de l'application du RAF) · lots précédents : R1f-1 (saisie rapide, duplication, D123), G-c (société choisie, D129)*
 
 ## Contexte
 D114 a placé les **modèles d'écritures** dans R1, avec le reste de l'ergonomie de saisie. Un modèle est une pièce type que l'on rappelle pour ne pas ressaisir les mêmes comptes chaque mois : loyer, salaires, abonnements, frais bancaires, dotations. R1f-1 a déjà livré la **duplication** d'une pièce existante, qui couvre une partie du besoin.
@@ -93,5 +93,7 @@ Calculs :
    - (a) un modèle se désactive et se réactive, jamais supprimé ; chaque changement est audité (ancienne et nouvelle valeur) ;
    - (b) suppression possible d'un modèle jamais utilisé.
 
-## Décision attendue
-« **B** » avec les sous-décisions recommandées (1a, 2a, 3a, 4a, 5a), ou une autre combinaison (« A », « C », « D », « B avec 2b »…).
+## Décision
+**Décidé le 2026-12-20 par la direction produit : « B, recommandations »** (D130), soit B avec 1a, 2a, 3a, 4a et 5a.
+
+Question posée : « **B** » avec les sous-décisions recommandées (1a, 2a, 3a, 4a, 5a), ou une autre combinaison (« A », « C », « D », « B avec 2b »…).
