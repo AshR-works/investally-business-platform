@@ -44,6 +44,7 @@ import {
   versionEnVigueur,
   versionVide,
 } from '../../../lib/taxes';
+import { useSociete } from '../../../components/societe-context';
 
 const compte = (c: { numero: string; libelle: string } | null): string => (c ? `${c.numero} ${c.libelle}` : '—');
 
@@ -56,7 +57,7 @@ export default function Taxes() {
   const { profile } = useAuth();
   const peutTenir = can(profile, DROIT_TENIR_TAXES);
   const [dossiers, setDossiers] = useState<Dossier[] | null>(null);
-  const [dossierId, setDossierId] = useState('');
+  const { dossierId } = useSociete();
   const [date, setDate] = useState(aujourdhui());
   const [sens, setSens] = useState('');
   const [recherche, setRecherche] = useState('');
@@ -84,7 +85,6 @@ export default function Taxes() {
       .then((liste) => {
         if (!actif) return;
         setDossiers(liste);
-        setDossierId(liste[0]?.id ?? '');
       })
       .catch((error: unknown) => actif && signaler(error));
     return () => {
@@ -220,18 +220,6 @@ export default function Taxes() {
             <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
               {chargement ? 'Chargement…' : `${visibles.length} code${visibles.length > 1 ? 's' : ''}`}
             </p>
-            {dossiers.length > 1 && (
-              <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
-                Dossier
-                <select value={dossierId} onChange={(e) => setDossierId(e.target.value)} style={{ width: 'auto', marginTop: 0 }}>
-                  {dossiers.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.raisonSociale}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
             <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
               Taux en vigueur au
               <input

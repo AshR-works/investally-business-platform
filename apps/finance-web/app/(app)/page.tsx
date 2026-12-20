@@ -1,110 +1,97 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { AFaire, AVenir, EnteteAccueil, ModulesParRubrique } from '@investally/ui/components/accueil';
 import { Card } from '@investally/ui/components/data/card';
-import { PageHeader } from '@investally/ui/components/data/page-header';
-import { ApiError } from '@investally/ui/lib/api';
 import { useAuth } from '@investally/ui/lib/auth-context';
-import { roleLabel } from '@investally/ui/lib/permissions';
-import { droitLisible, ETAPES, type Espace, lireEspace } from '../../lib/espace';
-
-type Etat = { kind: 'chargement' } | { kind: 'pret'; espace: Espace } | { kind: 'erreur'; message: string };
+import { useSociete } from '../../components/societe-context';
+import { cartesAFaire, contexteAccueil, MODULES_A_VENIR, phraseIntegrite, prenomDe, rubriquesDeLAccueil } from '../../lib/accueil';
+import { visibleNav } from '../../lib/nav';
+import { CHOIX_GROUPE, LIBELLE_GROUPE } from '../../lib/societe';
 
 /**
- * Accueil de la plateforme Finance (D100, R1a-1). L'API Finance confirme l'entrée (jeton Finance, session active, second facteur,
- * droit `finance.workspace.read`) ; la page dit qui est connecté, avec quels rôles et droits, et ce qui arrivera, étape par étape.
- * Aucun écran comptable n'existe encore.
+ * Accueil de la plateforme Finance (G-c, D125, patron d'accueil commun ; D124 G-9) : salutation, société choisie et exercice en cours,
+ * « À faire » à chiffres réels (mes brouillons, pièces à valider, intégrité), modules par rubrique selon les droits, « À venir » grisé.
+ * En vue « Groupe Investally », une carte par société. Les compteurs viennent d'un seul appel ; sans eux, l'accueil reste utilisable.
  */
 export default function AccueilFinance() {
   const { profile } = useAuth();
-  const [etat, setEtat] = useState<Etat>({ kind: 'chargement' });
+  const { accueil, erreur, choix, societe, choisir, recharger } = useSociete();
+  const groupe = choix === CHOIX_GROUPE;
 
+  // Chiffres frais en revenant sur l'accueil (après une saisie ou une validation ailleurs) ; au premier chargement, la coque les lit déjà.
+  const dejaCharge = useRef(accueil !== null);
   useEffect(() => {
-    let actif = true;
-    lireEspace()
-      .then((espace) => actif && setEtat({ kind: 'pret', espace }))
-      .catch((error: unknown) => {
-        if (!actif) return;
-        const message =
-          error instanceof ApiError && error.status === 403
-            ? 'Votre compte n’a pas de droit sur la plateforme Finance. Demandez un rôle Finance à l’administrateur des comptes.'
-            : 'La plateforme Finance ne répond pas. Réessayez dans un instant.';
-        setEtat({ kind: 'erreur', message });
-      });
-    return () => {
-      actif = false;
-    };
-  }, []);
+    if (dejaCharge.current) void recharger();
+  }, [recharger]);
 
   return (
     <>
-      <PageHeader
-        eyebrow="Plateforme Finance"
-        title="Accueil"
-        description="La plateforme Finance est en construction : la connexion, les rôles et le journal d’audit sont en place, les écrans comptables arrivent étape par étape."
-      />
+      <EnteteAccueil domaine="Finance" prenom={prenomDe(profile?.displayName)} contexte={contexteAccueil(accueil, choix, societe)} />
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
-          <div className="px-4 py-3">
-            <h2>Votre accès</h2>
-            {etat.kind === 'chargement' && (
-              <p role="status" className="hint">
-                Vérification de votre accès…
-              </p>
-            )}
-            {etat.kind === 'erreur' && (
-              <p role="alert" className="error">
-                {etat.message}
-              </p>
-            )}
-            {etat.kind === 'pret' && (
-              <>
-                <p role="status" className="notice">
-                  Accès confirmé par la plateforme Finance.
-                </p>
-                <dl className="m-0 grid gap-3">
-                  <div>
-                    <dt className="font-semibold">Personne connectée</dt>
-                    <dd className="m-0">{profile?.displayName}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold">Rôles</dt>
-                    <dd className="m-0">{profile?.roles.map(roleLabel).join(', ') || 'Aucun'}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold">Droits sur cette plateforme</dt>
-                    <dd className="m-0">
-                      <ul className="m-0 pl-5">
-                        {etat.espace.droits.map((droit) => (
-                          <li key={droit}>{droitLisible(droit)}</li>
-                        ))}
-                      </ul>
-                    </dd>
-                  </div>
-                </dl>
-                <p className="hint">Sans geste pendant une heure, vous êtes déconnecté (un avertissement s’affiche deux minutes avant).</p>
-              </>
-            )}
-          </div>
-        </Card>
+      {erreur && (
+        <p role="alert" className="error">
+          Les chiffres de l’accueil ne peuvent pas être chargés. Les modules restent accessibles ci-dessous.
+        </p>
+      )}
+      {!accueil && !erreur && (
+        <p role="status" className="hint">
+          Chargement des chiffres…
+        </p>
+      )}
+      {accueil && accueil.societes.length === 0 && (
+        <p className="hint">Aucune société ne vous est ouverte. Demandez une habilitation à l’administrateur des comptes.</p>
+      )}
 
-        <Card>
-          <div className="px-4 py-3">
-            <h2>Ce qui arrive</h2>
-            <ol className="m-0 grid gap-3 pl-5">
-              {ETAPES.map((etape) => (
-                <li key={etape.code}>
-                  <strong>
-                    {etape.code} — {etape.titre}
-                  </strong>
-                  <span className="block text-ink-2">{etape.contenu}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </Card>
-      </div>
+      {accueil && !groupe && societe && <AFaire cartes={cartesAFaire(societe)} vide="Rien à faire pour cette société." />}
+
+      {accueil && groupe && (
+        <section aria-labelledby="accueil-groupe" className="mt-2">
+          <h2 id="accueil-groupe" className="mb-3 text-lg">
+            {LIBELLE_GROUPE} : {accueil.societes.length} sociétés
+          </h2>
+          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-4 p-0">
+            {accueil.societes.map((s) => (
+              <li key={s.id}>
+                <Card className="h-full">
+                  <div className="flex h-full flex-col gap-2 px-5 py-4">
+                    <h3 className="m-0 text-base">{s.raisonSociale}</h3>
+                    <p className="m-0 text-xs text-ink-2">{s.teteDeGroupe ? 'Tête de groupe' : 'Société rattachée'}</p>
+                    <dl className="m-0 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
+                      {s.mesBrouillons !== null && (
+                        <>
+                          <dt>Mes brouillons</dt>
+                          <dd className="m-0 text-right font-semibold">{s.mesBrouillons}</dd>
+                        </>
+                      )}
+                      {s.aValider !== null && (
+                        <>
+                          <dt>Pièces à valider</dt>
+                          <dd className="m-0 text-right font-semibold">{s.aValider}</dd>
+                        </>
+                      )}
+                      {s.integrite && (
+                        <>
+                          <dt>Intégrité</dt>
+                          <dd className="m-0 text-right font-semibold">{phraseIntegrite(s.integrite.etat)}</dd>
+                        </>
+                      )}
+                    </dl>
+                    <div className="mt-auto pt-2">
+                      <button type="button" className="secondary" onClick={() => choisir(s.id)} aria-label={`Ouvrir ${s.raisonSociale}`}>
+                        Ouvrir
+                      </button>
+                    </div>
+                  </div>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <ModulesParRubrique rubriques={rubriquesDeLAccueil(visibleNav(profile))} />
+      <AVenir modules={MODULES_A_VENIR} />
     </>
   );
 }

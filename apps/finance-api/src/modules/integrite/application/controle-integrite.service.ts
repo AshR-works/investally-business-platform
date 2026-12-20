@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ActorContext, CLOCK, Clock, DomainError, UNIT_OF_WORK, UnitOfWork } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
 import type { ControleChaine } from '../domain/controle-chaine';
-import { AlerteIntegrite, alertesIntegrite } from '../domain/alerte-integrite';
+import { AlerteIntegrite, alertesIntegrite, EtatIntegriteSociete, etatsIntegrite } from '../domain/alerte-integrite';
 import { CONTROLES_CHAINE, ControlesChaine } from './ports';
 
 /** Acteur des contrôles lancés par la tâche de nuit du serveur (aucun compte, aucune session). */
@@ -48,6 +48,11 @@ export class ControleIntegriteService {
   /** Alertes d'intégrité en cours (D223, D104) : dernier contrôle en défaut, ou aucun contrôle depuis 48 h. */
   async alertes(): Promise<AlerteIntegrite[]> {
     return alertesIntegrite(await this.controles.etatsDesDossiers(), this.clock.now());
+  }
+
+  /** État d'intégrité de chaque société (accueil, G-c) : mêmes règles que les alertes, plus CONFORME et EN_ATTENTE. */
+  async etats(): Promise<EtatIntegriteSociete[]> {
+    return etatsIntegrite(await this.controles.etatsDesDossiers(), this.clock.now());
   }
 
   /** `dossierIds` : sociétés du périmètre de l'appelant (D124) ; absent pour tout le groupe. */

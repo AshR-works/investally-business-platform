@@ -27,6 +27,7 @@ import {
 } from '../../../lib/editions';
 import { dateCourte, type Exercice, lireExercices } from '../../../lib/exercices';
 import { type Dossier, lireDossiers } from '../../../lib/plan-comptable';
+import { useSociete } from '../../../components/societe-context';
 
 const message = (error: unknown, defaut: string): string => (error instanceof ApiError && error.status !== 500 && error.message ? error.message : defaut);
 const aujourdhui = (): string => new Date().toISOString().slice(0, 10);
@@ -43,7 +44,7 @@ export default function Editions() {
   const { profile } = useAuth();
   const peutExporter = can(profile, DROIT_EXPORTER);
   const [dossiers, setDossiers] = useState<Dossier[] | null>(null);
-  const [dossierId, setDossierId] = useState('');
+  const { dossierId } = useSociete();
   const [exercices, setExercices] = useState<Exercice[]>([]);
   const [journaux, setJournaux] = useState<Journal[]>([]);
   const [nom, setNom] = useState<NomEdition>('balance');
@@ -57,7 +58,6 @@ export default function Editions() {
     lireDossiers()
       .then((liste) => {
         setDossiers(liste);
-        setDossierId(liste[0]?.id ?? '');
       })
       .catch((error: unknown) => setErreur(message(error, 'Les dossiers ne peuvent pas être chargés.')));
   }, []);
@@ -156,18 +156,6 @@ export default function Editions() {
             </Toolbar>
             <div className="px-4 py-3">
               <div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] items-end gap-3">
-                {dossiers.length > 1 && (
-                  <label>
-                    Dossier
-                    <select value={dossierId} onChange={(e) => setDossierId(e.target.value)}>
-                      {dossiers.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.raisonSociale}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
                 <label>
                   Exercice
                   <select

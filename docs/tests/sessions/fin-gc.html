@@ -1,0 +1,34 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test de session : G-c (choix de la société et accueil Finance)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test de session : G-c (choix de la société et accueil Finance)</h1>
+<p><em>2026-12-20 · branche <code>sprint/fin-gc-societe-et-accueil</code> · <a href="../../SPRINT-FIN-GC-RECETTE.html">recette</a> · décisions D124 (G-9), D125, D129 · écran : <a href="../interfaces/71-accueil-finance.html">fiche 71</a> (scénarios 14 à 20)</em></p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Scénario</th><th>Comment le jouer</th><th>Attendu</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>1</td><td>Compteurs de l'accueil</td><td><code>node apps/finance-api/scripts/test-db.mjs --tests=accueil</code></td><td>Mes brouillons (créés ou modifiés), pièces des autres à valider, validées exclues, par société</td><td>✅</td></tr>
+<tr><td>2</td><td>Périmètre</td><td>Même commande</td><td>Société hors habilitation jamais montrée ; portée groupe : toutes, <code>groupe</code> vrai</td><td>✅</td></tr>
+<tr><td>3</td><td>Droits</td><td>Même commande</td><td>Chaque chiffre derrière son droit ; huit rôles ; 401 ; 403 sans rôle Finance</td><td>✅</td></tr>
+<tr><td>4</td><td>Intégrité</td><td>Même commande</td><td>Conforme, en défaut, sans contrôle récent, premier contrôle à venir</td><td>✅</td></tr>
+<tr><td>5</td><td>Choix de la société et vue groupe</td><td>Pile jetable, <code>finance@</code> puis <code>saisie@</code></td><td>Liste avec « Groupe Investally », choix gardé, « Choisissez une société » en vue groupe, pas de liste pour une seule société</td><td>✅ (captures <code>gc-01</code> à <code>gc-06</code>, axe 0 violation)</td></tr>
+<tr><td>6</td><td>Accueil et « Mon compte »</td><td>Même pile</td><td>« À faire », modules par rubrique, « À venir », aucun code d'étape ; droits dans « Mon compte »</td><td>✅</td></tr>
+<tr><td>7</td><td>Mutants et non-régression</td><td><code>python scripts/mutants/fin-gc-societe-et-accueil.py</code>, <code>pnpm run ci</code></td><td>Tous tués ; tout passe</td><td>✅ 17 / 17 ; types, architecture, mise en forme et ESLint verts ; tests verts dans tous les paquets (sauf <code>apps/api</code>, sans test trouvé dans le dossier de travail)</td></tr>
+</tbody></table></div></main></body></html>

@@ -22,6 +22,7 @@ import {
   type NouveauCompte,
   ouiNon,
 } from '../../../lib/plan-comptable';
+import { useSociete } from '../../../components/societe-context';
 
 const COLONNES: Column<Compte>[] = [
   { id: 'numero', header: 'Numéro', cell: (c) => <span className="font-mono">{c.numero}</span>, nowrap: true, weight: 0.6 },
@@ -62,7 +63,7 @@ export default function PlanComptable() {
   const [annonce, setAnnonce] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
   const [dossiers, setDossiers] = useState<Dossier[] | null>(null);
-  const [dossierId, setDossierId] = useState('');
+  const { dossierId } = useSociete();
   const [classe, setClasse] = useState('');
   const [recherche, setRecherche] = useState('');
   const [comptes, setComptes] = useState<Compte[]>([]);
@@ -75,7 +76,6 @@ export default function PlanComptable() {
       .then((liste) => {
         if (!actif) return;
         setDossiers(liste);
-        setDossierId(liste[0]?.id ?? '');
       })
       .catch((error: unknown) => actif && setErreur(message(error)));
     return () => {
@@ -135,18 +135,6 @@ export default function PlanComptable() {
             <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
               {chargement ? 'Chargement…' : `${comptes.length} compte${comptes.length > 1 ? 's' : ''}`}
             </p>
-            {dossiers.length > 1 && (
-              <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
-                Dossier
-                <select value={dossierId} onChange={(e) => setDossierId(e.target.value)} style={{ width: 'auto', marginTop: 0 }}>
-                  {dossiers.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.raisonSociale}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
             <SearchField label="Rechercher un compte (numéro ou libellé)" onSearch={setRecherche} />
           </Toolbar>
           <DataTable

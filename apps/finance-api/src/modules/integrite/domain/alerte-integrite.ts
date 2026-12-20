@@ -41,3 +41,26 @@ export function alertesIntegrite(etats: readonly EtatDossier[], maintenant: Date
   }
   return alertes;
 }
+
+/**
+ * État d'intégrité d'une société, pour l'accueil (G-c, D125) : CONFORME (dernier contrôle sans défaut, récent), DEFAUT, SANS_CONTROLE
+ * (pas de contrôle depuis `DELAI_SANS_CONTROLE_H` heures) ou EN_ATTENTE (société plus récente que ce délai, jamais contrôlée). Mêmes
+ * règles que l'alerte : DEFAUT et SANS_CONTROLE sont exactement les alertes en cours.
+ */
+export type EtatIntegrite = 'CONFORME' | 'DEFAUT' | 'SANS_CONTROLE' | 'EN_ATTENTE';
+
+export interface EtatIntegriteSociete {
+  dossierId: string;
+  etat: EtatIntegrite;
+  /** Date du dernier contrôle (null si jamais contrôlée). */
+  lanceLe: Date | null;
+}
+
+export function etatsIntegrite(etats: readonly EtatDossier[], maintenant: Date): EtatIntegriteSociete[] {
+  const enAlerte = new Map(alertesIntegrite(etats, maintenant).map((a) => [a.dossierId, a.raison]));
+  return etats.map((e) => ({
+    dossierId: e.dossierId,
+    etat: enAlerte.get(e.dossierId) ?? (e.dernier ? 'CONFORME' : 'EN_ATTENTE'),
+    lanceLe: e.dernier?.lanceLe ?? null,
+  }));
+}

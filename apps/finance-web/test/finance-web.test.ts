@@ -2,8 +2,11 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Profile } from '@investally/ui/lib/types';
-import { droitLisible, ETAPES, FINANCE_IDLE_MINUTES } from '../lib/espace';
-import { activeNav, FINANCE_NAV, visibleNav } from '../lib/nav';
+import { droitLisible, FINANCE_IDLE_MINUTES } from '../lib/espace';
+import { cartesAFaire, contexteAccueil, MODULES_A_VENIR, prenomDe, rubriquesDeLAccueil } from '../lib/accueil';
+import { type Accueil, CHOIX_GROUPE, choixInitial, demandeUneSociete, optionsDuChoix, type SocieteAccueil } from '../lib/societe';
+import { statutDemande } from '../lib/ecritures';
+import { rolePrincipal, activeNav, FINANCE_NAV, visibleNav } from '../lib/nav';
 import { AlerteIntegrite, conduiteATenir, DROIT_ALERTES, ligneAlerte, titreAlertes } from '../lib/integrite';
 import {
   actionsPossibles,
@@ -88,16 +91,17 @@ const profile = (grants: [string, 'OWN' | 'TEAM' | 'ALL'][]): Profile => ({
 });
 
 describe('menu de l’application Finance (D100, R1a-1)', () => {
-  it('chaque entrée derrière son droit : accueil, dossier et exercices (R1b-2), écritures (R1c), éditions (R1d), plan de comptes (R1b-1), codes de taxe (R1e-1b), sociétés du groupe (G-b)', () => {
-    expect(FINANCE_NAV.map((i) => [i.id, i.href, i.permission])).toEqual([
-      ['accueil', '/', 'finance.workspace.read'],
-      ['exercices', '/exercices', 'finance.fiscalyear.read'],
-      ['ecritures', '/ecritures', 'finance.entry.read'],
-      ['editions', '/editions', 'finance.report.read'],
-      ['plan-comptable', '/plan-comptable', 'finance.accounts.read'],
-      ['taxes', '/taxes', 'finance.taxes.read'],
-      ['societes', '/societes', 'finance.companies.manage'],
+  it('chaque entrée derrière son droit, rangée dans sa rubrique (G-c, D125) : saisie, consultation, paramétrage', () => {
+    expect(FINANCE_NAV.map((i) => [i.id, i.href, i.permission, i.rubrique ?? null])).toEqual([
+      ['accueil', '/', 'finance.workspace.read', null],
+      ['ecritures', '/ecritures', 'finance.entry.read', 'Saisie'],
+      ['editions', '/editions', 'finance.report.read', 'Consultation'],
+      ['exercices', '/exercices', 'finance.fiscalyear.read', 'Paramétrage'],
+      ['plan-comptable', '/plan-comptable', 'finance.accounts.read', 'Paramétrage'],
+      ['taxes', '/taxes', 'finance.taxes.read', 'Paramétrage'],
+      ['societes', '/societes', 'finance.companies.manage', 'Paramétrage'],
     ]);
+    expect(FINANCE_NAV.find((i) => i.id === 'exercices')?.label).toBe('Société et exercices');
     expect(visibleNav(profile([['finance.workspace.read', 'ALL']])).map((i) => i.id)).toEqual(['accueil']);
     expect(
       visibleNav(
@@ -110,7 +114,7 @@ describe('menu de l’application Finance (D100, R1a-1)', () => {
           ['finance.taxes.read', 'ALL'],
         ]),
       ).map((i) => i.id),
-    ).toEqual(['accueil', 'exercices', 'ecritures', 'editions', 'plan-comptable', 'taxes']);
+    ).toEqual(['accueil', 'ecritures', 'editions', 'exercices', 'plan-comptable', 'taxes']);
     expect(activeNav(FINANCE_NAV, '/taxes')?.id).toBe('taxes');
     expect(activeNav(FINANCE_NAV, '/plan-comptable')?.id).toBe('plan-comptable');
     expect(activeNav(FINANCE_NAV, '/exercices')?.id).toBe('exercices');
@@ -144,9 +148,126 @@ describe('accueil', () => {
     // Chaque droit Finance du catalogue a son libellé (D103 : contrôle d'intégrité).
     for (const p of PERMISSIONS.filter((x) => x.module === 'finance')) expect([p.code, droitLisible(p.code) !== p.code]).toEqual([p.code, true]);
   });
-  it('annonce les cinq étapes R1 à R5, sans date', () => {
-    expect(ETAPES.map((e) => e.code)).toEqual(['R1', 'R2', 'R3', 'R4', 'R5']);
-    expect(ETAPES.map((e) => e.contenu).join(' ')).not.toMatch(/\b20\d\d\b/);
+});
+
+const societe = (s: Partial<SocieteAccueil> & { id: string }): SocieteAccueil => ({
+  raisonSociale: s.id,
+  teteDeGroupe: false,
+  exercice: null,
+  mesBrouillons: null,
+  aValider: null,
+  integrite: null,
+  ...s,
+});
+const groupe = (portee: boolean): Accueil => ({
+  groupe: portee,
+  societes: [societe({ id: 'inv', raisonSociale: 'Investally', teteDeGroupe: true }), societe({ id: 'stu', raisonSociale: 'Investudy' })],
+});
+
+describe('société choisie (G-c, D124 G-9)', () => {
+  it('au chargement : le choix mémorisé s’il est encore permis, sinon la tête de groupe', () => {
+    expect(choixInitial(groupe(false), null)).toBe('inv');
+    expect(choixInitial(groupe(false), 'stu')).toBe('stu');
+    expect(choixInitial(groupe(false), 'inconnue')).toBe('inv');
+    // Le groupe n'est permis qu'à la portée groupe : un choix mémorisé d'une autre session ne l'ouvre pas.
+    expect(choixInitial(groupe(false), CHOIX_GROUPE)).toBe('inv');
+    expect(choixInitial(groupe(true), CHOIX_GROUPE)).toBe(CHOIX_GROUPE);
+    expect(choixInitial({ groupe: true, societes: [] }, null)).toBe('');
+    expect(choixInitial({ groupe: false, societes: [societe({ id: 'stu' })] }, null)).toBe('stu');
+  });
+  it('options de l’en-tête : aucune pour une seule société ; « Groupe Investally » en tête pour la portée groupe seulement', () => {
+    expect(optionsDuChoix({ groupe: true, societes: [societe({ id: 'inv', teteDeGroupe: true })] })).toEqual([]);
+    expect(optionsDuChoix(groupe(false)).map((o) => o.value)).toEqual(['inv', 'stu']);
+    expect(optionsDuChoix(groupe(true))).toEqual([
+      { value: CHOIX_GROUPE, label: 'Groupe Investally' },
+      { value: 'inv', label: 'Investally' },
+      { value: 'stu', label: 'Investudy' },
+    ]);
+  });
+  it('en vue groupe, les écrans d’une société demandent de choisir la société ; l’accueil, « Mon compte » et les sociétés restent', () => {
+    for (const ecran of ['/ecritures', '/editions', '/exercices', '/plan-comptable', '/taxes'])
+      expect([ecran, demandeUneSociete(CHOIX_GROUPE, ecran)]).toEqual([ecran, true]);
+    for (const ecran of ['/', '/compte', '/societes']) expect([ecran, demandeUneSociete(CHOIX_GROUPE, ecran)]).toEqual([ecran, false]);
+    expect(demandeUneSociete('inv', '/ecritures')).toBe(false);
+  });
+  it('les cinq écrans d’une société prennent la société de l’en-tête, sans choix propre ; la coque garde le choix et la garde', () => {
+    for (const ecran of ['ecritures', 'editions', 'exercices', 'plan-comptable', 'taxes']) {
+      const source = read(join(app, 'app/(app)', ecran, 'page.tsx'));
+      expect([ecran, source.includes('const { dossierId } = useSociete();')]).toEqual([ecran, true]);
+      expect([ecran, source.includes('setDossierId')]).toEqual([ecran, false]);
+    }
+    const coque = read(join(app, 'components', 'finance-shell.tsx'));
+    expect(coque).toContain('{demandeUneSociete(choix, pathname) ? <ChoixSocieteRequis /> : children}');
+    expect(coque).toContain('<ChoixSociete />');
+    const contexte = read(join(app, 'components', 'societe-context.tsx'));
+    expect(contexte).toContain('window.sessionStorage.setItem(CLE_CHOIX, valeur)');
+    expect(contexte).not.toContain('localStorage');
+    expect(read(join(app, 'app/(app)', 'layout.tsx'))).toContain('<SocieteProvider>');
+  });
+  it('cartes « À faire » de l’accueil : un « ?statut=BROUILLON » ouvre la liste filtrée', () => {
+    expect(statutDemande('?statut=BROUILLON')).toBe('BROUILLON');
+    expect(statutDemande('?statut=VALIDEE&x=1')).toBe('VALIDEE');
+    expect(statutDemande('?statut=AUTRE')).toBe('');
+    expect(statutDemande('')).toBe('');
+  });
+});
+
+describe('accueil Finance (G-c, D125)', () => {
+  it('« Bonjour » avec le prénom, puis la société et son exercice, ou la vue groupe', () => {
+    expect(prenomDe('Rose Responsable')).toBe('Rose');
+    expect(prenomDe(undefined)).toBe('');
+    const s = societe({ id: 'inv', raisonSociale: 'Investally', exercice: { id: 'e', debut: '2026-01-01', fin: '2026-12-31' } });
+    expect(contexteAccueil({ groupe: false, societes: [s] }, 'inv', s)).toBe('Investally · exercice du 01/01/2026 au 31/12/2026');
+    expect(contexteAccueil({ groupe: false, societes: [s] }, 'inv', { ...s, exercice: null })).toBe('Investally · aucun exercice ouvert');
+    expect(contexteAccueil(groupe(true), CHOIX_GROUPE, null)).toBe('Groupe Investally · 2 sociétés');
+    expect(contexteAccueil(null, '', null)).toBeUndefined();
+  });
+  it('« À faire » : une carte par chiffre que le serveur a renvoyé (null = pas le droit), chacune vers sa liste', () => {
+    expect(cartesAFaire(societe({ id: 'x' }))).toEqual([]);
+    const cartes = cartesAFaire(societe({ id: 'x', mesBrouillons: 2, aValider: 3, integrite: { etat: 'DEFAUT', lanceLe: '2026-12-19T02:00:00Z' } }));
+    expect(cartes.map((c) => [c.id, c.valeur, c.href ?? null, c.ton ?? 'neutre'])).toEqual([
+      ['mes-brouillons', '2', '/ecritures?statut=BROUILLON', 'neutre'],
+      ['a-valider', '3', '/ecritures?statut=BROUILLON', 'attention'],
+      ['integrite', 'En défaut', null, 'alerte'],
+    ]);
+    expect(cartes[0].detail).toBe('2 pièces créées ou modifiées par vous');
+    expect(cartes[2].detail).toBe('Dernier contrôle le 19/12/2026');
+    const calme = cartesAFaire(societe({ id: 'x', mesBrouillons: 0, aValider: 0, integrite: { etat: 'CONFORME', lanceLe: null } }));
+    expect(calme.map((c) => [c.valeur, c.ton ?? 'neutre'])).toEqual([
+      ['0', 'neutre'],
+      ['0', 'neutre'],
+      ['Conforme', 'ok'],
+    ]);
+    expect(cartesAFaire(societe({ id: 'x', integrite: { etat: 'SANS_CONTROLE', lanceLe: null } }))[0]).toMatchObject({
+      valeur: 'Pas de contrôle récent',
+      ton: 'alerte',
+    });
+    expect(cartesAFaire(societe({ id: 'x', integrite: { etat: 'EN_ATTENTE', lanceLe: null } }))[0]).toMatchObject({ valeur: 'Premier contrôle à venir' });
+  });
+  it('modules par rubrique, selon les droits du menu ; « À venir » sans code d’étape ni de décision', () => {
+    const items = visibleNav(
+      profile([
+        ['finance.workspace.read', 'ALL'],
+        ['finance.entry.read', 'ALL'],
+        ['finance.taxes.read', 'ALL'],
+      ]),
+    );
+    expect(rubriquesDeLAccueil(items).map((r) => [r.rubrique, r.tuiles.map((t) => t.id)])).toEqual([
+      ['Saisie', ['ecritures']],
+      ['Paramétrage', ['taxes']],
+    ]);
+    const textes = [...MODULES_A_VENIR.map((m) => `${m.libelle} ${m.description}`), ...FINANCE_NAV.map((i) => i.description ?? '')].join(' ');
+    expect(textes).not.toMatch(/\bR[1-5]\b|\bD\d{3}\b|\b20\d\d\b/);
+    expect(MODULES_A_VENIR.map((m) => m.libelle)).toEqual(['Tiers et facturation', 'Dépenses', 'Trésorerie']);
+  });
+  it('la liste brute des droits quitte l’accueil pour « Mon compte » ; l’en-tête ne montre que le rôle principal', () => {
+    const accueil = read(join(app, 'app/(app)', 'page.tsx'));
+    expect(accueil).not.toContain('droitLisible');
+    expect(accueil).not.toContain('ETAPES');
+    expect(read(join(app, 'app/(app)', 'compte', 'page.tsx'))).toContain('<AccountScreen complement={<DroitsFinance />} />');
+    expect(rolePrincipal(['FIN_VIEWER', 'FIN_MANAGER', 'ACCOUNTS_ADMIN'])).toEqual({ principal: 'FIN_MANAGER', autres: 2 });
+    expect(rolePrincipal(['ROLE_INCONNU', 'FIN_CLERK'])).toEqual({ principal: 'FIN_CLERK', autres: 1 });
+    expect(rolePrincipal([])).toEqual({ principal: null, autres: 0 });
   });
 });
 
@@ -682,10 +803,11 @@ describe('éditions (R1d)', () => {
 
 describe('mise en page relevée sur les captures du 2026-12-15', () => {
   const page = (chemin: string) => read(join(app, 'app/(app)', chemin));
-  it('accueil : le contenu des deux cadres a sa marge intérieure (le cadre commun n’en a pas)', () => {
+  it('accueil : chaque cadre a sa marge intérieure (le cadre commun n’en a pas ; G-c : cartes des sociétés en vue groupe)', () => {
     const source = page('page.tsx');
-    expect(source.match(/<Card>/g)).toHaveLength(2);
-    expect(source.match(/<Card>\s*<div className="px-4 py-3">/g)).toHaveLength(2);
+    const cadres = source.match(/<Card[^>]*>/g) ?? [];
+    expect(cadres.length).toBeGreaterThan(0);
+    expect(source.match(/<Card[^>]*>\s*<div className="[^"]*\bp[xy]-\d/g)).toHaveLength(cadres.length);
   });
   it('éditions : filtres, boutons et résultat ont leur marge ; le choix de l’exercice tient sur sa largeur', () => {
     const source = page('editions/page.tsx');

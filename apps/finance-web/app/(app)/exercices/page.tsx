@@ -22,6 +22,7 @@ import {
   peutOuvrirEncore,
 } from '../../../lib/exercices';
 import { type Dossier, lireDossiers } from '../../../lib/plan-comptable';
+import { useSociete } from '../../../components/societe-context';
 
 const message = (error: unknown, defaut: string): string => (error instanceof ApiError && error.status !== 500 && error.message ? error.message : defaut);
 
@@ -32,7 +33,7 @@ const message = (error: unknown, defaut: string): string => (error instanceof Ap
 export default function Exercices() {
   const { profile } = useAuth();
   const [dossiers, setDossiers] = useState<Dossier[] | null>(null);
-  const [dossierId, setDossierId] = useState('');
+  const { dossierId } = useSociete();
   const [dossier, setDossier] = useState<DossierDetail | null>(null);
   const [exercices, setExercices] = useState<Exercice[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -43,7 +44,6 @@ export default function Exercices() {
     lireDossiers()
       .then((liste) => {
         setDossiers(liste);
-        setDossierId(liste[0]?.id ?? '');
       })
       .catch((error: unknown) => setErreur(message(error, 'Les dossiers ne peuvent pas être chargés.')));
   }, []);
@@ -79,18 +79,6 @@ export default function Exercices() {
         </p>
       )}
       {dossiers && dossiers.length === 0 && <p className="hint">Aucun dossier comptable n’existe encore.</p>}
-      {dossiers && dossiers.length > 1 && (
-        <label className="mb-4 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
-          Dossier
-          <select value={dossierId} onChange={(e) => setDossierId(e.target.value)} style={{ width: 'auto', marginTop: 0 }}>
-            {dossiers.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.raisonSociale}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
       {dossier && (
         <Card>
           <div className="px-4 py-3">
