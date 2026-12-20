@@ -116,6 +116,7 @@ export const RESOURCE_LABELS: Record<string, string> = {
   'finance.integrity': 'Contrôle d’intégrité des écritures',
   'finance.accounts': 'Plan de comptes',
   'finance.taxes': 'Codes de taxe',
+  'finance.templates': 'Modèles d’écritures',
   'finance.companies': 'Sociétés du groupe et habilitations',
   'finance.fiscalyear': 'Exercices comptables',
   'finance.journal': 'Journaux comptables',

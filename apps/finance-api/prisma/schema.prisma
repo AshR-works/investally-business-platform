@@ -170,6 +170,7 @@ model Journal {
   pieces               Piece[]
 
   @@unique([dossierId, code], map: "journal_unique")
+  @@unique([id, dossierId], map: "journal_id_dossier")
   @@map("journal")
   @@schema("comptabilite")
 }
@@ -343,5 +344,44 @@ model Habilitation {
 
   @@index([personneId], map: "habilitation_personne")
   @@map("habilitation")
+  @@schema("comptabilite")
+}
+
+/// Modèle d'écriture d'une société (D130) : pré-remplit un brouillon, jamais une écriture. Ne se supprime pas, se désactive (M2).
+model ModeleEcriture {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dossierId String        @map("dossier_id") @db.Uuid
+  nom       String        @db.VarChar(100)
+  journalId String        @map("journal_id") @db.Uuid
+  libelle   String        @db.VarChar(300)
+  actif     Boolean       @default(true)
+  version   Int           @default(1)
+  creePar   String        @map("cree_par") @db.Uuid
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime      @default(now()) @map("updated_at") @db.Timestamptz(6)
+  lignes    LigneModele[]
+
+  @@unique([id, dossierId], map: "modele_ecriture_id_dossier")
+  @@map("modele_ecriture")
+  @@schema("comptabilite")
+}
+
+/// Ligne d'un modèle (M3 à M5) : montant fixe ou à saisir ; une ligne de taxe porte un code et une base, sans montant.
+model LigneModele {
+  id         String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  modeleId   String         @map("modele_id") @db.Uuid
+  dossierId  String         @map("dossier_id") @db.Uuid
+  rang       Int
+  compteId   String         @map("compte_id") @db.Uuid
+  libelle    String?        @db.VarChar(300)
+  sens       String         @db.Char(1)
+  montant    BigInt?
+  codeTaxeId String?        @map("code_taxe_id") @db.Uuid
+  baseTaxe   BigInt?        @map("base_taxe")
+  modele     ModeleEcriture @relation(fields: [modeleId, dossierId], references: [id, dossierId], onDelete: Restrict, onUpdate: NoAction, map: "ligne_modele_modele_fk")
+
+  @@unique([modeleId, rang], map: "ligne_modele_rang_unique")
+  @@index([compteId], map: "ligne_modele_compte")
+  @@map("ligne_modele")
   @@schema("comptabilite")
 }

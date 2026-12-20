@@ -99,6 +99,7 @@ describe('menu de l’application Finance (D100, R1a-1)', () => {
       ['exercices', '/exercices', 'finance.fiscalyear.read', 'Paramétrage'],
       ['plan-comptable', '/plan-comptable', 'finance.accounts.read', 'Paramétrage'],
       ['taxes', '/taxes', 'finance.taxes.read', 'Paramétrage'],
+      ['modeles', '/modeles', 'finance.templates.manage', 'Paramétrage'],
       ['societes', '/societes', 'finance.companies.manage', 'Paramétrage'],
     ]);
     expect(FINANCE_NAV.find((i) => i.id === 'exercices')?.label).toBe('Société et exercices');

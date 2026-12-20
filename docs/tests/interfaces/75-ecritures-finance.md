@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Route** | `/ecritures` de l'application Finance (`apps/finance-web`, port 3004 en local) ; API `GET /api/v1/dossiers/:id/journaux`, `GET`, `POST`, `PUT` et `DELETE /api/v1/dossiers/:id/pieces`, `POST …/pieces/:piece/validation` et `…/contrepassation` |
-| **Livrée par** | R1c-1 (saisie), R1c-2 (validation, contrepassation) ; D111 ; R1e-2b (taxe sur les lignes, D120, route `GET /dossiers/:id/taxes?date=`) ; R1f-1 (saisie rapide, D114, D123) |
+| **Livrée par** | R1c-1 (saisie), R1c-2 (validation, contrepassation) ; D111 ; R1e-2b (taxe sur les lignes, D120, route `GET /dossiers/:id/taxes?date=`) ; R1f-1 (saisie rapide, D114, D123) ; modèles d'écritures (« Depuis un modèle », D130, D131) |
 | **Accès** | Session **Finance** avec second facteur ; lecture `finance.entry.read` (huit rôles), saisie et contrepassation `finance.entry.create` (agent de saisie, comptable), validation `finance.entry.validate` (comptable, responsable financier) : valeurs par défaut à confirmer |
 | **Rôles de test** | `saisie@` (agent de saisie), `comptable@` (comptable), `finance@` (responsable financier : valide, ne saisit pas), `demandeur@` (consultation), `rh@` (sans rôle Finance) |
 
@@ -46,6 +46,7 @@ Pile neuve avec le plan déposé : `node scripts/plateformes-local.mjs --seed=de
 | 31 | **Pas de doublon** (D128) | Après une correction, ouvrir la pièce corrigée avec `comptable@` ; puis le brouillon de contrepassation ; regarder la liste. | Pièce corrigée : « Valider la pièce » absent, raison « Validez d'abord la contrepassation de la pièce … » ; contrepassation : pas de « Supprimer le brouillon » tant que la pièce corrigée existe ; liste : « Contrepassation en attente » sur l'origine, « Correction » sur la pièce corrigée ; après validation de la contrepassation : « Contrepassée » et la pièce corrigée se valide | ☐ (intégration ✔) | |
 | 30 | **Corriger : refus et droits** | Rouvrir la même pièce d'origine ; ouvrir une pièce avec `controle@`. | « Corriger la pièce » et « Contrepasser » absents tant que la contrepassation existe ; absents pour `controle@` (sans droit de saisie) ; API : 409, 403 (intégration ✔) | ☐ | |
 | 28 | **Dupliquer** | Ouvrir le brouillon, « Dupliquer ». `controle@` : ouvrir une pièce validée. | « Nouvelle pièce » datée du jour, mêmes comptes et montants, sans « Supprimer le brouillon » (rien d'enregistré) ; `controle@` : pas de « Dupliquer » | ✅ 2026-12-20 (`r1f1-07`) | |
+| 32 | **Depuis un modèle** (D130, D131) | Avec `saisie@`, une société qui a au moins un modèle actif : « Depuis un modèle », choisir le modèle. | Nouvelle pièce datée du jour, journal, libellé et lignes du modèle ; montants fixes repris, ligne de taxe calculée au taux du jour, montants à saisir vides ; annonce « rien n’est enregistré avant « Enregistrer le brouillon » » ; bouton absent sans modèle actif ou pour qui ne saisit pas | ✔ (navigateur, pile jetable, captures `modeles-04` et `modeles-05`) | 2026-12-20, équipe technique |
 
 ## Accessibilité
 - ✅ Clavier de la saisie (R1f-1, 2026-12-20, clavier simulé) : Entrée champ suivant, Inser, Ctrl+Entrée, F2, flèches et Échap dans la recherche de compte ; ☐ sur un vrai clavier. ☐ Clavier : filtres, « Nouvelle pièce », chaque champ des lignes, « Ajouter une ligne », « Retirer », boutons de la fenêtre ; Échap ferme la fenêtre.
@@ -57,5 +58,6 @@ Pile neuve avec le plan déposé : `node scripts/plateformes-local.mjs --seed=de
 ## Tests automatisés qui couvrent cet écran
 - `apps/finance-web/test/finance-web.test.ts`, blocs « écritures » et « validation et contrepassation » : montants, totaux et contrepartie, anomalies, corps envoyé, journaux de saisie, droits, qui peut valider et contrepasser, confirmation. Bloc « saisie de la ligne de taxe (R1e-2b, D120) » : taux et taxe en entiers, codes proposés, côté et comptes, base proposée, lignes ajoutées et refus, anomalies de taxe, droits, corps envoyé. Bloc « saisie rapide (R1f-1, D114, défauts D123) » : calculs admis et refusés, case débit ou crédit, « = », recherche de compte, duplication, TTC, libellé reporté, écran et F2.
 - `scripts/mutants/fin-r1f1-saisie-rapide.py` : 16 mutants de la saisie rapide.
+- `apps/finance-web/test/modeles.test.ts` : pièce préparée depuis un modèle (côtés, taxe au taux du jour, journal fermé, remarques) ; `scripts/mutants/fin-modeles-ecritures.py`.
 - `apps/finance-api/test/ecritures.integration.spec.ts` : routes, règles, version, audit, droits, anti-IDOR, validation, séparation (API et base), contrepassation (API et base).
 - `apps/finance-api/src/modules/ecritures/**/*.spec.ts` et `src/cli/journaux.logic.spec.ts`.

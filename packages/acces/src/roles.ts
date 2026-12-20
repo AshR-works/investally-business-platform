@@ -581,6 +581,8 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
   // D103 (valeurs par défaut à confirmer) : le comptable lit la trace des contrôles d'intégrité ; le responsable comptable et le
   // contrôleur la lisent et lancent un contrôle.
   [RoleCode.FinAccountant]: [
+    // D130 (décidé) : le comptable et le RAF tiennent les modèles d'écritures de la société.
+    g('finance.templates.manage', All),
     g('finance.report.export', All),
     g('finance.entry.create', All),
     g('finance.entry.validate', All),
@@ -602,6 +604,8 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     // R1e-3 (D118 option C, D121, valeur par défaut à confirmer, à soumettre au RCCI) : seul le responsable financier tient les codes de
     // taxe et règle la tolérance (D122).
     g('finance.taxes.manage', All),
+    // D130 (décidé) : le RAF et le comptable tiennent les modèles d'écritures de la société.
+    g('finance.templates.manage', All),
     // D128 (décidé) : le RAF saisit, contrepasse et corrige les pièces (sans jamais valider la sienne, D111) et crée les comptes du plan
     // (revient sur D116 ; l'administrateur des comptes le garde aussi).
     g('finance.entry.create', All),

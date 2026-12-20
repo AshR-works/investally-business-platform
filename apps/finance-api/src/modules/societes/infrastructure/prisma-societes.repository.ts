@@ -39,8 +39,8 @@ const jour = (d: Date) => d.toISOString().slice(0, 10);
 const date = (t: string) => new Date(`${t}T00:00:00Z`);
 
 /**
- * Sociétés du groupe (G-b). La création copie, dans la transaction en cours, le plan de comptes, les journaux et les codes de taxe
- * (avec leurs versions datées) de la société source, puis ouvre le premier exercice ; la base crée ses douze périodes et tient
+ * Sociétés du groupe (G-b). La création copie, dans la transaction en cours, le plan de comptes, les journaux, les codes de taxe
+ * (avec leurs versions datées) et les modèles d'écritures actifs (D130) de la société source, puis ouvre le premier exercice ; la base crée ses douze périodes et tient
  * toutes ses garanties (rattachement à un seul niveau, comptes, journaux, taxes, exercices).
  */
 @Injectable()
@@ -130,11 +130,54 @@ export class PrismaSocietesRepository implements SocietesRepository {
       versionsTaxe += versions.length;
     }
 
+    // Modèles d'écritures actifs (D130, 4a) : journal, comptes et codes de taxe repris par leur code ou leur numéro dans la nouvelle société.
+    const journalDe = new Map((await db.journal.findMany({ where: { dossierId: id }, select: { id: true, code: true } })).map((j) => [j.code, j.id]));
+    const codeDe = new Map((await db.codeTaxe.findMany({ where: { dossierId: id }, select: { id: true, code: true } })).map((c) => [c.code, c.id]));
+    const ancienJournal = new Map(
+      (await db.journal.findMany({ where: { dossierId: demande.sourceId }, select: { id: true, code: true } })).map((j) => [j.id, j.code]),
+    );
+    const ancienCode = new Map(
+      (await db.codeTaxe.findMany({ where: { dossierId: demande.sourceId }, select: { id: true, code: true } })).map((c) => [c.id, c.code]),
+    );
+    const modeles = await db.modeleEcriture.findMany({
+      where: { dossierId: demande.sourceId, actif: true },
+      select: {
+        nom: true,
+        journalId: true,
+        libelle: true,
+        creePar: true,
+        lignes: {
+          select: { rang: true, compteId: true, libelle: true, sens: true, montant: true, codeTaxeId: true, baseTaxe: true },
+          orderBy: { rang: 'asc' },
+        },
+      },
+      orderBy: { nom: 'asc' },
+    });
+    for (const m of modeles) {
+      const copie = await db.modeleEcriture.create({
+        data: { dossierId: id, nom: m.nom, journalId: journalDe.get(ancienJournal.get(m.journalId) ?? '') as string, libelle: m.libelle, creePar: m.creePar },
+        select: { id: true },
+      });
+      await db.ligneModele.createMany({
+        data: m.lignes.map((l) => ({
+          ...l,
+          modeleId: copie.id,
+          dossierId: id,
+          compteId: correspondant(l.compteId) as string,
+          codeTaxeId: l.codeTaxeId === null ? null : (codeDe.get(ancienCode.get(l.codeTaxeId) ?? '') ?? null),
+        })),
+      });
+    }
+
     const exercice = await db.exercice.create({
       data: { dossierId: id, debut: date(demande.exercice.debut), fin: date(demande.exercice.fin) },
       select: { id: true },
     });
-    return { id, exerciceId: exercice.id, copie: { comptes: comptes.length, journaux: journaux.length, codesTaxe: codes.length, versionsTaxe } };
+    return {
+      id,
+      exerciceId: exercice.id,
+      copie: { comptes: comptes.length, journaux: journaux.length, codesTaxe: codes.length, versionsTaxe, modeles: modeles.length },
+    };
   }
 
   async modifierIdentite(id: string, fiche: IdentiteSociete): Promise<SocieteVue> {
