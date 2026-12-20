@@ -90,7 +90,7 @@
 | 76 | [Éditions (Finance)](interfaces/76-editions-finance.md) | `/editions` (`apps/finance-web`) | R1d, R1d-2 | |
 | 77 | [Codes de taxe (Finance)](interfaces/77-codes-taxe-finance.md) | `/taxes` (`apps/finance-web`) | R1e-1b | 2026-12-18 (en partie) |
 
-## Fiches de session (66)
+## Fiches de session (67)
 
 | Session | Intitulé | Étiquette | Vérifications | Dernière exécution |
 |---|---|---|---|---|
@@ -158,7 +158,8 @@
 | [fin-r1d2](sessions/fin-r1d2.md) | R1d-2 — exports PDF et Excel des éditions | `r1d2-validated` | 8 | |
 | [fin-r1e1](sessions/fin-r1e1.md) | R1e-1 — codes de taxe et versions datées (base, import, API) | `r1e1-validated` | 10 | |
 | [fin-r1e1b](sessions/fin-r1e1b.md) | R1e-1b — écran des codes de taxe en lecture seule | `r1e1b-validated` | 6 | 2026-12-18 |
-| [fin-r1e2a](sessions/fin-r1e2a.md) | R1e-2a — taxe portée par les lignes d'écriture (base et API) | — | 8 | 2026-12-18 |
+| [fin-r1e2a](sessions/fin-r1e2a.md) | R1e-2a — taxe portée par les lignes d'écriture (base et API) | `r1e2a-validated` | 8 | 2026-12-18 |
+| [fin-r1e2b](sessions/fin-r1e2b.md) | R1e-2b — saisie de la ligne de taxe à l'écran | — | 7 | 2026-12-20 |
 | [rejeu-2026-11-27](sessions/rejeu-2026-11-27.md) | Rejeu isolé des suites `idor-contract` et `seed-demo` (2026-11-27) | — | — | 2026-11-27 |
 
 ## Remarques

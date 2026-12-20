@@ -1,0 +1,47 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>R1e-2b — Saisie de la ligne de taxe à l&#x27;écran : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>R1e-2b — Saisie de la ligne de taxe à l'écran : recette</h1>
+<p><em>Branche <code>sprint/fin-r1e2b-saisie-taxe</code> · 2026-12-20 · FIN-FIS-01, RG-TVA-01, 02, 07 · décisions D118, D120 (points 7 à 10, valeurs par défaut) · dette D231 soldée · lot précédent : <a href="SPRINT-FIN-R1E2A-RECETTE.html">R1e-2a</a></em></p>
+<p>Quatrième lot des taxes, dans l'application Finance seulement (aucun changement de l'API ni de la base) : la fenêtre de saisie d'une pièce propose la ligne de taxe calculée au franc, et signale pendant la saisie ce que la base refusera à la validation.</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Bouton « Ajouter une taxe »</strong></td><td>Après « Ajouter une ligne », pour qui peut saisir et lire les codes de taxe (<code>finance.taxes.read</code>) ; jamais sur une contrepassation (lignes figées, taux d'origine). Les codes sont relus à chaque date de pièce : seuls les codes actifs avec un taux à cette date sont proposés ; sans aucun, une aide le dit et le bouton disparaît.</td></tr>
+<tr><td><strong>Panneau</strong></td><td>Code (« TVAC — libellé (19,25 %) »), base hors taxe proposée (lignes sans taxe des classes 2, 6 et 7, corrigeable), compte si le code a un compte d'attente, côté (débit pour un achat, crédit sinon). Aide annoncée : sens, taux à la date, taxe arrondie au franc, et pour une taxe pour compte les deux comptes. Refus expliqués : aucun taux, base invalide, taxe nulle, compte fermé à la saisie, pas de compte miroir.</td></tr>
+<tr><td><strong>Lignes ajoutées</strong></td><td>Une ligne sur le compte de taxe, au libellé du code, portant la taxe (code, base, taux) ; une taxe pour compte ajoute la ligne miroir du côté opposé. Les lignes vides de la fin sont retirées. Sous la ligne : « Taxe TVAC · 19,25 % sur 100 000 F = 19 250 F » et « Retirer la taxe ».</td></tr>
+<tr><td><strong>Contrôle pendant la saisie</strong></td><td>Les anomalies affichées reprennent celles de l'API : montant à plus d'un franc du calcul, code sans taux à la date de la pièce (le taux du code à cette date prime sur celui de la ligne ; une contrepassation garde le sien).</td></tr>
+<tr><td><strong>Calcul en entiers</strong></td><td>Taux en dix-millièmes de point et arrondi à la moitié supérieure en <code>BigInt</code>, comme l'API : 123 457 F à 19,25 % donnent 23 765 F, sans erreur de virgule flottante.</td></tr>
+<tr><td><strong>Envoi</strong></td><td>Seuls <code>{ codeTaxeId, base }</code> partent à l'API : la version et le taux sont choisis par l'API et contrôlés par la base (T7).</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-20)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td><code>finance-web</code></td><td><strong>48 / 48</strong>, dont <strong>6</strong> nouveaux (calcul, codes proposés, côté et comptes, base proposée, lignes et refus, anomalies, droits et corps envoyé).</td></tr>
+<tr><td>Navigateur, pile jetable (plan du RAF, classeur de taxes <strong>fictif</strong>), <code>comptable@</code></td><td>VE du 15/11/2026, 411000 au débit 119 250, 701000 au crédit 100 000 : base proposée <strong>100 000</strong>, ligne <strong>443100 au crédit 19 250</strong> avec la taxe TVAC, pièce équilibrée ; 19 300 F : anomalie « 19 250 F attendus » ; 19 251 F : accepté ; TVAS sur 50 000 au débit : <strong>445400 au débit 9 625</strong> et <strong>443200 au crédit 9 625</strong> ; date au 01/06/2024 : anomalie « aucun taux », plus de bouton. Brouillon enregistré puis <strong>validé par <code>finance@</code></strong> sous <strong>VE-2026-000004</strong> ; en base, une ligne avec taxe et chaîne intacte.</td></tr>
+<tr><td>Accessibilité</td><td>axe-core 4.10.2 (WCAG 2.0 à 2.2, A et AA) : panneau ouvert, ligne ajoutée, écart signalé : <strong>aucune violation</strong>.</td></tr>
+<tr><td>Mutants manuels</td><td>Contrôle de l'écart retiré : <strong>1 test échoue</strong> ; ligne miroir du même côté que la taxe : <strong>1 test échoue</strong>. Les deux remis en place.</td></tr>
+<tr><td>Qualité</td><td>Types, architecture (aucune violation), Prettier et ESLint propres. Unitaires : finance-web 48, finance-api 151, accès 57, comptes 496, RH 249, CRM web 864, hr-web 47, admin-web 26 ; <code>apps/api</code> rejoué par la CI (introuvable depuis ce dossier de travail, problème antérieur).</td></tr>
+</tbody></table></div>
+<h2>Limites</h2>
+<ul><li><strong>Prix TTC</strong> : un code « prix TTC » n'est pas décomposé ; la base se saisit hors taxe.</li><li><strong>Codes autorisés par journal</strong> : non traités ; tous les codes du dossier sont proposés.</li><li><strong>Valeurs D120 (7) à (10)</strong> à confirmer par le RAF ; la tolérance d'un franc deviendra un réglage (D122, R1e-3).</li><li><strong>Côté par défaut d'une taxe pour compte</strong> : crédit, comme une vente (consigne) ; on choisit « Débit » pour une autoliquidation sur un achat.</li><li><strong>Mutants</strong> : manuels, pas de script versionné dans <code>scripts/mutants/</code>.</li><li><strong>Lecteur d'écran</strong> non essayé.</li></ul>
+<h2>Reconstruction</h2>
+<p>Recompiler l'application Finance (la pile locale le fait quand le code change) : <code>node scripts/plateformes-local.mjs --seed=demo</code>. Aucune migration.</p></main></body></html>
