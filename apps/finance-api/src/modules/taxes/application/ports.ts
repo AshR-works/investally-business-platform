@@ -60,4 +60,16 @@ export interface TaxesRepository {
   modifierVersion(id: string, version: VersionLue): Promise<void>;
   /** Codes du dossier, triés par code, versions triées par date de début. */
   lister(dossierId: string): Promise<CodeTaxeEnregistre[]>;
+  /** Comptes ouverts à la saisie (actifs, non collectifs) du plan du dossier : numéro → identifiant (R1e-3, D121 point 4). */
+  comptesOuverts(dossierId: string): Promise<Map<string, string>>;
+  /** Active ou désactive un code du dossier ; false si le code n'est pas de ce dossier. */
+  changerEtat(dossierId: string, id: string, actif: boolean): Promise<boolean>;
+  /** Tolérance de la taxe du dossier, en francs (D122) ; null si le dossier n'existe pas. */
+  tolerance(dossierId: string): Promise<number | null>;
+  reglerTolerance(dossierId: string, tolerance: number): Promise<void>;
 }
+
+// Listes du domaine, réexportées pour la présentation, qui n'importe jamais le domaine (pnpm arch).
+export { EXIGIBILITES, SENS_TAXE, TOLERANCE_MAX, TOLERANCE_MIN } from '../domain/tenue-taxes';
+export type { SaisieCode, SaisieTaux } from '../domain/tenue-taxes';
+export type { Exigibilite, Sens } from '../domain/taxes-csv';

@@ -596,6 +596,9 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
   // R1c-2 (D111, valeur par défaut à confirmer) : le comptable et le responsable financier valident, jamais leur propre pièce.
   // R1d (valeur par défaut à confirmer) : les huit rôles consultent les éditions ; comptable, responsable financier et contrôleur les exportent.
   [RoleCode.FinManager]: [
+    // R1e-3 (D118 option C, D121, valeur par défaut à confirmer, à soumettre au RCCI) : seul le responsable financier tient les codes de
+    // taxe et règle la tolérance (D122).
+    g('finance.taxes.manage', All),
     g('finance.report.export', All),
     g('finance.entry.validate', All),
     g('finance.fiscalyear.open', All),

@@ -42,11 +42,12 @@ import {
   supprimerPiece,
   type TaxeSaisie,
   tauxDeLaLigne,
+  TOLERANCE_TAXE_DEFAUT,
   validerPiece,
 } from '../../../lib/ecritures';
 import { dateCourte } from '../../../lib/exercices';
 import { type Compte, type Dossier, lireComptes, lireDossiers } from '../../../lib/plan-comptable';
-import { type CodeTaxe, codesSaisissables, DROIT_TAXES, LIBELLES_SENS, lireTaxes, montantTaxe } from '../../../lib/taxes';
+import { type CodeTaxe, codesSaisissables, DROIT_TAXES, LIBELLES_SENS, lireTaxes, lireTolerance, montantTaxe } from '../../../lib/taxes';
 
 const message = (error: unknown, defaut: string): string => (error instanceof ApiError && error.status !== 500 && error.message ? error.message : defaut);
 
@@ -342,6 +343,18 @@ function PieceDialog({
     };
   }, [taxable, dossierId, s.datePiece]);
   const tauxEnVigueur = useMemo(() => (taxable && codes ? new Map(codes.map((c) => [c.id, c.tauxEnVigueur] as const)) : undefined), [taxable, codes]);
+  /** Tolérance de la taxe du dossier (D122), lue par qui peut consulter les codes ; 1 F tant qu'elle n'est pas lue. */
+  const [tolerance, setTolerance] = useState(TOLERANCE_TAXE_DEFAUT);
+  useEffect(() => {
+    if (!peutTaxer || !dossierId) return;
+    let actif = true;
+    lireTolerance(dossierId)
+      .then((t) => actif && setTolerance(t.tolerance))
+      .catch(() => undefined);
+    return () => {
+      actif = false;
+    };
+  }, [peutTaxer, dossierId]);
   const proposables = useMemo(() => codesSaisissables(codes ?? []), [codes]);
 
   async function executer(action: () => Promise<void>, defaut: string) {
@@ -357,7 +370,7 @@ function PieceDialog({
   }
   const journal = journaux.find((j) => j.id === s.journalId) ?? null;
   const b = bilan(s.lignes);
-  const aCorriger = useMemo(() => anomalies(s.lignes, journal?.contrepartie ?? null, tauxEnVigueur), [s.lignes, journal, tauxEnVigueur]);
+  const aCorriger = useMemo(() => anomalies(s.lignes, journal?.contrepartie ?? null, tauxEnVigueur, tolerance), [s.lignes, journal, tauxEnVigueur, tolerance]);
   const equilibre = ligneDeContrepartie(s.lignes, journal?.contrepartie?.id ?? null);
   const comptesActifs = comptes.filter((c) => c.actif && !c.collectif);
   const titre = piece ? (piece.numero ? `Pièce ${piece.numero}` : `Brouillon du ${dateCourte(piece.datePiece)}`) : 'Nouvelle pièce';

@@ -108,7 +108,7 @@ const COLONNES: Record<string, Champ> = {
 
 const SENS: Record<string, Sens> = { vente: 'VENTE', achat: 'ACHAT', 'pour compte': 'POUR_COMPTE', retenue: 'RETENUE' };
 const EXIGIBILITES: Record<string, Exigibilite> = { livraison: 'LIVRAISON', encaissement: 'ENCAISSEMENT', dedouanement: 'DEDOUANEMENT' };
-const CODE = /^[A-Z0-9][A-Z0-9_-]{0,11}$/;
+export const CODE_TAXE = /^[A-Z0-9][A-Z0-9_-]{0,11}$/;
 
 /** Date réelle « JJ/MM/AAAA » ou « AAAA-MM-JJ » → « AAAA-MM-JJ » ; null sinon (31/02 refusé). */
 export function lireDate(texte: string): string | null {
@@ -177,7 +177,7 @@ export function lireTaxesCsv(texte: string, longueurComptes: number): LectureTax
     const err = (message: string) => erreurs.push(`Ligne ${rang} : ${message}`);
 
     const code = cell('code').toUpperCase();
-    if (!CODE.test(code)) err(`code « ${cell('code')} » invalide (1 à 12 caractères : lettres majuscules, chiffres, « - » ou « _ »)`);
+    if (!CODE_TAXE.test(code)) err(`code « ${cell('code')} » invalide (1 à 12 caractères : lettres majuscules, chiffres, « - » ou « _ »)`);
     const libelle = cell('libelle');
     if (libelle === '') err('libellé vide');
     else if (libelle.length > LIBELLE_MAX) err(`libellé de plus de ${LIBELLE_MAX} caractères`);

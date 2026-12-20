@@ -14,7 +14,7 @@ import {
   MONTANT_MAX,
   numeroAffiche,
   type SaisiePiece,
-  TOLERANCE_TAXE,
+  TOLERANCE_TAXE_DEFAUT,
   totaux,
   versionValable,
 } from './piece';
@@ -248,7 +248,7 @@ describe('taxe portée par les lignes (R1e-2a, D120)', () => {
   });
 
   it('anomalie au-delà d’un franc d’écart : 19 249, 19 250 et 19 251 passent, 19 252 non', () => {
-    expect(TOLERANCE_TAXE).toBe(1);
+    expect(TOLERANCE_TAXE_DEFAUT).toBe(1);
     const lignes = (montant: number) => [
       { compteId: 'c-521', debit: 100000 + montant, credit: 0 },
       { compteId: 'c-605', debit: 0, credit: 100000 },
@@ -257,6 +257,22 @@ describe('taxe portée par les lignes (R1e-2a, D120)', () => {
     for (const m of [19249, 19250, 19251]) expect([m, anomalies(lignes(m), { compteContrepartieId: null })]).toEqual([m, []]);
     expect(anomalies(lignes(19252), { compteContrepartieId: null })).toEqual([
       'Ligne 3 : taxe TVAC de 19252 F pour une base de 100000 F, 19250 F attendus (1 F d’écart au plus).',
+    ]);
+  });
+
+  it('tolérance du dossier (D122) : 0 F refuse le moindre écart, 3 F admet 19 253', () => {
+    const lignes = (montant: number) => [
+      { compteId: 'c-521', debit: 100000 + montant, credit: 0 },
+      { compteId: 'c-605', debit: 0, credit: 100000 },
+      { compteId: 'c-4431', debit: 0, credit: montant, taxe: { code: 'TVAC', base: 100000, montantAttendu: 19250 } },
+    ];
+    expect(anomalies(lignes(19250), { compteContrepartieId: null }, 0)).toEqual([]);
+    expect(anomalies(lignes(19251), { compteContrepartieId: null }, 0)).toEqual([
+      'Ligne 3 : taxe TVAC de 19251 F pour une base de 100000 F, 19250 F attendus (aucun écart admis).',
+    ]);
+    expect(anomalies(lignes(19253), { compteContrepartieId: null }, 3)).toEqual([]);
+    expect(anomalies(lignes(19254), { compteContrepartieId: null }, 3)).toEqual([
+      'Ligne 3 : taxe TVAC de 19254 F pour une base de 100000 F, 19250 F attendus (3 F d’écart au plus).',
     ]);
   });
 

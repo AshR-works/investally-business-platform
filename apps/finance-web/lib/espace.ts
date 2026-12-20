@@ -35,6 +35,7 @@ export const DROITS_LISIBLES: Readonly<Record<string, string>> = {
   'finance.integrity.run': 'Lancer un contrôle d’intégrité des écritures',
   'finance.accounts.read': 'Consulter le plan de comptes',
   'finance.accounts.create': 'Créer un compte du plan',
+  'finance.taxes.manage': 'Tenir les codes de taxe : créer un code, ajouter un taux daté, désactiver, régler la tolérance',
   'finance.taxes.read': 'Consulter les codes de taxe et leurs taux',
   'finance.fiscalyear.read': 'Consulter le dossier et ses exercices',
   'finance.fiscalyear.open': 'Ouvrir l’exercice suivant',
