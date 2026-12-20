@@ -56,14 +56,14 @@ describe('Sessions par plateforme (CPT-1)', () => {
       Array(4).fill('PLATFORM_NOT_GRANTED'),
     );
     expect(w.sessions.items.size).toBe(0);
-    // D116 : session Finance limitée à la lecture et à la création des comptes du plan.
+    // D116 et D124 : session Finance limitée au plan (lecture, création d'un compte) et aux habilitations sur les sociétés du groupe.
     const finance = await connecte(w, 'admin@investally.test', Plateforme.Finance);
     const droits = JSON.parse(Buffer.from(finance.accessToken.split('|').pop()!, 'base64url').toString('utf8')) as Record<string, string>;
     expect(
       Object.keys(droits)
         .filter((d) => d.startsWith('finance.'))
         .sort(),
-    ).toEqual(['finance.accounts.create', 'finance.accounts.read', 'finance.workspace.read']);
+    ).toEqual(['finance.accounts.create', 'finance.accounts.read', 'finance.companies.manage', 'finance.workspace.read']);
   });
 
   it("refuse la connexion à une plateforme sans droit propre : réponse identique à un mauvais mot de passe, sans compter d'échec, auditée", async () => {

@@ -33,4 +33,17 @@ export class AutorisationService {
     });
     throw new DomainError('FORBIDDEN', 'Accès refusé');
   }
+
+  /** Société hors du périmètre (D124) : refus audité, puis « introuvable » comme une société qui n'existe pas (anti-IDOR). */
+  async refuserSociete(dossierId: string, actor: ActorContext): Promise<never> {
+    await this.audit.record({
+      actor,
+      module: 'finance',
+      entityType: 'Dossier',
+      entityId: dossierId,
+      action: AuditAction.AccessDenied,
+      newValue: { motif: 'société hors habilitation' },
+    });
+    throw new DomainError('NOT_FOUND', 'Dossier introuvable');
+  }
 }

@@ -79,9 +79,17 @@ describe('Matrice rôles → permissions', () => {
     ).toEqual(['audit.log.read:ALL', 'iam.session.read:ALL', 'iam.session.revoke:OWN']);
   });
 
-  it("ne donne à l'Administrateur des comptes, hors iam et audit, que la création des comptes du plan Finance (D93, IW-6, revu par D116)", () => {
+  it("ne donne à l'Administrateur des comptes, hors iam et audit, que la création des comptes du plan Finance et les habilitations sur les sociétés (D93, IW-6, revu par D116 et D124)", () => {
     const metier = codesOf(RoleCode.AccountsAdmin).filter((c) => !/^(iam|audit)\./.test(c));
-    expect(metier.sort()).toEqual(['finance.accounts.create', 'finance.accounts.read', 'finance.workspace.read']);
+    expect(metier.sort()).toEqual(['finance.accounts.create', 'finance.accounts.read', 'finance.companies.manage', 'finance.workspace.read']);
+  });
+
+  it('réserve les habilitations sur les sociétés du groupe aux administrateurs des comptes (D124, ADR-0025)', () => {
+    expect(
+      ROLES.map((r) => r.code)
+        .filter((code) => codesOf(code).includes('finance.companies.manage'))
+        .sort(),
+    ).toEqual([RoleCode.AccountsAdmin, RoleCode.EmergencyAdmin].sort());
   });
 
   it("réserve la création d'un compte du plan aux administrateurs des comptes (D116)", () => {

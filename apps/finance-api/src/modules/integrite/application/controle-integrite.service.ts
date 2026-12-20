@@ -50,9 +50,10 @@ export class ControleIntegriteService {
     return alertesIntegrite(await this.controles.etatsDesDossiers(), this.clock.now());
   }
 
-  lister(filtre: { dossierId?: string; limite?: number }): Promise<ControleChaine[]> {
+  /** `dossierIds` : sociétés du périmètre de l'appelant (D124) ; absent pour tout le groupe. */
+  lister(filtre: { dossierId?: string; dossierIds?: readonly string[]; limite?: number }): Promise<ControleChaine[]> {
     const limite = Math.min(Math.max(filtre.limite ?? LIMITE_PAR_DEFAUT, 1), LIMITE_MAXIMALE);
-    return this.controles.lister({ dossierId: filtre.dossierId, limite });
+    return this.controles.lister({ dossierId: filtre.dossierId, dossierIds: filtre.dossierIds, limite });
   }
 
   private lancer(dossierId: string, lancePar: string | null, acteur: ActorContext): Promise<ControleChaine> {

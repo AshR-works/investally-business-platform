@@ -7,6 +7,9 @@ import { SOURCE_ETAT_DE_SESSION, VERIFICATEUR_DE_JETON } from './application/por
 import { Es256Verificateur } from './infrastructure/es256-verificateur';
 import { HttpEtatDeSession } from './infrastructure/http-etat-de-session';
 import { AutorisationService } from './application/autorisation.service';
+import { PerimetreService } from './application/perimetre.service';
+import { SOURCE_HABILITATIONS } from './application/ports';
+import { PrismaHabilitationsSource } from './infrastructure/prisma-habilitations.source';
 import { AccessTokenGuard, PermissionGuard, RequireMfaGuard } from './presentation/protected.decorator';
 
 /**
@@ -18,6 +21,8 @@ import { AccessTokenGuard, PermissionGuard, RequireMfaGuard } from './presentati
   providers: [
     AutorisationService,
     PermissionGuard,
+    { provide: SOURCE_HABILITATIONS, useClass: PrismaHabilitationsSource },
+    PerimetreService,
     { provide: VERIFICATEUR_DE_JETON, inject: [APP_CONFIG], useFactory: (config: AppConfig) => Es256Verificateur.create(config) },
     { provide: SOURCE_ETAT_DE_SESSION, useClass: HttpEtatDeSession },
     EtatDesSessionsService,
@@ -25,6 +30,6 @@ import { AccessTokenGuard, PermissionGuard, RequireMfaGuard } from './presentati
     AccessTokenGuard,
     RequireMfaGuard,
   ],
-  exports: [AuthentifierRequeteUseCase, AccessTokenGuard, RequireMfaGuard, AutorisationService, PermissionGuard],
+  exports: [AuthentifierRequeteUseCase, AccessTokenGuard, RequireMfaGuard, AutorisationService, PermissionGuard, PerimetreService],
 })
 export class IdentiteModule {}

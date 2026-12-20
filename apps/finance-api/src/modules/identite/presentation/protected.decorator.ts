@@ -5,17 +5,22 @@ import { DomainError, actorContextFrom } from '@investally/noyau';
 import type { AccessContext } from '@investally/acces';
 import { AuthentifierRequeteUseCase, AuthenticatedActor } from '../application/authentifier-requete.use-case';
 import { AutorisationService, ScopeName } from '../application/autorisation.service';
+import { type Perimetre, PerimetreService } from '../application/perimetre.service';
 
 export const PERMISSION_KEY = 'finance:permission';
 export const MIN_SCOPE_KEY = 'finance:min-scope';
 
 const BEARER = /^Bearer ([A-Za-z0-9._~+/=-]+)$/;
+/** Identifiant de société bien formé ; un identifiant mal formé est laissé aux validations de la route (400). */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface RequeteFinance {
   ip?: string;
   headers: Record<string, string | string[] | undefined>;
+  params?: Record<string, string | undefined>;
   actor?: AuthenticatedActor;
   access?: AccessContext;
+  perimetre?: Perimetre;
 }
 
 /** Identité : jeton Finance valide et session active (sinon 401 avec `WWW-Authenticate: invalid_token`, pour que le client rafraîchisse). */
@@ -46,12 +51,17 @@ export class RequireMfaGuard implements CanActivate {
   }
 }
 
-/** Permission déclarée par `@Protected` (refus si aucune), portée minimale éventuelle ; pose le contexte d'accès sur la requête. */
+/**
+ * Permission déclarée par `@Protected` (refus si aucune), portée minimale éventuelle ; pose le contexte d'accès sur la requête.
+ * Puis la société (D124, ADR-0025) : toute route qui porte `:dossierId` exige que la société soit dans le périmètre de la personne,
+ * sinon elle est « introuvable » (404, anti-IDOR). La garde vaut pour toutes les routes protégées, présentes et futures.
+ */
 @Injectable()
 export class PermissionGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly autorisation: AutorisationService,
+    private readonly perimetres: PerimetreService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -63,6 +73,12 @@ export class PermissionGuard implements CanActivate {
     const minScope = this.reflector.get<ScopeName | undefined>(MIN_SCOPE_KEY, context.getHandler());
     await this.autorisation.exiger(access, permission, actorContextFrom(request, request.actor), minScope);
     request.access = access;
+    const perimetre = await this.perimetres.pour(request.actor.userId);
+    request.perimetre = perimetre;
+    const dossierId = request.params?.dossierId;
+    if (dossierId !== undefined && UUID.test(dossierId) && !this.perimetres.couvre(perimetre, dossierId)) {
+      await this.autorisation.refuserSociete(dossierId, actorContextFrom(request, request.actor));
+    }
     return true;
   }
 }
@@ -85,6 +101,13 @@ export const Access = createParamDecorator((_data: unknown, context: ExecutionCo
   const access = context.switchToHttp().getRequest<RequeteFinance>().access;
   if (!access) throw new DomainError('FORBIDDEN', 'Accès refusé');
   return access;
+});
+
+/** Périmètre de l'appelant dans le groupe (D124), derrière `@Protected` : sert à filtrer les listes de sociétés. */
+export const PerimetreCourant = createParamDecorator((_data: unknown, context: ExecutionContext): Perimetre => {
+  const perimetre = context.switchToHttp().getRequest<RequeteFinance>().perimetre;
+  if (!perimetre) throw new DomainError('FORBIDDEN', 'Accès refusé');
+  return perimetre;
 });
 
 /** Identité de l'appelant authentifié, derrière `@Protected`. */

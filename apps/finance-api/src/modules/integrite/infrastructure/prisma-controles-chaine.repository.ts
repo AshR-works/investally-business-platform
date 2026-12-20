@@ -47,9 +47,12 @@ export class PrismaControlesChaine implements ControlesChaine {
     return versDomaine(ligne);
   }
 
-  async lister(filtre: { dossierId?: string; limite: number }): Promise<ControleChaine[]> {
+  async lister(filtre: { dossierId?: string; dossierIds?: readonly string[]; limite: number }): Promise<ControleChaine[]> {
     const lignes = await this.prisma.db.controleChaine.findMany({
-      where: filtre.dossierId ? { dossierId: filtre.dossierId } : {},
+      where: {
+        ...(filtre.dossierId ? { dossierId: filtre.dossierId } : {}),
+        ...(filtre.dossierIds ? { AND: [{ dossierId: { in: [...filtre.dossierIds] } }] } : {}),
+      },
       orderBy: [{ lanceLe: 'desc' }, { id: 'desc' }],
       take: filtre.limite,
     });

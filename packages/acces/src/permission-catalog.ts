@@ -66,6 +66,8 @@ export const RESOURCES: readonly ResourceDefinition[] = [
   // R1e-3 (D118 option C, D121) : tenue à l'écran par le responsable financier (créer un code, ajouter une version datée, désactiver
   // ou réactiver, régler la tolérance de la taxe, D122).
   { module: 'finance', resource: 'taxes', label: 'Codes de taxe', actions: ['read', 'manage'] },
+  // G-a (D124, ADR-0025) : habilitations des personnes sur les sociétés du groupe, tenues par l'administrateur des comptes.
+  { module: 'finance', resource: 'companies', label: 'Sociétés du groupe et habilitations', actions: ['manage'] },
   { module: 'finance', resource: 'fiscalyear', label: 'Exercices comptables', actions: ['read', 'open'] },
   // Journaux et écritures (R1c-1, D111) : consulter ; saisir, modifier et supprimer un brouillon. La validation arrive avec R1c-2 ;
   // les journaux sont créés par une commande du serveur, sans droit web.

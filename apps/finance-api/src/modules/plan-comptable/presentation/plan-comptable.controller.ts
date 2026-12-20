@@ -4,7 +4,8 @@ import { Type } from 'class-transformer';
 import { IsBoolean, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import type { RequestLike } from '@investally/noyau';
 import { actorContextFrom } from '@investally/noyau';
-import { CurrentActor, Protected } from '../../identite';
+import { CurrentActor, Protected, PerimetreCourant, dansLePerimetre } from '../../identite';
+import type { Perimetre } from '../../identite';
 import type { AuthenticatedActor } from '../../identite';
 import { PlanComptableService } from '../application/plan-comptable.service';
 import type { CompteVue, DossierResume } from '../application/ports';
@@ -52,8 +53,9 @@ export class PlanComptableController {
 
   @Get()
   @Protected('finance.accounts.read')
-  dossiers(): Promise<DossierResume[]> {
-    return this.service.dossiers();
+  /** Sociétés du périmètre de la personne seulement (D124) : une société hors habilitation n'apparaît pas. */
+  async dossiers(@PerimetreCourant() perimetre: Perimetre): Promise<DossierResume[]> {
+    return dansLePerimetre(perimetre, await this.service.dossiers(), (d) => d.id);
   }
 
   @Get(':dossierId/comptes')
