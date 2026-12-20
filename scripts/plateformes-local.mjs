@@ -309,11 +309,21 @@ node(financeDir, prismaOf(financeDir), ['migrate', 'deploy'], financeEnv, "migra
 // Le plan du RAF reste HORS du dépôt (public) : la pile l'importe s'il est déposé dans son dossier.
 if (seed === 'demo') {
   node(financeDir, join('dist', 'src', 'cli', 'dossier-demo.js'), [], financeEnv, 'dossier Finance de démonstration');
+  // Depuis G-c, la pile a deux sociétés (la société rattachée fictive) : les imports visent le dossier de démonstration.
+  const dbFinance = new pg.Client({ connectionString: dbUrl('finance_local') });
+  await dbFinance.connect();
+  const dossierDemo = (
+    await dbFinance.query(
+      "SELECT id FROM comptabilite.dossier WHERE raison_sociale = 'Investally (démonstration)' AND societe_mere_id IS NULL ORDER BY created_at LIMIT 1",
+    )
+  ).rows[0]?.id;
+  await dbFinance.end();
+  const versDossier = dossierDemo ? [`--dossier=${dossierDemo}`] : [];
   const planFichier = resolve(process.env.FINANCE_PLAN_FICHIER ?? join(home, 'plan-de-comptes.csv'));
   if (!relative(repo, planFichier).startsWith('..')) {
     say(`⚠ Plan de comptes ignoré : ${planFichier} est dans le dépôt, qui est public. Placez-le hors du dépôt (D109).`);
   } else if (existsSync(planFichier)) {
-    const r = spawnSync(process.execPath, [join('dist', 'src', 'cli', 'importer-plan.js'), `--fichier=${planFichier}`], {
+    const r = spawnSync(process.execPath, [join('dist', 'src', 'cli', 'importer-plan.js'), `--fichier=${planFichier}`, ...versDossier], {
       cwd: financeDir,
       stdio: 'inherit',
       env: { ...process.env, ...financeEnv },
@@ -334,7 +344,7 @@ if (seed === 'demo') {
   if (!relative(repo, taxesFichier).startsWith('..')) {
     say(`⚠ Codes de taxe ignorés : ${taxesFichier} est dans le dépôt, qui est public. Placez le fichier hors du dépôt (D111).`);
   } else if (existsSync(taxesFichier)) {
-    const r = spawnSync(process.execPath, [join('dist', 'src', 'cli', 'importer-taxes.js'), `--fichier=${taxesFichier}`], {
+    const r = spawnSync(process.execPath, [join('dist', 'src', 'cli', 'importer-taxes.js'), `--fichier=${taxesFichier}`, ...versDossier], {
       cwd: financeDir,
       stdio: 'inherit',
       env: { ...process.env, ...financeEnv },
@@ -383,7 +393,11 @@ if (seed === 'demo') {
   const emailDe = (prefixe) => demo.find((c) => c.email.startsWith(`${prefixe}@`))?.email;
   const dbComptes = new pg.Client({ connectionString: dbUrl('comptes_local') });
   await dbComptes.connect();
-  const { rows } = await dbComptes.query('SELECT id, email FROM iam.users WHERE email = ANY($1)', [['saisie', 'comptable', 'finance'].map(emailDe)]);
+  const fichierAdmin = join(home, 'administrateur.json');
+  const emailAdmin = existsSync(fichierAdmin) ? JSON.parse(readFileSync(fichierAdmin, 'utf8')).email : null;
+  const { rows } = await dbComptes.query('SELECT id, email FROM iam.users WHERE email = ANY($1)', [
+    [...['saisie', 'comptable', 'finance'].map(emailDe), emailAdmin],
+  ]);
   await dbComptes.end();
   const idDe = (prefixe) => rows.find((r) => r.email === emailDe(prefixe))?.id;
   // Jeu d'essai du RAF (D117) : s'il est déposé hors du dépôt, il remplace les écritures de démonstration.
@@ -409,6 +423,15 @@ if (seed === 'demo') {
   } else {
     say('⚠ Écritures de démonstration non créées : comptes saisie@, comptable@ ou finance@ introuvables.');
   }
+  // Groupe Investally (G-c, D124) : société rattachée fictive, créée par le service avec copie du paramétrage, et portée groupe pour
+  // le RAF de démonstration (finance@), accordée par l'administrateur local ; les autres comptes restent sur le dossier de démonstration.
+  const idAdmin = rows.find((r) => r.email === emailAdmin)?.id;
+  const societe = spawnSync(
+    process.execPath,
+    [join('dist', 'src', 'cli', 'societe-demo.js'), ...(idDe('finance') && idAdmin ? [`--groupe=${idDe('finance')}`, `--par=${idAdmin}`] : [])],
+    { cwd: financeDir, stdio: 'inherit', env: { ...process.env, ...financeEnv } },
+  );
+  if (societe.status !== 0) say(`⚠ Société rattachée de démonstration non créée (code ${societe.status}) : la pile démarre sans elle.`);
   // La tâche de nuit du contrôle d'intégrité (D103) ne tourne pas en local : un contrôle à chaque démarrage évite que le bandeau rouge
   // (D104, « aucun contrôle depuis 48 h ») s'allume sur le dossier de démonstration. Un défaut réel reste signalé.
   const controle = spawnSync(process.execPath, [join('dist', 'src', 'cli', 'controle-chaine.js')], {

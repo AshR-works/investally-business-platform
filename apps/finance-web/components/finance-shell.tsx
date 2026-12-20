@@ -9,14 +9,17 @@ import { ACCOUNT_PATH } from '@investally/ui/lib/mon-compte';
 import { can, roleLabel } from '@investally/ui/lib/permissions';
 import { applyTheme, effectiveTheme, readTheme } from '@investally/ui/lib/theme';
 import { DROIT_SAISIR } from '../lib/ecritures';
-import { activeNav, visibleNav } from '../lib/nav';
+import { activeNav, navParRubrique, rolePrincipal, visibleNav } from '../lib/nav';
 import { EVENEMENT_NOUVELLE_PIECE } from '../lib/saisie-rapide';
+import { demandeUneSociete, LIBELLE_GROUPE, optionsDuChoix } from '../lib/societe';
 import { IntegriteBanner } from './integrite-banner';
+import { useSociete } from './societe-context';
 
 /**
  * Coque de l'application Finance (D100, R1a-1), reprise de celle de l'Administration (D86) : menu propre à la Finance à gauche (tiroir sur
  * téléphone), barre supérieure avec le nom de la plateforme, le thème clair ou sombre, la personne connectée et la déconnexion. Aucune autre
- * plateforme n'est listée : chaque plateforme a sa propre application et sa propre session.
+ * plateforme n'est listée : chaque plateforme a sa propre application et sa propre session. G-c (D124 G-9, D125) : menu par rubriques,
+ * choix de la société dans l'en-tête (avec « Groupe Investally » pour la portée groupe), rôle principal seul dans l'en-tête.
  */
 export function FinanceShell({ children }: { children: ReactNode }) {
   const { profile, logout } = useAuth();
@@ -24,6 +27,9 @@ export function FinanceShell({ children }: { children: ReactNode }) {
   const [drawer, setDrawer] = useState(false);
   const items = visibleNav(profile);
   const active = activeNav(items, pathname);
+  const accueilNav = items.find((item) => !item.rubrique);
+  const { choix } = useSociete();
+  const roles = rolePrincipal(profile?.roles ?? []);
   const initials = (profile?.displayName ?? '?')
     .split(/\s+/)
     .map((part) => part[0])
@@ -75,8 +81,16 @@ export function FinanceShell({ children }: { children: ReactNode }) {
         <p className="m-0 mb-4 px-3 text-xs font-semibold uppercase tracking-[0.14em] text-ink-2">Finance</p>
 
         <nav aria-label="Navigation principale" className="flex w-full flex-1 flex-col gap-0.5">
-          {items.map((item) => (
-            <NavLink key={item.id} href={item.href} icon={item.icon} label={item.label} current={active?.id === item.id} />
+          {accueilNav && <NavLink href={accueilNav.href} icon={accueilNav.icon} label={accueilNav.label} current={active?.id === accueilNav.id} />}
+          {navParRubrique(items).map(({ rubrique, items: liens }) => (
+            <div key={rubrique} role="group" aria-labelledby={`rubrique-${rubrique}`} className="mt-3 flex flex-col gap-0.5">
+              <p id={`rubrique-${rubrique}`} className="m-0 mb-1 px-3 text-xs font-semibold uppercase tracking-[0.14em] text-ink-2">
+                {rubrique}
+              </p>
+              {liens.map((item) => (
+                <NavLink key={item.id} href={item.href} icon={item.icon} label={item.label} current={active?.id === item.id} />
+              ))}
+            </div>
           ))}
         </nav>
 
@@ -105,7 +119,8 @@ export function FinanceShell({ children }: { children: ReactNode }) {
           >
             <Icon name="menu" />
           </button>
-          <p className="m-0 font-semibold text-ink-2">Investally Finance</p>
+          <p className="m-0 font-semibold text-ink-2 max-[600px]:hidden">Investally Finance</p>
+          <ChoixSociete />
           <div className="ml-auto flex items-center gap-3">
             <ThemeToggle />
             <div className="flex items-center gap-3 border-l border-line py-1 pl-4 pr-2">
@@ -114,17 +129,64 @@ export function FinanceShell({ children }: { children: ReactNode }) {
               </span>
               <div className="leading-tight max-[900px]:hidden">
                 <strong className="block text-sm">{profile?.displayName}</strong>
-                <span className="text-xs text-ink-2">{profile?.roles.map(roleLabel).join(', ')}</span>
+                <span className="text-xs text-ink-2" title={profile?.roles.map(roleLabel).join(', ')}>
+                  {roles.principal ? roleLabel(roles.principal) : ''}
+                  {roles.autres > 0 && ` (+${roles.autres})`}
+                </span>
               </div>
             </div>
           </div>
         </header>
         <IntegriteBanner />
         <main id="contenu" tabIndex={-1} className="mx-auto max-w-[1440px] p-8 text-[length:var(--text-base)] outline-none max-[900px]:p-4">
-          {children}
+          {demandeUneSociete(choix, pathname) ? <ChoixSocieteRequis /> : children}
         </main>
       </div>
     </div>
+  );
+}
+
+/**
+ * Choix de la société dans l'en-tête (D124 G-9) : absent pour qui n'a qu'une société ; « Groupe Investally » en tête pour la portée
+ * groupe. Le choix est gardé pendant la session de l'onglet ; le serveur re-contrôle le périmètre à chaque requête.
+ */
+function ChoixSociete() {
+  const { accueil, choix, choisir } = useSociete();
+  const options = accueil ? optionsDuChoix(accueil) : [];
+  if (options.length === 0) return null;
+  return (
+    <label className="m-0 flex items-center gap-2 border-l border-line pl-3 text-[length:var(--text-sm)] font-semibold">
+      Société
+      <select value={choix} onChange={(e) => choisir(e.target.value)} style={{ width: 'auto', marginTop: 0 }}>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** Vue groupe sur un écran d'une société : on demande de choisir la société, pour ne jamais lire ni saisir dans la mauvaise. */
+function ChoixSocieteRequis() {
+  const { accueil, choisir } = useSociete();
+  return (
+    <section aria-labelledby="choix-societe-requis" className="max-w-prose">
+      <h1 id="choix-societe-requis" className="text-[length:var(--text-2xl)]">
+        Choisissez une société
+      </h1>
+      <p className="text-ink-2">Vous êtes sur la vue « {LIBELLE_GROUPE} ». Cet écran porte sur une seule société : choisissez-la ici ou dans l’en-tête.</p>
+      <ul className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
+        {accueil?.societes.map((s) => (
+          <li key={s.id}>
+            <button type="button" className="secondary" onClick={() => choisir(s.id)}>
+              {s.raisonSociale}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

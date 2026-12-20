@@ -1,5 +1,5 @@
 import type { ControleChaine } from './controle-chaine';
-import { alertesIntegrite, DELAI_SANS_CONTROLE_H, EtatDossier } from './alerte-integrite';
+import { alertesIntegrite, DELAI_SANS_CONTROLE_H, EtatDossier, etatsIntegrite } from './alerte-integrite';
 
 const MAINTENANT = new Date('2027-03-10T12:00:00Z');
 const ilYa = (heures: number) => new Date(MAINTENANT.getTime() - heures * 3_600_000);
@@ -61,5 +61,16 @@ describe('Alertes d’intégrité (D223, D104)', () => {
     expect(alertesIntegrite([etat(controle('CONFORME', 1)), { ...etat(controle('DEFAUT', 3)), dossierId: 'e' }], MAINTENANT).map((a) => a.dossierId)).toEqual([
       'e',
     ]);
+  });
+});
+
+describe('état d’intégrité par société (accueil, G-c)', () => {
+  it('CONFORME, DEFAUT, SANS_CONTROLE et EN_ATTENTE, avec les mêmes règles que l’alerte', () => {
+    const etats = (e: EtatDossier) => etatsIntegrite([e], MAINTENANT)[0];
+    expect(etats(etat(controle('CONFORME', 2)))).toEqual({ dossierId: 'd', etat: 'CONFORME', lanceLe: ilYa(2) });
+    expect(etats(etat(controle('DEFAUT', 2))).etat).toBe('DEFAUT');
+    expect(etats(etat(controle('CONFORME', DELAI_SANS_CONTROLE_H + 1))).etat).toBe('SANS_CONTROLE');
+    expect(etats(etat(null, DELAI_SANS_CONTROLE_H + 1))).toEqual({ dossierId: 'd', etat: 'SANS_CONTROLE', lanceLe: null });
+    expect(etats(etat(null, 1))).toEqual({ dossierId: 'd', etat: 'EN_ATTENTE', lanceLe: null });
   });
 });

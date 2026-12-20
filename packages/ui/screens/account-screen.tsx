@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { FormEvent, type ReactNode, useCallback, useEffect, useState } from 'react';
 import { PasswordField } from '../components/auth/password-field';
 import { SecretCodesPanel } from '../components/auth/secret-codes-panel';
 import { ConfirmDialog } from '../components/confirm-dialog';
@@ -22,10 +22,11 @@ import type { LoginEvent, LoginHistoryPage } from '../lib/types';
 /**
  * « Mon compte » des plateformes séparées (D107) : profil, changement de mot de passe, nouveaux codes de secours, sessions actives
  * de toutes les plateformes (MC-3) et historique des connexions. Même contenu que la page du CRM (MC-2), qui garde la sienne
- * jusqu'au lot CRM (identité distincte, D88). Toutes les données sont les MIENNES : le service des comptes prend l'identité dans
+ * jusqu'au lot CRM (identité distincte, D88). `complement` : bloc propre à la plateforme, sous le profil (la Finance y montre ses droits,
+ * D125). Toutes les données sont les MIENNES : le service des comptes prend l'identité dans
  * le jeton, jamais dans la requête.
  */
-export function AccountScreen() {
+export function AccountScreen({ complement }: { complement?: ReactNode } = {}) {
   const { profile } = useAuth();
   return (
     <>
@@ -45,6 +46,7 @@ export function AccountScreen() {
           ))}
         </p>
       </section>
+      {complement}
       <PasswordForm email={profile?.email ?? ''} />
       <RecoveryCodes />
       <Sessions />

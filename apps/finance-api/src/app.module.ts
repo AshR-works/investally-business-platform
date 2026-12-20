@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AuditModule } from './modules/audit/audit.module';
+import { AccueilModule } from './modules/accueil';
 import { EspaceModule } from './modules/espace';
 import { IdentiteModule } from './modules/identite';
 import { IntegriteModule } from './modules/integrite';
@@ -23,6 +24,7 @@ import { PlatformModule } from './platform/platform.module';
     AuditModule,
     IdentiteModule,
     EspaceModule,
+    AccueilModule,
     IntegriteModule,
     PlanComptableModule,
     TaxesModule,

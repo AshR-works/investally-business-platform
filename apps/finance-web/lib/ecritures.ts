@@ -343,6 +343,12 @@ export function saisieDe(piece: PieceDetail | null, journalParDefaut: string, au
 
 const d = (id: string) => `/dossiers/${encodeURIComponent(id)}`;
 
+/** État demandé par l'adresse (« ?statut=BROUILLON », cartes « À faire » de l'accueil, G-c) ; « » sinon. */
+export function statutDemande(search: string): string {
+  const statut = new URLSearchParams(search).get('statut');
+  return statut === 'BROUILLON' || statut === 'VALIDEE' ? statut : '';
+}
+
 export function adressePieces(dossierId: string, filtre: { journal?: string; mois?: string; statut?: string }): string {
   const q = new URLSearchParams();
   if (filtre.journal) q.set('journal', filtre.journal);

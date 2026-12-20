@@ -40,7 +40,8 @@ describe('MC-1 : le même écran dans les trois plateformes', () => {
     const page = `apps/${app}/app/(app)/compte/page.tsx`;
     expect(existsSync(join(repo, page))).toBe(true);
     expect(read(page)).toContain("import { AccountScreen } from '@investally/ui/screens/account-screen'");
-    expect(read(page)).toContain('<AccountScreen />');
+    // Le même écran ; une plateforme peut y ajouter un bloc à elle (la Finance : ses droits, G-c).
+    expect(read(page)).toMatch(/<AccountScreen( complement=\{<\w+ \/>\})? \/>/);
     expect(ACCOUNT_PATH).toBe('/compte');
   });
 

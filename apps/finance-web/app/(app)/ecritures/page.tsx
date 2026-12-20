@@ -12,6 +12,7 @@ import { ApiError } from '@investally/ui/lib/api';
 import { useAuth } from '@investally/ui/lib/auth-context';
 import { can } from '@investally/ui/lib/permissions';
 import {
+  statutDemande,
   actionsPossibles,
   anomalies,
   baseSuggeree,
@@ -59,6 +60,7 @@ import {
   saisieDupliquee,
   soldePour,
 } from '../../../lib/saisie-rapide';
+import { useSociete } from '../../../components/societe-context';
 
 const message = (error: unknown, defaut: string): string => (error instanceof ApiError && error.status !== 500 && error.message ? error.message : defaut);
 
@@ -76,7 +78,7 @@ const STATUTS = [
 export default function Ecritures() {
   const { profile } = useAuth();
   const [dossiers, setDossiers] = useState<Dossier[] | null>(null);
-  const [dossierId, setDossierId] = useState('');
+  const { dossierId } = useSociete();
   const [journaux, setJournaux] = useState<Journal[]>([]);
   const [comptes, setComptes] = useState<Compte[]>([]);
   const [pieces, setPieces] = useState<PieceResume[]>([]);
@@ -94,7 +96,6 @@ export default function Ecritures() {
     lireDossiers()
       .then((liste) => {
         setDossiers(liste);
-        setDossierId(liste[0]?.id ?? '');
       })
       .catch((error: unknown) => setErreur(message(error, 'Les dossiers ne peuvent pas être chargés.')));
   }, []);
@@ -129,10 +130,10 @@ export default function Ecritures() {
   /** F2 (R1f-1) : depuis un autre écran, l'adresse « ?nouvelle=1 » ; sur cet écran, un événement de la coque. */
   const [nouvelleDemandee, setNouvelleDemandee] = useState(false);
   useEffect(() => {
-    if (demandeNouvellePiece(window.location.search)) {
-      setNouvelleDemandee(true);
-      window.history.replaceState(null, '', window.location.pathname);
-    }
+    const statut = statutDemande(window.location.search);
+    if (statut) setFiltre((f) => ({ ...f, statut }));
+    if (demandeNouvellePiece(window.location.search)) setNouvelleDemandee(true);
+    if (statut || demandeNouvellePiece(window.location.search)) window.history.replaceState(null, '', window.location.pathname);
     const demander = () => setNouvelleDemandee(true);
     window.addEventListener(EVENEMENT_NOUVELLE_PIECE, demander);
     return () => window.removeEventListener(EVENEMENT_NOUVELLE_PIECE, demander);
@@ -224,18 +225,6 @@ export default function Ecritures() {
             <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
               {chargement ? 'Chargement…' : `${pieces.length} pièce${pieces.length > 1 ? 's' : ''}`}
             </p>
-            {dossiers.length > 1 && (
-              <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
-                Dossier
-                <select value={dossierId} onChange={(e) => setDossierId(e.target.value)} style={{ width: 'auto', marginTop: 0 }}>
-                  {dossiers.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.raisonSociale}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
             <label className="m-0 flex items-center gap-2 text-[length:var(--text-sm)] font-normal">
               Journal
               <select value={filtre.journal} onChange={(e) => setFiltre((f) => ({ ...f, journal: e.target.value }))} style={{ width: 'auto', marginTop: 0 }}>

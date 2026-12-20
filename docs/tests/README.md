@@ -82,16 +82,16 @@
 | 68 | [Exports d'administration (Administration)](interfaces/68-exports-administration.md) | `/exports` (`apps/admin-web`) | CPT-3b | |
 | 69 | [Demandes de validation à deux (Administration)](interfaces/69-demandes-administration.md) | `/requests` (`apps/admin-web`) | CPT-4a | |
 | 70 | [Supervision et compte de secours (Administration)](interfaces/70-supervision-administration.md) | `/supervision` (`apps/admin-web`) | CPT-4b | |
-| 71 | [Connexion et accueil (Finance)](interfaces/71-accueil-finance.md) | `/login`, `/mfa`, `/` (`apps/finance-web`) | R1a-1, R1b à R1d (menu) | |
+| 71 | [Connexion et accueil (Finance)](interfaces/71-accueil-finance.md) | `/login`, `/mfa`, `/` (`apps/finance-web`) | R1a-1, R1b à R1d (menu), G-c | 2026-12-20 (en partie) |
 | 72 | [« Mon compte » des plateformes séparées](interfaces/72-mon-compte-plateformes.md) | `/compte` (RH, Administration, Finance) | D107 | |
 | 73 | [Plan de comptes (Finance)](interfaces/73-plan-comptable-finance.md) | `/plan-comptable` (`apps/finance-web`) | R1b-1 | |
-| 74 | [Dossier et exercices (Finance)](interfaces/74-exercices-finance.md) | `/exercices` (`apps/finance-web`) | R1b-2 | |
+| 74 | [Société et exercices (Finance)](interfaces/74-exercices-finance.md) | `/exercices` (`apps/finance-web`) | R1b-2 | |
 | 75 | [Écritures (Finance)](interfaces/75-ecritures-finance.md) | `/ecritures` (`apps/finance-web`) | R1c-1, R1c-2, R1f-1, RAF-1 | |
 | 76 | [Éditions (Finance)](interfaces/76-editions-finance.md) | `/editions` (`apps/finance-web`) | R1d, R1d-2, RAF-2 | |
 | 77 | [Codes de taxe (Finance)](interfaces/77-codes-taxe-finance.md) | `/taxes` (`apps/finance-web`) | R1e-1b | 2026-12-18 (en partie) |
 | 78 | [Sociétés du groupe (Finance)](interfaces/78-societes-du-groupe-finance.md) | `/societes` (`apps/finance-web`) | G-b | 2026-12-20 (en partie) |
 
-## Fiches de session (73)
+## Fiches de session (74)
 
 | Session | Intitulé | Étiquette | Vérifications | Dernière exécution |
 |---|---|---|---|---|
@@ -166,7 +166,8 @@
 | [fin-ga](sessions/fin-ga.md) | G-a — groupe Investally : rattachement et habilitations | `ga-validated` | 8 | 2026-12-21 |
 | [fin-gb](sessions/fin-gb.md) | G-b — sociétés du groupe : création, fiche d'identité, habilitations à l'écran | `gb-validated` | 10 | 2026-12-20 |
 | [fin-raf1](sessions/fin-raf1.md) | RAF-1 — rôle du RAF et « Corriger la pièce » | `raf1-validated` | 7 | 2026-12-20 |
-| [fin-raf2](sessions/fin-raf2.md) | RAF-2 — éditions provisoires avec les brouillons | — | 6 | 2026-12-20 |
+| [fin-raf2](sessions/fin-raf2.md) | RAF-2 — éditions provisoires avec les brouillons | `raf2-validated` | 6 | 2026-12-20 |
+| [fin-gc](sessions/fin-gc.md) | G-c — choix de la société et accueil Finance | — | 7 | 2026-12-20 |
 | [rejeu-2026-11-27](sessions/rejeu-2026-11-27.md) | Rejeu isolé des suites `idor-contract` et `seed-demo` (2026-11-27) | — | — | 2026-11-27 |
 
 ## Remarques
