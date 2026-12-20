@@ -113,3 +113,29 @@ export function filtrerTaxes(codes: readonly CodeTaxe[], filtre: { sens: string;
       (!filtre.sens || c.sens === filtre.sens) && (!cherche || [c.code, c.libelle, c.compteTaxe.numero].some((texte) => simplifier(texte).includes(cherche))),
   );
 }
+
+/** Taux maximal en dix-millièmes de point : 100 % = 1 000 000, 19,25 % = 192 500 (même échelle que l'API Finance). */
+export const TAUX_MAX = 1_000_000;
+
+/** « 19,25 » ou « 5.5 » → dix-millièmes de point ; `null` si illisible (signe, « % », plus de quatre décimales) ou au-delà de 100 %. */
+export function tauxEnDixMilliemes(taux: string): number | null {
+  const m = /^(\d{1,3})(?:[,.](\d{1,4}))?$/.exec(taux.trim());
+  if (!m) return null;
+  const valeur = Number(m[1]) * 10_000 + Number((m[2] ?? '').padEnd(4, '0'));
+  return valeur > TAUX_MAX ? null : valeur;
+}
+
+/**
+ * Taxe d'une base au taux donné, arrondie au franc à la moitié supérieure, calculée en entiers (BigInt) : le même calcul que l'API
+ * (`montantTaxe` du module taxes), sans erreur de virgule flottante. `null` si le taux est illisible ou la base invalide.
+ */
+export function montantTaxe(base: number, taux: string): number | null {
+  const t = tauxEnDixMilliemes(taux);
+  if (t === null || !Number.isSafeInteger(base) || base < 0) return null;
+  const n = BigInt(base) * BigInt(t);
+  const d = BigInt(TAUX_MAX);
+  return Number((2n * n + d) / (2n * d));
+}
+
+/** Codes qu'on peut appliquer à une pièce : actifs, avec un taux valable à sa date. */
+export const codesSaisissables = (codes: readonly CodeTaxe[]): CodeTaxe[] => codes.filter((c) => c.actif && c.tauxEnVigueur !== null);

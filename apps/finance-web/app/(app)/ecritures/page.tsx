@@ -14,7 +14,11 @@ import { can } from '@investally/ui/lib/permissions';
 import {
   actionsPossibles,
   anomalies,
+  baseSuggeree,
   bilan,
+  comptesDuCode,
+  type Cote,
+  coteParDefaut,
   contrepasserPiece,
   corpsDeSaisie,
   creerPiece,
@@ -23,7 +27,9 @@ import {
   type Journal,
   journauxDeSaisie,
   ligneDeContrepartie,
+  lignesDeTaxe,
   ligneVide,
+  lireMontant,
   lireJournaux,
   lirePiece,
   lirePieces,
@@ -34,10 +40,13 @@ import {
   type Saisie,
   saisieDe,
   supprimerPiece,
+  type TaxeSaisie,
+  tauxDeLaLigne,
   validerPiece,
 } from '../../../lib/ecritures';
 import { dateCourte } from '../../../lib/exercices';
 import { type Compte, type Dossier, lireComptes, lireDossiers } from '../../../lib/plan-comptable';
+import { type CodeTaxe, codesSaisissables, DROIT_TAXES, LIBELLES_SENS, lireTaxes, montantTaxe } from '../../../lib/taxes';
 
 const message = (error: unknown, defaut: string): string => (error instanceof ApiError && error.status !== 500 && error.message ? error.message : defaut);
 
@@ -66,6 +75,8 @@ export default function Ecritures() {
   const [edition, setEdition] = useState<{ piece: PieceDetail | null } | null>(null);
   const peutSaisir = can(profile, DROIT_SAISIR);
   const peutValider = can(profile, DROIT_VALIDER);
+  /** « Ajouter une taxe » demande aussi de lire les codes de taxe (R1e-2b, D120). */
+  const peutTaxer = can(profile, DROIT_TAXES);
 
   useEffect(() => {
     lireDossiers()
@@ -230,6 +241,8 @@ export default function Ecritures() {
         <PieceDialog
           key={edition.piece?.id ?? 'nouvelle'}
           piece={edition.piece}
+          dossierId={dossierId}
+          peutTaxer={peutTaxer}
           journaux={journaux}
           comptes={comptes}
           modifiable={peutSaisir && (edition.piece === null || edition.piece.statut === 'BROUILLON')}
@@ -277,6 +290,8 @@ const aujourdhui = (): string => new Date().toISOString().slice(0, 10);
 /** Fenêtre de saisie d'une pièce : en-tête, lignes, totaux en direct et anomalies avant la validation. En lecture seule si validée. */
 function PieceDialog({
   piece,
+  dossierId,
+  peutTaxer,
   journaux,
   comptes,
   modifiable,
@@ -288,6 +303,8 @@ function PieceDialog({
   onContrepasser,
 }: {
   piece: PieceDetail | null;
+  dossierId: string;
+  peutTaxer: boolean;
   journaux: Journal[];
   comptes: Compte[];
   modifiable: boolean;
@@ -310,6 +327,22 @@ function PieceDialog({
   const modifiee = JSON.stringify(s) !== initiale;
   /** Une contrepassation garde le journal et les lignes de la pièce d'origine. */
   const lignesFigees = !!piece?.pieceContrepassee;
+  /** Taxe sur les lignes (R1e-2b) : codes du dossier avec leur taux à la date de la pièce ; jamais sur une contrepassation (taux d'origine). */
+  const taxable = peutTaxer && modifiable && !lignesFigees;
+  const [codes, setCodes] = useState<CodeTaxe[] | null>(null);
+  const [ajoutTaxe, setAjoutTaxe] = useState<{ codeId: string; base: string; cote: Cote; compte: string; erreur: string | null } | null>(null);
+  useEffect(() => {
+    if (!taxable || !dossierId || !/^\d{4}-\d{2}-\d{2}$/.test(s.datePiece)) return;
+    let actif = true;
+    lireTaxes(dossierId, s.datePiece)
+      .then((liste) => actif && setCodes(liste))
+      .catch(() => actif && setCodes(null));
+    return () => {
+      actif = false;
+    };
+  }, [taxable, dossierId, s.datePiece]);
+  const tauxEnVigueur = useMemo(() => (taxable && codes ? new Map(codes.map((c) => [c.id, c.tauxEnVigueur] as const)) : undefined), [taxable, codes]);
+  const proposables = useMemo(() => codesSaisissables(codes ?? []), [codes]);
 
   async function executer(action: () => Promise<void>, defaut: string) {
     setBusy(true);
@@ -324,13 +357,49 @@ function PieceDialog({
   }
   const journal = journaux.find((j) => j.id === s.journalId) ?? null;
   const b = bilan(s.lignes);
-  const aCorriger = useMemo(() => anomalies(s.lignes, journal?.contrepartie ?? null), [s.lignes, journal]);
+  const aCorriger = useMemo(() => anomalies(s.lignes, journal?.contrepartie ?? null, tauxEnVigueur), [s.lignes, journal, tauxEnVigueur]);
   const equilibre = ligneDeContrepartie(s.lignes, journal?.contrepartie?.id ?? null);
   const comptesActifs = comptes.filter((c) => c.actif && !c.collectif);
   const titre = piece ? (piece.numero ? `Pièce ${piece.numero}` : `Brouillon du ${dateCourte(piece.datePiece)}`) : 'Nouvelle pièce';
 
-  const majLigne = (i: number, champ: keyof Saisie['lignes'][number], valeur: string) =>
+  const majLigne = (i: number, champ: 'compteId' | 'libelle' | 'debit' | 'credit', valeur: string) =>
     setS((x) => ({ ...x, lignes: x.lignes.map((l, k) => (k === i ? { ...l, [champ]: valeur } : l)) }));
+  const retirerTaxe = (i: number) => setS((x) => ({ ...x, lignes: x.lignes.map((l, k) => (k === i ? { ...l, taxe: null } : l)) }));
+
+  const codeChoisi = ajoutTaxe ? proposables.find((c) => c.id === ajoutTaxe.codeId) : undefined;
+  const ouvrirTaxe = () => {
+    const premier = proposables[0];
+    if (!premier) return;
+    const base = baseSuggeree(s.lignes, comptes);
+    setAjoutTaxe({ codeId: premier.id, base: base ? String(base) : '', cote: coteParDefaut(premier.sens), compte: premier.compteTaxe.numero, erreur: null });
+  };
+  const choisirCode = (id: string) => {
+    const code = proposables.find((c) => c.id === id);
+    if (code && ajoutTaxe) setAjoutTaxe({ ...ajoutTaxe, codeId: id, cote: coteParDefaut(code.sens), compte: code.compteTaxe.numero, erreur: null });
+  };
+  const ajouterTaxe = () => {
+    if (!ajoutTaxe || !codeChoisi) return;
+    const r = lignesDeTaxe(codeChoisi, lireMontant(ajoutTaxe.base) ?? NaN, ajoutTaxe.cote, ajoutTaxe.compte, comptesActifs);
+    if (!r.ok) {
+      setAjoutTaxe({ ...ajoutTaxe, erreur: r.erreur });
+      return;
+    }
+    setS((x) => {
+      const lignes = [...x.lignes];
+      while (
+        lignes.length &&
+        !lignes[lignes.length - 1].compteId &&
+        !lignes[lignes.length - 1].debit.trim() &&
+        !lignes[lignes.length - 1].credit.trim() &&
+        !lignes[lignes.length - 1].libelle.trim()
+      )
+        lignes.pop();
+      return { ...x, lignes: [...lignes, ...r.lignes] };
+    });
+    setAjoutTaxe(null);
+  };
+  const baseLue = ajoutTaxe ? lireMontant(ajoutTaxe.base) : null;
+  const taxeCalculee = codeChoisi?.tauxEnVigueur && baseLue ? montantTaxe(baseLue, codeChoisi.tauxEnVigueur) : null;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -446,6 +515,13 @@ function PieceDialog({
                       maxLength={300}
                       onChange={(e) => majLigne(i, 'libelle', e.target.value)}
                     />
+                    {l.taxe && (
+                      <TaxeDeLaLigne
+                        taxe={l.taxe}
+                        taux={tauxDeLaLigne(l.taxe, tauxEnVigueur)}
+                        onRetirer={modifiable && !lignesFigees ? () => retirerTaxe(i) : undefined}
+                      />
+                    )}
                   </td>
                   <td>
                     <input
@@ -498,12 +574,85 @@ function PieceDialog({
               <button type="button" className="secondary" onClick={() => setS((x) => ({ ...x, lignes: [...x.lignes, ligneVide()] }))}>
                 Ajouter une ligne
               </button>
+              {taxable && proposables.length > 0 && !ajoutTaxe && (
+                <button type="button" className="secondary" onClick={ouvrirTaxe}>
+                  Ajouter une taxe
+                </button>
+              )}
               {equilibre && journal?.contrepartie && (
                 <button type="button" className="secondary" onClick={() => setS((x) => ({ ...x, lignes: [...x.lignes, equilibre] }))}>
                   Équilibrer sur {journal.contrepartie.numero}
                 </button>
               )}
             </div>
+          )}
+          {taxable && codes && proposables.length === 0 && (
+            <p className="hint mt-2">Aucun code de taxe n’a de taux valable à cette date : la taxe ne se propose pas.</p>
+          )}
+          {ajoutTaxe && codeChoisi && (
+            <fieldset className="mt-3 rounded-lg border border-line p-4">
+              <legend className="px-1 font-semibold">Ajouter une taxe</legend>
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-3">
+                <label>
+                  Code de taxe
+                  <select value={ajoutTaxe.codeId} onChange={(e) => choisirCode(e.target.value)}>
+                    {proposables.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.code} — {c.libelle} ({c.tauxEnVigueur} %)
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Base hors taxe (F)
+                  <input
+                    inputMode="numeric"
+                    className="text-right"
+                    value={ajoutTaxe.base}
+                    onChange={(e) => setAjoutTaxe({ ...ajoutTaxe, base: e.target.value, erreur: null })}
+                  />
+                </label>
+                {comptesDuCode(codeChoisi).length > 1 && (
+                  <label>
+                    Compte
+                    <select value={ajoutTaxe.compte} onChange={(e) => setAjoutTaxe({ ...ajoutTaxe, compte: e.target.value, erreur: null })}>
+                      {comptesDuCode(codeChoisi).map((c) => (
+                        <option key={c.numero} value={c.numero}>
+                          {c.numero} — {c.libelle}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <label>
+                  Côté
+                  <select value={ajoutTaxe.cote} onChange={(e) => setAjoutTaxe({ ...ajoutTaxe, cote: e.target.value as Cote, erreur: null })}>
+                    <option value="debit">Débit</option>
+                    <option value="credit">Crédit</option>
+                  </select>
+                </label>
+              </div>
+              <p className="hint mb-0 mt-2" aria-live="polite">
+                {LIBELLES_SENS[codeChoisi.sens]} · taux {codeChoisi.tauxEnVigueur} % au {dateCourte(s.datePiece)} ·{' '}
+                {taxeCalculee === null ? 'saisissez la base' : `taxe ${montant(taxeCalculee)} F, arrondie au franc`}
+                {codeChoisi.sens === 'POUR_COMPTE' && codeChoisi.compteMiroir
+                  ? ` · deux lignes : ${ajoutTaxe.compte} et le compte miroir ${codeChoisi.compteMiroir.numero}, de côtés opposés`
+                  : ''}
+              </p>
+              {ajoutTaxe.erreur && (
+                <p role="alert" className="error mb-0 mt-2">
+                  {ajoutTaxe.erreur}
+                </p>
+              )}
+              <div className="row end mt-3 gap-2">
+                <button type="button" className="secondary" onClick={() => setAjoutTaxe(null)}>
+                  Annuler
+                </button>
+                <button type="button" onClick={ajouterTaxe}>
+                  Ajouter la ligne de taxe
+                </button>
+              </div>
+            </fieldset>
           )}
         </fieldset>
         <div aria-live="polite" className="mt-3">
@@ -639,5 +788,23 @@ function PieceDialog({
         </ConfirmDialog>
       )}
     </Modal>
+  );
+}
+
+/** Sous le libellé d'une ligne de taxe : le code, le calcul attendu et, si la pièce se modifie, le retrait de la taxe (la ligne reste). */
+function TaxeDeLaLigne({ taxe, taux, onRetirer }: { taxe: TaxeSaisie; taux: string | null; onRetirer?: () => void }) {
+  const attendu = taux === null ? null : montantTaxe(taxe.base, taux);
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-2 text-[length:var(--text-sm)]">
+      <Badge tone="neutral">Taxe {taxe.code}</Badge>
+      <span className="text-ink-2">
+        {taux === null || attendu === null ? 'aucun taux à cette date' : `${taux} % sur ${montant(taxe.base)} F = ${montant(attendu)} F`}
+      </span>
+      {onRetirer && (
+        <button type="button" className="secondary" onClick={onRetirer}>
+          Retirer la taxe
+        </button>
+      )}
+    </div>
   );
 }

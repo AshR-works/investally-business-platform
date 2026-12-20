@@ -18,6 +18,12 @@ import {
   montant,
   saisieDe,
   adressePieces,
+  baseSuggeree,
+  comptesDuCode,
+  coteParDefaut,
+  type LigneSaisie,
+  lignesDeTaxe,
+  tauxDeLaLigne,
 } from '../lib/ecritures';
 import { adresseEdition, DROIT_EXPORTER, FORMATS, periodeParDefaut, soldeSigne } from '../lib/editions';
 import { dateCourte, debutSuivant, DROIT_OUVRIR, type Exercice, finParDefaut, libelleMois, peutOuvrirEncore } from '../lib/exercices';
@@ -26,14 +32,17 @@ import {
   adresseTaxes,
   aujourdhui,
   type CodeTaxe,
+  codesSaisissables,
   dateValide,
   decomposition,
   DROIT_TAXES,
   erreurTaxes,
   FILTRES_SENS,
   filtrerTaxes,
+  montantTaxe,
   periode,
   tauxAffiche,
+  tauxEnDixMilliemes,
   versionEnVigueur,
 } from '../lib/taxes';
 import { ApiError } from '@investally/ui/lib/api';
@@ -414,7 +423,7 @@ describe('écritures (R1c-1)', () => {
       ],
     } as never;
     const s = saisieDe(piece, 'x', '2026-12-18');
-    expect(s.lignes[2].taxe).toEqual({ codeTaxeId: 't', base: 100000 });
+    expect(s.lignes[2].taxe).toEqual({ codeTaxeId: 't', base: 100000, code: 'TVAC', taux: '19,25' });
     const r = corpsDeSaisie(s);
     expect(r.ok).toBe(true);
     const lignes = (r as unknown as { corps: { lignes: Record<string, unknown>[] } }).corps.lignes;
@@ -545,5 +554,149 @@ describe('mise en page relevée sur les captures du 2026-12-15', () => {
   it('« Mon compte » (commun aux plateformes) : « Révoquer » tient sur une ligne', () => {
     const source = read(join(repo, 'packages/ui/screens/account-screen.tsx'));
     expect(source).toMatch(/id: 'actions',\s*weight: 1\.4,[\s\S]{0,120}?min: 8,/);
+  });
+});
+
+describe('saisie de la ligne de taxe (R1e-2b, D120)', () => {
+  const resume = (numero: string) => ({ numero, libelle: numero });
+  const code = (c: Partial<CodeTaxe> & Pick<CodeTaxe, 'id' | 'code' | 'sens'>): CodeTaxe => ({
+    libelle: `Code ${c.code}`,
+    compteTaxe: resume('443100'),
+    compteMiroir: null,
+    compteAttente: null,
+    exigibilite: null,
+    prixTtc: false,
+    rubrique: null,
+    actif: true,
+    tauxEnVigueur: '19,25',
+    versions: [],
+    ...c,
+  });
+  const comptes = [
+    { id: 'c411', numero: '411000' },
+    { id: 'c701', numero: '701000' },
+    { id: 'c605', numero: '605000' },
+    { id: 'c244', numero: '244000' },
+    { id: 'c443', numero: '443100' },
+    { id: 'c4432', numero: '443200' },
+    { id: 'c4454', numero: '445400' },
+    { id: 'c4471', numero: '447100' },
+  ];
+  const tvac = code({ id: 't1', code: 'TVAC', sens: 'VENTE' });
+  const tvas = code({ id: 't2', code: 'TVAS', sens: 'POUR_COMPTE', compteTaxe: resume('445400'), compteMiroir: resume('443200') });
+  const ligne = (compteId: string, debit: string, credit: string, taxe: LigneSaisie['taxe'] = null): LigneSaisie => ({
+    compteId,
+    libelle: '',
+    debit,
+    credit,
+    taxe,
+  });
+
+  it('taux en dix-millièmes de point et taxe arrondie au franc, en entiers, comme l’API', () => {
+    expect(tauxEnDixMilliemes('19,25')).toBe(192500);
+    expect(tauxEnDixMilliemes(' 5.5 ')).toBe(55000);
+    expect(tauxEnDixMilliemes('100')).toBe(1000000);
+    for (const faux of ['100,0001', '19,25 %', '-1', '1,23456', '', '101']) expect(tauxEnDixMilliemes(faux)).toBeNull();
+    expect(montantTaxe(100000, '19,25')).toBe(19250);
+    expect(montantTaxe(2, '25')).toBe(1);
+    expect(montantTaxe(1, '18,5')).toBe(0);
+    expect(montantTaxe(123457, '19,25')).toBe(23765);
+    expect(montantTaxe(9_999_999_999_999, '19,25')).toBe(1_925_000_000_000);
+    expect(montantTaxe(-1, '19,25')).toBeNull();
+    expect(montantTaxe(1.5, '19,25')).toBeNull();
+    expect(montantTaxe(100, '19,25 %')).toBeNull();
+  });
+
+  it('codes proposés, côté et comptes par défaut', () => {
+    expect(
+      codesSaisissables([
+        tvac,
+        code({ id: 'x', code: 'ANC', sens: 'VENTE', actif: false }),
+        code({ id: 'y', code: 'AIR', sens: 'RETENUE', tauxEnVigueur: null }),
+      ]),
+    ).toEqual([tvac]);
+    expect(coteParDefaut('ACHAT')).toBe('debit');
+    expect(['VENTE', 'POUR_COMPTE', 'RETENUE'].map((s) => coteParDefaut(s as never))).toEqual(['credit', 'credit', 'credit']);
+    expect(comptesDuCode(tvac).map((c) => c.numero)).toEqual(['443100']);
+    expect(comptesDuCode({ ...tvac, compteAttente: resume('447100') }).map((c) => c.numero)).toEqual(['443100', '447100']);
+  });
+
+  it('base proposée : lignes sans taxe des classes 2, 6 et 7', () => {
+    const taxe = { codeTaxeId: 't1', base: 5, code: 'TVAC', taux: '19,25' };
+    expect(
+      baseSuggeree(
+        [
+          ligne('c411', '119250', ''),
+          ligne('c701', '', '100000'),
+          ligne('c605', '3000', ''),
+          ligne('c244', '500', ''),
+          ligne('c443', '', '19250', taxe),
+          ligne('c701', '', '7', taxe),
+        ],
+        comptes,
+      ),
+    ).toBe(103500);
+    expect(baseSuggeree([ligne('c411', '1000', '')], comptes)).toBe(0);
+  });
+
+  it('lignes ajoutées : une ligne, ou deux pour une taxe pour compte ; chaque refus expliqué', () => {
+    expect(lignesDeTaxe(tvac, 100000, 'credit', '443100', comptes)).toEqual({
+      ok: true,
+      lignes: [{ compteId: 'c443', libelle: 'Code TVAC', debit: '', credit: '19250', taxe: { codeTaxeId: 't1', base: 100000, code: 'TVAC', taux: '19,25' } }],
+    });
+    const deux = lignesDeTaxe(tvas, 50000, 'debit', '445400', comptes);
+    expect(deux).toEqual({
+      ok: true,
+      lignes: [
+        { compteId: 'c4454', libelle: 'Code TVAS', debit: '9625', credit: '', taxe: { codeTaxeId: 't2', base: 50000, code: 'TVAS', taux: '19,25' } },
+        { compteId: 'c4432', libelle: 'Code TVAS', debit: '', credit: '9625' },
+      ],
+    });
+    const refus = (r: ReturnType<typeof lignesDeTaxe>) => (r.ok ? null : r.erreur);
+    expect(refus(lignesDeTaxe({ ...tvac, tauxEnVigueur: null }, 100, 'credit', '443100', comptes))).toBe(
+      'Aucun taux du code TVAC n’est valable à la date de la pièce.',
+    );
+    for (const base of [0, -5, NaN, 1.5])
+      expect(refus(lignesDeTaxe(tvac, base, 'credit', '443100', comptes))).toBe('Base hors taxe : un montant en francs entiers, plus grand que zéro.');
+    expect(refus(lignesDeTaxe(tvac, 2, 'credit', '443100', comptes))).toBe('La taxe calculée sur 2 F est nulle : aucune ligne à ajouter.');
+    expect(refus(lignesDeTaxe(tvac, 100, 'credit', '443900', comptes))).toBe(
+      'Le compte 443900 du code TVAC n’est pas ouvert à la saisie (inactif ou collectif).',
+    );
+    expect(refus(lignesDeTaxe({ ...tvas, compteMiroir: null }, 100, 'debit', '445400', comptes))).toBe('Le code TVAS n’a pas de compte miroir.');
+  });
+
+  it('anomalies : 1 F d’écart accepté, 50 F signalé, taux du code à la date prioritaire, code sans taux', () => {
+    const taxe = { codeTaxeId: 't1', base: 100000, code: 'TVAC', taux: '19,25' };
+    const piece = (credit: string) => [ligne('c411', String(100000 + Number(credit)), ''), ligne('c701', '', '100000'), ligne('c443', '', credit, taxe)];
+    expect(anomaliesSaisie(piece('19251'), null)).toEqual([]);
+    expect(anomaliesSaisie(piece('19300'), null)).toEqual([
+      `Ligne 3 : taxe TVAC de ${montant(19300)} F pour une base de ${montant(100000)} F, ${montant(19250)} F attendus (1 F d’écart au plus).`,
+    ]);
+    expect(anomaliesSaisie(piece('18500'), null, new Map([['t1', '18,5']]))).toEqual([]);
+    expect(anomaliesSaisie(piece('19250'), null, new Map([['t1', null]]))).toEqual(['Ligne 3 : aucun taux du code TVAC n’est valable à la date de la pièce.']);
+    expect(tauxDeLaLigne(taxe)).toBe('19,25');
+    expect(tauxDeLaLigne(taxe, new Map([['autre', '5,5']]))).toBe('19,25');
+    expect(tauxDeLaLigne(taxe, new Map([['t1', '18,5']]))).toBe('18,5');
+  });
+
+  it('écran : bouton réservé au droit de lire les taxes, absent d’une contrepassation ; seul { codeTaxeId, base } part à l’API', () => {
+    const page = read(join(app, 'app/(app)/ecritures/page.tsx')).replace(/\s+/g, ' ');
+    expect(page).toContain('const peutTaxer = can(profile, DROIT_TAXES);');
+    expect(page).toContain('const taxable = peutTaxer && modifiable && !lignesFigees;');
+    expect(page).toContain('Retirer la taxe');
+    expect(page).toContain('Ajouter une taxe');
+    const r = corpsDeSaisie({
+      journalId: 'VE',
+      datePiece: '2026-11-15',
+      libelle: 'Vente',
+      referenceJustificatif: '',
+      dateJustificatif: '',
+      lignes: [
+        ligne('c411', '119250', ''),
+        ligne('c701', '', '100000'),
+        ligne('c443', '', '19250', { codeTaxeId: 't1', base: 100000, code: 'TVAC', taux: '19,25' }),
+      ],
+    });
+    expect(r.ok && (r.corps.lignes as Record<string, unknown>[])[2].taxe).toEqual({ codeTaxeId: 't1', base: 100000 });
   });
 });

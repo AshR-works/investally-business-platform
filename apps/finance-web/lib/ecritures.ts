@@ -1,4 +1,5 @@
 import { api } from '@investally/ui/lib/api';
+import { type CodeTaxe, montantTaxe, type Sens } from './taxes';
 
 /** Droits des journaux et des écritures (R1c-1, R1c-2, D111, valeurs par défaut à confirmer). */
 export const DROIT_ECRITURES = 'finance.entry.read';
@@ -92,8 +93,16 @@ export interface LigneSaisie {
   libelle: string;
   debit: string;
   credit: string;
-  /** Taxe d'une ligne existante, gardée telle quelle (R1e-2a) : sans elle, une modification à l'écran l'effacerait sans prévenir. */
-  taxe?: { codeTaxeId: string; base: number } | null;
+  /** Taxe de la ligne (R1e-2a, R1e-2b) : gardée telle quelle à la modification, ajoutée par « Ajouter une taxe ». */
+  taxe?: TaxeSaisie | null;
+}
+
+/** Taxe portée par une ligne pendant la saisie ; le code et le taux (« 19,25 ») servent à l'affichage, seuls l'id et la base partent à l'API. */
+export interface TaxeSaisie {
+  codeTaxeId: string;
+  base: number;
+  code: string;
+  taux: string;
 }
 
 export interface Saisie {
@@ -153,8 +162,26 @@ export function ligneDeContrepartie(lignes: readonly LigneSaisie[], contrepartie
   return { compteId: contrepartieId, libelle: '', debit: b.ecart < 0 ? String(-b.ecart) : '', credit: b.ecart > 0 ? String(b.ecart) : '' };
 }
 
-/** Même règle que l'API (R1c-1) : ce qui empêchera la validation, affiché pendant la saisie. */
-export function anomalies(lignes: readonly LigneSaisie[], contrepartie: { id: string; numero: string } | null): string[] {
+/**
+ * Écart toléré entre le montant d'une ligne de taxe et la base fois le taux arrondi au franc : 1 F, comme l'API (R1e-2a, D120).
+ * D122 en fera un réglage du dossier tenu par le RAF (dette D232, R1e-3).
+ */
+export const TOLERANCE_TAXE = 1;
+
+/**
+ * Taux à appliquer à une ligne de taxe : celui du code à la date de la pièce si on le connaît (`null` : aucun taux à cette date),
+ * sinon celui que la ligne porte déjà (une contrepassation garde le taux de la pièce d'origine, D120).
+ */
+export function tauxDeLaLigne(taxe: TaxeSaisie, tauxEnVigueur?: ReadonlyMap<string, string | null>): string | null {
+  return tauxEnVigueur?.has(taxe.codeTaxeId) ? (tauxEnVigueur.get(taxe.codeTaxeId) ?? null) : taxe.taux;
+}
+
+/** Même règle que l'API (R1c-1, R1e-2a) : ce qui empêchera la validation, affiché pendant la saisie. */
+export function anomalies(
+  lignes: readonly LigneSaisie[],
+  contrepartie: { id: string; numero: string } | null,
+  tauxEnVigueur?: ReadonlyMap<string, string | null>,
+): string[] {
   const resultat: string[] = [];
   const b = bilan(lignes);
   const remplies = lignes.filter((l) => l.compteId);
@@ -162,7 +189,70 @@ export function anomalies(lignes: readonly LigneSaisie[], contrepartie: { id: st
   if (!b.illisibles.length && b.ecart !== 0) resultat.push(`Pièce déséquilibrée : débit ${montant(b.debit)}, crédit ${montant(b.credit)}.`);
   if (contrepartie && !lignes.some((l) => l.compteId === contrepartie.id))
     resultat.push(`Aucune ligne sur le compte de contrepartie du journal (${contrepartie.numero}).`);
+  lignes.forEach((l, i) => {
+    if (!l.taxe) return;
+    const taux = tauxDeLaLigne(l.taxe, tauxEnVigueur);
+    if (taux === null) {
+      resultat.push(`Ligne ${i + 1} : aucun taux du code ${l.taxe.code} n’est valable à la date de la pièce.`);
+      return;
+    }
+    const attendu = montantTaxe(l.taxe.base, taux);
+    const porte = (lireMontant(l.debit) ?? 0) + (lireMontant(l.credit) ?? 0);
+    if (attendu !== null && Math.abs(porte - attendu) > TOLERANCE_TAXE)
+      resultat.push(
+        `Ligne ${i + 1} : taxe ${l.taxe.code} de ${montant(porte)} F pour une base de ${montant(l.taxe.base)} F, ${montant(attendu)} F attendus (1 F d’écart au plus).`,
+      );
+  });
   return resultat;
+}
+
+export type Cote = 'debit' | 'credit';
+
+/** Côté proposé pour la ligne de taxe : au débit pour un achat (taxe récupérable), au crédit sinon (taxe collectée, retenue). */
+export const coteParDefaut = (sens: Sens): Cote => (sens === 'ACHAT' ? 'debit' : 'credit');
+
+/** Base proposée : total des lignes sans taxe sur des comptes de charges, de produits ou d'immobilisations (classes 6, 7 et 2). */
+export function baseSuggeree(lignes: readonly LigneSaisie[], comptes: readonly { id: string; numero: string }[]): number {
+  return lignes.reduce((total, l) => {
+    if (l.taxe) return total;
+    const numero = comptes.find((c) => c.id === l.compteId)?.numero ?? '';
+    return /^[267]/.test(numero) ? total + (lireMontant(l.debit) ?? 0) + (lireMontant(l.credit) ?? 0) : total;
+  }, 0);
+}
+
+/** Comptes possibles pour la ligne de taxe d'un code : son compte de taxe, puis son compte d'attente s'il en a un. */
+export const comptesDuCode = (code: CodeTaxe): { numero: string; libelle: string }[] => [code.compteTaxe, ...(code.compteAttente ? [code.compteAttente] : [])];
+
+/**
+ * Lignes ajoutées par « Ajouter une taxe » : une ligne sur le compte choisi, du côté choisi, pour la taxe calculée ; une taxe
+ * « pour compte » (autoliquidation) ajoute la ligne miroir du côté opposé. Refus expliqué sinon.
+ */
+export function lignesDeTaxe(
+  code: CodeTaxe,
+  base: number,
+  cote: Cote,
+  compteNumero: string,
+  comptes: readonly { id: string; numero: string }[],
+): { ok: true; lignes: LigneSaisie[] } | { ok: false; erreur: string } {
+  if (code.tauxEnVigueur === null) return { ok: false, erreur: `Aucun taux du code ${code.code} n’est valable à la date de la pièce.` };
+  const taxe = Number.isSafeInteger(base) && base > 0 ? montantTaxe(base, code.tauxEnVigueur) : null;
+  if (taxe === null) return { ok: false, erreur: 'Base hors taxe : un montant en francs entiers, plus grand que zéro.' };
+  if (taxe === 0) return { ok: false, erreur: `La taxe calculée sur ${montant(base)} F est nulle : aucune ligne à ajouter.` };
+  const compteId = (numero: string) => comptes.find((c) => c.numero === numero)?.id;
+  const principal = compteId(compteNumero);
+  if (!principal) return { ok: false, erreur: `Le compte ${compteNumero} du code ${code.code} n’est pas ouvert à la saisie (inactif ou collectif).` };
+  const montantSur = (c: Cote) => (c === 'debit' ? { debit: String(taxe), credit: '' } : { debit: '', credit: String(taxe) });
+  const lignes: LigneSaisie[] = [
+    { compteId: principal, libelle: code.libelle, ...montantSur(cote), taxe: { codeTaxeId: code.id, base, code: code.code, taux: code.tauxEnVigueur } },
+  ];
+  if (code.sens === 'POUR_COMPTE') {
+    if (!code.compteMiroir) return { ok: false, erreur: `Le code ${code.code} n’a pas de compte miroir.` };
+    const miroir = compteId(code.compteMiroir.numero);
+    if (!miroir)
+      return { ok: false, erreur: `Le compte ${code.compteMiroir.numero} du code ${code.code} n’est pas ouvert à la saisie (inactif ou collectif).` };
+    lignes.push({ compteId: miroir, libelle: code.libelle, ...montantSur(cote === 'debit' ? 'credit' : 'debit') });
+  }
+  return { ok: true, lignes };
 }
 
 /** Corps envoyé à l'API, ou la liste des erreurs à corriger avant l'envoi. */
@@ -224,7 +314,7 @@ export function saisieDe(piece: PieceDetail | null, journalParDefaut: string, au
       libelle: l.libelle ?? '',
       debit: l.debit ? String(l.debit) : '',
       credit: l.credit ? String(l.credit) : '',
-      ...(l.taxe ? { taxe: { codeTaxeId: l.taxe.codeTaxeId, base: l.taxe.base } } : {}),
+      ...(l.taxe ? { taxe: { codeTaxeId: l.taxe.codeTaxeId, base: l.taxe.base, code: l.taxe.code, taux: l.taxe.taux } } : {}),
     })),
   };
 }
