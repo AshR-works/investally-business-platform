@@ -20,6 +20,7 @@ import {
   type Cote,
   coteParDefaut,
   contrepasserPiece,
+  corrigerPiece,
   corpsDeSaisie,
   creerPiece,
   DROIT_SAISIR,
@@ -156,13 +157,15 @@ export default function Ecritures() {
     {
       id: 'numero',
       header: 'Numéro',
-      // assez large pour « BQ1-2026-000001 » et la pastille « Contrepassation » sans déborder sur le libellé
-      min: 11,
+      // assez large pour « BQ1-2026-000001 » et la pastille « Contrepassation en attente » sans déborder sur le libellé
+      min: 15,
       cell: (p) => (
         <span className="inline-flex flex-wrap items-center gap-1">
           {p.numero ?? <Badge tone="neutral">Brouillon</Badge>}
           {p.estContrepassation && <Badge tone="info">Contrepassation</Badge>}
+          {p.estCorrection && <Badge tone="info">Correction</Badge>}
           {p.contrepassee && <Badge tone="warn">Contrepassée</Badge>}
+          {p.contrepassationEnAttente && <Badge tone="neutral">Contrepassation en attente</Badge>}
         </span>
       ),
     },
@@ -296,6 +299,15 @@ export default function Ecritures() {
             await charger();
             setEdition({ piece: brouillon });
           }}
+          onCorriger={async (datePiece) => {
+            if (!edition.piece) return;
+            const { correction } = await corrigerPiece(dossierId, edition.piece.id, datePiece);
+            setAnnonce(
+              `Correction de ${edition.piece.numero} préparée : la contrepassation et la pièce corrigée sont en brouillon ; les deux se valident par une autre personne que vous.`,
+            );
+            await charger();
+            setEdition({ piece: correction });
+          }}
           onSave={async (corps) => {
             const enregistree = edition.piece
               ? await modifierPiece(dossierId, edition.piece.id, corps, edition.piece.version)
@@ -341,6 +353,7 @@ function PieceDialog({
   onDelete,
   onValider,
   onContrepasser,
+  onCorriger,
 }: {
   piece: PieceDetail | null;
   /** Saisie de départ d'une nouvelle pièce : copie d'une pièce existante (duplication, R1f-1). */
@@ -358,6 +371,7 @@ function PieceDialog({
   onDelete: () => Promise<void>;
   onValider: () => Promise<void>;
   onContrepasser: (datePiece: string, libelle?: string) => Promise<void>;
+  onCorriger: (datePiece: string) => Promise<void>;
 }) {
   const choix = journauxDeSaisie(journaux);
   const [s, setS] = useState<Saisie>(() => (!piece && depart ? depart : saisieDe(piece, choix[0]?.id ?? '', aujourdhui())));
@@ -366,6 +380,7 @@ function PieceDialog({
   const [suppression, setSuppression] = useState(false);
   const [validation, setValidation] = useState(false);
   const [contrepassation, setContrepassation] = useState<{ datePiece: string; libelle: string } | null>(null);
+  const [correction, setCorrection] = useState<{ datePiece: string } | null>(null);
   const [initiale] = useState(() => JSON.stringify(saisieDe(piece, choix[0]?.id ?? '', aujourdhui())));
   /** Une modification non enregistrée empêche la validation : on valide ce qui est enregistré, pas ce qui est à l'écran. */
   const modifiee = JSON.stringify(s) !== initiale;
@@ -571,7 +586,7 @@ function PieceDialog({
   return (
     <Modal title={titre} onClose={onClose} size="wide">
       <form ref={formulaire} onSubmit={submit} onKeyDown={onClavier}>
-        {piece && (piece.statut === 'VALIDEE' || piece.pieceContrepassee || piece.contrepassation) && (
+        {piece && (piece.statut === 'VALIDEE' || piece.pieceContrepassee || piece.contrepassation || piece.pieceCorrigee) && (
           <ul className="hint m-0 mb-3 list-none p-0">
             {piece.statut === 'VALIDEE' && piece.valideLe && (
               <li>
@@ -580,6 +595,13 @@ function PieceDialog({
               </li>
             )}
             {piece.pieceContrepassee && <li>Contrepassation de la pièce {piece.pieceContrepassee.numero} : journal et lignes figés.</li>}
+            {piece.pieceCorrigee && (
+              <li>
+                Correction de la pièce {piece.pieceCorrigee.numero}
+                {piece.pieceCorrigee.contrepassationValidee ? '.' : ' : elle se valide après la contrepassation de cette pièce.'}
+              </li>
+            )}
+            {piece.correctionEnAttente && <li>Elle accompagne une pièce corrigée en brouillon : supprimez d’abord la pièce corrigée pour la supprimer.</li>}
             {piece.contrepassation && (
               <li>
                 {piece.contrepassation.numero
@@ -871,7 +893,7 @@ function PieceDialog({
           </div>
         )}
         <div className="row end mt-4">
-          {modifiable && piece && (
+          {modifiable && piece && actions?.supprimer !== false && (
             <button type="button" className="secondary" onClick={() => setSuppression(true)} disabled={busy}>
               Supprimer le brouillon
             </button>
@@ -887,6 +909,11 @@ function PieceDialog({
           {actions?.contrepasser && (
             <button type="button" className="secondary" onClick={() => setContrepassation({ datePiece: aujourdhui(), libelle: '' })} disabled={busy}>
               Contrepasser
+            </button>
+          )}
+          {actions?.corriger && (
+            <button type="button" onClick={() => setCorrection({ datePiece: aujourdhui() })} disabled={busy}>
+              Corriger la pièce
             </button>
           )}
           {modifiable && (
@@ -959,6 +986,38 @@ function PieceDialog({
               </button>
               <button type="submit" disabled={busy}>
                 Créer le brouillon de contrepassation
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+      {correction && (
+        <Modal title={`Corriger la pièce ${piece?.numero ?? ''}`} onClose={() => setCorrection(null)}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void executer(() => onCorriger(correction.datePiece), 'La correction n’a pas pu être préparée.');
+            }}
+          >
+            <p className="hint mt-0">
+              Une pièce validée ne se modifie pas. Deux brouillons sont créés à cette date : la contrepassation, qui annule la pièce, et la pièce corrigée,
+              préremplie avec ses lignes, que vous modifiez ensuite. Les deux se valident par une autre personne que vous.
+            </p>
+            <label>
+              Date de la correction
+              <input type="date" value={correction.datePiece} onChange={(e) => setCorrection({ datePiece: e.target.value })} required />
+            </label>
+            {erreurs.length > 0 && (
+              <p role="alert" className="error">
+                {erreurs.join(' ')}
+              </p>
+            )}
+            <div className="row end mt-4">
+              <button type="button" className="secondary" onClick={() => setCorrection(null)}>
+                Annuler
+              </button>
+              <button type="submit" disabled={busy}>
+                Préparer la correction
               </button>
             </div>
           </form>

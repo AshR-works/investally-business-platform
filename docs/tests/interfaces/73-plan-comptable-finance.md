@@ -26,6 +26,7 @@ Pile locale des plateformes : `node scripts/plateformes-local.mjs --seed=demo`, 
 | 10 | **Menu de l'administrateur des comptes** | Se connecter à la Finance avec `admin2@`. | Menu « Accueil » et « Plan de comptes » seulement : ni écritures, ni éditions, ni dossier | ☐ (API : ✔) | |
 | 11 | **Créer un compte** | Avec `admin2@`, « Nouveau compte » : 571100, « Caisse succursale », lettrable. | Fenêtre fermée, message « Compte 571100 « Caisse succursale » créé. », le compte apparaît dans la liste, actif ; une ligne d'audit « Compte » créée | ☐ (API : ✔) | 2026-12-15, équipe technique (API seule) |
 | 12 | **Refus à la création** | Même fenêtre : 57110, puis 071100, puis 521000 (existant), puis libellé vide. | Message sans envoi pour les trois premiers cas de format ; « Le compte 521000 existe déjà dans ce dossier. » ; « Le libellé est obligatoire. » ; rien n'est créé | ☐ (API : ✔) | 2026-12-15, équipe technique (API seule) |
+| 13 | **Création par le RAF** (D128) | Avec `finance@`, « Nouveau compte » : 571300, « Caisse annexe ». Avec `comptable@` : pas de bouton. | Compte créé et audité comme pour `admin2@` ; aucun bouton pour les autres rôles Finance (API 403, intégration ✔) | ☐ | |
 | 9 | **Pile sans plan** | Pile neuve sans `plan-de-comptes.csv`. | La pile l'annonce et démarre ; l'écran indique « le plan n'a pas encore été importé » | ☐ | |
 
 ## Accessibilité

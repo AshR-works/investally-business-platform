@@ -92,12 +92,12 @@ describe('Matrice rôles → permissions', () => {
     ).toEqual([RoleCode.AccountsAdmin, RoleCode.EmergencyAdmin].sort());
   });
 
-  it("réserve la création d'un compte du plan aux administrateurs des comptes (D116)", () => {
+  it("réserve la création d'un compte du plan aux administrateurs des comptes et au RAF (D116, revu par D128)", () => {
     expect(
       ROLES.map((r) => r.code)
         .filter((code) => codesOf(code).includes('finance.accounts.create'))
         .sort(),
-    ).toEqual([RoleCode.AccountsAdmin, RoleCode.EmergencyAdmin].sort());
+    ).toEqual([RoleCode.AccountsAdmin, RoleCode.EmergencyAdmin, RoleCode.FinManager].sort());
   });
 
   it('limite la Direction à la lecture, au téléchargement et à l’export sur le métier', () => {
@@ -307,7 +307,7 @@ describe('Rôles de la plateforme Finance (D98, D100)', () => {
     expect(titulaires('finance.fiscalyear.open')).toEqual([RoleCode.FinManager]);
     expect(titulaires('finance.journal.read')).toEqual([...ROLES_FINANCE].sort());
     expect(titulaires('finance.entry.read')).toEqual([...ROLES_FINANCE].sort());
-    expect(titulaires('finance.entry.create')).toEqual([RoleCode.FinAccountant, RoleCode.FinClerk].sort());
+    expect(titulaires('finance.entry.create')).toEqual([RoleCode.FinAccountant, RoleCode.FinClerk, RoleCode.FinManager].sort());
     expect(titulaires('finance.entry.validate')).toEqual([RoleCode.FinAccountant, RoleCode.FinManager].sort());
     // R1d : éditions consultées par les huit rôles, exportées par le comptable, le responsable financier et le contrôleur.
     expect(titulaires('finance.report.read')).toEqual([...ROLES_FINANCE].sort());

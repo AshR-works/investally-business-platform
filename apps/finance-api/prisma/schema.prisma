@@ -202,6 +202,8 @@ model Piece {
   origine               String    @default("SAISIE") @db.VarChar(10)
   objetOrigineId        String?   @map("objet_origine_id") @db.Uuid
   pieceContrepasseeId   String?   @map("piece_contrepassee_id") @db.Uuid
+  /// Pièce d'origine d'une pièce corrigée (RAF-1, D128) : validée après la contrepassation de l'origine (garanties C1 à C3).
+  pieceCorrigeeId       String?   @map("piece_corrigee_id") @db.Uuid
   statut                String    @default("BROUILLON") @db.VarChar(10)
   numero                BigInt?
   valideLe              DateTime? @map("valide_le") @db.Timestamptz(6)
@@ -219,6 +221,8 @@ model Piece {
   exercice              Exercice  @relation(fields: [exerciceId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   pieceContrepassee     Piece?    @relation("Contrepassation", fields: [pieceContrepasseeId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   contrepassations      Piece[]   @relation("Contrepassation")
+  pieceCorrigee         Piece?    @relation("Correction", fields: [pieceCorrigeeId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  corrections           Piece[]   @relation("Correction")
   lignes                Ligne[]
 
   @@unique([journalId, exerciceId, numero], map: "piece_numero_unique")

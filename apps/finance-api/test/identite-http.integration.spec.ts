@@ -44,7 +44,9 @@ describeDb('Identité de l’API Finance (HTTP + PostgreSQL + faux service des c
     expect(res.body).toEqual({
       utilisateur: user.id,
       droits: [
+        'finance.accounts.create',
         'finance.accounts.read',
+        'finance.entry.create',
         'finance.entry.read',
         'finance.entry.validate',
         'finance.fiscalyear.open',

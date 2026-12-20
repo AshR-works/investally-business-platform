@@ -253,6 +253,8 @@ export interface PieceAValider {
   creePar: string;
   modifieePar: readonly string[];
   anomalies: readonly string[];
+  /** Pièce corrigée (D128) : la pièce d'origine et l'état de sa contrepassation. */
+  pieceCorrigee?: { numero: string | null; contrepassationValidee: boolean } | null;
 }
 
 /** Auteurs d'un brouillon : celui qui l'a créé et chaque compte qui l'a modifié. */
@@ -267,7 +269,16 @@ export function controlerValidation(piece: PieceAValider, validateur: string): s
   const erreurs: string[] = [];
   if (auteurs(piece).includes(validateur)) erreurs.push('Vous avez saisi ou modifié cette pièce : une autre personne habilitée doit la valider.');
   if (piece.anomalies.length) erreurs.push(`Pièce non validable : ${piece.anomalies.join(' ')}`);
+  if (piece.pieceCorrigee && !piece.pieceCorrigee.contrepassationValidee)
+    erreurs.push(`Validez d’abord la contrepassation de la pièce ${piece.pieceCorrigee.numero} : sinon l’opération compterait deux fois.`);
   return erreurs;
+}
+
+/** Un brouillon de contrepassation ne se supprime pas tant que la pièce corrigée qui l'accompagne existe en brouillon (D128). */
+export function controlerSuppression(piece: { correctionEnAttente?: { id: string } | null }): string[] {
+  return piece.correctionEnAttente
+    ? ['Cette contrepassation accompagne une pièce corrigée en brouillon : supprimez d’abord la pièce corrigée, ou validez les deux.']
+    : [];
 }
 
 /** Auteurs après une modification : l'auteur de la modification s'y ajoute (une seule fois). */

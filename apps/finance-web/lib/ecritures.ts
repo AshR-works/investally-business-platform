@@ -29,7 +29,12 @@ export interface PieceResume {
   totalCredit: number;
   lignes: number;
   estContrepassation: boolean;
+  /** Contrepassation validée : la pièce est annulée en comptabilité. */
   contrepassee: boolean;
+  /** Contrepassation en brouillon, pas encore validée (D128). */
+  contrepassationEnAttente?: boolean;
+  /** Pièce corrigée (D128). */
+  estCorrection?: boolean;
 }
 
 export interface LigneVue {
@@ -59,6 +64,10 @@ export interface PieceDetail {
   valideLe: string | null;
   pieceContrepassee: { id: string; numero: string | null } | null;
   contrepassation: { id: string; numero: string | null } | null;
+  /** Pièce corrigée (D128) : la pièce d'origine et l'état de sa contrepassation. */
+  pieceCorrigee?: { id: string; numero: string | null; contrepassationValidee: boolean } | null;
+  /** Brouillon de contrepassation accompagné d'une pièce corrigée en brouillon (D128). */
+  correctionEnAttente?: { id: string } | null;
   version: string;
   lignes: LigneVue[];
   anomalies: string[];
@@ -71,9 +80,11 @@ export interface PieceDetail {
 export function actionsPossibles(piece: PieceDetail, utilisateur: string | undefined, droits: { saisir: boolean; valider: boolean }) {
   const brouillon = piece.statut === 'BROUILLON';
   const auteur = !!utilisateur && (piece.creePar === utilisateur || piece.modifieePar.includes(utilisateur));
+  /** Une pièce corrigée attend la validation de la contrepassation de la pièce d'origine (D128). */
+  const attendContrepassation = !!piece.pieceCorrigee && !piece.pieceCorrigee.contrepassationValidee;
   return {
     modifier: brouillon && droits.saisir,
-    valider: brouillon && droits.valider && !auteur && piece.anomalies.length === 0,
+    valider: brouillon && droits.valider && !auteur && piece.anomalies.length === 0 && !attendContrepassation,
     /** Raison affichée quand le droit de valider existe mais que la validation n'est pas possible. */
     pourquoiPasValider:
       !brouillon || !droits.valider
@@ -82,8 +93,14 @@ export function actionsPossibles(piece: PieceDetail, utilisateur: string | undef
           ? 'Vous avez saisi ou modifié cette pièce : une autre personne habilitée la valide.'
           : piece.anomalies.length
             ? 'Corrigez les anomalies avant la validation.'
-            : null,
+            : attendContrepassation
+              ? `Validez d’abord la contrepassation de la pièce ${piece.pieceCorrigee?.numero} : sinon l’opération compterait deux fois.`
+              : null,
     contrepasser: !brouillon && droits.saisir && piece.contrepassation === null,
+    /** « Corriger la pièce » (D128) : mêmes conditions que la contrepassation, qu'elle crée avec le brouillon corrigé. */
+    corriger: !brouillon && droits.saisir && piece.contrepassation === null,
+    /** Le brouillon de contrepassation d'une correction ne se supprime qu'après la pièce corrigée (D128). */
+    supprimer: brouillon && droits.saisir && !piece.correctionEnAttente,
   };
 }
 
@@ -347,6 +364,12 @@ export const supprimerPiece = (dossierId: string, id: string, version: string): 
   api<void>(`${d(dossierId)}/pieces/${encodeURIComponent(id)}?version=${encodeURIComponent(version)}`, { method: 'DELETE' });
 export const validerPiece = (dossierId: string, id: string, version: string): Promise<PieceDetail> =>
   api<PieceDetail>(`${d(dossierId)}/pieces/${encodeURIComponent(id)}/validation`, { method: 'POST', body: { version } });
+/** « Corriger la pièce » (D128) : brouillon de contrepassation et brouillon de la pièce corrigée, créés ensemble. */
+export const corrigerPiece = (dossierId: string, id: string, datePiece: string): Promise<{ contrepassation: PieceDetail; correction: PieceDetail }> =>
+  api<{ contrepassation: PieceDetail; correction: PieceDetail }>(`${d(dossierId)}/pieces/${encodeURIComponent(id)}/correction`, {
+    method: 'POST',
+    body: { datePiece },
+  });
 export const contrepasserPiece = (dossierId: string, id: string, datePiece: string, libelle?: string): Promise<PieceDetail> =>
   api<PieceDetail>(`${d(dossierId)}/pieces/${encodeURIComponent(id)}/contrepassation`, {
     method: 'POST',

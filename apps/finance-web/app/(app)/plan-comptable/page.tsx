@@ -52,8 +52,8 @@ const messageCreation = (error: unknown): string =>
 
 /**
  * Plan de comptes d'un dossier (R1b-1, D109) : filtre par classe, recherche sur le numéro ou le libellé. Le plan du RAF est validé (D116) ;
- * l'import d'un fichier passe par une commande du serveur. L'administrateur des comptes, seul à détenir `finance.accounts.create`, y
- * crée un compte (D116) ; les autres le consultent.
+ * l'import d'un fichier passe par une commande du serveur. L'administrateur des comptes et le RAF, qui détiennent `finance.accounts.create`,
+ * y créent un compte (D116, D128) ; les autres le consultent.
  */
 export default function PlanComptable() {
   const { profile } = useAuth();

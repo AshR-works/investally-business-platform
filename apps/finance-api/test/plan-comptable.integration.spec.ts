@@ -132,12 +132,16 @@ describeDb('Plan de comptes (R1b-1)', () => {
       expect((await get(token, `/${dossier}/comptes?classe=5`)).body.map((c: { numero: string }) => c.numero)).toEqual(['521000', '571100']);
     });
 
-    it('le compte de secours a le même droit ; aucun rôle Finance ne l’a', async () => {
+    it('le compte de secours et le RAF ont le même droit (D128) ; aucun autre rôle Finance ne l’a', async () => {
       const dossier = await nouveauDossier();
       expect((await post(await jeton([RoleCode.EmergencyAdmin]), dossier, nouveau)).status).toBe(201);
-      for (const role of ROLES_FINANCE)
+      expect((await post(await jeton([RoleCode.FinManager]), dossier, { ...nouveau, numero: '571300' })).status).toBe(201);
+      for (const role of [...ROLES_FINANCE].filter((r) => r !== RoleCode.FinManager))
         expect([role, (await post(await jeton([role]), dossier, { ...nouveau, numero: '571200' })).status]).toEqual([role, 403]);
-      expect(await q(`SELECT numero FROM comptabilite.compte WHERE dossier_id = $1`, [dossier])).toEqual([{ numero: '571100' }]);
+      expect(await q(`SELECT numero FROM comptabilite.compte WHERE dossier_id = $1 ORDER BY numero`, [dossier])).toEqual([
+        { numero: '571100' },
+        { numero: '571300' },
+      ]);
     });
 
     it('refus : 401 sans jeton, 404 dossier inconnu, 400 numéro ou libellé invalide, 400 numéro déjà pris ; rien n’est écrit', async () => {

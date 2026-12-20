@@ -114,10 +114,11 @@ export class PrismaEcritures implements EcrituresRepository {
         statut: true,
         numero: true,
         pieceContrepasseeId: true,
+        pieceCorrigeeId: true,
         journal: { select: { code: true } },
         exercice: { select: { debut: true } },
         lignes: { select: { debit: true, credit: true } },
-        contrepassations: { select: { id: true } },
+        contrepassations: { select: { statut: true } },
       },
     });
     return lignes.map((p) => ({
@@ -131,7 +132,9 @@ export class PrismaEcritures implements EcrituresRepository {
       totalCredit: p.lignes.reduce((s, l) => s + Number(l.credit), 0),
       lignes: p.lignes.length,
       estContrepassation: p.pieceContrepasseeId !== null,
-      contrepassee: p.contrepassations.length > 0,
+      contrepassee: p.contrepassations.some((c) => c.statut === 'VALIDEE'),
+      contrepassationEnAttente: p.contrepassations.some((c) => c.statut === 'BROUILLON'),
+      estCorrection: p.pieceCorrigeeId !== null,
     }));
   }
 
@@ -156,6 +159,16 @@ export class PrismaEcritures implements EcrituresRepository {
         dossier: { select: { toleranceTaxe: true } },
         pieceContrepassee: { select: { id: true, numero: true, journal: { select: { code: true } }, exercice: { select: { debut: true } } } },
         contrepassations: { select: { id: true, numero: true, journal: { select: { code: true } }, exercice: { select: { debut: true } } } },
+        pieceCorrigee: {
+          select: {
+            id: true,
+            numero: true,
+            journal: { select: { code: true } },
+            exercice: { select: { debut: true } },
+            contrepassations: { select: { statut: true } },
+          },
+        },
+        pieceContrepasseeId: true,
         journal: { select: { id: true, code: true, libelle: true, compteContrepartieId: true, compteContrepartie: { select: { numero: true } } } },
         lignes: {
           orderBy: { rang: 'asc' },
@@ -214,6 +227,12 @@ export class PrismaEcritures implements EcrituresRepository {
       valideLe: p.valideLe ? p.valideLe.toISOString() : null,
       pieceContrepassee: reference(p.pieceContrepassee),
       contrepassation: reference(p.contrepassations[0]),
+      pieceCorrigee: p.pieceCorrigee
+        ? { ...reference(p.pieceCorrigee)!, contrepassationValidee: p.pieceCorrigee.contrepassations.some((c) => c.statut === 'VALIDEE') }
+        : null,
+      correctionEnAttente: p.pieceContrepasseeId
+        ? await this.prisma.db.piece.findFirst({ where: { pieceCorrigeeId: p.pieceContrepasseeId, statut: 'BROUILLON' }, select: { id: true } })
+        : null,
       version,
       lignes,
       anomalies:
@@ -270,7 +289,7 @@ export class PrismaEcritures implements EcrituresRepository {
     }
   }
 
-  creer(dossierId: string, donnees: DonneesPiece, auteur: string, contrepasse?: string): Promise<string> {
+  creer(dossierId: string, donnees: DonneesPiece, auteur: string, contrepasse?: string, corrigee?: string): Promise<string> {
     return this.garder(async () => {
       const cree = await this.prisma.db.piece.create({
         data: {
@@ -278,6 +297,7 @@ export class PrismaEcritures implements EcrituresRepository {
           ...this.entete(donnees),
           creePar: auteur,
           ...(contrepasse ? { pieceContrepasseeId: contrepasse } : {}),
+          ...(corrigee ? { pieceCorrigeeId: corrigee } : {}),
           lignes: { create: this.lignes(donnees) },
         },
         select: { id: true },

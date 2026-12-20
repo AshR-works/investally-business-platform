@@ -5,6 +5,7 @@ import {
   apresModification,
   controlerContrepassation,
   controlerSaisie,
+  controlerSuppression,
   controlerValidation,
   lignesInversees,
   memesLignes,
@@ -169,6 +170,8 @@ export class EcrituresService {
     await this.uow.run(async () => {
       await this.brouillonVerrouille(dossierId, pieceId, version);
       const avant = await this.piece(dossierId, pieceId);
+      const refus = controlerSuppression(avant);
+      if (refus.length) throw new DomainError('CONFLICT', refus.join(' '));
       await this.repo.supprimer(pieceId);
       const t = totaux(avant.lignes);
       await this.audit.record({
@@ -229,31 +232,92 @@ export class EcrituresService {
   async contrepasser(dossierId: string, pieceId: string, datePiece: string, libelle: string | undefined, acteur: ActorContext): Promise<PieceDetail> {
     const auteur = this.auteur(acteur);
     return this.uow.run(async () => {
-      if (!(await this.repo.verrouiller(dossierId, pieceId))) throw new DomainError('NOT_FOUND', 'Pièce introuvable');
-      const origine = await this.piece(dossierId, pieceId);
-      const erreurs = controlerContrepassation(origine);
-      if (erreurs.length) throw new DomainError('CONFLICT', erreurs.join(' '));
-      const donnees = await this.preparer(
-        dossierId,
-        {
-          journalId: origine.journal.id,
-          datePiece,
-          libelle: libelle?.trim() || `Contrepassation de ${origine.numero} : ${origine.libelle}`.slice(0, 300),
-          referenceJustificatif: origine.numero,
-          lignes: lignesInversees(origine.lignes.map((l) => ({ ...l, taxe: EcrituresService.saisieDeTaxe(l) }))),
-        },
-        origine.lignes.map((l) => l.taxe?.versionId ?? null),
-      );
-      const id = await this.repo.creer(dossierId, donnees, auteur, origine.id);
+      const origine = await this.contrepassable(dossierId, pieceId);
+      const id = await this.brouillonInverse(dossierId, origine, datePiece, libelle, auteur, acteur);
+      return this.piece(dossierId, id);
+    });
+  }
+
+  /**
+   * « Corriger la pièce » (D128) : dans une seule transaction, le brouillon de contrepassation et un brouillon de la pièce corrigée,
+   * prérempli avec le journal, le justificatif et les lignes de la pièce d'origine (taux de taxe en vigueur à la date choisie).
+   * Les deux suivent le circuit normal : modification, puis validation par une autre personne. La pièce d'origine ne change pas.
+   */
+  async corriger(
+    dossierId: string,
+    pieceId: string,
+    datePiece: string,
+    acteur: ActorContext,
+  ): Promise<{ contrepassation: PieceDetail; correction: PieceDetail }> {
+    const auteur = this.auteur(acteur);
+    return this.uow.run(async () => {
+      const origine = await this.contrepassable(dossierId, pieceId);
+      const inverse = await this.brouillonInverse(dossierId, origine, datePiece, undefined, auteur, acteur);
+      const donnees = await this.preparer(dossierId, {
+        journalId: origine.journal.id,
+        datePiece,
+        libelle: `Correction de ${origine.numero} : ${origine.libelle}`.slice(0, 300),
+        referenceJustificatif: origine.referenceJustificatif ?? origine.numero,
+        dateJustificatif: origine.dateJustificatif,
+        lignes: origine.lignes.map((l) => ({
+          compteId: l.compteId,
+          libelle: l.libelle ?? null,
+          debit: l.debit,
+          credit: l.credit,
+          taxe: l.taxe ? { codeTaxeId: l.taxe.codeTaxeId, base: l.taxe.base } : null,
+        })),
+      });
+      const id = await this.repo.creer(dossierId, donnees, auteur, undefined, origine.id);
       await this.audit.record({
         actor: acteur,
         module: 'finance',
         entityType: 'Piece',
         entityId: id,
         action: AuditAction.Create,
-        newValue: { dossierId, statut: 'BROUILLON', pieceContrepasseeId: origine.id, ...this.trace(donnees) },
+        newValue: { dossierId, statut: 'BROUILLON', pieceCorrigeeId: origine.id, contrepassationId: inverse, ...this.trace(donnees) },
       });
-      return this.piece(dossierId, id);
+      return { contrepassation: await this.piece(dossierId, inverse), correction: await this.piece(dossierId, id) };
     });
+  }
+
+  /** Pièce verrouillée, validée et pas encore contrepassée. */
+  private async contrepassable(dossierId: string, pieceId: string): Promise<PieceDetail> {
+    if (!(await this.repo.verrouiller(dossierId, pieceId))) throw new DomainError('NOT_FOUND', 'Pièce introuvable');
+    const origine = await this.piece(dossierId, pieceId);
+    const erreurs = controlerContrepassation(origine);
+    if (erreurs.length) throw new DomainError('CONFLICT', erreurs.join(' '));
+    return origine;
+  }
+
+  /** Brouillon inverse de la pièce d'origine, mêmes versions de taxe (D120), audité. */
+  private async brouillonInverse(
+    dossierId: string,
+    origine: PieceDetail,
+    datePiece: string,
+    libelle: string | undefined,
+    auteur: string,
+    acteur: ActorContext,
+  ): Promise<string> {
+    const donnees = await this.preparer(
+      dossierId,
+      {
+        journalId: origine.journal.id,
+        datePiece,
+        libelle: libelle?.trim() || `Contrepassation de ${origine.numero} : ${origine.libelle}`.slice(0, 300),
+        referenceJustificatif: origine.numero,
+        lignes: lignesInversees(origine.lignes.map((l) => ({ ...l, taxe: EcrituresService.saisieDeTaxe(l) }))),
+      },
+      origine.lignes.map((l) => l.taxe?.versionId ?? null),
+    );
+    const id = await this.repo.creer(dossierId, donnees, auteur, origine.id);
+    await this.audit.record({
+      actor: acteur,
+      module: 'finance',
+      entityType: 'Piece',
+      entityId: id,
+      action: AuditAction.Create,
+      newValue: { dossierId, statut: 'BROUILLON', pieceContrepasseeId: origine.id, ...this.trace(donnees) },
+    });
+    return id;
   }
 }
