@@ -1,14 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ReactNode, useEffect, useState } from 'react';
 import { Icon, type IconName } from '@investally/ui/components/icon';
 import { useAuth } from '@investally/ui/lib/auth-context';
 import { ACCOUNT_PATH } from '@investally/ui/lib/mon-compte';
-import { roleLabel } from '@investally/ui/lib/permissions';
+import { can, roleLabel } from '@investally/ui/lib/permissions';
 import { applyTheme, effectiveTheme, readTheme } from '@investally/ui/lib/theme';
+import { DROIT_SAISIR } from '../lib/ecritures';
 import { activeNav, visibleNav } from '../lib/nav';
+import { EVENEMENT_NOUVELLE_PIECE } from '../lib/saisie-rapide';
 import { IntegriteBanner } from './integrite-banner';
 
 /**
@@ -30,6 +32,20 @@ export function FinanceShell({ children }: { children: ReactNode }) {
     .toUpperCase();
 
   useEffect(() => setDrawer(false), [pathname]);
+  /** F2 : nouvelle pièce depuis n'importe quel écran de la Finance, pour qui peut saisir (R1f-1, D114). */
+  const router = useRouter();
+  const peutSaisir = can(profile, DROIT_SAISIR);
+  useEffect(() => {
+    if (!peutSaisir) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'F2' || event.ctrlKey || event.altKey || event.metaKey) return;
+      event.preventDefault();
+      if (pathname === '/ecritures') window.dispatchEvent(new Event(EVENEMENT_NOUVELLE_PIECE));
+      else router.push('/ecritures?nouvelle=1');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [peutSaisir, pathname, router]);
   useEffect(() => {
     if (!drawer) return;
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setDrawer(false);
