@@ -1,6 +1,6 @@
 # Arbitrage : rôle du RAF dans la Finance et correction d'une pièce validée
 
-*2026-12-20 · **en attente de décision** · demande de la direction produit : « créer le rôle RAF, lui donner tous les droits sur l'application, modifier une pièce validée » · décisions concernées : D111, D116, D121, D127, R1b-2 · [ADR-0024](../../adr/0024-plateforme-finance.md)*
+*2026-12-20 · **décidé : E, avec les recommandations (D128)** · demande de la direction produit : « créer le rôle RAF, lui donner tous les droits sur l'application, modifier une pièce validée » · décisions concernées : D111, D116, D121, D127, R1b-2 · [ADR-0024](../../adr/0024-plateforme-finance.md)*
 
 ## Contexte
 Pendant les essais de G-b, la direction produit a constaté que le comptable ne peut ni créer de compte, ni tenir les codes de taxe, ni ouvrir un exercice, ni modifier une pièce validée. Elle demande un rôle RAF qui ait **tous les droits**, y compris **modifier une pièce validée**.
@@ -78,5 +78,7 @@ Calculs : A = 25 + 20 + 8 + 10 + 10 = 73 ; B = 25 + 16 + 16 + 8 + 10 = 75 ; C = 
 | 6 | Éditions provisoires : quels brouillons ? | **Tous les brouillons de la société**, sur une case « Inclure les brouillons », décochée par défaut | Le RAF voit la situation complète ; par défaut, rien ne change. |
 | 7 | Éditions provisoires : qui et quels exports ? | **Tous ceux qui lisent les éditions** ; exports PDF et Excel autorisés, marqués « Provisoire » sur chaque page et dans le nom du fichier | Même droit que les éditions ; le marquage évite toute confusion avec un document définitif. |
 
-## Décision attendue
-Répondre par une lettre (« E », « B », « C », « A », « D ») et les sous-décisions qui s'y rapportent (« recommandations » vaut pour toutes).
+## Décision
+**2026-12-20 : « E, recommandations »** (direction produit), consignée en D128. Sous-décisions 1 à 7 selon les recommandations ci-dessus.
+
+*Question posée :* Répondre par une lettre (« E », « B », « C », « A », « D ») et les sous-décisions qui s'y rapportent (« recommandations » vaut pour toutes).

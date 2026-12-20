@@ -22,7 +22,7 @@ hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 @media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
 </style></head><body><main><nav class="top">Investally Business Platform — cadrages · <a href="../README.html">Index des cadrages</a> · <a href="../../INDEX.html">Documentation</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../design/05-AIDE-A-LA-DECISION.html">Aide à la décision</a></nav><h1>Arbitrage : rôle du RAF dans la Finance et correction d'une pièce validée</h1>
-<p><em>2026-12-20 · <strong>en attente de décision</strong> · demande de la direction produit : « créer le rôle RAF, lui donner tous les droits sur l'application, modifier une pièce validée » · décisions concernées : D111, D116, D121, D127, R1b-2 · <a href="../../adr/0024-plateforme-finance.html">ADR-0024</a></em></p>
+<p><em>2026-12-20 · <strong>décidé : E, avec les recommandations (D128)</strong> · demande de la direction produit : « créer le rôle RAF, lui donner tous les droits sur l'application, modifier une pièce validée » · décisions concernées : D111, D116, D121, D127, R1b-2 · <a href="../../adr/0024-plateforme-finance.html">ADR-0024</a></em></p>
 <h2>Contexte</h2>
 <p>Pendant les essais de G-b, la direction produit a constaté que le comptable ne peut ni créer de compte, ni tenir les codes de taxe, ni ouvrir un exercice, ni modifier une pièce validée. Elle demande un rôle RAF qui ait <strong>tous les droits</strong>, y compris <strong>modifier une pièce validée</strong>.</p>
 <p><strong>Ce qui existe au 2026-12-20 (lu dans <code>packages/acces/src/roles.ts</code>) :</strong></p>
@@ -77,5 +77,6 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td>6</td><td>Éditions provisoires : quels brouillons ?</td><td><strong>Tous les brouillons de la société</strong>, sur une case « Inclure les brouillons », décochée par défaut</td><td>Le RAF voit la situation complète ; par défaut, rien ne change.</td></tr>
 <tr><td>7</td><td>Éditions provisoires : qui et quels exports ?</td><td><strong>Tous ceux qui lisent les éditions</strong> ; exports PDF et Excel autorisés, marqués « Provisoire » sur chaque page et dans le nom du fichier</td><td>Même droit que les éditions ; le marquage évite toute confusion avec un document définitif.</td></tr>
 </tbody></table></div>
-<h2>Décision attendue</h2>
-<p>Répondre par une lettre (« E », « B », « C », « A », « D ») et les sous-décisions qui s'y rapportent (« recommandations » vaut pour toutes).</p></main></body></html>
+<h2>Décision</h2>
+<p><strong>2026-12-20 : « E, recommandations »</strong> (direction produit), consignée en D128. Sous-décisions 1 à 7 selon les recommandations ci-dessus.</p>
+<p><em>Question posée :</em> Répondre par une lettre (« E », « B », « C », « A », « D ») et les sous-décisions qui s'y rapportent (« recommandations » vaut pour toutes).</p></main></body></html>
