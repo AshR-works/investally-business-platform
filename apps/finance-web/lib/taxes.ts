@@ -139,3 +139,167 @@ export function montantTaxe(base: number, taux: string): number | null {
 
 /** Codes qu'on peut appliquer à une pièce : actifs, avec un taux valable à sa date. */
 export const codesSaisissables = (codes: readonly CodeTaxe[]): CodeTaxe[] => codes.filter((c) => c.actif && c.tauxEnVigueur !== null);
+
+// ---------------------------------------------------------------- tenue par le responsable financier (R1e-3, D121) et tolérance (D122)
+
+/** Droit de tenue des codes de taxe : créer un code, ajouter un taux daté, désactiver ou réactiver, régler la tolérance. */
+export const DROIT_TENIR_TAXES = 'finance.taxes.manage';
+
+/** Taux daté saisi à l'écran : un taux simple, ou un taux principal avec ses centimes additionnels. Dates AAAA-MM-JJ. */
+export interface SaisieVersion {
+  decompose: boolean;
+  taux: string;
+  tauxPrincipal: string;
+  tauxAdditionnel: string;
+  valableDu: string;
+  valableAu: string;
+}
+
+/** Nouveau code saisi à l'écran ; comptes donnés par leur numéro. */
+export interface SaisieNouveauCode {
+  code: string;
+  libelle: string;
+  sens: Sens | '';
+  compteTaxe: string;
+  compteMiroir: string;
+  compteAttente: string;
+  exigibilite: Exigibilite | '';
+  rubrique: string;
+  prixTtc: boolean;
+  version: SaisieVersion;
+}
+
+export const versionVide = (valableDu = aujourdhui()): SaisieVersion => ({
+  decompose: false,
+  taux: '',
+  tauxPrincipal: '',
+  tauxAdditionnel: '',
+  valableDu,
+  valableAu: '',
+});
+
+export const nouveauCodeVide = (): SaisieNouveauCode => ({
+  code: '',
+  libelle: '',
+  sens: '',
+  compteTaxe: '',
+  compteMiroir: '',
+  compteAttente: '',
+  exigibilite: '',
+  rubrique: '',
+  prixTtc: false,
+  version: versionVide(),
+});
+
+/** Corps d'un taux daté envoyé à l'API. */
+export interface CorpsVersion {
+  taux: string | null;
+  tauxPrincipal: string | null;
+  tauxAdditionnel: string | null;
+  valableDu: string;
+  valableAu: string | null;
+}
+
+/** Corps d'un nouveau code envoyé à l'API. */
+export interface CorpsNouveauCode extends CorpsVersion {
+  code: string;
+  libelle: string;
+  sens: Sens;
+  compteTaxe: string;
+  compteMiroir: string | null;
+  compteAttente: string | null;
+  exigibilite: Exigibilite | null;
+  rubrique: string | null;
+  prixTtc: boolean;
+}
+
+const ou = (texte: string): string | null => (texte.trim() === '' ? null : texte.trim());
+
+/** Premiers contrôles d'un taux daté à l'écran ; l'API refait tous les contrôles (taux, dates, clôture, pièces validées). */
+export function corpsVersion(s: SaisieVersion): { ok: true; corps: CorpsVersion } | { ok: false; erreurs: string[] } {
+  const erreurs: string[] = [];
+  if (s.decompose) {
+    if (tauxEnDixMilliemes(s.tauxPrincipal.trim()) === null || tauxEnDixMilliemes(s.tauxAdditionnel.trim()) === null)
+      erreurs.push('Taux principal et centimes additionnels : deux pourcentages de 0 à 100, quatre décimales au plus.');
+  } else if (s.taux.trim() === '') erreurs.push('Le taux est obligatoire.');
+  else if (tauxEnDixMilliemes(s.taux.trim()) === null) erreurs.push('Le taux est un pourcentage de 0 à 100, quatre décimales au plus.');
+  if (!dateValide(s.valableDu)) erreurs.push('La date de début est obligatoire et réelle.');
+  if (s.valableAu && !dateValide(s.valableAu)) erreurs.push('La date de fin est une date réelle.');
+  if (dateValide(s.valableDu) && dateValide(s.valableAu) && s.valableAu < s.valableDu) erreurs.push('La date de fin précède la date de début.');
+  if (erreurs.length) return { ok: false, erreurs };
+  return {
+    ok: true,
+    corps: {
+      taux: s.decompose ? null : s.taux.trim(),
+      tauxPrincipal: s.decompose ? s.tauxPrincipal.trim() : null,
+      tauxAdditionnel: s.decompose ? s.tauxAdditionnel.trim() : null,
+      valableDu: s.valableDu,
+      valableAu: ou(s.valableAu),
+    },
+  };
+}
+
+/** Premiers contrôles d'un nouveau code à l'écran : code en majuscules, champs vides envoyés à null. */
+export function corpsNouveauCode(s: SaisieNouveauCode): { ok: true; corps: CorpsNouveauCode } | { ok: false; erreurs: string[] } {
+  const erreurs: string[] = [];
+  const code = s.code.trim().toUpperCase();
+  if (!/^[A-Z0-9][A-Z0-9_-]{0,11}$/.test(code)) erreurs.push('Le code compte de 1 à 12 caractères : lettres majuscules, chiffres, « - » ou « _ ».');
+  if (!s.libelle.trim()) erreurs.push('Le libellé est obligatoire.');
+  if (!s.sens) erreurs.push('Choisissez le sens de la taxe.');
+  if (!s.compteTaxe) erreurs.push('Choisissez le compte de taxe.');
+  if (s.sens === 'POUR_COMPTE' && !s.compteMiroir) erreurs.push('Une taxe « pour compte » a un compte miroir.');
+  if (s.compteAttente && s.compteAttente === s.compteTaxe) erreurs.push('Le compte d’attente est distinct du compte de taxe.');
+  const version = corpsVersion(s.version);
+  if (!version.ok) erreurs.push(...version.erreurs);
+  if (erreurs.length || !version.ok || !s.sens) return { ok: false, erreurs };
+  return {
+    ok: true,
+    corps: {
+      code,
+      libelle: s.libelle.trim(),
+      sens: s.sens,
+      compteTaxe: s.compteTaxe,
+      compteMiroir: ou(s.compteMiroir),
+      compteAttente: ou(s.compteAttente),
+      exigibilite: s.exigibilite || null,
+      rubrique: ou(s.rubrique),
+      prixTtc: s.prixTtc,
+      ...version.corps,
+    },
+  };
+}
+
+const t = (dossierId: string) => `/dossiers/${encodeURIComponent(dossierId)}`;
+
+export const creerCodeTaxe = (dossierId: string, corps: CorpsNouveauCode): Promise<CodeTaxe> =>
+  api<CodeTaxe>(`${t(dossierId)}/taxes`, { method: 'POST', body: corps });
+
+export const ajouterVersionTaxe = (dossierId: string, codeId: string, corps: CorpsVersion): Promise<CodeTaxe> =>
+  api<CodeTaxe>(`${t(dossierId)}/taxes/${encodeURIComponent(codeId)}/versions`, { method: 'POST', body: corps });
+
+export const changerEtatCode = (dossierId: string, codeId: string, actif: boolean): Promise<CodeTaxe> =>
+  api<CodeTaxe>(`${t(dossierId)}/taxes/${encodeURIComponent(codeId)}/etat`, { method: 'PUT', body: { actif } });
+
+/** Tolérance de la taxe d'un dossier, en francs (D122 : 1 F au départ, de 0 à 10 F). */
+export interface ToleranceTaxe {
+  dossierId: string;
+  tolerance: number;
+}
+
+export const TOLERANCE_MAX = 10;
+
+export const lireTolerance = (dossierId: string): Promise<ToleranceTaxe> => api<ToleranceTaxe>(`${t(dossierId)}/tolerance-taxe`);
+
+export const reglerTolerance = (dossierId: string, tolerance: number): Promise<ToleranceTaxe> =>
+  api<ToleranceTaxe>(`${t(dossierId)}/tolerance-taxe`, { method: 'PUT', body: { tolerance } });
+
+/** Tolérance saisie : un entier de 0 à 10, ou null. */
+export const lireToleranceSaisie = (texte: string): number | null => {
+  if (!/^\d{1,2}$/.test(texte.trim())) return null;
+  const n = Number(texte.trim());
+  return n <= TOLERANCE_MAX ? n : null;
+};
+
+/** Message d'une erreur d'écriture : celui du serveur pour un refus métier (400, 404, 409), sinon un message générique. */
+export const messageTenue = (error: unknown, defaut: string): string =>
+  error instanceof ApiError && [400, 403, 404, 409].includes(error.status) && error.message ? error.message : defaut;

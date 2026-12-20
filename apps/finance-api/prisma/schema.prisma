@@ -74,6 +74,8 @@ model Dossier {
   longueurComptes   Int              @map("longueur_comptes") @db.SmallInt
   identifiantFiscal String?          @map("identifiant_fiscal") @db.VarChar(40)
   rccm              String?          @db.VarChar(60)
+  /// D122 : écart toléré, en francs (0 à 10), entre une ligne de taxe et la base fois le taux, lu par T7 à la validation.
+  toleranceTaxe     Int              @default(1) @map("tolerance_taxe") @db.SmallInt
   createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime         @default(now()) @map("updated_at") @db.Timestamptz(6)
   exercices         Exercice[]

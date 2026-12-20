@@ -153,6 +153,7 @@ export class PrismaEcritures implements EcrituresRepository {
         validePar: true,
         valideLe: true,
         exercice: { select: { debut: true } },
+        dossier: { select: { toleranceTaxe: true } },
         pieceContrepassee: { select: { id: true, numero: true, journal: { select: { code: true } }, exercice: { select: { debut: true } } } },
         contrepassations: { select: { id: true, numero: true, journal: { select: { code: true } }, exercice: { select: { debut: true } } } },
         journal: { select: { id: true, code: true, libelle: true, compteContrepartieId: true, compteContrepartie: { select: { numero: true } } } },
@@ -220,6 +221,7 @@ export class PrismaEcritures implements EcrituresRepository {
           ? anomalies(
               lignes.map((l) => ({ ...l, taxe: l.taxe && { code: l.taxe.code, base: l.taxe.base, montantAttendu: l.taxe.montantAttendu } })),
               journal,
+              p.dossier.toleranceTaxe,
             )
           : [],
     };

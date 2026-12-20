@@ -163,10 +163,13 @@ export function ligneDeContrepartie(lignes: readonly LigneSaisie[], contrepartie
 }
 
 /**
- * Écart toléré entre le montant d'une ligne de taxe et la base fois le taux arrondi au franc : 1 F, comme l'API (R1e-2a, D120).
- * D122 en fera un réglage du dossier tenu par le RAF (dette D232, R1e-3).
+ * Écart toléré par défaut entre le montant d'une ligne de taxe et la base fois le taux arrondi au franc : 1 F. Depuis D122, l'écran lit
+ * la tolérance du dossier, réglée par le responsable financier (0 à 10 F) ; cette valeur sert tant qu'elle n'est pas lue.
  */
-export const TOLERANCE_TAXE = 1;
+export const TOLERANCE_TAXE_DEFAUT = 1;
+
+/** Fin du message d'écart, comme l'API : « 1 F d’écart au plus », ou « aucun écart admis » à 0 F. */
+export const ecartAdmis = (tolerance: number): string => (tolerance === 0 ? 'aucun écart admis' : `${tolerance} F d’écart au plus`);
 
 /**
  * Taux à appliquer à une ligne de taxe : celui du code à la date de la pièce si on le connaît (`null` : aucun taux à cette date),
@@ -181,6 +184,7 @@ export function anomalies(
   lignes: readonly LigneSaisie[],
   contrepartie: { id: string; numero: string } | null,
   tauxEnVigueur?: ReadonlyMap<string, string | null>,
+  tolerance: number = TOLERANCE_TAXE_DEFAUT,
 ): string[] {
   const resultat: string[] = [];
   const b = bilan(lignes);
@@ -198,9 +202,9 @@ export function anomalies(
     }
     const attendu = montantTaxe(l.taxe.base, taux);
     const porte = (lireMontant(l.debit) ?? 0) + (lireMontant(l.credit) ?? 0);
-    if (attendu !== null && Math.abs(porte - attendu) > TOLERANCE_TAXE)
+    if (attendu !== null && Math.abs(porte - attendu) > tolerance)
       resultat.push(
-        `Ligne ${i + 1} : taxe ${l.taxe.code} de ${montant(porte)} F pour une base de ${montant(l.taxe.base)} F, ${montant(attendu)} F attendus (1 F d’écart au plus).`,
+        `Ligne ${i + 1} : taxe ${l.taxe.code} de ${montant(porte)} F pour une base de ${montant(l.taxe.base)} F, ${montant(attendu)} F attendus (${ecartAdmis(tolerance)}).`,
       );
   });
   return resultat;

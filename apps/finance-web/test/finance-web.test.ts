@@ -33,10 +33,16 @@ import {
   aujourdhui,
   type CodeTaxe,
   codesSaisissables,
+  corpsNouveauCode,
+  corpsVersion,
   dateValide,
   decomposition,
   DROIT_TAXES,
+  DROIT_TENIR_TAXES,
   erreurTaxes,
+  lireToleranceSaisie,
+  messageTenue,
+  nouveauCodeVide,
   FILTRES_SENS,
   filtrerTaxes,
   montantTaxe,
@@ -44,6 +50,7 @@ import {
   tauxAffiche,
   tauxEnDixMilliemes,
   versionEnVigueur,
+  versionVide,
 } from '../lib/taxes';
 import { ApiError } from '@investally/ui/lib/api';
 import { PERMISSIONS } from '../../../packages/acces/src/permission-catalog';
@@ -300,11 +307,85 @@ describe('codes de taxe (R1e-1b, D118)', () => {
     expect(page).toContain('dossiers && dossiers.length > 0 && !refus && (');
   });
 
-  it('écran en lecture seule : aucune écriture vers l’API, droit lisible', () => {
-    const source = readFileSync(join(__dirname, '../app/(app)/taxes/page.tsx'), 'utf8') + read(join(app, 'lib', 'taxes.ts'));
-    expect(source).not.toMatch(/method:\s*['"`](POST|PUT|PATCH|DELETE)/);
-    expect(source).toContain('Consultation seule');
+  it('tenue (R1e-3) : la page n’appelle aucune méthode, la bibliothèque a deux POST et deux PUT, jamais DELETE ; boutons derrière le droit de tenue', () => {
+    const page = readFileSync(join(__dirname, '../app/(app)/taxes/page.tsx'), 'utf8');
+    const lib = read(join(app, 'lib', 'taxes.ts'));
+    expect(page).not.toMatch(/method:/);
+    expect([...lib.matchAll(/method:\s*'(POST|PUT|PATCH|DELETE)'/g)].map((m) => m[1]).sort()).toEqual(['POST', 'POST', 'PUT', 'PUT']);
+    expect(page.replace(/\s+/g, ' ')).toContain('const peutTenir = can(profile, DROIT_TENIR_TAXES);');
+    expect(page).toContain('Consultation seule');
+    expect(page).toContain('Nouveau code');
+    expect(page).toContain('Nouveau taux daté');
+    expect(page).toContain('ConfirmDialog');
+    expect(page).toContain('Régler la tolérance');
     expect(droitLisible(DROIT_TAXES)).toBe('Consulter les codes de taxe et leurs taux');
+    expect(droitLisible(DROIT_TENIR_TAXES)).toBe('Tenir les codes de taxe : créer un code, ajouter un taux daté, désactiver, régler la tolérance');
+  });
+
+  it('corps envoyés : nouveau code et taux daté, premiers refus à l’écran, tolérance saisie', () => {
+    const v = { ...versionVide('2026-01-01'), taux: ' 19,25 ' };
+    expect(corpsVersion(v)).toEqual({
+      ok: true,
+      corps: { taux: '19,25', tauxPrincipal: null, tauxAdditionnel: null, valableDu: '2026-01-01', valableAu: null },
+    });
+    expect(corpsVersion({ ...v, decompose: true, tauxPrincipal: '17,5', tauxAdditionnel: '10', valableAu: '2026-12-31' })).toEqual({
+      ok: true,
+      corps: { taux: null, tauxPrincipal: '17,5', tauxAdditionnel: '10', valableDu: '2026-01-01', valableAu: '2026-12-31' },
+    });
+    expect(corpsVersion({ ...v, taux: '' })).toEqual({ ok: false, erreurs: ['Le taux est obligatoire.'] });
+    expect(corpsVersion({ ...v, taux: '101' })).toEqual({ ok: false, erreurs: ['Le taux est un pourcentage de 0 à 100, quatre décimales au plus.'] });
+    expect(corpsVersion({ ...v, valableAu: '2025-12-31' })).toEqual({ ok: false, erreurs: ['La date de fin précède la date de début.'] });
+    expect(corpsVersion({ ...v, valableDu: '' })).toEqual({ ok: false, erreurs: ['La date de début est obligatoire et réelle.'] });
+
+    const code = {
+      ...nouveauCodeVide(),
+      code: 'tvs',
+      libelle: ' TVA sur services ',
+      sens: 'POUR_COMPTE' as const,
+      compteTaxe: '445400',
+      compteMiroir: '443200',
+      version: v,
+    };
+    expect(corpsNouveauCode(code)).toEqual({
+      ok: true,
+      corps: {
+        code: 'TVS',
+        libelle: 'TVA sur services',
+        sens: 'POUR_COMPTE',
+        compteTaxe: '445400',
+        compteMiroir: '443200',
+        compteAttente: null,
+        exigibilite: null,
+        rubrique: null,
+        prixTtc: false,
+        taux: '19,25',
+        tauxPrincipal: null,
+        tauxAdditionnel: null,
+        valableDu: '2026-01-01',
+        valableAu: null,
+      },
+    });
+    expect(corpsNouveauCode({ ...code, compteMiroir: '' })).toEqual({ ok: false, erreurs: ['Une taxe « pour compte » a un compte miroir.'] });
+    expect(corpsNouveauCode({ ...code, compteAttente: '445400' })).toEqual({ ok: false, erreurs: ['Le compte d’attente est distinct du compte de taxe.'] });
+    expect(corpsNouveauCode(nouveauCodeVide())).toEqual({
+      ok: false,
+      erreurs: [
+        'Le code compte de 1 à 12 caractères : lettres majuscules, chiffres, « - » ou « _ ».',
+        'Le libellé est obligatoire.',
+        'Choisissez le sens de la taxe.',
+        'Choisissez le compte de taxe.',
+        'Le taux est obligatoire.',
+      ],
+    });
+    expect([lireToleranceSaisie('0'), lireToleranceSaisie(' 10 '), lireToleranceSaisie('11'), lireToleranceSaisie('1,5'), lireToleranceSaisie('')]).toEqual([
+      0,
+      10,
+      null,
+      null,
+      null,
+    ]);
+    expect(messageTenue(new ApiError(409, 'CONFLICT', 'Le code TVAC est déjà inactif.'), 'défaut')).toBe('Le code TVAC est déjà inactif.');
+    expect(messageTenue(new ApiError(500, 'ERREUR', 'trace'), 'défaut')).toBe('défaut');
   });
 });
 
@@ -673,6 +754,11 @@ describe('saisie de la ligne de taxe (R1e-2b, D120)', () => {
       `Ligne 3 : taxe TVAC de ${montant(19300)} F pour une base de ${montant(100000)} F, ${montant(19250)} F attendus (1 F d’écart au plus).`,
     ]);
     expect(anomaliesSaisie(piece('18500'), null, new Map([['t1', '18,5']]))).toEqual([]);
+    // Tolérance du dossier (D122) : 0 F refuse le franc d'écart, 3 F admet 19 253.
+    expect(anomaliesSaisie(piece('19251'), null, undefined, 0)).toEqual([
+      `Ligne 3 : taxe TVAC de ${montant(19251)} F pour une base de ${montant(100000)} F, ${montant(19250)} F attendus (aucun écart admis).`,
+    ]);
+    expect(anomaliesSaisie(piece('19253'), null, undefined, 3)).toEqual([]);
     expect(anomaliesSaisie(piece('19250'), null, new Map([['t1', null]]))).toEqual(['Ligne 3 : aucun taux du code TVAC n’est valable à la date de la pièce.']);
     expect(tauxDeLaLigne(taxe)).toBe('19,25');
     expect(tauxDeLaLigne(taxe, new Map([['autre', '5,5']]))).toBe('19,25');

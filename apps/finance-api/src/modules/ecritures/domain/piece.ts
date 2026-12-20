@@ -202,17 +202,24 @@ export function totaux(lignes: readonly { debit: number; credit: number }[]): To
   return { debit, credit, ecart: debit - credit };
 }
 
-/** Écart admis entre le montant d'une ligne de taxe et la base fois le taux, arrondi au franc (RG-TVA-07, D120 point 3). */
-export const TOLERANCE_TAXE = 1;
+/**
+ * Écart admis par défaut entre le montant d'une ligne de taxe et la base fois le taux, arrondi au franc (RG-TVA-07). Depuis D122, la
+ * valeur est réglée par dossier par le responsable financier (0 à 10 F) ; celle-ci est la valeur de départ.
+ */
+export const TOLERANCE_TAXE_DEFAUT = 1;
+
+/** Fin du message d'écart : « (1 F d’écart au plus) », ou « (aucun écart admis) » à 0 F. */
+export const ecartAdmis = (tolerance: number): string => (tolerance === 0 ? 'aucun écart admis' : `${tolerance} F d’écart au plus`);
 
 /**
  * Ce qui empêchera la validation (R1c-2) : moins de deux lignes, déséquilibre, journal de trésorerie sans ligne sur son compte de
- * contrepartie (D111), ligne de taxe dont le montant s'écarte de plus d'un franc du calcul (R1e-2a). Affiché pendant la saisie ;
+ * contrepartie (D111), ligne de taxe dont le montant s'écarte du calcul de plus que la tolérance du dossier (R1e-2a, D122). Affiché pendant la saisie ;
  * n'empêche pas d'enregistrer le brouillon.
  */
 export function anomalies(
   lignes: readonly { compteId: string; debit: number; credit: number; taxe?: { code: string; base: number; montantAttendu: number } | null }[],
   journal: { compteContrepartieId: string | null; contrepartieNumero?: string | null },
+  tolerance: number = TOLERANCE_TAXE_DEFAUT,
 ): string[] {
   const resultat: string[] = [];
   if (lignes.length < 2) resultat.push('Au moins deux lignes sont nécessaires.');
@@ -224,9 +231,9 @@ export function anomalies(
   lignes.forEach((l, i) => {
     if (!l.taxe) return;
     const montant = l.debit + l.credit;
-    if (Math.abs(montant - l.taxe.montantAttendu) > TOLERANCE_TAXE)
+    if (Math.abs(montant - l.taxe.montantAttendu) > tolerance)
       resultat.push(
-        `Ligne ${i + 1} : taxe ${l.taxe.code} de ${montant} F pour une base de ${l.taxe.base} F, ${l.taxe.montantAttendu} F attendus (1 F d’écart au plus).`,
+        `Ligne ${i + 1} : taxe ${l.taxe.code} de ${montant} F pour une base de ${l.taxe.base} F, ${l.taxe.montantAttendu} F attendus (${ecartAdmis(tolerance)}).`,
       );
   });
   return resultat;

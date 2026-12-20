@@ -63,7 +63,9 @@ export const RESOURCES: readonly ResourceDefinition[] = [
   { module: 'finance', resource: 'accounts', label: 'Plan de comptes', actions: ['read', 'create'] },
   // Exercices et périodes (R1b-2) : consulter, ouvrir l'exercice suivant. Les clôtures attendent les réponses du RAF (D108).
   // R1e-1 (D118, D119) : codes de taxe et leurs taux datés, en lecture.
-  { module: 'finance', resource: 'taxes', label: 'Codes de taxe', actions: ['read'] },
+  // R1e-3 (D118 option C, D121) : tenue à l'écran par le responsable financier (créer un code, ajouter une version datée, désactiver
+  // ou réactiver, régler la tolérance de la taxe, D122).
+  { module: 'finance', resource: 'taxes', label: 'Codes de taxe', actions: ['read', 'manage'] },
   { module: 'finance', resource: 'fiscalyear', label: 'Exercices comptables', actions: ['read', 'open'] },
   // Journaux et écritures (R1c-1, D111) : consulter ; saisir, modifier et supprimer un brouillon. La validation arrive avec R1c-2 ;
   // les journaux sont créés par une commande du serveur, sans droit web.

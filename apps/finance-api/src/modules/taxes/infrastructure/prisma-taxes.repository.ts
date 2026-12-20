@@ -110,6 +110,25 @@ export class PrismaTaxes implements TaxesRepository {
     await this.prisma.db.codeTaxeVersion.update({ where: { id }, data: versionPourLaBase(version) });
   }
 
+  async comptesOuverts(dossierId: string): Promise<Map<string, string>> {
+    const comptes = await this.prisma.db.compte.findMany({ where: { dossierId, actif: true, collectif: false }, select: { id: true, numero: true } });
+    return new Map(comptes.map((c) => [c.numero, c.id]));
+  }
+
+  async changerEtat(dossierId: string, id: string, actif: boolean): Promise<boolean> {
+    const { count } = await this.prisma.db.codeTaxe.updateMany({ where: { id, dossierId }, data: { actif } });
+    return count === 1;
+  }
+
+  async tolerance(dossierId: string): Promise<number | null> {
+    const d = await this.prisma.db.dossier.findUnique({ where: { id: dossierId }, select: { toleranceTaxe: true } });
+    return d ? d.toleranceTaxe : null;
+  }
+
+  async reglerTolerance(dossierId: string, tolerance: number): Promise<void> {
+    await this.prisma.db.dossier.update({ where: { id: dossierId }, data: { toleranceTaxe: tolerance } });
+  }
+
   async lister(dossierId: string): Promise<CodeTaxeEnregistre[]> {
     const codes = await this.prisma.db.codeTaxe.findMany({
       where: { dossierId },
