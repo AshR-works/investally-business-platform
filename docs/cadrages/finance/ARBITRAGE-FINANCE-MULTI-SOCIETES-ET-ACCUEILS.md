@@ -1,10 +1,10 @@
 # Arbitrage et étude de faisabilité : le groupe Investally dans la Finance, et accueils des plateformes
 
-*2026-12-20, **version 2** · **en attente de décision** · demande du RAF relayée par la direction produit · exigences FIN-SOC-03 et FIN-SOC-11 ([FINANCE-09](FINANCE-09-MODELE-DE-DONNEES.md)), EXD-05, CAD-H1-3 · AUDCIF art. 74 à 77 ([FINANCE-01](FINANCE-01-REFERENTIEL-REGLEMENTAIRE.md)) · question ouverte M2 de FINANCE-09 et question 4 de la [note au RAF](FINANCE-06-NOTE-AU-RAF-PERIMETRE-V1.md)*
+*2026-12-20, **version 2** · **décidé : partie 1 option C avec G-1 à G-10 (D124, [ADR-0025](../../adr/0025-finance-groupe-de-societes.md)), partie 2 option C (D125), ordre recommandé** · demande du RAF relayée par la direction produit · exigences FIN-SOC-03 et FIN-SOC-11 ([FINANCE-09](FINANCE-09-MODELE-DE-DONNEES.md)), EXD-05, CAD-H1-3 · AUDCIF art. 74 à 77 ([FINANCE-01](FINANCE-01-REFERENTIEL-REGLEMENTAIRE.md)) · question ouverte M2 de FINANCE-09 et question 4 de la [note au RAF](FINANCE-06-NOTE-AU-RAF-PERIMETRE-V1.md)*
 
 > **Version 2.** Elle remplace la version 1 du même jour (commit `cd4bdb0`), qui traitait les sociétés comme indépendantes les unes des autres. Fait nouveau donné par la direction produit : **même s'il y a plusieurs sociétés, elles restent rattachées à l'entité principale, Investally.** La partie 1 est réécrite. La partie 2 (accueils) est inchangée, sauf l'ajout de la vue groupe (§ 2.4).
 
-Le développement de la Finance est suspendu après R1f-1 (`r1f1-validated`), en attendant ces deux décisions. Le document comporte deux parties.
+Le développement de la Finance reprend par les lots G-a, G-b et G-c (D124, D125). Le document comporte deux parties.
 
 - **Partie 1 :** tenir les comptes d'un **groupe** : Investally en tête, Investudy et les sociétés qui s'ouvriront ensuite, rattachées à Investally.
 - **Partie 2 :** restructurer l'accueil de la Finance, et vérifier que les plateformes sont réellement harmonisées.

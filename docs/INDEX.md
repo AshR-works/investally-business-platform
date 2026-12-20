@@ -57,6 +57,7 @@
 | [ADR-0019](adr/0019-finance-solution-propre.md) | Finance : solution propre (complété par ADR-0023) |
 | [ADR-0023](adr/0023-finance-v1-socle-comptable-et-depenses.md) | Finance : la V1 réunit le socle comptable OHADA et les dépenses (D96) |
 | [ADR-0024](adr/0024-plateforme-finance.md) | Finance : applications, modules et garanties comptables (D98) |
+| [ADR-0025](adr/0025-finance-groupe-de-societes.md) | Finance : groupe de sociétés rattachées à Investally, habilitations par société ou groupe (D124) |
 
 ## Recettes par session
 | Document | Session |
