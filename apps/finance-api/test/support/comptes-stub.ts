@@ -98,6 +98,18 @@ export class ComptesStub {
           .map(vue),
       );
     }
+    if (url.pathname === '/interne/v1/comptes') {
+      const texte = (url.searchParams.get('recherche') ?? '').toLowerCase();
+      const limite = Number(url.searchParams.get('limite') ?? 20);
+      return envoyer(
+        200,
+        [...this.comptes.values()]
+          .filter((c) => c.nom.toLowerCase().includes(texte) || c.email.toLowerCase().includes(texte))
+          .sort((a, b) => a.nom.localeCompare(b.nom))
+          .slice(0, limite)
+          .map(vue),
+      );
+    }
     if (url.pathname === '/interne/v1/comptes/lot') {
       const ids = (url.searchParams.get('ids') ?? '').split(',').filter(Boolean);
       return envoyer(

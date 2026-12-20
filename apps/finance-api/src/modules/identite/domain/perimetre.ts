@@ -17,10 +17,12 @@ export type Perimetre = { readonly groupe: true } | { readonly groupe: false; re
  * - une habilitation GROUPE ouvre toutes les sociétés, y compris les futures ;
  * - sinon, les habilitations SOCIETE ouvrent exactement leurs sociétés ;
  * - sans aucune habilitation, la personne garde les têtes de groupe (Investally) : c'est la mise en place de G-10 (« chaque
- *   détenteur d'un rôle Finance est habilité sur Investally »), et une société rattachée reste fermée par défaut.
+ *   détenteur d'un rôle Finance est habilité sur Investally »), et une société rattachée reste fermée par défaut ;
+ * - qui gère les sociétés du groupe (`finance.companies.manage` : administrateur des comptes, compte de secours) les voit toutes,
+ *   pour créer une société, tenir sa fiche et y créer un compte à la demande du RAF (G-b, D127).
  */
-export function perimetreDe(habilitations: readonly HabilitationActive[], tetesDeGroupe: readonly string[]): Perimetre {
-  if (habilitations.some((h) => h.portee === 'GROUPE')) return { groupe: true };
+export function perimetreDe(habilitations: readonly HabilitationActive[], tetesDeGroupe: readonly string[], gereLeGroupe = false): Perimetre {
+  if (gereLeGroupe || habilitations.some((h) => h.portee === 'GROUPE')) return { groupe: true };
   const societes = habilitations.filter((h) => h.portee === 'SOCIETE' && h.dossierId !== null).map((h) => h.dossierId as string);
   return { groupe: false, societes: new Set(societes.length > 0 ? societes : tetesDeGroupe) };
 }

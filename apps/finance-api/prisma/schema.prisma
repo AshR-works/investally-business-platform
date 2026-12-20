@@ -74,6 +74,11 @@ model Dossier {
   longueurComptes   Int              @map("longueur_comptes") @db.SmallInt
   identifiantFiscal String?          @map("identifiant_fiscal") @db.VarChar(40)
   rccm              String?          @db.VarChar(60)
+  /// G-b (D127) : fiche d'identité, modifiable et auditée.
+  sigle             String?          @db.VarChar(20)
+  formeJuridique    String?          @map("forme_juridique") @db.VarChar(60)
+  activite          String?          @db.VarChar(200)
+  regimeFiscal      String?          @map("regime_fiscal") @db.VarChar(60)
   /// D122 : écart toléré, en francs (0 à 10), entre une ligne de taxe et la base fois le taux, lu par T7 à la validation.
   toleranceTaxe     Int              @default(1) @map("tolerance_taxe") @db.SmallInt
   /// D124, ADR-0025 : société mère (Investally en tête de groupe, sans société mère). Un seul niveau, gardé en base (G1, G2).
