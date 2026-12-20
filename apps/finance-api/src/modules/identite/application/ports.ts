@@ -1,4 +1,5 @@
 import type { DroitsDePlateforme } from '@investally/acces';
+import type { HabilitationActive } from '../domain/perimetre';
 
 /** Ce qu'un jeton d'accès Finance valide affirme (signature, émetteur, audience Finance et échéance déjà vérifiés). */
 export interface JetonFinance {
@@ -22,3 +23,12 @@ export interface SourceEtatDeSession {
   lire(sessionId: string): Promise<EtatDeSession>;
 }
 export const SOURCE_ETAT_DE_SESSION = Symbol('SourceEtatDeSession');
+
+/** Habilitations et têtes de groupe, lues dans la base Finance (D124, ADR-0025). */
+export interface SourceHabilitations {
+  /** Habilitations non retirées de la personne. */
+  actives(personneId: string): Promise<HabilitationActive[]>;
+  /** Sociétés sans société mère (Investally). */
+  tetesDeGroupe(): Promise<string[]>;
+}
+export const SOURCE_HABILITATIONS = Symbol('SourceHabilitations');

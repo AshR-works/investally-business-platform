@@ -10,6 +10,7 @@ import { TaxesModule } from './modules/taxes';
 import { EcrituresModule } from './modules/ecritures';
 import { EditionsModule } from './modules/editions';
 import { ExercicesModule } from './modules/exercices';
+import { SocietesModule } from './modules/societes';
 import { AppThrottlerGuard } from './platform/app-throttler.guard';
 import { OriginGuard } from './platform/origin.guard';
 import { PlatformModule } from './platform/platform.module';
@@ -28,6 +29,7 @@ import { PlatformModule } from './platform/platform.module';
     ExercicesModule,
     EcrituresModule,
     EditionsModule,
+    SocietesModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: OriginGuard },

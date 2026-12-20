@@ -2,10 +2,10 @@ import { Body, Controller, Get, HttpCode, Post, Query, Req } from '@nestjs/commo
 import { ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
-import { actorContextFrom } from '@investally/noyau';
+import { DomainError, actorContextFrom } from '@investally/noyau';
 import type { RequestLike } from '@investally/noyau';
-import { CurrentActor, Protected } from '../../identite';
-import type { AuthenticatedActor } from '../../identite';
+import { CurrentActor, PerimetreCourant, Protected, couvre, dansLePerimetre } from '../../identite';
+import type { AuthenticatedActor, Perimetre } from '../../identite';
 import { ControleIntegriteService, LIMITE_MAXIMALE } from '../application/controle-integrite.service';
 import type { AlerteIntegrite, ControleChaine } from '../application/ports';
 
@@ -39,20 +39,28 @@ export class ControlesChaineController {
   @Post()
   @HttpCode(201)
   @Protected('finance.integrity.run')
-  lancer(@Body() dto: LancerControleDto, @CurrentActor() actor: AuthenticatedActor, @Req() req: RequestLike): Promise<ControleChaine> {
+  lancer(
+    @Body() dto: LancerControleDto,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: RequestLike,
+    @PerimetreCourant() perimetre: Perimetre,
+  ): Promise<ControleChaine> {
+    // La société vient du corps, pas de l'adresse : même règle que la garde (D124).
+    if (!couvre(perimetre, dto.dossierId)) throw new DomainError('NOT_FOUND', 'Dossier introuvable');
     return this.service.lancerALaDemande(dto.dossierId, actorContextFrom(req, actor));
   }
 
   /** Alertes en cours, pour le bandeau de l'application Finance (D223, D104). */
   @Get('alertes')
   @Protected('finance.integrity.read')
-  alertes(): Promise<AlerteIntegrite[]> {
-    return this.service.alertes();
+  async alertes(@PerimetreCourant() perimetre: Perimetre): Promise<AlerteIntegrite[]> {
+    return dansLePerimetre(perimetre, await this.service.alertes(), (a) => a.dossierId);
   }
 
   @Get()
   @Protected('finance.integrity.read')
-  lister(@Query() query: ListerControlesQuery): Promise<ControleChaine[]> {
-    return this.service.lister(query);
+  lister(@Query() query: ListerControlesQuery, @PerimetreCourant() perimetre: Perimetre): Promise<ControleChaine[]> {
+    if (query.dossierId !== undefined && !couvre(perimetre, query.dossierId)) throw new DomainError('NOT_FOUND', 'Dossier introuvable');
+    return this.service.lister({ ...query, ...(perimetre.groupe ? {} : { dossierIds: [...perimetre.societes] }) });
   }
 }

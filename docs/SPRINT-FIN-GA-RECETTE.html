@@ -1,0 +1,49 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>G-a — Groupe Investally : rattachement et habilitations : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>G-a — Groupe Investally : rattachement et habilitations : recette</h1>
+<p><em>Branche <code>sprint/fin-ga-groupe-habilitations</code> · 2026-12-21 · décisions D124 (groupe Investally), D126 (valeurs par défaut) · <a href="adr/0025-finance-groupe-de-societes.html">ADR-0025</a> · <a href="cadrages/finance/ARBITRAGE-FINANCE-MULTI-SOCIETES-ET-ACCUEILS.html">arbitrage</a> · lot précédent : <a href="SPRINT-FIN-R1F1-RECETTE.html">R1f-1</a></em></p>
+<p>Premier des trois lots du groupe Investally (G-a, G-b, G-c), à faire avant la suite de R1. Chaque société garde ses propres livres. Ce lot pose le <strong>rattachement</strong> des sociétés à Investally et les <strong>habilitations</strong> par société ou sur tout le groupe, vérifiées côté serveur sur toutes les routes.</p>
+<p>Il ne touche <strong>pas l'écran</strong>, en dehors d'un libellé de droit. La création des sociétés, la fiche d'identité et l'écran des habilitations viennent avec G-b. Le choix de la société dans l'en-tête et le nouvel accueil viennent avec G-c.</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Base</strong> (migration <code>20261221000000_ga_groupe_habilitations</code>)</td><td>Colonne <code>societe_mere_id</code> sur <code>dossier</code>. <strong>G1</strong> : une société n'est pas sa propre société mère. <strong>G2</strong> : un seul niveau de rattachement, verrou sur la société mère. Table <code>habilitation</code>. <strong>H1</strong> : portée GROUPE sans société, portée SOCIETE avec une société. <strong>H2</strong> : une seule habilitation active par personne et par portée. <strong>H3</strong> : jamais supprimée. <strong>H4</strong> : jamais modifiée, sauf le retrait, posé une fois. Le schéma comptable ne change pas.</td></tr>
+<tr><td><strong>Règle du périmètre</strong> (<code>identite/domain/perimetre.ts</code>, pure)</td><td>GROUPE ouvre toutes les sociétés, y compris les futures. SOCIETE ouvre exactement les sociétés désignées. Sans habilitation, la personne garde les têtes de groupe (Investally) : c'est la mise en place de G-10.</td></tr>
+<tr><td><strong>Garde commune</strong> (<code>PermissionGuard</code>)</td><td>Après la permission, toute route qui porte <code>:dossierId</code> exige que la société soit dans le périmètre. Sinon : <strong>404</strong> et refus audité (<code>ACCESS_DENIED</code> sur le dossier). La garde vaut pour toutes les routes protégées, présentes et futures. Le périmètre est relu à chaque requête.</td></tr>
+<tr><td><strong>Listes filtrées</strong></td><td><code>GET /dossiers</code> (sociétés). Contrôle d'intégrité : lancement (société dans le corps), liste (filtrée en base) et alertes du bandeau.</td></tr>
+<tr><td><strong>Habilitations</strong> (module <code>societes</code>)</td><td><code>GET /habilitations</code>, <code>POST /habilitations</code>, <code>POST /habilitations/:id/retrait</code>, avec audit dans la même transaction. Refus : doublon (409), société inconnue (404), demande incohérente ou auto-habilitation (400).</td></tr>
+<tr><td><strong>Droit</strong></td><td><code>finance.companies.manage</code>, réservé à l'administrateur des comptes et au compte de secours (catalogue, matrice et tests de <code>packages/acces</code>). Libellé à l'écran « Habiliter les personnes sur les sociétés du groupe ».</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-21)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Intégration (base jetable, <code>node apps/finance-api/scripts/test-db.mjs</code>)</td><td><strong>129 / 129</strong> dont 12 nouveaux. <strong>Aucune route oubliée</strong> : la liste des routes <code>:dossierId</code> réellement servies par l'API est comparée à celle du balayage, donc une nouvelle route fera échouer le test tant qu'elle n'est pas éprouvée. Sans habilitation, les <strong>23 routes</strong> répondent 404 sur une société rattachée et le refus est audité. Habilitation SOCIETE, GROUPE (y compris une société créée après), retrait immédiat. Contrôle d'intégrité limité au périmètre. Gestion réservée (403, 401), avec audit, doublon, société inconnue, incohérence, auto-habilitation. Garanties G1, G2, H1 à H4.</td></tr>
+<tr><td>Unitaires</td><td><code>finance-api</code> <strong>186</strong> (178 avant) : règle du périmètre et contrôle des demandes. <code>packages/acces</code> <strong>58</strong> (57 avant) : droit réservé aux administrateurs.</td></tr>
+<tr><td>Mutants</td><td>Script versionné <code>scripts/mutants/fin-ga-groupe-habilitations.py</code> : <strong>19 / 19 tués</strong> : garanties en base, garde, règle du périmètre, listes filtrées, auto-habilitation, doublon, droit réservé. Le premier passage en a laissé survivre trois, qui ont montré des tests trop faibles, pas des défauts du code. Le mutant « têtes de groupe même avec habilitations » était équivalent : il est remplacé par « têtes de groupe oubliées sans habilitation ». Les alertes et la liste des contrôles n'étaient pas éprouvées pour une société hors périmètre : le test crée maintenant un contrôle et une alerte sur des filiales, avec un témoin en portée GROUPE.</td></tr>
+<tr><td>Qualité et non-régression</td><td>Types, architecture (aucune violation), Prettier et ESLint propres. Tests unitaires : finance-api 186, comptes-api 496, rh-api 249, crm-web 864, hr-web 47, admin-web 26, finance-web 58, acces 58. Le nouveau droit a demandé deux ajustements hors Finance : le libellé dans le CRM (<code>apps/web/lib/roles.ts</code>) et le test des droits Finance de l'administrateur dans le service des comptes. <code>apps/api</code> n'a pas été joué en local (Jest n'y trouve aucun test dans un dossier de travail sous <code>.claude</code>) : laissé à la CI GitHub, comme les intégrations hors Finance.</td></tr>
+</tbody></table></div>
+<h2>Défauts trouvés et corrigés pendant la recette</h2>
+<ul><li>La garde importait directement la règle du domaine, ce que l'architecture interdit à la présentation (<code>pnpm arch</code>) : elle passe par le service d'application.</li><li>Le cas « sa propre société mère » était masqué par le contrôle « déjà des sociétés rattachées » : le test l'éprouve sur une société seule.</li></ul>
+<h2>Limites</h2>
+<ul><li><strong>Valeurs D126</strong> à confirmer (direction produit, RAF).</li><li><strong>Pas d'écran.</strong> Les habilitations se gèrent par l'API, et la personne est désignée par son identifiant de compte, sans nom affiché (dette D233, G-b).</li><li><strong>Le RAF ne lit pas encore la liste des habilitations</strong> : elle est réservée à l'administrateur des comptes (G-b).</li><li><strong>La société n'est pas encore systématique dans le détail de l'audit</strong> (dette D234, G-b).</li><li><strong>Aucune société rattachée n'existe encore</strong> en dehors des tests. Investudy sera créée avec G-b, quand le RAF aura fourni son identité et son plan.</li><li><strong>Le rôle d'administrateur des comptes ne se cumule pas</strong> avec les rôles Finance. Le balayage des routes les réunit sur un seul jeton de test pour éprouver toutes les routes.</li></ul>
+<h2>Reconstruction</h2>
+<p>Appliquer la migration (<code>prisma migrate deploy</code>), puis recompiler l'API Finance et l'application Finance. Les personnes déjà en place gardent Investally sans rien faire.</p></main></body></html>

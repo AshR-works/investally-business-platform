@@ -90,7 +90,7 @@
 | 76 | [Éditions (Finance)](interfaces/76-editions-finance.md) | `/editions` (`apps/finance-web`) | R1d, R1d-2 | |
 | 77 | [Codes de taxe (Finance)](interfaces/77-codes-taxe-finance.md) | `/taxes` (`apps/finance-web`) | R1e-1b | 2026-12-18 (en partie) |
 
-## Fiches de session (69)
+## Fiches de session (70)
 
 | Session | Intitulé | Étiquette | Vérifications | Dernière exécution |
 |---|---|---|---|---|
@@ -161,7 +161,8 @@
 | [fin-r1e2a](sessions/fin-r1e2a.md) | R1e-2a — taxe portée par les lignes d'écriture (base et API) | `r1e2a-validated` | 8 | 2026-12-18 |
 | [fin-r1e2b](sessions/fin-r1e2b.md) | R1e-2b — saisie de la ligne de taxe à l'écran | `r1e2b-validated` | 7 | 2026-12-20 |
 | [fin-r1e3](sessions/fin-r1e3.md) | R1e-3 — tenue des codes de taxe et tolérance réglable | `r1e3-validated` | 7 | 2026-12-20 |
-| [fin-r1f1](sessions/fin-r1f1.md) | R1f-1 — saisie rapide des pièces | — | 6 | 2026-12-20 |
+| [fin-r1f1](sessions/fin-r1f1.md) | R1f-1 — saisie rapide des pièces | `r1f1-validated` | 6 | 2026-12-20 |
+| [fin-ga](sessions/fin-ga.md) | G-a — groupe Investally : rattachement et habilitations | — | 8 | 2026-12-21 |
 | [rejeu-2026-11-27](sessions/rejeu-2026-11-27.md) | Rejeu isolé des suites `idor-contract` et `seed-demo` (2026-11-27) | — | — | 2026-11-27 |
 
 ## Remarques

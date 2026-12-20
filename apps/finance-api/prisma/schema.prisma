@@ -76,6 +76,8 @@ model Dossier {
   rccm              String?          @db.VarChar(60)
   /// D122 : écart toléré, en francs (0 à 10), entre une ligne de taxe et la base fois le taux, lu par T7 à la validation.
   toleranceTaxe     Int              @default(1) @map("tolerance_taxe") @db.SmallInt
+  /// D124, ADR-0025 : société mère (Investally en tête de groupe, sans société mère). Un seul niveau, gardé en base (G1, G2).
+  societeMereId     String?          @map("societe_mere_id") @db.Uuid
   createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime         @default(now()) @map("updated_at") @db.Timestamptz(6)
   exercices         Exercice[]
@@ -84,6 +86,9 @@ model Dossier {
   pieces            Piece[]
   controles         ControleChaine[]
   codesTaxe         CodeTaxe[]
+  societeMere       Dossier?         @relation("Rattachement", fields: [societeMereId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  societesRattachees Dossier[]       @relation("Rattachement")
+  habilitations     Habilitation[]
 
   @@map("dossier")
   @@schema("comptabilite")
@@ -311,5 +316,23 @@ model ControleChaine {
 
   @@index([dossierId, lanceLe(sort: Desc)], map: "controle_chaine_dossier_date")
   @@map("controle_chaine")
+  @@schema("comptabilite")
+}
+
+/// D124, ADR-0025 : habilitation d'une personne sur une société (portée SOCIETE) ou sur tout le groupe (portée GROUPE, sans
+/// société). Jamais supprimée ni modifiée : le retrait pose `retiree_le` une fois pour toutes (garanties H1 à H4).
+model Habilitation {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  personneId  String    @map("personne_id") @db.Uuid
+  portee      String    @db.VarChar(8)
+  dossierId   String?   @map("dossier_id") @db.Uuid
+  accordeeLe  DateTime  @default(now()) @map("accordee_le") @db.Timestamptz(6)
+  accordeePar String?   @map("accordee_par") @db.Uuid
+  retireeLe   DateTime? @map("retiree_le") @db.Timestamptz(6)
+  retireePar  String?   @map("retiree_par") @db.Uuid
+  dossier     Dossier?  @relation(fields: [dossierId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([personneId], map: "habilitation_personne")
+  @@map("habilitation")
   @@schema("comptabilite")
 }
