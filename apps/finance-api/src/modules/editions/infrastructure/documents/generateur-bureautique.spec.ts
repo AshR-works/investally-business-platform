@@ -2,7 +2,7 @@ import ExcelJS from 'exceljs';
 import type { DocumentEdition } from '../../application/ports';
 import { montantTexte, tableauBalance } from '../../application/tableaux';
 import { balance } from '../../domain/editions';
-import { GenerateurBureautique } from './generateur-bureautique';
+import { GenerateurBureautique, MENTION_PROVISOIRE } from './generateur-bureautique';
 
 /** Texte d'un PDF non compressé de pdfkit : chaînes hexadécimales des opérateurs TJ (polices standard, codage WinAnsi ≈ latin-1). */
 export function textePdf(pdf: Buffer): string[] {
@@ -64,6 +64,29 @@ describe('documents bureautiques des éditions (R1d-2, D112)', () => {
     const j = textes.indexOf('Report');
     expect(textes.slice(j + 1, j + 7)).toEqual(textes.slice(i + 1, i + 7));
     expect(textes).toContain('Total général');
+  });
+
+  it('édition provisoire (D128) : mention sur chaque page du PDF, sous-titre avec les brouillons, en tête du classeur', async () => {
+    const provisoire = (comptes: number): DocumentEdition => {
+      const d = document(comptes);
+      return { ...d, entete: { ...d.entete, titre: 'Balance générale provisoire', provisoire: { brouillons: 2 } } };
+    };
+    const pdf = await new GenerateurBureautique(false).pdf(provisoire(120));
+    const pages = (pdf.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length;
+    expect(pages).toBeGreaterThan(2);
+    const textes = textePdf(pdf);
+    expect(textes.filter((t) => t === MENTION_PROVISOIRE)).toHaveLength(pages);
+    expect(textes.some((t) => t.includes('pièces validées et 2 brouillons'))).toBe(true);
+    expect(textes.some((t) => t.includes('pièces validées seulement'))).toBe(false);
+    expect(textePdf(await new GenerateurBureautique(false).pdf(document(5))).filter((t) => t === MENTION_PROVISOIRE)).toHaveLength(0);
+    const sansBrouillon = document(5);
+    sansBrouillon.entete.provisoire = { brouillons: 0 };
+    expect(textePdf(await new GenerateurBureautique(false).pdf(sansBrouillon)).some((t) => t.includes('pièces validées, aucun brouillon'))).toBe(true);
+    const classeur = new ExcelJS.Workbook();
+    await classeur.xlsx.load(new Uint8Array(await new GenerateurBureautique().excel(provisoire(3))).buffer as ArrayBuffer);
+    const feuille = classeur.getWorksheet('Balance générale provisoire')!;
+    expect(feuille.getCell('A4').value).toBe(MENTION_PROVISOIRE);
+    expect(feuille.headerFooter.oddHeader).toContain('PROVISOIRE');
   });
 
   it('PDF compressé par défaut', async () => {

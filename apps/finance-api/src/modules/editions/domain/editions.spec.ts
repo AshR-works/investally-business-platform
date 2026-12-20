@@ -90,9 +90,9 @@ describe('journal', () => {
   const l = (compteNumero: string, debit: number, credit: number) => ({ compteNumero, compteLibelle: compteNumero, libelle: null, debit, credit });
   it('pièces par journal et numéro, totaux par journal et général, équilibre', () => {
     const j = journal([
-      { journal: 'VE', numero: 'VE-2026-000001', datePiece: '2026-11-02', libelle: 'Vente', lignes: [l('521000', 500, 0), l('701000', 0, 500)] },
-      { journal: 'BQ1', numero: 'BQ1-2026-000002', datePiece: '2026-11-05', libelle: 'B', lignes: [l('605000', 300, 0), l('521000', 0, 300)] },
-      { journal: 'BQ1', numero: 'BQ1-2026-000001', datePiece: '2026-11-01', libelle: 'A', lignes: [l('605000', 100, 0), l('521000', 0, 100)] },
+      { id: 'p1', journal: 'VE', numero: 'VE-2026-000001', datePiece: '2026-11-02', libelle: 'Vente', lignes: [l('521000', 500, 0), l('701000', 0, 500)] },
+      { id: 'p2', journal: 'BQ1', numero: 'BQ1-2026-000002', datePiece: '2026-11-05', libelle: 'B', lignes: [l('605000', 300, 0), l('521000', 0, 300)] },
+      { id: 'p3', journal: 'BQ1', numero: 'BQ1-2026-000001', datePiece: '2026-11-01', libelle: 'A', lignes: [l('605000', 100, 0), l('521000', 0, 100)] },
     ]);
     expect(j.pieces.map((p) => p.numero)).toEqual(['BQ1-2026-000001', 'BQ1-2026-000002', 'VE-2026-000001']);
     expect(j.parJournal).toEqual([
@@ -101,5 +101,27 @@ describe('journal', () => {
     ]);
     expect(j.total).toEqual({ debit: 900, credit: 900 });
     expect(j.equilibre).toBe(true);
+  });
+
+  it('édition provisoire (D128) : les brouillons suivent les pièces validées de leur journal, par date ; un brouillon déséquilibré se voit', () => {
+    const j = journal([
+      { id: 'b2', journal: 'BQ1', numero: 'Brouillon', datePiece: '2026-11-09', libelle: 'B2', lignes: [l('605000', 50, 0)], brouillon: true },
+      {
+        id: 'b1',
+        journal: 'BQ1',
+        numero: 'Brouillon',
+        datePiece: '2026-11-03',
+        libelle: 'B1',
+        lignes: [l('605000', 10, 0), l('521000', 0, 10)],
+        brouillon: true,
+      },
+      { id: 'v1', journal: 'BQ1', numero: 'BQ1-2026-000001', datePiece: '2026-11-20', libelle: 'V', lignes: [l('605000', 100, 0), l('521000', 0, 100)] },
+      // Numéro classé après « Brouillon » par ordre alphabétique : le tri ne doit rien au hasard des lettres.
+      { id: 'b3', journal: 'VT', numero: 'Brouillon', datePiece: '2026-11-02', libelle: 'B3', lignes: [l('411000', 5, 0), l('701000', 0, 5)], brouillon: true },
+      { id: 'v2', journal: 'VT', numero: 'VT-2026-000001', datePiece: '2026-11-20', libelle: 'V2', lignes: [l('411000', 7, 0), l('701000', 0, 7)] },
+    ]);
+    expect(j.pieces.map((p) => p.id)).toEqual(['v1', 'b1', 'b2', 'v2', 'b3']);
+    expect(j.parJournal[0]).toEqual({ journal: 'BQ1', pieces: 3, total: { debit: 160, credit: 110 } });
+    expect(j.equilibre).toBe(false);
   });
 });

@@ -28,6 +28,11 @@ Pile neuve avec le plan déposé. Les 20 pièces du jeu d'essai corrigé sont sa
 | 12 | **Export PDF** (R1d-2) | Avec `comptable@`, balance de l'exercice, « Exporter en PDF », ouvrir le fichier. | A4 paysage ; titre, dossier, période, « pièces validées seulement », devise, date d'édition ; titres de colonnes sur chaque page ; « À reporter » en pied et « Report » en tête de la page suivante, du même montant ; « Page n / N » ; totaux et solde net groupés sur la dernière page | ☐ (unitaires et intégration : ✔ ; aperçu rendu et relu : ✔) | 2026-12-14, équipe technique (aperçu) |
 | 13 | **Export Excel** (R1d-2) | « Exporter en Excel », ouvrir dans Excel ou LibreOffice. | En-tête du dossier ; titres de colonnes figés ; montants en nombres (somme possible), zéros masqués dans le détail ; totaux en gras ; un intitulé commençant par « = » reste du texte | ☐ (intégration : ✔) | |
 | 11 | **Sans rôle Finance** | Se connecter avec `rh@`. | Pas de session Finance | ☐ | |
+| 15 | **Brouillons signalés** (RAF-2, D128) | Saisir un brouillon dans la période, réafficher la balance sans cocher la case. | Balance inchangée ; phrase « 1 brouillon de la période n'est pas compris : cochez « Inclure les brouillons » … » | ☐ (intégration : ✔) | |
+| 16 | **Édition provisoire** (RAF-2) | Cocher « Inclure les brouillons (édition provisoire) », « Afficher » la balance, le grand livre, le journal. | Titre « … provisoire » ; mention en rouge « Édition provisoire : pièces validées et N brouillons … ne vaut pas édition comptable » ; le brouillon compte dans les totaux ; au grand livre et au journal, pastille « Brouillon » à la place du numéro, après les pièces validées de son journal | ☐ (intégration : ✔) | |
+| 17 | **Brouillon déséquilibré** (RAF-2) | Un brouillon à une seule ligne, édition provisoire. | « Balance déséquilibré(e) : un brouillon au moins n'est pas équilibré ; il ne pourra pas être validé en l'état. » ; l'édition normale reste équilibrée | ☐ (intégration : ✔) | |
+| 18 | **Exports provisoires** (RAF-2) | Avec `comptable@`, édition provisoire, exporter en CSV, PDF et Excel. | Fichiers `finance-…-provisoire-….csv/pdf/xlsx` ; PDF : titre « … provisoire » et mention rouge « PROVISOIRE : comprend des brouillons non validés … » sur **chaque** page ; Excel : mention en ligne 4 et « PROVISOIRE » en en-tête d'impression ; audit avec « provisoire » | ☐ (intégration et unitaires : ✔) | |
+| 19 | **Case décochée par défaut** (RAF-2) | Ouvrir l'écran, recharger. | Case décochée ; décocher après l'affichage ne change pas ce qui est montré tant qu'on n'a pas réaffiché | ☐ (Vitest : ✔) | |
 | 14 | **Marges du cadre** (défaut du 2026-12-15) | Afficher le grand livre (cinq filtres). | Filtres, boutons et tableau à distance du bord du cadre ; la date de l'exercice n'est pas coupée | ✅ capture `04-comptable-10` du 2026-12-15 (pile jetable) | |
 
 ## Accessibilité
@@ -36,6 +41,7 @@ Pile neuve avec le plan déposé. Les 20 pièces du jeu d'essai corrigé sont sa
 - ☐ Audit automatisé : non joué (le script d'audit des plateformes ne connaît pas encore l'application Finance).
 
 ## Tests automatisés qui couvrent cet écran
-- `apps/finance-web/test/finance-web.test.ts`, bloc « éditions » : période par défaut, adresse et filtres, solde signé, droit d'export, impression.
+- `apps/finance-web/test/finance-web.test.ts`, bloc « éditions » : période par défaut, adresse et filtres, solde signé, droit d'export, impression, édition provisoire (RAF-2).
+- `apps/finance-api/src/modules/editions/infrastructure/documents/generateur-bureautique.spec.ts` : mention « PROVISOIRE » sur chaque page du PDF et en tête du classeur.
 - `apps/finance-api/test/editions.integration.spec.ts` : calculs sur base réelle, CSV, audit, droits, erreurs.
 - `apps/finance-api/src/modules/editions/domain/editions.spec.ts`.

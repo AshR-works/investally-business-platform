@@ -274,4 +274,86 @@ describeDb('Éditions comptables (R1d)', () => {
     expect((await edition(rh, d, 'balance')).status).toBe(403);
     expect(await q(`SELECT count(*)::int AS n FROM audit.audit_logs WHERE entity_id = $1 AND action = 'EXPORT'`, [d.id])).toEqual([{ n: 0 }]);
   });
+
+  it('édition provisoire (D128) : brouillons compris sur demande, marqués, comptés ; sinon signalés ; ceux d’un autre dossier jamais', async () => {
+    const d = await jeu();
+    await jeu(); // un autre dossier et son brouillon : jamais comptés ici
+    const { token } = await jeton([RoleCode.FinViewer]);
+    const normale = (await edition(token, d, 'balance')).body;
+    expect(normale).toMatchObject({ provisoire: false, brouillons: 1, totaux: { periode: { debit: 800_000, credit: 800_000 } } });
+    const b = await edition(token, d, 'balance', { provisoire: 'true' });
+    expect(b.status).toBe(200);
+    expect(b.body).toMatchObject({ provisoire: true, brouillons: 1, equilibree: true, totaux: { periode: { debit: 800_999, credit: 800_999 } } });
+    expect(b.body.lignes.find((l: { numero: string }) => l.numero === '605000').periode).toEqual({ debit: 300_999, credit: 0 });
+    expect((await edition(token, d, 'balance', { provisoire: 'false' })).body.totaux).toEqual(normale.totaux);
+    const gl = (await edition(token, d, 'grand-livre', { provisoire: 'true', compteDe: '605', compteA: '605' })).body;
+    expect(gl.comptes[0].lignes.map((l: { numeroPiece: string; brouillon?: boolean; solde: number }) => [l.numeroPiece, !!l.brouillon, l.solde])).toEqual([
+      ['BQ1-2026-000003', false, 300_000],
+      ['Brouillon', true, 300_999],
+    ]);
+    const j = (await edition(token, d, 'journal', { provisoire: 'true' })).body;
+    expect(j.pieces.map((p: { journal: string; numero: string; brouillon?: boolean }) => [p.journal, p.numero, !!p.brouillon])).toEqual([
+      ['BQ1', 'BQ1-2026-000002', false],
+      ['BQ1', 'BQ1-2026-000003', false],
+      ['OD', 'Brouillon', true],
+    ]);
+    expect(j.pieces[2].id).toEqual(expect.any(String));
+    expect((await edition(token, d, 'journal', { provisoire: 'true', journal: d.j.BQ1 })).body).toMatchObject({ brouillons: 0 });
+    expect((await edition(token, d, 'journal', { provisoire: 'true', journal: d.j.OD })).body).toMatchObject({ brouillons: 1 });
+    // Avant la date du brouillon, rien à compter ni à ajouter.
+    expect((await edition(token, d, 'journal', { provisoire: 'true', au: '2026-11-24' })).body).toMatchObject({ brouillons: 0 });
+    expect((await edition(token, d, 'balance', { provisoire: 'oui' })).status).toBe(400);
+  });
+
+  it('édition provisoire : un brouillon déséquilibré rend la balance et le journal provisoires déséquilibrés, pas l’édition normale', async () => {
+    const d = await jeu();
+    await piece(d, 'OD', '2026-11-26', 'Brouillon déséquilibré', [['605000', 50, 0]], false);
+    const { token } = await jeton([RoleCode.FinAccountant]);
+    expect((await edition(token, d, 'balance')).body).toMatchObject({ equilibree: true, brouillons: 2 });
+    expect((await edition(token, d, 'balance', { provisoire: 'true' })).body).toMatchObject({ equilibree: false, brouillons: 2 });
+    expect((await edition(token, d, 'journal', { provisoire: 'true' })).body.equilibre).toBe(false);
+  });
+
+  it('exports provisoires : « provisoire » dans le nom et le titre, brouillons dans les lignes, mention en tête du classeur, audit', async () => {
+    const d = await jeu();
+    const { token } = await jeton([RoleCode.FinManager]);
+    const nom = (r: { headers: Headers }) => r.headers.get('content-disposition');
+    const csv = await edition(token, d, 'journal/csv', { provisoire: 'true' });
+    expect(nom(csv)).toBe('attachment; filename="finance-journal-provisoire-2026-11-01-au-2026-11-30.csv"');
+    expect(csv.bytes.toString('utf8')).toContain('Brouillon');
+    const pdf = await edition(token, d, 'grand-livre/pdf', { provisoire: 'true' });
+    expect(nom(pdf)).toBe('attachment; filename="finance-grand-livre-provisoire-2026-11-01-au-2026-11-30.pdf"');
+    const xlsx = await edition(token, d, 'balance/xlsx', { provisoire: 'true' });
+    expect(nom(xlsx)).toBe('attachment; filename="finance-balance-provisoire-2026-11-01-au-2026-11-30.xlsx"');
+    const classeur = new ExcelJS.Workbook();
+    await classeur.xlsx.load(new Uint8Array(xlsx.bytes).buffer as ArrayBuffer);
+    const feuille = classeur.getWorksheet('Balance générale provisoire')!;
+    expect(feuille.getCell('A1').value).toBe('Balance générale provisoire');
+    expect(feuille.getCell('A2').value).toBe('Essai éditions · du 01/11/2026 au 30/11/2026 · pièces validées et 1 brouillon · montants en XAF');
+    expect(String(feuille.getCell('A4').value)).toMatch(/^PROVISOIRE : comprend des brouillons non validés/);
+    const audit = await q(`SELECT new_value FROM audit.audit_logs WHERE entity_id = $1 AND action = 'EXPORT' ORDER BY created_at`, [d.id]);
+    expect(audit.map((a) => [a.new_value.edition, a.new_value.provisoire, a.new_value.brouillons])).toEqual([
+      ['journal', true, 1],
+      ['grand-livre', true, 1],
+      ['balance', true, 1],
+    ]);
+    // Export normal : ni « provisoire » dans le nom, ni dans l'audit.
+    const normal = await edition(token, d, 'balance/csv');
+    expect(nom(normal)).toBe('attachment; filename="finance-balance-2026-11-01-au-2026-11-30.csv"');
+    const [dernier] = await q(`SELECT new_value FROM audit.audit_logs WHERE entity_id = $1 AND action = 'EXPORT' ORDER BY created_at DESC LIMIT 1`, [d.id]);
+    expect(dernier.new_value.provisoire).toBeUndefined();
+  });
+
+  it('édition provisoire, droits (D128) : ouverte aux huit rôles qui lisent les éditions ; export provisoire aux mêmes trois rôles ; 401', async () => {
+    const d = await jeu();
+    const exportent = [RoleCode.FinAccountant, RoleCode.FinManager, RoleCode.FinController];
+    for (const role of [...ROLES_FINANCE]) {
+      const { token } = await jeton([role]);
+      expect([role, (await edition(token, d, 'journal', { provisoire: 'true' })).status]).toEqual([role, 200]);
+      expect([role, (await edition(token, d, 'balance/xlsx', { provisoire: 'true' })).status]).toEqual([role, exportent.includes(role) ? 200 : 403]);
+    }
+    expect((await edition(undefined, d, 'balance', { provisoire: 'true' })).status).toBe(401);
+    const { token: rh } = await jeton([RoleCode.Hr]);
+    expect((await edition(rh, d, 'balance', { provisoire: 'true' })).status).toBe(403);
+  });
 });

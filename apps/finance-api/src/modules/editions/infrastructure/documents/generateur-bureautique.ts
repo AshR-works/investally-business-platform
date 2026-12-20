@@ -13,7 +13,14 @@ const dateFr = (iso: string): string => iso.split('-').reverse().join('/');
 const horodatage = (d: Date): string =>
   new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Douala' }).format(d).replace(/\s/g, ' ');
 const sousTitre = (e: EnTeteEdition): string =>
-  [e.dossier, `du ${dateFr(e.du)} au ${dateFr(e.au)}`, 'pièces validées seulement', `montants en ${e.devise}`, ...e.precisions].join(' · ');
+  [e.dossier, `du ${dateFr(e.du)} au ${dateFr(e.au)}`, portee(e), `montants en ${e.devise}`, ...e.precisions].join(' · ');
+const portee = (e: EnTeteEdition): string => {
+  if (!e.provisoire) return 'pièces validées seulement';
+  const n = e.provisoire.brouillons;
+  return n ? `pièces validées et ${n} brouillon${n > 1 ? 's' : ''}` : 'pièces validées, aucun brouillon';
+};
+/** Mention d'une édition provisoire (D128), sur chaque page du PDF et en tête du classeur. */
+export const MENTION_PROVISOIRE = 'PROVISOIRE : comprend des brouillons non validés, qui peuvent encore changer ; ne vaut pas édition comptable.';
 
 /** Texte d'une cellule dans le PDF : montants groupés (vides à zéro dans le détail), dates JJ/MM/AAAA. */
 function texte(c: Colonne, v: Cellule, ligne: LigneTableau['genre']): string {
@@ -73,6 +80,12 @@ export class GenerateurBureautique implements GenerateurDocument {
         .fontSize(TAILLE)
         .text(`Édité le ${horodatage(entete.editeLe)}`, MARGE, MARGE + 3, { width: largeurUtile, align: 'right' });
       doc.text(sousTitre(entete), MARGE, MARGE + 18, { width: largeurUtile });
+      if (entete.provisoire)
+        doc
+          .font('Helvetica-Bold')
+          .fillColor('#b00020')
+          .text(MENTION_PROVISOIRE, MARGE, doc.y + 2, { width: largeurUtile })
+          .fillColor('#000');
       let y = doc.y + 6;
       const enTetes: LigneTableau = { genre: 'total', cellules: tableau.colonnes.map((c) => c.libelle) };
       police('entete');
@@ -167,6 +180,11 @@ export class GenerateurBureautique implements GenerateurDocument {
     feuille.getCell('A1').font = { bold: true, size: 14 };
     feuille.getCell('A2').value = sousTitre(entete);
     feuille.getCell('A3').value = `Édité le ${horodatage(entete.editeLe)}`;
+    if (entete.provisoire) {
+      feuille.getCell('A4').value = MENTION_PROVISOIRE;
+      feuille.getCell('A4').font = { bold: true, color: { argb: 'FFB00020' } };
+      feuille.headerFooter.oddHeader = '&L&"-,Bold"&KB00020PROVISOIRE';
+    }
     const enTetes = feuille.getRow(ligneEnTetes);
     tableau.colonnes.forEach((c, i) => {
       const cellule = enTetes.getCell(i + 1);

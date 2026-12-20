@@ -16,26 +16,34 @@ export interface Montants {
   credit: number;
 }
 
-export interface Balance {
+/** Portée de l'édition (RAF-2, D128) : provisoire ou non, et le nombre de brouillons de la période (compris, ou laissés de côté). */
+export interface Portee {
+  provisoire?: boolean;
+  brouillons?: number;
+}
+
+export interface Balance extends Portee {
   lignes: { numero: string; libelle: string; anterieur: Montants; periode: Montants; soldeDebiteur: number; soldeCrediteur: number }[];
   totaux: { anterieur: Montants; periode: Montants; soldesDebiteurs: number; soldesCrediteurs: number; soldeNet: number };
   equilibree: boolean;
 }
 
-export interface GrandLivre {
+export interface GrandLivre extends Portee {
   comptes: {
     numero: string;
     libelle: string;
     report: Montants;
-    lignes: { datePiece: string; journal: string; numeroPiece: string; libelle: string; debit: number; credit: number; solde: number }[];
+    lignes: { datePiece: string; journal: string; numeroPiece: string; libelle: string; debit: number; credit: number; solde: number; brouillon?: boolean }[];
     totalPeriode: Montants;
     soldeFinal: { debiteur: number; crediteur: number };
   }[];
   totalPeriode: Montants;
 }
 
-export interface JournalEdition {
+export interface JournalEdition extends Portee {
   pieces: {
+    id?: string;
+    brouillon?: boolean;
     journal: string;
     numero: string;
     datePiece: string;
@@ -56,6 +64,8 @@ export interface FiltreEdition {
   journal?: string;
   compteDe?: string;
   compteA?: string;
+  /** Édition provisoire (D128) : les brouillons s'ajoutent aux pièces validées. Décochée par défaut. */
+  provisoire?: boolean;
 }
 
 /** Période par défaut : du début de l'exercice à aujourd'hui (ou à la fin de l'exercice s'il est passé ou à venir). */
@@ -71,7 +81,21 @@ export function adresseEdition(dossierId: string, nom: NomEdition, f: FiltreEdit
   if (nom === 'grand-livre' && f.compteDe) q.set('compteDe', f.compteDe);
   if (nom === 'grand-livre' && f.compteA) q.set('compteA', f.compteA);
   if (nom === 'journal' && f.journal) q.set('journal', f.journal);
+  if (f.provisoire) q.set('provisoire', 'true');
   return `/dossiers/${encodeURIComponent(dossierId)}/editions/${nom}${format ? `/${format}` : ''}?${q.toString()}`;
+}
+
+/** Phrase sur la portée d'une édition affichée : les brouillons compris (provisoire) ou laissés de côté ; null s'il n'y en a aucun hors provisoire. */
+export function phrasePortee(p: Portee): string | null {
+  const n = p.brouillons ?? 0;
+  const brouillons = `${n} brouillon${n > 1 ? 's' : ''}`;
+  if (p.provisoire)
+    return n
+      ? `Édition provisoire : pièces validées et ${brouillons}, qui peuvent encore changer. Elle ne vaut pas édition comptable.`
+      : 'Édition provisoire : aucun brouillon sur la période, elle ne comprend que des pièces validées.';
+  return n
+    ? `${brouillons} de la période ${n > 1 ? 'ne sont pas compris' : 'n’est pas compris'} : cochez « Inclure les brouillons » pour une édition provisoire.`
+    : null;
 }
 
 /** Solde progressif signé → « 1 200 000 D » ou « 300 000 C » ; zéro sans côté. */
@@ -93,7 +117,7 @@ export const FORMATS: readonly { value: FormatExport; label: string; type: strin
 /** Télécharge l'export : le serveur contrôle le droit et trace l'export ; le navigateur enregistre le fichier. */
 export async function exporterEdition(dossierId: string, nom: NomEdition, f: FiltreEdition, format: FormatExport): Promise<string> {
   const blob = await api<Blob>(adresseEdition(dossierId, nom, f, format), { blob: true });
-  const fichier = `finance-${nom}-${f.du}-au-${f.au}.${format}`;
+  const fichier = `finance-${nom}${f.provisoire ? '-provisoire' : ''}-${f.du}-au-${f.au}.${format}`;
   const url = URL.createObjectURL(new Blob([blob], { type: FORMATS.find((x) => x.value === format)!.type }));
   const lien = document.createElement('a');
   lien.href = url;
