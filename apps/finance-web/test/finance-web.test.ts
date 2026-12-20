@@ -53,6 +53,20 @@ import {
   versionVide,
 } from '../lib/taxes';
 import { ApiError } from '@investally/ui/lib/api';
+import { estUnCalcul, evaluerMontant, LONGUEUR_MAX_CALCUL } from '../lib/montant-saisi';
+import {
+  baseDepuisTtc,
+  compteDesigne,
+  demandeNouvellePiece,
+  duplicable,
+  filtrerComptes,
+  libelleDuCompte,
+  montantSaisi,
+  normaliser,
+  PROPOSITIONS_MAX,
+  saisieDupliquee,
+  soldePour,
+} from '../lib/saisie-rapide';
 import { PERMISSIONS } from '../../../packages/acces/src/permission-catalog';
 
 const app = join(__dirname, '..');
@@ -466,8 +480,8 @@ describe('écritures (R1c-1)', () => {
         referenceJustificatif: null,
         dateJustificatif: null,
         lignes: [
-          { compteId: '605', libelle: null, debit: 250000, credit: 0 },
-          { compteId: '521', libelle: null, debit: 0, credit: 250000 },
+          { compteId: '605', libelle: 'Achat', debit: 250000, credit: 0 },
+          { compteId: '521', libelle: 'Achat', debit: 0, credit: 250000 },
         ],
       },
     });
@@ -784,5 +798,211 @@ describe('saisie de la ligne de taxe (R1e-2b, D120)', () => {
       ],
     });
     expect(r.ok && (r.corps.lignes as Record<string, unknown>[])[2].taxe).toEqual({ codeTaxeId: 't1', base: 100000 });
+  });
+});
+
+describe('saisie rapide (R1f-1, D114, défauts D123)', () => {
+  const ok = (texte: string) => {
+    const r = evaluerMontant(texte);
+    if (!r.ok) throw new Error(`${texte} : ${r.erreur}`);
+    return r.valeur;
+  };
+  const refus = (texte: string) => {
+    const r = evaluerMontant(texte);
+    return r.ok ? `accepté : ${r.valeur}` : r.erreur;
+  };
+
+  it('calculs : abréviations k et m, virgule française, pourcentage, priorités et parenthèses, arrondi au franc', () => {
+    expect(ok('250k')).toBe(250_000);
+    expect(ok('1,5m')).toBe(1_500_000);
+    expect(ok('1.5M')).toBe(1_500_000);
+    expect(ok('1 250 000')).toBe(1_250_000);
+    expect(ok('250000*19,25%')).toBe(48_125);
+    expect(ok('100000*19,25%')).toBe(19_250);
+    expect(ok('100k+19,25%*100k')).toBe(119_250);
+    expect(ok('2+3*4')).toBe(14);
+    expect(ok('(2+3)*4')).toBe(20);
+    expect(ok('10/4')).toBe(3); // 2,5 : la moitié vers le haut
+    expect(ok('10/3')).toBe(3);
+    expect(ok('5/2')).toBe(3);
+    expect(ok('7×2')).toBe(14);
+    expect(ok('-(-5)')).toBe(5);
+    expect(ok('1000-200-300')).toBe(500); // de gauche à droite
+    expect(ok('100/10/2')).toBe(5);
+    // calcul exact : 0,1 + 0,2 n'a pas d'erreur d'arrondi
+    expect(ok('(0,1+0,2)*10')).toBe(3);
+    expect(ok('333333*3/999999')).toBe(1);
+  });
+
+  it('calculs refusés, sans jamais exécuter de code', () => {
+    expect(refus('')).toBe('Montant vide.');
+    expect(refus('10-20')).toBe('Montant négatif : saisissez-le dans l’autre colonne.');
+    expect(refus('5/0')).toBe('Division par zéro.');
+    expect(refus('5/(2-2)')).toBe('Division par zéro.');
+    expect(refus('(5+2')).toBe('Parenthèse fermante manquante.');
+    expect(refus('5+2)')).toBe('Parenthèse ouvrante manquante.');
+    expect(refus('5+')).toBe('Calcul incomplet.');
+    expect(refus('5,')).toBe('Chiffre attendu après la virgule.');
+    expect(refus('alert(1)')).toBe('Caractère inattendu : « a ».');
+    expect(refus('constructor')).toBe('Caractère inattendu : « c ».');
+    expect(refus('1e5')).toBe('Caractère inattendu : « e ».');
+    expect(refus('5kk')).toBe('Caractère inattendu : « k ».');
+    expect(refus('99999999999999+1')).toBe('Montant trop grand (quatorze chiffres au plus).');
+    expect(refus('1'.repeat(19))).toBe('Nombre trop long.');
+    expect(refus('1+'.repeat(60) + '1')).toBe(`Calcul trop long (${LONGUEUR_MAX_CALCUL} caractères au plus).`);
+    expect(refus('('.repeat(11) + '1' + ')'.repeat(11))).toBe('Trop de parenthèses imbriquées.');
+    // l'analyseur ne s'appuie sur aucun évaluateur de code
+    const source = read(join(app, 'lib/montant-saisi.ts')).replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(source).not.toMatch(/\beval\s*\(|new Function|Function\(/);
+  });
+
+  it('case débit ou crédit : un nombre simple reste tel quel, un calcul est remplacé par son résultat, une erreur garde le texte', () => {
+    expect(estUnCalcul('1 250 000')).toBe(false);
+    expect(estUnCalcul('250k')).toBe(true);
+    expect(montantSaisi('1 250 000')).toEqual({ texte: '1 250 000', erreur: null });
+    expect(montantSaisi('')).toEqual({ texte: '', erreur: null });
+    expect(montantSaisi('250k')).toEqual({ texte: '250000', erreur: null });
+    expect(montantSaisi('12+')).toEqual({ texte: '12+', erreur: 'Calcul incomplet.' });
+  });
+
+  it('« = » : le solde de la pièce du côté demandé, calculé sans la ligne en cours', () => {
+    const l = (debit: string, credit = ''): LigneSaisie => ({ compteId: 'c', libelle: '', debit, credit });
+    const lignes = [l('119250'), l('', '100000'), l('')];
+    expect(soldePour(lignes, 2, 'credit')).toBe('19250');
+    expect(soldePour(lignes, 2, 'debit')).toBeNull(); // c'est le crédit qui manque
+    expect(soldePour([l('500'), l('', '500'), l('')], 2, 'credit')).toBeNull(); // déjà équilibrée
+    expect(soldePour([l('500'), l('', '200')], 1, 'credit')).toBe('500'); // la ligne en cours ne compte pas
+    expect(soldePour([l('250k'), l('')], 1, 'credit')).toBeNull(); // montant pas encore lu
+  });
+
+  it('recherche de compte : début du numéro, mots du libellé sans accents, plafond de propositions, compte désigné sans ambiguïté', () => {
+    const comptes = [
+      { id: 'a', numero: '571000', libelle: 'Caisse' },
+      { id: 'b', numero: '521000', libelle: 'Banque locale' },
+      { id: 'c', numero: '512200', libelle: 'Banque – Compte espèces de la clientèle (cantonné)' },
+      { id: 'd', numero: '443100', libelle: 'État — TVA facturée sur ventes' },
+    ];
+    expect(normaliser('  État ÉCHÉANCE ')).toBe('etat echeance');
+    expect(filtrerComptes(comptes, '5').map((c) => c.numero)).toEqual(['512200', '521000', '571000']);
+    expect(filtrerComptes(comptes, '57').map((c) => c.id)).toEqual(['a']);
+    expect(filtrerComptes(comptes, '10')).toEqual([]); // 571000 contient « 10 » mais ne commence pas par lui
+    expect(filtrerComptes(comptes, 'banq').map((c) => c.id)).toEqual(['c', 'b']);
+    expect(filtrerComptes(comptes, 'banq espec').map((c) => c.id)).toEqual(['c']);
+    expect(filtrerComptes(comptes, 'etat tva').map((c) => c.id)).toEqual(['d']);
+    expect(filtrerComptes(comptes, 'cantonne').map((c) => c.id)).toEqual(['c']);
+    expect(filtrerComptes(comptes, '').length).toBe(4);
+    expect(filtrerComptes(comptes, libelleDuCompte(comptes[0])).map((c) => c.id)).toEqual(['a']);
+    const beaucoup = Array.from({ length: 50 }, (_, k) => ({ id: String(k), numero: String(600000 + k), libelle: 'Charge' }));
+    expect(filtrerComptes(beaucoup, '6')).toHaveLength(PROPOSITIONS_MAX);
+    expect(compteDesigne(comptes, '571000')?.id).toBe('a');
+    expect(compteDesigne(comptes, '571000 — Caisse')?.id).toBe('a');
+    expect(compteDesigne(comptes, 'caisse')?.id).toBe('a');
+    expect(compteDesigne(comptes, 'banque')).toBeNull(); // deux comptes
+    expect(compteDesigne(comptes, '9')).toBeNull();
+    expect(compteDesigne(comptes, '')).toBeNull();
+  });
+
+  it('duplication : même journal s’il est ouvert, même libellé et mêmes lignes (taxe comprise), date du jour, sans justificatif', () => {
+    const j = (id: string, actif = true) => ({ id, code: id, libelle: id, type: 'VENTES', actif, contrepartie: null }) as never;
+    const piece = {
+      id: 'p',
+      journal: { id: 'VE', code: 'VE', libelle: 'Ventes', compteContrepartieId: null, contrepartieNumero: null },
+      datePiece: '2026-11-15',
+      libelle: 'Honoraires',
+      referenceJustificatif: 'F-12',
+      dateJustificatif: '2026-11-14',
+      statut: 'VALIDEE',
+      numero: 'VE-2026-000001',
+      creePar: 'u',
+      modifieePar: [],
+      validePar: 'v',
+      valideLe: '2026-11-16',
+      pieceContrepassee: null,
+      contrepassation: null,
+      version: '1',
+      anomalies: [],
+      lignes: [
+        { rang: 1, compteId: 'c411', compteNumero: '411000', compteLibelle: 'Clients', libelle: null, debit: 119250, credit: 0 },
+        {
+          rang: 2,
+          compteId: 'c443',
+          compteNumero: '443100',
+          compteLibelle: 'TVA',
+          libelle: 'TVA',
+          debit: 0,
+          credit: 19250,
+          taxe: { codeTaxeId: 't1', code: 'TVAC', versionId: 'v1', taux: '19,25', base: 100000, montantAttendu: 19250 },
+        },
+      ],
+    } as never;
+    const copie = saisieDupliquee(piece, [j('VE')], '2026-12-20');
+    expect(copie).toEqual({
+      journalId: 'VE',
+      datePiece: '2026-12-20',
+      libelle: 'Honoraires',
+      referenceJustificatif: '',
+      dateJustificatif: '',
+      lignes: [
+        { compteId: 'c411', libelle: '', debit: '119250', credit: '' },
+        { compteId: 'c443', libelle: 'TVA', debit: '', credit: '19250', taxe: { codeTaxeId: 't1', base: 100000, code: 'TVAC', taux: '19,25' } },
+      ],
+    });
+    expect(saisieDupliquee(piece, [j('VE', false), j('OD')], '2026-12-20').journalId).toBe('OD');
+    expect(duplicable(piece, true)).toBe(true);
+    expect(duplicable(piece, false)).toBe(false);
+    expect(duplicable(null, true)).toBe(false);
+    expect(duplicable({ ...(piece as object), pieceContrepassee: { id: 'x', numero: 'VE-1' } } as never, true)).toBe(false);
+  });
+
+  it('montant TTC : base hors taxe au franc, taxe calculée sur la base, total à un franc au plus du TTC', () => {
+    expect(baseDepuisTtc(119250, '19,25')).toBe(100000);
+    expect(baseDepuisTtc(1000, '19,25')).toBe(839); // 838,57…
+    expect(baseDepuisTtc(0, '19,25')).toBeNull();
+    expect(baseDepuisTtc(1000, 'abc')).toBeNull();
+    for (const ttc of [1, 7, 99, 1000, 1193, 45678, 119250, 987654321]) {
+      const base = baseDepuisTtc(ttc, '19,25')!;
+      const taxe = montantTaxe(base, '19,25')!;
+      expect(Math.abs(base + taxe - ttc)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('libellé général reporté sur les lignes vides ; une ligne qui a son libellé le garde', () => {
+    const r = corpsDeSaisie({
+      journalId: 'j',
+      datePiece: '2026-12-01',
+      libelle: ' Loyer ',
+      referenceJustificatif: '',
+      dateJustificatif: '',
+      lignes: [
+        { compteId: 'c622', libelle: '', debit: '800000', credit: '' },
+        { compteId: 'c521', libelle: 'Virement', debit: '', credit: '800000' },
+      ],
+    });
+    expect(r.ok && (r.corps.lignes as { libelle: string }[]).map((l) => l.libelle)).toEqual(['Loyer', 'Virement']);
+  });
+
+  it('écran : recherche de compte, calcul à la sortie de la case, clavier, duplication, TTC, F2 depuis toute la Finance', () => {
+    const page = read(join(app, 'app/(app)/ecritures/page.tsx')).replace(/\s+/g, ' ');
+    expect(page).toContain('<ChoixCompte');
+    expect(page).not.toContain('<option value="">Choisir…</option>');
+    expect(page).toContain("onBlur={() => calculerMontant(i, 'debit')}");
+    expect(page).toContain("onBlur={() => calculerMontant(i, 'credit')}");
+    expect(page).toContain("if (valeur.trim() === '=')");
+    expect(page).toContain("e.key === 'Insert'");
+    expect(page).toContain("e.key === 'Enter' && (e.ctrlKey || e.metaKey)");
+    expect(page).toContain('Dupliquer');
+    expect(page).toContain('Toutes taxes comprises');
+    expect(page).toContain('// un calcul encore affiché');
+    const composant = read(join(app, 'components/choix-compte.tsx')).replace(/\s+/g, ' ');
+    expect(composant).toContain('role="combobox"');
+    expect(composant).toContain('role="listbox"');
+    expect(composant).toContain('aria-activedescendant');
+    const coque = read(join(app, 'components/finance-shell.tsx')).replace(/\s+/g, ' ');
+    expect(coque).toContain("event.key !== 'F2'");
+    expect(coque).toContain('const peutSaisir = can(profile, DROIT_SAISIR);');
+    expect(coque).toContain('if (!peutSaisir) return;');
+    expect(demandeNouvellePiece('?nouvelle=1')).toBe(true);
+    expect(demandeNouvellePiece('?nouvelle=0')).toBe(false);
+    expect(demandeNouvellePiece('')).toBe(false);
   });
 });

@@ -285,7 +285,8 @@ export function corpsDeSaisie(s: Saisie): { ok: true; corps: Record<string, unkn
       dateJustificatif: s.dateJustificatif || null,
       lignes: lignes.map((l) => ({
         compteId: l.compteId,
-        libelle: l.libelle.trim() || null,
+        // libellé général reporté sur les lignes laissées vides (R1f-1, D114)
+        libelle: l.libelle.trim() || s.libelle.trim(),
         debit: lireMontant(l.debit),
         credit: lireMontant(l.credit),
         ...(l.taxe ? { taxe: { codeTaxeId: l.taxe.codeTaxeId, base: l.taxe.base } } : {}),

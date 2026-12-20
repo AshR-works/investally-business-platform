@@ -1,0 +1,49 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>R1f-1 — Saisie rapide des pièces : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>R1f-1 — Saisie rapide des pièces : recette</h1>
+<p><em>Branche <code>sprint/fin-r1f1-saisie-rapide</code> · 2026-12-20 · décisions D114 (ergonomie de saisie dans R1), D123 (valeurs par défaut) · lot précédent : <a href="SPRINT-FIN-R1E3-RECETTE.html">R1e-3</a></em></p>
+<p>Premier lot de l'ergonomie de saisie décidée en D114, inspirée de l'application comptable transmise par le RAF. Il ne touche que l'application Finance (<code>apps/finance-web</code>) : <strong>aucun changement d'API, de droits ni de base</strong>. Les modèles d'écritures (qui demandent une table), les compléments de balance et de grand livre et le tableau de bord suivront dans des lots distincts.</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Calculs dans les montants</strong> (<code>lib/montant-saisi.ts</code>, pur)</td><td>« 250k », « 1,5m », « 250000*19,25% », « (1200+300)/2 », « 7×2 » ; calcul exact en fractions d'entiers longs, arrondi au franc la moitié vers le haut ; refus expliqués (négatif, division par zéro, parenthèses, caractère inattendu, plus de 100 caractères, plus de dix niveaux, plus de quatorze chiffres). Analyseur à descente récursive : <strong>aucun <code>eval</code> ni <code>Function</code></strong> (contrôlé par un test).</td></tr>
+<tr><td><strong>Saisie</strong> (<code>lib/saisie-rapide.ts</code>, pur)</td><td>Recherche de compte (début du numéro, mots du libellé sans accents, 30 propositions), compte désigné sans ambiguïté, montant lu à la sortie de la case, solde avec « = », duplication d'une pièce, base hors taxe depuis un TTC.</td></tr>
+<tr><td><strong>Recherche de compte</strong> (<code>components/choix-compte.tsx</code>)</td><td>Champ « combobox » et sa liste (motif ARIA 1.2 : <code>aria-expanded</code>, <code>aria-controls</code>, <code>aria-activedescendant</code>), flèches, Entrée, clic, Échap qui referme la liste sans fermer la pièce ; « Aucun compte ouvert à la saisie ne correspond » annoncé. Remplace la liste déroulante des 268 comptes.</td></tr>
+<tr><td><strong>Fenêtre de saisie</strong></td><td>Calcul à la sortie de chaque case débit ou crédit et avant l'envoi (Ctrl+Entrée sans quitter la case) ; erreur par case (<code>aria-invalid</code>, <code>role="alert"</code>) ; « = » ; Entrée champ suivant, Inser, Ctrl+Entrée ; libellé de la pièce en filigrane des lignes ; aide en une phrase ; bouton « Dupliquer » ; assistant de taxe « Montant saisi : Hors taxe / Toutes taxes comprises » pour une vente ou un achat.</td></tr>
+<tr><td><strong>Coque Finance</strong></td><td>F2 ouvre une nouvelle pièce depuis tout écran (adresse <code>/ecritures?nouvelle=1</code>, nettoyée à l'arrivée ; sur l'écran des écritures, un événement), seulement avec <code>finance.entry.create</code>.</td></tr>
+<tr><td><strong>Libellé reporté</strong> (<code>lib/ecritures.ts</code>)</td><td>Une ligne sans libellé reçoit celui de la pièce à l'enregistrement.</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-20)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Unitaires</td><td><code>finance-web</code> <strong>58</strong> (49 avant), dont 9 de la saisie rapide : calculs admis et refusés, absence d'évaluateur de code, case débit ou crédit, « = », recherche de compte, duplication, TTC (base + taxe à un franc au plus du TTC sur huit montants), libellé reporté, écran.</td></tr>
+<tr><td>Navigateur, pile jetable (plan du RAF), essai joué <strong>trois fois</strong> (le dernier sur la version finale)</td><td><strong>29 contrôles</strong> et 7 captures : F2 depuis le plan de comptes (adresse nettoyée) et sur l'écran des écritures ; « autres ach » → 605000 ; Échap referme la liste sans fermer la pièce ; « 605 » + Entrée → 605000 ; Entrée de champ en champ ; libellé en filigrane ; « 250k » → 250000 ; numéro exact retenu en quittant le champ ; « = » → 250000 ; Entrée en fin de pièce et Inser ajoutent une ligne ; « 12+ » signalé, texte gardé, <code>aria-invalid</code>, message effacé avec la ligne ; TTC 119 250 → base 100 000, taxe 19 250 ; AIR sans choix TTC ; Ctrl+Entrée enregistre ; libellé reporté sur les deux lignes ; duplication datée du jour, mêmes lignes, non enregistrée ; <code>controle@</code> : F2 sans effet, pas de « Dupliquer », compte affiché en lecture.</td></tr>
+<tr><td>Accessibilité</td><td>axe-core 4.10.2 (WCAG 2.0 à 2.2, A et AA) sur cinq états (nouvelle pièce, liste de comptes ouverte, aucun compte, calcul illisible, assistant de taxe en TTC) : <strong>aucune violation</strong> après correction (voir plus bas).</td></tr>
+<tr><td>Mutants</td><td>Script versionné <code>scripts/mutants/fin-r1f1-saisie-rapide.py</code> : <strong>16 / 16 tués</strong> (calculs, recherche, solde, duplication, TTC, libellé reporté, F2, lecture avant l'envoi). Un premier passage a laissé survivre « numéro cherché partout » : test ajouté (« 10 » ne propose pas 571000).</td></tr>
+<tr><td>Qualité et non-régression</td><td>Types, architecture (aucune violation), Prettier et ESLint propres ; tests unitaires : finance-api 178, comptes-api 496, rh-api 249, crm-web 864, hr-web 47, admin-web 26, acces 57. <code>apps/api</code> non joué en local (Jest n’y trouve aucun test dans un dossier de travail sous <code>.claude</code>), laissé à la CI GitHub ; ce lot ne le touche pas.</td></tr>
+</tbody></table></div>
+<h2>Défauts trouvés et corrigés pendant la recette</h2>
+<ul><li>La liste des erreurs de montant portait le rôle <code>alert</code> sur la liste elle-même, ce qui retirait aux éléments leur sens de liste (axe : <code>listitem</code>) : le rôle passe sur un bloc qui l'entoure, comme les autres erreurs de la fenêtre.</li><li>La colonne « Compte » devenait étroite avec le champ de recherche : largeur minimale de 17 rem.</li></ul>
+<h2>Limites</h2>
+<ul><li><strong>Valeurs D123</strong> à confirmer (direction produit, RAF).</li><li><strong>Montant TTC</strong> : seule la ligne de taxe est calculée ; les lignes hors taxe et de tiers restent à saisir (l'application du RAF les génère).</li><li><strong>Modèles d'écritures</strong>, <strong>compléments de balance et de grand livre</strong>, <strong>recherche dans le journal</strong> et <strong>tableau de bord</strong> : lots suivants de l'ergonomie (D114).</li><li><strong>Téléphone</strong> : la saisie reste pensée pour un ordinateur (revue des captures du 2026-12-20).</li><li><strong>Lecteur d'écran</strong> non essayé ; Enter et F2 essayés au clavier simulé (protocole DevTools), pas sur un vrai clavier.</li></ul>
+<h2>Reconstruction</h2>
+<p>Recompiler l'application Finance. Rien à migrer.</p></main></body></html>

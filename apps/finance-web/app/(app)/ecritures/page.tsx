@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@investally/ui/components/data/badge';
 import { Card } from '@investally/ui/components/data/card';
 import { type Column, DataTable } from '@investally/ui/components/data/data-table';
@@ -48,6 +48,16 @@ import {
 import { dateCourte } from '../../../lib/exercices';
 import { type Compte, type Dossier, lireComptes, lireDossiers } from '../../../lib/plan-comptable';
 import { type CodeTaxe, codesSaisissables, DROIT_TAXES, LIBELLES_SENS, lireTaxes, lireTolerance, montantTaxe } from '../../../lib/taxes';
+import { ChoixCompte } from '../../../components/choix-compte';
+import {
+  baseDepuisTtc,
+  demandeNouvellePiece,
+  duplicable,
+  EVENEMENT_NOUVELLE_PIECE,
+  montantSaisi,
+  saisieDupliquee,
+  soldePour,
+} from '../../../lib/saisie-rapide';
 
 const message = (error: unknown, defaut: string): string => (error instanceof ApiError && error.status !== 500 && error.message ? error.message : defaut);
 
@@ -73,7 +83,7 @@ export default function Ecritures() {
   const [chargement, setChargement] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [annonce, setAnnonce] = useState<string | null>(null);
-  const [edition, setEdition] = useState<{ piece: PieceDetail | null } | null>(null);
+  const [edition, setEdition] = useState<{ piece: PieceDetail | null; depart?: Saisie; cle?: string } | null>(null);
   const peutSaisir = can(profile, DROIT_SAISIR);
   const peutValider = can(profile, DROIT_VALIDER);
   /** « Ajouter une taxe » demande aussi de lire les codes de taxe (R1e-2b, D120). */
@@ -114,6 +124,23 @@ export default function Ecritures() {
   useEffect(() => {
     void charger();
   }, [charger]);
+
+  /** F2 (R1f-1) : depuis un autre écran, l'adresse « ?nouvelle=1 » ; sur cet écran, un événement de la coque. */
+  const [nouvelleDemandee, setNouvelleDemandee] = useState(false);
+  useEffect(() => {
+    if (demandeNouvellePiece(window.location.search)) {
+      setNouvelleDemandee(true);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+    const demander = () => setNouvelleDemandee(true);
+    window.addEventListener(EVENEMENT_NOUVELLE_PIECE, demander);
+    return () => window.removeEventListener(EVENEMENT_NOUVELLE_PIECE, demander);
+  }, []);
+  useEffect(() => {
+    if (!nouvelleDemandee || !journaux.length) return;
+    setNouvelleDemandee(false);
+    if (peutSaisir && journauxDeSaisie(journaux).length > 0) setEdition((e) => e ?? { piece: null });
+  }, [nouvelleDemandee, journaux, peutSaisir]);
 
   async function ouvrir(id: string) {
     try {
@@ -240,8 +267,14 @@ export default function Ecritures() {
       )}
       {edition && (
         <PieceDialog
-          key={edition.piece?.id ?? 'nouvelle'}
+          key={edition.cle ?? edition.piece?.id ?? 'nouvelle'}
           piece={edition.piece}
+          depart={edition.depart}
+          peutSaisir={peutSaisir}
+          onDupliquer={(depart) => {
+            setAnnonce('Copie de la pièce ouverte en nouvelle pièce, à la date du jour : rien n’est enregistré avant « Enregistrer le brouillon ».');
+            setEdition({ piece: null, depart, cle: `copie-${Date.now()}` });
+          }}
           dossierId={dossierId}
           peutTaxer={peutTaxer}
           journaux={journaux}
@@ -288,9 +321,15 @@ export default function Ecritures() {
 
 const aujourdhui = (): string => new Date().toISOString().slice(0, 10);
 
+/** Le montant TTC n'a de sens que pour une vente ou un achat : une retenue ou une taxe pour compte se calcule sur la base. */
+const ttcPossible = (code: CodeTaxe): boolean => code.sens === 'VENTE' || code.sens === 'ACHAT';
+
 /** Fenêtre de saisie d'une pièce : en-tête, lignes, totaux en direct et anomalies avant la validation. En lecture seule si validée. */
 function PieceDialog({
   piece,
+  depart,
+  peutSaisir,
+  onDupliquer,
   dossierId,
   peutTaxer,
   journaux,
@@ -304,6 +343,10 @@ function PieceDialog({
   onContrepasser,
 }: {
   piece: PieceDetail | null;
+  /** Saisie de départ d'une nouvelle pièce : copie d'une pièce existante (duplication, R1f-1). */
+  depart?: Saisie;
+  peutSaisir: boolean;
+  onDupliquer: (depart: Saisie) => void;
   dossierId: string;
   peutTaxer: boolean;
   journaux: Journal[];
@@ -317,7 +360,7 @@ function PieceDialog({
   onContrepasser: (datePiece: string, libelle?: string) => Promise<void>;
 }) {
   const choix = journauxDeSaisie(journaux);
-  const [s, setS] = useState<Saisie>(() => saisieDe(piece, choix[0]?.id ?? '', aujourdhui()));
+  const [s, setS] = useState<Saisie>(() => (!piece && depart ? depart : saisieDe(piece, choix[0]?.id ?? '', aujourdhui())));
   const [busy, setBusy] = useState(false);
   const [erreurs, setErreurs] = useState<string[]>([]);
   const [suppression, setSuppression] = useState(false);
@@ -331,7 +374,25 @@ function PieceDialog({
   /** Taxe sur les lignes (R1e-2b) : codes du dossier avec leur taux à la date de la pièce ; jamais sur une contrepassation (taux d'origine). */
   const taxable = peutTaxer && modifiable && !lignesFigees;
   const [codes, setCodes] = useState<CodeTaxe[] | null>(null);
-  const [ajoutTaxe, setAjoutTaxe] = useState<{ codeId: string; base: string; cote: Cote; compte: string; erreur: string | null } | null>(null);
+  const [ajoutTaxe, setAjoutTaxe] = useState<{
+    codeId: string;
+    base: string;
+    /** Montant saisi hors taxe, ou toutes taxes comprises pour une vente ou un achat (R1f-1). */
+    mode: 'HT' | 'TTC';
+    cote: Cote;
+    compte: string;
+    erreur: string | null;
+  } | null>(null);
+  /** Calcul illisible dans une case débit ou crédit, ou « = » sans rien à équilibrer : message par case (R1f-1). */
+  const [erreursMontant, setErreursMontant] = useState<Record<string, string>>({});
+  const formulaire = useRef<HTMLFormElement>(null);
+  /** Ligne dont le compte reçoit le focus après un ajout au clavier (Inser, Entrée en fin de pièce). */
+  const [focusLigne, setFocusLigne] = useState<number | null>(null);
+  useEffect(() => {
+    if (focusLigne === null) return;
+    formulaire.current?.querySelector<HTMLInputElement>(`input[aria-label="Compte de la ligne ${focusLigne + 1}"]`)?.focus();
+    setFocusLigne(null);
+  }, [focusLigne]);
   useEffect(() => {
     if (!taxable || !dossierId || !/^\d{4}-\d{2}-\d{2}$/.test(s.datePiece)) return;
     let actif = true;
@@ -377,6 +438,62 @@ function PieceDialog({
 
   const majLigne = (i: number, champ: 'compteId' | 'libelle' | 'debit' | 'credit', valeur: string) =>
     setS((x) => ({ ...x, lignes: x.lignes.map((l, k) => (k === i ? { ...l, [champ]: valeur } : l)) }));
+  const noterMontant = (cle: string, erreur: string | null) =>
+    setErreursMontant((e) => {
+      const { [cle]: _ancienne, ...reste } = e;
+      return erreur ? { ...reste, [cle]: erreur } : reste;
+    });
+  /** Case débit ou crédit : « = » dans une case vide pose le solde ; ailleurs, le texte est gardé tel quel jusqu'à la sortie du champ. */
+  const changerMontant = (i: number, cote: 'debit' | 'credit', valeur: string) => {
+    const cle = `${i}-${cote}`;
+    if (valeur.trim() === '=') {
+      const solde = soldePour(s.lignes, i, cote);
+      noterMontant(cle, solde ? null : `Ligne ${i + 1} : rien à équilibrer au ${cote === 'debit' ? 'débit' : 'crédit'}.`);
+      majLigne(i, cote, solde ?? '');
+      return;
+    }
+    noterMontant(cle, null);
+    majLigne(i, cote, valeur);
+  };
+  /** Sortie d'une case débit ou crédit : un calcul (« 250k », « 1500*19,25% ») est remplacé par son résultat au franc. */
+  const calculerMontant = (i: number, cote: 'debit' | 'credit') => {
+    const r = montantSaisi(s.lignes[i]?.[cote] ?? '');
+    noterMontant(`${i}-${cote}`, r.erreur ? `Ligne ${i + 1}, ${cote === 'debit' ? 'débit' : 'crédit'} : ${r.erreur}` : null);
+    if (r.texte !== s.lignes[i]?.[cote]) majLigne(i, cote, r.texte);
+  };
+  const ajouterLigne = () => {
+    setFocusLigne(s.lignes.length);
+    setS((x) => ({ ...x, lignes: [...x.lignes, ligneVide()] }));
+  };
+  /**
+   * Clavier de la saisie (R1f-1, D114, défauts D123) : Entrée passe au champ suivant (et ajoute une ligne après le crédit de la dernière),
+   * Ctrl+Entrée enregistre le brouillon, Inser ajoute une ligne. Les boutons gardent leur Entrée.
+   */
+  function onClavier(e: KeyboardEvent<HTMLFormElement>) {
+    if (!modifiable || e.defaultPrevented) return;
+    const cible = e.target as HTMLElement;
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      formulaire.current?.requestSubmit();
+      return;
+    }
+    if (e.key === 'Insert' && !lignesFigees) {
+      e.preventDefault();
+      ajouterLigne();
+      return;
+    }
+    if (e.key !== 'Enter' || !(cible instanceof HTMLInputElement || cible instanceof HTMLSelectElement)) return;
+    e.preventDefault();
+    if (!lignesFigees && cible.getAttribute('aria-label') === `Crédit de la ligne ${s.lignes.length}`) {
+      ajouterLigne();
+      return;
+    }
+    champSuivant(cible);
+  }
+  const champSuivant = (depuis: HTMLElement) => {
+    const champs = [...(formulaire.current?.querySelectorAll<HTMLElement>('fieldset input:not([disabled]), fieldset select:not([disabled])') ?? [])];
+    champs[champs.indexOf(depuis) + 1]?.focus();
+  };
   const retirerTaxe = (i: number) => setS((x) => ({ ...x, lignes: x.lignes.map((l, k) => (k === i ? { ...l, taxe: null } : l)) }));
 
   const codeChoisi = ajoutTaxe ? proposables.find((c) => c.id === ajoutTaxe.codeId) : undefined;
@@ -384,15 +501,30 @@ function PieceDialog({
     const premier = proposables[0];
     if (!premier) return;
     const base = baseSuggeree(s.lignes, comptes);
-    setAjoutTaxe({ codeId: premier.id, base: base ? String(base) : '', cote: coteParDefaut(premier.sens), compte: premier.compteTaxe.numero, erreur: null });
+    setAjoutTaxe({
+      codeId: premier.id,
+      base: base ? String(base) : '',
+      mode: 'HT',
+      cote: coteParDefaut(premier.sens),
+      compte: premier.compteTaxe.numero,
+      erreur: null,
+    });
   };
   const choisirCode = (id: string) => {
     const code = proposables.find((c) => c.id === id);
-    if (code && ajoutTaxe) setAjoutTaxe({ ...ajoutTaxe, codeId: id, cote: coteParDefaut(code.sens), compte: code.compteTaxe.numero, erreur: null });
+    if (code && ajoutTaxe)
+      setAjoutTaxe({
+        ...ajoutTaxe,
+        codeId: id,
+        mode: ttcPossible(code) ? ajoutTaxe.mode : 'HT',
+        cote: coteParDefaut(code.sens),
+        compte: code.compteTaxe.numero,
+        erreur: null,
+      });
   };
   const ajouterTaxe = () => {
     if (!ajoutTaxe || !codeChoisi) return;
-    const r = lignesDeTaxe(codeChoisi, lireMontant(ajoutTaxe.base) ?? NaN, ajoutTaxe.cote, ajoutTaxe.compte, comptesActifs);
+    const r = lignesDeTaxe(codeChoisi, baseLue ?? NaN, ajoutTaxe.cote, ajoutTaxe.compte, comptesActifs);
     if (!r.ok) {
       setAjoutTaxe({ ...ajoutTaxe, erreur: r.erreur });
       return;
@@ -411,12 +543,17 @@ function PieceDialog({
     });
     setAjoutTaxe(null);
   };
-  const baseLue = ajoutTaxe ? lireMontant(ajoutTaxe.base) : null;
+  /** Montant tapé dans l'assistant ; en TTC, la base hors taxe en est déduite au franc. */
+  const montantLu = ajoutTaxe ? lireMontant(ajoutTaxe.base) : null;
+  const baseLue = ajoutTaxe?.mode === 'TTC' && codeChoisi?.tauxEnVigueur && montantLu ? baseDepuisTtc(montantLu, codeChoisi.tauxEnVigueur) : montantLu;
   const taxeCalculee = codeChoisi?.tauxEnVigueur && baseLue ? montantTaxe(baseLue, codeChoisi.tauxEnVigueur) : null;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const r = corpsDeSaisie(s);
+    // un calcul encore affiché (Ctrl+Entrée sans quitter la case) est lu avant l'envoi
+    const lue = { ...s, lignes: s.lignes.map((l) => ({ ...l, debit: montantSaisi(l.debit).texte, credit: montantSaisi(l.credit).texte })) };
+    setS(lue);
+    const r = corpsDeSaisie(lue);
     if (!r.ok) {
       setErreurs(r.erreurs);
       return;
@@ -433,7 +570,7 @@ function PieceDialog({
 
   return (
     <Modal title={titre} onClose={onClose} size="wide">
-      <form onSubmit={submit}>
+      <form ref={formulaire} onSubmit={submit} onKeyDown={onClavier}>
         {piece && (piece.statut === 'VALIDEE' || piece.pieceContrepassee || piece.contrepassation) && (
           <ul className="hint m-0 mb-3 list-none p-0">
             {piece.statut === 'VALIDEE' && piece.valideLe && (
@@ -506,26 +643,27 @@ function PieceDialog({
             <tbody>
               {s.lignes.map((l, i) => (
                 <tr key={i}>
-                  <td>
-                    <select
-                      aria-label={`Compte de la ligne ${i + 1}`}
-                      disabled={lignesFigees}
-                      value={l.compteId}
-                      onChange={(e) => majLigne(i, 'compteId', e.target.value)}
-                    >
-                      <option value="">Choisir…</option>
-                      {comptesActifs.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.numero} — {c.libelle}
-                        </option>
-                      ))}
-                    </select>
+                  <td className="min-w-[17rem]">
+                    <ChoixCompte
+                      label={`Compte de la ligne ${i + 1}`}
+                      comptes={comptesActifs}
+                      affichage={comptes}
+                      disabled={lignesFigees || !modifiable || busy}
+                      valeur={l.compteId}
+                      onChange={(id) => majLigne(i, 'compteId', id)}
+                      onEntree={() => {
+                        const champ = formulaire.current?.querySelector<HTMLElement>(`input[aria-label="Compte de la ligne ${i + 1}"]`);
+                        if (champ) champSuivant(champ);
+                      }}
+                    />
                   </td>
                   <td>
                     <input
                       aria-label={`Libellé de la ligne ${i + 1}`}
                       value={l.libelle}
                       maxLength={300}
+                      placeholder={s.libelle.trim() || undefined}
+                      title={s.libelle.trim() ? 'Laissé vide, il reprend le libellé de la pièce.' : undefined}
                       onChange={(e) => majLigne(i, 'libelle', e.target.value)}
                     />
                     {l.taxe && (
@@ -539,21 +677,25 @@ function PieceDialog({
                   <td>
                     <input
                       aria-label={`Débit de la ligne ${i + 1}`}
+                      aria-invalid={erreursMontant[`${i}-debit`] ? true : undefined}
                       disabled={lignesFigees}
-                      inputMode="numeric"
+                      inputMode="text"
                       className="text-right"
                       value={l.debit}
-                      onChange={(e) => majLigne(i, 'debit', e.target.value)}
+                      onChange={(e) => changerMontant(i, 'debit', e.target.value)}
+                      onBlur={() => calculerMontant(i, 'debit')}
                     />
                   </td>
                   <td>
                     <input
                       aria-label={`Crédit de la ligne ${i + 1}`}
+                      aria-invalid={erreursMontant[`${i}-credit`] ? true : undefined}
                       disabled={lignesFigees}
-                      inputMode="numeric"
+                      inputMode="text"
                       className="text-right"
                       value={l.credit}
-                      onChange={(e) => majLigne(i, 'credit', e.target.value)}
+                      onChange={(e) => changerMontant(i, 'credit', e.target.value)}
+                      onBlur={() => calculerMontant(i, 'credit')}
                     />
                   </td>
                   <td>
@@ -562,7 +704,10 @@ function PieceDialog({
                         type="button"
                         className="secondary"
                         aria-label={`Retirer la ligne ${i + 1}`}
-                        onClick={() => setS((x) => ({ ...x, lignes: x.lignes.filter((_, k) => k !== i) }))}
+                        onClick={() => {
+                          setErreursMontant({});
+                          setS((x) => ({ ...x, lignes: x.lignes.filter((_, k) => k !== i) }));
+                        }}
                       >
                         Retirer
                       </button>
@@ -582,9 +727,24 @@ function PieceDialog({
               </tr>
             </tfoot>
           </table>
+          {Object.keys(erreursMontant).length > 0 && (
+            <div role="alert" className="error mt-2">
+              <ul className="m-0 pl-5">
+                {Object.values(erreursMontant).map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {modifiable && !lignesFigees && (
+            <p className="hint m-0 mt-2">
+              Montants : calculs admis (250k, 1,5m, 250000*19,25%) ; « = » dans une case vide pose le solde. Clavier : Entrée champ suivant, Inser nouvelle
+              ligne, Ctrl+Entrée enregistrer, F2 nouvelle pièce.
+            </p>
+          )}
           {modifiable && !lignesFigees && (
             <div className="row mt-2 gap-2">
-              <button type="button" className="secondary" onClick={() => setS((x) => ({ ...x, lignes: [...x.lignes, ligneVide()] }))}>
+              <button type="button" className="secondary" onClick={ajouterLigne}>
                 Ajouter une ligne
               </button>
               {taxable && proposables.length > 0 && !ajoutTaxe && (
@@ -616,13 +776,26 @@ function PieceDialog({
                     ))}
                   </select>
                 </label>
+                {ttcPossible(codeChoisi) && (
+                  <label>
+                    Montant saisi
+                    <select value={ajoutTaxe.mode} onChange={(e) => setAjoutTaxe({ ...ajoutTaxe, mode: e.target.value as 'HT' | 'TTC', erreur: null })}>
+                      <option value="HT">Hors taxe</option>
+                      <option value="TTC">Toutes taxes comprises</option>
+                    </select>
+                  </label>
+                )}
                 <label>
-                  Base hors taxe (F)
+                  {ajoutTaxe.mode === 'TTC' ? 'Montant TTC (F)' : 'Base hors taxe (F)'}
                   <input
-                    inputMode="numeric"
+                    inputMode="text"
                     className="text-right"
                     value={ajoutTaxe.base}
                     onChange={(e) => setAjoutTaxe({ ...ajoutTaxe, base: e.target.value, erreur: null })}
+                    onBlur={() => {
+                      const r = montantSaisi(ajoutTaxe.base);
+                      setAjoutTaxe({ ...ajoutTaxe, base: r.texte, erreur: r.erreur });
+                    }}
                   />
                 </label>
                 {comptesDuCode(codeChoisi).length > 1 && (
@@ -647,7 +820,11 @@ function PieceDialog({
               </div>
               <p className="hint mb-0 mt-2" aria-live="polite">
                 {LIBELLES_SENS[codeChoisi.sens]} · taux {codeChoisi.tauxEnVigueur} % au {dateCourte(s.datePiece)} ·{' '}
-                {taxeCalculee === null ? 'saisissez la base' : `taxe ${montant(taxeCalculee)} F, arrondie au franc`}
+                {taxeCalculee === null || baseLue === null
+                  ? ajoutTaxe.mode === 'TTC'
+                    ? 'saisissez le montant TTC'
+                    : 'saisissez la base'
+                  : `${ajoutTaxe.mode === 'TTC' ? `base hors taxe ${montant(baseLue)} F · ` : ''}taxe ${montant(taxeCalculee)} F, arrondie au franc`}
                 {codeChoisi.sens === 'POUR_COMPTE' && codeChoisi.compteMiroir
                   ? ` · deux lignes : ${ajoutTaxe.compte} et le compte miroir ${codeChoisi.compteMiroir.numero}, de côtés opposés`
                   : ''}
@@ -702,6 +879,11 @@ function PieceDialog({
           <button type="button" className="secondary" onClick={onClose}>
             {modifiable ? 'Annuler' : 'Fermer'}
           </button>
+          {piece && duplicable(piece, peutSaisir) && choix.length > 0 && (
+            <button type="button" className="secondary" onClick={() => onDupliquer(saisieDupliquee(piece, journaux, aujourdhui()))} disabled={busy}>
+              Dupliquer
+            </button>
+          )}
           {actions?.contrepasser && (
             <button type="button" className="secondary" onClick={() => setContrepassation({ datePiece: aujourdhui(), libelle: '' })} disabled={busy}>
               Contrepasser
