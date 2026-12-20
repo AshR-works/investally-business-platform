@@ -20,6 +20,7 @@ import {
   type GrandLivre,
   type JournalEdition,
   lireEdition,
+  phrasePortee,
   type NomEdition,
   periodeParDefaut,
   soldeSigne,
@@ -34,7 +35,8 @@ const CLASSES = [{ value: '', label: 'Toutes' }, ...['1', '2', '3', '4', '5', '6
 type Resultat = { nom: 'balance'; donnees: Balance } | { nom: 'grand-livre'; donnees: GrandLivre } | { nom: 'journal'; donnees: JournalEdition };
 
 /**
- * Éditions comptables (R1d, FIN-EDI-01 et 03) : balance générale, grand livre et journal d'une période, sur les pièces validées.
+ * Éditions comptables (R1d, FIN-EDI-01 et 03) : balance générale, grand livre et journal d'une période, sur les pièces validées ;
+ * édition provisoire avec les brouillons sur demande (RAF-2, D128), annoncée comme telle à l'écran, à l'impression et dans les exports.
  * Export CSV pour les détenteurs du droit d'export (tracé par le serveur) ; impression par le navigateur, qui propose aussi le PDF.
  */
 export default function Editions() {
@@ -115,13 +117,17 @@ export default function Editions() {
   const exercice = exercices.find((e) => e.id === filtre.exercice);
   const titre = EDITIONS.find((e) => e.value === (resultat?.nom ?? nom))!.label;
   const dossier = dossiers?.find((d) => d.id === dossierId);
+  /** Portée lue dans la réponse, pas dans le formulaire : décocher la case après l'affichage ne change pas ce qui est montré. */
+  const provisoire = !!resultat?.donnees.provisoire;
+  const titreAffiche = provisoire ? `${titre} provisoire` : titre;
+  const portee = resultat ? phrasePortee(resultat.donnees) : null;
 
   return (
     <>
       <PageHeader
         eyebrow="Plateforme Finance"
         title="Éditions"
-        description="Balance générale, grand livre et journal d’une période, sur les pièces validées seulement (les brouillons n’y figurent pas)."
+        description="Balance générale, grand livre et journal d’une période, sur les pièces validées. Cochez « Inclure les brouillons » pour une édition provisoire."
       />
       {erreur && (
         <p role="alert" className="error">
@@ -251,6 +257,10 @@ export default function Editions() {
                   </label>
                 )}
               </div>
+              <label className="row m-0 mt-3 font-normal">
+                <input type="checkbox" checked={!!filtre.provisoire} onChange={(e) => setFiltre({ ...filtre, provisoire: e.target.checked || undefined })} />
+                Inclure les brouillons (édition provisoire)
+              </label>
               <div className="row mt-3 gap-2">
                 <button type="submit" disabled={busy || !filtre.exercice}>
                   Afficher
@@ -275,11 +285,20 @@ export default function Editions() {
             {busy ? 'Calcul en cours…' : ''}
           </div>
           {resultat && (
-            <section className="edition-imprimable px-4 pb-4 pt-1" aria-label={titre}>
-              <h2 className="m-0 text-[length:var(--text-lg)]">{titre}</h2>
+            <section className="edition-imprimable px-4 pb-4 pt-1" aria-label={titreAffiche}>
+              <h2 className="m-0 text-[length:var(--text-lg)]">{titreAffiche}</h2>
               <p className="hint mt-1">
-                {dossier?.raisonSociale} · du {dateCourte(filtre.du)} au {dateCourte(filtre.au)} · pièces validées · montants en {dossier?.devise ?? 'XAF'}
+                {dossier?.raisonSociale} · du {dateCourte(filtre.du)} au {dateCourte(filtre.au)} ·{' '}
+                {provisoire ? 'pièces validées et brouillons' : 'pièces validées'} · montants en {dossier?.devise ?? 'XAF'}
               </p>
+              {portee &&
+                (provisoire ? (
+                  <p role="note" className="error mt-2 font-semibold">
+                    {portee}
+                  </p>
+                ) : (
+                  <p className="hint mt-1">{portee}</p>
+                ))}
               {resultat.nom === 'balance' && <TableBalance b={resultat.donnees} />}
               {resultat.nom === 'grand-livre' && <TableGrandLivre g={resultat.donnees} />}
               {resultat.nom === 'journal' && <TableJournal j={resultat.donnees} />}
@@ -293,14 +312,20 @@ export default function Editions() {
 
 const num = 'text-right tabular-nums whitespace-nowrap';
 
-function Equilibre({ ok, quoi }: { ok: boolean; quoi: string }) {
+function Equilibre({ ok, quoi, provisoire }: { ok: boolean; quoi: string; provisoire?: boolean }) {
   return ok ? (
     <Badge tone="ok">{quoi} équilibré(e)</Badge>
   ) : (
     <p role="alert" className="error">
-      {quoi} déséquilibré(e) : contrôlez l’intégrité du dossier.
+      {quoi} déséquilibré(e) :{' '}
+      {provisoire ? 'un brouillon au moins n’est pas équilibré ; il ne pourra pas être validé en l’état.' : 'contrôlez l’intégrité du dossier.'}
     </p>
   );
+}
+
+/** Numéro d'une pièce dans une édition : « Brouillon » pour une pièce non validée (édition provisoire). */
+function NumeroPiece({ numero, brouillon }: { numero: string; brouillon?: boolean }) {
+  return brouillon ? <Badge tone="neutral">Brouillon</Badge> : <>{numero}</>;
 }
 
 function TableBalance({ b }: { b: Balance }) {
@@ -308,7 +333,7 @@ function TableBalance({ b }: { b: Balance }) {
   const t = b.totaux;
   return (
     <>
-      <Equilibre ok={b.equilibree} quoi="Balance" />
+      <Equilibre ok={b.equilibree} quoi="Balance" provisoire={b.provisoire} />
       <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label="Balance générale, tableau défilant">
         <table className="w-full text-[length:var(--text-sm)]">
           <caption className="sr-only">Balance générale</caption>
@@ -415,7 +440,9 @@ function TableGrandLivre({ g }: { g: GrandLivre }) {
               {c.lignes.map((l, i) => (
                 <tr key={`${l.numeroPiece}-${i}`}>
                   <td className="whitespace-nowrap">{dateCourte(l.datePiece)}</td>
-                  <td className="whitespace-nowrap">{l.numeroPiece}</td>
+                  <td className="whitespace-nowrap">
+                    <NumeroPiece numero={l.numeroPiece} brouillon={l.brouillon} />
+                  </td>
                   <td>{l.libelle}</td>
                   <td className={num}>{l.debit ? montant(l.debit) : ''}</td>
                   <td className={num}>{l.credit ? montant(l.credit) : ''}</td>
@@ -444,13 +471,13 @@ function TableGrandLivre({ g }: { g: GrandLivre }) {
 }
 
 function TableJournal({ j }: { j: JournalEdition }) {
-  if (!j.pieces.length) return <p className="hint">Aucune pièce validée sur cette période.</p>;
+  if (!j.pieces.length) return <p className="hint">{j.provisoire ? 'Aucune pièce sur cette période.' : 'Aucune pièce validée sur cette période.'}</p>;
   return (
     <>
-      <Equilibre ok={j.equilibre} quoi="Journal" />
+      <Equilibre ok={j.equilibre} quoi="Journal" provisoire={j.provisoire} />
       <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label="Journal, tableau défilant">
         <table className="w-full text-[length:var(--text-sm)]">
-          <caption className="sr-only">Journal des pièces validées</caption>
+          <caption className="sr-only">{j.provisoire ? 'Journal provisoire : pièces validées et brouillons' : 'Journal des pièces validées'}</caption>
           <thead>
             <tr>
               <th scope="col">Pièce</th>
@@ -466,10 +493,10 @@ function TableJournal({ j }: { j: JournalEdition }) {
             </tr>
           </thead>
           {j.pieces.map((p) => (
-            <tbody key={p.numero}>
+            <tbody key={p.id ?? p.numero}>
               <tr className="font-semibold">
                 <th scope="rowgroup" className="whitespace-nowrap text-left">
-                  {p.numero}
+                  <NumeroPiece numero={p.numero} brouillon={p.brouillon} />
                 </th>
                 <td className="whitespace-nowrap">{dateCourte(p.datePiece)}</td>
                 <td colSpan={4}>{p.libelle}</td>

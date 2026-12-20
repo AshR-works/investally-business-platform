@@ -7,6 +7,7 @@ import { actorContextFrom } from '@investally/noyau';
 import { CurrentActor, Protected } from '../../identite';
 import type { AuthenticatedActor } from '../../identite';
 import { EditionsService, FORMATS_EXPORT, type FiltreEdition, type FormatExport, type NomEdition } from '../application/editions.service';
+import type { Portee } from '../application/editions.service';
 import type { Balance, CompteGrandLivre, Journal, Montants } from '../application/ports';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -37,6 +38,11 @@ class EditionQuery {
   @IsOptional()
   @Matches(PREFIXE, { message: 'Compte de fin : chiffres seulement' })
   compteA?: string;
+
+  /** Édition provisoire (RAF-2, D128) : « true » ajoute les brouillons du dossier ; absent ou « false » : pièces validées seulement. */
+  @IsOptional()
+  @IsIn(['true', 'false'], { message: 'Édition provisoire : true ou false' })
+  provisoire?: string;
 }
 
 const filtre = (q: EditionQuery): FiltreEdition => ({
@@ -47,11 +53,15 @@ const filtre = (q: EditionQuery): FiltreEdition => ({
   journalId: q.journal,
   compteDe: q.compteDe,
   compteA: q.compteA,
+  provisoire: q.provisoire === 'true',
 });
 
 const EDITIONS: NomEdition[] = ['balance', 'grand-livre', 'journal'];
 
-/** Éditions comptables (R1d) : balance générale, grand livre, journal ; export CSV tracé. Pièces validées seulement. */
+/**
+ * Éditions comptables (R1d) : balance générale, grand livre, journal ; exports tracés. Pièces validées seulement, sauf édition
+ * provisoire (`provisoire=true`, RAF-2, D128), ouverte aux mêmes droits, qui ajoute les brouillons et le dit jusque dans les exports.
+ */
 @ApiTags('Éditions')
 @Controller('dossiers/:dossierId/editions')
 export class EditionsController {
@@ -59,7 +69,7 @@ export class EditionsController {
 
   @Get('balance')
   @Protected('finance.report.read')
-  balance(@Param('dossierId', new ParseUUIDPipe()) dossierId: string, @Query() q: EditionQuery): Promise<Balance> {
+  balance(@Param('dossierId', new ParseUUIDPipe()) dossierId: string, @Query() q: EditionQuery): Promise<Balance & Portee> {
     return this.service.balance(dossierId, filtre(q));
   }
 
@@ -68,13 +78,13 @@ export class EditionsController {
   grandLivre(
     @Param('dossierId', new ParseUUIDPipe()) dossierId: string,
     @Query() q: EditionQuery,
-  ): Promise<{ comptes: CompteGrandLivre[]; totalPeriode: Montants }> {
+  ): Promise<{ comptes: CompteGrandLivre[]; totalPeriode: Montants } & Portee> {
     return this.service.grandLivre(dossierId, filtre(q));
   }
 
   @Get('journal')
   @Protected('finance.report.read')
-  journal(@Param('dossierId', new ParseUUIDPipe()) dossierId: string, @Query() q: EditionQuery): Promise<Journal> {
+  journal(@Param('dossierId', new ParseUUIDPipe()) dossierId: string, @Query() q: EditionQuery): Promise<Journal & Portee> {
     return this.service.journal(dossierId, filtre(q));
   }
 

@@ -3,10 +3,14 @@ import { PrismaService } from '../../../platform/prisma.service';
 import type { DossierEdition, EditionsRepository, PeriodeEdition } from '../application/ports';
 import type { CompteMouvemente, ExerciceBornes, Mouvement, PieceJournal } from '../domain/editions';
 
-/** Numéro affiché d'une pièce validée : code du journal, année de début de l'exercice, six chiffres (D111). */
-const NUMERO = `j.code || '-' || to_char(e.debut, 'YYYY') || '-' || lpad(p.numero::text, 6, '0')`;
-/** Pièces validées du dossier dans l'exercice, jusqu'à la fin de la période. Les brouillons n'entrent dans aucune édition. */
-const VALIDEES = `p.dossier_id = $1::uuid AND p.exercice_id = $2::uuid AND p.statut = 'VALIDEE' AND p.date_piece <= $3::date`;
+/** Numéro affiché d'une pièce validée : code du journal, année de début de l'exercice, six chiffres (D111) ; « Brouillon » sinon. */
+const NUMERO = `CASE WHEN p.numero IS NULL THEN 'Brouillon' ELSE j.code || '-' || to_char(e.debut, 'YYYY') || '-' || lpad(p.numero::text, 6, '0') END`;
+/**
+ * Pièces du dossier dans l'exercice, jusqu'à la fin de la période : validées seulement, ou validées et brouillons pour une édition
+ * provisoire (D128). Les deux textes sont fixes : aucune valeur reçue n'entre dans la requête autrement qu'en paramètre.
+ */
+const PIECES = (provisoire?: boolean) =>
+  `p.dossier_id = $1::uuid AND p.exercice_id = $2::uuid AND p.statut ${provisoire ? "IN ('VALIDEE', 'BROUILLON')" : "= 'VALIDEE'"} AND p.date_piece <= $3::date`;
 const JOINTURES = `FROM comptabilite.ligne l
   JOIN comptabilite.piece p ON p.id = l.piece_id
   JOIN comptabilite.compte c ON c.id = l.compte_id
@@ -36,7 +40,7 @@ export class PrismaEditions implements EditionsRepository {
               coalesce(sum(l.debit)  FILTER (WHERE p.date_piece >= $4::date), 0)::text AS pd,
               coalesce(sum(l.credit) FILTER (WHERE p.date_piece >= $4::date), 0)::text AS pc
          ${JOINTURES}
-        WHERE ${VALIDEES} AND ($5::text IS NULL OR left(c.numero, 1) = $5::text)
+        WHERE ${PIECES(periode.provisoire)} AND ($5::text IS NULL OR left(c.numero, 1) = $5::text)
         GROUP BY c.numero, c.libelle`,
       dossierId,
       periode.exerciceId,
@@ -54,15 +58,25 @@ export class PrismaEditions implements EditionsRepository {
 
   async mouvements(dossierId: string, periode: PeriodeEdition, comptes: { de?: string; a?: string }, limite: number): Promise<Mouvement[]> {
     const lignes = await this.prisma.db.$queryRawUnsafe<
-      { numero: string; compte_libelle: string; date_piece: string; journal: string; numero_piece: string; libelle: string; debit: string; credit: string }[]
+      {
+        numero: string;
+        compte_libelle: string;
+        date_piece: string;
+        journal: string;
+        numero_piece: string;
+        libelle: string;
+        debit: string;
+        credit: string;
+        brouillon: boolean;
+      }[]
     >(
       `SELECT c.numero, c.libelle AS compte_libelle, p.date_piece::text AS date_piece, j.code AS journal, ${NUMERO} AS numero_piece,
-              coalesce(l.libelle, p.libelle) AS libelle, l.debit::text AS debit, l.credit::text AS credit
+              coalesce(l.libelle, p.libelle) AS libelle, l.debit::text AS debit, l.credit::text AS credit, p.numero IS NULL AS brouillon
          ${JOINTURES}
-        WHERE ${VALIDEES}
+        WHERE ${PIECES(periode.provisoire)}
           AND ($4::text IS NULL OR c.numero >= $4::text)
           AND ($5::text IS NULL OR left(c.numero, length($5::text)) <= $5::text)
-        ORDER BY c.numero, p.date_piece, j.code, p.numero, l.rang
+        ORDER BY c.numero, p.date_piece, j.code, p.numero NULLS LAST, p.created_at, p.id, l.rang
         LIMIT $6::int`,
       dossierId,
       periode.exerciceId,
@@ -80,6 +94,7 @@ export class PrismaEditions implements EditionsRepository {
       libelle: l.libelle,
       debit: n(l.debit),
       credit: n(l.credit),
+      ...(l.brouillon ? { brouillon: true } : {}),
     }));
   }
 
@@ -96,13 +111,14 @@ export class PrismaEditions implements EditionsRepository {
         libelle: string | null;
         debit: string;
         credit: string;
+        brouillon: boolean;
       }[]
     >(
       `SELECT p.id AS piece_id, j.code AS journal, ${NUMERO} AS numero_piece, p.date_piece::text AS date_piece, p.libelle AS piece_libelle,
-              c.numero, c.libelle AS compte_libelle, l.libelle, l.debit::text AS debit, l.credit::text AS credit
+              c.numero, c.libelle AS compte_libelle, l.libelle, l.debit::text AS debit, l.credit::text AS credit, p.numero IS NULL AS brouillon
          ${JOINTURES}
-        WHERE ${VALIDEES} AND p.date_piece >= $4::date AND ($5::uuid IS NULL OR p.journal_id = $5::uuid)
-        ORDER BY j.code, p.numero, l.rang
+        WHERE ${PIECES(periode.provisoire)} AND p.date_piece >= $4::date AND ($5::uuid IS NULL OR p.journal_id = $5::uuid)
+        ORDER BY j.code, p.numero NULLS LAST, p.date_piece, p.created_at, p.id, l.rang
         LIMIT $6::int`,
       dossierId,
       periode.exerciceId,
@@ -113,10 +129,30 @@ export class PrismaEditions implements EditionsRepository {
     );
     const pieces = new Map<string, PieceJournal>();
     for (const l of lignes) {
-      const p = pieces.get(l.piece_id) ?? { journal: l.journal, numero: l.numero_piece, datePiece: l.date_piece, libelle: l.piece_libelle, lignes: [] };
+      const p: PieceJournal = pieces.get(l.piece_id) ?? {
+        id: l.piece_id,
+        journal: l.journal,
+        numero: l.numero_piece,
+        datePiece: l.date_piece,
+        libelle: l.piece_libelle,
+        lignes: [],
+        ...(l.brouillon ? { brouillon: true } : {}),
+      };
       p.lignes.push({ compteNumero: l.numero, compteLibelle: l.compte_libelle, libelle: l.libelle, debit: n(l.debit), credit: n(l.credit) });
       pieces.set(l.piece_id, p);
     }
     return [...pieces.values()];
+  }
+
+  async brouillons(dossierId: string, exerciceId: string, depuis: string | null, au: string, journalId?: string): Promise<number> {
+    return this.prisma.db.piece.count({
+      where: {
+        dossierId,
+        exerciceId,
+        statut: 'BROUILLON',
+        datePiece: { lte: new Date(`${au}T00:00:00Z`), ...(depuis ? { gte: new Date(`${depuis}T00:00:00Z`) } : {}) },
+        ...(journalId ? { journalId } : {}),
+      },
+    });
   }
 }

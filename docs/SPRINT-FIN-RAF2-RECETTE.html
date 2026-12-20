@@ -1,0 +1,51 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAF-2 — Éditions provisoires avec les brouillons : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>RAF-2 — Éditions provisoires avec les brouillons : recette</h1>
+<p><em>Branche <code>sprint/fin-raf2-editions-provisoires</code> · 2026-12-20 · décision D128 (points 6 et 7) · <a href="cadrages/finance/ARBITRAGE-FINANCE-ROLE-RAF.html">arbitrage</a> · lot précédent : <a href="SPRINT-FIN-RAF1-RECETTE.html">RAF-1</a> (<code>raf1-validated</code>)</em></p>
+<p>Second et dernier lot de D128. La validation par une autre personne peut tarder (RAF seul, comptable absent) : le RAF doit pouvoir regarder sa balance avec les brouillons en cours, sans que cette vue passe pour une édition comptable. Une pièce validée reste intangible ; rien ne change dans la saisie ni dans la validation.</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Édition provisoire</strong> (<code>GET /dossiers/:dossierId/editions/{balance,grand-livre,journal}?provisoire=true</code>)</td><td>Les brouillons <strong>du dossier</strong> s'ajoutent aux pièces validées de l'exercice, dans les mêmes bornes (période, classe, plage de comptes, journal). Sans le paramètre, ou avec <code>false</code>, rien ne change : pièces validées seulement. Toute autre valeur : 400.</td></tr>
+<tr><td><strong>Brouillons marqués</strong></td><td>Au grand livre et au journal, la pièce d'un brouillon porte le numéro « Brouillon » et l'indicateur <code>brouillon</code> ; au journal, elle suit les pièces validées de son journal, par date, et porte son identifiant (deux brouillons ont le même numéro affiché).</td></tr>
+<tr><td><strong>Portée toujours annoncée</strong></td><td>Chaque réponse porte <code>provisoire</code> et <code>brouillons</code> : le nombre de brouillons de la période (depuis le début de l'exercice pour la balance et le grand livre, qui ont un report ; depuis la date de début pour le journal, et du journal choisi). Hors édition provisoire, ce nombre sert à signaler les brouillons laissés de côté.</td></tr>
+<tr><td><strong>Équilibre honnête</strong></td><td>Un brouillon déséquilibré rend l'édition provisoire déséquilibrée ; l'écran le dit (« un brouillon au moins n'est pas équilibré ; il ne pourra pas être validé en l'état ») au lieu d'inviter au contrôle d'intégrité.</td></tr>
+<tr><td><strong>Exports provisoires</strong></td><td>CSV, PDF et Excel : « provisoire » dans le <strong>nom du fichier</strong> (<code>finance-balance-provisoire-….xlsx</code>) et dans le <strong>titre</strong> ; sous-titre « pièces validées et N brouillons » ; mention rouge « PROVISOIRE : comprend des brouillons non validés, qui peuvent encore changer ; ne vaut pas édition comptable. » sur <strong>chaque page</strong> du PDF, en ligne 4 du classeur avec « PROVISOIRE » en en-tête d'impression ; ligne d'audit « EXPORT » avec <code>provisoire</code> et le nombre de brouillons. Le CSV, sans page, porte la mention dans son nom et « Brouillon » dans ses lignes.</td></tr>
+<tr><td><strong>Droits</strong></td><td>Aucun droit nouveau (D128, point 7) : l'édition provisoire est ouverte aux huit rôles qui lisent les éditions (<code>finance.report.read</code>), l'export provisoire aux trois qui exportent (<code>finance.report.export</code>) ; le périmètre des sociétés (G-a) s'applique comme aux autres éditions.</td></tr>
+<tr><td><strong>Écran « Éditions »</strong></td><td>Case « Inclure les brouillons (édition provisoire) », <strong>décochée par défaut</strong> ; titre « … provisoire », mention rouge, pastille « Brouillon » ; la portée affichée est celle de la réponse, pas celle de la case (la décocher après l'affichage ne change pas ce qui est montré).</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-20)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Intégration (base jetable, <code>node apps/finance-api/scripts/test-db.mjs</code>)</td><td><strong>147 / 147</strong>, dont 4 nouveaux : brouillons compris sur demande, marqués et comptés, ceux d'un autre dossier jamais, <code>oui</code> refusé (400) ; brouillon déséquilibré ; exports provisoires (nom, titre, mention en tête du classeur, audit) ; droits inchangés.</td></tr>
+<tr><td>Unitaires</td><td><code>finance-api</code> 196 (tri des brouillons au journal, y compris quand le numéro se classe après « Brouillon » ; mention sur chaque page du PDF et en tête du classeur ; « aucun brouillon »), <code>finance-web</code> 67 (adresse, portée annoncée, case décochée par défaut, nom du fichier).</td></tr>
+<tr><td>Mutants</td><td><strong>14 / 14 tués</strong> (<code>scripts/mutants/fin-raf2-editions-provisoires.py</code>) : brouillons dans les éditions (5), exports marqués (5), écran (4). Premier passage à 12 / 14 : le tri du journal ne tenait qu'à l'ordre alphabétique de « BQ1 » et « Brouillon » (test renforcé) ; retirer le filtre du dossier dans le comptage était un mutant équivalent (un exercice n'appartient qu'à un dossier), remplacé.</td></tr>
+<tr><td>Navigateur (pile jetable, ports décalés)</td><td>Avec <code>saisie@</code> sur le dossier Investally (8 brouillons laissés par la recette de RAF-1) : case décochée par défaut, « 8 brouillons de la période ne sont pas compris » ; case cochée : « Balance générale provisoire », mention rouge, journal et grand livre avec la pastille « Brouillon » après les pièces validées ; décocher sans réafficher ne change rien. Captures <code>raf2-01</code> à <code>raf2-04</code> dans <code>C:\investally\captures\2026-12-20-finance-raf2\</code> (hors dépôt). La phrase « aucun brouillon » (corrigée après les captures, au lieu de « 0 brouillon ») n'est vérifiée que par les tests.</td></tr>
+<tr><td>Accessibilité</td><td>axe-core 4.10.2 (WCAG 2.0 à 2.2, A et AA) : <strong>aucune violation</strong> sur la balance normale, la balance, le journal et le grand livre provisoires.</td></tr>
+<tr><td>Qualité et non-régression</td><td><code>pnpm run ci</code> : types, architecture, mise en forme et ESLint <strong>verts</strong> ; tests verts dans tous les paquets (<code>web</code> 864, <code>rh-api</code> 249, <code>comptes-api</code> 496, <code>finance-api</code> 196, <code>acces</code> 58, <code>finance-web</code> 67, <code>hr-web</code> 47, <code>admin-web</code> 26), sauf <code>apps/api</code> dont Jest ne trouve aucun test dans ce dossier de travail (chemin contenant <code>.claude</code>), paquet non modifié par le lot ; la CI GitHub le joue.</td></tr>
+</tbody></table></div>
+<h2>Défauts trouvés et corrigés pendant la recette</h2>
+<ul><li>« pièces validées et 0 brouillon » dans une édition provisoire sans brouillon : remplacé par « aucun brouillon » (écran, PDF, Excel).</li><li>Test du tri du journal trop faible (révélé par un mutant) : renforcé.</li></ul>
+<h2>Limites connues</h2>
+<ul><li>L'<strong>impression par le navigateur</strong> montre la mention en tête de l'édition, pas sur chaque page ; l'export PDF, lui, la répète sur chaque page.</li><li>Le <strong>CSV</strong> n'a pas de page : la mention est dans le nom du fichier et « Brouillon » dans le numéro de chaque pièce non validée ; la balance en CSV, sans numéro de pièce, ne se reconnaît que par son nom.</li><li>L'écran ouvre le premier dossier de la liste, qui peut être une société sans pièce (constaté pendant la recette avec un comptable habilité sur Investudy seulement) : comportement antérieur, à traiter par G-c (choix de la société).</li><li>Le PDF et le classeur provisoires sont vérifiés par les tests (texte de chaque page, cellules), pas ouverts à l'œil pendant cette recette.</li><li>Le nombre de brouillons de la balance et du grand livre ne tient pas compte de la classe ni de la plage de comptes choisies : c'est celui de toute la période.</li></ul>
+<h2>Reconstruction</h2>
+<p>Aucune migration. Recompiler l'API et l'écran Finance ; une pile locale existante suffit.</p></main></body></html>

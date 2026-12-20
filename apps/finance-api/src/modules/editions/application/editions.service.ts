@@ -38,6 +38,15 @@ export const TYPES_MIME: Record<FormatExport, string> = {
 
 const TITRES: Record<NomEdition, string> = { balance: 'Balance générale', 'grand-livre': 'Grand livre', journal: 'Journal' };
 
+/**
+ * Portée d'une édition (RAF-2, D128) : provisoire ou non, et le nombre de brouillons de la période, compris dans l'édition provisoire,
+ * laissés de côté sinon (pour le signaler).
+ */
+export interface Portee {
+  provisoire: boolean;
+  brouillons: number;
+}
+
 export interface FichierEdition {
   nom: string;
   type: string;
@@ -46,7 +55,8 @@ export interface FichierEdition {
 
 /**
  * Éditions comptables (R1d, FIN-EDI-01 et 03) : balance générale, grand livre et journal d'une période d'un exercice, sur les
- * pièces validées. Exports CSV, PDF et Excel (R1d-2, D112) tirés du même tableau, chacun tracé dans le journal d'audit.
+ * pièces validées ; édition provisoire avec les brouillons sur demande (RAF-2, D128), marquée comme telle jusque dans les exports.
+ * Exports CSV, PDF et Excel (R1d-2, D112) tirés du même tableau, chacun tracé dans le journal d'audit.
  */
 @Injectable()
 export class EditionsService {
@@ -72,23 +82,28 @@ export class EditionsService {
       throw new DomainError('VALIDATION', `Plus de ${LIGNES_MAX.toLocaleString('fr-FR')} lignes : restreignez la période, le journal ou les comptes.`);
   }
 
-  async balance(dossierId: string, f: FiltreEdition): Promise<Balance> {
-    await this.periode(dossierId, f);
-    return balance(await this.repo.soldesParCompte(dossierId, f, f.classe));
+  /** Brouillons de la période de l'édition : depuis le début de l'exercice pour la balance et le grand livre (ils ont un report), depuis `du` pour le journal. */
+  private async portee(dossierId: string, f: FiltreEdition, depuisDu: boolean, journalId?: string): Promise<Portee> {
+    return { provisoire: !!f.provisoire, brouillons: await this.repo.brouillons(dossierId, f.exerciceId, depuisDu ? f.du : null, f.au, journalId) };
   }
 
-  async grandLivre(dossierId: string, f: FiltreEdition): Promise<{ comptes: CompteGrandLivre[]; totalPeriode: Montants }> {
+  async balance(dossierId: string, f: FiltreEdition): Promise<Balance & Portee> {
+    await this.periode(dossierId, f);
+    return { ...balance(await this.repo.soldesParCompte(dossierId, f, f.classe)), ...(await this.portee(dossierId, f, false)) };
+  }
+
+  async grandLivre(dossierId: string, f: FiltreEdition): Promise<{ comptes: CompteGrandLivre[]; totalPeriode: Montants } & Portee> {
     await this.periode(dossierId, f);
     const mouvements = await this.repo.mouvements(dossierId, f, { de: f.compteDe, a: f.compteA }, LIGNES_MAX);
     this.plafond(mouvements.length);
-    return grandLivre(mouvements, f.du);
+    return { ...grandLivre(mouvements, f.du), ...(await this.portee(dossierId, f, false)) };
   }
 
-  async journal(dossierId: string, f: FiltreEdition): Promise<Journal> {
+  async journal(dossierId: string, f: FiltreEdition): Promise<Journal & Portee> {
     await this.periode(dossierId, f);
     const pieces = await this.repo.pieces(dossierId, f, f.journalId, LIGNES_MAX);
     this.plafond(pieces.reduce((n, p) => n + p.lignes.length, 0));
-    return journal(pieces);
+    return { ...journal(pieces), ...(await this.portee(dossierId, f, true, f.journalId)) };
   }
 
   /** L'édition au format demandé (CSV pour tableur français, PDF avec report de page, classeur Excel), et une ligne d'audit « export ». */
@@ -96,25 +111,38 @@ export class EditionsService {
     const dossier = await this.periode(dossierId, f);
     let tableau: Tableau;
     let lignes: number;
+    let portee: Portee;
     const precisions: string[] = [];
     if (edition === 'balance') {
       const b = await this.balance(dossierId, f);
       tableau = tableauBalance(b);
       lignes = b.lignes.length;
+      portee = b;
       if (f.classe) precisions.push(`Classe ${f.classe}`);
     } else if (edition === 'grand-livre') {
       const g = await this.grandLivre(dossierId, f);
       tableau = tableauGrandLivre(g.comptes, f.du);
       lignes = g.comptes.reduce((n, c) => n + c.lignes.length, 0);
+      portee = g;
       if (f.compteDe || f.compteA) precisions.push(`Comptes ${f.compteDe ?? 'du début'} à ${f.compteA ?? 'la fin'}`);
     } else {
       const j = await this.journal(dossierId, f);
       tableau = tableauJournal(j);
       lignes = j.pieces.length;
+      portee = j;
       if (f.journalId) precisions.push(`Journal ${j.parJournal.map((x) => x.journal).join(', ') || 'sans pièce'}`);
     }
     const document: DocumentEdition = {
-      entete: { titre: TITRES[edition], dossier: dossier.raisonSociale, devise: dossier.devise, du: f.du, au: f.au, precisions, editeLe: this.maintenant() },
+      entete: {
+        titre: portee.provisoire ? `${TITRES[edition]} provisoire` : TITRES[edition],
+        dossier: dossier.raisonSociale,
+        devise: dossier.devise,
+        du: f.du,
+        au: f.au,
+        precisions,
+        editeLe: this.maintenant(),
+        ...(portee.provisoire ? { provisoire: { brouillons: portee.brouillons } } : {}),
+      },
       tableau,
     };
     const contenu = format === 'csv' ? csv(tableau) : format === 'pdf' ? await this.generateur.pdf(document) : await this.generateur.excel(document);
@@ -124,11 +152,24 @@ export class EditionsService {
       entityType: 'Edition',
       entityId: dossierId,
       action: AuditAction.Export,
-      newValue: { edition, format: format.toUpperCase(), exerciceId: f.exerciceId, du: f.du, au: f.au, ...filtres(f), lignes },
+      newValue: {
+        edition,
+        format: format.toUpperCase(),
+        exerciceId: f.exerciceId,
+        du: f.du,
+        au: f.au,
+        ...filtres(f),
+        lignes,
+        ...(portee.provisoire ? { provisoire: true, brouillons: portee.brouillons } : {}),
+      },
     });
-    return { nom: `finance-${edition}-${f.du}-au-${f.au}.${format}`, type: TYPES_MIME[format], contenu };
+    return { nom: nomFichier(edition, f, format, portee.provisoire), type: TYPES_MIME[format], contenu };
   }
 }
+
+/** Nom du fichier exporté ; une édition provisoire porte « provisoire » dans son nom (D128). */
+export const nomFichier = (edition: NomEdition, f: PeriodeEdition, format: FormatExport, provisoire: boolean): string =>
+  `finance-${edition}${provisoire ? '-provisoire' : ''}-${f.du}-au-${f.au}.${format}`;
 
 const filtres = (f: FiltreEdition) =>
   Object.fromEntries(Object.entries({ classe: f.classe, journalId: f.journalId, compteDe: f.compteDe, compteA: f.compteA }).filter(([, v]) => v));

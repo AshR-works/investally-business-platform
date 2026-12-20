@@ -26,6 +26,8 @@ export interface EnTeteEdition {
   /** Filtres appliqués, en clair (« Classe 6 »). */
   precisions: string[];
   editeLe: Date;
+  /** Édition provisoire (D128) : nombre de brouillons compris ; absent pour une édition sur les seules pièces validées. */
+  provisoire?: { brouillons: number };
 }
 
 export interface DocumentEdition {
@@ -45,6 +47,8 @@ export interface PeriodeEdition {
   exerciceId: string;
   du: string;
   au: string;
+  /** Édition provisoire (RAF-2, D128) : les brouillons du dossier s'ajoutent aux pièces validées. */
+  provisoire?: boolean;
 }
 
 /** Pièces validées du dossier (`comptabilite.piece`, `.ligne`, `.compte`), lues pour les éditions. */
@@ -59,4 +63,6 @@ export interface EditionsRepository {
   mouvements(dossierId: string, periode: PeriodeEdition, comptes: { de?: string; a?: string }, limite: number): Promise<Mouvement[]>;
   /** Pièces validées de la période, avec leurs lignes ; au plus `limite` + 1 lignes au total. */
   pieces(dossierId: string, periode: PeriodeEdition, journalId: string | undefined, limite: number): Promise<PieceJournal[]>;
+  /** Brouillons de l'exercice datés de `depuis` à `au` (du journal, s'il est donné), qu'ils soient compris dans l'édition ou non. */
+  brouillons(dossierId: string, exerciceId: string, depuis: string | null, au: string, journalId?: string): Promise<number>;
 }

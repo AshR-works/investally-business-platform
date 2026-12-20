@@ -1,5 +1,6 @@
 /**
- * Éditions comptables (R1d, FIN-EDI-01) : balance générale, grand livre et journal, calculés sur les seules pièces **validées**.
+ * Éditions comptables (R1d, FIN-EDI-01) : balance générale, grand livre et journal, calculés sur les pièces **validées** ; en
+ * édition provisoire (RAF-2, D128), avec aussi les brouillons du dossier, marqués comme tels.
  * Fonctions pures : la base fournit les mouvements, ce module les met en forme et vérifie les équilibres.
  *
  * Colonnes de la balance : celles du format de référence retenu par D111 (balance Sage) : mouvements antérieurs à la période
@@ -89,7 +90,7 @@ export function balance(comptes: readonly CompteMouvemente[]): Balance {
 
 // ───────────────────────────── grand livre ─────────────────────────────
 
-/** Une ligne d'écriture validée, avec sa pièce. */
+/** Une ligne d'écriture validée (ou d'un brouillon, en édition provisoire), avec sa pièce. */
 export interface Mouvement {
   compteNumero: string;
   compteLibelle: string;
@@ -99,6 +100,8 @@ export interface Mouvement {
   libelle: string;
   debit: number;
   credit: number;
+  /** Ligne d'un brouillon (édition provisoire, D128) : la pièce n'a pas de numéro. */
+  brouillon?: boolean;
 }
 
 export interface LigneGrandLivre extends Omit<Mouvement, 'compteNumero' | 'compteLibelle'> {
@@ -125,7 +128,10 @@ export function grandLivre(mouvements: readonly Mouvement[], du: string): { comp
   const parCompte = new Map<string, Mouvement[]>();
   for (const m of mouvements) parCompte.set(m.compteNumero, [...(parCompte.get(m.compteNumero) ?? []), m]);
   const ordre = (a: Mouvement, b: Mouvement) =>
-    a.datePiece.localeCompare(b.datePiece) || a.journal.localeCompare(b.journal) || a.numeroPiece.localeCompare(b.numeroPiece);
+    a.datePiece.localeCompare(b.datePiece) ||
+    a.journal.localeCompare(b.journal) ||
+    Number(!!a.brouillon) - Number(!!b.brouillon) ||
+    a.numeroPiece.localeCompare(b.numeroPiece);
   const comptes = [...parCompte.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([numero, liste]) => {
@@ -147,11 +153,15 @@ export function grandLivre(mouvements: readonly Mouvement[], du: string): { comp
 // ───────────────────────────── journal ─────────────────────────────
 
 export interface PieceJournal {
+  /** Identifiant de la pièce : deux brouillons portent le même numéro affiché. */
+  id: string;
   journal: string;
   numero: string;
   datePiece: string;
   libelle: string;
   lignes: { compteNumero: string; compteLibelle: string; libelle: string | null; debit: number; credit: number }[];
+  /** Brouillon (édition provisoire, D128) : placé après les pièces validées de son journal, par date. */
+  brouillon?: boolean;
 }
 
 export interface Journal {
@@ -162,10 +172,18 @@ export interface Journal {
   equilibre: boolean;
 }
 
-/** Journal de la période : pièces par journal puis par numéro, totalisées ; un journal équilibré a autant de débit que de crédit. */
+/**
+ * Journal de la période : pièces par journal puis par numéro, les brouillons (édition provisoire) ensuite, par date ; totalisées. Un
+ * journal équilibré a autant de débit que de crédit.
+ */
 export function journal(pieces: readonly PieceJournal[]): Journal {
   const triees = [...pieces]
-    .sort((a, b) => a.journal.localeCompare(b.journal) || a.numero.localeCompare(b.numero))
+    .sort(
+      (a, b) =>
+        a.journal.localeCompare(b.journal) ||
+        Number(!!a.brouillon) - Number(!!b.brouillon) ||
+        (a.brouillon ? a.datePiece.localeCompare(b.datePiece) : a.numero.localeCompare(b.numero)),
+    )
     .map((p) => ({ ...p, total: p.lignes.reduce((t, l) => somme(t, l), ZERO) }));
   const codes = [...new Set(triees.map((p) => p.journal))];
   const parJournal = codes.map((code) => {

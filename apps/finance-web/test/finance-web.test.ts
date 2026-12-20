@@ -25,7 +25,7 @@ import {
   lignesDeTaxe,
   tauxDeLaLigne,
 } from '../lib/ecritures';
-import { adresseEdition, DROIT_EXPORTER, FORMATS, periodeParDefaut, soldeSigne } from '../lib/editions';
+import { adresseEdition, DROIT_EXPORTER, FORMATS, periodeParDefaut, phrasePortee, soldeSigne } from '../lib/editions';
 import { dateCourte, debutSuivant, DROIT_OUVRIR, type Exercice, finParDefaut, libelleMois, peutOuvrirEncore } from '../lib/exercices';
 import { adresseComptes, CLASSES, controlerNouveauCompte, DROIT_CREER_COMPTE, DROIT_PLAN, ouiNon } from '../lib/plan-comptable';
 import {
@@ -632,6 +632,32 @@ describe('éditions (R1d)', () => {
     ]);
   });
 
+  it('édition provisoire (D128) : « provisoire=true » sur toute édition et tout export, jamais par défaut ; portée annoncée', () => {
+    const f = { exercice: 'e', du: '2026-11-01', au: '2026-11-30' };
+    expect(adresseEdition('d', 'balance', f)).not.toContain('provisoire');
+    expect(adresseEdition('d', 'journal', { ...f, provisoire: true })).toBe(
+      '/dossiers/d/editions/journal?exercice=e&du=2026-11-01&au=2026-11-30&provisoire=true',
+    );
+    expect(adresseEdition('d', 'grand-livre', { ...f, provisoire: true }, 'pdf')).toContain('/grand-livre/pdf?');
+    expect(adresseEdition('d', 'grand-livre', { ...f, provisoire: true }, 'pdf')).toContain('provisoire=true');
+    expect(phrasePortee({ provisoire: true, brouillons: 2 })).toBe(
+      'Édition provisoire : pièces validées et 2 brouillons, qui peuvent encore changer. Elle ne vaut pas édition comptable.',
+    );
+    expect(phrasePortee({ provisoire: false, brouillons: 1 })).toBe(
+      '1 brouillon de la période n’est pas compris : cochez « Inclure les brouillons » pour une édition provisoire.',
+    );
+    expect(phrasePortee({ provisoire: false, brouillons: 0 })).toBeNull();
+    expect(phrasePortee({ provisoire: true, brouillons: 0 })).toBe(
+      'Édition provisoire : aucun brouillon sur la période, elle ne comprend que des pièces validées.',
+    );
+    const source = readFileSync(join(__dirname, '../app/(app)/editions/page.tsx'), 'utf8').replace(/\s+/g, ' ');
+    expect(source).toContain('Inclure les brouillons (édition provisoire)');
+    expect(source).toContain("useState<FiltreEdition>({ exercice: '', du: '', au: '' })");
+    expect(source).toContain('const provisoire = !!resultat?.donnees.provisoire;');
+    expect(source).toContain('<Badge tone="neutral">Brouillon</Badge>');
+    expect(readFileSync(join(__dirname, '..', 'lib', 'editions.ts'), 'utf8')).toContain("${f.provisoire ? '-provisoire' : ''}");
+  });
+
   it('solde signé : D débiteur, C créditeur', () => {
     const f = (n: number) => String(n);
     expect(soldeSigne(1200, f)).toBe('1200 D');
@@ -649,7 +675,7 @@ describe('éditions (R1d)', () => {
     expect(source).toContain("document.body.dataset.print = 'edition';");
     expect(source).toContain('className="edition-imprimable');
     expect(css).toContain("body[data-print='edition'] .edition-imprimable");
-    expect(source).toContain('pièces validées seulement');
+    expect(source).toContain('sur les pièces validées. Cochez « Inclure les brouillons » pour une édition provisoire.');
     expect(droitLisible('finance.report.export')).toBe('Exporter les éditions comptables (CSV, PDF, Excel ; tracé)');
   });
 });
