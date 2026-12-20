@@ -137,7 +137,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     acces: {
       RH: 'Employé : annuaire, sa propre fiche, ses absences et ses présences',
       FINANCE:
-        'Responsable financier et signataire : entrée dans la plateforme Finance (dossier, exercices, plan de comptes ; validation des écritures saisies par d’autres, R1c-2)',
+        'RAF et signataire (D128) : saisie, correction et validation des pièces des autres, comptes du plan, codes de taxe, exercices, éditions et contrôle de la chaîne',
       CRM: 'Finance : agréments et commissions (honorer, libérer), lecture des entreprises et des facilitateurs',
     },
   },

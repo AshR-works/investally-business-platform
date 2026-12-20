@@ -28,13 +28,15 @@ const ROUTES_SOCIETE: ReadonlyArray<{ methode: 'GET' | 'POST' | 'PUT' | 'DELETE'
   { methode: 'DELETE', chemin: '/dossiers/:dossierId/pieces/:pieceId' },
   { methode: 'POST', chemin: '/dossiers/:dossierId/pieces/:pieceId/validation', corps: {} },
   { methode: 'POST', chemin: '/dossiers/:dossierId/pieces/:pieceId/contrepassation', corps: {} },
+  { methode: 'POST', chemin: '/dossiers/:dossierId/pieces/:pieceId/correction', corps: {} },
   { methode: 'GET', chemin: '/dossiers/:dossierId/editions/balance' },
   { methode: 'GET', chemin: '/dossiers/:dossierId/editions/grand-livre' },
   { methode: 'GET', chemin: '/dossiers/:dossierId/editions/journal' },
   { methode: 'GET', chemin: '/dossiers/:dossierId/editions/:edition/:format' },
   { methode: 'GET', chemin: '/dossiers/:dossierId/comptes' },
+  // Création d'un compte : le RAF l'a aussi depuis D128, donc le périmètre s'applique à lui comme aux autres routes.
+  { methode: 'POST', chemin: '/dossiers/:dossierId/comptes', corps: {} },
   // Réservées à qui gère les sociétés, qui voit tout le groupe (D127) : refusées (403) aux rôles Finance avant le périmètre.
-  { methode: 'POST', chemin: '/dossiers/:dossierId/comptes', corps: {}, gestion: true },
   { methode: 'PUT', chemin: '/societes/:dossierId/identite', corps: {}, gestion: true },
   { methode: 'GET', chemin: '/societes/:dossierId' },
   { methode: 'GET', chemin: '/dossiers/:dossierId/taxes' },

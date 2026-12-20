@@ -201,13 +201,13 @@ describeDb('Journaux et écritures (R1c-1, R1c-2)', () => {
     expect((await lire(token, d.id, '/pieces?mois=2026-13')).status).toBe(400);
   });
 
-  it('droits : les huit rôles lisent ; seuls l’agent de saisie et le comptable saisissent (défauts à confirmer)', async () => {
+  it('droits : les huit rôles lisent ; seuls l’agent de saisie, le comptable et le RAF saisissent (défauts à confirmer, D128)', async () => {
     const d = await nouveauDossier();
     for (const role of [...ROLES_FINANCE]) {
       const { token } = await jeton([role]);
       expect((await lire(token, d.id, '/journaux')).status).toBe(200);
       expect((await lire(token, d.id, '/pieces')).status).toBe(200);
-      const attendu = role === RoleCode.FinClerk || role === RoleCode.FinAccountant ? 201 : 403;
+      const attendu = [RoleCode.FinClerk, RoleCode.FinAccountant, RoleCode.FinManager].includes(role) ? 201 : 403;
       expect([role, (await creer(token, d.id, achat(d))).status]).toEqual([role, attendu]);
     }
   });
@@ -430,6 +430,202 @@ describeDb('Journaux et écritures (R1c-1, R1c-2)', () => {
     await expect(q(`UPDATE comptabilite.piece SET statut = 'VALIDEE', valide_par = gen_random_uuid() WHERE id = $1`, [od])).rejects.toThrow(
       /journal de la pièce d'origine/,
     );
+    await chaineIntacte(d.id);
+  });
+
+  // ───────────────────────────── D128 : le RAF saisit ; « Corriger la pièce » ─────────────────────────────
+
+  const corriger = (token: string | undefined, d: string, piece: string, body: unknown) =>
+    api.call('POST', url(d, `/pieces/${piece}/correction`), { token, ip: ip(), body });
+  const compter = async (d: string) => (await q(`SELECT count(*)::int AS n FROM comptabilite.piece WHERE dossier_id = $1`, [d]))[0].n as number;
+  const resume = (lignes: { compteNumero: string; debit: number; credit: number }[]) => lignes.map((l) => [l.compteNumero, l.debit, l.credit]);
+
+  it('le RAF saisit et contrepasse ; il ne valide jamais sa propre pièce (D111, D128)', async () => {
+    const d = await nouveauDossier();
+    const raf = await jeton([RoleCode.FinManager]);
+    const comptable = await jeton([RoleCode.FinAccountant]);
+    const p = await creer(raf.token, d.id, achat(d));
+    expect(p.status).toBe(201);
+    expect(p.body.creePar).toBe(raf.userId);
+    const propre = await valider(raf.token, d.id, p.body.id, p.body.version);
+    expect(propre.status).toBe(409);
+    expect(propre.body.detail).toContain('Vous avez saisi ou modifié cette pièce');
+    expect((await valider(comptable.token, d.id, p.body.id, p.body.version)).status).toBe(200);
+    const cp = await contrepasser(raf.token, d.id, p.body.id, { datePiece: '2026-11-20' });
+    expect(cp.status).toBe(201);
+    expect((await valider(raf.token, d.id, cp.body.id, cp.body.version)).status).toBe(409);
+    await chaineIntacte(d.id);
+  });
+
+  it('corriger : contrepassation et pièce corrigée préremplie, en brouillon ; l’origine ne change pas ; audit ; validées par un autre', async () => {
+    const d = await nouveauDossier();
+    const saisie = await jeton([RoleCode.FinClerk]);
+    const raf = await jeton([RoleCode.FinManager]);
+    const p = (await creer(saisie.token, d.id, achat(d, { dateJustificatif: '2026-11-02' }))).body;
+    const origine = (await valider(raf.token, d.id, p.id, p.version)).body;
+    const avant = await q(`SELECT statut, numero, libelle, date_piece::text, empreinte FROM comptabilite.piece WHERE id = $1`, [p.id]);
+    const res = await corriger(raf.token, d.id, p.id, { datePiece: '2026-11-25' });
+    expect(res.status).toBe(201);
+    const { contrepassation, correction } = res.body;
+    expect(contrepassation).toMatchObject({
+      statut: 'BROUILLON',
+      datePiece: '2026-11-25',
+      referenceJustificatif: 'BQ1-2026-000001',
+      pieceContrepassee: { id: p.id, numero: 'BQ1-2026-000001' },
+      creePar: raf.userId,
+      anomalies: [],
+    });
+    expect(resume(contrepassation.lignes)).toEqual([
+      ['605000', 0, 250000],
+      ['521000', 250000, 0],
+    ]);
+    expect(correction).toMatchObject({
+      statut: 'BROUILLON',
+      numero: null,
+      datePiece: '2026-11-25',
+      libelle: 'Correction de BQ1-2026-000001 : Achat de fournitures payé par banque',
+      referenceJustificatif: 'F-0001',
+      dateJustificatif: '2026-11-02',
+      pieceContrepassee: null,
+      creePar: raf.userId,
+      anomalies: [],
+    });
+    expect(correction.journal.id).toBe(d.j.BQ1);
+    expect(resume(correction.lignes)).toEqual(resume(origine.lignes));
+    expect(await q(`SELECT statut, numero, libelle, date_piece::text, empreinte FROM comptabilite.piece WHERE id = $1`, [p.id])).toEqual(avant);
+    const [audit] = await q(`SELECT user_id, new_value FROM audit.audit_logs WHERE entity_id = $1 AND action = 'CREATE'`, [correction.id]);
+    expect(audit.user_id).toBe(raf.userId);
+    expect(audit.new_value).toMatchObject({ statut: 'BROUILLON', pieceCorrigeeId: p.id, contrepassationId: contrepassation.id, totalDebit: 250000 });
+    const [auditCp] = await q(`SELECT new_value FROM audit.audit_logs WHERE entity_id = $1 AND action = 'CREATE'`, [contrepassation.id]);
+    expect(auditCp.new_value).toMatchObject({ pieceContrepasseeId: p.id });
+    // La pièce corrigée se modifie comme tout brouillon, puis les deux se valident par une autre personne.
+    const modifiee = await api.call('PUT', url(d.id, `/pieces/${correction.id}`), {
+      token: raf.token,
+      ip: ip(),
+      body: {
+        ...achat(d, { datePiece: '2026-11-25', libelle: correction.libelle }),
+        lignes: [
+          { compteId: d.c['605000'], debit: 205000, credit: 0 },
+          { compteId: d.c['521000'], debit: 0, credit: 205000 },
+        ],
+        version: correction.version,
+      },
+    });
+    expect(modifiee.status).toBe(200);
+    expect((await valider(raf.token, d.id, correction.id, modifiee.body.version)).status).toBe(409);
+    expect((await valider(saisie.token, d.id, contrepassation.id, contrepassation.version)).status).toBe(403);
+    const comptable = await jeton([RoleCode.FinAccountant]);
+    // Pas de doublon (C2) : la pièce corrigée attend la validation de la contrepassation.
+    expect(modifiee.body.pieceCorrigee).toEqual({ id: p.id, numero: 'BQ1-2026-000001', contrepassationValidee: false });
+    const tropTot = await valider(comptable.token, d.id, correction.id, modifiee.body.version);
+    expect(tropTot.status).toBe(409);
+    expect(tropTot.body.detail).toContain('Validez d’abord la contrepassation de la pièce BQ1-2026-000001');
+    // Liste : l'origine attend sa contrepassation, elle n'est pas encore « contrepassée ».
+    const enAttente = (await lire(raf.token, d.id, '/pieces')).body;
+    expect(enAttente.find((x: { id: string }) => x.id === p.id)).toMatchObject({ contrepassee: false, contrepassationEnAttente: true, estCorrection: false });
+    expect(enAttente.find((x: { id: string }) => x.id === correction.id)).toMatchObject({ estCorrection: true, estContrepassation: false });
+    expect((await valider(comptable.token, d.id, contrepassation.id, contrepassation.version)).body.numero).toBe('BQ1-2026-000002');
+    const apres = (await lire(raf.token, d.id, '/pieces')).body;
+    expect(apres.find((x: { id: string }) => x.id === p.id)).toMatchObject({ contrepassee: true, contrepassationEnAttente: false });
+    expect((await valider(comptable.token, d.id, correction.id, modifiee.body.version)).body.numero).toBe('BQ1-2026-000003');
+    expect((await lire(raf.token, d.id, `/pieces/${p.id}`)).body.contrepassation).toEqual({ id: contrepassation.id, numero: 'BQ1-2026-000002' });
+    await chaineIntacte(d.id);
+  });
+
+  it('corriger : refus sans rien créer ; brouillon, déjà en cours de contrepassation (409) ; date hors exercice (400) ; droits (403, 401) ; autre dossier (404)', async () => {
+    const d = await nouveauDossier();
+    const saisie = await jeton([RoleCode.FinClerk]);
+    const comptable = await jeton([RoleCode.FinAccountant]);
+    const brouillon = (await creer(saisie.token, d.id, achat(d))).body;
+    const b = await corriger(saisie.token, d.id, brouillon.id, { datePiece: '2026-11-20' });
+    expect(b.status).toBe(409);
+    expect(b.body.detail).toContain('Seule une pièce validée se contrepasse');
+    await valider(comptable.token, d.id, brouillon.id, brouillon.version);
+    const n = await compter(d.id);
+    expect((await corriger(saisie.token, d.id, brouillon.id, { datePiece: '2027-01-05' })).status).toBe(400);
+    expect((await corriger(saisie.token, d.id, brouillon.id, { datePiece: '25/11/2026' })).status).toBe(400);
+    expect((await corriger(saisie.token, d.id, brouillon.id, { datePiece: '2026-11-20', libelle: 'en trop' })).status).toBe(400);
+    for (const role of [RoleCode.FinViewer, RoleCode.FinController, RoleCode.FinApprover, RoleCode.FinRequester, RoleCode.FinSignatory])
+      expect([role, (await corriger((await jeton([role])).token, d.id, brouillon.id, { datePiece: '2026-11-20' })).status]).toEqual([role, 403]);
+    expect((await corriger(undefined, d.id, brouillon.id, { datePiece: '2026-11-20' })).status).toBe(401);
+    const autre = await nouveauDossier();
+    expect((await corriger(saisie.token, autre.id, brouillon.id, { datePiece: '2026-11-20' })).status).toBe(404);
+    expect(await compter(d.id)).toBe(n);
+    expect((await corriger(saisie.token, d.id, brouillon.id, { datePiece: '2026-11-20' })).status).toBe(201);
+    const encore = await corriger(comptable.token, d.id, brouillon.id, { datePiece: '2026-11-21' });
+    expect(encore.status).toBe(409);
+    expect(encore.body.detail).toContain('brouillon de contrepassation existe déjà');
+    expect(await compter(d.id)).toBe(n + 2);
+  });
+
+  it('corriger : tout ou rien ; si la pièce corrigée est refusée par la base, la contrepassation n’est pas créée non plus', async () => {
+    const d = await nouveauDossier();
+    const saisie = await jeton([RoleCode.FinClerk]);
+    const comptable = await jeton([RoleCode.FinAccountant]);
+    const p = (await creer(saisie.token, d.id, achat(d))).body;
+    await valider(comptable.token, d.id, p.id, p.version);
+    const n = await compter(d.id);
+    // La pièce corrigée est écrite après la contrepassation : une contrainte d'essai la fait refuser par la base.
+    await q(`ALTER TABLE comptabilite.piece ADD CONSTRAINT essai_correction CHECK (libelle NOT LIKE 'Correction de %') NOT VALID`);
+    try {
+      expect((await corriger(saisie.token, d.id, p.id, { datePiece: '2026-11-20' })).status).toBeGreaterThanOrEqual(400);
+    } finally {
+      await q(`ALTER TABLE comptabilite.piece DROP CONSTRAINT essai_correction`);
+    }
+    expect(await compter(d.id)).toBe(n);
+    expect((await lire(saisie.token, d.id, `/pieces/${p.id}`)).body.contrepassation).toBeNull();
+    expect((await corriger(saisie.token, d.id, p.id, { datePiece: '2026-11-20' })).status).toBe(201);
+  });
+
+  it('corriger : le brouillon de contrepassation ne se supprime pas avant la pièce corrigée ; ensuite, oui', async () => {
+    const d = await nouveauDossier();
+    const saisie = await jeton([RoleCode.FinClerk]);
+    const comptable = await jeton([RoleCode.FinAccountant]);
+    const p = (await creer(saisie.token, d.id, achat(d))).body;
+    await valider(comptable.token, d.id, p.id, p.version);
+    const { contrepassation, correction } = (await corriger(saisie.token, d.id, p.id, { datePiece: '2026-11-20' })).body;
+    expect(contrepassation.correctionEnAttente).toEqual({ id: correction.id });
+    const supprimer = (id: string, version: string) =>
+      api.call('DELETE', url(d.id, `/pieces/${id}?version=${encodeURIComponent(version)}`), { token: saisie.token, ip: ip() });
+    const refus = await supprimer(contrepassation.id, contrepassation.version);
+    expect(refus.status).toBe(409);
+    expect(refus.body.detail).toContain('supprimez d’abord la pièce corrigée');
+    expect((await supprimer(correction.id, correction.version)).status).toBe(204);
+    const relue = (await lire(saisie.token, d.id, `/pieces/${contrepassation.id}`)).body;
+    expect(relue.correctionEnAttente).toBeNull();
+    expect((await supprimer(contrepassation.id, relue.version)).status).toBe(204);
+    expect((await lire(saisie.token, d.id, `/pieces/${p.id}`)).body.contrepassation).toBeNull();
+    await chaineIntacte(d.id);
+  });
+
+  it('corriger en base (C1 à C3) : origine validée avec sa contrepassation ; validation après elle ; suppression dans l’ordre ; lien figé', async () => {
+    const d = await nouveauDossier();
+    const saisie = await jeton([RoleCode.FinClerk]);
+    const comptable = await jeton([RoleCode.FinAccountant]);
+    const p = (await creer(saisie.token, d.id, achat(d))).body;
+    const brouillon = (await creer(saisie.token, d.id, achat(d))).body;
+    const autre = (await creer(saisie.token, d.id, achat(d))).body;
+    await valider(comptable.token, d.id, p.id, p.version);
+    const copie = (corrigee: string, extra = '') =>
+      q(
+        `INSERT INTO comptabilite.piece (dossier_id, journal_id, exercice_id, date_piece, libelle, cree_par, piece_corrigee_id${extra ? ', piece_contrepassee_id' : ''})
+         SELECT dossier_id, journal_id, exercice_id, date_piece, 'Correction en base', cree_par, $1${extra ? `, '${extra}'` : ''} FROM comptabilite.piece WHERE id = $1 RETURNING id`,
+        [corrigee],
+      );
+    await expect(copie(brouillon.id)).rejects.toThrow(/désigne une pièce validée/);
+    await expect(copie(p.id)).rejects.toThrow(/contrepassation de la pièce d'origine précède/);
+    const { contrepassation, correction } = (await corriger(saisie.token, d.id, p.id, { datePiece: '2026-11-20' })).body;
+    await expect(copie(p.id)).rejects.toThrow(/piece_corrigee_unique|duplicate key/);
+    await expect(q(`UPDATE comptabilite.piece SET piece_corrigee_id = NULL WHERE id = $1`, [correction.id])).rejects.toThrow(/pièce corrigée est figée/);
+    await expect(q(`UPDATE comptabilite.piece SET piece_corrigee_id = $2 WHERE id = $1`, [autre.id, p.id])).rejects.toThrow(/pièce corrigée est figée/);
+    await expect(q(`UPDATE comptabilite.piece SET statut = 'VALIDEE', valide_par = $2 WHERE id = $1`, [correction.id, comptable.userId])).rejects.toThrow(
+      /se valide après la contrepassation/,
+    );
+    await expect(q(`DELETE FROM comptabilite.piece WHERE id = $1`, [contrepassation.id])).rejects.toThrow(
+      /ne se supprime pas tant que la pièce corrigée existe/,
+    );
+    await valider(comptable.token, d.id, contrepassation.id, contrepassation.version);
+    expect((await valider(comptable.token, d.id, correction.id, correction.version)).status).toBe(200);
     await chaineIntacte(d.id);
   });
 });

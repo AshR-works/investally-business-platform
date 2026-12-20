@@ -40,7 +40,7 @@ export const ROLE_LABELS: Record<string, string> = {
   FIN_APPROVER: 'Finance — Approbateur',
   FIN_CLERK: 'Finance — Saisie',
   FIN_ACCOUNTANT: 'Finance — Comptable',
-  FIN_MANAGER: 'Finance — Responsable financier',
+  FIN_MANAGER: 'Finance — Responsable administratif et financier (RAF)',
   FIN_SIGNATORY: 'Finance — Signataire',
   FIN_CONTROLLER: 'Finance — Contrôle',
 };

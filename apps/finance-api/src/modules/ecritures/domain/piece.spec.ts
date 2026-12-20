@@ -4,6 +4,7 @@ import {
   auteurs,
   controlerContrepassation,
   controlerSaisie,
+  controlerSuppression,
   controlerValidation,
   type CodeTaxeContexte,
   type ContexteSaisie,
@@ -162,6 +163,17 @@ describe('validation et contrepassation (R1c-2)', () => {
     expect(controlerValidation(brouillon, 'b')[0]).toContain('Vous avez saisi ou modifié');
     expect(controlerValidation({ ...brouillon, anomalies: ['Pièce déséquilibrée.'] }, 'c')).toEqual(['Pièce non validable : Pièce déséquilibrée.']);
     expect(controlerValidation({ ...brouillon, statut: 'VALIDEE' }, 'c')).toEqual(['Pièce déjà validée.']);
+  });
+
+  it('pièce corrigée (D128) : validée après la contrepassation de l’origine ; contrepassation supprimée après la pièce corrigée', () => {
+    const corrigee = { ...brouillon, pieceCorrigee: { numero: 'BQ1-2026-000001', contrepassationValidee: false } };
+    expect(controlerValidation(corrigee, 'c')).toEqual([
+      'Validez d’abord la contrepassation de la pièce BQ1-2026-000001 : sinon l’opération compterait deux fois.',
+    ]);
+    expect(controlerValidation({ ...corrigee, pieceCorrigee: { numero: 'BQ1-2026-000001', contrepassationValidee: true } }, 'c')).toEqual([]);
+    expect(controlerSuppression({ correctionEnAttente: { id: 'x' } })[0]).toContain('supprimez d’abord la pièce corrigée');
+    expect(controlerSuppression({ correctionEnAttente: null })).toEqual([]);
+    expect(controlerSuppression({})).toEqual([]);
   });
 
   it('auteurs : l’auteur d’une modification s’ajoute une fois, jamais le créateur', () => {

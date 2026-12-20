@@ -87,6 +87,11 @@ class ContrepasserPieceDto {
   libelle?: string;
 }
 
+class CorrigerPieceDto {
+  @Matches(DATE, { message: 'La date de la correction doit être au format AAAA-MM-JJ' })
+  datePiece!: string;
+}
+
 class ModifierPieceDto extends SaisiePieceDto {
   @Matches(VERSION, { message: 'Version du brouillon invalide' })
   version!: string;
@@ -214,5 +219,18 @@ export class EcrituresController {
     @Req() req: RequestLike,
   ): Promise<PieceDetail> {
     return this.service.contrepasser(dossierId, pieceId, dto.datePiece, dto.libelle, actorContextFrom(req, actor));
+  }
+
+  /** « Corriger la pièce » (D128) : brouillon de contrepassation et brouillon de la pièce corrigée, dans une seule transaction. */
+  @Post('pieces/:pieceId/correction')
+  @Protected('finance.entry.create')
+  corriger(
+    @Param('dossierId', new ParseUUIDPipe()) dossierId: string,
+    @Param('pieceId', new ParseUUIDPipe()) pieceId: string,
+    @Body() dto: CorrigerPieceDto,
+    @CurrentActor() actor: AuthenticatedActor,
+    @Req() req: RequestLike,
+  ): Promise<{ contrepassation: PieceDetail; correction: PieceDetail }> {
+    return this.service.corriger(dossierId, pieceId, dto.datePiece, actorContextFrom(req, actor));
   }
 }

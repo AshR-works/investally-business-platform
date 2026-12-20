@@ -48,7 +48,7 @@ export enum RoleCode {
   FinClerk = 'FIN_CLERK',
   /** Comptable : validation, contrepassation, lettrage, rapprochement, préparation des paiements, éditions. */
   FinAccountant = 'FIN_ACCOUNTANT',
-  /** Responsable financier : le comptable, plus paramétrage, budgets, clôture, verrouillage, contrôle de la chaîne. */
+  /** Responsable administratif et financier (RAF, D128) : le comptable, plus paramétrage (comptes, taxes, exercices), budgets, clôture, verrouillage, contrôle de la chaîne. */
   FinManager = 'FIN_MANAGER',
   /** Signataire : signe les paiements selon les seuils. */
   FinSignatory = 'FIN_SIGNATORY',
@@ -161,9 +161,9 @@ export const ROLES: readonly RoleDefinition[] = [
   },
   {
     code: RoleCode.FinManager,
-    label: 'Finance — Responsable financier',
+    label: 'Finance — Responsable administratif et financier (RAF)',
     description:
-      'Tout ce que fait le comptable, plus le paramétrage, les budgets, la clôture des périodes, le verrouillage et le contrôle de la chaîne des pièces.',
+      'Tout ce que fait le comptable, plus le paramétrage (comptes du plan, codes de taxe, exercices), les budgets, la clôture des périodes, le verrouillage et le contrôle de la chaîne des pièces. Ne valide jamais sa propre pièce (D111, D128).',
     mfaRequired: true,
   },
   {
@@ -602,6 +602,10 @@ export const ROLE_GRANTS: Record<RoleCode, readonly Grant[]> = {
     // R1e-3 (D118 option C, D121, valeur par défaut à confirmer, à soumettre au RCCI) : seul le responsable financier tient les codes de
     // taxe et règle la tolérance (D122).
     g('finance.taxes.manage', All),
+    // D128 (décidé) : le RAF saisit, contrepasse et corrige les pièces (sans jamais valider la sienne, D111) et crée les comptes du plan
+    // (revient sur D116 ; l'administrateur des comptes le garde aussi).
+    g('finance.entry.create', All),
+    g('finance.accounts.create', All),
     g('finance.report.export', All),
     g('finance.entry.validate', All),
     g('finance.fiscalyear.open', All),

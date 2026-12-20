@@ -1,0 +1,35 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test de session : RAF-1 (rôle du RAF et « Corriger la pièce »)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test de session : RAF-1 (rôle du RAF et « Corriger la pièce »)</h1>
+<p><em>2026-12-20 · branche <code>sprint/fin-raf1-role-et-correction</code> · <a href="../../SPRINT-FIN-RAF1-RECETTE.html">recette</a> · décision D128 · écrans : <a href="../interfaces/75-ecritures-finance.html">fiche 75</a> (scénarios 29, 30), <a href="../interfaces/73-plan-comptable-finance.html">fiche 73</a> (scénario 13)</em></p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Scénario</th><th>Comment le jouer</th><th>Attendu</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>1</td><td>Le RAF saisit</td><td><code>node apps/finance-api/scripts/test-db.mjs --tests=ecritures</code></td><td>201 ; validation de sa propre pièce refusée (409) ; contrepassation possible</td><td>✅</td></tr>
+<tr><td>2</td><td>Le RAF crée un compte</td><td><code>--tests=plan-comptable</code></td><td>201 et audit ; les autres rôles Finance 403</td><td>✅</td></tr>
+<tr><td>3</td><td>Corriger la pièce</td><td><code>--tests=ecritures</code></td><td>Deux brouillons, origine inchangée, audit, validation par un autre, chaîne intacte</td><td>✅</td></tr>
+<tr><td>4</td><td>Refus sans rien créer</td><td>Même commande</td><td>409, 400, 403, 401, 404 ; aucune pièce de plus</td><td>✅</td></tr>
+<tr><td>5</td><td>Tout ou rien</td><td>Même commande</td><td>Pièce corrigée refusée par la base : pas de contrepassation non plus</td><td>✅</td></tr>
+<tr><td>5 bis</td><td>Pas de doublon (C1 à C3)</td><td><code>--tests=ecritures</code></td><td>Pièce corrigée validée seulement après la contrepassation (API 409, base) ; contrepassation non supprimable avant la pièce corrigée ; lien figé ; « Contrepassation en attente » puis « Contrepassée »</td><td>✅</td></tr>
+<tr><td>6</td><td>Écran et accessibilité</td><td>Pile jetable, <code>saisie@</code></td><td>Bouton, fenêtre, pièce corrigée ouverte, liste ; axe sans violation</td><td>✅ (captures <code>raf1-01</code> à <code>raf1-04</code>)</td></tr>
+<tr><td>7</td><td>Mutants et non-régression</td><td><code>python scripts/mutants/fin-raf1-role-et-correction.py</code>, <code>pnpm run ci</code></td><td>Tous tués ; tout passe</td><td>✅ 17 / 17 ; CI locale verte hors <code>apps/api</code> (chemin du dossier de travail, paquet non modifié)</td></tr>
+</tbody></table></div></main></body></html>

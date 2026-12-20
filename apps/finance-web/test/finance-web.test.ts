@@ -582,6 +582,33 @@ describe('validation et contrepassation (R1c-2)', () => {
     expect(actionsPossibles(validee, 'c', { saisir: false, valider: true }).contrepasser).toBe(false);
     expect(actionsPossibles(piece({ statut: 'VALIDEE', contrepassation: { id: 'x', numero: null } }), 'c', tous).contrepasser).toBe(false);
   });
+
+  it('« Corriger la pièce » (D128) : pièce validée pas encore contrepassée, par qui saisit ; deux brouillons créés par une seule route', () => {
+    expect(actionsPossibles(piece({ statut: 'VALIDEE' }), 'a', tous).corriger).toBe(true);
+    expect(actionsPossibles(piece(), 'c', tous).corriger).toBe(false);
+    expect(actionsPossibles(piece({ statut: 'VALIDEE' }), 'c', { saisir: false, valider: true }).corriger).toBe(false);
+    expect(actionsPossibles(piece({ statut: 'VALIDEE', contrepassation: { id: 'x', numero: 'BQ1-2026-000002' } }), 'c', tous).corriger).toBe(false);
+    const source = readFileSync(join(__dirname, '..', 'app', '(app)', 'ecritures', 'page.tsx'), 'utf8').replace(/\s+/g, ' ');
+    expect(source).toContain('Corriger la pièce');
+    expect(source).toContain('await corrigerPiece(dossierId, edition.piece.id, datePiece)');
+    expect(source).toContain('setEdition({ piece: correction })');
+    expect(readFileSync(join(__dirname, '..', 'lib', 'ecritures.ts'), 'utf8')).toContain('/correction`');
+  });
+
+  it('pas de doublon (D128) : la pièce corrigée attend sa contrepassation ; la contrepassation ne se supprime pas avant elle', () => {
+    const corrigee = piece({ pieceCorrigee: { id: 'o', numero: 'BQ1-2026-000001', contrepassationValidee: false } });
+    expect(actionsPossibles(corrigee, 'c', tous)).toMatchObject({
+      valider: false,
+      pourquoiPasValider: 'Validez d’abord la contrepassation de la pièce BQ1-2026-000001 : sinon l’opération compterait deux fois.',
+    });
+    expect(actionsPossibles(piece({ pieceCorrigee: { id: 'o', numero: 'X', contrepassationValidee: true } }), 'c', tous).valider).toBe(true);
+    expect(actionsPossibles(piece({ correctionEnAttente: { id: 'k' } }), 'c', tous).supprimer).toBe(false);
+    expect(actionsPossibles(piece(), 'c', tous).supprimer).toBe(true);
+    const source = readFileSync(join(__dirname, '..', 'app', '(app)', 'ecritures', 'page.tsx'), 'utf8');
+    expect(source).toContain('<Badge tone="neutral">Contrepassation en attente</Badge>');
+    expect(source).toContain('{p.contrepassee && <Badge tone="warn">Contrepassée</Badge>}');
+    expect(source).toContain('actions?.supprimer !== false');
+  });
 });
 
 describe('éditions (R1d)', () => {
@@ -642,7 +669,7 @@ describe('mise en page relevée sur les captures du 2026-12-15', () => {
   });
   it('écritures : numéro et pastilles, montants et bouton « Modifier » ont une largeur minimale', () => {
     const source = page('ecritures/page.tsx');
-    expect(source).toMatch(/id: 'numero',[\s\S]{0,200}?min: 11,/);
+    expect(source).toMatch(/id: 'numero',[\s\S]{0,200}?min: 15,/);
     expect(source).toMatch(/id: 'debit',[^}]*min: 9, nowrap: true/);
     expect(source).toMatch(/id: 'credit',[^}]*min: 9, nowrap: true/);
     expect(source).toMatch(/id: 'actions',[\s\S]{0,200}?min: 8,/);
