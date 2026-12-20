@@ -29,12 +29,14 @@ import {
   dateValide,
   decomposition,
   DROIT_TAXES,
+  erreurTaxes,
   FILTRES_SENS,
   filtrerTaxes,
   periode,
   tauxAffiche,
   versionEnVigueur,
 } from '../lib/taxes';
+import { ApiError } from '@investally/ui/lib/api';
 import { PERMISSIONS } from '../../../packages/acces/src/permission-catalog';
 
 const app = join(__dirname, '..');
@@ -273,6 +275,20 @@ describe('codes de taxe (R1e-1b, D118)', () => {
     expect(filtrerTaxes(codes, { sens: '', recherche: ' COLLECTEE ' }).map((c) => c.code)).toEqual(['TVAC']);
     expect(filtrerTaxes(codes, { sens: '', recherche: '4472' }).map((c) => c.code)).toEqual(['AIR']);
     expect(filtrerTaxes(codes, { sens: 'VENTE', recherche: 'air' })).toEqual([]);
+  });
+
+  it('sans le droit (403) : le refus seul, jamais la liste vide « classeur pas encore importé »', () => {
+    expect(erreurTaxes(new ApiError(403, 'FORBIDDEN', 'Interdit'))).toEqual({
+      message: 'Votre compte n’a pas le droit de consulter les codes de taxe.',
+      refus: true,
+    });
+    expect(erreurTaxes(new ApiError(500, 'INTERNAL', 'Erreur'))).toEqual({
+      message: 'Les codes de taxe ne peuvent pas être chargés. Réessayez dans un instant.',
+      refus: false,
+    });
+    expect(erreurTaxes(new Error('réseau')).refus).toBe(false);
+    const page = readFileSync(join(__dirname, '../app/(app)/taxes/page.tsx'), 'utf8').replace(/\s+/g, ' ');
+    expect(page).toContain('dossiers && dossiers.length > 0 && !refus && (');
   });
 
   it('écran en lecture seule : aucune écriture vers l’API, droit lisible', () => {

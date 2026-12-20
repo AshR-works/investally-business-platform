@@ -7,7 +7,6 @@ import { type Column, DataTable } from '@investally/ui/components/data/data-tabl
 import { PageHeader } from '@investally/ui/components/data/page-header';
 import { QuickFilters, SearchField, Toolbar } from '@investally/ui/components/data/toolbar';
 import { Modal } from '@investally/ui/components/modal';
-import { ApiError } from '@investally/ui/lib/api';
 import { dateCourte } from '../../../lib/exercices';
 import { type Dossier, lireDossiers } from '../../../lib/plan-comptable';
 import {
@@ -15,6 +14,7 @@ import {
   type CodeTaxe,
   dateValide,
   decomposition,
+  erreurTaxes,
   FILTRES_SENS,
   filtrerTaxes,
   LIBELLES_EXIGIBILITE,
@@ -24,11 +24,6 @@ import {
   tauxAffiche,
   versionEnVigueur,
 } from '../../../lib/taxes';
-
-const message = (error: unknown): string =>
-  error instanceof ApiError && error.status === 403
-    ? 'Votre compte n’a pas le droit de consulter les codes de taxe.'
-    : 'Les codes de taxe ne peuvent pas être chargés. Réessayez dans un instant.';
 
 const compte = (c: { numero: string; libelle: string } | null): string => (c ? `${c.numero} ${c.libelle}` : '—');
 
@@ -46,8 +41,15 @@ export default function Taxes() {
   const [codes, setCodes] = useState<CodeTaxe[]>([]);
   const [chargement, setChargement] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [refus, setRefus] = useState(false);
   const [detail, setDetail] = useState<CodeTaxe | null>(null);
   const dateOk = dateValide(date);
+
+  const signaler = (error: unknown) => {
+    const { message, refus } = erreurTaxes(error);
+    setErreur(message);
+    setRefus(refus);
+  };
 
   useEffect(() => {
     let actif = true;
@@ -57,7 +59,7 @@ export default function Taxes() {
         setDossiers(liste);
         setDossierId(liste[0]?.id ?? '');
       })
-      .catch((error: unknown) => actif && setErreur(message(error)));
+      .catch((error: unknown) => actif && signaler(error));
     return () => {
       actif = false;
     };
@@ -74,7 +76,7 @@ export default function Taxes() {
         setCodes(liste);
         setErreur(null);
       })
-      .catch((error: unknown) => actif && setErreur(message(error)))
+      .catch((error: unknown) => actif && signaler(error))
       .finally(() => actif && setChargement(false));
     return () => {
       actif = false;
@@ -134,7 +136,7 @@ export default function Taxes() {
         </p>
       )}
       {dossiers && dossiers.length === 0 && <p className="hint">Aucun dossier comptable n’existe encore.</p>}
-      {dossiers && dossiers.length > 0 && (
+      {dossiers && dossiers.length > 0 && !refus && (
         <Card>
           <Toolbar>
             <QuickFilters label="Filtrer par sens" value={sens} options={[...FILTRES_SENS]} onChange={setSens} />

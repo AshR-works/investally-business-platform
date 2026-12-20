@@ -24,5 +24,5 @@ Pile neuve (`node scripts/plateformes-local.mjs --seed=demo`) avec un plan et un
 | 7 | **Date incomplète** | Effacer le jour de la date. | Message « Choisissez une date complète pour lire les taux. » annoncé ; la liste n'est pas rechargée | ☐ | |
 | 8 | **Aucun code** | Pile sans classeur déposé. | « Aucun code de taxe dans ce dossier : le classeur du RAF n'a pas encore été importé. » | ☐ | |
 | 9 | **Lecture seule** | Parcourir l'écran. | Aucun bouton de création, de modification ni de suppression | ✔ (2026-12-18 ; test du source : aucune requête d'écriture) | |
-| 10 | **Sans droit** | Appeler l'API avec `admin2@` ; se connecter avec `rh@`. | 403 ; pas de session Finance | ☐ (intégration R1e-1 : ✔ 403) | |
+| 10 | **Sans droit** | Appeler l'API avec `admin2@`, puis ouvrir l'écran avec `admin2@` ; se connecter avec `rh@`. | 403 ; à l'écran, le seul message de refus, sans tableau ni « classeur pas encore importé » (défaut corrigé le 2026-12-20) ; pas de session Finance | ☐ (intégration R1e-1 : ✔ 403) | |
 | 11 | **Accessibilité** | Clavier seul, puis lecteur d'écran (NVDA ou Narrateur). | Filtres, date, recherche et « Détail » atteignables ; nombre de codes annoncé ; tableau avec titre ; fenêtre de détail nommée « Code … » | ☐ lecteur d'écran à jouer ; axe-core ✔ (aucune violation, 1280 et 375 px, fenêtre), Échap ✔ (2026-12-18) | |
