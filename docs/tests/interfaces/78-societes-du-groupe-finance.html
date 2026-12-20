@@ -1,0 +1,52 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Sociétés du groupe de l&#x27;application Finance</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Sociétés du groupe de l'application Finance</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td><code>/societes</code> de l'application Finance (<code>apps/finance-web</code>, port 3004 en local) ; API <code>GET /api/v1/societes</code>, <code>POST /societes</code>, <code>GET /societes/:dossierId</code>, <code>PUT /societes/:dossierId/identite</code>, <code>GET /habilitations</code>, <code>GET /habilitations/personnes?recherche=</code>, <code>POST /habilitations</code>, <code>POST /habilitations/:id/retrait</code></td></tr>
+<tr><td><strong>Livrée par</strong></td><td>G-b (D124, ADR-0025, valeurs par défaut D127) ; habilitations : G-a (D126)</td></tr>
+<tr><td><strong>Accès</strong></td><td>Session <strong>Finance</strong> avec second facteur ; écran et gestion : <code>finance.companies.manage</code> (administrateur des comptes, compte de secours), qui voit <strong>tout le groupe</strong> (D127, à confirmer) ; liste et fiche par l'API : toute personne de la Finance, pour les sociétés de son périmètre</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td><code>admin2@</code> (administrateur des comptes), <code>secours@</code> (compte de secours), <code>comptable@</code> et <code>saisie@</code> (personnes à habiliter), <code>rh@</code> (sans rôle Finance)</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de cet écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile neuve (<code>node scripts/plateformes-local.mjs --seed=demo</code>) avec un plan et un classeur de codes de taxe <strong>fictifs</strong> déposés dans le dossier de la pile (<code>plan-de-comptes.csv</code>, <code>codes-de-taxe.csv</code>), jamais dans le dépôt. Essai du 2026-12-20 : 16 comptes, 5 journaux, 5 codes de taxe.</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Entrée de menu</strong></td><td>Se connecter avec <code>admin2@</code>, puis avec <code>comptable@</code>.</td><td>« Sociétés du groupe » après « Codes de taxe » pour <code>admin2@</code> ; absente pour <code>comptable@</code></td><td>✔ (2026-12-20, équipe technique, pile jetable, <code>gb-10</code>)</td><td></td></tr>
+<tr><td>2</td><td><strong>Liste</strong></td><td>Ouvrir « Sociétés du groupe ».</td><td>Investally « Tête de groupe » ; texte d'explication ; « Aucune habilitation : chaque personne de la Finance travaille sur Investally. »</td><td>✔ (<code>gb-01</code>)</td><td></td></tr>
+<tr><td>3</td><td><strong>Nouvelle société, refus</strong></td><td>« Nouvelle société », « Créer la société » sans rien saisir.</td><td>« La raison sociale est obligatoire (2 caractères au moins). » annoncé dans la fenêtre</td><td>✔ (<code>gb-03</code>)</td><td></td></tr>
+<tr><td>4</td><td><strong>Nouvelle société</strong></td><td>Raison sociale « Investudy SARL », sigle, forme juridique, activité ; « Paramétrage copié depuis » : la société mère ; exercice laissé vide.</td><td>« Société Investudy SARL créée et rattachée à Investally (démonstration) : 16 comptes, 5 journaux et 5 codes de taxe copiés, premier exercice ouvert. » ; la société apparaît « Rattachée à … »</td><td>✔ (2026-12-20, <code>gb-04</code>)</td><td></td></tr>
+<tr><td>5</td><td><strong>Nom déjà pris</strong></td><td>Recréer « investudy sarl ».</td><td>« Une société du groupe porte déjà cette raison sociale. »</td><td>☐ (intégration : ✔)</td><td></td></tr>
+<tr><td>6</td><td><strong>Fiche d'identité</strong></td><td>« Fiche » d'Investudy SARL, saisir le RCCM, « Enregistrer la fiche ».</td><td>« Fiche de … enregistrée. » ; journal d'audit : ancienne et nouvelle valeur du seul RCCM</td><td>✔ (<code>gb-05</code>) ; audit : intégration ✔</td><td></td></tr>
+<tr><td>7</td><td><strong>Nouvelle habilitation</strong></td><td>« Nouvelle habilitation », chercher « comptable », choisir la personne, portée « Une société », Investudy SARL.</td><td>Personne trouvée avec son nom et son e-mail ; « Habilitation accordée à … sur Investudy SARL. » ; ligne « Active » avec le nom</td><td>✔ (2026-12-20, <code>gb-06</code>, <code>gb-07</code>)</td><td></td></tr>
+<tr><td>8</td><td><strong>Effet de l'habilitation</strong></td><td>Se connecter avec <code>comptable@</code>, ouvrir « Plan de comptes ».</td><td>Investudy SARL seulement, avec les comptes copiés ; Investally n'est plus proposée</td><td>✔ (<code>gb-10</code>)</td><td></td></tr>
+<tr><td>9</td><td><strong>Retrait</strong></td><td>« Retirer » sur une habilitation, confirmer ; cocher « Afficher les habilitations retirées ».</td><td>Fenêtre de confirmation qui explique l'effet ; « Habilitation de … retirée. » ; ligne « Retirée le … »</td><td>✔ (<code>gb-08</code>, <code>gb-09</code>)</td><td></td></tr>
+<tr><td>10</td><td><strong>Service des comptes arrêté</strong></td><td>Arrêter le service des comptes pendant une session ouverte, recharger.</td><td>« Le service des comptes ne répond pas : les personnes sont désignées par leur identifiant de compte. » ; la recherche affiche un refus clair</td><td>☐ (intégration : ✔)</td><td></td></tr>
+<tr><td>11</td><td><strong>Sans droit</strong></td><td>Ouvrir <code>/societes</code> avec <code>comptable@</code>.</td><td>Le seul message « Votre compte n'a pas le droit de gérer les sociétés du groupe. »</td><td>☐ (API : 403 ✔)</td><td></td></tr>
+<tr><td>12</td><td><strong>Accessibilité</strong></td><td>Clavier seul, puis lecteur d'écran (NVDA ou Narrateur).</td><td>Fenêtres nommées, champs étiquetés avec leur aide en description, choix de la personne et de la portée en groupes de boutons radio avec légende, refus annoncés</td><td>☐ lecteur d'écran</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>✅ axe-core 4.10.2 (WCAG 2.0 à 2.2, A et AA, pile jetable, 2026-12-20) : liste, nouvelle société, refus, société créée, fiche, nouvelle habilitation, confirmation du retrait, habilitations retirées : <strong>aucune violation</strong>.</li><li>Champs étiquetés ; textes d'aide hors du libellé, reliés par <code>aria-describedby</code> ; refus annoncés (<code>role="alert"</code>), actions annoncées (<code>role="status"</code>) ; retrait par la fenêtre commune <code>ConfirmDialog</code>. ☐ Lecteur d'écran à jouer.</li></ul>
+<h2>Tests automatisés</h2>
+<ul><li><code>apps/finance-web/test/societes.test.ts</code> : longueurs de la fiche, contrôle avant l'envoi, dates de l'exercice, libellés, garde de l'écran et confirmation du retrait.</li><li><code>apps/finance-web/test/finance-web.test.ts</code> : entrée de menu derrière <code>finance.companies.manage</code>.</li><li><code>apps/finance-api/test/societes-groupe.integration.spec.ts</code> et <code>groupe-habilitations.integration.spec.ts</code> : API, copie, transaction, audit, droits, périmètre, noms des personnes.</li></ul></main></body></html>

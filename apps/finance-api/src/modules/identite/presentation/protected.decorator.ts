@@ -73,7 +73,7 @@ export class PermissionGuard implements CanActivate {
     const minScope = this.reflector.get<ScopeName | undefined>(MIN_SCOPE_KEY, context.getHandler());
     await this.autorisation.exiger(access, permission, actorContextFrom(request, request.actor), minScope);
     request.access = access;
-    const perimetre = await this.perimetres.pour(request.actor.userId);
+    const perimetre = await this.perimetres.pour(request.actor.userId, request.actor.droits);
     request.perimetre = perimetre;
     const dossierId = request.params?.dossierId;
     if (dossierId !== undefined && UUID.test(dossierId) && !this.perimetres.couvre(perimetre, dossierId)) {

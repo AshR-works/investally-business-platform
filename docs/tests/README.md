@@ -8,7 +8,7 @@
 3. **Un écart** : le noter dans la section « Écarts constatés » de la fiche ; il devient un défaut (charte, § 10).
 4. **Mise à jour** : un lot qui modifie un écran met à jour sa fiche d'interface ; la fiche de session d'un nouveau lot est créée à partir de sa recette (`docs/SPRINT-*-RECETTE.md`).
 
-## Fiches d'interface (77)
+## Fiches d'interface (78)
 
 | N° | Écran | Route | Lots | Dernière exécution |
 |---|---|---|---|---|
@@ -89,8 +89,9 @@
 | 75 | [Écritures (Finance)](interfaces/75-ecritures-finance.md) | `/ecritures` (`apps/finance-web`) | R1c-1, R1c-2 | |
 | 76 | [Éditions (Finance)](interfaces/76-editions-finance.md) | `/editions` (`apps/finance-web`) | R1d, R1d-2 | |
 | 77 | [Codes de taxe (Finance)](interfaces/77-codes-taxe-finance.md) | `/taxes` (`apps/finance-web`) | R1e-1b | 2026-12-18 (en partie) |
+| 78 | [Sociétés du groupe (Finance)](interfaces/78-societes-du-groupe-finance.md) | `/societes` (`apps/finance-web`) | G-b | 2026-12-20 (en partie) |
 
-## Fiches de session (70)
+## Fiches de session (71)
 
 | Session | Intitulé | Étiquette | Vérifications | Dernière exécution |
 |---|---|---|---|---|
@@ -162,7 +163,8 @@
 | [fin-r1e2b](sessions/fin-r1e2b.md) | R1e-2b — saisie de la ligne de taxe à l'écran | `r1e2b-validated` | 7 | 2026-12-20 |
 | [fin-r1e3](sessions/fin-r1e3.md) | R1e-3 — tenue des codes de taxe et tolérance réglable | `r1e3-validated` | 7 | 2026-12-20 |
 | [fin-r1f1](sessions/fin-r1f1.md) | R1f-1 — saisie rapide des pièces | `r1f1-validated` | 6 | 2026-12-20 |
-| [fin-ga](sessions/fin-ga.md) | G-a — groupe Investally : rattachement et habilitations | — | 8 | 2026-12-21 |
+| [fin-ga](sessions/fin-ga.md) | G-a — groupe Investally : rattachement et habilitations | `ga-validated` | 8 | 2026-12-21 |
+| [fin-gb](sessions/fin-gb.md) | G-b — sociétés du groupe : création, fiche d'identité, habilitations à l'écran | — | 10 | 2026-12-20 |
 | [rejeu-2026-11-27](sessions/rejeu-2026-11-27.md) | Rejeu isolé des suites `idor-contract` et `seed-demo` (2026-11-27) | — | — | 2026-11-27 |
 
 ## Remarques

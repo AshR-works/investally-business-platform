@@ -1,12 +1,12 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsUUID } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { actorContextFrom } from '@investally/noyau';
 import type { RequestLike } from '@investally/noyau';
 import { CurrentActor, Protected } from '../../identite';
 import type { AuthenticatedActor, Portee } from '../../identite';
 import { HabilitationsService } from '../application/habilitations.service';
-import type { HabilitationVue } from '../application/ports';
+import type { HabilitationVue, PersonneVue } from '../application/ports';
 
 class NouvelleHabilitationDto {
   @IsUUID()
@@ -20,9 +20,15 @@ class NouvelleHabilitationDto {
   dossierId?: string | null;
 }
 
+class RecherchePersonnesDto {
+  @IsString()
+  @MaxLength(100)
+  recherche!: string;
+}
+
 /**
  * Habilitations sur les sociétés du groupe (D124, ADR-0025) : réservées à l'administrateur des comptes et au compte de secours
- * (`finance.companies.manage`). L'écran viendra avec la création des sociétés (G-b).
+ * (`finance.companies.manage`). Écran « Sociétés du groupe » (G-b) : liste avec le nom des personnes, recherche d'une personne.
  */
 @ApiTags('Sociétés du groupe')
 @Controller('habilitations')
@@ -31,8 +37,14 @@ export class HabilitationsController {
 
   @Get()
   @Protected('finance.companies.manage')
-  lister(): Promise<HabilitationVue[]> {
+  lister(): Promise<{ habilitations: HabilitationVue[]; nomsDisponibles: boolean }> {
     return this.service.lister();
+  }
+
+  @Get('personnes')
+  @Protected('finance.companies.manage')
+  personnes(@Query() query: RecherchePersonnesDto): Promise<PersonneVue[]> {
+    return this.service.rechercherPersonnes(query.recherche);
   }
 
   @Post()

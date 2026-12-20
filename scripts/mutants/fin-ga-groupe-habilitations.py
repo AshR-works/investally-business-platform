@@ -31,7 +31,7 @@ M = [
  ('B6 base : suppression', SQL, "  IF TG_OP = 'DELETE' THEN\n    RAISE", "  IF TG_OP = 'DELETE' THEN\n    RETURN OLD;\n    RAISE", INTEG),
  ('B7 base : retrait annulé', SQL, "  IF OLD.retiree_le IS NOT NULL THEN", "  IF false THEN", INTEG),
  ('P1 garde : société non vérifiée', GARDE, "UUID.test(dossierId) && !this.perimetres.couvre(perimetre, dossierId)", "UUID.test(dossierId) && false", INTEG),
- ('P2 règle : groupe pour tous', REGLE, "if (habilitations.some((h) => h.portee === 'GROUPE')) return { groupe: true };", "return { groupe: true };", JEST),
+ ('P2 règle : groupe pour tous', REGLE, "if (gereLeGroupe || habilitations.some((h) => h.portee === 'GROUPE')) return { groupe: true };", "return { groupe: true };", JEST),
  ('P3 règle : tête de groupe toujours ajoutée', REGLE, "new Set(societes.length > 0 ? societes : tetesDeGroupe)", "new Set([...societes, ...tetesDeGroupe])", JEST),
  ('P4 service : têtes de groupe oubliées sans habilitation', SERVICE_P, "habilitations.length > 0 ? [] : await this.source.tetesDeGroupe()", "[]", INTEG),
  ('P5 garde : identifiant mal formé jugé par le périmètre', GARDE, "dossierId !== undefined && UUID.test(dossierId) &&", "dossierId !== undefined &&", INTEG),

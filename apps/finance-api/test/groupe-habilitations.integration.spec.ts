@@ -6,14 +6,17 @@ import { TestApp } from './support/test-app';
 
 const describeDb = process.env.DATABASE_URL && process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
 
-/** Rôles qui couvrent toutes les routes comptables (lecture, saisie, validation, exports, contrôle, création de compte). */
-const TOUT_FINANCE = [RoleCode.FinManager, RoleCode.FinAccountant, RoleCode.FinController, RoleCode.AccountsAdmin];
+/**
+ * Rôles Finance qui couvrent toutes les routes comptables (lecture, saisie, validation, exports, contrôle). Pas l'administrateur
+ * des comptes : il gère les sociétés et voit donc tout le groupe (D127).
+ */
+const TOUT_FINANCE = [RoleCode.FinManager, RoleCode.FinAccountant, RoleCode.FinController];
 
 /**
  * Toutes les routes qui portent une société dans l'adresse. Le test « aucune route oubliée » compare cette liste aux routes
  * réellement servies par l'API : une nouvelle route `:dossierId` doit y être ajoutée, donc éprouvée.
  */
-const ROUTES_SOCIETE: ReadonlyArray<{ methode: 'GET' | 'POST' | 'PUT' | 'DELETE'; chemin: string; corps?: unknown }> = [
+const ROUTES_SOCIETE: ReadonlyArray<{ methode: 'GET' | 'POST' | 'PUT' | 'DELETE'; chemin: string; corps?: unknown; gestion?: true }> = [
   { methode: 'GET', chemin: '/dossiers/:dossierId' },
   { methode: 'GET', chemin: '/dossiers/:dossierId/exercices' },
   { methode: 'POST', chemin: '/dossiers/:dossierId/exercices', corps: {} },
@@ -30,7 +33,10 @@ const ROUTES_SOCIETE: ReadonlyArray<{ methode: 'GET' | 'POST' | 'PUT' | 'DELETE'
   { methode: 'GET', chemin: '/dossiers/:dossierId/editions/journal' },
   { methode: 'GET', chemin: '/dossiers/:dossierId/editions/:edition/:format' },
   { methode: 'GET', chemin: '/dossiers/:dossierId/comptes' },
-  { methode: 'POST', chemin: '/dossiers/:dossierId/comptes', corps: {} },
+  // Réservées à qui gère les sociétés, qui voit tout le groupe (D127) : refusées (403) aux rôles Finance avant le périmètre.
+  { methode: 'POST', chemin: '/dossiers/:dossierId/comptes', corps: {}, gestion: true },
+  { methode: 'PUT', chemin: '/societes/:dossierId/identite', corps: {}, gestion: true },
+  { methode: 'GET', chemin: '/societes/:dossierId' },
   { methode: 'GET', chemin: '/dossiers/:dossierId/taxes' },
   { methode: 'POST', chemin: '/dossiers/:dossierId/taxes', corps: {} },
   { methode: 'POST', chemin: '/dossiers/:dossierId/taxes/:codeId/versions', corps: {} },
@@ -152,7 +158,8 @@ describeDb('Groupe Investally : rattachement et habilitations (G-a)', () => {
       expect((await appel('GET', token, `/dossiers/${tete}/exercices`)).status).toBe(200);
       for (const route of ROUTES_SOCIETE) {
         const res = await appel(route.methode, token, adresse(route.chemin, filiale), route.corps);
-        expect({ route: `${route.methode} ${route.chemin}`, statut: res.status }).toEqual({ route: `${route.methode} ${route.chemin}`, statut: 404 });
+        const attendu = route.gestion ? 403 : 404;
+        expect({ route: `${route.methode} ${route.chemin}`, statut: res.status }).toEqual({ route: `${route.methode} ${route.chemin}`, statut: attendu });
       }
       const liste = (await appel('GET', token, '/dossiers')).body as Array<{ id: string }>;
       expect(liste.map((d) => d.id)).toContain(tete);
@@ -162,6 +169,17 @@ describeDb('Groupe Investally : rattachement et habilitations (G-a)', () => {
         [filiale, userId],
       );
       expect(refus[0].n).toBeGreaterThan(0);
+    });
+
+    it('qui gère les sociétés voit tout le groupe sans habilitation (D127)', async () => {
+      const tete = await societe('Investally (essai gestionnaire)');
+      const filiale = await societe('Investudy (essai gestionnaire)', tete);
+      for (const role of [RoleCode.AccountsAdmin, RoleCode.EmergencyAdmin]) {
+        const { token } = await personne([role]);
+        expect((await appel('GET', token, `/dossiers/${filiale}/comptes`)).status).toBe(200);
+        expect((await appel('GET', token, `/societes/${filiale}`)).status).toBe(200);
+        expect(((await appel('GET', token, '/dossiers')).body as Array<{ id: string }>).map((d) => d.id)).toEqual(expect.arrayContaining([tete, filiale]));
+      }
     });
 
     it('un identifiant mal formé reste refusé par la validation de la route (400), pas par le périmètre', async () => {
@@ -258,7 +276,7 @@ describeDb('Groupe Investally : rattachement et habilitations (G-a)', () => {
       expect((await appel('POST', admin.token, '/habilitations', { personneId: 'pas-un-identifiant', portee: 'GROUPE' })).status).toBe(400);
       expect((await appel('POST', admin.token, '/habilitations', { personneId: admin.userId, portee: 'GROUPE' })).status).toBe(400);
 
-      const liste = (await appel('GET', admin.token, '/habilitations')).body as Array<{ id: string }>;
+      const liste = ((await appel('GET', admin.token, '/habilitations')).body as { habilitations: Array<{ id: string }> }).habilitations;
       expect(liste.map((h) => h.id)).toContain(accordee.body.id);
 
       const retrait = await appel('POST', admin.token, `/habilitations/${accordee.body.id}/retrait`);

@@ -13,7 +13,7 @@ export interface FinanceNavItem {
 
 /**
  * Menu de l'application Finance (D100, R1a-1) : l'accueil, puis une entrée par module comptable, chacune derrière son propre droit
- * (dossier et exercices : R1b-2 ; écritures : R1c, D111 ; éditions : R1d ; plan de comptes : R1b-1, D109 ; codes de taxe : R1e-1b, D118) ; aucune autre plateforme n'est listée ici (IW-1, D82).
+ * (dossier et exercices : R1b-2 ; écritures : R1c, D111 ; éditions : R1d ; plan de comptes : R1b-1, D109 ; codes de taxe : R1e-1b, D118 ; sociétés du groupe et habilitations : G-b, D127) ; aucune autre plateforme n'est listée ici (IW-1, D82).
  */
 export const FINANCE_NAV: readonly FinanceNavItem[] = [
   { id: 'accueil', label: 'Accueil', href: '/', icon: 'grid', permission: 'finance.workspace.read' },
@@ -22,6 +22,7 @@ export const FINANCE_NAV: readonly FinanceNavItem[] = [
   { id: 'editions', label: 'Éditions', href: '/editions', icon: 'chart', permission: 'finance.report.read' },
   { id: 'plan-comptable', label: 'Plan de comptes', href: '/plan-comptable', icon: 'doc', permission: 'finance.accounts.read' },
   { id: 'taxes', label: 'Codes de taxe', href: '/taxes', icon: 'card', permission: 'finance.taxes.read' },
+  { id: 'societes', label: 'Sociétés du groupe', href: '/societes', icon: 'building', permission: 'finance.companies.manage' },
 ];
 
 /** Entrées du menu visibles pour ce profil. */

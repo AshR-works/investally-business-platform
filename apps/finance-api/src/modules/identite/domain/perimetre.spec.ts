@@ -38,4 +38,8 @@ describe('périmètre dans le groupe (D124, ADR-0025)', () => {
     const p = perimetreDe([{ portee: 'SOCIETE', dossierId: FILIALE }], [TETE]);
     expect(dansLePerimetre(p, [{ d: TETE }, { d: FILIALE }], (x) => x.d)).toEqual([{ d: FILIALE }]);
   });
+  it('ouvre tout le groupe à qui gère les sociétés, même sans habilitation (D127)', () => {
+    expect(perimetreDe([], ['tete'], true)).toEqual({ groupe: true });
+    expect(perimetreDe([{ portee: 'SOCIETE', dossierId: 'f' }], ['tete'], true)).toEqual({ groupe: true });
+  });
 });

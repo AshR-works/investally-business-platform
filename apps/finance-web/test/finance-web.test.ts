@@ -88,7 +88,7 @@ const profile = (grants: [string, 'OWN' | 'TEAM' | 'ALL'][]): Profile => ({
 });
 
 describe('menu de l’application Finance (D100, R1a-1)', () => {
-  it('chaque entrée derrière son droit : accueil, dossier et exercices (R1b-2), écritures (R1c), éditions (R1d), plan de comptes (R1b-1), codes de taxe (R1e-1b)', () => {
+  it('chaque entrée derrière son droit : accueil, dossier et exercices (R1b-2), écritures (R1c), éditions (R1d), plan de comptes (R1b-1), codes de taxe (R1e-1b), sociétés du groupe (G-b)', () => {
     expect(FINANCE_NAV.map((i) => [i.id, i.href, i.permission])).toEqual([
       ['accueil', '/', 'finance.workspace.read'],
       ['exercices', '/exercices', 'finance.fiscalyear.read'],
@@ -96,6 +96,7 @@ describe('menu de l’application Finance (D100, R1a-1)', () => {
       ['editions', '/editions', 'finance.report.read'],
       ['plan-comptable', '/plan-comptable', 'finance.accounts.read'],
       ['taxes', '/taxes', 'finance.taxes.read'],
+      ['societes', '/societes', 'finance.companies.manage'],
     ]);
     expect(visibleNav(profile([['finance.workspace.read', 'ALL']])).map((i) => i.id)).toEqual(['accueil']);
     expect(
