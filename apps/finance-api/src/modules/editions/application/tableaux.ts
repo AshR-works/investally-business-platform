@@ -1,5 +1,5 @@
 import { solde } from '../domain/editions';
-import type { Balance, CompteGrandLivre, Journal } from '../domain/editions';
+import type { Balance, CompteGrandLivre, Journal, Montants } from '../domain/editions';
 
 /**
  * Tableau neutre d'une édition (R1d-2, D112) : une seule source pour le CSV, le PDF et le classeur Excel, qui ne peuvent donc pas
@@ -50,11 +50,12 @@ export function tableauBalance(b: Balance): Tableau {
       m('Solde créditeur'),
     ],
     lignes: [
+      // Un sous-total (R1g, D133) s'imprime comme un total et ne compte pas dans le report de page ; un regroupement, comme un compte.
       ...b.lignes.map((l) =>
         ligne(
-          'detail',
+          l.genre === 'sous-total' ? 'total' : 'detail',
           [l.numero, l.libelle, l.anterieur.debit, l.anterieur.credit, l.periode.debit, l.periode.credit, l.soldeDebiteur, l.soldeCrediteur],
-          true,
+          l.genre !== 'sous-total',
         ),
       ),
       ligne('total', ['', 'Total général', t.anterieur.debit, t.anterieur.credit, t.periode.debit, t.periode.credit, t.soldesDebiteurs, t.soldesCrediteurs]),
@@ -63,9 +64,17 @@ export function tableauBalance(b: Balance): Tableau {
   };
 }
 
-export function tableauGrandLivre(comptes: readonly CompteGrandLivre[], du: string): Tableau {
+/** Total d'une racine du grand livre (R1g, D133), en dernière ligne. */
+export interface RacineGrandLivre {
+  racine: string;
+  intitule: string | null;
+  totalPeriode: Montants;
+  soldeFinal: { debiteur: number; crediteur: number };
+}
+
+export function tableauGrandLivre(comptes: readonly CompteGrandLivre[], du: string, racine?: RacineGrandLivre): Tableau {
   const m = (libelle: string, cumul: boolean): Colonne => ({ libelle, montant: true, cumul, largeur: 10 });
-  return {
+  const t: Tableau = {
     colonnes: [
       { libelle: 'Compte', largeur: 7 },
       { libelle: 'Intitulé du compte', largeur: 14 },
@@ -115,6 +124,22 @@ export function tableauGrandLivre(comptes: readonly CompteGrandLivre[], du: stri
       ];
     }),
   };
+  if (racine)
+    t.lignes.push(
+      ligne('total', [
+        racine.racine,
+        racine.intitule ?? '',
+        '',
+        '',
+        '',
+        `Total de la racine ${racine.racine}`,
+        racine.totalPeriode.debit,
+        racine.totalPeriode.credit,
+        racine.soldeFinal.debiteur,
+        racine.soldeFinal.crediteur,
+      ]),
+    );
+  return t;
 }
 
 export function tableauJournal(j: Journal): Tableau {

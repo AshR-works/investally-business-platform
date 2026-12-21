@@ -33,6 +33,11 @@ Pile neuve avec le plan déposé. Les 20 pièces du jeu d'essai corrigé sont sa
 | 17 | **Brouillon déséquilibré** (RAF-2) | Un brouillon à une seule ligne, édition provisoire. | « Balance déséquilibré(e) : un brouillon au moins n'est pas équilibré ; il ne pourra pas être validé en l'état. » ; l'édition normale reste équilibrée | ☐ (intégration : ✔) | |
 | 18 | **Exports provisoires** (RAF-2) | Avec `comptable@`, édition provisoire, exporter en CSV, PDF et Excel. | Fichiers `finance-…-provisoire-….csv/pdf/xlsx` ; PDF : titre « … provisoire » et mention rouge « PROVISOIRE : comprend des brouillons non validés … » sur **chaque** page ; Excel : mention en ligne 4 et « PROVISOIRE » en en-tête d'impression ; audit avec « provisoire » | ☐ (intégration et unitaires : ✔) | |
 | 19 | **Case décochée par défaut** (RAF-2) | Ouvrir l'écran, recharger. | Case décochée ; décocher après l'affichage ne change pas ce qui est montré tant qu'on n'a pas réaffiché | ☐ (Vitest : ✔) | |
+| 20 | **Comptes sans mouvement** (R1g, D133) | Balance, cocher « Comptes sans mouvement (comptes actifs du plan, à zéro) », « Afficher ». | Les comptes actifs du plan sans écriture apparaissent à zéro ; un compte désactivé n'apparaît pas ; totaux inchangés ; avec une classe, seulement ceux de la classe | ☐ (intégration : ✔) | |
+| 21 | **Sous-totaux** (R1g) | Balance, niveau « Comptes avec sous-totaux ». | Sous chaque racine à deux chiffres, une ligne en gras « Total 52 : … » (intitulé du compte 520000 s'il existe au plan, sinon « Comptes 52 ») ; sous chaque classe, « Total classe 5 : Comptes de trésorerie » ; total général inchangé | ☐ (intégration : ✔) | |
+| 22 | **Balance regroupée** (R1g) | Niveau « Regroupée par racine », racine de 3 chiffres. | Une ligne par racine (521, 571…), sans le détail des comptes ; badge « Balance équilibré(e) » ; total général identique à la balance par comptes | ☐ (intégration : ✔) | |
+| 23 | **Grand livre par racine** (R1g) | Grand livre, racine 52. | Les champs « Du compte » et « Au compte » se grisent ; seuls les comptes 52… ; en bas, « Total de la racine 52 : report …, période …, solde … » | ☐ (intégration : ✔) | |
+| 24 | **Exports des compléments** (R1g) | Avec `comptable@`, exporter la balance avec sous-totaux en CSV, la balance regroupée en Excel, le grand livre par racine en PDF. | Sous-totaux en gras (PDF, Excel) et hors du report de page ; « Regroupée par racine de 3 chiffres » ou « Racine 52 » dans l'en-tête ; dernière ligne « Total de la racine 52 » ; audit avec le niveau ou la racine | ☐ (intégration : ✔) | |
 | 14 | **Marges du cadre** (défaut du 2026-12-15) | Afficher le grand livre (cinq filtres). | Filtres, boutons et tableau à distance du bord du cadre ; la date de l'exercice n'est pas coupée | ✅ capture `04-comptable-10` du 2026-12-15 (pile jetable) | |
 
 ## Accessibilité
@@ -41,7 +46,7 @@ Pile neuve avec le plan déposé. Les 20 pièces du jeu d'essai corrigé sont sa
 - ☐ Audit automatisé : non joué (le script d'audit des plateformes ne connaît pas encore l'application Finance).
 
 ## Tests automatisés qui couvrent cet écran
-- `apps/finance-web/test/finance-web.test.ts`, bloc « éditions » : période par défaut, adresse et filtres, solde signé, droit d'export, impression, édition provisoire (RAF-2).
+- `apps/finance-web/test/finance-web.test.ts`, bloc « éditions » : période par défaut, adresse et filtres, solde signé, droit d'export, impression, édition provisoire (RAF-2), compléments (R1g : niveau, racine, comptes sans mouvement).
 - `apps/finance-api/src/modules/editions/infrastructure/documents/generateur-bureautique.spec.ts` : mention « PROVISOIRE » sur chaque page du PDF et en tête du classeur.
 - `apps/finance-api/test/editions.integration.spec.ts` : calculs sur base réelle, CSV, audit, droits, erreurs.
 - `apps/finance-api/src/modules/editions/domain/editions.spec.ts`.

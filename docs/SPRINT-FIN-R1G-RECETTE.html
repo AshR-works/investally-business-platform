@@ -1,0 +1,50 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>R1g — Compléments d&#x27;éditions : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>R1g — Compléments d'éditions : recette</h1>
+<p><em>Branche <code>sprint/fin-r1g-editions</code> · 2026-12-21 · valeurs par défaut D133 (à confirmer par la direction produit et le RAF) · en application de D114 · lot précédent : <a href="SPRINT-FIN-MODELES-RECETTE.html">modèles d'écritures</a> (<code>modeles-validated</code>)</em></p>
+<p>L'arbitrage D114 met dans R1 trois compléments relevés dans l'application du RAF : la <strong>balance regroupée ou par classe</strong>, les <strong>comptes sans mouvement</strong> et le <strong>grand livre par racine</strong>. La balance se filtrait déjà par classe et le grand livre par plage de comptes ; il manquait les regroupements, les sous-totaux, les comptes du plan sans écriture et le total d'une racine.</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Niveau de détail de la balance</strong> (<code>niveau</code> : <code>comptes</code>, <code>sous-totaux</code> ou <code>regroupee</code> ; <code>longueurRacine</code> : 2, 3 ou 4)</td><td>« Comptes » : la balance d'avant, inchangée (par défaut). « Comptes avec sous-totaux » : sous chaque racine à deux chiffres, une ligne « Total 52 : … », puis sous chaque classe « Total classe 5 : Comptes de trésorerie ». « Regroupée par racine » : une ligne par racine de 2, 3 ou 4 chiffres (2 par défaut), sans le détail des comptes. Une longueur de racine hors balance regroupée : 400.</td></tr>
+<tr><td><strong>Totaux inchangés</strong></td><td>Sous-totaux et regroupements additionnent les soldes débiteurs d'un côté et créditeurs de l'autre, sans compensation dans la racine, comme le total général : le total et l'équilibre sont les mêmes à tous les niveaux.</td></tr>
+<tr><td><strong>Intitulés</strong></td><td>Classe : intitulé SYSCOHADA. Racine : intitulé du compte du plan qui porte ce numéro ou ce numéro complété de zéros (52 → 520000), sinon « Comptes 52 ».</td></tr>
+<tr><td><strong>Comptes sans mouvement</strong> (<code>sansMouvement=true</code>)</td><td>Case décochée par défaut. Cochée : les comptes <strong>actifs</strong> du plan sans écriture jusqu'à la fin de la période s'ajoutent à zéro, dans la classe choisie ; un compte désactivé n'apparaît que s'il a des mouvements.</td></tr>
+<tr><td><strong>Grand livre par racine</strong> (<code>racine=401</code>)</td><td>Tous les comptes qui commencent par ces chiffres, puis une dernière ligne « Total de la racine » (report, période, solde). Remplace la plage de comptes : les deux ensemble, 400 ; à l'écran, les champs de la plage se grisent.</td></tr>
+<tr><td><strong>Exports</strong></td><td>CSV, PDF et Excel tirés du même tableau : sous-totaux en gras et <strong>hors du report de page</strong> du PDF ; « Comptes avec sous-totaux », « Regroupée par racine de 3 chiffres », « Comptes sans mouvement compris » ou « Racine 52 (…) » dans l'en-tête ; niveau, longueur, case ou racine dans la ligne d'audit « EXPORT ».</td></tr>
+<tr><td><strong>Droits</strong></td><td>Aucun droit nouveau, aucune table nouvelle, aucune migration : <code>finance.report.read</code> pour lire, <code>finance.report.export</code> pour exporter, périmètre des sociétés (G-a) inchangé.</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-21)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Intégration (base jetable, <code>node apps/finance-api/scripts/test-db.mjs</code>)</td><td><strong>163 / 163</strong>, dont 3 nouveaux : balance (comptes sans mouvement, compte désactivé absent, sous-totaux et leurs intitulés, regroupée à 3 et 2 chiffres, totaux inchangés, 400 sur les valeurs refusées) ; grand livre par racine (comptes, total, intitulé tiré du plan, 400 avec une plage) ; exports (ligne de sous-total du CSV, total de racine, en-tête du classeur, audit).</td></tr>
+<tr><td>Unitaires</td><td>Domaine : sous-totaux égaux à leurs comptes, totaux inchangés, regroupée équilibrée à 2, 3 et 4 chiffres, comptes sans mouvement, total de racine ; tableaux : sous-totaux hors du report de page, regroupements comptés, total de racine en dernière ligne ; écran (Vitest) : adresse de chaque édition, racine à la place de la plage, case et niveau.</td></tr>
+<tr><td>Mutants</td><td><strong>9 / 9 tués</strong> (<code>scripts/mutants/fin-r1g-editions.py</code>) : sous-total compensé, comptes sans mouvement toujours montrés, comptes fermés montrés, racine et plage acceptées ensemble, niveau absent de l'audit, regroupement à deux chiffres quelle que soit la longueur, sous-total compté dans le report de page, racine non envoyée par l'écran, plage envoyée avec la racine.</td></tr>
+<tr><td>Navigateur (pile jetable, ports décalés de 200, écritures fictives semées en base)</td><td>Avec <code>comptable@</code> : balance avec sous-totaux (« Total 40 : Fournisseurs et comptes rattachés » tiré du compte 400000, « Total 52 : Comptes 52 », sous-totaux de classe en gras, total général inchangé à 8 350 000) ; balance regroupée à 3 chiffres avec les comptes sans mouvement (racines 443, 552, 571, 622 à zéro, compte fermé 609000 absent, « Balance équilibré(e) ») ; grand livre racine 40 (trois comptes, « Total de la racine 40 (…) : … solde 450 000 C », plage de comptes grisée). Captures non conservées.</td></tr>
+<tr><td>PDF</td><td>Balance avec sous-totaux de 60 comptes fictifs générée par le code compilé et relue à l'œil : sous-totaux en gras, « À reporter » en pied de page qui ne compte que les comptes (435 000), trois pages. Les exports CSV et Excel sont vérifiés par l'intégration, pas ouverts à l'œil.</td></tr>
+<tr><td>Qualité et non-régression</td><td><code>pnpm run ci</code> : types, architecture (dependency-cruiser), mise en forme et ESLint <strong>verts</strong> ; tests verts dans tous les paquets (<code>finance-api</code> 219, <code>finance-web</code> 92, <code>comptes-api</code> 496, <code>rh-api</code> 249, <code>web</code> 864, <code>acces</code> 58, <code>hr-web</code>, <code>admin-web</code>), sauf <code>apps/api</code> dont Jest ne trouve aucun test dans ce dossier de travail (chemin contenant <code>.claude</code>, défaut connu), paquet non modifié par le lot ; la CI GitHub le joue.</td></tr>
+<tr><td>Accessibilité</td><td>Non rejouée par axe-core : deux listes de choix, une case et un champ ajoutés, tous nommés par leur étiquette ; l'aide de la racine est liée au champ (<code>aria-describedby</code>).</td></tr>
+</tbody></table></div>
+<h2>Limites connues</h2>
+<ul><li>Dans un plan à six chiffres, une racine de trois chiffres prend l'intitulé du compte complété de zéros : la racine 521 s'appelle « Banque locale » (compte 521000 du plan du RAF) alors qu'elle regroupe toutes les banques locales. Règle par défaut à confirmer par le RAF (D133, point 3).</li><li>Le total de racine du grand livre donne le solde <strong>net</strong> de la racine ; les sous-totaux de la balance gardent les soldes débiteurs et créditeurs séparés (point 2 et point 5 de D133).</li><li>Les intitulés des racines à deux chiffres dépendent du plan : le plan du RAF, à six chiffres, n'a pas toujours de compte 520000 ; la ligne s'appelle alors « Comptes 52 ». Une table des intitulés SYSCOHADA à deux chiffres serait à fournir par le RAF si ce libellé ne suffit pas.</li><li>La balance regroupée n'a pas de sous-total de classe (un seul niveau de regroupement).</li><li>Le grand livre par racine n'a pas de sous-total par racine intermédiaire (par exemple 4011 dans 401) : seulement le total de la racine demandée.</li></ul>
+<h2>Reconstruction</h2>
+<p>Aucune migration. Recompiler l'API et l'écran Finance ; une pile locale existante suffit.</p></main></body></html>

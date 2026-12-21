@@ -1,4 +1,4 @@
-import { balance, controlerPeriode, grandLivre, journal, type Mouvement, solde } from './editions';
+import { balance, controlerPeriode, grandLivre, journal, type Mouvement, presenterBalance, racinesBalance, solde, totalRacine } from './editions';
 
 const ex = { id: 'e', debut: '2026-01-01', fin: '2026-12-31' };
 const m = (compteNumero: string, datePiece: string, debit: number, credit: number, numeroPiece = 'BQ1-2026-000001'): Mouvement => ({
@@ -123,5 +123,100 @@ describe('journal', () => {
     expect(j.pieces.map((p) => p.id)).toEqual(['v1', 'b1', 'b2', 'v2', 'b3']);
     expect(j.parJournal[0]).toEqual({ journal: 'BQ1', pieces: 3, total: { debit: 160, credit: 110 } });
     expect(j.equilibre).toBe(false);
+  });
+});
+
+describe('compléments de balance (R1g, D133)', () => {
+  const c = (numero: string, ad: number, ac: number, pd: number, pc: number) => ({
+    numero,
+    libelle: `Compte ${numero}`,
+    anterieur: { debit: ad, credit: ac },
+    periode: { debit: pd, credit: pc },
+  });
+  const comptes = [
+    c('401100', 0, 500, 200, 0),
+    c('401200', 0, 0, 0, 100),
+    c('409000', 50, 0, 0, 0),
+    c('411000', 300, 0, 0, 0),
+    c('419000', 0, 0, 0, 40),
+    c('521000', 150, 0, 0, 0),
+    c('601000', 0, 0, 40, 0),
+    c('602000', 0, 0, 0, 0),
+    c('101000', 0, 0, 0, 0),
+  ];
+  // Mouvements antérieurs : 500 D, 500 C ; période : 240 D, 140 C. Équilibre forcé par une ligne de banque.
+  const equilibre = [...comptes, c('521100', 0, 0, 0, 100)];
+  const b = balance(equilibre);
+  const somme2 = (l: { soldeDebiteur: number; soldeCrediteur: number }[]) => l.reduce((t, x) => [t[0] + x.soldeDebiteur, t[1] + x.soldeCrediteur], [0, 0]);
+
+  it('comptes sans mouvement : absents par défaut, à zéro sur demande', () => {
+    expect(b.lignes.map((l) => l.numero)).not.toContain('602000');
+    const avec = balance(equilibre, { sansMouvement: true });
+    expect(avec.lignes.map((l) => l.numero)).toEqual(expect.arrayContaining(['101000', '602000']));
+    expect(avec.lignes.find((l) => l.numero === '602000')).toMatchObject({ soldeDebiteur: 0, soldeCrediteur: 0 });
+    expect(avec.totaux).toEqual(b.totaux);
+  });
+
+  it('niveau « comptes » : la balance d’avant, inchangée', () => {
+    expect(presenterBalance(b, 'comptes')).toBe(b);
+    expect(racinesBalance(b.lignes, 'comptes')).toEqual([]);
+  });
+
+  it('sous-totaux : racine à deux chiffres puis classe, égaux à leurs comptes, totaux inchangés', () => {
+    const p = presenterBalance(b, 'sous-totaux', 2, { '40': 'Fournisseurs' });
+    expect(p.totaux).toEqual(b.totaux);
+    expect(p.lignes.map((l) => [l.numero, l.genre ?? 'compte'])).toEqual([
+      ['401100', 'compte'],
+      ['401200', 'compte'],
+      ['409000', 'compte'],
+      ['40', 'sous-total'],
+      ['411000', 'compte'],
+      ['419000', 'compte'],
+      ['41', 'sous-total'],
+      ['4', 'sous-total'],
+      ['521000', 'compte'],
+      ['521100', 'compte'],
+      ['52', 'sous-total'],
+      ['5', 'sous-total'],
+      ['601000', 'compte'],
+      ['60', 'sous-total'],
+      ['6', 'sous-total'],
+    ]);
+    const s40 = p.lignes.find((l) => l.numero === '40')!;
+    expect(s40.libelle).toBe('Total 40 : Fournisseurs');
+    expect(p.lignes.find((l) => l.numero === '41')!.libelle).toBe('Total 41 : Comptes 41');
+    expect(p.lignes.find((l) => l.numero === '4')!.libelle).toBe('Total classe 4 : Comptes de tiers');
+    // Sous-total = somme de ses comptes, soldes de chaque côté conservés (pas de compensation).
+    expect(s40).toMatchObject({ anterieur: { debit: 50, credit: 500 }, periode: { debit: 200, credit: 100 }, soldeDebiteur: 50, soldeCrediteur: 400 });
+    // Les comptes seuls redonnent le total général ; les sous-totaux de classe aussi.
+    const classes = p.lignes.filter((l) => l.genre && l.numero.length === 1);
+    expect(somme2(classes)).toEqual([b.totaux.soldesDebiteurs, b.totaux.soldesCrediteurs]);
+    expect(somme2(p.lignes.filter((l) => !l.genre))).toEqual([b.totaux.soldesDebiteurs, b.totaux.soldesCrediteurs]);
+  });
+
+  it('regroupée : une ligne par racine de la longueur choisie, toujours équilibrée', () => {
+    for (const n of [2, 3, 4]) {
+      const p = presenterBalance(b, 'regroupee', n);
+      expect(p.lignes.every((l) => l.genre === 'regroupement' && l.numero.length === n)).toBe(true);
+      expect(p.equilibree).toBe(true);
+      const debits = p.lignes.reduce((t, l) => t + l.anterieur.debit + l.periode.debit, 0);
+      const credits = p.lignes.reduce((t, l) => t + l.anterieur.credit + l.periode.credit, 0);
+      expect(debits).toBe(credits);
+      expect(somme2(p.lignes)).toEqual([b.totaux.soldesDebiteurs, b.totaux.soldesCrediteurs]);
+    }
+    expect(presenterBalance(b, 'regroupee', 3).lignes.map((l) => l.numero)).toEqual(['401', '409', '411', '419', '521', '601']);
+    expect(racinesBalance(b.lignes, 'regroupee', 3)).toEqual(['401', '409', '411', '419', '521', '601']);
+    expect(racinesBalance(b.lignes, 'sous-totaux')).toEqual(['40', '41', '52', '60']);
+  });
+});
+
+describe('total de racine du grand livre (R1g, D133)', () => {
+  it('report, mouvements et solde de tous les comptes de la racine', () => {
+    const gl = grandLivre([m('401100', '2026-10-01', 0, 500), m('401100', '2026-11-03', 200, 0), m('401200', '2026-11-04', 0, 100)], '2026-11-01');
+    expect(totalRacine(gl.comptes)).toEqual({
+      report: { debit: 0, credit: 500 },
+      totalPeriode: { debit: 200, credit: 100 },
+      soldeFinal: { debiteur: 0, crediteur: 400 },
+    });
   });
 });
