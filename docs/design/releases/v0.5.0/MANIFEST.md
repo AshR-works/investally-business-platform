@@ -3,9 +3,9 @@
 | Champ | Valeur |
 |---|---|
 | Version | **0.5.0** |
-| Statut | En revue |
+| Statut | Validée (direction produit, 2026-12-21, PR 189) |
 | Commit de référence | `032e72b` |
-| Étiquette Git | `design-v0.5.0` (à poser à la validation) |
+| Étiquette Git | `design-v0.5.0` (posée sur `032e72b`) |
 | Date de l'instantané | 2026-12-21 |
 | Captures | 46 |
 
