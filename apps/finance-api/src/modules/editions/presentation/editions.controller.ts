@@ -7,8 +7,8 @@ import { actorContextFrom } from '@investally/noyau';
 import { CurrentActor, Protected } from '../../identite';
 import type { AuthenticatedActor } from '../../identite';
 import { EditionsService, FORMATS_EXPORT, type FiltreEdition, type FormatExport, type NomEdition } from '../application/editions.service';
-import type { Portee } from '../application/editions.service';
-import type { Balance, CompteGrandLivre, Journal, Montants } from '../application/ports';
+import type { FormeBalance, Portee, TotalRacine } from '../application/editions.service';
+import type { Balance, CompteGrandLivre, Journal, Montants, NiveauBalance } from '../application/ports';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PREFIXE = /^\d{1,10}$/;
@@ -43,6 +43,26 @@ class EditionQuery {
   @IsOptional()
   @IsIn(['true', 'false'], { message: 'Édition provisoire : true ou false' })
   provisoire?: string;
+
+  /** Balance, niveau de détail (R1g, D133) : comptes (par défaut), comptes avec sous-totaux, ou regroupée par racine. */
+  @IsOptional()
+  @IsIn(['comptes', 'sous-totaux', 'regroupee'], { message: 'Niveau : comptes, sous-totaux ou regroupee' })
+  niveau?: string;
+
+  /** Balance regroupée : racines de 2, 3 ou 4 chiffres (2 par défaut). */
+  @IsOptional()
+  @IsIn(['2', '3', '4'], { message: 'Longueur de racine : 2, 3 ou 4' })
+  longueurRacine?: string;
+
+  /** Balance : « true » ajoute à zéro les comptes actifs du plan sans mouvement (R1g, D133). */
+  @IsOptional()
+  @IsIn(['true', 'false'], { message: 'Comptes sans mouvement : true ou false' })
+  sansMouvement?: string;
+
+  /** Grand livre : les comptes qui commencent par ces chiffres, avec leur total (R1g, D133) ; pas avec une plage de comptes. */
+  @IsOptional()
+  @Matches(PREFIXE, { message: 'Racine : chiffres seulement' })
+  racine?: string;
 }
 
 const filtre = (q: EditionQuery): FiltreEdition => ({
@@ -54,6 +74,10 @@ const filtre = (q: EditionQuery): FiltreEdition => ({
   compteDe: q.compteDe,
   compteA: q.compteA,
   provisoire: q.provisoire === 'true',
+  niveau: q.niveau as NiveauBalance | undefined,
+  longueurRacine: q.longueurRacine ? Number(q.longueurRacine) : undefined,
+  sansMouvement: q.sansMouvement === 'true',
+  racine: q.racine,
 });
 
 const EDITIONS: NomEdition[] = ['balance', 'grand-livre', 'journal'];
@@ -69,7 +93,7 @@ export class EditionsController {
 
   @Get('balance')
   @Protected('finance.report.read')
-  balance(@Param('dossierId', new ParseUUIDPipe()) dossierId: string, @Query() q: EditionQuery): Promise<Balance & Portee> {
+  balance(@Param('dossierId', new ParseUUIDPipe()) dossierId: string, @Query() q: EditionQuery): Promise<Balance & Portee & FormeBalance> {
     return this.service.balance(dossierId, filtre(q));
   }
 
@@ -78,7 +102,7 @@ export class EditionsController {
   grandLivre(
     @Param('dossierId', new ParseUUIDPipe()) dossierId: string,
     @Query() q: EditionQuery,
-  ): Promise<{ comptes: CompteGrandLivre[]; totalPeriode: Montants } & Portee> {
+  ): Promise<{ comptes: CompteGrandLivre[]; totalPeriode: Montants; racine?: TotalRacine } & Portee> {
     return this.service.grandLivre(dossierId, filtre(q));
   }
 

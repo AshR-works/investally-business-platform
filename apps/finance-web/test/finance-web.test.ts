@@ -28,7 +28,7 @@ import {
   lignesDeTaxe,
   tauxDeLaLigne,
 } from '../lib/ecritures';
-import { adresseEdition, DROIT_EXPORTER, FORMATS, periodeParDefaut, phrasePortee, soldeSigne } from '../lib/editions';
+import { adresseEdition, DROIT_EXPORTER, FORMATS, NIVEAUX, periodeParDefaut, phrasePortee, soldeSigne } from '../lib/editions';
 import { dateCourte, debutSuivant, DROIT_OUVRIR, type Exercice, finParDefaut, libelleMois, peutOuvrirEncore } from '../lib/exercices';
 import { adresseComptes, CLASSES, controlerNouveauCompte, DROIT_CREER_COMPTE, DROIT_PLAN, ouiNon } from '../lib/plan-comptable';
 import {
@@ -778,6 +778,29 @@ describe('éditions (R1d)', () => {
     expect(source).toContain('const provisoire = !!resultat?.donnees.provisoire;');
     expect(source).toContain('<Badge tone="neutral">Brouillon</Badge>');
     expect(readFileSync(join(__dirname, '..', 'lib', 'editions.ts'), 'utf8')).toContain("${f.provisoire ? '-provisoire' : ''}");
+  });
+
+  it('compléments (R1g, D133) : niveau, racines et comptes sans mouvement pour la balance seule ; racine du grand livre à la place de la plage', () => {
+    const f = { exercice: 'e', du: '2026-11-01', au: '2026-11-30' };
+    const base = '/dossiers/d/editions/balance?exercice=e&du=2026-11-01&au=2026-11-30';
+    expect(adresseEdition('d', 'balance', { ...f, niveau: 'comptes' as const })).toBe(base);
+    expect(adresseEdition('d', 'balance', { ...f, niveau: 'sous-totaux' as const, longueurRacine: '3' })).toBe(`${base}&niveau=sous-totaux`);
+    expect(adresseEdition('d', 'balance', { ...f, niveau: 'regroupee' as const, longueurRacine: '3', sansMouvement: true }, 'xlsx')).toBe(
+      '/dossiers/d/editions/balance/xlsx?exercice=e&du=2026-11-01&au=2026-11-30&niveau=regroupee&longueurRacine=3&sansMouvement=true',
+    );
+    expect(adresseEdition('d', 'journal', { ...f, niveau: 'regroupee' as const, sansMouvement: true, racine: '40' })).toBe(
+      '/dossiers/d/editions/journal?exercice=e&du=2026-11-01&au=2026-11-30',
+    );
+    expect(adresseEdition('d', 'grand-livre', { ...f, racine: '401', compteDe: '4', compteA: '5' })).toBe(
+      '/dossiers/d/editions/grand-livre?exercice=e&du=2026-11-01&au=2026-11-30&racine=401',
+    );
+    expect(NIVEAUX.map((n) => n.value)).toEqual(['comptes', 'sous-totaux', 'regroupee']);
+    const source = readFileSync(join(__dirname, '../app/(app)/editions/page.tsx'), 'utf8').replace(/\s+/g, ' ');
+    expect(source).toContain('Comptes sans mouvement (comptes actifs du plan, à zéro)');
+    expect(source).toContain("{filtre.niveau === 'regroupee' && (");
+    expect(source).toContain('disabled={!!filtre.racine}');
+    expect(source).toContain("className={l.genre === 'sous-total' ? 'font-semibold' : undefined}");
+    expect(source).toContain('Total de la racine {g.racine.racine}');
   });
 
   it('solde signé : D débiteur, C créditeur', () => {

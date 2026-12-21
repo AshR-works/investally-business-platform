@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ActorContext, DomainError, toCsv } from '@investally/noyau';
 import { AUDIT_RECORDER, AuditAction, AuditRecorder } from '../../audit';
-import { balance, controlerPeriode, grandLivre, journal } from '../domain/editions';
-import type { Balance, CompteGrandLivre, Journal, Montants } from '../domain/editions';
+import { balance, controlerPeriode, grandLivre, journal, presenterBalance, racinesBalance, totalRacine } from '../domain/editions';
+import type { Balance, CompteGrandLivre, Journal, Montants, NiveauBalance } from '../domain/editions';
 import {
   DocumentEdition,
   DossierEdition,
@@ -23,7 +23,33 @@ export interface FiltreEdition extends PeriodeEdition {
   journalId?: string;
   compteDe?: string;
   compteA?: string;
+  /** Balance : niveau de détail (R1g, D133) ; « comptes » par défaut. */
+  niveau?: NiveauBalance;
+  /** Balance regroupée : longueur des racines, 2 par défaut. */
+  longueurRacine?: number;
+  /** Balance : comptes actifs du plan sans mouvement, à zéro (R1g, D133). */
+  sansMouvement?: boolean;
+  /** Grand livre : tous les comptes dont le numéro commence par ces chiffres, avec leur total (R1g, D133). */
+  racine?: string;
 }
+
+/** Total de la racine demandée au grand livre (R1g, D133), avec l'intitulé du compte du plan de ce numéro s'il existe. */
+export interface TotalRacine {
+  racine: string;
+  intitule: string | null;
+  report: Montants;
+  totalPeriode: Montants;
+  soldeFinal: { debiteur: number; crediteur: number };
+}
+
+/** Ce que précise la balance sur sa mise en forme (R1g, D133). */
+export interface FormeBalance {
+  niveau: NiveauBalance;
+  longueurRacine?: number;
+  sansMouvement: boolean;
+}
+
+const LIBELLES_NIVEAU: Record<NiveauBalance, string> = { comptes: 'Comptes', 'sous-totaux': 'Comptes avec sous-totaux', regroupee: 'Regroupée' };
 
 export type NomEdition = 'balance' | 'grand-livre' | 'journal';
 
@@ -87,16 +113,36 @@ export class EditionsService {
     return { provisoire: !!f.provisoire, brouillons: await this.repo.brouillons(dossierId, f.exerciceId, depuisDu ? f.du : null, f.au, journalId) };
   }
 
-  async balance(dossierId: string, f: FiltreEdition): Promise<Balance & Portee> {
+  async balance(dossierId: string, f: FiltreEdition): Promise<Balance & Portee & FormeBalance> {
     await this.periode(dossierId, f);
-    return { ...balance(await this.repo.soldesParCompte(dossierId, f, f.classe)), ...(await this.portee(dossierId, f, false)) };
+    const niveau = f.niveau ?? 'comptes';
+    const longueur = niveau === 'regroupee' ? (f.longueurRacine ?? 2) : undefined;
+    if (f.longueurRacine !== undefined && niveau !== 'regroupee')
+      throw new DomainError('VALIDATION', 'La longueur de racine ne vaut que pour une balance regroupée.');
+    const sansMouvement = !!f.sansMouvement;
+    const brute = balance(await this.repo.soldesParCompte(dossierId, f, f.classe, sansMouvement), { sansMouvement });
+    this.plafond(brute.lignes.length);
+    const intitules = await this.repo.intitulesRacines(dossierId, racinesBalance(brute.lignes, niveau, longueur));
+    return {
+      ...presenterBalance(brute, niveau, longueur, intitules),
+      niveau,
+      ...(longueur ? { longueurRacine: longueur } : {}),
+      sansMouvement,
+      ...(await this.portee(dossierId, f, false)),
+    };
   }
 
-  async grandLivre(dossierId: string, f: FiltreEdition): Promise<{ comptes: CompteGrandLivre[]; totalPeriode: Montants } & Portee> {
+  async grandLivre(dossierId: string, f: FiltreEdition): Promise<{ comptes: CompteGrandLivre[]; totalPeriode: Montants; racine?: TotalRacine } & Portee> {
     await this.periode(dossierId, f);
-    const mouvements = await this.repo.mouvements(dossierId, f, { de: f.compteDe, a: f.compteA }, LIGNES_MAX);
+    if (f.racine && (f.compteDe || f.compteA)) throw new DomainError('VALIDATION', 'Choisissez une racine ou une plage de comptes, pas les deux.');
+    const plage = f.racine ? { de: f.racine, a: f.racine } : { de: f.compteDe, a: f.compteA };
+    const mouvements = await this.repo.mouvements(dossierId, f, plage, LIGNES_MAX);
     this.plafond(mouvements.length);
-    return { ...grandLivre(mouvements, f.du), ...(await this.portee(dossierId, f, false)) };
+    const g = grandLivre(mouvements, f.du);
+    const racine = f.racine
+      ? { racine: f.racine, intitule: (await this.repo.intitulesRacines(dossierId, [f.racine]))[f.racine] ?? null, ...totalRacine(g.comptes) }
+      : undefined;
+    return { ...g, ...(racine ? { racine } : {}), ...(await this.portee(dossierId, f, false)) };
   }
 
   async journal(dossierId: string, f: FiltreEdition): Promise<Journal & Portee> {
@@ -119,11 +165,15 @@ export class EditionsService {
       lignes = b.lignes.length;
       portee = b;
       if (f.classe) precisions.push(`Classe ${f.classe}`);
+      if (b.niveau !== 'comptes')
+        precisions.push(b.niveau === 'regroupee' ? `Regroupée par racine de ${b.longueurRacine} chiffres` : LIBELLES_NIVEAU[b.niveau]);
+      if (b.sansMouvement) precisions.push('Comptes sans mouvement compris');
     } else if (edition === 'grand-livre') {
       const g = await this.grandLivre(dossierId, f);
-      tableau = tableauGrandLivre(g.comptes, f.du);
+      tableau = tableauGrandLivre(g.comptes, f.du, g.racine);
       lignes = g.comptes.reduce((n, c) => n + c.lignes.length, 0);
       portee = g;
+      if (g.racine) precisions.push(`Racine ${g.racine.racine}${g.racine.intitule ? ` (${g.racine.intitule})` : ''}`);
       if (f.compteDe || f.compteA) precisions.push(`Comptes ${f.compteDe ?? 'du début'} à ${f.compteA ?? 'la fin'}`);
     } else {
       const j = await this.journal(dossierId, f);
@@ -172,7 +222,18 @@ export const nomFichier = (edition: NomEdition, f: PeriodeEdition, format: Forma
   `finance-${edition}${provisoire ? '-provisoire' : ''}-${f.du}-au-${f.au}.${format}`;
 
 const filtres = (f: FiltreEdition) =>
-  Object.fromEntries(Object.entries({ classe: f.classe, journalId: f.journalId, compteDe: f.compteDe, compteA: f.compteA }).filter(([, v]) => v));
+  Object.fromEntries(
+    Object.entries({
+      classe: f.classe,
+      journalId: f.journalId,
+      compteDe: f.compteDe,
+      compteA: f.compteA,
+      racine: f.racine,
+      niveau: f.niveau && f.niveau !== 'comptes' ? f.niveau : undefined,
+      longueurRacine: f.longueurRacine,
+      sansMouvement: f.sansMouvement || undefined,
+    }).filter(([, v]) => v),
+  );
 
 const csv = (t: Tableau): string =>
   toCsv(

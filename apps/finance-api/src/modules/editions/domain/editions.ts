@@ -56,9 +56,18 @@ export interface CompteMouvemente {
   periode: Montants;
 }
 
+/**
+ * Genre d'une ligne de balance (R1g, D133) : un compte du plan, un sous-total (de classe ou de racine à deux chiffres) ou une
+ * racine regroupée. Les sous-totaux et les regroupements additionnent les soldes des comptes, débiteurs d'un côté et créditeurs de
+ * l'autre, comme le total général : les totaux ne changent pas avec le niveau de détail.
+ */
+export type GenreLigneBalance = 'compte' | 'sous-total' | 'regroupement';
+
 export interface LigneBalance extends CompteMouvemente {
   soldeDebiteur: number;
   soldeCrediteur: number;
+  /** Absent sur un compte (édition d'avant R1g, inchangée). */
+  genre?: Exclude<GenreLigneBalance, 'compte'>;
 }
 
 export interface Balance {
@@ -68,10 +77,13 @@ export interface Balance {
   equilibree: boolean;
 }
 
-/** Balance des comptes mouvementés, par numéro ; un compte sans aucun mouvement jusqu'à la fin de la période n'y figure pas. */
-export function balance(comptes: readonly CompteMouvemente[]): Balance {
+/**
+ * Balance des comptes, par numéro. Par défaut, un compte sans aucun mouvement jusqu'à la fin de la période n'y figure pas ; avec
+ * `sansMouvement` (R1g, D133), il y figure, à zéro.
+ */
+export function balance(comptes: readonly CompteMouvemente[], options: { sansMouvement?: boolean } = {}): Balance {
   const lignes = comptes
-    .filter((c) => c.anterieur.debit + c.anterieur.credit + c.periode.debit + c.periode.credit > 0)
+    .filter((c) => options.sansMouvement || c.anterieur.debit + c.anterieur.credit + c.periode.debit + c.periode.credit > 0)
     .sort((a, b) => a.numero.localeCompare(b.numero))
     .map((c) => {
       const s = solde(somme(c.anterieur, c.periode));
@@ -86,6 +98,64 @@ export function balance(comptes: readonly CompteMouvemente[]): Balance {
     totaux: { anterieur, periode, soldesDebiteurs, soldesCrediteurs, soldeNet: soldesDebiteurs - soldesCrediteurs },
     equilibree: anterieur.debit === anterieur.credit && periode.debit === periode.credit && soldesDebiteurs === soldesCrediteurs,
   };
+}
+
+/** Niveau de détail de la balance (R1g, D133) : les comptes seuls, les comptes avec sous-totaux, ou une ligne par racine. */
+export type NiveauBalance = 'comptes' | 'sous-totaux' | 'regroupee';
+export const NIVEAUX_BALANCE: readonly NiveauBalance[] = ['comptes', 'sous-totaux', 'regroupee'];
+/** Longueurs de racine d'une balance regroupée ; deux chiffres par défaut. */
+export const LONGUEURS_RACINE: readonly number[] = [2, 3, 4];
+
+/** Intitulés des classes du plan SYSCOHADA révisé. */
+export const CLASSES_SYSCOHADA: Readonly<Record<string, string>> = {
+  '1': 'Comptes de ressources durables',
+  '2': 'Comptes d’actif immobilisé',
+  '3': 'Comptes de stocks',
+  '4': 'Comptes de tiers',
+  '5': 'Comptes de trésorerie',
+  '6': 'Comptes de charges des activités ordinaires',
+  '7': 'Comptes de produits des activités ordinaires',
+  '8': 'Comptes des autres charges et des autres produits',
+  '9': 'Comptes des engagements hors bilan et de la comptabilité analytique',
+};
+
+/** Racines dont la balance a besoin pour nommer ses lignes : à deux chiffres pour les sous-totaux, de la longueur choisie si regroupée. */
+export function racinesBalance(lignes: readonly LigneBalance[], niveau: NiveauBalance, longueur = 2): string[] {
+  if (niveau === 'comptes') return [];
+  const n = niveau === 'regroupee' ? longueur : 2;
+  return [...new Set(lignes.map((l) => l.numero.slice(0, n)))];
+}
+
+const cumuler = (numero: string, libelle: string, genre: 'sous-total' | 'regroupement', lignes: readonly LigneBalance[]): LigneBalance => ({
+  numero,
+  libelle,
+  genre,
+  anterieur: lignes.reduce((t, l) => somme(t, l.anterieur), ZERO),
+  periode: lignes.reduce((t, l) => somme(t, l.periode), ZERO),
+  soldeDebiteur: lignes.reduce((t, l) => t + l.soldeDebiteur, 0),
+  soldeCrediteur: lignes.reduce((t, l) => t + l.soldeCrediteur, 0),
+});
+
+const parRacine = (lignes: readonly LigneBalance[], n: number): [string, LigneBalance[]][] => {
+  const groupes = new Map<string, LigneBalance[]>();
+  for (const l of lignes) groupes.set(l.numero.slice(0, n), [...(groupes.get(l.numero.slice(0, n)) ?? []), l]);
+  return [...groupes.entries()];
+};
+
+/**
+ * Lignes d'une balance au niveau de détail demandé (R1g, D133), sans toucher à ses totaux. « sous-totaux » : sous chaque racine à
+ * deux chiffres, son total, puis sous chaque classe, le sien. « regroupee » : une ligne par racine de `longueur` chiffres. Une racine
+ * prend l'intitulé donné par `intitules` (compte du plan de ce numéro), sinon « Comptes 40 ».
+ */
+export function presenterBalance(b: Balance, niveau: NiveauBalance, longueur = 2, intitules: Readonly<Record<string, string>> = {}): Balance {
+  const nom = (racine: string) => intitules[racine] ?? `Comptes ${racine}`;
+  if (niveau === 'comptes') return b;
+  if (niveau === 'regroupee') return { ...b, lignes: parRacine(b.lignes, longueur).map(([r, liste]) => cumuler(r, nom(r), 'regroupement', liste)) };
+  const lignes = parRacine(b.lignes, 1).flatMap(([classe, comptes]) => [
+    ...parRacine(comptes, 2).flatMap(([r, liste]) => [...liste, cumuler(r, `Total ${r} : ${nom(r)}`, 'sous-total', liste)]),
+    cumuler(classe, `Total classe ${classe} : ${CLASSES_SYSCOHADA[classe] ?? 'hors plan'}`, 'sous-total', comptes),
+  ]);
+  return { ...b, lignes };
 }
 
 // ───────────────────────────── grand livre ─────────────────────────────
@@ -148,6 +218,17 @@ export function grandLivre(mouvements: readonly Mouvement[], du: string): { comp
       return { numero, libelle: liste[0].compteLibelle, report, lignes, totalPeriode, soldeFinal: solde(somme(report, totalPeriode)) };
     });
   return { comptes, totalPeriode: comptes.reduce((t, c) => somme(t, c.totalPeriode), ZERO) };
+}
+
+/** Total d'une racine du grand livre (R1g, D133) : report, mouvements de la période et solde, tous comptes de la racine confondus. */
+export function totalRacine(comptes: readonly CompteGrandLivre[]): {
+  report: Montants;
+  totalPeriode: Montants;
+  soldeFinal: { debiteur: number; crediteur: number };
+} {
+  const report = comptes.reduce((t, c) => somme(t, c.report), ZERO);
+  const totalPeriode = comptes.reduce((t, c) => somme(t, c.totalPeriode), ZERO);
+  return { report, totalPeriode, soldeFinal: solde(somme(report, totalPeriode)) };
 }
 
 // ───────────────────────────── journal ─────────────────────────────

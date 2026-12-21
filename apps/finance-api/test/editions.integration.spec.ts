@@ -356,4 +356,109 @@ describeDb('Éditions comptables (R1d)', () => {
     const { token: rh } = await jeton([RoleCode.Hr]);
     expect((await edition(rh, d, 'balance', { provisoire: 'true' })).status).toBe(403);
   });
+
+  /** R1g : comptes du plan sans mouvement (un actif de racine 60 qui nomme la racine, un inactif jamais montré). */
+  const jeuR1g = async () => {
+    const d = await jeu();
+    for (const [numero, libelle, actif] of [
+      ['600000', 'Achats et variations de stocks', true],
+      ['601000', 'Achats de marchandises', true],
+      ['609000', 'Compte fermé', false],
+    ] as const)
+      await q(`INSERT INTO comptabilite.compte (dossier_id, numero, libelle, actif) VALUES ($1, $2, $3, $4)`, [d.id, numero, libelle, actif]);
+    return d;
+  };
+  type LigneB = { numero: string; libelle: string; genre?: string; soldeDebiteur: number; soldeCrediteur: number };
+
+  it('balance, compléments (R1g, D133) : comptes sans mouvement sur demande, sous-totaux, regroupée ; totaux inchangés', async () => {
+    const d = await jeuR1g();
+    const { token } = await jeton([RoleCode.FinViewer]);
+    const base = (await edition(token, d, 'balance')).body;
+    expect(base).toMatchObject({ niveau: 'comptes', sansMouvement: false });
+    expect(base.lignes.map((l: LigneB) => l.numero)).toEqual(['101000', '521000', '605000', '701000']);
+
+    const avec = (await edition(token, d, 'balance', { sansMouvement: 'true' })).body;
+    expect(avec.lignes.map((l: LigneB) => l.numero)).toEqual(['101000', '521000', '600000', '601000', '605000', '701000']);
+    expect(avec.lignes.find((l: LigneB) => l.numero === '601000')).toMatchObject({ soldeDebiteur: 0, soldeCrediteur: 0 });
+    expect(avec.totaux).toEqual(base.totaux);
+    const classe7 = (await edition(token, d, 'balance', { sansMouvement: 'true', classe: '7' })).body;
+    expect(classe7.lignes.map((l: LigneB) => l.numero)).toEqual(['701000']);
+
+    const st = (await edition(token, d, 'balance', { niveau: 'sous-totaux' })).body;
+    expect(st.lignes.map((l: LigneB) => [l.numero, l.genre ?? 'compte'])).toEqual([
+      ['101000', 'compte'],
+      ['10', 'sous-total'],
+      ['1', 'sous-total'],
+      ['521000', 'compte'],
+      ['52', 'sous-total'],
+      ['5', 'sous-total'],
+      ['605000', 'compte'],
+      ['60', 'sous-total'],
+      ['6', 'sous-total'],
+      ['701000', 'compte'],
+      ['70', 'sous-total'],
+      ['7', 'sous-total'],
+    ]);
+    expect(st.lignes.find((l: LigneB) => l.numero === '60').libelle).toBe('Total 60 : Achats et variations de stocks');
+    expect(st.lignes.find((l: LigneB) => l.numero === '52').libelle).toBe('Total 52 : Comptes 52');
+    expect(st.lignes.find((l: LigneB) => l.numero === '5')).toMatchObject({ libelle: 'Total classe 5 : Comptes de trésorerie', soldeDebiteur: 1_200_000 });
+    expect(st.totaux).toEqual(base.totaux);
+
+    const rg = (await edition(token, d, 'balance', { niveau: 'regroupee', longueurRacine: '3' })).body;
+    expect(rg).toMatchObject({ niveau: 'regroupee', longueurRacine: 3, equilibree: true });
+    expect(rg.lignes.map((l: LigneB) => [l.numero, l.genre])).toEqual([
+      ['101', 'regroupement'],
+      ['521', 'regroupement'],
+      ['605', 'regroupement'],
+      ['701', 'regroupement'],
+    ]);
+    expect((await edition(token, d, 'balance', { niveau: 'regroupee' })).body.longueurRacine).toBe(2);
+
+    expect((await edition(token, d, 'balance', { niveau: 'tout' })).status).toBe(400);
+    expect((await edition(token, d, 'balance', { niveau: 'regroupee', longueurRacine: '5' })).status).toBe(400);
+    expect((await edition(token, d, 'balance', { longueurRacine: '3' })).status).toBe(400);
+    expect((await edition(token, d, 'balance', { sansMouvement: 'oui' })).status).toBe(400);
+  });
+
+  it('grand livre par racine (R1g, D133) : comptes de la racine et leur total ; pas avec une plage de comptes', async () => {
+    const d = await jeuR1g();
+    const { token } = await jeton([RoleCode.FinClerk]);
+    const r52 = (await edition(token, d, 'grand-livre', { racine: '52' })).body;
+    expect(r52.comptes.map((c: { numero: string }) => c.numero)).toEqual(['521000']);
+    expect(r52.racine).toEqual({
+      racine: '52',
+      intitule: null,
+      report: { debit: 1_000_000, credit: 0 },
+      totalPeriode: { debit: 500_000, credit: 300_000 },
+      soldeFinal: { debiteur: 1_200_000, crediteur: 0 },
+    });
+    const r60 = (await edition(token, d, 'grand-livre', { racine: '60' })).body;
+    expect(r60.comptes.map((c: { numero: string }) => c.numero)).toEqual(['605000']);
+    expect(r60.racine).toMatchObject({ intitule: 'Achats et variations de stocks', soldeFinal: { debiteur: 300_000, crediteur: 0 } });
+    expect((await edition(token, d, 'grand-livre')).body.racine).toBeUndefined();
+    expect((await edition(token, d, 'grand-livre', { racine: '52', compteDe: '5' })).status).toBe(400);
+    expect((await edition(token, d, 'grand-livre', { racine: '5a' })).status).toBe(400);
+  });
+
+  it('exports des compléments (R1g, D133) : sous-totaux et total de racine dans le fichier, niveau dans le titre et l’audit', async () => {
+    const d = await jeuR1g();
+    const { token } = await jeton([RoleCode.FinAccountant]);
+    const csv = (await edition(token, d, 'balance/csv', { niveau: 'sous-totaux', sansMouvement: 'true' })).bytes.toString('utf8');
+    expect(csv).toContain('5;Total classe 5 : Comptes de trésorerie;1000000;0;500000;300000;1200000;0');
+    expect(csv).toContain('601000;Achats de marchandises;0;0;0;0;0;0');
+    const gl = (await edition(token, d, 'grand-livre/csv', { racine: '52' })).bytes.toString('utf8');
+    expect(gl.trimEnd().split('\r\n').at(-1)).toBe('52;;;;;Total de la racine 52;500000;300000;1200000;0');
+    const xlsx = await edition(token, d, 'balance/xlsx', { niveau: 'regroupee', longueurRacine: '3' });
+    const classeur = new ExcelJS.Workbook();
+    await classeur.xlsx.load(new Uint8Array(xlsx.bytes).buffer as ArrayBuffer);
+    const textes: string[] = [];
+    classeur.worksheets[0].eachRow((r) => textes.push(r.values?.toString() ?? ''));
+    expect(textes.join('|')).toContain('Regroupée par racine de 3 chiffres');
+    const audit = await q(`SELECT new_value FROM audit.audit_logs WHERE entity_id = $1 AND action = 'EXPORT' ORDER BY created_at`, [d.id]);
+    expect(audit.map((a) => a.new_value)).toEqual([
+      expect.objectContaining({ edition: 'balance', niveau: 'sous-totaux', sansMouvement: true }),
+      expect.objectContaining({ edition: 'grand-livre', racine: '52' }),
+      expect.objectContaining({ edition: 'balance', format: 'XLSX', niveau: 'regroupee', longueurRacine: 3 }),
+    ]);
+  });
 });

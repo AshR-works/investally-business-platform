@@ -20,6 +20,9 @@ import {
   type GrandLivre,
   type JournalEdition,
   lireEdition,
+  LONGUEURS_RACINE,
+  NIVEAUX,
+  type NiveauBalance,
   phrasePortee,
   type NomEdition,
   periodeParDefaut,
@@ -196,25 +199,64 @@ export default function Editions() {
                   />
                 </label>
                 {nom === 'balance' && (
-                  <label>
-                    Classe
-                    <select value={filtre.classe ?? ''} onChange={(e) => setFiltre({ ...filtre, classe: e.target.value || undefined })}>
-                      {CLASSES.map((c) => (
-                        <option key={c.value} value={c.value}>
-                          {c.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <>
+                    <label>
+                      Classe
+                      <select value={filtre.classe ?? ''} onChange={(e) => setFiltre({ ...filtre, classe: e.target.value || undefined })}>
+                        {CLASSES.map((c) => (
+                          <option key={c.value} value={c.value}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Niveau de détail
+                      <select
+                        value={filtre.niveau ?? 'comptes'}
+                        onChange={(e) => setFiltre({ ...filtre, niveau: e.target.value as NiveauBalance, longueurRacine: undefined })}
+                      >
+                        {NIVEAUX.map((n) => (
+                          <option key={n.value} value={n.value}>
+                            {n.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {filtre.niveau === 'regroupee' && (
+                      <label>
+                        Racine de
+                        <select value={filtre.longueurRacine ?? '2'} onChange={(e) => setFiltre({ ...filtre, longueurRacine: e.target.value })}>
+                          {LONGUEURS_RACINE.map((n) => (
+                            <option key={n} value={n}>
+                              {n} chiffres
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                  </>
                 )}
                 {nom === 'grand-livre' && (
                   <>
+                    <label>
+                      Racine
+                      <input
+                        inputMode="numeric"
+                        pattern="\d{1,10}"
+                        placeholder="ex. 401"
+                        aria-describedby="aide-racine"
+                        value={filtre.racine ?? ''}
+                        onChange={(e) => setFiltre({ ...filtre, racine: e.target.value || undefined })}
+                      />
+                    </label>
                     <label>
                       Du compte
                       <input
                         inputMode="numeric"
                         pattern="\d{1,10}"
                         placeholder="ex. 5"
+                        disabled={!!filtre.racine}
                         value={filtre.compteDe ?? ''}
                         onChange={(e) => setFiltre({ ...filtre, compteDe: e.target.value || undefined })}
                       />
@@ -225,6 +267,7 @@ export default function Editions() {
                         inputMode="numeric"
                         pattern="\d{1,10}"
                         placeholder="ex. 59"
+                        disabled={!!filtre.racine}
                         value={filtre.compteA ?? ''}
                         onChange={(e) => setFiltre({ ...filtre, compteA: e.target.value || undefined })}
                       />
@@ -245,6 +288,21 @@ export default function Editions() {
                   </label>
                 )}
               </div>
+              {nom === 'grand-livre' && (
+                <p id="aide-racine" className="hint mt-2">
+                  Une racine (401) donne tous les comptes qui commencent par ces chiffres, avec leur total ; elle remplace la plage de comptes.
+                </p>
+              )}
+              {nom === 'balance' && (
+                <label className="row m-0 mt-3 font-normal">
+                  <input
+                    type="checkbox"
+                    checked={!!filtre.sansMouvement}
+                    onChange={(e) => setFiltre({ ...filtre, sansMouvement: e.target.checked || undefined })}
+                  />
+                  Comptes sans mouvement (comptes actifs du plan, à zéro)
+                </label>
+              )}
               <label className="row m-0 mt-3 font-normal">
                 <input type="checkbox" checked={!!filtre.provisoire} onChange={(e) => setFiltre({ ...filtre, provisoire: e.target.checked || undefined })} />
                 Inclure les brouillons (édition provisoire)
@@ -317,7 +375,7 @@ function NumeroPiece({ numero, brouillon }: { numero: string; brouillon?: boolea
 }
 
 function TableBalance({ b }: { b: Balance }) {
-  if (!b.lignes.length) return <p className="hint">Aucun compte mouvementé sur cette période.</p>;
+  if (!b.lignes.length) return <p className="hint">{b.sansMouvement ? 'Aucun compte sur ce périmètre.' : 'Aucun compte mouvementé sur cette période.'}</p>;
   const t = b.totaux;
   return (
     <>
@@ -351,8 +409,8 @@ function TableBalance({ b }: { b: Balance }) {
           </thead>
           <tbody>
             {b.lignes.map((l) => (
-              <tr key={l.numero}>
-                <th scope="row" className="font-normal">
+              <tr key={`${l.genre ?? 'compte'}-${l.numero}`} className={l.genre === 'sous-total' ? 'font-semibold' : undefined}>
+                <th scope="row" className={l.genre === 'sous-total' ? undefined : 'font-normal'}>
                   {l.numero}
                 </th>
                 <td>{l.libelle}</td>
@@ -451,9 +509,18 @@ function TableGrandLivre({ g }: { g: GrandLivre }) {
           </table>
         </div>
       ))}
-      <p className="mt-3 font-semibold">
-        Total de la période, tous comptes : débit {montant(g.totalPeriode.debit)}, crédit {montant(g.totalPeriode.credit)}.
-      </p>
+      {g.racine ? (
+        <p className="mt-3 font-semibold">
+          Total de la racine {g.racine.racine}
+          {g.racine.intitule ? ` (${g.racine.intitule})` : ''} : report débit {montant(g.racine.report.debit)}, crédit {montant(g.racine.report.credit)} ;
+          période débit {montant(g.racine.totalPeriode.debit)}, crédit {montant(g.racine.totalPeriode.credit)} ; solde{' '}
+          {soldeSigne(g.racine.soldeFinal.debiteur - g.racine.soldeFinal.crediteur, montant)}.
+        </p>
+      ) : (
+        <p className="mt-3 font-semibold">
+          Total de la période, tous comptes : débit {montant(g.totalPeriode.debit)}, crédit {montant(g.totalPeriode.credit)}.
+        </p>
+      )}
     </>
   );
 }

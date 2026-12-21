@@ -32,7 +32,7 @@ export class PrismaEditions implements EditionsRepository {
     return e ? { id: e.id, debut: e.debut.toISOString().slice(0, 10), fin: e.fin.toISOString().slice(0, 10) } : null;
   }
 
-  async soldesParCompte(dossierId: string, periode: PeriodeEdition, classe?: string): Promise<CompteMouvemente[]> {
+  async soldesParCompte(dossierId: string, periode: PeriodeEdition, classe?: string, sansMouvement = false): Promise<CompteMouvemente[]> {
     const lignes = await this.prisma.db.$queryRawUnsafe<{ numero: string; libelle: string; ad: string; ac: string; pd: string; pc: string }[]>(
       `SELECT c.numero, c.libelle,
               coalesce(sum(l.debit)  FILTER (WHERE p.date_piece <  $4::date), 0)::text AS ad,
@@ -48,12 +48,34 @@ export class PrismaEditions implements EditionsRepository {
       periode.du,
       classe ?? null,
     );
-    return lignes.map((l) => ({
+    const mouvementes = lignes.map((l) => ({
       numero: l.numero,
       libelle: l.libelle,
       anterieur: { debit: n(l.ad), credit: n(l.ac) },
       periode: { debit: n(l.pd), credit: n(l.pc) },
     }));
+    if (!sansMouvement) return mouvementes;
+    // Comptes sans mouvement (R1g, D133) : les comptes actifs du plan absents des mouvements, à zéro.
+    const presents = new Set(mouvementes.map((c) => c.numero));
+    const plan = await this.prisma.db.compte.findMany({
+      where: { dossierId, actif: true, ...(classe ? { numero: { startsWith: classe } } : {}) },
+      select: { numero: true, libelle: true },
+    });
+    const zero = { debit: 0, credit: 0 };
+    return [...mouvementes, ...plan.filter((c) => !presents.has(c.numero)).map((c) => ({ ...c, anterieur: zero, periode: zero }))];
+  }
+
+  async intitulesRacines(dossierId: string, racines: readonly string[]): Promise<Record<string, string>> {
+    if (!racines.length) return {};
+    const lignes = await this.prisma.db.$queryRawUnsafe<{ racine: string; libelle: string }[]>(
+      `SELECT DISTINCT ON (r.racine) r.racine, c.libelle
+         FROM unnest($2::text[]) AS r(racine)
+         JOIN comptabilite.compte c ON c.dossier_id = $1::uuid AND (c.numero = r.racine OR c.numero = rpad(r.racine, length(c.numero), '0'))
+        ORDER BY r.racine, length(c.numero), c.numero`,
+      dossierId,
+      [...racines],
+    );
+    return Object.fromEntries(lignes.map((l) => [l.racine, l.libelle]));
   }
 
   async mouvements(dossierId: string, periode: PeriodeEdition, comptes: { de?: string; a?: string }, limite: number): Promise<Mouvement[]> {

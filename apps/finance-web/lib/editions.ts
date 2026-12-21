@@ -22,10 +22,31 @@ export interface Portee {
   brouillons?: number;
 }
 
+/** Niveau de détail de la balance (R1g, D133, défauts à confirmer). */
+export type NiveauBalance = 'comptes' | 'sous-totaux' | 'regroupee';
+export const NIVEAUX: readonly { value: NiveauBalance; label: string }[] = [
+  { value: 'comptes', label: 'Comptes' },
+  { value: 'sous-totaux', label: 'Comptes avec sous-totaux' },
+  { value: 'regroupee', label: 'Regroupée par racine' },
+];
+export const LONGUEURS_RACINE = ['2', '3', '4'] as const;
+
 export interface Balance extends Portee {
-  lignes: { numero: string; libelle: string; anterieur: Montants; periode: Montants; soldeDebiteur: number; soldeCrediteur: number }[];
+  /** `genre` absent : un compte ; « sous-total » (classe ou racine à deux chiffres) ; « regroupement » (balance regroupée). */
+  lignes: {
+    numero: string;
+    libelle: string;
+    anterieur: Montants;
+    periode: Montants;
+    soldeDebiteur: number;
+    soldeCrediteur: number;
+    genre?: 'sous-total' | 'regroupement';
+  }[];
   totaux: { anterieur: Montants; periode: Montants; soldesDebiteurs: number; soldesCrediteurs: number; soldeNet: number };
-  equilibree: boolean;
+  equilibree: boolean; /** Mise en forme renvoyée par l'API (R1g, D133). */
+  niveau?: NiveauBalance;
+  longueurRacine?: number;
+  sansMouvement?: boolean;
 }
 
 export interface GrandLivre extends Portee {
@@ -38,6 +59,8 @@ export interface GrandLivre extends Portee {
     soldeFinal: { debiteur: number; crediteur: number };
   }[];
   totalPeriode: Montants;
+  /** Grand livre par racine (R1g, D133) : le total de tous les comptes de la racine. */
+  racine?: { racine: string; intitule: string | null; report: Montants; totalPeriode: Montants; soldeFinal: { debiteur: number; crediteur: number } };
 }
 
 export interface JournalEdition extends Portee {
@@ -66,6 +89,12 @@ export interface FiltreEdition {
   compteA?: string;
   /** Édition provisoire (D128) : les brouillons s'ajoutent aux pièces validées. Décochée par défaut. */
   provisoire?: boolean;
+  /** Balance (R1g, D133) : niveau de détail, « comptes » par défaut ; longueur des racines si regroupée ; comptes sans mouvement. */
+  niveau?: NiveauBalance;
+  longueurRacine?: string;
+  sansMouvement?: boolean;
+  /** Grand livre (R1g, D133) : tous les comptes qui commencent par ces chiffres ; remplace la plage de comptes. */
+  racine?: string;
 }
 
 /** Période par défaut : du début de l'exercice à aujourd'hui (ou à la fin de l'exercice s'il est passé ou à venir). */
@@ -74,12 +103,19 @@ export function periodeParDefaut(exercice: { debut: string; fin: string }, aujou
   return { du: exercice.debut, au };
 }
 
-/** Seuls les filtres de l'édition choisie partent ; avec un format, l'adresse de l'export : la classe pour la balance, la plage de comptes pour le grand livre, le journal pour le journal. */
+/**
+ * Seuls les filtres de l'édition choisie partent ; avec un format, l'adresse de l'export : la classe, le niveau de détail et les comptes
+ * sans mouvement pour la balance, la racine ou sinon la plage de comptes pour le grand livre, le journal pour le journal.
+ */
 export function adresseEdition(dossierId: string, nom: NomEdition, f: FiltreEdition, format?: FormatExport): string {
   const q = new URLSearchParams({ exercice: f.exercice, du: f.du, au: f.au });
   if (nom === 'balance' && f.classe) q.set('classe', f.classe);
-  if (nom === 'grand-livre' && f.compteDe) q.set('compteDe', f.compteDe);
-  if (nom === 'grand-livre' && f.compteA) q.set('compteA', f.compteA);
+  if (nom === 'balance' && f.niveau && f.niveau !== 'comptes') q.set('niveau', f.niveau);
+  if (nom === 'balance' && f.niveau === 'regroupee' && f.longueurRacine) q.set('longueurRacine', f.longueurRacine);
+  if (nom === 'balance' && f.sansMouvement) q.set('sansMouvement', 'true');
+  if (nom === 'grand-livre' && f.racine) q.set('racine', f.racine);
+  if (nom === 'grand-livre' && !f.racine && f.compteDe) q.set('compteDe', f.compteDe);
+  if (nom === 'grand-livre' && !f.racine && f.compteA) q.set('compteA', f.compteA);
   if (nom === 'journal' && f.journal) q.set('journal', f.journal);
   if (f.provisoire) q.set('provisoire', 'true');
   return `/dossiers/${encodeURIComponent(dossierId)}/editions/${nom}${format ? `/${format}` : ''}?${q.toString()}`;
