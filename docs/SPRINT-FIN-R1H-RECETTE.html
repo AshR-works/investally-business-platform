@@ -1,0 +1,47 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>R1h — Tableau de bord : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>R1h — Tableau de bord : recette</h1>
+<p><em>Branche <code>sprint/fin-r1h-tableau-de-bord</code> · 2026-12-21 · valeurs par défaut D134 (à confirmer par la direction produit et le RAF) · en application de D114 · lot précédent : <a href="SPRINT-FIN-R1G-RECETTE.html">compléments d'éditions</a> (<code>r1g-validated</code>)</em></p>
+<p>L'arbitrage D114 met dans R1 un tableau de bord inspiré de l'application du RAF : indicateurs, points d'attention, échéances. Le RAF n'a pas encore dit quels chiffres il regarde chaque semaine (question posée pour la séance de recette) : le lot applique des valeurs par défaut, toutes tirées des écritures déjà tenues, sans table nouvelle. Les échéances demandent les tiers et les factures : elles attendent R2.</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Écran « Tableau de bord »</strong> (rubrique Consultation)</td><td>Une société, un exercice et une date (aujourd'hui par défaut, bornée par l'exercice). Trois indicateurs : trésorerie à la date, résultat du mois avec son cumul, TVA du mois. Tableau produits, charges et résultat (mois et cumul). Trésorerie par compte. Points d'attention. Mention « Pièces validées seulement » et nombre de brouillons de l'exercice non compris. En vue « Groupe Investally », l'écran demande de choisir une société.</td></tr>
+<tr><td><strong>Route</strong> <code>GET /dossiers/:id/editions/tableau-de-bord?exercice=&amp;au=</code></td><td>Pièces validées de l'exercice jusqu'à la date ; mois = du premier jour du mois de la date (ou du début de l'exercice) à la date. Date hors de l'exercice ou mal formée : 400. Exercice d'un autre dossier ou dossier inconnu : 404. Société hors périmètre : 404 (route ajoutée au balayage du groupe).</td></tr>
+<tr><td><strong>Indicateurs</strong></td><td>Trésorerie : solde net de la classe 5, et chaque compte non soldé. Produits (classe 7) et charges (classe 6), mois et cumul ; résultat des activités ordinaires = produits moins charges (classe 8 non comprise). TVA du mois : collectée (443), déductible (445), solde à payer ou crédit de TVA.</td></tr>
+<tr><td><strong>Points d'attention</strong></td><td>Caisse (57) créditrice ; compte d'attente (471) non soldé. Une banque créditrice (découvert) n'est pas signalée.</td></tr>
+<tr><td><strong>Droits</strong></td><td>Ceux des éditions : <code>finance.report.read</code>, huit rôles Finance. Aucun droit nouveau, aucune table, aucune migration, aucun export.</td></tr>
+</tbody></table></div>
+<h2>Preuves (dossier de travail, 2026-12-21)</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Intégration (base jetable, <code>node apps/finance-api/scripts/test-db.mjs</code>)</td><td><strong>165 / 165</strong>, dont 2 nouveaux : chiffres d'un mois réel (trésorerie, produits, charges, résultat, TVA, deux points d'attention, brouillon exclu et compté, pièce postérieure non comptée, mois précédent) ; droits et erreurs (huit rôles, 400 date hors exercice ou invalide, 404 exercice d'un autre dossier ou dossier inconnu, 401, 403 sans rôle Finance). Le balayage du périmètre du groupe couvre la nouvelle route.</td></tr>
+<tr><td>Unitaires</td><td>Domaine (6 tests) : trésorerie, produits et charges, TVA du mois seulement, points d'attention, découvert non signalé, début du mois borné par l'exercice. Écran (Vitest) : menu, adresse, phrases de la TVA et des alertes, mentions de l'écran.</td></tr>
+<tr><td>Mutants</td><td><strong>8 / 8 tués</strong> (<code>scripts/mutants/fin-r1h-tableau-de-bord.py</code>) : TVA cumulée au lieu du mois, banque créditrice signalée, compte d'attente soldé signalé, produits de signe inversé, date hors exercice acceptée, exercice d'un autre dossier accepté, route sans contrôle de droit, crédit de TVA annoncé à payer.</td></tr>
+<tr><td>Qualité</td><td>Types, architecture, mise en forme et ESLint <strong>verts</strong> (<code>pnpm run typecheck</code>, <code>pnpm arch</code>, <code>pnpm lint</code>, Prettier) ; tests unitaires <code>finance-api</code> 225 et <code>finance-web</code> 96 verts. Les autres paquets ne sont pas touchés par le lot.</td></tr>
+<tr><td>Navigateur</td><td><strong>Non fait</strong> : l'écran n'a pas encore été ouvert sur une pile locale.</td></tr>
+<tr><td>Accessibilité</td><td>Non rejouée par axe-core : formulaire à deux champs nommés, chiffres annoncés à la mise à jour (<code>aria-live</code>), tableaux avec en-têtes.</td></tr>
+</tbody></table></div>
+<h2>Limites connues</h2>
+<ul><li>Les chiffres retenus sont des valeurs par défaut : le RAF dira à la séance de recette lesquels il regarde (point 6 de l'ordre du jour).</li><li>Le résultat ne comprend pas la classe 8 (hors activités ordinaires, impôt sur le résultat) : c'est un résultat des activités ordinaires, pas le résultat net.</li><li>La TVA du mois lit les comptes 443 et 445 : une TVA passée sur un autre compte n'y figure pas. Ce n'est pas la déclaration de TVA (R4).</li><li>« Compte d'attente » = comptes 471. Une autre racine (par exemple 472 ou 47 en entier) est à confirmer par le RAF.</li><li>Pas d'échéances (R2), pas de comparaison avec le budget ou l'année précédente (R8), pas d'export.</li></ul>
+<h2>Reconstruction</h2>
+<p>Aucune migration. Recompiler l'API et l'écran Finance ; une pile locale existante suffit.</p></main></body></html>

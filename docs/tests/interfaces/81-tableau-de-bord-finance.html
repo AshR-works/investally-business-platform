@@ -1,0 +1,46 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Tableau de bord de l&#x27;application Finance</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Tableau de bord de l'application Finance</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td><code>/tableau-de-bord</code> de l'application Finance (<code>apps/finance-web</code>) ; API <code>GET /api/v1/dossiers/:id/editions/tableau-de-bord?exercice=&amp;au=</code></td></tr>
+<tr><td><strong>Livrée par</strong></td><td>R1h, tableau de bord (valeurs par défaut D134)</td></tr>
+<tr><td><strong>Accès</strong></td><td>Session <strong>Finance</strong> avec second facteur ; <code>finance.report.read</code> (huit rôles Finance) ; société dans le périmètre de la personne (D124)</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td><code>finance@</code> (RAF), <code>comptable@</code>, <code>controle@</code>, <code>saisie@</code> : tous lisent</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de cet écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale des plateformes : <code>node scripts/plateformes-local.mjs --seed=demo</code>, avec le plan du RAF déposé dans le dossier de la pile (<code>plan-de-comptes.csv</code>) pour avoir des écritures de démonstration.</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Menu et accès</strong></td><td>Se connecter avec <code>controle@</code>.</td><td>« Tableau de bord » dans la rubrique Consultation, avant « Éditions » ; en vue « Groupe Investally », l'écran demande de choisir une société</td><td>☐</td><td></td></tr>
+<tr><td>2</td><td><strong>Affichage par défaut</strong></td><td>Ouvrir l'écran.</td><td>Exercice en cours, date du jour ; trois indicateurs (trésorerie, résultat du mois avec le cumul, TVA du mois) ; tableau produits, charges, résultat ; trésorerie par compte ; points d'attention ; phrase « Pièces validées seulement » et nombre de brouillons non compris</td><td>☐ (intégration : ✔)</td><td></td></tr>
+<tr><td>3</td><td><strong>Autre date</strong></td><td>Choisir le dernier jour du mois précédent, « Afficher ».</td><td>Chiffres du mois précédent ; cumul jusqu'à cette date ; une pièce postérieure n'est pas comptée</td><td>☐ (intégration : ✔)</td><td></td></tr>
+<tr><td>4</td><td><strong>Points d'attention</strong></td><td>Valider une pièce qui rend une caisse créditrice, puis une qui laisse un montant au compte 471.</td><td>« Caisse créditrice… » et « Compte d'attente non soldé… », avec le compte et son solde ; une banque à découvert n'apparaît pas</td><td>☐ (intégration : ✔)</td><td></td></tr>
+<tr><td>5</td><td><strong>TVA</strong></td><td>Valider une vente avec TVA et un achat avec TVA du mois.</td><td>« N F à payer » = collectée moins déductible ; un mois où la déductible l'emporte : « Crédit de TVA de N F »</td><td>☐ (intégration : ✔)</td><td></td></tr>
+<tr><td>6</td><td><strong>Erreurs</strong></td><td>Saisir une date hors de l'exercice.</td><td>Message du serveur : la période doit rester dans l'exercice</td><td>☐ (intégration : ✔)</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>☐ Clavier : exercice, date et bouton atteignables ; chiffres annoncés à la mise à jour (<code>aria-live</code>) ; tableaux avec en-têtes de colonnes et de lignes.</li><li>☐ Audit automatisé (axe-core) : à rejouer.</li></ul>
+<h2>Tests automatisés qui couvrent cet écran</h2>
+<ul><li><code>apps/finance-api/src/modules/editions/domain/tableau-de-bord.spec.ts</code> (calcul) ; <code>apps/finance-api/test/editions.integration.spec.ts</code> (deux tests « tableau de bord ») ; <code>apps/finance-api/test/groupe-habilitations.integration.spec.ts</code> (route dans le balayage du périmètre).</li><li><code>apps/finance-web/test/finance-web.test.ts</code> (menu, adresse, phrases de la TVA et des alertes, mentions de l'écran).</li><li>Mutants : <code>scripts/mutants/fin-r1h-tableau-de-bord.py</code>.</li></ul></main></body></html>

@@ -92,6 +92,7 @@
 | 78 | [Sociétés du groupe (Finance)](interfaces/78-societes-du-groupe-finance.md) | `/societes` (`apps/finance-web`) | G-b | 2026-12-20 (en partie) |
 | 79 | [Modèles d’écritures (Finance)](interfaces/79-modeles-ecritures-finance.md) | `/modeles` (`apps/finance-web`) | Modèles d’écritures (D130) | 2026-12-20 (en partie) |
 | 80 | [Page introuvable (plateformes)](interfaces/80-page-introuvable.md) | adresse inconnue (`apps/web`, `apps/finance-web`, `apps/hr-web`, `apps/admin-web`) | Page introuvable commune | 2026-12-21 (en partie) |
+| 81 | [Tableau de bord Finance](interfaces/81-tableau-de-bord-finance.md) | `/tableau-de-bord` (`apps/finance-web`) | R1h (D134) | à jouer |
 
 ## Fiches de session (76)
 

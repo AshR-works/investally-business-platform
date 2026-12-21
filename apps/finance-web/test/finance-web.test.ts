@@ -28,6 +28,7 @@ import {
   lignesDeTaxe,
   tauxDeLaLigne,
 } from '../lib/ecritures';
+import { adresseTableauDeBord, phraseAlerte, phraseTva } from '../lib/tableau-de-bord';
 import { adresseEdition, DROIT_EXPORTER, FORMATS, NIVEAUX, periodeParDefaut, phrasePortee, soldeSigne } from '../lib/editions';
 import { dateCourte, debutSuivant, DROIT_OUVRIR, type Exercice, finParDefaut, libelleMois, peutOuvrirEncore } from '../lib/exercices';
 import { adresseComptes, CLASSES, controlerNouveauCompte, DROIT_CREER_COMPTE, DROIT_PLAN, ouiNon } from '../lib/plan-comptable';
@@ -95,6 +96,7 @@ describe('menu de l’application Finance (D100, R1a-1)', () => {
     expect(FINANCE_NAV.map((i) => [i.id, i.href, i.permission, i.rubrique ?? null])).toEqual([
       ['accueil', '/', 'finance.workspace.read', null],
       ['ecritures', '/ecritures', 'finance.entry.read', 'Saisie'],
+      ['tableau-de-bord', '/tableau-de-bord', 'finance.report.read', 'Consultation'],
       ['editions', '/editions', 'finance.report.read', 'Consultation'],
       ['exercices', '/exercices', 'finance.fiscalyear.read', 'Paramétrage'],
       ['plan-comptable', '/plan-comptable', 'finance.accounts.read', 'Paramétrage'],
@@ -115,7 +117,7 @@ describe('menu de l’application Finance (D100, R1a-1)', () => {
           ['finance.taxes.read', 'ALL'],
         ]),
       ).map((i) => i.id),
-    ).toEqual(['accueil', 'ecritures', 'editions', 'exercices', 'plan-comptable', 'taxes']);
+    ).toEqual(['accueil', 'ecritures', 'tableau-de-bord', 'editions', 'exercices', 'plan-comptable', 'taxes']);
     expect(activeNav(FINANCE_NAV, '/taxes')?.id).toBe('taxes');
     expect(activeNav(FINANCE_NAV, '/plan-comptable')?.id).toBe('plan-comptable');
     expect(activeNav(FINANCE_NAV, '/exercices')?.id).toBe('exercices');
@@ -1204,5 +1206,31 @@ describe('saisie rapide (R1f-1, D114, défauts D123)', () => {
     expect(demandeNouvellePiece('?nouvelle=1')).toBe(true);
     expect(demandeNouvellePiece('?nouvelle=0')).toBe(false);
     expect(demandeNouvellePiece('')).toBe(false);
+  });
+});
+
+describe('tableau de bord (R1h, D134)', () => {
+  it('adresse sous les éditions de la société, avec l’exercice et la date seulement', () => {
+    expect(adresseTableauDeBord('d1', 'e1', '2026-11-30')).toBe('/dossiers/d1/editions/tableau-de-bord?exercice=e1&au=2026-11-30');
+  });
+
+  it('TVA du mois en clair : à payer, crédit, ou rien', () => {
+    const f = (n: number) => `${n} F`;
+    expect(phraseTva(10_500, f)).toBe('10500 F à payer');
+    expect(phraseTva(-2_000, f)).toBe('Crédit de TVA de 2000 F');
+    expect(phraseTva(0, f)).toBe('Aucune TVA due');
+  });
+
+  it('chaque point d’attention dit ce qui est anormal et quoi faire', () => {
+    expect(phraseAlerte('caisse-creditrice')).toMatch(/^Caisse créditrice/);
+    expect(phraseAlerte('attente-non-soldee')).toMatch(/imputer au bon compte/);
+  });
+
+  it('écran : pièces validées seulement, brouillons annoncés, échéances renvoyées à l’étape des tiers', () => {
+    const page = readFileSync(join(__dirname, '..', 'app', '(app)', 'tableau-de-bord', 'page.tsx'), 'utf8').replace(/\s+/g, ' ');
+    expect(page).toContain('Pièces validées seulement.');
+    expect(page).toContain('brouillon');
+    expect(page).toContain('viendront avec les tiers et les factures');
+    expect(page).toContain('aria-live="polite"');
   });
 });

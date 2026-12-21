@@ -32,6 +32,7 @@ const ROUTES_SOCIETE: ReadonlyArray<{ methode: 'GET' | 'POST' | 'PUT' | 'DELETE'
   { methode: 'GET', chemin: '/dossiers/:dossierId/editions/balance' },
   { methode: 'GET', chemin: '/dossiers/:dossierId/editions/grand-livre' },
   { methode: 'GET', chemin: '/dossiers/:dossierId/editions/journal' },
+  { methode: 'GET', chemin: '/dossiers/:dossierId/editions/tableau-de-bord' },
   { methode: 'GET', chemin: '/dossiers/:dossierId/editions/:edition/:format' },
   { methode: 'GET', chemin: '/dossiers/:dossierId/comptes' },
   // Création d'un compte : le RAF l'a aussi depuis D128, donc le périmètre s'applique à lui comme aux autres routes.

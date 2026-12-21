@@ -461,4 +461,72 @@ describeDb('Éditions comptables (R1d)', () => {
       expect.objectContaining({ edition: 'balance', format: 'XLSX', niveau: 'regroupee', longueurRacine: 3 }),
     ]);
   });
+  const tableau = (token: string | undefined, d: Dossier | { id: string; exercice: string }, au = '2026-11-30') =>
+    api.call('GET', `/api/v1/dossiers/${d.id}/editions/tableau-de-bord?${new URLSearchParams({ exercice: d.exercice, au }).toString()}`, { token, ip: ip() });
+
+  it('tableau de bord (R1h, D134) : trésorerie, produits, charges, résultat, TVA du mois, points d’attention ; brouillon exclu et compté', async () => {
+    const d = await jeu();
+    for (const [numero, libelle] of [
+      ['571000', 'Caisse'],
+      ['471000', 'Compte d’attente'],
+      ['443100', 'TVA collectée'],
+      ['445200', 'TVA déductible'],
+    ])
+      d.c[numero] = (await q(`INSERT INTO comptabilite.compte (dossier_id, numero, libelle) VALUES ($1, $2, $3) RETURNING id`, [d.id, numero, libelle]))[0].id;
+    await piece(d, 'OD', '2026-11-10', 'Vente avec TVA', [
+      ['521000', 117_500, 0],
+      ['701000', 0, 100_000],
+      ['443100', 0, 17_500],
+    ]);
+    await piece(d, 'OD', '2026-11-12', 'Achat avec TVA', [
+      ['605000', 40_000, 0],
+      ['445200', 7_000, 0],
+      ['571000', 0, 47_000],
+    ]);
+    await piece(d, 'OD', '2026-11-14', 'Encaissement à identifier', [
+      ['521000', 25_000, 0],
+      ['471000', 0, 25_000],
+    ]);
+    await piece(d, 'OD', '2026-12-02', 'Après la date', [
+      ['521000', 1, 0],
+      ['701000', 0, 1],
+    ]);
+    const { token } = await jeton([RoleCode.FinViewer]);
+    const r = await tableau(token, d);
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({
+      devise: 'XAF',
+      du: '2026-11-01',
+      au: '2026-11-30',
+      brouillons: 1,
+      tresorerie: { total: 1_200_000 + 117_500 + 25_000 - 47_000 },
+      produits: { mois: 600_000, cumul: 600_000 },
+      charges: { mois: 340_000, cumul: 340_000 },
+      resultat: { mois: 260_000, cumul: 260_000 },
+      tva: { collectee: 17_500, deductible: 7_000, solde: 10_500 },
+    });
+    expect(r.body.pointsAttention).toEqual([
+      { genre: 'caisse-creditrice', compte: { numero: '571000', libelle: 'Caisse', solde: -47_000 } },
+      { genre: 'attente-non-soldee', compte: { numero: '471000', libelle: 'Compte d’attente', solde: -25_000 } },
+    ]);
+    const octobre = await tableau(token, d, '2026-10-31');
+    expect(octobre.body).toMatchObject({ du: '2026-10-01', tresorerie: { total: 1_000_000 }, produits: { mois: 0, cumul: 0 }, pointsAttention: [] });
+  });
+
+  it('tableau de bord, droits et erreurs : huit rôles ; 400 date hors exercice ou invalide ; 404 ; 401 ; 403 sans rôle Finance', async () => {
+    const d = await jeu();
+    const autre = await nouveauDossier();
+    for (const role of [...ROLES_FINANCE]) {
+      const { token } = await jeton([role]);
+      expect([role, (await tableau(token, d)).status]).toEqual([role, 200]);
+    }
+    const { token } = await jeton([RoleCode.FinAccountant]);
+    expect((await tableau(token, d, '2027-01-15')).status).toBe(400);
+    expect((await tableau(token, d, '30/11/2026')).status).toBe(400);
+    expect((await tableau(token, { id: d.id, exercice: autre.exercice })).status).toBe(404);
+    expect((await tableau(token, { id: '00000000-0000-4000-8000-000000000000', exercice: d.exercice })).status).toBe(404);
+    expect((await tableau(undefined, d)).status).toBe(401);
+    const { token: rh } = await jeton([RoleCode.Hr]);
+    expect((await tableau(rh, d)).status).toBe(403);
+  });
 });
