@@ -120,13 +120,14 @@ describe('paquet partagé (packages/ui)', () => {
     });
     expect(offenders).toEqual([]);
   });
-  it('aucun écran métier : seuls les écrans de connexion et « Mon compte » (identité commune, D107) sont dans screens/', () => {
+  it('aucun écran métier : seuls les écrans de connexion, « Mon compte » (identité commune, D107) et la page introuvable sont dans screens/', () => {
     expect(readdirSync(join(ui, 'screens')).sort()).toEqual([
       'account-screen.tsx',
       'forgot-password-screen.tsx',
       'invitation-screen.tsx',
       'login-screen.tsx',
       'mfa-screen.tsx',
+      'not-found-screen.tsx',
       'reset-password-screen.tsx',
     ]);
   });
