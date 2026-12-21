@@ -6,6 +6,6 @@
 
 **Données des captures** : pile locale de démonstration, données **fictives** (sociétés, personnes, pièces, montants, codes de taxe) et plan de comptes **générique** de 34 comptes, écrit pour les captures ; le plan réel du RAF n'est pas montré (dépôt public). Captures en 1440 px de large, palette de 256 couleurs ; les listes longues sont coupées à 1 400 px de haut.
 
-**Limites et points non vérifiés** : statut **En revue** : non validée par la direction produit, donc **non étiquetée**. Captures en **mode clair seulement** (pas de mode sombre pour la Finance dans cette version). Audit axe-core sur chaque vue du parcours : aucune violation ; non vérifié : lecteur d'écran, Safari et Firefox, 1280 px. Écrans de la RH et de l'Administration non figés dans cette version. Poids de l'instantané : environ 4,5 Mo (les 26 rendus du CRM sont recopiés à chaque version).
+**Limites et points non vérifiés** : statut **Validée** par la direction produit le 2026-12-21 (PR 189), étiquette `design-v0.5.0`. Captures en **mode clair seulement** (pas de mode sombre pour la Finance dans cette version). Audit axe-core sur chaque vue du parcours : aucune violation ; non vérifié : lecteur d'écran, Safari et Firefox, 1280 px. Écrans de la RH et de l'Administration non figés dans cette version. Poids de l'instantané : environ 4,5 Mo (les 26 rendus du CRM sont recopiés à chaque version).
 
 Voir aussi : [CHANGELOG-DESIGN.md](../../CHANGELOG-DESIGN.md) · [REGISTRE-DDR.md](../../decisions/REGISTRE-DDR.md) · [REGISTRE-EXD.md](../../exigences/REGISTRE-EXD.md)
