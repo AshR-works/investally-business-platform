@@ -66,6 +66,8 @@ export const RESOURCES: readonly ResourceDefinition[] = [
   // R1e-3 (D118 option C, D121) : tenue à l'écran par le responsable financier (créer un code, ajouter une version datée, désactiver
   // ou réactiver, régler la tolérance de la taxe, D122).
   { module: 'finance', resource: 'taxes', label: 'Codes de taxe', actions: ['read', 'manage'] },
+  // D130 : modèles d'écritures de la société, tenus par le RAF et le comptable ; lus par ceux qui saisissent (`finance.entry.create`).
+  { module: 'finance', resource: 'templates', label: 'Modèles d\u2019écritures', actions: ['manage'] },
   // G-a (D124, ADR-0025) : habilitations des personnes sur les sociétés du groupe, tenues par l'administrateur des comptes.
   { module: 'finance', resource: 'companies', label: 'Sociétés du groupe et habilitations', actions: ['manage'] },
   { module: 'finance', resource: 'fiscalyear', label: 'Exercices comptables', actions: ['read', 'open'] },

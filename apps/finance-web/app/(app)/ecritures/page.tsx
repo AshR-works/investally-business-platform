@@ -61,6 +61,8 @@ import {
   soldePour,
 } from '../../../lib/saisie-rapide';
 import { useSociete } from '../../../components/societe-context';
+import { lireModeles, type ModeleEcriture, resumeLignes, saisieDepuisModele } from '../../../lib/modeles';
+import { aujourdhui as jourDuJour } from '../../../lib/taxes';
 
 const message = (error: unknown, defaut: string): string => (error instanceof ApiError && error.status !== 500 && error.message ? error.message : defaut);
 
@@ -91,6 +93,32 @@ export default function Ecritures() {
   const peutValider = can(profile, DROIT_VALIDER);
   /** « Ajouter une taxe » demande aussi de lire les codes de taxe (R1e-2b, D120). */
   const peutTaxer = can(profile, DROIT_TAXES);
+  /** Modèles actifs de la société (D130), proposés à qui peut saisir. */
+  const [modeles, setModeles] = useState<ModeleEcriture[]>([]);
+  const [choixModele, setChoixModele] = useState(false);
+
+  useEffect(() => {
+    if (!dossierId || !peutSaisir) return;
+    let actif = true;
+    lireModeles(dossierId)
+      .then((liste) => actif && setModeles(liste))
+      .catch(() => actif && setModeles([]));
+    return () => {
+      actif = false;
+    };
+  }, [dossierId, peutSaisir]);
+
+  /** Brouillon préparé depuis un modèle, au taux de taxe du jour ; rien n'est enregistré avant « Enregistrer le brouillon ». */
+  async function depuisModele(m: ModeleEcriture) {
+    setChoixModele(false);
+    const jour = jourDuJour();
+    const codes = m.lignes.some((l) => l.codeTaxe) && peutTaxer ? await lireTaxes(dossierId, jour).catch(() => []) : [];
+    const { saisie, remarques } = saisieDepuisModele(m, journaux, codes, jour);
+    setAnnonce(
+      [`Modèle « ${m.nom} » ouvert en nouvelle pièce, à la date du jour : rien n’est enregistré avant « Enregistrer le brouillon ».`, ...remarques].join(' '),
+    );
+    setEdition({ piece: null, depart: saisie, cle: `modele-${m.id}-${Date.now()}` });
+  }
 
   useEffect(() => {
     lireDossiers()
@@ -220,6 +248,11 @@ export default function Ecritures() {
                 Nouvelle pièce
               </button>
             )}
+            {peutSaisir && journauxDeSaisie(journaux).length > 0 && modeles.length > 0 && (
+              <button type="button" className="secondary" onClick={() => setChoixModele(true)}>
+                Depuis un modèle
+              </button>
+            )}
           </Toolbar>
           <Toolbar>
             <p className="m-0 text-[length:var(--text-sm)] font-semibold" aria-live="polite">
@@ -256,6 +289,20 @@ export default function Ecritures() {
             empty={filtre.journal || filtre.mois || filtre.statut ? 'Aucune pièce ne correspond à ces critères.' : 'Aucune pièce dans ce dossier.'}
           />
         </Card>
+      )}
+      {choixModele && (
+        <Modal title="Nouvelle pièce depuis un modèle" size="medium" onClose={() => setChoixModele(false)}>
+          <p className="hint">Le modèle pré-remplit la pièce ; vous la complétez, puis elle s’enregistre et se valide comme toute autre.</p>
+          <ul className="m-0 list-none p-0">
+            {modeles.map((m) => (
+              <li key={m.id} className="mt-2">
+                <button type="button" className="secondary w-full text-left" onClick={() => void depuisModele(m)}>
+                  <span className="font-semibold">{m.nom}</span> · {m.journal.code} · {m.libelle} · {resumeLignes(m)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Modal>
       )}
       {edition && (
         <PieceDialog

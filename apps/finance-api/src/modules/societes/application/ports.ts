@@ -50,6 +50,8 @@ export interface Copie {
   journaux: number;
   codesTaxe: number;
   versionsTaxe: number;
+  /** Modèles d'écritures actifs copiés (D130, 4a). */
+  modeles: number;
 }
 
 export interface SocietesRepository {

@@ -1,0 +1,49 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiche de test — Modèles d&#x27;écritures de l&#x27;application Finance</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="../../INDEX.html">Index</a> · <a href="../../GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="../../ARCHITECTURE.html">Architecture</a> · <a href="../../SECURITY.html">Sécurité</a> · <a href="../../METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="../../QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="../../TECH-DEBT.html">Dette</a> · <a href="../../CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="../../tests/README.html">Fiches de test</a> · <a href="../../design/README.html">Design</a> · <a href="../../livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Fiche de test — Modèles d'écritures de l'application Finance</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Route</strong></td><td><code>/modeles</code> de l'application Finance (<code>apps/finance-web</code>) ; API <code>GET /api/v1/dossiers/:id/modeles[?inactifs=true]</code>, <code>POST /api/v1/dossiers/:id/modeles</code>, <code>PUT …/modeles/:modele</code> et <code>PUT …/modeles/:modele/etat</code> ; utilisation dans <code>/ecritures</code> (« Depuis un modèle », <a href="75-ecritures-finance.html">fiche 75</a>, scénario 32)</td></tr>
+<tr><td><strong>Livrée par</strong></td><td>Modèles d'écritures (D130, option B ; valeurs par défaut D131)</td></tr>
+<tr><td><strong>Accès</strong></td><td>Session <strong>Finance</strong> avec second facteur ; tenue <code>finance.templates.manage</code> (RAF, comptable) ; lecture des modèles actifs <code>finance.entry.create</code> (saisie, comptable, RAF) ; société dans le périmètre de la personne (D124)</td></tr>
+<tr><td><strong>Rôles de test</strong></td><td><code>finance@</code> (RAF), <code>comptable@</code> (comptable), <code>saisie@</code> (agent de saisie : utilise, ne tient pas), <code>controle@</code> (contrôle : ni l'un ni l'autre)</td></tr>
+</tbody></table></div>
+<p><em>Fiche d'interface de la <a href="../../CHARTE-DE-TESTS.html">charte de tests</a>. À rejouer à chaque changement de cet écran. Cocher, dater, signer ; tout écart devient un défaut.</em></p>
+<h2>Préconditions</h2>
+<p>Pile locale des plateformes : <code>node scripts/plateformes-local.mjs --seed=demo</code>. Aucun modèle de démonstration : les créer à l'écran (D131, point 8).</p>
+<h2>Scénarios</h2>
+<div class="table-wrap"><table><thead><tr><th>N°</th><th>Scénario</th><th>Étapes</th><th>Résultat attendu</th><th>Constaté (✔ / ✘)</th><th>Date et initiales</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Menu et accès</strong></td><td>Se connecter avec <code>finance@</code>, puis avec <code>saisie@</code>.</td><td><code>finance@</code> : « Modèles d’écritures » dans la rubrique Paramétrage ; <code>saisie@</code> : pas d'entrée ; en vue « Groupe Investally », l'écran demande de choisir une société</td><td>✔ (navigateur, <code>modeles-01</code>)</td><td>2026-12-20, équipe technique</td></tr>
+<tr><td>2</td><td><strong>Créer un modèle</strong></td><td>« Nouveau modèle » : nom, journal, libellé ; ligne 1 au débit avec un montant ; ligne 2 avec un code de taxe et sa base ; ligne 3 au crédit sans montant. « Créer le modèle ».</td><td>Modèle listé, actif, « 3 lignes, dont 1 à saisir et 1 de taxe » ; annonce « Modèle … créé » ; le montant d'une ligne de taxe est grisé (« calculé »)</td><td>✔ (navigateur, <code>modeles-02</code>)</td><td>2026-12-20, équipe technique</td></tr>
+<tr><td>3</td><td><strong>Refus lisibles</strong></td><td>Créer un second modèle du même nom en majuscules ; un modèle dont toutes les lignes sont fixes et déséquilibrées.</td><td>Message du serveur : nom déjà pris ; modèle à équilibrer ; rien n'est créé</td><td>☐ (intégration : ✔)</td><td></td></tr>
+<tr><td>4</td><td><strong>Modifier</strong></td><td>« Modifier » : changer le nom et retirer une ligne.</td><td>Modèle enregistré, nouvelle version ; une modification concurrente est refusée (« rechargez-le »)</td><td>☐ (intégration : ✔)</td><td></td></tr>
+<tr><td>5</td><td><strong>Désactiver et réactiver</strong></td><td>« Désactiver », confirmer ; puis « Réactiver ».</td><td>Pastille « Désactivé », puis « Actif » ; un modèle désactivé n'est plus proposé dans la saisie ; rien ne se supprime</td><td>✔ (navigateur, <code>modeles-03</code>)</td><td>2026-12-20, équipe technique</td></tr>
+<tr><td>6</td><td><strong>Utiliser le modèle</strong></td><td>Avec <code>saisie@</code> : « Écritures », « Depuis un modèle ».</td><td>Voir la fiche 75, scénario 32</td><td>✔ (navigateur)</td><td>2026-12-20, équipe technique</td></tr>
+<tr><td>7</td><td><strong>Copie à la création d'une société</strong></td><td>Créer une société rattachée depuis une société qui a des modèles (administrateur des comptes, écran « Sociétés du groupe »).</td><td>Résumé de la copie avec « N modèles d’écriture » ; seuls les modèles actifs sont copiés</td><td>☐ (intégration : ✔)</td><td></td></tr>
+</tbody></table></div>
+<h2>Accessibilité</h2>
+<ul><li>☐ Clavier : chaque ligne est un groupe nommé (« Ligne N ») ; compte cherché au clavier (motif « combobox ») ; boutons « Retirer » et « Ajouter une ligne » atteignables.</li><li>✔ Audit automatisé (axe-core, WCAG 2.0 à 2.2 A et AA) : liste et fenêtre de création sans violation (2026-12-20, pile jetable).</li></ul>
+<h2>Tests automatisés qui couvrent cet écran</h2>
+<ul><li><code>apps/finance-api/test/modeles.integration.spec.ts</code> : création, lecture, droits (huit rôles, 401, 403), refus, modification avec version, désactivation, périmètre, garanties M1 à M5 en base, copie à la création d'une société.</li><li><code>apps/finance-api/src/modules/modeles/domain/modele.spec.ts</code> : règles du modèle.</li><li><code>apps/finance-web/test/modeles.test.ts</code> : formulaire, résumé, pièce préparée depuis un modèle, droits de l'écran.</li><li><code>scripts/mutants/fin-modeles-ecritures.py</code> : mutants du lot.</li></ul>
+<h2>Limites connues</h2>
+<ul><li>Pas de modèle personnel, pas de répartition en pourcentage, pas de génération automatique chaque mois (hors lot, D130).</li><li>La taxe d'un modèle à montants variables s'ajoute dans la saisie (« Ajouter une taxe ») : une ligne de taxe de modèle exige une base fixe (D131, point 2).</li></ul></main></body></html>

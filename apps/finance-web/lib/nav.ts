@@ -20,7 +20,7 @@ export const RUBRIQUES: readonly Rubrique[] = ['Saisie', 'Consultation', 'Param�
 
 /**
  * Menu de l'application Finance (D100, R1a-1) : l'accueil, puis une entrée par module comptable, chacune derrière son propre droit
- * (société et exercices : R1b-2 ; écritures : R1c, D111 ; éditions : R1d ; plan de comptes : R1b-1, D109 ; codes de taxe : R1e-1b, D118 ; sociétés du groupe et habilitations : G-b, D127) ; aucune autre plateforme n'est listée ici (IW-1, D82).
+ * (société et exercices : R1b-2 ; écritures : R1c, D111 ; éditions : R1d ; plan de comptes : R1b-1, D109 ; codes de taxe : R1e-1b, D118 ; modèles d'écritures : D130 ; sociétés du groupe et habilitations : G-b, D127) ; aucune autre plateforme n'est listée ici (IW-1, D82).
  */
 export const FINANCE_NAV: readonly FinanceNavItem[] = [
   { id: 'accueil', label: 'Accueil', href: '/', icon: 'grid', permission: 'finance.workspace.read' },
@@ -68,6 +68,15 @@ export const FINANCE_NAV: readonly FinanceNavItem[] = [
     permission: 'finance.taxes.read',
     rubrique: 'Paramétrage',
     description: 'Codes de taxe et taux datés.',
+  },
+  {
+    id: 'modeles',
+    label: 'Modèles d’écritures',
+    href: '/modeles',
+    icon: 'edit',
+    permission: 'finance.templates.manage',
+    rubrique: 'Paramétrage',
+    description: 'Pièces types de la société, proposées dans la saisie.',
   },
   {
     id: 'societes',

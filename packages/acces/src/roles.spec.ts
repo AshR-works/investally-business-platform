@@ -302,6 +302,8 @@ describe('Rôles de la plateforme Finance (D98, D100)', () => {
     // R1e-1 (D118, D119) : les huit rôles consultent les codes de taxe, pas les administrateurs des comptes.
     expect(titulaires('finance.taxes.read')).toEqual([...ROLES_FINANCE].sort());
     expect(titulaires('finance.taxes.manage')).toEqual([RoleCode.FinManager]);
+    // D130 : modèles d'écritures tenus par le RAF et le comptable.
+    expect(titulaires('finance.templates.manage')).toEqual([RoleCode.FinAccountant, RoleCode.FinManager].sort());
     // R1b-2 : les huit rôles consultent les exercices ; seul le responsable financier ouvre le suivant.
     expect(titulaires('finance.fiscalyear.read')).toEqual([...ROLES_FINANCE].sort());
     expect(titulaires('finance.fiscalyear.open')).toEqual([RoleCode.FinManager]);

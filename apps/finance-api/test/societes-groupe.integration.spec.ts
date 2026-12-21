@@ -20,7 +20,7 @@ interface Societe {
   societeMereId: string | null;
   societeMere: string | null;
   devise: string;
-  copie?: { comptes: number; journaux: number; codesTaxe: number; versionsTaxe: number };
+  copie?: { comptes: number; journaux: number; codesTaxe: number; versionsTaxe: number; modeles: number };
 }
 
 /**
@@ -116,7 +116,7 @@ describeDb('Sociétés du groupe : création, copie, identité (G-b)', () => {
       societeMereId: tete,
       societeMere: 'Investally (essai création)',
       devise: 'XAF',
-      copie: { comptes: 3, journaux: 2, codesTaxe: 1, versionsTaxe: 2 },
+      copie: { comptes: 3, journaux: 2, codesTaxe: 1, versionsTaxe: 2, modeles: 0 },
     });
 
     const [dossier] = await q(`SELECT pays, zone, longueur_comptes, tolerance_taxe FROM comptabilite.dossier WHERE id = $1`, [creee.id]);
@@ -174,7 +174,7 @@ describeDb('Sociétés du groupe : création, copie, identité (G-b)', () => {
       fin: '2027-06-30',
     });
     expect(seconde.status).toBe(201);
-    expect((seconde.body as Societe).copie).toEqual({ comptes: 3, journaux: 2, codesTaxe: 1, versionsTaxe: 2 });
+    expect((seconde.body as Societe).copie).toEqual({ comptes: 3, journaux: 2, codesTaxe: 1, versionsTaxe: 2, modeles: 0 });
     expect(await q(`SELECT debut::text, fin::text FROM comptabilite.exercice WHERE dossier_id = $1`, [(seconde.body as Societe).id])).toEqual([
       { debut: '2026-07-01', fin: '2027-06-30' },
     ]);

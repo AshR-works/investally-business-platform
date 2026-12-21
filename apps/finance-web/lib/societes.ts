@@ -31,6 +31,7 @@ export interface Copie {
   journaux: number;
   codesTaxe: number;
   versionsTaxe: number;
+  modeles: number;
 }
 
 export type Portee = 'GROUPE' | 'SOCIETE';
@@ -80,8 +81,15 @@ export const porteeLisible = (h: Habilitation): string => (h.portee === 'GROUPE'
 export const jourLisible = (iso: string): string => new Date(iso).toLocaleDateString('fr-FR');
 
 /** Résumé de la copie annoncé après la création. */
-export const resumeCopie = (c: Copie): string =>
-  `${c.comptes} compte${c.comptes > 1 ? 's' : ''}, ${c.journaux} journa${c.journaux > 1 ? 'ux' : 'l'} et ${c.codesTaxe} code${c.codesTaxe > 1 ? 's' : ''} de taxe copiés`;
+export const resumeCopie = (c: Copie): string => {
+  const parties = [
+    `${c.comptes} compte${c.comptes > 1 ? 's' : ''}`,
+    `${c.journaux} journa${c.journaux > 1 ? 'ux' : 'l'}`,
+    `${c.codesTaxe} code${c.codesTaxe > 1 ? 's' : ''} de taxe`,
+    ...(c.modeles ? [`${c.modeles} modèle${c.modeles > 1 ? 's' : ''} d’écriture`] : []),
+  ];
+  return `${parties.slice(0, -1).join(', ')} et ${parties[parties.length - 1]} copiés`;
+};
 
 export const lireSocietes = (): Promise<Societe[]> => api<Societe[]>('/societes');
 

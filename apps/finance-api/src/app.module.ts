@@ -8,6 +8,7 @@ import { IdentiteModule } from './modules/identite';
 import { IntegriteModule } from './modules/integrite';
 import { PlanComptableModule } from './modules/plan-comptable';
 import { TaxesModule } from './modules/taxes';
+import { ModelesModule } from './modules/modeles';
 import { EcrituresModule } from './modules/ecritures';
 import { EditionsModule } from './modules/editions';
 import { ExercicesModule } from './modules/exercices';
@@ -28,6 +29,7 @@ import { PlatformModule } from './platform/platform.module';
     IntegriteModule,
     PlanComptableModule,
     TaxesModule,
+    ModelesModule,
     ExercicesModule,
     EcrituresModule,
     EditionsModule,

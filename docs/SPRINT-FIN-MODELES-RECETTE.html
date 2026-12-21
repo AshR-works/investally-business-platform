@@ -1,0 +1,48 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Modèles d&#x27;écritures partagés par société : recette</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Modèles d'écritures partagés par société : recette</h1>
+<p><em>Branche <code>sprint/fin-modeles-ecritures</code> · 2026-12-20 · décision D130 (option B), valeurs par défaut D131 · <a href="cadrages/finance/ARBITRAGE-FINANCE-MODELES-ECRITURES.html">arbitrage</a> · <a href="design/decisions/DDR-0030-modeles-ecritures.html">DDR-0030</a> · lot précédent : <a href="SPRINT-FIN-GC-RECETTE.html">G-c</a> (<code>gc-validated</code>)</em></p>
+<p>Les pièces qui reviennent chaque mois (loyer, abonnements, salaires, frais bancaires) se ressaisissaient de zéro. Ce lot donne à chaque société une liste de <strong>modèles d'écritures</strong>, tenue par le RAF et le comptable, que tous ceux qui saisissent peuvent utiliser. Un modèle <strong>ne passe aucune écriture</strong> : il pré-remplit un brouillon, qui suit le circuit habituel (enregistrement, validation par une autre personne).</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong>Droit <code>finance.templates.manage</code></strong> (catalogue commun)</td><td>Tenir les modèles : RAF (<code>FIN_MANAGER</code>) et comptable (<code>FIN_ACCOUNTANT</code>), D130 (1a).</td></tr>
+<tr><td><strong>Base</strong> (migration <code>20261224000000_modeles_ecritures</code>)</td><td>Tables <code>comptabilite.modele_ecriture</code> et <code>comptabilite.ligne_modele</code>. Garanties : <strong>M1</strong> un modèle ne se supprime pas (il se désactive) et ne change pas de société ; <strong>M2</strong> journal, comptes et codes de taxe de la même société (clés étrangères composées) ; <strong>M3</strong> ligne de taxe = code et base, sans montant ; montant fixe positif ou vide ; <strong>M4</strong> nom unique dans la société sans tenir compte de la casse ; <strong>M5</strong> version augmentée d'un pas à chaque changement.</td></tr>
+<tr><td><strong>API</strong></td><td><code>GET /dossiers/:id/modeles</code> (modèles actifs, pour qui saisit : <code>finance.entry.create</code> ; <code>?inactifs=true</code> pour la tenue) ; <code>POST /dossiers/:id/modeles</code>, <code>PUT …/modeles/:modele</code> (avec la version lue : 409 si périmée) et <code>PUT …/modeles/:modele/etat</code> (désactiver ou réactiver), sous <code>finance.templates.manage</code>. Règles lisibles : nom unique, journal de saisie actif, au moins deux lignes, comptes actifs et non collectifs, montants entiers, ligne de taxe avec code actif et base, équilibre quand toutes les lignes sont fixes et sans taxe. Chaque changement audité (avant et après). Périmètre de la société (D124) : hors périmètre, introuvable.</td></tr>
+<tr><td><strong>Copie à la création d'une société</strong> (G-b)</td><td>Les modèles <strong>actifs</strong> de la société source sont copiés, avec le journal, les comptes et les codes de taxe de la nouvelle société repris par leur code ou leur numéro ; le résumé de la création annonce « N modèles d’écriture ».</td></tr>
+<tr><td><strong>Écran « Modèles d’écritures »</strong> (Paramétrage)</td><td>Liste (nom, journal, libellé, résumé des lignes, état), création et modification dans une fenêtre (une ligne par bloc : compte cherché au clavier, sens, montant fixe ou à saisir, taxe et base), désactivation et réactivation avec confirmation.</td></tr>
+<tr><td><strong>« Depuis un modèle »</strong> (écran « Écritures »)</td><td>Pour qui saisit, s'il existe des modèles actifs : choix du modèle, puis nouvelle pièce pré-remplie à la date du jour (montants fixes, taxe calculée au taux du jour, montants à saisir vides) ; annonce des points d'attention (journal fermé, taux absent, montants à saisir).</td></tr>
+</tbody></table></div>
+<h2>Valeurs par défaut appliquées (D131, à confirmer)</h2>
+<p>Voir le registre des décisions : contenu et limites, ligne de taxe à base fixe, équilibre, lecture par ceux qui saisissent, utilisation à la date du jour, remplacement du contenu à la modification, copie des seuls modèles actifs, aucun modèle de démonstration dans la pile locale.</p>
+<h2>Tests exécutés</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Domaine (<code>modele.spec.ts</code>)</td><td>7 tests verts</td></tr>
+<tr><td>Catalogue des droits (<code>packages/acces</code>)</td><td>verts ; titulaires de <code>finance.templates.manage</code> : comptable et RAF</td></tr>
+<tr><td>Intégration (<code>modeles.integration.spec.ts</code>, base jetable)</td><td>tests verts : création et lecture, droits des huit rôles, 401, 403, refus, modification et 409, état, périmètre 404, garanties M1 à M5 en base, copie</td></tr>
+<tr><td>Écran (Vitest, <code>modeles.test.ts</code>, menu)</td><td>verts</td></tr>
+<tr><td>Mutants (<code>scripts/mutants/fin-modeles-ecritures.py</code>)</td><td>18 / 18 tués</td></tr>
+<tr><td>Navigateur (pile jetable, axe-core)</td><td>parcours complet vert (RAF : création, désactivation, réactivation ; saisie : « Depuis un modèle ») ; axe-core : 0 violation sur quatre vues ; captures hors dépôt</td></tr>
+</tbody></table></div>
+<h2>Hors lot</h2>
+<p>Modèles personnels (option D), répartition en pourcentage, génération automatique périodique, modèles de démonstration dans la pile.</p></main></body></html>

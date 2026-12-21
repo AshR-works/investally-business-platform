@@ -159,6 +159,8 @@ describeDb('Garanties comptables en base (PostgreSQL)', () => {
       'habilitation',
       'journal',
       'ligne',
+      'ligne_modele',
+      'modele_ecriture',
       'periode',
       'piece',
     ]);

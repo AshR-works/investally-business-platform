@@ -75,8 +75,14 @@ describe('sociétés du groupe (G-b, D127)', () => {
     const h = { portee: 'GROUPE', raisonSociale: null } as Habilitation;
     expect(porteeLisible(h)).toBe('Tout le groupe');
     expect(porteeLisible({ ...h, portee: 'SOCIETE', raisonSociale: 'Investudy' })).toBe('Investudy');
-    expect(resumeCopie({ comptes: 1, journaux: 1, codesTaxe: 1, versionsTaxe: 1 })).toBe('1 compte, 1 journal et 1 code de taxe copiés');
-    expect(resumeCopie({ comptes: 812, journaux: 6, codesTaxe: 9, versionsTaxe: 12 })).toBe('812 comptes, 6 journaux et 9 codes de taxe copiés');
+    expect(resumeCopie({ comptes: 1, journaux: 1, codesTaxe: 1, versionsTaxe: 1, modeles: 0 })).toBe('1 compte, 1 journal et 1 code de taxe copiés');
+    expect(resumeCopie({ comptes: 812, journaux: 6, codesTaxe: 9, versionsTaxe: 12, modeles: 0 })).toBe('812 comptes, 6 journaux et 9 codes de taxe copiés');
+    expect(resumeCopie({ comptes: 812, journaux: 6, codesTaxe: 9, versionsTaxe: 12, modeles: 1 })).toBe(
+      '812 comptes, 6 journaux, 9 codes de taxe et 1 modèle d’écriture copiés',
+    );
+    expect(resumeCopie({ comptes: 812, journaux: 6, codesTaxe: 9, versionsTaxe: 12, modeles: 4 })).toBe(
+      '812 comptes, 6 journaux, 9 codes de taxe et 4 modèles d’écriture copiés',
+    );
   });
 
   it('l’écran se ferme sans le droit, et demande confirmation avant un retrait', () => {

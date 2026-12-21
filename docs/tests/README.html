@@ -25,7 +25,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <p><em>Application de la <a href="../CHARTE-DE-TESTS.html">charte de tests</a> : une fiche par <strong>interface</strong> (écran) et une fiche par <strong>session</strong> (lot). Elles servent à la recette utilisateur et à la non-régression.</em></p>
 <h2>Comment s'en servir</h2>
 <ol><li><strong>Avant une validation</strong> : ouvrir les fiches de la session et des écrans concernés, les rejouer avec les rôles indiqués, cocher, dater, signer.</li><li><strong>Après un changement d'écran</strong> : rejouer sa fiche d'interface en entier (non-régression).</li><li><strong>Un écart</strong> : le noter dans la section « Écarts constatés » de la fiche ; il devient un défaut (charte, § 10).</li><li><strong>Mise à jour</strong> : un lot qui modifie un écran met à jour sa fiche d'interface ; la fiche de session d'un nouveau lot est créée à partir de sa recette (<code>docs/SPRINT-*-RECETTE.md</code>).</li></ol>
-<h2>Fiches d'interface (78)</h2>
+<h2>Fiches d'interface (79)</h2>
 <div class="table-wrap"><table><thead><tr><th>N°</th><th>Écran</th><th>Route</th><th>Lots</th><th>Dernière exécution</th></tr></thead><tbody>
 <tr><td>01</td><td><a href="interfaces/01-connexion.html">Connexion</a></td><td><code>/login</code></td><td>S3.1, S3.4, H2a, S3.7</td><td></td></tr>
 <tr><td>02</td><td><a href="interfaces/02-second-facteur.html">Second facteur (MFA)</a></td><td><code>/mfa</code></td><td>S3.2, S3.4, H2a, S3.7</td><td></td></tr>
@@ -105,8 +105,9 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td>76</td><td><a href="interfaces/76-editions-finance.html">Éditions (Finance)</a></td><td><code>/editions</code> (<code>apps/finance-web</code>)</td><td>R1d, R1d-2, RAF-2</td><td></td></tr>
 <tr><td>77</td><td><a href="interfaces/77-codes-taxe-finance.html">Codes de taxe (Finance)</a></td><td><code>/taxes</code> (<code>apps/finance-web</code>)</td><td>R1e-1b</td><td>2026-12-18 (en partie)</td></tr>
 <tr><td>78</td><td><a href="interfaces/78-societes-du-groupe-finance.html">Sociétés du groupe (Finance)</a></td><td><code>/societes</code> (<code>apps/finance-web</code>)</td><td>G-b</td><td>2026-12-20 (en partie)</td></tr>
+<tr><td>79</td><td><a href="interfaces/79-modeles-ecritures-finance.html">Modèles d’écritures (Finance)</a></td><td><code>/modeles</code> (<code>apps/finance-web</code>)</td><td>Modèles d’écritures (D130)</td><td>2026-12-20 (en partie)</td></tr>
 </tbody></table></div>
-<h2>Fiches de session (74)</h2>
+<h2>Fiches de session (75)</h2>
 <div class="table-wrap"><table><thead><tr><th>Session</th><th>Intitulé</th><th>Étiquette</th><th>Vérifications</th><th>Dernière exécution</th></tr></thead><tbody>
 <tr><td><a href="sessions/s1.html">s1</a></td><td>Sprint 1 — Plan de recette (validation avant clôture)</td><td><code>s1-validated</code></td><td>29</td><td></td></tr>
 <tr><td><a href="sessions/s2.html">s2</a></td><td>Sprint 2 — Plan de recette (Sécurité et données Core du CRM)</td><td><code>s2-validated</code></td><td>27</td><td></td></tr>
@@ -180,7 +181,8 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <tr><td><a href="sessions/fin-gb.html">fin-gb</a></td><td>G-b — sociétés du groupe : création, fiche d'identité, habilitations à l'écran</td><td><code>gb-validated</code></td><td>10</td><td>2026-12-20</td></tr>
 <tr><td><a href="sessions/fin-raf1.html">fin-raf1</a></td><td>RAF-1 — rôle du RAF et « Corriger la pièce »</td><td><code>raf1-validated</code></td><td>7</td><td>2026-12-20</td></tr>
 <tr><td><a href="sessions/fin-raf2.html">fin-raf2</a></td><td>RAF-2 — éditions provisoires avec les brouillons</td><td><code>raf2-validated</code></td><td>6</td><td>2026-12-20</td></tr>
-<tr><td><a href="sessions/fin-gc.html">fin-gc</a></td><td>G-c — choix de la société et accueil Finance</td><td>—</td><td>7</td><td>2026-12-20</td></tr>
+<tr><td><a href="sessions/fin-gc.html">fin-gc</a></td><td>G-c — choix de la société et accueil Finance</td><td><code>gc-validated</code></td><td>7</td><td>2026-12-20</td></tr>
+<tr><td><a href="sessions/fin-modeles.html">fin-modeles</a></td><td>Modèles d’écritures partagés par société</td><td>—</td><td>7</td><td>2026-12-20</td></tr>
 <tr><td><a href="sessions/rejeu-2026-11-27.html">rejeu-2026-11-27</a></td><td>Rejeu isolé des suites <code>idor-contract</code> et <code>seed-demo</code> (2026-11-27)</td><td>—</td><td>—</td><td>2026-11-27</td></tr>
 </tbody></table></div>
 <h2>Remarques</h2>

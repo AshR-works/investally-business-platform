@@ -8,7 +8,7 @@
 3. **Un écart** : le noter dans la section « Écarts constatés » de la fiche ; il devient un défaut (charte, § 10).
 4. **Mise à jour** : un lot qui modifie un écran met à jour sa fiche d'interface ; la fiche de session d'un nouveau lot est créée à partir de sa recette (`docs/SPRINT-*-RECETTE.md`).
 
-## Fiches d'interface (78)
+## Fiches d'interface (79)
 
 | N° | Écran | Route | Lots | Dernière exécution |
 |---|---|---|---|---|
@@ -90,8 +90,9 @@
 | 76 | [Éditions (Finance)](interfaces/76-editions-finance.md) | `/editions` (`apps/finance-web`) | R1d, R1d-2, RAF-2 | |
 | 77 | [Codes de taxe (Finance)](interfaces/77-codes-taxe-finance.md) | `/taxes` (`apps/finance-web`) | R1e-1b | 2026-12-18 (en partie) |
 | 78 | [Sociétés du groupe (Finance)](interfaces/78-societes-du-groupe-finance.md) | `/societes` (`apps/finance-web`) | G-b | 2026-12-20 (en partie) |
+| 79 | [Modèles d’écritures (Finance)](interfaces/79-modeles-ecritures-finance.md) | `/modeles` (`apps/finance-web`) | Modèles d’écritures (D130) | 2026-12-20 (en partie) |
 
-## Fiches de session (74)
+## Fiches de session (75)
 
 | Session | Intitulé | Étiquette | Vérifications | Dernière exécution |
 |---|---|---|---|---|
@@ -167,7 +168,8 @@
 | [fin-gb](sessions/fin-gb.md) | G-b — sociétés du groupe : création, fiche d'identité, habilitations à l'écran | `gb-validated` | 10 | 2026-12-20 |
 | [fin-raf1](sessions/fin-raf1.md) | RAF-1 — rôle du RAF et « Corriger la pièce » | `raf1-validated` | 7 | 2026-12-20 |
 | [fin-raf2](sessions/fin-raf2.md) | RAF-2 — éditions provisoires avec les brouillons | `raf2-validated` | 6 | 2026-12-20 |
-| [fin-gc](sessions/fin-gc.md) | G-c — choix de la société et accueil Finance | — | 7 | 2026-12-20 |
+| [fin-gc](sessions/fin-gc.md) | G-c — choix de la société et accueil Finance | `gc-validated` | 7 | 2026-12-20 |
+| [fin-modeles](sessions/fin-modeles.md) | Modèles d’écritures partagés par société | — | 7 | 2026-12-20 |
 | [rejeu-2026-11-27](sessions/rejeu-2026-11-27.md) | Rejeu isolé des suites `idor-contract` et `seed-demo` (2026-11-27) | — | — | 2026-11-27 |
 
 ## Remarques
