@@ -1,0 +1,11 @@
+# Notes de version — design v0.5.0 : plateforme Finance
+
+**Ce qui change** : première version qui fige les écrans de la **plateforme Finance** (20 captures `fin-*`, parcours du responsable administratif et financier, RAF), à côté des 26 rendus du prototype CRM repris de v0.4.1 sans changement. Écrans figés : accueil du groupe et d'une société (patron d'accueil commun, D125), liste des écritures, validation d'une pièce par une autre personne, saisie rapide (D123), correction d'une pièce validée (D128), balance provisoire (D128), modèles d'écritures (D130), codes de taxe et leurs taux datés (D121), plan de comptes et création d'un compte (D116), société et exercices, « Mon compte » (D107). Le détail, lot par lot, est dans le journal du design (entrées du 2026-12-14 au 2026-12-21, « sans changement de version » jusqu'ici).
+
+**Correction appliquée avant l'instantané** : **EXD-15** (DDR-0013) n'était pas tenue dans deux fenêtres de la Finance, qui gardaient un bouton « Fermer » : la pièce validée et le détail d'un code de taxe. Elles se ferment désormais par la croix de l'en-tête ou Échap ; « Annuler » reste sur les formulaires (brouillon, correction). Un test bloque le retour d'un bouton « Fermer » dans la Finance, la RH, l'Administration et les composants communs.
+
+**Données des captures** : pile locale de démonstration, données **fictives** (sociétés, personnes, pièces, montants, codes de taxe) et plan de comptes **générique** de 34 comptes, écrit pour les captures ; le plan réel du RAF n'est pas montré (dépôt public). Captures en 1440 px de large, palette de 256 couleurs ; les listes longues sont coupées à 1 400 px de haut.
+
+**Limites et points non vérifiés** : statut **En revue** : non validée par la direction produit, donc **non étiquetée**. Captures en **mode clair seulement** (pas de mode sombre pour la Finance dans cette version). Audit axe-core sur chaque vue du parcours : aucune violation ; non vérifié : lecteur d'écran, Safari et Firefox, 1280 px. Écrans de la RH et de l'Administration non figés dans cette version. Poids de l'instantané : environ 4,5 Mo (les 26 rendus du CRM sont recopiés à chaque version).
+
+Voir aussi : [CHANGELOG-DESIGN.md](../../CHANGELOG-DESIGN.md) · [REGISTRE-DDR.md](../../decisions/REGISTRE-DDR.md) · [REGISTRE-EXD.md](../../exigences/REGISTRE-EXD.md)
