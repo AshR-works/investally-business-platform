@@ -2,6 +2,9 @@
 
 Format : une section par version, du plus récent au plus ancien. Chaque ligne renvoie à une exigence (EXD), une décision (DEC/DDR) ou une demande.
 
+## Page introuvable commune (2026-12-21), sans changement de version
+Nouvel écran **« Page introuvable »** pour toute adresse inconnue des quatre applications web (CRM, Finance, RH, Administration), à la place de la page anglaise par défaut de Next.js : gabarit des écrans d'accès (EXD-06), titre « Page introuvable », nom de la plateforme, lien « Retour à l’accueil ». Écran commun `packages/ui/screens/not-found-screen.tsx` ; idée tirée de la revue des maquettes tierces du 2026-12-21, sans reprise de leur allure. Fiche [80](../tests/interfaces/80-page-introuvable.md).
+
 ## v0.5.0 — Plateforme Finance (2026-12-21, validée)
 Première version qui **fige les écrans de la Finance** : 20 captures `fin-*` du parcours du RAF (accueil du groupe et d'une société, écritures, validation, saisie rapide, correction, balance provisoire, modèles, codes de taxe, plan de comptes, société et exercices, « Mon compte »), sur des données fictives et un plan de comptes générique ; les 26 rendus du prototype CRM sont repris de v0.4.1. Avant l'instantané, **EXD-15** est rétablie dans deux fenêtres de la Finance (pièce validée, détail d'un code de taxe) qui gardaient un bouton « Fermer » : elles se ferment par la croix ou Échap ; un test bloque désormais tout bouton « Fermer » dans les plateformes séparées. Notes : [releases/v0.5.0/NOTES.md](releases/v0.5.0/NOTES.md) · EXD-15, [DDR-0013](decisions/DDR-0013-fenetres-croix-champs-en-surbrillance.md).
 

@@ -5,7 +5,7 @@ Paquet partagé par les applications web des plateformes (`apps/web` pour le CRM
 ## Contenu
 | Dossier | Rôle |
 |---|---|
-| `screens/` | Écrans de connexion communs (connexion, MFA, mot de passe oublié, réinitialisation, invitation), exposés comme composants que chaque application monte sur ses propres routes (`/login`, `/mfa`, …) |
+| `screens/` | Écrans de connexion communs (connexion, MFA, mot de passe oublié, réinitialisation, invitation) et page introuvable (`not-found-screen.tsx`, montée par le `app/not-found.tsx` de chaque application), exposés comme composants que chaque application monte sur ses propres routes (`/login`, `/mfa`, …) |
 | `lib/` | En-têtes de sécurité des applications (`security-headers.ts`, importé par chaque `next.config.ts`, D219), client de l'API, état d'authentification (`auth-context`), droits (`permissions`), formats, dates, utilitaires d'interface |
 | `components/` | Composants génériques : fenêtres, tableaux, barres d'outils, champs, pictogrammes, garde d'accès (`gate`) |
 | `styles/` | Jetons du design (`tokens.css`), thème Tailwind (`theme.css`), polices, styles communs des écrans (`ecrans-communs.css`, couche `legacy`, D219) |
