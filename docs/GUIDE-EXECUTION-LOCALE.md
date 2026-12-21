@@ -3,14 +3,21 @@
 *Deux piles locales, tout sur `127.0.0.1`, sans Docker : l'**application d'origine** (CRM, Investudy, RH intégrée : interface 3000 → API 3001 → PostgreSQL embarqué), lancée par `scripts/local-stack.mjs`, et les **plateformes séparées** (service des comptes, RH, Administration, Finance), lancées par `scripts/plateformes-local.mjs` (voir plus bas). Elles partagent le port 3001 : l'une ou l'autre, pas les deux. Aide-mémoire d'une page : [TESTER-EN-LOCAL](TESTER-EN-LOCAL.md). Stratégie et justification : `docs/EXECUTION-LOCALE.md`.*
 
 ## Démarrer
-```bash
+Dans **PowerShell**, une commande par ligne :
+
+```powershell
 cd C:\dev\investally\investally-platform
-git checkout main && git pull             # la branche d'exécution locale est fusionnée
-pnpm install --frozen-lockfile            # une seule fois, puis après chaque mise à jour des dépendances
-pnpm --filter @investally/crm-api prisma:generate   # sur un clone neuf (et pour chaque API : voir TESTER-EN-LOCAL)
-node scripts/local-stack.mjs --seed=demo --rebuild   # ou : pnpm local --seed=demo --rebuild (--demo reste accepté, alias)
+git checkout main
+git pull
+pnpm.cmd install --frozen-lockfile
+pnpm.cmd --filter @investally/crm-api prisma:generate
+node scripts/local-stack.mjs --seed=demo --rebuild
 ```
-`--rebuild` est nécessaire après chaque mise à jour du code : il recompile l'API et l'interface, et les nouvelles migrations sont appliquées au démarrage.
+
+- `pnpm install` : une seule fois, puis après chaque mise à jour des dépendances. `prisma:generate` : sur un clone neuf (et pour chaque API : voir TESTER-EN-LOCAL). La dernière ligne lance l'application d'origine ; pour les plateformes séparées, voir plus bas.
+- **`pnpm.cmd` et non `pnpm`** : Windows PowerShell refuse d'exécuter `pnpm.ps1` (« l'exécution de scripts est désactivée sur ce système »). `pnpm.cmd` fait la même chose sans changer la stratégie d'exécution du poste. De même, `&&` n'existe pas dans Windows PowerShell 5.1 : une commande par ligne.
+- **`git pull` refusé** (« untracked working tree files would be overwritten by merge ») : un fichier non suivi porte le nom d'un fichier arrivé dans `main`. Afficher la version de `main` avec `git show origin/main:<fichier>` et la comparer au fichier local, puis le **déplacer** hors du dépôt (ne pas le supprimer sans l'avoir relu) et relancer `git pull`.
+`--rebuild` (application d'origine) est nécessaire après chaque mise à jour du code : il recompile l'API et l'interface, et les nouvelles migrations sont appliquées au démarrage.
 Prérequis : Node 22 LTS, pnpm 12, une application TOTP (téléphone ou extension navigateur).
 
 ## Un seul environnement, un seed nommé
@@ -64,11 +71,14 @@ La nouvelle architecture (D82, ADR-0021) a sa propre pile, sans l'ancienne API :
 node scripts/plateformes-local.mjs --seed=demo
 ```
 
-- Service des comptes `http://127.0.0.1:3001` (connexion, second facteur, sessions), API RH `http://127.0.0.1:3011`, application RH `http://127.0.0.1:3002`, application Administration `http://127.0.0.1:3003` (CPT-3b), API Finance `http://127.0.0.1:3014` et application Finance `http://127.0.0.1:3004` (squelette R1a-1, D100), base sur le port 54340 (une base par service).
+- Service des comptes `http://127.0.0.1:3001` (connexion, second facteur, sessions), API RH `http://127.0.0.1:3011`, application RH `http://127.0.0.1:3002`, application Administration `http://127.0.0.1:3003` (CPT-3b), API Finance `http://127.0.0.1:3014` et application Finance `http://127.0.0.1:3004`, base sur le port 54340 (une base par service).
 - Administration : se connecter avec l'administrateur local (adresse et mot de passe dans `administrateur.json` du dossier de la pile). Seul un **administrateur des comptes** y entre (D93) ; tout autre compte, Direction comprise, est refusé (réponse neutre), et un administrateur des comptes n'entre dans aucune autre plateforme. Avec `--seed=demo`, un second administrateur, `admin2@demo.investally.test`, permet d'essayer la **validation à deux** (page « Demandes ») ; `superviseur@demo.investally.test` ouvre la **supervision** en lecture seule, et `secours@demo.investally.test` est un compte de secours de démonstration : **chaque connexion** affiche le bandeau rouge chez les administrateurs et le superviseur et écrit un e-mail d'alerte dans le journal des e-mails (D93, CPT-4b).
 - `--seed=demo` : un compte par rôle (mots de passe dans `demo-accounts.json` du dossier de la pile, avec pour chaque compte un champ `info` recalculé à chaque lancement : applications, adresses et type d'accès) et un organigramme fictif de 13 fiches liées à ces comptes. Jamais de données réelles dans cette pile.
 - Tout vit dans `INVESTALLY_PLATEFORMES_HOME` (défaut : `investally-plateformes-local`, à côté du dépôt) ; `reset` supprime ce dossier après confirmation. Après une mise à jour du code, relancer suffit : la pile recompile ce qui a changé (empreinte du code dans `compilations.json`) et ajoute aux comptes de démonstration les rôles qui leur manquent (D227) ; `--rebuild` force la recompilation de tout.
-- **Finance** (squelette, D100) : six comptes de démonstration, `finance@` (plusieurs rôles cumulés), `comptable@`, `controle@`, `saisie@`, `demandeur@` et `approbateur@`. **Aucun écran comptable** avant les pièces P1 à P4 du RAF : on y essaie la connexion, l'accueil, les rôles et droits affichés, le refus d'un compte sans rôle Finance et la déconnexion après **une heure** d'inactivité (trois heures pour la RH et l'Administration), selon la [fiche d'écran 71](tests/interfaces/71-accueil-finance.md). Le bandeau d'intégrité (D104) n'apparaît pas : aucun dossier comptable en démonstration, et la tâche de nuit du contrôle de la chaîne ne tourne pas en local.
+- **Piège des dossiers de travail** : le dossier par défaut est calculé à côté du dépôt **d'où l'on lance la commande**. Lancée depuis un dossier de travail (`.claude\worktrees\…`), la commande ouvre une **autre** pile que la vôtre. Hors du dossier principal, donnez toujours le dossier explicitement : `$env:INVESTALLY_PLATEFORMES_HOME = 'C:\dev\investally\investally-plateformes-local'` (PowerShell) avant la commande.
+- **Finance** (noyau comptable R1, mis à jour le 2026-12-21) : six comptes de démonstration, `finance@` (responsable administratif et financier, RAF, plus d'autres rôles cumulés, portée sur tout le groupe), `comptable@`, `controle@`, `saisie@`, `demandeur@` et `approbateur@` (ces deux derniers en lecture : leurs écrans des dépenses arrivent en R3). Écrans : accueil « À faire », écritures (saisie rapide, validation par une autre personne, contrepassation, « Corriger la pièce », modèles), éditions définitives ou provisoires avec exports, société et exercices, plan de comptes, codes de taxe, sociétés du groupe ; parcours détaillés dans les fiches d'écran 71 à 79 (`docs/tests/interfaces/`).
+- **Ce que la pile charge pour la Finance** (`--seed=demo`) : un dossier fictif « Investally (démonstration) » et une société rattachée fictive. Trois fichiers **hors du dépôt**, à déposer dans le dossier de la pile, complètent la démonstration : `plan-de-comptes.csv` (plan du RAF ; sans lui, aucun compte, et les journaux ou écritures qui en dépendent ne sont pas créés), `codes-de-taxe.csv` (codes et taux ; sans lui, aucune taxe) et, en option, `jeu-essai.csv` (écritures du RAF à la place des écritures fictives). Les **écritures fictives** (25 pièces validées, 3 brouillons, 1 contrepassation) ne sont ajoutées que dans un dossier **sans aucune pièce** : pour les retrouver, repartir d'une pile neuve. Un contrôle d'intégrité tourne à chaque démarrage, pour que le bandeau rouge (D104) ne s'allume pas faute de tâche de nuit en local.
+- **Pile de recette de la Finance** (D132) : `--seed=recette`, montée comme la production, sans donnée fictive, avec le plan et les codes de taxe du RAF obligatoires et la comparaison de sa balance au franc près ; mode d'emploi dans [GUIDE-PILE-DE-RECETTE-FINANCE](GUIDE-PILE-DE-RECETTE-FINANCE.md).
 - **Mon compte** (D107) : lien en bas du menu de chaque application (`/compte`) : mot de passe, codes de secours, sessions de toutes les plateformes, historique des connexions ([fiche 72](tests/interfaces/72-mon-compte-plateformes.md)).
 - **Une session par plateforme** : se connecter à la RH n'ouvre pas la Finance, et inversement (contrairement à `--avec-rh` de l'ancienne pile).
 - Le service des comptes prend le port 3001 de l'ancienne API : cette pile et `local-stack.mjs` ne tournent pas en même temps (le script refuse de démarrer si un port est pris).
@@ -121,8 +131,8 @@ Mots de passe : `..\investally-local\demo-accounts.json` (local, hors dépôt, a
 | Autre dossier pour les données réelles de l'organisation | variable `ORGANISATION_DATA_DIR` (seeds `organisation`, `organisation-complete`) |
 
 ## Valider la qualité sans la pile
-```bash
-pnpm run ci                               # types, architecture, tests unitaires (« pnpm ci » sans « run » réinstalle les dépendances)
+```powershell
+pnpm.cmd run ci                           # types, architecture, tests unitaires (« pnpm ci » sans « run » réinstalle les dépendances)
 node apps/api/scripts/test-db.mjs          # intégration de l'application d'origine, base jetable (port 54329)
 node apps/comptes-api/scripts/test-db.mjs  # service des comptes (54330)
 node apps/rh-api/scripts/test-db.mjs       # API RH (54331)
@@ -145,8 +155,8 @@ Si un port est occupé, définir `TEST_DB_PORT`. `pnpm run ci` contrôle aussi l
 12. Portée et droits : `compte2` ne voit rien de `compte1`, `commercial@` voit son équipe, `direction@` lit sans écrire ; tout accès hors périmètre répond « introuvable ».
 
 ## Limites connues
-- Application d'origine : identité et accès, module commercial complet (entreprises, contacts, offres, décharges, relances, agenda, opportunités, agréments, ambassadeurs, commissions), documents, Investudy complet (catalogue, sessions, apprenants, présences, évaluations, certificats) et RH intégrée (gelée, D88). Plateformes séparées : identité commune, Administration, RH ; Finance au stade du squelette. Pilotage, stocks et Assets arrivent ensuite.
-- La démonstration (`--seed=demo`) de l'application d'origine charge le module commercial (voir l'étape 5), le catalogue et des sessions Investudy avec apprenants et inscriptions, et des données RH (absences, présences). **La Finance et le reporting n'ont pas de données.** Aucun document, contrat, attestation, facture ni fichier joint n'est généré.
+- Application d'origine : identité et accès, module commercial complet (entreprises, contacts, offres, décharges, relances, agenda, opportunités, agréments, ambassadeurs, commissions), documents, Investudy complet (catalogue, sessions, apprenants, présences, évaluations, certificats) et RH intégrée (gelée, D88). Plateformes séparées : identité commune, Administration, RH ; Finance au stade du noyau comptable (R1 presque terminé ; tiers, dépenses et trésorerie en R2 à R4). Pilotage, stocks et Assets arrivent ensuite.
+- La démonstration (`--seed=demo`) de l'application d'origine charge le module commercial (voir l'étape 5), le catalogue et des sessions Investudy avec apprenants et inscriptions, et des données RH (absences, présences). **La Finance et le reporting n'y ont pas de données** : la démonstration de la Finance est dans la pile des plateformes séparées. Aucun document, contrat, attestation, facture ni fichier joint n'est généré.
 - Rappels de rendez-vous : aucun envoi (ni e-mail ni notification) ; synchronisation Outlook absente.
 - E-mails : aucun envoi réel, dans aucune des deux piles (journal local seulement).
 - Non testé : `--dev`. L'enrôlement du second facteur dans un navigateur a été pratiqué sur la pile des plateformes séparées (recettes des lots CPT et Finance). Node 22 : testé le 2026-10-29 (183 tests d'intégration et 159 tests de l'interface réussis, voir « Node 22 » ci-dessous).
