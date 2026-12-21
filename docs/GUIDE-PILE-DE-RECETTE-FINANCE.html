@@ -1,0 +1,56 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guide : la pile de recette de la Finance (séance avec le RAF)</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Guide : la pile de recette de la Finance (séance avec le RAF)</h1>
+<p><em>D132 · <a href="cadrages/finance/ARBITRAGE-FINANCE-PILE-DE-RECETTE.html">arbitrage</a> · à jouer sur le poste de la direction produit, la veille de la séance</em></p>
+<p>La pile de recette est une base neuve, installée <strong>par les gestes d'une mise en production</strong>, sans aucune donnée fictive. Le RAF y travaille sur ses propres données ; une commande compare ensuite la balance obtenue à la sienne, compte par compte, au franc près. Elle contient des <strong>données réelles</strong> : elle vit hors du dépôt et s'efface après la séance.</p>
+<h2>Ce que la séance prouve, et ce qu'elle ne prouve pas</h2>
+<div class="table-wrap"><table><thead><tr><th>Prouvé</th><th>Pas prouvé (reste avant la mise en production)</th></tr></thead><tbody>
+<tr><td>Installation d'une société par les commandes de production (société de tête, exercice, plan, journaux, codes de taxe)</td><td>E-mail d'alerte d'intégrité (D105)</td></tr>
+<tr><td>Comptes nominatifs créés depuis l'Administration, second facteur</td><td>Antivirus des pièces jointes</td></tr>
+<tr><td>Saisie, validation par une autre personne, correction, modèles d'écritures</td><td>Serveur, sous-domaines et certificats (PP-Q2, PP-Q5)</td></tr>
+<tr><td>Justesse de la balance sur les données du RAF, au franc près</td><td>Sauvegardes et restauration</td></tr>
+<tr><td>Éditions et exports</td><td>Rôle d'exécution des API (D220) et API en mode production : la pile locale les lance en mode développement, en HTTP sur 127.0.0.1</td></tr>
+</tbody></table></div>
+<h2>1. Préparer les fichiers (hors du dépôt)</h2>
+<p>Dans un dossier réservé, par exemple <code>C:\investally\confidentiel\recette-finance\</code> :</p>
+<ul><li><code>plan-de-comptes.csv</code> : le plan validé par le RAF (format de <code>importer-plan</code>) ;</li><li><code>codes-de-taxe.csv</code> : le classeur des taxes relu par le RAF (format de <code>importer-taxes</code>) ;</li><li><code>ecritures.csv</code> : les écritures du RAF, <code>piece;date;journal;libelle;compte;debit;credit</code> (une ligne par ligne d'écriture, francs entiers, une pièce = les lignes de même numéro) ; à défaut, le jeu provisoire de novembre ;</li></ul>
+<blockquote><p><strong>À régler avant la séance (répétition du 2026-12-21)</strong> : le fichier des 25 codes de taxe provisoires de l'équipe est <strong>refusé</strong> par l'import, à juste titre. Ses titres de colonnes ne sont pas ceux de l'import (« Taux principal », « Centimes additionnels », « Compte de taxe » : une colonne <code>taux</code> serait lue comme le taux appliqué, 17,5 % au lieu de 19,25 %), et, une fois les titres corrigés : deux codes sans compte de taxe, huit rubriques de plus de 30 caractères, un sens « ACOMPTE » que l'application ne connaît pas (vente, achat, pour compte ou retenue). Ces trois points sont à trancher avec le RAF (questions T1 et T7 de l'ordre du jour), puis le classeur relu est exporté au format de l'import.</p></blockquote>
+<ul><li><code>balance-attendue.csv</code> : la balance du RAF, <code>compte;debit;credit</code> ; en <strong>mouvements</strong> (total des débits et des crédits depuis le début de l'exercice) par défaut, ou en <strong>soldes</strong> avec <code>--mode=soldes</code>.</li></ul>
+<h2>2. Monter la pile (une dizaine de minutes la première fois)</h2>
+<pre><code>$env:INVESTALLY_PLATEFORMES_HOME = &#x27;C:\investally\confidentiel\recette-finance\pile&#x27;
+$env:FINANCE_PLAN_FICHIER = &#x27;C:\investally\confidentiel\recette-finance\plan-de-comptes.csv&#x27;
+$env:FINANCE_TAXES_FICHIER = &#x27;C:\investally\confidentiel\recette-finance\codes-de-taxe.csv&#x27;
+node scripts/plateformes-local.mjs --seed=recette --societe=&quot;Investally&quot; --exercice=2026</code></pre>
+<p>La pile refuse un dossier dans le dépôt, un dossier qui contient déjà une pile de démonstration, et l'absence du plan ou des taxes. Elle enchaîne, en s'arrêtant à la première erreur : migrations, <code>installer-societe</code>, <code>importer-plan</code>, <code>installer-journaux</code>, <code>importer-taxes</code>, contrôle d'intégrité, administrateur local. La pile de démonstration et la pile de recette ne tournent pas en même temps (mêmes ports, sauf <code>INVESTALLY_PLATEFORMES_PORT_DECALAGE</code>).</p>
+<h2>3. Créer les comptes nominatifs</h2>
+<p>Dans l'Administration, avec l'administrateur (mot de passe dans <code>administrateur.json</code> du dossier de la pile) : un compte par participant avec son rôle Finance (RAF, comptable, contrôle…). Chacun active son compte par le lien d'invitation (dans <code>logs\comptes-api.log</code> : aucun e-mail réel n'est envoyé) et enrôle son second facteur.</p>
+<h2>4. Pendant la séance</h2>
+<ul><li>Le RAF saisit ses cinq écritures représentatives à l'écran ; une autre personne les valide.</li><li>Le reste des écritures est chargé en <strong>brouillons</strong> du compte choisi (une autre personne les validera, ou la balance provisoire les compte) :</li></ul>
+<pre><code>node scripts/plateformes-local.mjs recette charger --fichier=C:\investally\confidentiel\recette-finance\ecritures.csv --auteur=&lt;e-mail du compte&gt;</code></pre>
+<ul><li>La balance est comparée à celle du RAF ; le rapport CSV remplit l'annexe B :</li></ul>
+<pre><code>node scripts/plateformes-local.mjs recette comparer --attendu=C:\investally\confidentiel\recette-finance\balance-attendue.csv --au=2026-11-30 --brouillons --sortie=C:\investally\confidentiel\recette-finance\rapport-balance.csv</code></pre>
+<p>Sans <code>--brouillons</code>, seules les pièces validées comptent. Code de sortie : 0 si identique, 2 s'il y a un écart. La console n'affiche jamais de libellé (il peut nommer un tiers) ; le rapport, si.</p>
+<p>Les commandes <code>recette</code> demandent le même <code>INVESTALLY_PLATEFORMES_HOME</code> (et le même décalage de ports) que la pile, dans un second terminal.</p>
+<h2>5. Après la séance</h2>
+<ol><li>Garder le rapport de comparaison (dans <code>C:\investally\confidentiel\</code>).</li><li>Arrêter la pile (Ctrl+C), puis l'effacer : <code>node scripts/plateformes-local.mjs reset</code>, avec le même <code>INVESTALLY_PLATEFORMES_HOME</code> (confirmation « OUI »).</li></ol></main></body></html>

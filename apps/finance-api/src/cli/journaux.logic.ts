@@ -51,7 +51,7 @@ export function planifierJournaux(comptesPresents: ReadonlySet<string>, journaux
 
 export function lignesDuBilanJournaux(b: BilanJournaux): string[] {
   const l = [
-    `Journaux de démonstration (D111) : ${b.journauxCrees.length ? `créés ${b.journauxCrees.join(', ')}` : 'aucun à créer'}` +
+    `Journaux (D111) : ${b.journauxCrees.length ? `créés ${b.journauxCrees.join(', ')}` : 'aucun à créer'}` +
       `${b.journauxPresents.length ? ` ; déjà présents ${b.journauxPresents.join(', ')}` : ''}` +
       `${b.comptesCrees.length ? ` ; comptes ajoutés ${b.comptesCrees.join(', ')}` : ''}.`,
   ];

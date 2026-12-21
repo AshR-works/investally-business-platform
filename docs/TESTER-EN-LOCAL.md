@@ -8,6 +8,7 @@ Toutes les commandes se lancent depuis la racine du dépôt, avec Node 22. Sur u
 | Je veux… | Commande | Adresses |
 |---|---|---|
 | Les **plateformes séparées** : RH, Administration, Finance, service des comptes | `node scripts/plateformes-local.mjs --seed=demo` | RH `http://127.0.0.1:3002` · Administration `http://127.0.0.1:3003` · Finance `http://127.0.0.1:3004` |
+| La **pile de recette** de la Finance (séance avec le RAF, données réelles hors du dépôt, D132) | `node scripts/plateformes-local.mjs --seed=recette` avec `INVESTALLY_PLATEFORMES_HOME`, `FINANCE_PLAN_FICHIER` et `FINANCE_TAXES_FICHIER` | mêmes adresses ; [guide](GUIDE-PILE-DE-RECETTE-FINANCE.md) |
 | L'**ancien CRM complet** (commercial, Investudy, RH intégrée) | `node scripts/local-stack.mjs --seed=demo` | `http://127.0.0.1:3000` |
 | Repartir de zéro | même commande suivie de `reset` (taper OUI), puis relancer | |
 

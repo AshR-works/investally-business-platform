@@ -92,7 +92,7 @@
 | 78 | [Sociétés du groupe (Finance)](interfaces/78-societes-du-groupe-finance.md) | `/societes` (`apps/finance-web`) | G-b | 2026-12-20 (en partie) |
 | 79 | [Modèles d’écritures (Finance)](interfaces/79-modeles-ecritures-finance.md) | `/modeles` (`apps/finance-web`) | Modèles d’écritures (D130) | 2026-12-20 (en partie) |
 
-## Fiches de session (75)
+## Fiches de session (76)
 
 | Session | Intitulé | Étiquette | Vérifications | Dernière exécution |
 |---|---|---|---|---|
@@ -169,7 +169,8 @@
 | [fin-raf1](sessions/fin-raf1.md) | RAF-1 — rôle du RAF et « Corriger la pièce » | `raf1-validated` | 7 | 2026-12-20 |
 | [fin-raf2](sessions/fin-raf2.md) | RAF-2 — éditions provisoires avec les brouillons | `raf2-validated` | 6 | 2026-12-20 |
 | [fin-gc](sessions/fin-gc.md) | G-c — choix de la société et accueil Finance | `gc-validated` | 7 | 2026-12-20 |
-| [fin-modeles](sessions/fin-modeles.md) | Modèles d’écritures partagés par société | — | 7 | 2026-12-20 |
+| [fin-modeles](sessions/fin-modeles.md) | Modèles d’écritures partagés par société | `modeles-validated` | 7 | 2026-12-20 |
+| [fin-pile-recette](sessions/fin-pile-recette.md) | Pile de recette de la Finance (séance avec le RAF) | — | 8 | 2026-12-21 |
 | [rejeu-2026-11-27](sessions/rejeu-2026-11-27.md) | Rejeu isolé des suites `idor-contract` et `seed-demo` (2026-11-27) | — | — | 2026-11-27 |
 
 ## Remarques

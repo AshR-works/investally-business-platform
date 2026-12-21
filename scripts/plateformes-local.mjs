@@ -9,12 +9,22 @@
 //                                                       + les codes de taxe, dans <dossier de la pile>/codes-de-taxe.csv ou FINANCE_TAXES_FICHIER (R1e-1)
 //                                                       + des écritures fictives, ou le jeu d'essai du RAF s'il est déposé dans
 //                                                       <dossier de la pile>/jeu-essai.csv ou FINANCE_JEU_ESSAI_FICHIER (hors du dépôt, D117)
+//   node scripts/plateformes-local.mjs --seed=recette   pile de RECETTE montée comme la production (D132) : aucune donnée fictive ; société de tête
+//                                                       installée par les commandes de production (--societe=, défaut Investally ;
+//                                                       --exercice=, défaut l'année en cours), plan et codes de taxe du RAF OBLIGATOIRES
+//                                                       (FINANCE_PLAN_FICHIER, FINANCE_TAXES_FICHIER), comptes nominatifs à créer dans
+//                                                       l'Administration. Exige INVESTALLY_PLATEFORMES_HOME explicite, hors du dépôt.
+//   node scripts/plateformes-local.mjs recette charger --fichier=<écritures CSV> --auteur=<e-mail>
+//                                                       pile de recette démarrée : écritures du RAF chargées en brouillons du compte
+//   node scripts/plateformes-local.mjs recette comparer --attendu=<balance CSV> --au=<AAAA-MM-JJ> [--brouillons] [--mode=soldes]
+//                                                       [--sortie=<rapport CSV>] : balance comparée à celle du RAF, au franc près
 //   node scripts/plateformes-local.mjs --rebuild        force la recompilation de tout (sans lui, ce dont le code a changé est recompilé)
 //   node scripts/plateformes-local.mjs reset            supprime base et secrets locaux (après confirmation)
 //
 // Ports : service des comptes 3001, API RH 3011, API Finance 3014, application RH 3002, application Administration 3003, application Finance 3004,
 // base 54340 (tous décalés de INVESTALLY_PLATEFORMES_PORT_DECALAGE s'il est défini). Le service des comptes prend le port de l'ancienne API :
-// cette pile et `scripts/local-stack.mjs` ne tournent PAS en même temps (le script le vérifie). Seed `demo` seulement : jamais de données réelles.
+// cette pile et `scripts/local-stack.mjs` ne tournent PAS en même temps (le script le vérifie). Seed `demo` : jamais de données réelles. Seed
+// `recette` (D132) : données réelles du RAF, dans un dossier de pile explicite hors du dépôt, effacé après la séance (`reset`).
 // Tout vit dans INVESTALLY_PLATEFORMES_HOME (défaut : dossier voisin du dépôt, hors OneDrive). Rien n'est écrit dans le dépôt ; seul 127.0.0.1 est ouvert.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, generateKeyPairSync, randomBytes } from 'node:crypto';
@@ -58,7 +68,15 @@ function fail(msg) {
   console.error(`\n✘ ${msg}`);
   process.exit(1);
 }
-if (seed && seed !== 'demo') fail(`Seed inconnu : « ${seed} ». Seule valeur possible : demo (jamais de données réelles dans cette pile).`);
+if (seed && seed !== 'demo' && seed !== 'recette') fail(`Seed inconnu : « ${seed} ». Valeurs possibles : demo, recette (D132).`);
+// Recette (D132) : données réelles du RAF, donc un dossier de pile choisi exprès et hors du dépôt (public), jamais le dossier par défaut.
+const recette = seed === 'recette' || args[0] === 'recette';
+if (recette && !process.env.INVESTALLY_PLATEFORMES_HOME)
+  fail('Pile de recette : définissez INVESTALLY_PLATEFORMES_HOME vers un dossier réservé, hors du dépôt (par exemple sous C:\\investally\\confidentiel).');
+if (recette && !relative(repo, home).startsWith('..'))
+  fail(`Pile de recette : ${home} est dans le dépôt, qui est public. Choisissez un dossier hors du dépôt.`);
+/** Un fichier de données réelles ne vient jamais du dépôt (public). */
+const horsDepot = (fichier) => relative(repo, fichier).startsWith('..');
 const node = (cwd, script, scriptArgs, env, label) => {
   const r = spawnSync(process.execPath, [script, ...scriptArgs], { cwd, stdio: 'inherit', env: { ...process.env, ...env } });
   if (r.status !== 0) fail(`${label} a échoué (code ${r.status})`);
@@ -85,15 +103,17 @@ const portFree = (port) =>
       .once('listening', () => probe.close(() => ok(true)));
     probe.listen(port, '127.0.0.1');
   });
-for (const [port, label] of [
-  [PG_PORT, 'base'],
-  [COMPTES_PORT, 'service des comptes'],
-  [RH_PORT, 'API RH'],
-  [HR_WEB_PORT, 'application RH'],
-  [ADMIN_WEB_PORT, 'application Administration'],
-  [FINANCE_PORT, 'API Finance'],
-  [FINANCE_WEB_PORT, 'application Finance'],
-]) {
+for (const [port, label] of args[0] === 'recette'
+  ? []
+  : [
+      [PG_PORT, 'base'],
+      [COMPTES_PORT, 'service des comptes'],
+      [RH_PORT, 'API RH'],
+      [HR_WEB_PORT, 'application RH'],
+      [ADMIN_WEB_PORT, 'application Administration'],
+      [FINANCE_PORT, 'API Finance'],
+      [FINANCE_WEB_PORT, 'application Finance'],
+    ]) {
   if (!(await portFree(port)))
     fail(`Le port ${port} (${label}) est occupé : arrêtez l'autre pile locale (scripts/local-stack.mjs) ou le programme qui l'utilise.`);
 }
@@ -182,6 +202,56 @@ const financeEnv = {
 const financeWebEnv = { COMPTES_API_URL: comptesUrl, FINANCE_API_URL: financeUrl };
 // L'Administration n'a ni base ni API propres : tout passe par le service des comptes.
 const adminWebEnv = { COMPTES_API_URL: comptesUrl };
+
+// --- recette (D132) : commandes sur la pile de recette démarrée ---------------------------------------------------------
+if (args[0] === 'recette') {
+  const pg = createRequire(join(comptesDir, 'package.json'))('pg');
+  const requete = async (base, sql, params) => {
+    const client = new pg.Client({ connectionString: dbUrl(base) });
+    await client.connect().catch(() => fail('Base injoignable : démarrez d’abord la pile de recette (--seed=recette) dans un autre terminal.'));
+    try {
+      return (await client.query(sql, params)).rows;
+    } finally {
+      await client.end();
+    }
+  };
+  const fichier = (nom) => {
+    const v = opt(nom);
+    if (!v) fail(`--${nom}=<chemin> est obligatoire.`);
+    const chemin = resolve(v);
+    if (!horsDepot(chemin)) fail(`${chemin} est dans le dépôt, qui est public : placez le fichier hors du dépôt.`);
+    return chemin;
+  };
+  const cli = (nom) => join('dist', 'src', 'cli', `${nom}.js`);
+  if (!existsSync(join(financeDir, cli('comparer-balance')))) fail('API Finance non compilée : lancez d’abord la pile de recette (--seed=recette).');
+  const tetes = await requete('finance_local', 'SELECT id FROM comptabilite.dossier WHERE societe_mere_id IS NULL');
+  if (tetes.length !== 1) fail(`${tetes.length} société(s) de tête : la pile de recette en a une seule (lancez --seed=recette).`);
+  const dossier = tetes[0].id;
+  const lancer = (script, scriptArgs) => {
+    const r = spawnSync(process.execPath, [cli(script), `--dossier=${dossier}`, ...scriptArgs], {
+      cwd: financeDir,
+      stdio: 'inherit',
+      env: { ...process.env, ...financeEnv },
+    });
+    process.exit(r.status ?? 1);
+  };
+  if (args[1] === 'charger') {
+    const email = opt('auteur');
+    if (!email) fail('--auteur=<e-mail du compte nominatif qui porte les brouillons> est obligatoire.');
+    const comptes = await requete('comptes_local', "SELECT id FROM iam.users WHERE lower(email) = lower($1) AND status = 'ACTIVE'", [email]);
+    if (comptes.length !== 1) fail(`Aucun compte actif ${email} : créez-le d’abord dans l’Administration.`);
+    lancer('charger-ecritures', [`--fichier=${fichier('fichier')}`, `--auteur=${comptes[0].id}`]);
+  } else if (args[1] === 'comparer') {
+    const sortie = opt('sortie') ? [`--sortie=${fichier('sortie')}`] : [];
+    lancer('comparer-balance', [
+      `--attendu=${fichier('attendu')}`,
+      `--au=${opt('au') ?? ''}`,
+      ...(flag('brouillons') ? ['--brouillons'] : []),
+      ...(opt('mode') ? [`--mode=${opt('mode')}`] : []),
+      ...sortie,
+    ]);
+  } else fail('Commandes : recette charger --fichier= --auteur= ; recette comparer --attendu= --au= [--brouillons] [--mode=soldes] [--sortie=].');
+}
 
 // --- compilation (seulement si nécessaire) -----------------------------------------------------------------------
 // Chaque compilation est datée par l'empreinte du code qu'elle a compilé (compilations.json dans le dossier de la pile) : après une
@@ -355,6 +425,57 @@ if (seed === 'demo') {
   }
 }
 
+// --- Finance, pile de recette (D132) : les gestes d'une mise en production, sans aucune donnée fictive -------------------
+// Société de tête et premier exercice, plan du RAF, comptes et journaux de D111, codes de taxe du RAF : chaque étape par la commande
+// de production correspondante. Un échec arrête la pile : une installation incomplète ne doit pas passer pour une recette.
+if (seed === 'recette') {
+  const dbFinance = new pg.Client({ connectionString: dbUrl('finance_local') });
+  await dbFinance.connect();
+  const demo = (await dbFinance.query("SELECT count(*)::int AS n FROM comptabilite.dossier WHERE raison_sociale LIKE '%(démonstration)%'")).rows[0].n;
+  await dbFinance.end();
+  if (demo) fail(`${home} contient une pile de démonstration : la recette exige un dossier de pile neuf.`);
+  const planFichier = resolve(process.env.FINANCE_PLAN_FICHIER ?? join(home, 'plan-de-comptes.csv'));
+  const taxesFichier = resolve(process.env.FINANCE_TAXES_FICHIER ?? join(home, 'codes-de-taxe.csv'));
+  for (const [f, quoi] of [
+    [planFichier, 'plan de comptes (FINANCE_PLAN_FICHIER)'],
+    [taxesFichier, 'codes de taxe (FINANCE_TAXES_FICHIER)'],
+  ]) {
+    if (!horsDepot(f)) fail(`${quoi} : ${f} est dans le dépôt, qui est public.`);
+    if (!existsSync(f)) fail(`${quoi} introuvable : ${f}. La recette se fait sur le paramétrage du RAF.`);
+  }
+  const societe = opt('societe') ?? 'Investally';
+  const exercice = opt('exercice') ?? String(new Date().getUTCFullYear());
+  const installation = spawnSync(
+    process.execPath,
+    [join('dist', 'src', 'cli', 'installer-societe.js'), `--raison-sociale=${societe}`, `--exercice=${exercice}`],
+    {
+      cwd: financeDir,
+      encoding: 'utf8',
+      env: { ...process.env, ...financeEnv },
+    },
+  );
+  process.stdout.write(installation.stdout ?? '');
+  process.stderr.write(installation.stderr ?? '');
+  const dossier = /dossier=([0-9a-f-]{36})/.exec(installation.stdout ?? '')?.[1];
+  if (installation.status !== 0 || !dossier) fail('installation de la société de tête a échoué');
+  node(
+    financeDir,
+    join('dist', 'src', 'cli', 'importer-plan.js'),
+    [`--fichier=${planFichier}`, `--dossier=${dossier}`],
+    financeEnv,
+    'import du plan de comptes du RAF',
+  );
+  node(financeDir, join('dist', 'src', 'cli', 'installer-journaux.js'), [`--dossier=${dossier}`], financeEnv, 'installation des journaux');
+  node(
+    financeDir,
+    join('dist', 'src', 'cli', 'importer-taxes.js'),
+    [`--fichier=${taxesFichier}`, `--dossier=${dossier}`],
+    financeEnv,
+    'import des codes de taxe du RAF',
+  );
+  node(financeDir, join('dist', 'src', 'cli', 'controle-chaine.js'), [], financeEnv, "contrôle d'intégrité de la chaîne");
+}
+
 // --- premier administrateur ----------------------------------------------------------------------------------------
 const db = new pg.Client({ connectionString: dbUrl('comptes_local') });
 await db.connect();
@@ -485,6 +606,13 @@ start('finance-web', financeWebDir, nextCliOf(financeWebDir), ['start', '-H', '1
 });
 await waitFor(`http://127.0.0.1:${FINANCE_WEB_PORT}/login`, 'Application Finance');
 
+if (seed === 'recette')
+  say(`\n▶ Pile de recette (D132) : données réelles. Étapes suivantes :
+   1. Administration (${`http://127.0.0.1:${ADMIN_WEB_PORT}`}) avec l'administrateur (${join(home, 'administrateur.json')}) : créer un compte nominatif
+      par participant, avec son rôle Finance ; chacun active son compte (lien dans ${join(home, 'logs', 'comptes-api.log')}) et son second facteur.
+   2. Écritures du RAF en brouillons : node scripts/plateformes-local.mjs recette charger --fichier=<CSV> --auteur=<e-mail>
+   3. Balance : node scripts/plateformes-local.mjs recette comparer --attendu=<CSV> --au=<AAAA-MM-JJ> [--brouillons] --sortie=<rapport CSV>
+   4. Après la séance : arrêter la pile, garder le rapport, puis node scripts/plateformes-local.mjs reset (même INVESTALLY_PLATEFORMES_HOME).`);
 say(`\n✔ Prêt${seed ? ` (seed ${seed})` : ''}.
    Application RH        http://127.0.0.1:${HR_WEB_PORT}
    Administration        http://127.0.0.1:${ADMIN_WEB_PORT}
