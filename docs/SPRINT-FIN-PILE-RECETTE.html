@@ -1,0 +1,43 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pile de recette de la Finance : recette du lot</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — documentation · <a href="INDEX.html">Index</a> · <a href="GUIDE-EXECUTION-LOCALE.html">Exécution locale</a> · <a href="ARCHITECTURE.html">Architecture</a> · <a href="SECURITY.html">Sécurité</a> · <a href="METHODE-D-ARBITRAGE.html">Méthode d&#8217;arbitrage</a> · <a href="QUESTIONS-ET-DECISIONS.html">Décisions</a> · <a href="TECH-DEBT.html">Dette</a> · <a href="CHARTE-DE-TESTS.html">Charte de tests</a> · <a href="tests/README.html">Fiches de test</a> · <a href="design/README.html">Design</a> · <a href="livrables/05-ETAT-D-AVANCEMENT.html">Avancement</a></nav><h1>Pile de recette de la Finance : recette du lot</h1>
+<p><em>Branche <code>sprint/fin-pile-recette</code> · 2026-12-21 · décision D132 · <a href="cadrages/finance/ARBITRAGE-FINANCE-PILE-DE-RECETTE.html">arbitrage</a> · <a href="GUIDE-PILE-DE-RECETTE-FINANCE.html">guide</a> · lot précédent : modèles d'écritures (<code>modeles-validated</code>)</em></p>
+<p>La séance avec le RAF doit montrer si la Finance est proche d'une mise en production. Ce lot donne une pile installée <strong>par les gestes d'une mise en production</strong>, sans donnée fictive, et une comparaison automatique de la balance.</p>
+<h2>Ce qui est livré</h2>
+<div class="table-wrap"><table><thead><tr><th>Livrable</th><th>Contenu</th></tr></thead><tbody>
+<tr><td><strong><code>installer-societe</code></strong> (API Finance, autorisée en production)</td><td>Crée la société de tête et son premier exercice civil, audités ; idempotent ; refusée s'il existe une autre société de tête. Comble un manque : seules des commandes de démonstration créaient le premier dossier.</td></tr>
+<tr><td><strong><code>installer-journaux</code></strong> (autorisée en production)</td><td>Comptes ajoutés par D111 et journaux AC, VE, BQ1, CA, OD dans une société, après le plan ; idempotent ; même code que la démonstration (<code>journaux.installation.ts</code>).</td></tr>
+<tr><td><strong><code>charger-ecritures</code></strong> (bases locales seulement)</td><td>Écritures du RAF (format du jeu d'essai, hors du dépôt) chargées en <strong>brouillons</strong> d'un compte nominatif, par le service des écritures (contrôles et audit) ; tout ou rien sur le fichier ; double chargement refusé.</td></tr>
+<tr><td><strong><code>comparer-balance</code></strong> (lecture seule)</td><td>Balance du service des éditions (celle de l'écran), du début de l'exercice à la date, validées seules ou provisoire ; comparée à la balance du RAF (<code>compte;debit;credit</code>, mouvements ou soldes), au franc près ; rapport CSV (annexe B) ; aucun libellé à la console ; code 2 en cas d'écart.</td></tr>
+<tr><td><strong>Pile : <code>--seed=recette</code></strong></td><td>Dossier de pile explicite hors du dépôt ; refuse une pile de démonstration ; plan et taxes du RAF obligatoires ; enchaîne migrations, installation, imports et contrôle d'intégrité, en s'arrêtant à la première erreur ; aucun compte de démonstration ; étapes suivantes affichées.</td></tr>
+<tr><td><strong>Pile : <code>recette charger</code> et <code>recette comparer</code></strong></td><td>Sur la pile démarrée : l'auteur désigné par son e-mail (compte actif), fichiers hors du dépôt seulement.</td></tr>
+</tbody></table></div>
+<h2>Tests exécutés</h2>
+<div class="table-wrap"><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Logique (<code>recette.logic.spec.ts</code>)</td><td>5 tests verts (arguments, balance attendue, comparaison, rapport)</td></tr>
+<tr><td>Répétition complète sur une pile jetable</td><td>Installation avec le plan complet du RAF (268 comptes) : société, exercice 2026, journaux, contrôle d'intégrité conforme ; seconde installation sans effet (268 inchangés) ; 20 pièces du jeu provisoire chargées en brouillons ; double chargement refusé ; balance identique au franc près en mouvements et en soldes avec les brouillons ; écart d'un franc détecté ; fichier du dépôt et compte inconnu refusés ; effacement par <code>reset</code></td></tr>
+<tr><td>Constat de la répétition</td><td>Le fichier des 25 codes de taxe provisoires est refusé (titres de colonnes, deux codes sans compte, huit rubriques trop longues, sens « ACOMPTE » inconnu) : à régler avec le RAF avant la séance (question T7)</td></tr>
+</tbody></table></div>
+<h2>Non testé</h2>
+<ul><li>La création des comptes nominatifs dans l'Administration et la validation à l'écran n'ont pas été rejouées sur cette pile (couvertes par les lots CPT et R1c).</li></ul></main></body></html>

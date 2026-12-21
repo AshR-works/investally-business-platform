@@ -27,6 +27,7 @@ nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
 <h2>1. Essayer les écrans (données de démonstration)</h2>
 <div class="table-wrap"><table><thead><tr><th>Je veux…</th><th>Commande</th><th>Adresses</th></tr></thead><tbody>
 <tr><td>Les <strong>plateformes séparées</strong> : RH, Administration, Finance, service des comptes</td><td><code>node scripts/plateformes-local.mjs --seed=demo</code></td><td>RH <code>http://127.0.0.1:3002</code> · Administration <code>http://127.0.0.1:3003</code> · Finance <code>http://127.0.0.1:3004</code></td></tr>
+<tr><td>La <strong>pile de recette</strong> de la Finance (séance avec le RAF, données réelles hors du dépôt, D132)</td><td><code>node scripts/plateformes-local.mjs --seed=recette</code> avec <code>INVESTALLY_PLATEFORMES_HOME</code>, <code>FINANCE_PLAN_FICHIER</code> et <code>FINANCE_TAXES_FICHIER</code></td><td>mêmes adresses ; <a href="GUIDE-PILE-DE-RECETTE-FINANCE.html">guide</a></td></tr>
 <tr><td>L'<strong>ancien CRM complet</strong> (commercial, Investudy, RH intégrée)</td><td><code>node scripts/local-stack.mjs --seed=demo</code></td><td><code>http://127.0.0.1:3000</code></td></tr>
 <tr><td>Repartir de zéro</td><td>même commande suivie de <code>reset</code> (taper OUI), puis relancer</td><td></td></tr>
 </tbody></table></div>
