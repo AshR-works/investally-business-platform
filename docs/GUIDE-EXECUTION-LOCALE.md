@@ -3,14 +3,21 @@
 *Deux piles locales, tout sur `127.0.0.1`, sans Docker : l'**application d'origine** (CRM, Investudy, RH intégrée : interface 3000 → API 3001 → PostgreSQL embarqué), lancée par `scripts/local-stack.mjs`, et les **plateformes séparées** (service des comptes, RH, Administration, Finance), lancées par `scripts/plateformes-local.mjs` (voir plus bas). Elles partagent le port 3001 : l'une ou l'autre, pas les deux. Aide-mémoire d'une page : [TESTER-EN-LOCAL](TESTER-EN-LOCAL.md). Stratégie et justification : `docs/EXECUTION-LOCALE.md`.*
 
 ## Démarrer
-```bash
+Dans **PowerShell**, une commande par ligne :
+
+```powershell
 cd C:\dev\investally\investally-platform
-git checkout main && git pull             # la branche d'exécution locale est fusionnée
-pnpm install --frozen-lockfile            # une seule fois, puis après chaque mise à jour des dépendances
-pnpm --filter @investally/crm-api prisma:generate   # sur un clone neuf (et pour chaque API : voir TESTER-EN-LOCAL)
-node scripts/local-stack.mjs --seed=demo --rebuild   # ou : pnpm local --seed=demo --rebuild (--demo reste accepté, alias)
+git checkout main
+git pull
+pnpm.cmd install --frozen-lockfile
+pnpm.cmd --filter @investally/crm-api prisma:generate
+node scripts/local-stack.mjs --seed=demo --rebuild
 ```
-`--rebuild` est nécessaire après chaque mise à jour du code : il recompile l'API et l'interface, et les nouvelles migrations sont appliquées au démarrage.
+
+- `pnpm install` : une seule fois, puis après chaque mise à jour des dépendances. `prisma:generate` : sur un clone neuf (et pour chaque API : voir TESTER-EN-LOCAL). La dernière ligne lance l'application d'origine ; pour les plateformes séparées, voir plus bas.
+- **`pnpm.cmd` et non `pnpm`** : Windows PowerShell refuse d'exécuter `pnpm.ps1` (« l'exécution de scripts est désactivée sur ce système »). `pnpm.cmd` fait la même chose sans changer la stratégie d'exécution du poste. De même, `&&` n'existe pas dans Windows PowerShell 5.1 : une commande par ligne.
+- **`git pull` refusé** (« untracked working tree files would be overwritten by merge ») : un fichier non suivi porte le nom d'un fichier arrivé dans `main`. Afficher la version de `main` avec `git show origin/main:<fichier>` et la comparer au fichier local, puis le **déplacer** hors du dépôt (ne pas le supprimer sans l'avoir relu) et relancer `git pull`.
+`--rebuild` (application d'origine) est nécessaire après chaque mise à jour du code : il recompile l'API et l'interface, et les nouvelles migrations sont appliquées au démarrage.
 Prérequis : Node 22 LTS, pnpm 12, une application TOTP (téléphone ou extension navigateur).
 
 ## Un seul environnement, un seed nommé
@@ -124,8 +131,8 @@ Mots de passe : `..\investally-local\demo-accounts.json` (local, hors dépôt, a
 | Autre dossier pour les données réelles de l'organisation | variable `ORGANISATION_DATA_DIR` (seeds `organisation`, `organisation-complete`) |
 
 ## Valider la qualité sans la pile
-```bash
-pnpm run ci                               # types, architecture, tests unitaires (« pnpm ci » sans « run » réinstalle les dépendances)
+```powershell
+pnpm.cmd run ci                           # types, architecture, tests unitaires (« pnpm ci » sans « run » réinstalle les dépendances)
 node apps/api/scripts/test-db.mjs          # intégration de l'application d'origine, base jetable (port 54329)
 node apps/comptes-api/scripts/test-db.mjs  # service des comptes (54330)
 node apps/rh-api/scripts/test-db.mjs       # API RH (54331)
