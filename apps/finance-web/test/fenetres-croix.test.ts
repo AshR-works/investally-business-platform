@@ -8,7 +8,15 @@ import { describe, expect, it } from 'vitest';
  * composants communs, pas seulement la Finance.
  */
 const depot = join(__dirname, '..', '..', '..');
-const dossiers = ['apps/finance-web/app', 'apps/finance-web/components', 'apps/hr-web/app', 'apps/hr-web/components', 'apps/admin-web/app', 'apps/admin-web/components', 'packages/ui/components'];
+const dossiers = [
+  'apps/finance-web/app',
+  'apps/finance-web/components',
+  'apps/hr-web/app',
+  'apps/hr-web/components',
+  'apps/admin-web/app',
+  'apps/admin-web/components',
+  'packages/ui/components',
+];
 const sources = (dir: string): string[] => {
   try {
     return readdirSync(dir).flatMap((name) => {
@@ -25,7 +33,10 @@ const fichiers = dossiers.flatMap((d) => sources(join(depot, d)));
 describe('EXD-15 : les fenêtres se ferment par la croix, sans bouton « Fermer »', () => {
   it('le contrôle lit bien les écrans des trois applications et les composants communs', () => {
     for (const app of ['apps/finance-web', 'apps/hr-web', 'apps/admin-web', 'packages/ui']) {
-      expect(fichiers.some((f) => relative(depot, f).replace(/\\/g, '/').startsWith(app)), app).toBe(true);
+      expect(
+        fichiers.some((f) => relative(depot, f).replace(/\\/g, '/').startsWith(app)),
+        app,
+      ).toBe(true);
     }
   });
 
