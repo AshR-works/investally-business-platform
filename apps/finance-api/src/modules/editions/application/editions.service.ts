@@ -14,6 +14,8 @@ import {
   PeriodeEdition,
 } from './ports';
 import { Tableau, tableauBalance, tableauGrandLivre, tableauJournal } from './tableaux';
+import { composerTableauDeBord, debutDuMois } from '../domain/tableau-de-bord';
+import type { TableauDeBord } from '../domain/tableau-de-bord';
 
 /** Au-delà, l'édition demande une période ou une plage de comptes plus étroite (pas de pagination en R1d). */
 export const LIGNES_MAX = 20_000;
@@ -40,6 +42,15 @@ export interface TotalRacine {
   report: Montants;
   totalPeriode: Montants;
   soldeFinal: { debiteur: number; crediteur: number };
+}
+
+/** Tableau de bord d'une société à une date (R1h, D134) : pièces validées seulement ; brouillons de l'exercice annoncés à part. */
+export interface TableauDeBordDate extends TableauDeBord {
+  devise: string;
+  /** Premier jour du mois de la date (ou début de l'exercice), puis la date. */
+  du: string;
+  au: string;
+  brouillons: number;
 }
 
 /** Ce que précise la balance sur sa mise en forme (R1g, D133). */
@@ -111,6 +122,23 @@ export class EditionsService {
   /** Brouillons de la période de l'édition : depuis le début de l'exercice pour la balance et le grand livre (ils ont un report), depuis `du` pour le journal. */
   private async portee(dossierId: string, f: FiltreEdition, depuisDu: boolean, journalId?: string): Promise<Portee> {
     return { provisoire: !!f.provisoire, brouillons: await this.repo.brouillons(dossierId, f.exerciceId, depuisDu ? f.du : null, f.au, journalId) };
+  }
+
+  /**
+   * Tableau de bord (R1h, D134) : trésorerie, produits, charges et résultat du mois et cumulés, TVA du mois, points d'attention ;
+   * sur les pièces validées de l'exercice jusqu'à `au`, jamais provisoire.
+   */
+  async tableauDeBord(dossierId: string, exerciceId: string, au: string): Promise<TableauDeBordDate> {
+    const dossier = await this.repo.dossier(dossierId);
+    if (!dossier) throw new DomainError('NOT_FOUND', 'Dossier introuvable');
+    const exercice = await this.repo.exercice(dossierId, exerciceId);
+    if (!exercice) throw new DomainError('NOT_FOUND', 'Exercice introuvable');
+    const du = debutDuMois(au, exercice.debut);
+    const erreurs = controlerPeriode(exercice, du, au);
+    if (erreurs.length) throw new DomainError('VALIDATION', erreurs.join(' '));
+    const periode = { exerciceId, du, au };
+    const [comptes, brouillons] = await Promise.all([this.repo.soldesParCompte(dossierId, periode), this.repo.brouillons(dossierId, exerciceId, null, au)]);
+    return { ...composerTableauDeBord(comptes), devise: dossier.devise, du, au, brouillons };
   }
 
   async balance(dossierId: string, f: FiltreEdition): Promise<Balance & Portee & FormeBalance> {

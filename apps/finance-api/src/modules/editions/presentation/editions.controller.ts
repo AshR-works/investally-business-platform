@@ -7,7 +7,7 @@ import { actorContextFrom } from '@investally/noyau';
 import { CurrentActor, Protected } from '../../identite';
 import type { AuthenticatedActor } from '../../identite';
 import { EditionsService, FORMATS_EXPORT, type FiltreEdition, type FormatExport, type NomEdition } from '../application/editions.service';
-import type { FormeBalance, Portee, TotalRacine } from '../application/editions.service';
+import type { FormeBalance, Portee, TableauDeBordDate, TotalRacine } from '../application/editions.service';
 import type { Balance, CompteGrandLivre, Journal, Montants, NiveauBalance } from '../application/ports';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -80,6 +80,14 @@ const filtre = (q: EditionQuery): FiltreEdition => ({
   racine: q.racine,
 });
 
+class TableauDeBordQuery {
+  @IsUUID('all', { message: 'Exercice invalide' })
+  exercice!: string;
+
+  @Matches(DATE, { message: 'La date doit être au format AAAA-MM-JJ' })
+  au!: string;
+}
+
 const EDITIONS: NomEdition[] = ['balance', 'grand-livre', 'journal'];
 
 /**
@@ -90,6 +98,13 @@ const EDITIONS: NomEdition[] = ['balance', 'grand-livre', 'journal'];
 @Controller('dossiers/:dossierId/editions')
 export class EditionsController {
   constructor(private readonly service: EditionsService) {}
+
+  /** Tableau de bord (R1h, D134) : mêmes droits que les éditions, pièces validées seulement. */
+  @Get('tableau-de-bord')
+  @Protected('finance.report.read')
+  tableauDeBord(@Param('dossierId', new ParseUUIDPipe()) dossierId: string, @Query() q: TableauDeBordQuery): Promise<TableauDeBordDate> {
+    return this.service.tableauDeBord(dossierId, q.exercice, q.au);
+  }
 
   @Get('balance')
   @Protected('finance.report.read')
