@@ -934,9 +934,11 @@ function PieceDialog({
               Supprimer le brouillon
             </button>
           )}
-          <button type="button" className="secondary" onClick={onClose}>
-            {modifiable ? 'Annuler' : 'Fermer'}
-          </button>
+          {modifiable && (
+            <button type="button" className="secondary" onClick={onClose}>
+              Annuler
+            </button>
+          )}
           {piece && duplicable(piece, peutSaisir) && choix.length > 0 && (
             <button type="button" className="secondary" onClick={() => onDupliquer(saisieDupliquee(piece, journaux, aujourdhui()))} disabled={busy}>
               Dupliquer

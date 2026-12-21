@@ -1,6 +1,6 @@
 # Livrables UX/UI — mode d'emploi
 
-**Version courante** : voir [`VERSION`](VERSION) (**0.4.1**, statut *Validée*) · **Gouvernance** : décision DEC-001, option D (Git + releases sémantiques + journal et fiches de décision).
+**Version courante** : voir [`VERSION`](VERSION) (**0.5.0**, statut *En revue* ; dernière validée : 0.4.1) · **Gouvernance** : décision DEC-001, option D (Git + releases sémantiques + journal et fiches de décision).
 
 ## Où est quoi
 | Dossier / fichier | Rôle |
@@ -43,3 +43,4 @@ Cycle d'une version : **Proposée → En revue → Validée (par la direction pr
 | 0.3.0 | Proposée (reconstituée) | `0b72ce4` | + Exigences EXD-01 à 04 (panneau, sélection persistante, Opportunités en cartes) |
 | **0.4.0** | **En revue** | *(voir `releases/v0.4.0/MANIFEST.md`)* | + Décisions DEC-002 et DEC-003 (navigation B+, Opportunités hybrides), hub et recherche globale, gouvernance |
 | **0.4.1** | **Validée** | *(voir `releases/v0.4.1/MANIFEST.md`)* | + Panneau principal centré (DEC-007, option B), bouton de dépliage en pictogramme (EXD-10, EXD-11) |
+| **0.5.0** | **En revue** | *(voir `releases/v0.5.0/MANIFEST.md`)* | + Plateforme Finance : 20 écrans du parcours du RAF (`fin-*`), fenêtres fermées par la croix seule (EXD-15) |

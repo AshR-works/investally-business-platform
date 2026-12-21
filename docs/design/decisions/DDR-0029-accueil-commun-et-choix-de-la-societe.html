@@ -1,0 +1,38 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DDR-0029 — Patron d&#x27;accueil commun des plateformes séparées, accueil Finance et choix de la société dans l&#x27;en-tête</title><style>
+:root{--bg:#fff;--text:#1b2430;--muted:#5b6675;--border:#d5dae1;--accent:#1f4fd8;--code:#f3f5f8;--quote:#eef3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--text:#e8ecf1;--muted:#9aa5b4;--border:#364050;--accent:#6d95ff;--code:#1b212a;--quote:#1b2536}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.9rem;margin:.2em 0 .6em;line-height:1.25}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--border)}
+h3{font-size:1.1rem;margin:1.6em 0 .4em}
+a{color:var(--accent)}
+p,li{max-width:80ch}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:1rem 0;padding:.6rem 1rem;background:var(--quote);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+blockquote p{margin:.3em 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--code)}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+nav.top{font-size:.9rem;color:var(--muted);margin-bottom:1rem}
+@media print{nav{display:none}main{max-width:none;padding:0}a{color:inherit}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main><nav class="top">Investally Business Platform — design · <a href="../README.html">Mode d&#8217;emploi</a> · <a href="../01-DESIGN-SYSTEM.html">Design system</a> · <a href="../02-SPECIFICATIONS-FRONTEND.html">Spécifications frontend</a> · <a href="../exigences/REGISTRE-EXD.html">Exigences</a> · <a href="../04-ANALYSE-D-IMPACT.html">Analyse d&#8217;impact</a> · <a href="../05-AIDE-A-LA-DECISION.html">Aide à la décision</a> · <a href="../decisions/REGISTRE-DDR.html">Décisions (DDR)</a> · <a href="../CHANGELOG-DESIGN.html">Journal</a> · <a href="../prototype/index.html">Prototype</a></nav><h1>DDR-0029 — Patron d'accueil commun des plateformes séparées, accueil Finance et choix de la société dans l'en-tête</h1>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><strong>Statut</strong></td><td>Acceptée (réalisée dans l'application Finance) ; RH et Administration après leur préproduction ; prototype à mettre à jour</td></tr>
+<tr><td><strong>Date</strong></td><td>2026-12-20</td></tr>
+<tr><td><strong>Version du design</strong></td><td>0.4.1 (pas de changement de version : composants et jetons existants)</td></tr>
+<tr><td><strong>Lié à</strong></td><td>Lot G-c ; D125 (option C), D124 (G-9) ; EXD-05 (étendue aux plateformes séparées) ; CAD-H1-3 ; valeurs par défaut D129</td></tr>
+</tbody></table></div>
+<h2>Contexte</h2>
+<p>Les quatre points d'entrée des plateformes différaient : une vraie vue d'ensemble dans le CRM, aucun accueil en RH et en Administration, un accueil technique périmé dans la Finance (liste brute des droits, feuille de route R1 à R5). La Finance tient désormais plusieurs sociétés du groupe Investally (D124) : il faut choisir la société avant de saisir ou de lire, sans risque de se tromper.</p>
+<h2>Décisions</h2>
+<ol><li><strong>Patron d'accueil commun</strong> dans <code>packages/ui</code> (<code>components/accueil.tsx</code>), repris de la vue d'ensemble du CRM : en-tête (domaine, « Bonjour {prénom} », contexte), zone <strong>« À faire »</strong> à chiffres réels (une carte par chiffre, chacune vers sa liste), <strong>modules en tuiles par rubrique</strong>, <strong>« À venir »</strong> grisé (bordure pointillée, « Bientôt disponible »). Générique : aucun mot métier ; chaque plateforme fournit ses rubriques, ses tuiles et ses compteurs.</li><li><strong>Accueil Finance</strong> : « Bonjour {prénom} », puis la société choisie et son exercice en cours. « À faire » : mes brouillons à terminer, pièces à valider (pour qui valide ; en orange s'il y en a), intégrité des écritures (pour qui la lit ; rouge en défaut ou sans contrôle récent, vert si conforme). Rubriques <strong>Saisie</strong> (Écritures), <strong>Consultation</strong> (Éditions), <strong>Paramétrage</strong> (Société et exercices, Plan de comptes, Codes de taxe, Sociétés du groupe). « À venir » : Tiers et facturation, Dépenses, Trésorerie. Aucun code d'étape (R2 à R5) ni numéro de décision à l'écran.</li><li><strong>Vue « Groupe Investally »</strong> (portée groupe seulement) : une carte par société (tête de groupe ou rattachée, mes brouillons, pièces à valider, intégrité) avec un bouton « Ouvrir » qui choisit la société. La balance combinée viendra avec G-d.</li><li><strong>Choix de la société dans l'en-tête</strong>, à droite du nom de la plateforme : liste « Société », absente pour qui n'a qu'une société ; « Groupe Investally » en tête pour la portée groupe. Gardé pendant la session de l'onglet.</li><li><strong>Écran d'une société en vue groupe</strong> : il est remplacé par « Choisissez une société », avec un bouton par société, pour ne jamais lire ni saisir dans la mauvaise. L'accueil, « Mon compte » et « Sociétés du groupe » restent utilisables.</li><li><strong>Menu par rubriques</strong> : l'accueil, puis les mêmes trois rubriques que les tuiles, titrées en petites capitales (comme les domaines du hub du CRM).</li><li><strong>En-tête</strong> : le rôle principal seul (le premier détenu dans l'ordre RAF, contrôle, comptable…), suivi de « (+N) » s'il y en a d'autres ; la liste complète au survol et dans « Mon compte ».</li><li><strong>« Mon compte »</strong> reçoit un bloc propre à la plateforme : la Finance y montre la liste des droits, qui quitte l'accueil.</li></ol>
+<h2>Motif</h2>
+<p>Harmonie réelle et durable (un seul code d'accueil), sans remuer la RH et l'Administration prêtes pour la préproduction (D125). Le choix de la société au même endroit que le sélecteur « Investally Group » de la maquette du CRM ; la garde en vue groupe évite les saisies dans la mauvaise société.</p>
+<h2>Accessibilité</h2>
+<p>Titres hiérarchisés (h1 « Bonjour… », h2 par zone, h3 par rubrique) ; rubriques du menu en groupes nommés (<code>role="group"</code>) ; choix de la société étiqueté « Société » ; état et erreurs annoncés ; couleur jamais seule (la valeur est écrite : « En défaut », « Conforme »). Audit axe-core sans violation sur la pile locale.</p></main></body></html>
