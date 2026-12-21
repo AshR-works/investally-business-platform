@@ -599,9 +599,6 @@ function DetailCode({
               )}
             </>
           )}
-          <button type="button" onClick={onClose}>
-            Fermer
-          </button>
         </>
       }
     >
